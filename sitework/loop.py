@@ -120,6 +120,103 @@ def gather() -> dict:
     }
 
 
+GROUPED = ("fix", "defer")
+"""The verdicts whose issues are worked in a group, under a lead: a group is the unit of implementation, the
+issues that share one fix or change the same part of the same file (the design, "Assess")."""
+
+ASKED_OR_CLOSED = ("ask the owner", "close: already fixed", "close: not worth it")
+
+
+def said(value) -> bool:
+    """Whether a field of a verdict holds words."""
+    return isinstance(value, str) and bool(value.strip())
+
+
+def faults_of(verdict: dict, by_number: dict) -> list[str]:
+    """What is wrong with one issue's verdict, each fault in words."""
+    found = []
+    still, given, marks = verdict.get("still_true"), verdict.get("verdict"), verdict.get("grades")
+    if still not in rules.STILL_TRUE:
+        found.append(f"still_true is {still!r}, and not one of {', '.join(rules.STILL_TRUE)}")
+    if not said(verdict.get("evidence")):
+        found.append("it gives no evidence for whether its fault is still true")
+    if marks is None:
+        if still != "no":
+            found.append("it has no grades, which only a fault that is no longer true may lack")
+    elif (
+        not isinstance(marks, dict)
+        or set(marks) != set(rules.GRADES)
+        or not all(type(mark) is int and 1 <= mark <= 3 for mark in marks.values())
+    ):
+        found.append(f"its grades are not {', '.join(rules.GRADES)}, each a whole number from 1 to 3")
+    if given not in rules.VERDICTS:
+        found.append(f"its verdict {given!r} is not one of {', '.join(rules.VERDICTS)}")
+    if not said(verdict.get("reason")):
+        found.append("it gives no reason")
+    if still == "no" and given != "close: already fixed":
+        found.append("its fault is no longer true, so its verdict is close: already fixed")
+    needs = verdict.get("needs_owner")
+    if type(needs) is not bool:
+        found.append("needs_owner is neither true nor false")
+    # The loop asks the owner what it may not decide, and nothing else (the design, "Anti-goals").
+    if needs is True and given not in ASKED_OR_CLOSED:
+        found.append("it needs the owner, so the loop asks or closes it, and does not fix or defer it alone")
+    if given == "ask the owner":
+        if needs is not True:
+            found.append("the owner is asked only what needs the owner")
+        if not (said(verdict.get("question")) and said(verdict.get("choice"))):
+            found.append("a question for the owner says what it asks and what the loop would choose")
+    lead = verdict.get("lead")
+    if given in GROUPED:
+        head = by_number.get(lead) if type(lead) is int else None
+        if head is None:
+            found.append(f"its lead {lead!r} is not an open issue of this run")
+        else:
+            if head.get("lead") != lead:
+                found.append(f"its lead #{lead} does not lead itself")
+            if head.get("verdict") != given:
+                found.append(f"its lead #{lead} is to {head.get('verdict')}, and a group's issues share one verdict")
+            if lead != verdict.get("number") and not said(verdict.get("why_grouped")):
+                found.append(f"it says nothing of why it goes with #{lead}")
+    elif lead is not None:
+        found.append("only an issue to fix or to defer is in a group")
+    return found
+
+
+def check_verdicts(verdicts: dict, gathered: dict) -> list[str]:
+    """Each fault of the verdicts Assess wrote, as one line, or none when nothing may be posted from them. They
+    are of the head of main the run gathered, they give every open issue one verdict, and each verdict keeps to
+    the rules of docs/feedback-loop/assess.md."""
+    found = []
+    if verdicts.get("main") != gathered["main"]:
+        found.append(
+            f"the verdicts are of {str(verdicts.get('main'))[:7]}, and the run gathered {gathered['main'][:7]}"
+        )
+    given = verdicts.get("issues") or []
+    numbers = [verdict.get("number") for verdict in given]
+    wanted = {one["number"] for one in gathered["open"]}
+    found += [f"#{number} is open and has no verdict" for number in sorted(wanted - set(numbers))]
+    found += [f"#{number} has more than one verdict" for number in sorted({n for n in numbers if numbers.count(n) > 1})]
+    found += [f"#{number} is no open issue of this run" for number in sorted(set(numbers) - wanted, key=str)]
+    by_number = {verdict.get("number"): verdict for verdict in given}
+    for verdict in given:
+        found += [f"#{verdict.get('number')}: {fault}" for fault in faults_of(verdict, by_number)]
+    return found
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def verdicts(file: Path, gathered: Path) -> int:
+    found = check_verdicts(read_json(file), read_json(gathered))
+    for fault in found:
+        print(fault)
+    if not found:
+        print("The verdicts are sound.")
+    return 1 if found else 0
+
+
 def start(dry: bool, check: bool) -> int:
     """Begin a run: refuse one beside a run at work, end one that has nothing to do, and otherwise hold the
     schedule and print what the run weighs. The loop holds the schedule from its start, so that no feature run
@@ -183,13 +280,18 @@ def main(command: str, arguments: list[str]) -> int:
     finish = steps.add_parser("end", help="let go of the schedule, and file what the loop would change of itself")
     finish.add_argument("--run", metavar="BRANCH", help="the run's branch, which names its loop feedback issue")
     finish.add_argument("--feedback", metavar="FILE", type=Path, help="what the loop would change about itself")
+    check = steps.add_parser("verdicts", help="check the verdicts Assess wrote before anything is posted from them")
+    check.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
+    check.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
     options = parser.parse_args(arguments)
-    if options.step == "start":
-        return start(options.dry, options.check)
-    if options.feedback is not None and not options.run:
+    if options.step == "end" and options.feedback is not None and not options.run:
         parser.error("--feedback needs --run, which names the issue")
     try:
+        if options.step == "start":
+            return start(options.dry, options.check)
+        if options.step == "verdicts":
+            return verdicts(options.file, options.gathered)
         return end(options.run, options.feedback)
-    except (OSError, UnicodeDecodeError) as error:
-        print(f"loop: the file could not be read, so nothing was filed: {error}", file=sys.stderr)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)
         return 1

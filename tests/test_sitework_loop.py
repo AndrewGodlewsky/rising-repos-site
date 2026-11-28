@@ -263,5 +263,145 @@ class TheStart(unittest.TestCase):
         self.assertIn("issues/280", printed)
 
 
+GATHERED = {"main": MAIN, "open": [{"number": number} for number in (64, 134, 189, 233)]}
+"""What the verdicts are checked against: the head of main a run weighed, and its open issues."""
+
+
+def grades(value=2, effort=1, recur=3, risk=1) -> dict:
+    return {"value": value, "effort": effort, "recur": recur, "risk": risk}
+
+
+def sound() -> dict:
+    """A verdicts file that breaks no rule: a group of two to fix, a question for the owner, and a fault that is
+    gone."""
+    blank = {"lead": None, "why_grouped": None, "question": None, "choice": None, "needs_owner": False}
+    return {
+        "main": MAIN,
+        "issues": [
+            blank
+            | {
+                "number": 64,
+                "still_true": "no",
+                "evidence": "#184 raised the limit",
+                "grades": None,
+                "verdict": "close: already fixed",
+                "reason": "Gone.",
+            },
+            blank
+            | {
+                "number": 134,
+                "still_true": "yes",
+                "evidence": "AGENTS.md:120",
+                "grades": grades(),
+                "verdict": "fix",
+                "reason": "Misleads Shape.",
+                "lead": 189,
+                "why_grouped": "One of the eight places #189 names.",
+            },
+            blank
+            | {
+                "number": 189,
+                "still_true": "yes",
+                "evidence": "README.md:300",
+                "grades": grades(3, 2, 3, 1),
+                "verdict": "fix",
+                "reason": "Stopped a run.",
+                "lead": 189,
+            },
+            blank
+            | {
+                "number": 233,
+                "still_true": "yes",
+                "evidence": ".github/workflows/deploy.yml:40",
+                "grades": grades(2, 2, 2, 3),
+                "verdict": "ask the owner",
+                "reason": "The fix is in a workflow.",
+                "needs_owner": True,
+                "question": "May the deploy wait for the upload?",
+                "choice": "Yes, with a retry.",
+            },
+        ],
+    }
+
+
+def changed(number: int, **fields) -> dict:
+    """The sound file with these fields of one issue's verdict changed."""
+    verdicts = sound()
+    (one,) = [each for each in verdicts["issues"] if each["number"] == number]
+    one.update(fields)
+    return verdicts
+
+
+class TheVerdicts(unittest.TestCase):
+    """Nothing is posted from what Assess wrote until a script finds it whole and within the rules (the design,
+    "Assess")."""
+
+    def faults(self, verdicts: dict) -> list[str]:
+        return loop.check_verdicts(verdicts, GATHERED)
+
+    def test_a_sound_file_has_no_fault(self):
+        self.assertEqual(self.faults(sound()), [])
+
+    def test_the_verdicts_are_of_the_head_the_run_gathered(self):
+        self.assertEqual(len(self.faults(sound() | {"main": "1" * 40})), 1)
+
+    def test_every_open_issue_has_one_verdict(self):
+        verdicts = sound()
+        verdicts["issues"] = [*verdicts["issues"][1:], verdicts["issues"][1]]
+        faults = self.faults(verdicts)
+        self.assertEqual(len(faults), 2)
+        self.assertTrue(any("#64" in fault for fault in faults))
+        self.assertTrue(any("#134" in fault for fault in faults))
+
+    def test_still_true_is_one_of_three_and_shows_its_evidence(self):
+        self.assertIn("#189", self.faults(changed(189, still_true="mostly"))[0])
+        self.assertIn("#189", self.faults(changed(189, evidence=""))[0])
+
+    def test_each_grade_is_from_1_to_3(self):
+        self.assertIn("#189", self.faults(changed(189, grades=grades(value=4)))[0])
+        self.assertIn("#189", self.faults(changed(189, grades={"value": 2, "effort": 1, "recur": 3}))[0])
+        self.assertIn("#189", self.faults(changed(189, grades=None))[0])
+
+    def test_a_verdict_is_one_of_the_five_with_a_reason(self):
+        self.assertIn("#64", self.faults(changed(64, verdict="close: wontfix"))[0])
+        self.assertIn("#64", self.faults(changed(64, reason=" "))[0])
+
+    def test_a_fault_no_longer_true_is_closed_as_already_fixed(self):
+        self.assertEqual(len(self.faults(changed(64, verdict="close: not worth it"))), 1)
+
+    def test_an_issue_that_needs_the_owner_is_not_fixed_alone(self):
+        self.assertEqual(len(self.faults(changed(189, needs_owner=True))), 1)
+
+    def test_the_owner_is_asked_only_what_needs_the_owner(self):
+        self.assertEqual(len(self.faults(changed(233, needs_owner=False))), 1)
+
+    def test_a_question_says_what_the_loop_would_choose(self):
+        self.assertEqual(len(self.faults(changed(233, choice=""))), 1)
+
+    def test_a_lead_leads_itself(self):
+        # Two issues that name each other as their lead, each saying why, make no group with one place to act from.
+        faults = self.faults(changed(189, lead=134, why_grouped="It goes with #134."))
+        self.assertEqual([fault.split(":")[0] for fault in faults], ["#134", "#189"])
+
+    def test_a_member_of_a_group_says_why_it_is_grouped(self):
+        self.assertEqual(len(self.faults(changed(134, why_grouped=None))), 1)
+
+    def test_a_group_s_members_share_its_verdict(self):
+        self.assertTrue(self.faults(changed(134, verdict="defer")))
+
+    def test_an_issue_closed_or_asked_is_in_no_group(self):
+        self.assertEqual(len(self.faults(changed(233, lead=189))), 1)
+
+    def test_verdicts_prints_each_fault_and_exits_1(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(changed(64, verdict="fix")), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            code, printed, stand_in, _ = run(["verdicts", "--file", str(file), "--gathered", str(gathered)], {})
+        self.assertEqual(code, 1)
+        self.assertIn("#64", printed)
+        self.assertEqual(stand_in.ran, [])
+
+
 if __name__ == "__main__":
     unittest.main()
