@@ -1,0 +1,1094 @@
+{
+  "main": "5d6b1b845ddd1b417ec2d3059123af61d560bbf1",
+  "branch": "loop/2026-11-28",
+  "pull": null,
+  "open": [
+    {
+      "number": 64,
+      "title": "Every agent of a run ran on the top model at the highest effort",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Saving.\r\n\r\n**What was seen.** Every message of the three records of the run on #27 ran on the model `claude-fable-5-2` at the\r\neffort `xhigh`: 98 messages of the session that ran the feature, 55 of the reviewer, and 16 of the look back, by\r\nthe digest's table of model and effort. Nothing in `docs/workflow/` says which model or which effort an agent is\r\nstarted with, so each took what the session had. The digest the run made did not print either, so the look back\r\ncould not weigh them.\r\n\r\nBy the digest's table of tokens by stage, 8,848,261 of the run's 44,316,260 tokens, 20%, went to the four stages\r\nin which a script decides and the agent passes on what it said: pick up 244,968, check 3,586,171, ship 379,466,\r\nand confirm 4,637,656. The look back took 5,907,136 more, 13%.\r\n\r\n**What to change.** Decide, stage by stage, what each needs:\r\n\r\n- **Check, Ship, and Confirm.** Their outcome is the exit code of a script, so a cheaper model or a lower effort\r\n  gives the same pull request. They share the session with Shape and Build today, and one session has one model, so\r\n  this needs them to be a fresh agent of their own, which also keeps Shape's context out of them.\r\n- **The look back.** It reads a digest and files what it finds. It is a fair first trial of a cheaper model, since\r\n  nothing it writes reaches a page, and its issues can be read against the digest.\r\n- **Shape, Build, and Review.** These decide what the page becomes and whether it is right. Leave them where they\r\n  are until a trial shows otherwise: the same idea run both ways, with the two plans, the two diffs, and what each\r\n  review found set side by side.\r\n\r\n`sitework digest` prints the model and the effort of each agent from the next run on, so each run's issue will say\r\nwhat was used.\r\n\r\nFrom the run on #27.\r\n",
+      "seen_again": 22,
+      "comments": [
+        {
+          "created_at": "2026-11-24T20:16:36Z",
+          "body": "Seen again in the run on #28.\r\n\r\nBoth records of the run on #28 ran on `claude-opus-5-5` at the effort `high`: 96 messages of the session and 36 of\r\nthe reviewer, by the digest's table of model and effort. The run cost 18,173,954 tokens to the run on #27's\r\n44,316,260 on `claude-fable-5-2` at `xhigh`, but the two changed different things, so the pair is no trial of\r\nthe model.\r\n\r\nThe four stages in which a script decides came to 3,760,844, 20.7% of the run: pick up 136,297, check 1,758,165,\r\nship 204,886, and confirm 1,661,496. They ran in the session that shaped and built the change, at its model and\r\neffort.\r\n"
+        },
+        {
+          "created_at": "2026-11-24T21:35:00Z",
+          "body": "Seen again in the run on #29.\r\n\r\nBoth records of the run on #29 ran on `claude-opus-5-5` at the effort `high`: 85 messages of the session and 41 of\r\nthe reviewer, by the digest's table of model and effort.\r\n\r\nThe stages in which a script decides came to 2,420,351, 12% of the run: pick up 154,724 and check 2,265,627. The\r\nsession's six messages after the review, which read the failed job's log, reran it, waited, and wrote the stop,\r\nread about 1,450,000 tokens between them. They ran in the session that shaped and built the\r\nchange, at its model and effort.\r\n"
+        },
+        {
+          "created_at": "2026-11-24T23:37:28Z",
+          "body": "The owner decided this on 24 November 2026. Nothing changes for the first run that has Shape as a fresh agent (#57): the look back is what judges that change, and the judge is not changed in the same run. After that run's look back, the next look back is started on a cheaper model, and its issues are read against the digest.\r\n\r\nCheck, Ship, and Confirm stay in the session that builds, so they keep its model.\r\n"
+        },
+        {
+          "created_at": "2026-11-25T15:44:57Z",
+          "body": "Seen again in the run on #30.\r\n\r\nEvery record of the two runs on #30 ran on `claude-opus-5-5` at the effort `high`, by the digests' tables of\r\nmodel and effort: the first run's session 71 messages, its Shape agent 57, and its reviewer 38; the second run's\r\nsession 31.\r\n\r\nThe stages in which a script decides came to 4,442,330 of the two digests' 22,417,935, 19.8%: pick up 139,722\r\nand 215,381, check 1,473,950, ship 173,621, and confirm 700,978 and 1,738,678. The first run's session went on\r\npast its digest and ran Confirm a third time, in 11 messages that read 1,992,464 more, at the same model and\r\neffort.\r\n\r\nThis was the first run with Shape as a fresh agent (#57), so by the owner's decision nothing was changed for it,\r\nand this look back ran on the same model.\r\n"
+        },
+        {
+          "created_at": "2026-11-25T16:49:42Z",
+          "body": "Changed in #106, which merged on 25 November 2026, as the owner decided: from the next run on, the look back's fresh agent is started on Claude Sonnet 5.5, with the Agent tool's `model` set to `sonnet`. It is the one agent of a run on a cheaper model, as a trial. This stays open until a run's look back on it has been read against its digest.\r\n"
+        },
+        {
+          "created_at": "2026-11-25T22:28:46Z",
+          "body": "Seen again in the run on #32.\r\n\r\nSeen again in the run on #32.\r\n\r\nThe records of the run on #32 ran on `claude-opus-5-5` at the effort `high` (session 61 messages, Shape 51, reviewer 35), except the sort agent, which ran on `claude-sonnet-5-5` at `medium` (8 messages, 574,470 tokens) and produced a sound grade, checked by Shape against the code.\r\n\r\nThe stages in which a script decides came to 2,527,298 of 18,603,965 tokens, 13.6%: pick up 331,964, check 1,017,526, ship 165,930, and confirm 1,011,833 (check: 7 messages reading about 145,000 each; confirm: 6 messages reading about 168,000 each). They ran in the session that shaped and built, at its model and effort. The sort agent's run on a cheaper model is a first sign that a stage that reads and grades can run lower.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T00:17:59Z",
+          "body": "Seen again in the run on #33.\r\n\r\nFigures from #33: the session and both fresh agents of Shape and review ran claude-opus-5-5 at high effort (84, 55 and 40 messages); only Sort ran claude-sonnet-5-5 at medium (5 messages, 333,804 tokens, against 6,280,770 for Shape and 4,630,742 for review). Stages that mostly ran commands and read their output, the check (11 messages, 1,962,691 tokens), ship (6 messages, 1,130,328) and confirm (8 messages, 1,543,671) ran in the main session at the top model and effort. Those three together are 4,636,690 tokens of 24,226,935. What would show a cheaper model does as well: the same stages on a smaller model producing the same pull request, merge and Shipped note, with no extra failed check.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T01:06:07Z",
+          "body": "Seen again in the run on #34.\r\n\r\nSeen again on #34. The session and the shape and review agents ran claude-opus-5-5 at high effort (55, 42 and 21 messages); only the sort agent ran sonnet at medium. Check (7 messages, 995,135 tokens) and confirm (9 messages, 1,396,622 tokens) ran commands and read what they printed, and ship (1 message) wrote a note; each ran on the session's model at high effort. The pull request would have been as good if their results match: the same checks passed and the owner's tests passed on the first try, as they did here. Shape (5,258,983 tokens, the largest stage) and review shaped and judged the change, so a lower setting there is a separate question.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T01:31:48Z",
+          "body": "Seen again in the run on #35.\r\n\r\nSeen again on #35: the Shape agent (agent-a3c2363030e40883f) ran on claude-opus-5-5 at high effort: 49 messages, 5,430,026 tokens, each message reading about 108,672 tokens of context. Shape was 6,018,096 of the run's 7,084,669 tokens. The Sort agent ran on claude-sonnet-5-5 at medium (260,995 tokens), so a cheaper agent was already used where the work was commands and reading. Shape's work shapes the change, so a cheaper model there is untested; what would show it is a Shape on a lower setting reaching the same verdict and plan on this issue.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T03:24:46Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89. Digest, \"Model and effort\": the session, the Shape agent and the review agent all ran claude-opus-5-5 at high; only the Sort agent ran Sonnet at medium. Stages that ran commands and read what they printed: check 1,222,994 tokens (8 messages, each reading about 152,000), ship 198,443, confirm 2,427,240 (12 messages, each reading about 202,000), pick up 214,929. Together about 4.1M of 31.1M. The pull request would have been as good from a cheaper model at lower effort on these four; what would show it is the same checks passing and the same Shipped note. Shape (9.2M) and review (13.4M) shaped and judged the change, and are a different case.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T07:09:36Z",
+          "body": "Seen again in the run on #91.\r\n\r\nSaving. In #91 the session, Shape (5.95M tokens, 58 messages) and the review (5.08M, 43 messages) all ran on claude-opus-5-5 at high effort; only the sort ran on sonnet at medium (229,313 tokens). Check ran commands and read their output (3.76M tokens, 23 messages, about 163,000 each), and ship and confirm were short command stages (0.2M and 1.8M). These are the stages where a cheaper model would show the same result: the same pull request passing the same checks and owner's tests at the first try (confirm: 32 passed).\r\n"
+        },
+        {
+          "created_at": "2026-11-26T07:19:01Z",
+          "body": "Seen again in the run on #146.\r\n\r\nOn #146 the Shape agent ran on claude-opus-5-5 at high effort, 23 messages and 2,003,922 tokens, and ended in a stop for the owner. The sort agent ran on claude-sonnet-5-5 at medium effort, 584,401 tokens. Whether Shape's verdict (the fix is a dashboard setting; the other ways cross guarded paths or records) would have been the same on a lower effort is not known. What would show it: the same stop reasons and the same measurements in a plan from a cheaper run.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:15:03Z",
+          "body": "Seen again in the run on #147.\r\n\r\nOn #147 the digest's model table shows the session (61 messages), the Shape agent (51 messages, 5,648,396 tokens) and the review agent (31 messages, 2,978,010 tokens) all on claude-opus-5-5 at high effort. Only Sort ran lower (claude-sonnet-5-5, medium, 292,298 tokens). The stages that mostly ran commands and read their output are the candidates for a cheaper model: check (8 messages, 1,171,599 tokens) and confirm (7 messages, 1,112,537 tokens), both in the Opus session. The pull request would have been as good if check and confirm ended with the same results (the suite passing, the owner's tests passing on the live site, the same Shipped note). Shape (6,005,208 tokens, the largest stage) shaped the change and stays a different case.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:26:52Z",
+          "body": "Seen again in the run on #148.\r\n\r\nOn #148 the Shape agent ran on claude-opus-5-5 at high effort: 43 messages, 4,730,988 tokens of the run's 6,334,953 (5,181,360 cache read in the shape stage, about 106,623 read by each message). The stage ended in a stop for the owner on a question about P22. Sort (claude-sonnet-5-5, medium) took 226,201. Whether Shape needed the top model for a stop that came from reading the standards against the idea is for the owner to weigh.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T02:45:31Z",
+          "body": "Seen again in the run on #35.\r\n\r\nRun on #35: all three records ran on `claude-opus-5-5` at effort `high` (the session 86 messages, the Shape agent 65, the review agent 45), by the digest's table of model and effort. Stages that ran scripts and passed on what they printed: pick up 490,508 tokens, check 2,548,593, ship 577,333, confirm 2,382,141 (6.0M of 25.4M, 24%). Check alone read about 182,000 tokens per message over 14 messages, in the session that held Shape's and Build's context. The look back is the stage a cheaper model could be tried at first. Nothing shows yet how a cheaper model would fare at Shape or Review.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T15:16:44Z",
+          "body": "Seen again in the run on #146.\r\n\r\nThe run on #146 ran all three records (the session, the Shape agent, the review agent) on claude-opus-5-5 at high effort, by the digest's table of model and effort: 51, 54 and 37 messages. By the digest's table of tokens by stage, the stages in which a script decides were: pick up 585,111, check 752,594, ship 132,050, confirm 1,782,295, together 3,252,050 of the run's 15,164,862 (21%). Check was 6 messages and ran the suite once (20 s, passed); ship was 1 message. These are the stages the issue says could take a lower effort or a fresh agent of their own.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T16:40:45Z",
+          "body": "Seen again in the run on #148.\r\n\r\nRun on #148: all three agents ran claude-opus-5-5 at high effort. The Shape agent took 6,028,800 tokens (52 messages) and the review agent 3,993,737 (39 messages), of a total of 19,178,989. Both found nothing the run needed a top model for beyond the shaping and reviewing themselves; the confirm stage (1,467,526) and pick up (587,133) only ran commands and read their output.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:43:37Z",
+          "body": "Seen again in the run on #90.\r\n\r\nRun 57 (#90) figures: the Shape agent was a fresh agent on claude-opus-5-5 at high effort, 67 messages and 9,216,492 tokens of the run's 10,785,552, each message reading about 134,000 of context. The session itself ran the same model and effort for 16 messages. Much of Shape's work was running measures and tests and reading what they printed (73 Bash calls of 84 tool calls). The plan and the stop's judgement were the part that needed the top model. Saving: try a lower effort for the measuring steps, and check it by whether the plan's criteria and measurements match a top-effort run's on the same issue.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T19:43:41Z",
+          "body": "Seen again in the run on #186.\r\n\r\nRun on #186: the session ran on claude-opus-5-5 at high effort, as did Shape (agent-a7b6fa14c6b8f0152, 10,100,632 tokens, 77 messages) and the review (agent-a1ea07675404f5cd3, 6,319,648 tokens). The check stage (3,300,279 tokens, 16 messages, each reading about 205,886) and confirm (2,666,139 tokens, 12 messages, about 221,782 each) mostly ran sitework commands, waited, and read what they printed; the sort agent ran on claude-sonnet-5-5 at medium. A cheaper model for check and confirm would show as the same pass or fail results from the same commands.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:29Z",
+          "body": "Seen again in the run on #187.\r\n\r\nOn #187 the digest's model table shows the session (114 messages), Shape (62) and the review (32) all on claude-opus-5-5 at high effort, and only the sort agent on claude-sonnet-5-5 at medium (4 messages). Shape and build cost 20,229,017 tokens of 32,235,621; the review 4,518,481. The check, ship and confirm stages (2,645,706, 1,170,734 and 2,624,963 tokens) ran commands and read what they printed, and are the candidates for a lower model. What would show it was safe: the same stages' outcomes on the runs that follow.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:28Z",
+          "body": "Seen again in the run on #213.\r\n\r\nOn #213 (digest): the session ran claude-opus-5-5 at xhigh for 184 messages, the Shape agent the same for 107 messages (21,418,682 tokens), and the review agent the same for 108 messages (19,212,456 tokens). Only the sort ran cheaper (sonnet, medium, 376,293 tokens). Pick up (4,808,151), ship (3,351,908) and confirm (5,559,784) ran commands and read what they printed, on the session's model and effort, and are the candidates for a cheaper one. What would show it was as good: the Shipped note and the owner's tests on the live site (36 passed on the first try) would read the same.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T04:04:05Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214. Digest, \"Model and effort\": the session (217 messages), the Shape agent (108 messages, 18,589,753 tokens) and the review agent (80 messages, 14,066,882 tokens) all ran claude-opus-5-5 at xhigh; only the sort agent ran claude-sonnet-5-5 at medium (7 messages, 446,849 tokens). The stages in which a script decides were check 16,217,751 tokens (33 messages, about 490,946 read by each), ship 510,083 and confirm 4,122,518 (8 messages): together 20,850,352 of 107,243,245, 19%. Check ran the suite and read its result, and passed on its second try.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:32Z",
+          "body": "Seen again in the run on #227.\r\n\r\nFigures from #227 for where a lower model or effort would have done. The session and the Shape and review agents all ran claude-opus-5-5 at xhigh; sort ran claude-sonnet-5-5 at medium over 7 messages for 458,997 tokens and its work was kept.\r\n\r\n- Confirm: 17 messages, 3,414,174 tokens, at about 200,000 tokens of context each. It runs commands and reads what they print (the deploy, the owner's tests on the live site: 38 passed on the first try, the eval). A fresh agent on a cheaper model, handed the Shipped note's links, would have read a fraction of that context.\r\n- Ship: 1 message, 193,069 tokens, because it read the whole run's context to write one note from figures the digest already holds.\r\n- Shape agent 21,340,537 tokens over 103 messages and the review agent 15,693,690 over 90 are the stages that shape and judge, so no lower model is proposed for them. What would show a cheaper one as good: the review's blocking finding on the first look (the address's stand-in recorded no writes) still found.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T15:19:21Z",
+          "body": "Seen again in the run on #221.\r\n\r\nOn #221 the digest's model table shows the session, Shape and the review all on claude-opus-5-5 at high effort; only sort ran lower (claude-sonnet-5-5, medium, 357,305 tokens). Shape took 5,698,808 tokens and the review 6,556,250. The check stage (2,396,975) and confirm (2,379,144) only ran commands and read what they printed, and are the stages where a lower model would show the same result: the same pass or fail of the same commands.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 109,
+      "title": "The plan marked a criterion as staying the same that its own test fails on the commit before",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32, Shape's plan marked criterion 2 `stays the same:`, meaning the test for it passes on the commit before. In Build the test failed on the commit before: on the root the test builds (#kinds beside #bands), five band buttons lie four and one at 360 px. Shape had measured real board days, not the root the test builds, and called the five-button phone case fine from 360 px up. The plan's proof row had to be edited in Build (the run's own fault list).\r\n\r\n**What it cost.** A rewrite of the plan in Build, and the plan Shape's reviewer-facing proof rested on was wrong when it left Shape. Shape took 6,664,185 tokens over 55 messages.\r\n\r\n**What to change.** In how Shape is told to mark a criterion: a `stays the same:` criterion is marked so only after its test, as written, has been run on the commit before and passed there; the test's own fixture, not a real board day, is what decides it.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 4,
+      "comments": [
+        {
+          "created_at": "2026-11-26T03:24:50Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89. Shape marked criterion 5 `stays the same:`; its test failed on the commit before (a made-up row whose pace fell), and Build took the mark off, as the plan's \"For Build\" said to. Shape's real-data measure had no row whose pace fell, so Shape could not have known. Shape's check of a `stays the same` mark against the commit before is what would have caught it.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T07:09:29Z",
+          "body": "Seen again in the run on #91.\r\n\r\nFault. In #91 the first review's blocking finding (the dashed edge replaced the focus ring on an empty board) was one the change had brought in. README, Review step 4 says such a finding \"becomes a test in the same pull request\", but that test passes on the commit before, and `sitework new-tests` refuses a test that proves nothing. The way through was to add criterion 9 to the plan, proven `stays the same:`. The Review section does not say so, and the refusal came only from a full check run of about seven minutes (check stage: 7m00s, 4m25s failed, 8m10s). Change: say in Review step 4 how a finding of a fault the change introduced is carried, as a plan criterion marked `stays the same:`.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:27Z",
+          "body": "Seen again in the run on #187.\r\n\r\nSeen again on #187: Shape's plan gave criteria 5 and 6 plain proof rows, but each passes on the commit before (no mark ever moved, and none met another label on these boards), so `sitework new-tests` would refuse them. Build changed both rows to `stays the same:`, then, once criterion 5's test gained a made-up board, it failed on the commit before, so only criterion 6 stayed a `stays the same:` row. The first `sitework check` failed at \"the new tests\" for that, and the plan was edited twice. Shape's prototype check did not run the criteria against the old code.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T15:19:10Z",
+          "body": "Seen again in the run on #221.\r\n\r\nOn #221 Shape gave criterion 5 (a row with no older board shows no line) a proof row without `stays the same:`. Its test can only pass on the commit before, since no line existed then, so `sitework new-tests --issue` would have refused it as written and Build had to edit the plan's row. docs/workflow/README.md line 287 says only that a criterion that keeps something begins `stays the same:`. A criterion of the absence of a new thing is the same case, and the rule could say so.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 110,
+      "title": "sitework job does not retry a transient GitHub error from gh pr view",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32, `sitework job` died at once on a transient GitHub GraphQL error from `gh pr view` (exit 1). It does not retry, so the check stage ran it again by hand.\r\n\r\n**What it cost.** One extra call and its wait in the check stage, which read about 145,000 tokens per message (digest, 7 messages).\r\n\r\n**What to change.** In `sitework job`: retry a failed `gh` call a few times, with a short wait, before it gives up, as it already waits for an unlisted job.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 111,
+      "title": "sitework job refuses right after a push, while GitHub still shows the old head",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32, right after `git push`, `sitework job` refused because the pull request's head on GitHub was still the old commit; GitHub had not caught up. The check stage waited and ran it again by hand.\r\n\r\n**What it cost.** An extra call and message in the check stage (7 messages, about 145,000 tokens read by each).\r\n\r\n**What to change.** In `sitework job`: when the pull request's head is not the local head, wait for it, within a limit, as it waits for an unlisted job, and refuse only after that.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 5,
+      "comments": [
+        {
+          "created_at": "2026-11-26T00:17:54Z",
+          "body": "Seen again in the run on #33.\r\n\r\nSeen again on #33, in Ship: right after the push, `sitework job` read the pull request's head as the commit before and refused (\"Push first\"), though the push had gone through, because GitHub had not yet moved the pull request's head. Run again, it found the head. The run's own fault list kept it. A short wait and retry on a head that still shows the old commit would spare the second call and the agent's reading of the refusal.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T03:24:47Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89. `sitework job` run straight after `git push` refused once because GitHub still showed the pull request's old head (b7632bb); it passed when run again. The retry cost one more call and the agent's wait.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:26Z",
+          "body": "Seen again in the run on #187.\r\n\r\nSeen again on #187: `sitework job`, run straight after `git merge origin/main` and a push, said the head of pull request #209 on GitHub was bf48b02 and the checkout was on another commit, and to push first, though the push had gone through. GitHub had not yet moved the pull request's head. Running it again a moment later worked. The message sent the run to push again when it should wait or retry.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:19Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: `sitework job` run straight after `git push` refused with \"The head of pull request #216 on GitHub is 76dc114, and the checkout is on another commit. Push first\", though the push had been made. GitHub had not yet moved the pull request's head. It could wait a short while for the head to arrive, as it waits for a job GitHub has not listed yet.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T04:04:01Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214: `sitework job 220`, run straight after a push of d1bf81c, read the previous commit's failed run (e054240) and exited 1, because GitHub had not yet moved the pull request's head. It says it waits for a job GitHub has not listed yet, but it judged the old head. It could wait for the local HEAD's commit, within a limit, before judging.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 112,
+      "title": "Shape is told to weigh the change after it, but may leave nothing uncommitted to weigh",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32, Shape's step 5 says `sitework weigh` measures the site before the change and after it, and its `--head` defaults to the checkout with what is not yet committed. But Shape writes no product code and leaves the checkout holding nothing uncommitted, so there is no \"after\" to weigh. Shape made a throwaway `git worktree add --detach` of HEAD, put the candidate CSS in it, ran `sitework weigh` from there, and removed it (the Shape agent's own fault file).\r\n\r\n**What it cost.** Several extra steps and a rebuild within Shape's 55 messages.\r\n\r\n**What to change.** In `docs/workflow/README.md`, Shape's step 5: say that this is how Shape weighs a change it may not write, or give `sitework weigh` a way to take a candidate patch.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 12,
+      "comments": [
+        {
+          "created_at": "2026-11-26T00:17:57Z",
+          "body": "Seen again in the run on #33.\r\n\r\nSeen again on #33, by the Shape agent: step 5 of Shape in docs/workflow/README.md says `sitework weigh` measures \"the change\", but at Shape there is no change, so the plan's weights had to come from a throwaway prototype (or be worked out from README.md). Nothing says Shape should build one, or that Build's own figures will then differ from the plan's. Shape cost 6,665,111 tokens over 59 messages in this run.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T01:06:05Z",
+          "body": "Seen again in the run on #34.\r\n\r\nSeen again on #34. Shape step 5 says `sitework weigh` builds the site before and after the change, but Shape writes no product code and leaves nothing uncommitted. Shape made a throwaway prototype in a detached `git worktree` outside the repository's folder, committed it there, ran `sitework weigh --base e42f3e9 --head <that commit>`, and removed the worktree. The commit stays in the object store until git prunes it. The shape agent took 4,874,616 tokens over 42 messages. A sentence on how to weigh a prototype, or a `weigh` option that takes a patch, would settle it.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:14:57Z",
+          "body": "Seen again in the run on #147.\r\n\r\nSeen again on #147: Shape's step 5 asks for `sitework weigh` on the change, but `weigh --head` takes only a commit or the checkout's uncommitted state. Shape commits nothing and is told to leave the checkout clean, so it wrote a throwaway change into the checkout, weighed it, and restored the files with `git checkout --`. A way to weigh a patch or a folder outside the checkout would keep Shape out of the checkout.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:26:45Z",
+          "body": "Seen again in the run on #148.\r\n\r\nSeen again on #148: Shape step 5 says to measure with `sitework weigh`, which weighs the checkout as it stands, but Shape writes no product code and leaves the checkout clean. The Shape agent made a detached worktree in its scratch folder, edited the throwaway change there, ran `weigh` from it, and removed it. The document says nowhere where the throwaway change goes.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T02:45:34Z",
+          "body": "Seen again in the run on #35.\r\n\r\nRun on #35: README \"Shape\", step 5, gives `sitework weigh` for the measure, but says nothing of how Shape weighs a change it may not write in the checkout. The Shape agent made a throwaway worktree outside the repository (`git worktree add --detach <scratch>/wt origin/main`), put a prototype in it, weighed that, and removed it. Naming that route in step 5 would spare the next Shape agent working it out.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T16:40:40Z",
+          "body": "Seen again in the run on #148.\r\n\r\nRun on #148, the Shape agent's faults: the workflow names no way for Shape to weigh a prototype without changing the checkout. `sitework weigh --head` defaults to the checkout as it stands, and Shape may not change it. A detached worktree outside the checkout with the prototype uncommitted worked (`uv run` makes a fresh `.venv` there), but each Shape agent finds that out again. A line under Shape's step 5 would save it.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:22:44Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 Shape weighed \"after the change\" by editing `sitebuild/templates/site.css` in place, running `sitework weigh`, and restoring the file with `git checkout --`. It worked, but nothing in docs/workflow/README.md says how Shape gives weigh an \"after\" while leaving the checkout clean. Change: write that step down, or let weigh take a patch or a size to add.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T19:43:38Z",
+          "body": "Seen again in the run on #186.\r\n\r\nRun on #186: sitework weigh ran before the last small edit to `sitebuild/templates/filters.js` (one line wrapped in two). The commit's figures and the README's were 10 bytes low and were measured and amended a second time. The plan's \"For Build\" could say to weigh last, on the commit that will be pushed.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:31Z",
+          "body": "Seen again in the run on #187.\r\n\r\nSeen on #187: nothing says where Shape writes a prototype when every file of its own goes outside the checkout. Shape exported HEAD with `git archive` into its scratch folder, made it a repository of its own, and ran `sitework weigh --base HEAD` there. That works, and the next Shape would find it quicker written down.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:23Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: the Shape agent could measure a change with `sitework weigh` only by writing a throwaway prototype into the checkout and restoring it with `git checkout --`, since weigh measures the checkout as it stands. The Shape section says what it builds is thrown away but not where to build it, while the brief says to leave nothing uncommitted.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T04:04:02Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214, by the Shape agent: step 5 asks for `sitework weigh`, whose head is the checkout as it stands, while Shape writes no product code and leaves the checkout as found. It made a detached worktree in its scratch folder (`git worktree add --detach <scratch>/proto HEAD`), wrote the prototype there, ran the checkout's own `.venv` Python with `-m sitework weigh` from inside it, and removed the worktree afterwards. The Shape stage cost 19,654,983 tokens over 111 messages. The document could name this way, or `sitework weigh` could take a folder.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T15:19:13Z",
+          "body": "Seen again in the run on #221.\r\n\r\nOn #221 Shape ran `sitework weigh` at step 5, before any code existed, and it printed \"the same\" for every page. What the change would add had to be estimated from the byte length of a sketch kept outside the repository. Build later found that a stylesheet rule would have added 57 bytes to every page, against criterion 9, and moved the 4 px of room into the script. Either the step should say that Shape weighs a throwaway sketch on a scratch branch, or that Shape gives an estimate and Build gives the measure.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 113,
+      "title": "Editing a template from a script of one's own turns its CRLF endings to LF",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32, Shape edited the candidate file with Python's `read_text` and wrote it back. The template's CRLF line endings (`core.autocrlf` true) became LF, which would have changed every page's bytes and spoilt the weigh. Shape had to edit with bytes and keep CRLF, costing one rebuild. The paragraph on scripts of one's own, under \"Start a run\" in `docs/workflow/README.md`, names `-X utf8` but not this.\r\n\r\n**What to change.** Add the trap to that paragraph: read and write the templates as bytes, or with `newline=\"\"`, so their endings are kept.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 114,
+      "title": "The idea agent's CSS hint named a breakpoint the stylesheet lacks and was not tried on a held board",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32 the idea's proposed fix misled Shape twice. The issue said \"CSS only, inside `@media (max-width: 767px)`\", but `sitebuild/templates/site.css` is written phone first and has no max-width query at 767; it widens at `@media (min-width: 768px)` (site.css:438, STYLE.md \"Widths\"). And its proposed CSS left \"30k+\" alone on a line on a board that holds two bands back (1 August 2026), a board the idea agent did not look at.\r\n\r\n**What it cost.** Shape had to find and reconcile both; its 55 messages read about 120,000 tokens each.\r\n\r\n**What to change.** In the idea agent's brief: ask it to try its CSS on a board that holds bands back, and to state the stylesheet's real breakpoints rather than assume one.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-26T08:26:47Z",
+          "body": "Seen again in the run on #148.\r\n\r\nSeen again on #148: the approved idea carried a hint (rewrite each link's href to its pathname plus the search) and a criterion (\"?q=\" carried by the links) that STANDARDS.md P22 forbids for the search. Sort's graded comment said \"The hints are right\" for it, though Sort's brief does not ask it to hold a hint against the standards, so the comment read as a check not made. The run then stopped at Shape for the owner (shape stage 5,369,043 tokens, 43 messages) on a question that reading P22 against the idea could have raised before approval. Idea proposals are not held against P5, P21 and P22 before they reach the owner.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T15:19:15Z",
+          "body": "Seen again in the run on #221.\r\n\r\nOn #221 the idea's acceptance line \"The board's served HTML doesn't grow\" rested on a hint that was wrong: the script `sitebuild/templates/filters.js` is inside every board's page, so a change to the script grows the page. A criterion may not be weakened, so Shape chose a reading (the markup outside the script) and recorded it under Questions. The check of an idea's hints does not know that the page's script is part of the page.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 115,
+      "title": "sort.md omits the With line and names the stylesheet's wrong path",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault.\r\n\r\n**What was seen.** In the run on #32 the sort agent's brief, `docs/workflow/sort.md`, says to hand back the file and the address of the sorted comment, but the task also asked for the With: line, which sort.md does not name. And sort.md gives the code path as `sitebuild/site.css`, where the stylesheet and script are in `sitebuild/templates/` (the sort agent's own fault file).\r\n\r\n**What to change.** In `docs/workflow/sort.md`: name the With: line among what is handed back, and correct the path.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-26T03:55:04Z",
+          "body": "Changed in #142, which merged on 26 November 2026 (UTC).\n\nThe sort's brief now names the stylesheet and the script by their paths, `sitebuild/templates/site.css` and `sitebuild/templates/filters.js`, and the sort hands back the `With:` line of the lead's `sorted` comment with the `Lead:` and `Branch:` lines `sitework sort` prints last.\n"
+        },
+        {
+          "created_at": "2026-11-26T08:26:43Z",
+          "body": "Seen again in the run on #148.\r\n\r\nSeen again on #148: the sort agent said it took the With line from the issue's sorted comment, not from the output of `sitework sort`, though the README says sort prints it. Which is so is unverified; either way the sort stage had no single stated source for the line.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 116,
+      "title": "No test holds the two-column rule for two star band buttons",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. A finding the review left standing, which a test could hold.\r\n\r\n**What was seen.** `sitebuild/templates/site.css:227`: the selector that gives two band buttons two columns, rather than three with an empty cell, is held by no test. The review of #32 took it out and all three tests of `tests/test_star_bands_on_a_phone.py` still passed (review finding 3, \"Findings left standing\" in the Shipped note).\r\n\r\n**What to change.** Add to `tests/test_star_bands_on_a_phone.py` a test that, with two band buttons shown at 390 px, each takes half the group's width. It fails when the selector is removed (three columns make each a third).\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 117,
+      "title": "The whole workflow README is read into the context of the stages that start the run",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Saving.\r\n\r\n**What was seen.** The run on #32 read the whole of `docs/workflow/README.md` (34,020 characters, 594 lines) in one Read (the digest lists it under pick up and under Shape, 34,020 characters each, and the files table counts one read); each later message of that context read it again. Shape's agent, started fresh, took 6,278,407 tokens, 34% of the run's 18,603,965, over 51 messages that read about 120,000 tokens each. The review's fresh agent took 3,537,805 over 35 messages; the run needed two reviews (changes needed once) and the suite ran twice, 6m 43s each.\r\n\r\n**What it cost.** That 34,000-character result was read again by every later message of the stages after it.\r\n\r\n**What to change.** In how the stages are started: hand each agent the section of `docs/workflow/README.md` its stage needs, rather than the whole file, and see that the pick up stage does not read it whole.\r\n\r\nFrom the run on #32.\r\n",
+      "seen_again": 14,
+      "comments": [
+        {
+          "created_at": "2026-11-26T00:18:00Z",
+          "body": "Seen again in the run on #33.\r\n\r\nSeen again on #33: Shape read docs/workflow/README.md whole (594 lines, a 16,075-character result), plus README.md twice (14,504 and 11,621 characters, 1,119 lines in all), and every later Shape message read those again: 59 messages at about 112,347 tokens of context each. Pick up also read a 34,020-character result, the largest of the run.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T01:06:09Z",
+          "body": "Seen again in the run on #34.\r\n\r\nSeen again on #34. The pick up stage's largest result is a Read of 34,020 characters, and docs/workflow/README.md (594 lines) was read once into the session, whose context every later message of the stage reads again. The session's later messages read about 116,000 tokens each across 122 messages in all.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T01:31:49Z",
+          "body": "Seen again in the run on #35.\r\n\r\nSeen again on #35: Shape read docs/workflow/README.md whole, 594 lines and 16,075 characters, the largest Read of the Shape stage, which each of the following messages (55 in Shape, about 108,672 tokens of context each) read again. The pick up stage also had a 34,020-character Read.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T03:24:53Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89. The largest results table shows `docs/workflow/README.md` read whole (34,020 characters) in pick up and again in shape; every message after each read carried it (shape: 79 messages, about 116,000 each).\r\n"
+        },
+        {
+          "created_at": "2026-11-26T04:14:45Z",
+          "body": "Seen again in the run on #90.\r\n\r\nSaving: on #90 the Shape agent read `docs/workflow/README.md` whole (17,346 characters, 609 lines), the stage's second largest read, and every one of its 51 messages read it again (context read by each, 104,972 tokens; Shape cost 5,390,490 of 6,389,058). The run stopped at Shape without building. A Shape-sized extract would have spared part of that.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T07:18:59Z",
+          "body": "Seen again in the run on #146.\r\n\r\nOn #146 the whole workflow README (35,119 characters, 609 lines) was read twice: once by the pick up and once by the Shape agent. Each is the largest result of its stage in the digest, and every later message of the stage read it again (Shape: 29 messages, 87,422 tokens read by each on average). The run stopped in Shape without needing most of it.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:15:05Z",
+          "body": "Seen again in the run on #147.\r\n\r\nSeen again on #147: the digest lists docs/workflow/README.md as the file read most often (2 reads, 609 lines), the pick up's largest result is a 35,119-character Read, and Shape's largest Read is the same README at 16,902 characters. Shape then read about 108,339 tokens of context per message over 55 messages.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:26:54Z",
+          "body": "Seen again in the run on #148.\r\n\r\nSeen again on #148: docs/workflow/README.md (609 lines, 35,119 characters) was read whole by pick up and again by the Shape agent: the two largest Read results of the run, each read again by every later message of its context (pick up 72,093 read by each message; shape 106,623).\r\n"
+        },
+        {
+          "created_at": "2026-11-27T15:16:47Z",
+          "body": "Seen again in the run on #146.\r\n\r\nThe run on #146 read the whole of docs/workflow/README.md twice: pick up read a 35,845-character result, and Shape read it again as a 17,409-character result of docs/workflow/README.md (the digest's largest results and its files table: 2 reads, 618 lines). The Shape agent then took 5,924,588 tokens over 54 messages that each read about 108,000 tokens, 39% of the run. Handing each stage only its section would have kept both results out of every later message.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:22:59Z",
+          "body": "Seen again in the run on #185.\r\n\r\nSaving. On #185 the whole docs/workflow/README.md (35,845 characters, 618 lines) was read twice: once by pick up and once by Shape. Both are the largest results of the run, and every later message of each stage read them again. Shape's context averaged 112,007 per message over 63 messages. Change: give each stage only the section it needs.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:36Z",
+          "body": "Seen again in the run on #187.\r\n\r\nSeen on #187: the digest lists `docs/workflow/README.md` as read once by Shape, 17,409 characters in one result (618 lines), which every later message of Shape's 62 read again. Shape's agent cost 8,203,025 tokens.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:29Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: `docs/workflow/README.md` was read 3 times (618 lines each), 22,122 characters in pick up and 35,845 in shape, both among the run's largest results. Every later message of those stages read it again; shape cost 22,269,391 tokens.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T04:04:06Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214: the digest lists `docs/workflow/README.md` as the file read most often (5 reads, 618 lines), and the Shape agent's Read of it is 17,409 characters, one of the stage's largest results. Every later message of Shape read it again (111 messages, about 176,302 read by each, 19,654,983 tokens).\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:34Z",
+          "body": "Seen again in the run on #227.\r\n\r\nOn #227 docs/workflow/README.md was read 6 times (618 lines each read, per the digest's most-read table), and README.md 5 times (1,379 lines). The pick up stage read 190,443 tokens of context per message over 96 messages, 18,380,575 tokens in all, a good part of it the session that chose the idea. The pick up and sort stages' own steps are short; handing each only its stage's part would cut what every later message of the run reads again.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 120,
+      "title": "sitework weigh does not print the boards that the page-weight test measures and README.md records",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Saving. `sitework weigh` prints only the real data's pages, but the figures README.md records for the 713-row root and the 316 made-up rows come from the boards built in tests/test_page_weight.py. In #33 the Build agent measured those two boards with a script of its own, against a second worktree of `origin/main` for the figure before, and Shape's plan could only work them out from README.md. That is a script and a worktree written again by every feature that touches a board's markup (Build ran 42 messages at about 147,516 tokens of context each). Having `sitework weigh` print both boards, and optionally the difference from a given ref, would replace that.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 8,
+      "comments": [
+        {
+          "created_at": "2026-11-26T01:31:46Z",
+          "body": "Seen again in the run on #35.\r\n\r\nSeen again on #35: Shape measured the change with `sitework weigh`, which reads built pages only. The size test's own made-up 316-row root had less room (3,961 bytes after the tags) than every page `weigh` printed except the heaviest board day, and only a throwaway script that imported the test found it. This is the same gap as this issue.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T04:14:40Z",
+          "body": "Seen again in the run on #90.\r\n\r\nFault: the closing line of `sitework weigh` says `tests/test_page_weight.py` holds both limits \"on boards it makes up, which are longer than these, so the room left here is more than the room a change has\". On #90 the made-up board has 316 rows and the longest published board 475, and the made-up rows are one-day rows. A change that added markup only to two-day rows passed all 8 page-weight tests while weigh showed the 12 August 2026 board 9,335 bytes over 500,000 (509,335). The line is wrong for such a change. It should say the room on a published board can be less than the tests see.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T14:15:40Z",
+          "body": "Seen again in the run on #90.\r\n\r\n## Fault: weigh does not measure the 713-row root the budget binds, and uses the machine's zlib\r\n\r\nRun on #90, second Shape. The first Shape (26 November) reported the 713-row gzipped budget as passing, measured with this machine's Python 3.14 (zlib-ng, about 2% low). With zlib 1.3.1, as in the workflow's Python, the same change takes the root of `tests/test_page_weight.py` from 146,308 to 150,368 bytes gzipped, 368 over `WIRE_BUDGET` (150,000). The owner answered a question that left out this reason to stop, so the idea stopped at Shape a second time. `sitework weigh` prints only the real root gzipped with the machine's own zlib, not the 713-row root the budget is set on. The run measured it by saving the built root and gzipping it with Python 3.13.13 (zlib 1.3.1), by hand, in a stage that read 10,942,236 tokens in all.\r\n\r\nWhat to change: have weigh build and print the 713-row root (and the owner's sentence 29 board) gzipped, with the zlib the job uses or a warning when it is not that one.\r\n\r\n## Fault: weigh keeps its own copy of the page limit\r\n\r\n`sitework/weigh.py` line 22 holds `PAGE_LIMIT = 500_000`, apart from `SIZE_LIMIT` in `tests/test_page_weight.py`. Once an issue raises the limit, as the owner did on #90 (to 515,000), weigh misreports \"Room left\" on every later run, and a feature cannot mend it since `sitework/**` is guarded. What to change: read the limit from the test's constant.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T16:40:42Z",
+          "body": "Seen again in the run on #148.\r\n\r\nRun on #148, the Shape agent's faults: the closing note of `sitework weigh` says the tests hold both limits on boards they make up, which are longer than the real ones, so the room shown is more than a change has. On ecec777 that is untrue for the board-day kind: the real heaviest board day (12 August 2026) had 348 bytes left, 85 after this change, while the made-up 316-row board of `tests/test_page_weight.py` had 3,101 left, 2,838 after. The real page has less room, and the note invites a reader to treat weigh's figure as slack when it is the binding one. Also, STANDARDS.md, P4's last sentence, says no test measures a page built from `site-data/`, but `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit` (line 248) does and holds every real page to 500,000 bytes. STANDARDS.md is a guarded path, so a feature cannot mend it.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:23:01Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 `sitework weigh` ends with a line that the room left is more than the room a change has, because tests/test_page_weight.py holds boards longer than these. Here the published page was the heavier, and tests/test_published_boards.py holds the published pages to the limit too, so the room weigh printed (-107 for the least CSS) was the room the change has. The line misled. Change: print the published board days it is held to, or correct the line.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:43:32Z",
+          "body": "Seen again in the run on #90.\r\n\r\nRun 57 (#90) met two more gaps in the same part.\r\n\r\nFault: `sitework weigh` does not measure the root of a 713-row board and gzips with the machine's zlib-ng. The 155,000-byte gzipped root budget is the one a change to a row most often meets. Shape wrote its own throwaway script again (shape stage, 73 messages) to build the size test's 713-row roots and gzip them with Python 3.13's zlib 1.3.1: 150,478 of 155,000, against the owner's own figure of 149,950. The per-run script is what `sitework weigh` was meant to replace.\r\n\r\nFault: a script that imports `tests/test_page_weight.py` needs `tests` on Python's path as well as the checkout, because `helpers` is imported as a top-level module. On Windows the separator is `;`, so `PYTHONPATH=\".;tests\"`. README.md's \"five things\" give `PYTHONPATH=.` only, and the first try failed with ModuleNotFoundError for `helpers`.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:21Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: `sitework weigh` did not print the gzipped root of the 713-row board that README.md, \"The root on the wire\", records for each change. Build and Shape each wrote a script that subclasses the test in `tests/test_page_weight.py` to print it, on the head and, in a temporary worktree, on the base. The shipped note's figure (root gzipped +173) came from that.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:29Z",
+          "body": "Seen again in the run on #227.\r\n\r\nREADME.md, under \"The root on the wire\", records the 713-row root gzipped before and after each change, but `sitework weigh` prints only the real root's gzipped size. On #227 the run wrote a script of its own that subclasses `PageWeight` from `tests/test_page_weight.py`, and ran it on the branch and on a second checkout of `origin/main` to get the 713-row figure (+761 bytes gzipped, as the Shipped note records). `weigh` printing the 713-row figure too would remove that work.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 121,
+      "title": "The README's size paragraph grows by hand with each feature and says nothing of what to record",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. The \"Its size\" paragraph of README.md, under \"The pages\", has become one long run of each feature's added bytes (#27 to #33), and each feature extends it by hand. Nothing says what a feature is to record there, so each copies the last, and the paragraph grows with every run. #33 added to it again. What to change: say in docs/workflow/README.md what Build records there (the last measurement only, or a table a script prints), or have `sitework weigh` print the line to paste.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 122,
+      "title": "The owner's tests README was left out of date by the sentence a review added",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. The Ship stage's note names a guarded line left out of date: owner_tests/README.md, lines 115 and 116, under sentence 16, still read \"#33 is the idea for a board that matches nothing\", though #33 is built and sentence 40 (owner_tests/test_a_view_that_matches_nothing.py) now holds that board. The reviewer added the sentence and the owner's README was not touched, because it is a guarded path the feature leaves alone, so the note is stale at once. A check could find it: a test that fails when owner_tests/README.md says an idea \"is\" open for an issue number that is closed, or that fails when a sentence file has no entry in the README. Either that, or the review's added sentence should come with the README line, handed to the owner as part of the run.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 123,
+      "title": "For Build asks for a reproduction script's path that the public plan may not hold",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. docs/workflow/README.md, under \"For Build\", asks for \"how the problem was reproduced, as the command or the script's path\". The plan is posted as a public comment, and AGENTS.md bars a path on anyone's machine there, so the Shape agent in #33 could not give its scratch script's path and described the script instead. The two instructions disagree. What to change: ask for the command, or for the script's text or a description, and say that a path outside the repository is never given.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 4,
+      "comments": [
+        {
+          "created_at": "2026-11-26T03:24:55Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89. The Shape agent kept the same conflict: docs/workflow/README.md says what Shape builds to reproduce or measure is thrown away, yet \"For Build\" asks for the script's path. It kept its measuring scripts in a scratch folder and threw away the prototype and built sites.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:15:01Z",
+          "body": "Seen again in the run on #147.\r\n\r\nSeen again on #147: the plan's \"For Build\" asks for the reproduction script's path, but the plan is a public comment and AGENTS.md forbids a path on anyone's machine in one. Shape described the script's method in words instead.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T08:26:49Z",
+          "body": "Seen again in the run on #148.\r\n\r\nSeen again on #148: \"For Build\" asks for the reproduction as a command or the script's path. The plan is a public comment, and Shape's scripts live outside the checkout, so a path would name the machine. The Shape agent described the script in the plan and handed its path to the run instead. The document does not say which to do.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:22:47Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 the plan's \"For Build\" asked how the problem was reproduced, as a command or script path. Shape's script is outside the repository, and AGENTS.md bars a machine path from a public comment, so the plan could only describe the script and Build cannot rerun it. Change: say where a reproduction a public plan can name should live, or ask for a description.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 124,
+      "title": "The owner's tests on the live site run before the deploy is live",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. In #33 the owner's tests on risingrepos.com passed on the second try, the first having met the pages before they were live (the Shipped note says so). The confirm stage ran 8 messages at about 192,525 tokens of context each, and the first run was wasted. What to change: have the confirm step wait until the deploy job's run has finished, or until the live page carries the merge's change (a script that polls the deployed page for a marker), before the owner's tests run, and not rely on a retry.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-26T03:24:56Z",
+          "body": "Seen again in the run on #89.\r\n\r\nSeen again in #89, in another form. The first `sitework confirm 89` waited for the deploy and was stopped by Claude Code because the machine was critically low on memory; it measured nothing, and the owner had it run again, which passed on try 2 (digest, \"Checks that failed\"). Confirm took 12 messages, about 202,000 tokens read by each, 2,427,240 in all. A seven-minute wait inside one long foreground or background command is exposed to such a stop. What to change: wait in short polls that a script resumes, so that a stop loses seconds and not the run's wait.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 125,
+      "title": "A review's added test file failed the format and lint checks on its first run",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. Review of #33 added the owner's sentence 40, and `unittest and ruff format and ruff check` and `ruff check` both failed on its first run in the review stage, passing on try 2 (the digest's list of failed checks). The review agent's added file was not laid out as the format check asks, and a first run of `uv run --locked ruff format` plus `ruff check` before the review's own check would have spared a round of the review's context (review ran 45 messages at about 122,809 tokens each). What to change: the review's brief says to run ruff format and ruff check on any file it adds, before it runs the checks.\r\n\r\nFrom the run on #33.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-28T15:19:17Z",
+          "body": "Seen again in the run on #221.\r\n\r\nOn #221 the review's digest shows `unittest and ruff format and ruff check` failed once in the review stage and did not pass in the record, when the review added the owner's test `owner_tests/test_the_boards_before_an_opened_rows_table.py` and `older_boards` in `made_up.py`. The same part as this issue: a file the review adds is not laid out or linted before the check runs.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 128,
+      "title": "No line says how to run one test class, which Build is asked to do many times",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. The workflow has no line for running one test class, though Build's \"see it fail\" asks for exactly that, many times. AGENTS.md \"Build and test\" gives only `unittest discover -s tests` for the whole suite. On #34 `python -m unittest test_baseline_chart.TheGuideLabels` failed with an import error from inside `tests/`, and found no module from the top. What worked: `uv run --locked python -X utf8 -m unittest discover -s tests -p test_baseline_chart.py -k TheGuideLabels`. The digest shows one failed check in build (`unittest test_baseline_chart.TheGuideLabels and ruff format and ruff check`) and 100 Bash calls in the run. What to change: a line in AGENTS.md's \"Build and test\" for one test class, or a `sitework` command that takes a test name.\r\n\r\nFrom the run on #34.\r\n",
+      "seen_again": 5,
+      "comments": [
+        {
+          "created_at": "2026-11-26T04:14:43Z",
+          "body": "Seen again in the run on #90.\r\n\r\nFault: AGENTS.md and the Shape brief give the agents' tests only as `unittest discover -s tests`. On #90 running one file as `python -m unittest tests.test_page_weight` failed to import `helpers`. The working form is `python -m unittest discover -s tests -p test_page_weight.py`, which no document names. One line in AGENTS.md, \"Build and test\", would save the retry.\r\n"
+        },
+        {
+          "created_at": "2026-11-26T07:09:31Z",
+          "body": "Seen again in the run on #91.\r\n\r\nFault. In #91 Shape found that `uv run --locked python -m unittest tests.test_page_weight` fails with \"No module named 'helpers'\"; that file runs only as `python -m unittest discover -s tests -p test_page_weight.py`. AGENTS.md \"Build and test\" gives neither form. Shape took 71 messages, so a wrong first command cost round trips. Change: give the working form for one file, one class and the page-weight file.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T16:40:35Z",
+          "body": "Seen again in the run on #148.\r\n\r\nRun on #148: Build needed one test class and the obvious command failed. `python -m unittest tests.test_filters_together.TheLinksToOtherBoardDays` gave `ModuleNotFoundError: No module named 'helpers'`, because the tests import `helpers` from their own folder. What worked: `python -m unittest discover -s tests -p test_filters_together.py -k TheLinksToOtherBoardDays`. One line under \"Build and test\" in AGENTS.md would spare the failed try.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:22:49Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 Shape found that `uv run --locked python -m unittest tests.test_published_boards` fails to import with `No module named 'helpers'`. One test file of the agents' tests has to be run as `unittest discover -s tests -p <file>`, which AGENTS.md's command list does not show. Change: add that line, with one for a single class.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:24Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: AGENTS.md gives only the `discover -s tests` forms. Running agents' test modules by name from the top of the checkout failed on every import; `PYTHONPATH=\".;tests\"` (with `;` on Windows) was needed, found by both the Shape agent and Build. The run's Build stage took 55 messages and ran many single files.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 129,
+      "title": "Shape is not told that Build needs a board that shows the fault",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. Shape's step 2, \"reproduce the problem\", does not say that Build's tests will need a board that shows the fault. On #34 the example board in `tests/fixtures/contract-example` does not show it (the dashed line leaves by the right edge), so a reproduction from the tests' own data missed it. Shape had to reproduce on `site-data/`, then find a row that, added to the example, gives the live board's guides. The shape agent took 4,874,616 tokens. What to change: Shape's step 2 says to find, or build, a fixture that shows the fault, and to hand it to Build in the plan.\r\n\r\nFrom the run on #34.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 130,
+      "title": "A multibyte character in test output breaks sort in Git Bash",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Saving. Test output that holds a non-ASCII character such as \"×\" broke `sort` in Git Bash on #34 (\"Invalid or incomplete multibyte character\") until `LC_ALL=C` was set, the same family as the cp1252 fault of #101. Only Python's `-X utf8` is handled. What to change: the Build and check instructions name the shell setting (or the scripts that print test output set the encoding), so an agent does not spend calls finding it.\r\n\r\nFrom the run on #34.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 131,
+      "title": "No test holds the README's wrap and units, and a review found a breach",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. The review of #34 passed with one finding a check could have found: `README.md:512`, the sentence the change added leaves a line of 91 characters in a paragraph wrapped at 80, and writes \"768px\" and \"4px\" where the design note writes \"768 px\" and \"4 px\" (`README.md:256`, `README.md:459`). No test reads the prose's wrap or units. The test that would catch it: one among the agents' tests that holds README.md's paragraphs to their wrap and its sizes to \"N px\".\r\n\r\nFrom the run on #34.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 133,
+      "title": "The size test counts a canonical link as a file the page fetches",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. The size test in `tests/test_page_weight.py` (`requests`, lines 51-68) counts the href of every `<link>` as an address the browser fetches. A `<link rel=\"canonical\">` is fetched by no browser, yet in its absolute form it fails `test_no_page_requests_anything_from_another_site` on every page (Shape tried it on a throwaway worktree). In a relative form, `page_weight` (lines 79-86) adds the size of the canonical's folder by `stat()`: 0 on Windows and, unverified, 4,096 on the Linux runner, which would take the 316 made-up rows' root from 496,039 bytes to about 500,135, over the 500,000 limit on the runner only. A machine check on Windows would pass what the runner fails.\r\n\r\nCost: on #35 the run stopped at Shape for the owner (Shape 6,018,096 tokens, 49 messages) partly because a canonical link, a plain head tag, cannot be added by a feature, since the file is guarded.\r\n\r\nWhat to change: have `requests` leave out `<link rel=\"canonical\">` (and other rels no browser fetches, such as `alternate`), with a test that holds the refusal for a stylesheet or icon link. The owner's direction is needed, as the file is guarded.\r\n\r\nFrom the run on #35.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-27T02:45:28Z",
+          "body": "Seen again in the run on #35.\r\n\r\nIn the run on #35 the review passed and left this standing: `tests/test_page_weight.py`, line 56, `requests` leaves out the `href` of any element whose `rel` contains `canonical` among other words. So `<link rel=\"canonical preload\" href=\"https://elsewhere/...\">` would pass the check that a page fetches nothing from another site. The owner allowed only a plain canonical link to be left out. A case in `TheChecks` that `requests` still finds a link whose `rel` names `canonical` beside a word that fetches would catch it. This is the same line as this issue, from the pull request (#169) that added the canonical link.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 134,
+      "title": "AGENTS.md says two pages are within about 4% of their limit and one is within 0.4%",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. AGENTS.md, under \"Where a change most often goes wrong\", says a page and the 713-row board's root are \"within about 4% of their limits\". On #35 `sitework weigh` printed the heaviest board day, /days/2026-08-12/, at 497,815 of 500,000 bytes, which is 0.4% under; README.md \"Its size\" agrees with the 0.4%. An agent that trusts AGENTS.md plans with about ten times the room there is.\r\n\r\nWhat to change: state the figure AGENTS.md means (which page, which limit) and the current margin, or point to `sitework weigh` instead of a percentage that goes stale.\r\n\r\nFrom the run on #35.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-27T17:22:57Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 AGENTS.md (\"within about 4% of their limits\") and README.md \"Its size\" (longest board day page 476,623 bytes on 2026-11-21) are out of date: the board day of 2026-08-12 now builds to 499,915 bytes, 85 bytes under the 500,000 limit. Any stylesheet or script growth fails `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`. Nothing warned the run before Shape weighed; the idea had said \"no added page weight\". The least CSS the idea needs adds 131 bytes, so the run stopped for the owner after a whole Shape (about 16 minutes, 7,103,048 tokens).\r\n"
+        }
+      ]
+    },
+    {
+      "number": 135,
+      "title": "Shape's reproduce step has nothing to do for a change to a page's head",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. Shape's step 2, \"reproduce the problem at the size of screen the issue names\", has nothing to reproduce for a change to a page's head and to what a crawler or chat card reads (#35 names no screen). Shape reproduced it by reading the built head instead and recorded the step as one that does not fit.\r\n\r\nWhat to change: in docs/workflow/README.md, let step 2 say \"or by what the issue names, where it names no screen\".\r\n\r\nFrom the run on #35.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-26T07:18:58Z",
+          "body": "Seen again in the run on #146.\r\n\r\nSeen again on #146, where the problem lives only on the live site: Cloudflare adds two scripts at the edge, so a build cannot show it. The Shape agent reproduced it with `curl` on the live address, and step 2 says nothing of a problem of that kind. Its Shape stage cost 2,556,859 tokens and ended in a stop.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:27Z",
+          "body": "Seen again in the run on #227.\r\n\r\nShape's step 2 says to reproduce \"the problem\" at the issue's size. For #227, which adds a view of a board, there was no problem to reproduce, and the step read as measuring the board as it is today, which is what Shape did. The step could say what to do for an idea that adds a view as well as for one that changes a head.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 138,
+      "title": "No line says who carries a criterion that asks for an owner's test",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. In #89 the issue's criterion asked for an owner's test, but the builder may not write in `owner_tests/` (owner_tests/README.md, \"The rule\"), and `sitework criteria` refuses a proof that names a test not at HEAD. So the plan could not name the owner's test as a proof at Build time, and criterion 6 went in as \"looked at\". docs/workflow/reviewer.md adds an owner's test only when the feature adds something a reader can do, which a correction to a drawing is not; the reviewer added sentence 41 and its test anyway. Nothing in the workflow says who carries a criterion that asks for an owner's test. Cost: Shape's plan carried a criterion that could not be checked by a script, and the reviewer's remit was stretched.\r\n\r\nWhat to change: in docs/workflow/README.md, under Shape, say how such a criterion is written (as \"looked at\", naming the reviewer), and in reviewer.md say that the reviewer adds the test when the plan's criterion asks for it.\r\n\r\nFrom the run on #89.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 139,
+      "title": "Shape's real-data measure covers the newest board only, and a review found a case on older board days",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. In #89 Shape's real-data measure (criterion 7) ran on the newest board only and printed 0 for every count. The first review then found a blocking case on published boards: 390 rows of two recent days that had been losing stars, with six rows that overlapped on `/days/2026-11-24/` and `/days/2026-10-14/`, none of which the newest board holds. The plan's four cases did not hold it either. The cost was one `changes needed` review (about 8.1M tokens for the review agent, with a second look and a second whole-suite run of 8m06s) and a fix commit.\r\n\r\nWhat to change: in the Shape instructions, ask for a measure over every held board day of `site-data/` (or a sample that includes older days) when the change alters what is drawn for each row, and ask the plan to name a made-up row for each kind of row the data holds, not only those on the newest board.\r\n\r\nFrom the run on #89.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-26T07:09:32Z",
+          "body": "Seen again in the run on #91.\r\n\r\nFault. In #91 Shape's grade said \"the page-size budget is not in play\", yet the stylesheet is inside every page. On the newest data the heaviest board day, /days/2026-08-12/, had 1,683 bytes of room before the change, and a sketch of the change's CSS took 546. The shipped change added 419 bytes to every page and left 1,264 under the limit. A grade that clears the budget for a stylesheet change misleads. Change: Shape's grade is told that a change to the stylesheet or a page's markup is always in play for the size budget, and to measure it on the heaviest board day with `sitework weigh`.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T21:58:34Z",
+          "body": "Seen again in the run on #187.\r\n\r\nSeen on #187: Shape's step 2 says to reproduce the problem as the issue names it, but the issue was seen on the 25 November board, and the newest board in `site-data/` was by then 26 November, which shows the fault in another shape. No command builds the site with an earlier board day as the newest. Shape copied `site-data/` outside the checkout, removed the 26 November day and its line in `boards/index.json` by hand, and built with `--data`. A `--newest <day>` option on `sitebuild`, or a note in the Shape section, would save that.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 140,
+      "title": "The review runs the whole suite on each look, though the pull request's job already ran it",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Saving. In #89 the whole suite ran three times: in check (7m49s), in the first review (7m54s) and in the second review (8m06s), all passing. The second review followed a one-commit fix to a script and a stylesheet; its own record shows it also ran the targeted tests with the condition taken away. The review stage read 13.4M tokens in all (92 messages, about 145,000 each), of which the waits on the suite are messages that only waited. What to change: let the review take the pull request's own job result for the head (the first review already cites run 45742112689 for the owner's test) instead of running the whole suite itself, and keep the targeted runs by hand.\r\n\r\nFrom the run on #89.\r\n",
+      "seen_again": 3,
+      "comments": [
+        {
+          "created_at": "2026-11-26T07:09:34Z",
+          "body": "Seen again in the run on #91.\r\n\r\nSaving. In #91 the whole suite ran 6 times: build (3s), check (7m00s, 4m25s failed, 8m10s) and review twice (8m06s, 8m38s). The review stage read 9.77M tokens over 68 messages (about 143,000 each), and the two suite runs were waits. Change: as in the first report, let the review take the pull request job's result for the head.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:31Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen again on #213: the review ran the whole suite once more, 5m 31s (digest: the suite ran 5 times, 4 of them before the review), though the pull request's job had already run it on the commit.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:36Z",
+          "body": "Seen again in the run on #227.\r\n\r\nOn #227 the whole suite ran 3 times: build (0m 02s), check (8m 18s), and review (8m 23s), all passed. The check and the review each ran the suite once, 16m 41s together, and the review's second look came after the pull request's job had passed the same commit.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 143,
+      "title": "Shape has no step that holds an idea against the owner's tests that read what it changes",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault: Shape's steps name no step to read the owner's tests that read the part the idea changes. On #90 the verdict \"It would change what one of the owner's tests says\" could only be found by grepping `owner_tests/` for the growth cell: sentences 1 and 3 of `owner_tests/test_a_board.py` hold the \"Stars gained\" column to `gained_1_day` as one figure, and the idea's cell fails both. The run stopped for the owner on exactly this. A step \"Find the owner's tests that read what the idea changes, and hold the idea against them\" in `docs/workflow/shape.md` would make it a check and not a find, and could run before the prototype and the measuring (Shape cost 5,390,490 tokens, 45 Opus high messages in one fresh agent, 4,844,496).\r\n\r\nFrom the run on #90.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-27T17:43:34Z",
+          "body": "Seen again in the run on #90.\r\n\r\nRun 57 (#90) is a third case of this gap, and it cost an owner round trip.\r\n\r\nFault: Shape's steps do not say to run the owner's tests against the throwaway prototype. The owner's sentence 14 (`owner_tests/test_the_filter_and_an_opened_row.py`, `test_each_order_puts_the_rows_in_that_order`) reads the \"Stars gained\" cell with `number()` in `owner_tests/scenario.py`, which keeps every digit of the cell. The two earlier plans on #90 missed it, so the owner's `Allowed:` line was built without that file. It was found only when every owner's test was run against the prototype (43 ran, sentences 1, 3 and 14 failed), and the issue went back to the owner a third time for a path the first Shape could have named.\r\n\r\nFault: the run's brief to Shape restated the earlier plan's account of which owner tests the change touches. The stops of 26 and 27 November and the owner's answer were each made on that account. Nothing lists which owner tests read which part of a page; a search of `owner_tests/` for the column's heading is what found the test.\r\n\r\nWhat to change: a Shape step that runs the owner's tests against the prototype, or a script that lists the owner's tests reading a named part of a page, and a brief that does not carry an earlier plan's list as settled.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 149,
+      "title": "An empty board's cell in History loses the hover edge to the rule that restores the focus ring",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. In #91 the second review passed with one finding left standing: in `sitebuild/templates/site.css:412`, an empty board's cell in History no longer shows the hover edge. `.cal a.shade-0:not(:focus-visible, .newest)` outweighs `.cal a:hover` at line 414, so its `box-shadow: none` wins under the pointer, where every other link of the calendar draws `inset 0 0 0 1px` in `--text`. A test could catch it: in `tests/test_history_calendar.py`, point at a board's cell and at an empty board's cell, wait for the transition, and expect the same edge on both. Wrapping the `:not()` in `:where()` would give the edge back. This is a left-standing finding of the shipped feature, not of the scripts.\r\n\r\nFrom the run on #91.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 161,
+      "title": "A run whose Shape stops on a fix outside the repository meets gaps in the stop path and the stage steps",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: no reason under \"Needs the owner\" fits an idea whose fix is the owner's own step outside the repository\r\n\r\n#146's recommended fix is two settings in Cloudflare's dashboard, which RUNBOOK.md gives to the owner alone. The Shape agent stopped on \"it touches a guarded path\" and \"it goes against a decision record\", which fit its other ways but not the recommended one. The Sort agent saw the same and said the idea should be split. Change: add a reason to docs/workflow/README.md for a fix that is the owner's step, and say what Sort does with such an idea (split it, or send it to the owner before Shape).\r\n\r\n## Fault: the plan's form asks for criteria and proofs on a verdict that is not Go, without saying whose they are\r\n\r\nThe plan on #146 gave criteria and proofs for what would be built once the owner answers, which the form does not say to do. Cost: part of Shape's 21,601 output tokens went on a plan for work that did not run. Change: say in the plan's form what a stop's plan holds, or that it may be short.\r\n\r\n## Fault: \"Follow no link but the page's own address on risingrepos.com\" leaves unclear whether Shape may read a vendor's documentation\r\n\r\nShape read developers.cloudflare.com (3 WebFetch calls in the digest), because the verdict turned on it: a `Cache-Control: no-transform` header would stop both injections but also Cloudflare's compression. The rule reads as being about links in the issue, and does not say so. Change: state what Shape may read for the facts a verdict turns on.\r\n\r\n## Fault: \"As each stage begins, run `sitework stage <name>`\" does not say whether the run or the fresh agent runs it\r\n\r\nTwo agents took it for the other's: the run ran `sitework stage shape` before starting the Shape agent, and the Shape agent did not run it. Change: name who runs it in the stage's instructions.\r\n\r\n## Fault: a run that stops at Shape leaves a pushed branch with no commits and no step to deal with it\r\n\r\nThe branch for #146 was made and pushed before Shape, and stays on GitHub with no commit after the stop. The workflow names no step for it. Change: say whether the branch is made after Shape's Go, or deleted on a stop.\r\n\r\nFrom the run on #146.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-27T14:15:42Z",
+          "body": "Seen again in the run on #90.\r\n\r\n## Fault: a plan that stopped at Shape is not re-checked when the run takes it up again\r\n\r\nRun on #90 (taken up again after the owner answered a stop at Shape). \"Stopping for the owner\" says the next run carries on from the stage that stopped, and not whether Shape is redone by a fresh agent or the run edits the plan itself, nor that the plan's line ranges and weights must be re-checked. The branch had no commits of its own, and main had moved 47 files since the plan (page.html, board.html, site.css, __init__.py). The plan's \"For Build\" missed `sitebuild/agent_copy.py` (ADR 0010), which reuses `gained()` and is held to the page's cell by a test. The run chose a fresh Shape agent (74 messages, 10,301,858 tokens, Opus at high effort); this run's brief asked for the re-check, the document does not.\r\n\r\nWhat to change: say in \"Stopping for the owner\" who redoes Shape on a re-run, and that it begins by diffing main against the plan's base and re-measuring.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:43:35Z",
+          "body": "Seen again in the run on #90.\r\n\r\nRun 57 (#90) met one more gap on the stop path.\r\n\r\nFault: the earlier stopped run, 50, left its worktree on `agent/90-show-the-two-day-gain`. It was clean and \"Start a run\" covered it, but every stopped run leaves its branch held this way, so the next run on the same issue starts by finding it. Nothing in the stop path releases the branch or says that it stays.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 164,
+      "title": "The review left standing a test that cannot fail on its named assertion in tests/test_baseline_table.py",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the test for criterion 4 of #147 cannot fail on the assertion it is named for\r\n\r\n`tests/test_baseline_table.py:170`: the assertion `ownerIsLink` can never be the one that fails. The measuring script reads only the link's text, so an owner moved out of the link crashes the script at `chars[slash].line` before any assertion runs. The review found this and the pull request shipped with it (\"Findings left standing\" of the Shipped note). The test that would catch it reads the whole row header (`th`), not only the link, so that an owner outside the link reaches `ownerIsLink` and fails there. Cost: the test holds the fault by crashing, not by the sentence it names, which AGENTS.md's \"A new test earns its place\" asks of it. What to change: the reading in the measuring script, and a step in the review or the check that takes each new test's condition away and looks at which assertion fails.\r\n\r\nFrom the run on #147.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 165,
+      "title": "Shape and Confirm leave three steps unassigned or out of order: the stage mark, the branch before close, the digest for the Shipped note",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: Shape's document does not say who marks the stage with `sitework stage shape`\r\n\r\n\"Sort\" gives that step to the run, and \"Shape\" is silent, so the Shape agent left it to the run. Say in docs/workflow/README.md which of them runs it.\r\n\r\n## Fault: Confirm does not say to leave the feature's branch before `sitework close`\r\n\r\n`sitework close` removes the branch in the checkout too. The run switched to a detached origin/main first in case close refused to delete a checked-out branch. One line in the Confirm steps, or the script switching itself, would spare the guess.\r\n\r\n## Fault: the Shipped note asks for the tokens of each stage, which only `sitework digest` gives\r\n\r\n`sitework digest` is a Look back step, so the run made the digest early to read the figures (its second run is the digest-pre file). Confirm took 7 messages at 158,525 tokens read each, 1,112,537 in all. Either the note's token line moves to the Look back, or Confirm is told to run the digest and how.\r\n\r\nFrom the run on #147.\r\n",
+      "seen_again": 3,
+      "comments": [
+        {
+          "created_at": "2026-11-27T02:45:33Z",
+          "body": "Seen again in the run on #35.\r\n\r\nTwo more unassigned or unclear stage marks, from the run on #35.\r\n\r\n**Fault: who runs `sitework stage shape`.** docs/workflow/README.md, \"Start a run\", says to run `sitework stage <name>` as each stage begins, and \"Shape\" says the run starts a fresh agent for it. Neither says whether the run or the Shape agent marks Shape. The Shape agent (65 messages, 6,754,008 tokens) did not run it and left it to the run.\r\n\r\n**Fault: where Build ends.** \"Build\" says it is done when `sitework check --issue <issue>` passes, but \"Check\" is the stage that runs it, and the run marks `sitework stage check` before the first full check. So the digest's Build time ends at the first check, not at the one that passes. Which the digest wants is not said.\r\n"
+        },
+        {
+          "created_at": "2026-11-27T17:22:55Z",
+          "body": "Seen again in the run on #185.\r\n\r\nFault. On #185 docs/workflow/README.md says \"As each stage begins, run `sitework stage <name>`\" but not whether the run or its fresh Shape agent marks `shape`. The Shape agent did not run it and left it to the run. Change: name who marks each stage that a fresh agent carries out.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T01:48:26Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen on #213: the Shape agent's brief says to run `sitework stage <name>` as each stage begins, but the Shape section does not say whether the Shape agent or the run marks `shape`. The Shape agent left it to the run because its brief did not ask for it.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 181,
+      "title": "README's pinned-version steps leave the uv version to lock with and the order of checking and syncing unsaid",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault: the uv version to lock with cannot be had from the instructions.\r\n\r\nREADME.md, \"Changing a pinned version\", says to lock with the uv that `deploy.yml` names (0.13.6, line 51), but the machine's uv is 0.11.6 and nothing says how to run 0.13.6. Build, adding Pillow, and the Shape agent both met this. The run worked out `uvx --from uv==0.13.6 uv lock`, after checking `PyPI:uv==0.13.6` with the downloads checker.\r\n\r\nFault: the order of checking and syncing is easy to get backwards.\r\n\r\nThe same section says to check `uv.lock` before running `uv sync`. The natural command, `uv run python <checker> uv.lock` without `--locked`, syncs the changed lock first and so installs the new package before it is checked. Pillow had already been checked by `--package`, so nothing unchecked was installed, but the order was nearly lost.\r\n\r\nWhat to change: in that README section, give the exact command for the pinned uv, and give a checker command that does not sync (`uv run --locked` refuses a changed lock; the system Python, or `uv run --no-sync`, does not sync).\r\n\r\nFrom the run on #35.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 182,
+      "title": "A plan can fail on a criteria row's colon and on a second list of built files, neither of which is named",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault: `sitework criteria` rejects a row whose colon does not follow `looked at` at once.\r\n\r\nThe first plan of #35 wrote row 10 as `looked at, at Confirm: ...`. `sitework criteria` read it as a row that names no test and nothing looked at: the parser takes only a row that begins `looked at:`. Neither its message nor \"The plan\" in docs/workflow/README.md says the colon must follow at once. The plan was reworded in the revision, so the Shape agent's plan was written twice. What to change: say it in \"The plan\", or name the form in the parser's message.\r\n\r\nFault: a new kind of built file has two lists to change, and the plan named one.\r\n\r\nThe first full `sitework check --issue 35` took about 10 minutes and failed on one test, `tests/test_published_boards.py`, which lists every file the build writes from `site-data/`. The plan's \"For Build\" named only the list of the same in `tests/test_build.py`. The check was then run again (9m 44s, then 10m 31s, three full runs in all). What to change: have Shape name both lists when a change adds a built file, or have one list that both tests read, or offer a way to run only the tests that build.\r\n\r\nFrom the run on #35.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 189,
+      "title": "The page limit is written in eight places and an owner's answer changes only one",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the page limit is written in eight places, and an owner's answer changes one\r\n\r\nOn #90 the owner raised the page limit from 500,000 to 515,000. 500,000 is written in `tests/test_page_weight.py`, `owner_tests/test_what_the_site_promises.py` (`PAGE_LIMIT`) and its sentence 29 in `owner_tests/README.md`, `STANDARDS.md` P4, `AGENTS.md`, `sitework/weigh.py`, `docs/workflow-plan.md`, and `README.md`. The first Shape's question offered an `Allowed:` line that named one of them. The answer raises the limit in the test alone, so the rest keep saying 500,000, and sentence 29, \"No page is over 500,000 bytes\", becomes untrue of the live 12 August 2026 page (509,515 bytes) while its test, which measures only made-up boards, still passes. Most of these are guarded paths.\r\n\r\nWhat to change: hold the number in one place that the others read or are tested against (a test like `tests/test_runbook.py` for the table), and have Shape's stop question list every place a limit change reaches.\r\n\r\nFrom the run on #90.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 192,
+      "title": "The Shape tools hold a changed owner's test to nothing, and the plan has no step for guarded lines left out of date",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: sitework altered-tests, new-tests, and criteria do not say how they treat the owner's tests\r\n\r\nSeen at Shape and again at Review on #146. The change took the pass-over of the host's scripts out of sentence 26, an owner's test in owner_tests/test_what_the_site_promises.py. `sitework altered-tests` printed \"no existing test was altered or removed\", and the review was given that as the account of altered tests. `sitework new-tests` on a scratch commit printed \"the change adds no test\" and exited 0. So no check held a changed owner's test to anything. Neither `--help` says whether owner_tests/ is counted, or what becomes of a test whose body changes without its name changing. Shape found it only by trying a scratch commit.\r\n\r\nCost: Shape's second shaping spent a scratch commit to learn it, and Review had to name it by hand.\r\n\r\nWhat to change: in the scripts, count owner_tests/ and a changed body, or in their `--help` say that they do not.\r\n\r\n## Fault: sitework criteria --plan reads any backticked test in a looked-at row as proof\r\n\r\nFor #146, rows 1 and 2 named sentence 26 in backticks inside a `looked at:` proof whose claim was that it passes on the live site, or fails on a page with the host's scripts put back. `sitework criteria` printed \"proven by\" for both, on a local pass that shows neither. `--help` does not say how a row is read. Shape rewrote the rows to name the test without backticks.\r\n\r\nWhat to change: say in `--help` and in the plan's form how a row is read, or have the script read a proof only from the part of the row that says so.\r\n\r\n## Fault: the plan has no place for guarded lines a change leaves out of date, and no step searches for them\r\n\r\nThe first shaping of #146 (2026-11-26) named two files for the owner's `Allowed:` line. `sitework guard` refuses these outside that line, and the owner answered a narrower question than the change: owner_tests/README.md lines 164 to 166, evals/site/limits.json line 25, docs/adr/0004-a-page-holds-everything-it-needs.md lines 28 to 29. The review then found a fourth that the plan's \"Out of scope\" did not list, tests/test_site_eval.py line 39 (the docstring of `TAG`). The Shipped note lists all four under \"Guarded lines left out of date\". Related to #122 (owner's tests README left out of date).\r\n\r\nWhat to change: add to Shape a step that searches the guarded paths for each statement the change makes untrue, and a place in the plan's form for them. Also, \"The guarded paths\" in docs/workflow/README.md and AGENTS.md do not say that `sitework guard` treats tests/test_site_eval.py as a check that holds the guards, which Shape learned only by asking the guard of a scratch commit.\r\n\r\n## Fault: Shape's first criterion was never tried in a browser\r\n\r\nThe first shaping's criterion 1 asked that a page that is not found log no console error. Chrome logs \"Failed to load resource: the server responded with a status of 404\" for any page that rightly answers 404, so the criterion could not be met. Shape's step 2 says to reproduce, and the criterion was written without running it. The owner's answer waited on a criterion that could not hold, and this run shaped again (Shape 6,314,707 tokens in this run).\r\n\r\nWhat to change: Shape runs each criterion that names a browser reading, once, before the plan is posted.\r\n\r\nFrom the run on #146.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-28T04:04:08Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214, in the \"Guarded lines left out of date\" of the Shipped note: `STANDARDS.md:286` (P13) names \"the worked example of How it works\" among the drawings the reviewer holds to saying in words what they show. The change turned that example into a readout of figures, and the page's drawing became the flow diagram, so the line was left out of date. Neither the plan's form nor Shape's steps asked what a guarded file says about the part being changed. A search of STANDARDS.md and the other guarded files for the name of what the change replaces, at Shape, would have found it.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 193,
+      "title": "The review of #146 left two gaps in sentence 26 and the policy test that a check could hold",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Both findings were left standing by a review that passed. Each is a gap a check could have found.\r\n\r\n## Fault: sentence 26 refuses a host's script only where the page's policy covers it\r\n\r\nowner_tests/test_what_the_site_promises.py lines 108 to 109. The policy is a `<meta>` tag (sitebuild/templates/page.html line 20) and governs only what follows it. The review served the built pages with one inline script put first in `<head>` that sets `window.__CF$cv$params` and loads `/cdn-cgi/challenge-platform/scripts/jsd/main.js` from the site's own address: nothing was refused, and sentence 26 passed on the head. Criterion 2 (\"an inline script the build did not write\") holds only for a script placed after the policy. The case in the issue, both scripts before `</body>`, is held.\r\n\r\nTest that would catch it: sentence 26 also holding that each page runs only the one script the build wrote, or that no request goes to `/cdn-cgi/`. It is an owner's test, so the owner directs it. (The issue's own wording asked for a check that fails on any console error, which sentence 26 does not read either.)\r\n\r\n## Fault: the test criterion 5 names strips any connect-src before it compares the policy\r\n\r\ntests/test_old_board.py lines 193 to 194: `re.sub(r\" (script|connect)-src [^;]*;\", \"\", policy)`. With `connect-src https://cloudflareinsights.com;` put into the template, the built 404.html carried it and all five tests of `ThePolicy` and all eight of tests/test_page_weight.py passed. The gap predates this change, which does not touch the policy.\r\n\r\nTest that would catch it: a page whose `fetches` is false has no `connect-src` directive at all.\r\n\r\nFrom the run on #146.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 194,
+      "title": "Pick up does not say an answered stop is shaped again, and Build has no way to run a scratch server or see a whole failure",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the workflow does not say that an answered stop at Shape is shaped again, or how the old plan comment is replaced\r\n\r\nOn #146 `sitework pickup` printed `take_up: answered` with the plan's verdict \"Needs the owner\". The document does not say plainly that such an issue is shaped again, nor how the earlier plan comment is edited. The run inferred it (\"carries on from the stage that stopped\", then `sitework comment <n> plan --file`). Say it in docs/workflow/README.md.\r\n\r\n## Fault: no way to start and stop a scratch server in Build\r\n\r\nA throwaway server started in the background with `(cmd &)` from Bash could not be stopped: `pkill` is absent in Git Bash, and stopping it by command line through PowerShell matched the shell that ran the stop (the digest shows TaskStop called twice). The document gives no way to start and stop one. A small command that serves a folder and prints its stop command would remove the guesswork.\r\n\r\n## Fault: a failing owner's test prints only the first element of a long list\r\n\r\nThe test for sentence 26 prints `[1121 chars]` in place of the refusals it names. Seeing every refusal took a wrapper that sets `unittest.TestCase.maxDiff = None`. Build was 15 messages in a run of 122 Bash calls. Either the test sets `maxDiff = None` (the owner directs that), or the Build document names the wrapper.\r\n\r\nFrom the run on #146.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-27T16:40:38Z",
+          "body": "Seen again in the run on #148.\r\n\r\nRun on #148: a plan stopped for the owner went stale while it waited. Room on the heaviest board day fell from 818 bytes to 85 between the first Shape (21b1eea) and this run (ecec777), because main added the card tags (#35) and the \"For agents\" link (#178), about 730 bytes to every page. Nothing in \"Start a run\" or pick up says that a plan taken up again after an answer must be weighed again. This run had a fresh Shape agent do it: 6,028,800 tokens for a plan that changed in one criterion and its budget. Saying so in pick up would let the run expect it.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 198,
+      "title": "Shape is not told that a test name over 111 characters fails the lint",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the plan's test name went over the lint's line length\r\n\r\nThe plan named a test whose name, with `    def ` and `(`, is 127 characters, over the lint's 120. Build had to rename it and edit the plan's proof row, which is a second edit to a plan that was already posted. Shape's brief could tell it that a test's name has at most 111 characters, or `sitework` could check a plan's test names against that length before Build starts.\r\n\r\nFrom the run on #148.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 201,
+      "title": "Pick up claims an idea without weighing the room left under the page limit",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Fault. On #185 pick up claimed the idea although the heaviest built page (days/2026-08-12) had 85 bytes of room under the 500,000-byte limit, so no stylesheet change could pass. Neither pick up's health check nor the idea agent weighs room before an idea is approved or claimed. A whole Shape (about 16 minutes, 7,103,048 tokens, 56 Opus high messages in one fresh agent) went to finding it, and the run stopped for the owner. Change: have pick up run `sitework weigh` on the current main and refuse or flag an idea that adds page weight when room is under a small margin, and give the idea agent the same figure.\r\n\r\nFrom the run on #185.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-27T19:43:40Z",
+          "body": "Seen again in the run on #186.\r\n\r\nRun on #186, two more cases of an idea's claims about the page budget going stale or being unmeetable:\r\n- The idea's criterion \"the served HTML of / does not grow\" cannot hold as written: README.md, \"The pages\", says the stylesheet and the one script are inlined in every page, so any line added to the script or stylesheet grows the root. Shape sharpened the criterion to the rows' markup.\r\n- The idea quoted AGENTS.md as saying the root was within about 4% of its limit, true before #184 raised the limits a day after the idea was written. Shape measured again with `sitework weigh`, so nothing was lost.\r\nThe idea agent's brief could say that the script and stylesheet are inlined, and that it should cite a measure it took rather than a document's words.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 205,
+      "title": "The plain check before each commit cannot finish on this machine and the plan's proofs miss existing tests",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: AGENTS.md asks for the plain `sitework check` before each commit, and the workflow's rules have no place for it\r\n\r\nSeen on #186. The plain check, run in the foreground as AGENTS.md (\"Run it before each commit\") says, outran the shell's 600 s limit. When the harness moved it to the background, the owner's tests it was running were killed (exit 143, socket.send() errors). A second plain check in the background was stopped by the harness for low memory. The run fell back to Build's own gate, `sitework check --issue 186`, which passed, and left the whole suite to the pull request's job. The first `sitework confirm` was also stopped for low memory and passed on the second try. The harness notice says not to start the command again unless asked, while the workflow's five rules say to wait a minute and run it again. The run followed the workflow.\r\n\r\nCost: the build stage's whole suite ran 10m 16s, then a failed run of 5m 34s; the check stage ran it twice more (7m 22s, 4m 54s). Together with the low-memory stops, about 28 minutes of suite time and a repeated confirm.\r\n\r\nChange: in docs/workflow/README.md, say that Build's gate is `check --issue`, that the plain check is not run before a commit in a run (or is run in the background from the start), and that a low-memory stop is followed by the rule's wait and rerun, naming the harness notice. AGENTS.md's line could point to the same.\r\n\r\n## Saving: the plan's proof names tests that do not hold the criterion (two findings left standing)\r\n\r\nThe \"Shipped\" note's findings left standing on #186:\r\n- `tests/test_page_weight.py:267`. The plan's proof of criterion 11 names the largest-board test and the 713-row gzipped root, and neither holds the heaviest real board day. `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit` would catch a page over the limit and the suite runs it.\r\n- `sitebuild/templates/site.css:277`. The plan's proof of criterion 12 names the contrast and hue tests, and neither sees which colour the count is set in. `tests/test_colour.py::TheColours::test_the_page_sets_text_only_in_those_colours` would catch a count in another colour and the suite runs it.\r\n\r\nWhat to change: Shape's plan step could search the tests for the one that holds each size and colour criterion, with `grep` on the page-limit and colour tests, before naming a proof, or the plan template could list these two as the usual proofs of a size and a colour criterion.\r\n\r\nFrom the run on #186.\r\n",
+      "seen_again": 1,
+      "comments": [
+        {
+          "created_at": "2026-11-28T04:04:12Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214, two ways. (1) The pull request's job on d1bf81c failed three tests of the whole site that the machine's check does not run, each still holding How it works to its prose or to the theme alone. The check stage's whole suite then took 4m 56s (failed), 5m 33s and 7m 16s. (2) docs/workflow/reviewer.md, \"The owner's test for something new\", step 2, says the pull request's job runs in about four minutes and is to be waited for in the foreground. The job on d1bf81c took about nine minutes (run 46101221984), and `sitework job 220` on the reviewer's commit 90a75b6 ran past the shell's ten-minute limit and went to the background; that job (run 46103054021) took about twelve minutes and passed. The document's figure is out of date, and the foreground wait cannot hold.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 210,
+      "title": "Browser tests have two unwritten traps, and the review of #187 left three gaps in baseline.js",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the agents' browser tests have two traps that are not written down\r\n\r\nIn writing a browser test of the page for #187, Playwright's `page.wait_for_function` was refused by the page's Content-Security-Policy (no `'unsafe-eval'`), and `page.clock.set_fixed_time`, which `ChartTest.baseline` uses, holds `performance.now()` still, so a frame sampler that stops after N ms never stops. Neither is written down for the agents' tests. Build lost two runs of `tests/test_baseline_chart.py` (673 lines, the file read most often, 5 times) finding each. Change: a line in the documents that Build reads, naming both, and the way to wait that the policy allows.\r\n\r\n## Fault: the review left a gap that a check could have found, in `sitebuild/templates/baseline.js`\r\n\r\nThe review passed with three findings that do not block (the \"Shipped\" note lists the first under \"Findings left standing\"). Each is tied to the commit bf48b02.\r\n\r\n- `sitebuild/templates/baseline.js:71`: no test runs the removal of a mark the script no longer needs (`marks.pop().remove()`). With `.remove()` taken away, the test of criterion 9 still passed, since no board in the tests gives the script fewer groups than the build wrote marks. The test that would catch it: a made-up board with three top dots 10 px apart in a row, run through `tests/test_baseline_chart.py::TheRanksMarks::test_each_of_the_first_five_ranks_is_named_once_and_ranks_share_a_mark_only_when_their_dots_touch` at 390 x 844, where a mark left behind would name its ranks a second time.\r\n- `sitebuild/templates/baseline.js:77-78` sets each mark 10 px from its dot, and `site.css:206` (`translate(10px, -50%)`) sets the build's fallback mark 10 px from its dot. The same choice is made in two places (C17), and a change to one leaves the marks with and without the script at different gaps. A test that compares the two offsets would hold it.\r\n- `sitebuild/templates/baseline.js:93`: `var at` in the loop that places the marks shares its name with the find field's match index at line 27, in the same closure. Nothing breaks. A lint rule against shadowing, or another name such as `spot`, would avoid it.\r\n\r\n## Fault: `sitework confirm` can be stopped by the harness for low memory after the deploy uploaded\r\n\r\nOn #187, `sitework confirm 187` was stopped once by the harness for low memory (5 GB free of 32 GB after), after the deploy had uploaded, and passed on the second try (the digest's \"Checks that failed\"). The confirm stage read 238,235 tokens per message over 11 messages. What was seen is a stop with no word of what to do next; a line in the confirm document saying that running it again is safe would spare the wait.\r\n\r\nFrom the run on #187.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-28T01:48:33Z",
+          "body": "Seen again in the run on #213.\r\n\r\nSeen on #213, a browser-test trap that was unwritten: the thirteen new tests of `tests/test_search_in_the_day_bar.py` each built the site and opened a Chrome of their own, and the pull request's first job was cancelled at the build job's old 10-minute limit, in \"Run the checks\". Sharing one build and one Chrome brought the job to 538 s. Nothing in the documents says a browser test class should share its build and its Chrome. (The limit itself was since raised to 20 minutes by the owner's b53279e, so only the missing advice remains.) Also on #213, the review's first look found two new tests that could not fail: `tests/test_day_bar.py:31`, whose room was read from a flex item that cannot be narrower than its parts, and `tests/test_search_in_the_day_bar.py:212`, whose \"stays the same\" proof passed with `gap: inherit` or `nav` taken from site.css lines 139-155. Both were mended before the pass.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:31Z",
+          "body": "Seen again in the run on #227.\r\n\r\nTwo more traps in browser tests, met on #227.\r\n\r\n- The first, red run of the 18 new tests through Playwright hit the shell's 15-minute timeout: each click on a switch that did not exist yet waited Playwright's default of 30 seconds. The run set `page.set_default_timeout(10_000)` in the new file's `open()`. The shared helpers in `sitework.layout` could set a shorter default for every test, or the document could say to.\r\n- docs/workflow/README.md, \"A script of your own that opens a built page\", does not say the page's Content-Security-Policy refuses `page.wait_for_function` with a string (EvalError, 'unsafe-eval'); a script has to poll with `page.evaluate`. It cost Shape one run of its measuring script.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 218,
+      "title": "docs/workflow/README.md names no route for an idea the owner directs",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: no line says how an owner-directed idea enters the queue\r\n\r\nThe run on #213 was started by the owner in a working session, who asked the agent to file the idea and carry it to the live site. docs/workflow/README.md says \"The run never applies `approved` and never files an idea\" (line 291) and names no route for an idea the owner directs. The agent filed it with both labels and claimed it at once with `sitework pickup --claim`, before the schedule could. That worked, and cost the run its pick up stage's reading (4,808,151 tokens) to find out. The document could say that route is allowed, who applies `approved` in it, and that the claim follows at once.\r\n\r\nFrom the run on #213.\r\n",
+      "seen_again": 2,
+      "comments": [
+        {
+          "created_at": "2026-11-28T04:04:10Z",
+          "body": "Seen again in the run on #214.\r\n\r\nSeen again on #214: the owner filed and approved the idea in a working session, and the run claimed it with `sitework pickup --claim` straight after #213's run. The digest's pick up stage therefore counts the whole of that session: 117 messages, about 244,633 read by each, 28,773,949 tokens, 27% of the run's 107,243,245, and the suite ran three times in it (10m 24s, 11m 50s, 10m 45s). Its largest result was an Artifact call of 41,032 characters.\r\n"
+        },
+        {
+          "created_at": "2026-11-28T09:13:26Z",
+          "body": "Seen again in the run on #227.\r\n\r\nThree more faults of the owner-directed route, met by the run on #227 (the owner chose the idea in a working session).\r\n\r\n- `sitework pickup --claim` takes no issue number. It claimed #221, the idea approved earliest, and posted `picked up` on it, though the owner meant #227. No command put it back: `sitework release 221` refused (\"#221 is in no group\"), `sitework comment` cannot post `released`, and `sitework sort 221 --lead 227` refuses a lead with no partners. The run called `issue.send_back(221, 227, ...)` from the checkout at the owner's word, and the owner had the `approved` label put on #221 again. A way for `pickup` to claim the idea the owner names, and a release for an idea claimed alone, would spare this.\r\n- Shape's verdict was Needs the owner, and the owner was in the session to answer at once. The document's only path is `sitework stop`, which ends the run and asks for a look back and a new run. The run instead had the owner's `Allowed:` line posted at the owner's word and edited the plan's verdict to Go with `sitework comment 227 plan`. The document could say what an answer given in the session does.\r\n"
+        }
+      ]
+    },
+    {
+      "number": 222,
+      "title": "Build and the scratch folder: a renamed test is refused as new, and one stage's file overwrote another's",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: `sitework new-tests` reads a renamed test as a new one and the workflow does not say what to do\r\n\r\nIn the run on #214, the test that held How it works to the theme alone (in `tests/test_old_board.py`, \"carry the theme alone\") was renamed because the change made its old name untrue (the page now carries its examples). `sitework new-tests` read it as a new test and refused it, since the part it kept passes on the commit before. The way through was a \"stays the same\" criterion, number 21, added to the plan at Build. Neither AGENTS.md (\"A new test earns its place\") nor the workflow's Build section says what to do with a test that is only renamed. Cost: a plan rewrite in Build and a refused check (Build 50 messages, about 422,777 read by each). Change: in the Build section or Shape's steps, say that a renamed test is held by a \"stays the same\" criterion, or let `new-tests` match a renamed test to its old body.\r\n\r\n## Fault: the run's scratch folder is shared by every stage, and one stage's file overwrote another's\r\n\r\nIn the run on #214, Shape handed back `look.py` in the run's scratch folder, and the run's own picture script of the same name overwrote it. Change: in how the stages are started, give each stage and agent its own sub-folder of the scratch folder.\r\n\r\nFrom the run on #214.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 223,
+      "title": "The review of #220 left four findings standing in the How it works diagram that tests could hold",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "Four findings of the review of #220 (How it works flow diagram) that the \"Shipped\" note lists under \"Findings left standing\", each one a check could hold.\r\n\r\n## Fault: the diagram's wrapper class `how` is also the bar's link class\r\n\r\n`sitebuild/templates/how-it-works.html:36` and `sitebuild/templates/site.css:471`. The wrapper takes the class `how`, which the site's bar gives its How it works link (`sitebuild/templates/page.html:57`), so the diagram's rules (grid, gap, padding, and two columns from 1,100 px at `site.css:550`) reach that link; only the bar's more particular rule (`site.css:120`) keeps it from showing. Test: in `tests/test_how_it_works.py`, that no class the diagram's rules name is carried by an element outside the diagram.\r\n\r\n## Fault: the template works out Breaks out's star band by its own loop\r\n\r\n`sitebuild/templates/how-it-works.html:35` finds the band 4,200 stars falls in, though `band_name` (`sitebuild/__init__.py:465`) already does it (C17). `tests/test_how_it_works.py::TheExamples::test_when_the_page_opens_breaks_out_is_chosen_its_path_lit_to_on_the_board_and_its_figures_shown` repeats that loop. Test: expect the label \"3k–10k\" itself from the example's bands.\r\n\r\n## Fault: with scripts off a sentence speaks of examples the reader cannot choose\r\n\r\n`sitebuild/templates/how-it-works.html:45`. The heading \"Follow an example\" is `js-only`, but \"Each assumes a count every day, no large loss, and a complete snapshot.\" still shows. Test: in `tests/test_how_it_works.py::TheDiagramOnScreen::test_with_scripts_off_the_whole_diagram_and_breaks_out_show_and_no_example_button_does`, that the sentence is not shown.\r\n\r\n## Fault: the sticky examples column hides the foot of Breaks out's verdict on a short window\r\n\r\n`sitebuild/templates/site.css`, the 1,100 px rule for `.examples` (`position: sticky`, 88 px from the top). With Breaks out chosen the column is 597 px tall, so on a window shorter than about 685 px the foot of the verdict stays out of sight while it sticks: at 1366x657 it spans 575 to 668 px, and first shows at a scroll of about 1,960 px on a 3,061 px page. Test: a Chrome test at 1366x657 that the verdict is in the window; sticking only above some window height would fix it.\r\n\r\nAlso, from the review, not held by a check: B5 asks the pull request to say what the new part adds to the look, and STYLE.md leaves out the upper-case Rising Mono labels at 0.08em letter-spacing, the 52 px indent, and the 31 px spine.\r\n\r\nFrom the run on #214.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 229,
+      "title": "Sort's grade misses the guarded standards a change contradicts, and the pictures show only the first view",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: Sort's grade does not weigh a change against the guarded standards and records\r\n\r\nOn #227 Sort's grade said the change touched no guarded path. The issue's Details named only a sentence of README.md about the browser's storage. STANDARDS.md B8 and docs/adr/0004 both say the script stores one thing in the browser, the theme, and both are guarded paths. Nothing before Shape looked for the standards and records that a change of storage contradicts, so approval and grade went ahead, and Shape then had to stop with Needs the owner. The owner was present and allowed it, but a run that began unattended would have stopped after Pick up and Sort had cost 23,294,960 tokens between them (18,380,575 and 4,914,385). Sort could grep the standards and the records for the thing the idea changes (storage, requests, scripts) and grade by what it finds.\r\n\r\n## Fault: The pull request's pictures show only the page as it first opens\r\n\r\n`sitework pictures` and the PR job's `pictures` take each page as it first opens. For #227, which adds a second view of a board shown by `?view=cards`, that is the list, so neither picture set shows the change. The run built the site in its own folder, took two pictures with `?view=cards`, and kept them on a prototype branch to link from the pull request. The Shipped note says this too. `pictures` could take a query or a script's state for a page, so that a change to a view is shown in its own view.\r\n\r\nFrom the run on #227.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 232,
+      "title": "The review of #221 left a focus ring cut on the left of the line of earlier boards that a phone test could hold",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the review left standing a focus ring cut on the left of the line of earlier boards\r\n\r\n`sitebuild/templates/filters.js:471-483`, with `tests/test_opened_row.py:245-264`. The script gives the line of earlier boards 4 px of room under it, so that the link's focus ring is whole inside `.more-days-wrap`, which scrolls sideways and cuts what falls outside it (`site.css:372`). It gives no room on the left. On a phone the one-board wording wraps so that \"History\" starts a line at the part's left edge, and the ring's left 4 px is cut. On the 26 Nov 2026 board that is 13 of the 122 rows with a line at 390 px, and 87 at 320 px. The phone test passes only because its one example, the 14-board line, wraps elsewhere. Run on the one-board line (\"And 1 board before 28 Oct, on 7 Aug 2026. Its best rank on any board: 11.\") it fails at 390 px with `77 not greater than or equal to 80.5`. The review passed with this as a finding that does not block (the board-day links of the table above sit at the same edge). What to change: give the line room on the left as well as under it, and run `test_on_a_phone_the_line_of_earlier_boards_is_whole_and_the_page_does_not_scroll_sideways` on the singular wording as well as the plural, at 390 and 320 px.\r\n\r\n## Fault: the line's room is set from the script and is invisible to `sitework layout-report`\r\n\r\n`sitebuild/templates/filters.js:477` sets `before.style.paddingBottom` from the script and not in `site.css`, so that criterion 9 holds (the stylesheet is on every page). The value is on the STYLE.md scale, but `sitework layout-report` does not see it, and the next change to the opened row has to find it in the script. This is a judgement the review left standing. What would help: a place to record, or a check that reads, space set from the script.\r\n\r\nFrom the run on #221.\r\n",
+      "seen_again": 0,
+      "comments": []
+    },
+    {
+      "number": 233,
+      "title": "The harness stops sitework confirm for low memory, and its notice and the workflow's Five things disagree",
+      "labels": [
+        "workflow feedback"
+      ],
+      "body": "## Fault: the harness stops `sitework confirm` for low memory, and the workflow and the harness's notice say opposite things\r\n\r\nOn #221 `sitework confirm 221` was stopped by the harness for the machine's low memory while the run waited on it in the background, after the deploy had uploaded. The harness's notice says not to start the command again unless asked. The workflow's \"Five things\" say to wait a minute and run it again. The run followed the workflow, and the second run passed (the digest lists `sitework confirm` in confirm as passed on try 2). A run is torn between the two. What to change: docs/workflow/README.md could name this notice and say which wins, or confirm could be started in a way the harness does not stop.\r\n\r\nFrom the run on #221.\r\n",
+      "seen_again": 0,
+      "comments": []
+    }
+  ],
+  "precedent": [],
+  "closed": [
+    {
+      "number": 40,
+      "title": "Add Hypothesis property tests for the wording functions"
+    },
+    {
+      "number": 41,
+      "title": "Add combined filter, search, and sort tests including the empty state"
+    },
+    {
+      "number": 42,
+      "title": "Add Playwright tests for history.json failure, delay, and single-fetch"
+    },
+    {
+      "number": 43,
+      "title": "Pilot pstack formal verification on one site promise"
+    },
+    {
+      "number": 44,
+      "title": "Add a project-local verify skill and run it from sitework check"
+    },
+    {
+      "number": 45,
+      "title": "Add fail-first acceptance tests for issues #32–#35"
+    },
+    {
+      "number": 46,
+      "title": "Document what owner-test sentences 16, 17, 19, and 23 do not claim"
+    },
+    {
+      "number": 47,
+      "title": "Produce a cosmic-ray mutation-testing report scoped to sitebuild/"
+    },
+    {
+      "number": 48,
+      "title": "Add an honest-test rule to AGENTS.md and an invert-one-condition step for new tests"
+    },
+    {
+      "number": 49,
+      "title": "Turn on coverage.py branch coverage locally and optional non-gating diff-cover on PRs"
+    },
+    {
+      "number": 50,
+      "title": "Prune or tighten tests from the mutation report instead of a test-count budget"
+    },
+    {
+      "number": 51,
+      "title": "Require each new agents' test to name the behavior from the issue or plan"
+    },
+    {
+      "number": 52,
+      "title": "A test of what must stay the same cannot be added"
+    },
+    {
+      "number": 53,
+      "title": "A run ends with nobody told, and its issue does not say so"
+    },
+    {
+      "number": 54,
+      "title": "Lines of guarded files went out of date with the feature"
+    },
+    {
+      "number": 55,
+      "title": "Nothing says what becomes of a finding a check could have found when the review passes"
+    },
+    {
+      "number": 56,
+      "title": "The digest leaves out or misstates four things the look back needed"
+    },
+    {
+      "number": 57,
+      "title": "Every message after Shape reads Shape's whole context again"
+    },
+    {
+      "number": 58,
+      "title": "Shape builds the change to measure it, throws it away, and Build writes it again"
+    },
+    {
+      "number": 59,
+      "title": "Agents read whole files where a search had already found the lines"
+    },
+    {
+      "number": 60,
+      "title": "Agents read the workflow's scripts to learn what they accept"
+    },
+    {
+      "number": 61,
+      "title": "The review was a third of the run, and waited past its own cache"
+    },
+    {
+      "number": 62,
+      "title": "Messages that only wait read the whole context again"
+    },
+    {
+      "number": 63,
+      "title": "`sitework confirm` says only that each step succeeded"
+    },
+    {
+      "number": 68,
+      "title": "An eval that could not read main ends as a failure, and holds every run back"
+    },
+    {
+      "number": 69,
+      "title": "A scheduled run that never starts is not noticed, and the next check would start another"
+    },
+    {
+      "number": 73,
+      "title": "The layout report and the pictures describe the newest board day, which the change may not have altered"
+    },
+    {
+      "number": 74,
+      "title": "sitework check takes about 13 minutes on the machine, not six, and outlasts the shell's 600 s"
+    },
+    {
+      "number": 75,
+      "title": "An idea stated that a link fits a phone's bar, and it ran past it by 16 to 41 px"
+    },
+    {
+      "number": 78,
+      "title": "The owner's sentence 27 fails some of the time on History"
+    },
+    {
+      "number": 79,
+      "title": "A run stops for an owner's test that failed once, though a rerun passed and the change cannot reach it"
+    },
+    {
+      "number": 80,
+      "title": "Each stage writes its own script to open a page in Chrome or weigh it, and nothing says how"
+    },
+    {
+      "number": 95,
+      "title": "Pickup took up an issue again while the run that held it was still open, and two runs worked it"
+    },
+    {
+      "number": 96,
+      "title": "A run that takes up an issue again cannot switch to its branch while the stopped run's checkout holds it"
+    },
+    {
+      "number": 97,
+      "title": "The digest of an issue two runs carried has to be put together by hand, and still misses part"
+    },
+    {
+      "number": 98,
+      "title": "A command the harness stopped ended the run with no stop, and left its issue in progress"
+    },
+    {
+      "number": 99,
+      "title": "sitework comment --help does not say that it writes the comment's first line"
+    },
+    {
+      "number": 100,
+      "title": "Nothing says how an agent reads its issue, and gh issue view --comments leaves out the body"
+    },
+    {
+      "number": 101,
+      "title": "A stage's own script fails on the machine when it prints a character outside cp1252"
+    },
+    {
+      "number": 102,
+      "title": "A test cannot import the type's CHARACTERS, since subset.py needs fontTools"
+    },
+    {
+      "number": 103,
+      "title": "A Markdown line a change adds past the file's width is not caught: README.md:521"
+    },
+    {
+      "number": 104,
+      "title": "A finding of judgement that does not block is shipped with, and nothing files it"
+    }
+  ]
+}
