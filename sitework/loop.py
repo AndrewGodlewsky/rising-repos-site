@@ -19,7 +19,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Iterator
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from sitework import confirm, feedback, issue, pickup, rules, shell, ship
@@ -533,6 +533,38 @@ def start(dry: bool, check: bool) -> int:
     return 0
 
 
+def close(number: int, pull: int, run: str, text: str) -> int:
+    """Close an issue the run changed, once the change is on main: a `closed` comment that says which pull request
+    changed it and when it merged, then the agent's words, and then the close. 0 when it is closed, and 1, with
+    nothing posted, when the pull request has not merged, the issue is no open feedback issue, or the issue leads a
+    group a member of which is still open: a lead closes last, so that the group's note is whole (the design,
+    "Close"). A close cut off after its note posts the note once."""
+    merged = shell.gh_json("pr", "view", str(pull), "--json", "number,state,mergedAt")
+    found = issue.read(number)
+    refused = []
+    if merged["state"] != "MERGED" or not merged.get("mergedAt"):
+        refused.append(f"#{pull} has not merged, so #{number} is not changed on main yet")
+    if found["state"] != "OPEN":
+        refused.append(f"#{number} is closed already")
+    if rules.FEEDBACK not in issue.labels(found):
+        refused.append(f"#{number} is no {rules.FEEDBACK} issue")
+    still = [f"#{one['number']}" for one in members(number) if one["state"] == "open"]
+    if still:
+        refused.append(f"#{number} leads {', '.join(still)}, still open, and closes after them")
+    if refused:
+        for why in refused:
+            print(why)
+        print("Nothing was posted.")
+        return 1
+    if not has(issue.comments(number, issue.owner()), "closed", run):
+        moment = datetime.fromisoformat(merged["mergedAt"])
+        words = f"Changed in #{pull}, which merged on {moment.day} {moment:%B %Y}.\n\n{text.strip()}"
+        print(comment_on(number, "closed", run, words))
+    shell.gh("issue", "close", str(number), "--reason", "completed")
+    print(f"#{number}: closed as completed")
+    return 0
+
+
 def end(run: str | None, words: Path | None) -> int:
     """End the run: let go of the schedule, and, when the run has something to change about the loop itself, file
     it as the one `loop feedback` issue for the owner (the owner, 28 November 2026)."""
@@ -586,6 +618,11 @@ def main(command: str, arguments: list[str]) -> int:
     lands = steps.add_parser("land", help="merge the run's pull request once every condition holds, and follow it")
     lands.add_argument("pull", type=int, metavar="PULL", help="the number of the pull request")
     lands.add_argument("--revert", metavar="MERGE", help="the merge commit this pull request undoes, all 40 digits")
+    shut = steps.add_parser("close", help="close an issue the run changed, once its pull request merged")
+    shut.add_argument("issue", type=int, metavar="ISSUE", help="the issue, closed after every member if it leads")
+    shut.add_argument("--pull", type=int, metavar="PULL", required=True, help="the pull request that changed it")
+    shut.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
+    shut.add_argument("--file", metavar="FILE", type=Path, required=True, help="what changed, in the agent's words")
     options = parser.parse_args(arguments)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
@@ -604,6 +641,8 @@ def main(command: str, arguments: list[str]) -> int:
             return land(options.pull, options.revert)
         if options.step == "post":
             return post(options.issue, options.kind, options.run, feedback.read_text(options.file))
+        if options.step == "close":
+            return close(options.issue, options.pull, options.run, feedback.read_text(options.file))
         return end(options.run, options.feedback)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)

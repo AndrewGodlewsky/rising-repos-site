@@ -797,5 +797,71 @@ class TheAllowance(unittest.TestCase):
             self.assertEqual(loop.allowed_for(189), [".github/workflows/deploy.yml"])
 
 
+MERGED_AT = "2026-11-28T15:04:05Z"
+
+
+def closing(pull=None, state="OPEN", labels=(rules.FEEDBACK,), members=(), said=()) -> dict:
+    """What GitHub answers while the run closes #189 after #270 merged."""
+    return {
+        "gh repo view --json owner": OWNER,
+        "gh pr view 270": pull or {"number": 270, "state": "MERGED", "mergedAt": MERGED_AT},
+        "gh issue view 189": {"number": 189, "state": state, "labels": [{"name": name} for name in labels]},
+        "gh api repos/{owner}/{repo}/issues/189/sub_issues": list(members),
+        comments_of(189): list(said),
+        "gh issue comment": POSTED,
+        "gh issue close": "",
+    }
+
+
+def close(given: dict) -> tuple[int, str, Shell]:
+    with tempfile.TemporaryDirectory() as folder:
+        words = Path(folder) / "closed.md"
+        words.write_text("The brief now names the step, and its test holds it.\n", encoding="utf-8")
+        code, printed, stand_in, _ = run(["close", "189", "--pull", "270", "--run", RUN, "--file", str(words)], given)
+    return code, printed, stand_in
+
+
+class TheClose(unittest.TestCase):
+    """Each issue the run changed is closed once the change is on main, with a note of what changed, and a lead
+    only after every member of its group (the design, "Close")."""
+
+    def test_close_says_which_pull_request_changed_it_and_when(self):
+        code, _, stand_in = close(closing())
+        self.assertEqual(code, 0)
+        (said,) = posted(stand_in, 189)
+        self.assertTrue(
+            said.startswith(
+                "Feedback loop: closed\n\nRun: loop/2026-11-28\n\nChanged in #270, which merged on 28 November 2026."
+            )
+        )
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["completed"])
+
+    def test_close_refuses_a_lead_while_a_member_is_open(self):
+        code, _, stand_in = close(closing(members=[{"number": 134, "state": "open"}]))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_before_the_pull_request_merged(self):
+        code, _, stand_in = close(closing(pull={"number": 270, "state": "OPEN", "mergedAt": None}))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_an_issue_already_closed(self):
+        # The owner may have closed it with words of their own, which a note of the loop's would contradict.
+        code, _, stand_in = close(closing(state="CLOSED"))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_an_issue_that_is_not_workflow_feedback(self):
+        # A wrong number closes no idea of the site's, or any other issue the loop does not weigh.
+        code, _, stand_in = close(closing(labels=(rules.IDEA, rules.APPROVED)))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_taken_up_again_posts_its_note_once(self):
+        # A run cut off between the note and the close takes the close up again, and posts nothing twice (the
+        # plan's Review Focus).
+        said = [comment("Feedback loop: closed\n\nRun: loop/2026-11-28\n\nChanged in #270.")]
+        code, _, stand_in = close(closing(said=said))
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["completed"])
+
+
 if __name__ == "__main__":
     unittest.main()
