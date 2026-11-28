@@ -118,9 +118,9 @@ In `tests/test_sitework_guard.py`, add `"docs/feedback-loop/README.md": "the fee
 - Produces, in `sitework.loop`:
   - `seen_again(comments: list[dict]) -> int`: how many comments begin with `feedback.SEEN_AGAIN` up to its `{run}`
   - `run_branch(today: datetime.date) -> str`: `loop/2026-11-28`, or `loop/2026-11-28-2` when `git ls-remote origin refs/heads/loop/2026-11-28` prints a line, and so on
-  - `open_loop_pull() -> dict | None`: the one open pull request into main whose head begins `loop/` and is not from a fork, from `issue.pulls("open")`
+  - `open_loop_pulls() -> list[dict]`: every open pull request into main whose head begins `loop/` and is not from a fork, from `issue.pulls("open")`
   - `gather() -> dict`, the gathered object, exactly:
-    `{"main": <40 hex of origin/main>, "branch": <run_branch>, "pull": <open_loop_pull or None>, "open": [{"number", "title", "labels", "body", "seen_again", "comments": [{"created_at", "body"}]}], "precedent": [{"number", "title", "closed_at", "graded": <body of the newest graded comment>}], "closed": [{"number", "title"}]}`.
+    `{"main": <40 hex of origin/main>, "branch": <run_branch>, "pulls": <open_loop_pulls>, "open": [{"number", "title", "labels", "body", "seen_again", "comments": [{"created_at", "body"}]}], "precedent": [{"number", "title", "closed_at", "graded": <body of the newest graded comment>}], "closed": [{"number", "title"}]}`.
     `open` is every open issue labelled `workflow feedback` and not `loop feedback`, oldest first, with the owner's account's comments only. `precedent` is each such issue closed in the last `rules.PRECEDENT_DAYS` days that holds a `graded` comment. `closed` is every closed one whose title does not begin "The run on #".
   - `pickup.hold() -> None`: writes this checkout into the file of runs at work, under its lock.
 - Subcommands:

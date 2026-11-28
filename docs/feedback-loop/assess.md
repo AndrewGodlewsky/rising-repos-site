@@ -109,12 +109,27 @@ names, and read round the lines a search finds, not whole files.
    - `fix`: worth it, and done in this run.
    - `defer`: worth it, and not in this run. The reason says why: most
      often that the run's work would outgrow what one review reads well.
-   - `close: already fixed`: the fault is no longer true.
+   - `close: already fixed`: the fault is no longer true. A fault still
+     true, even in part, is never closed so, since the closing comment
+     would tell the owner it was mended.
    - `close: not worth it`: what the fix would cost, in effort, in risk, or
      in what every later run has to read, is more than the fault costs.
+     It may close an issue that needs the owner: closing changes no path,
+     and so needs no one's leave.
    - `ask the owner`: only when `needs_owner` is true. Give `question`, what
      you ask, and `choice`, what the loop would choose. A question the loop
      could have decided is a failure of the loop.
+
+   An issue that carries the `needs-owner` label holds an earlier run's
+   question, and the owner's answer, when there is one, is among its
+   comments. With no answer yet, the verdict is `ask the owner` again, with
+   the same question: the loop posts nothing new while the label is on.
+   An answer of the owner's decides the question. A line of it that begins
+   `Allowed:` and names paths, with commas between them, opens those paths
+   to this issue's fix, so `needs_owner` is false for them and the issue
+   may be fixed. It never opens a path the loop never changes, which the
+   last sentences of step 4 name. An answer that says no makes the verdict
+   `close: not worth it` or `defer`, and the reason cites the answer.
 
    Weigh, and say how you weighed: no grade decides alone. A fault of high
    `value` that recurs is worth a fix of high `effort`. A fault of low

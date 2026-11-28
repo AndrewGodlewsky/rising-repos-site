@@ -188,10 +188,27 @@ class TheStart(unittest.TestCase):
         self.assertIn("a-checkout, on agent/9-x", printed)
         hold.assert_not_called()
 
-    def test_a_run_with_nothing_open_and_no_pull_request_ends(self):
+    def test_a_run_with_nothing_open_and_no_pull_request_ends_and_lets_go_of_the_schedule(self):
         code, _, _, hold = run(["start"], answers())
         self.assertEqual(code, 3)
-        hold.assert_not_called()
+        hold.ended.assert_called_once()
+
+    def test_a_run_holds_the_schedule_before_it_reads_what_it_weighs(self):
+        # A feature run that started while the loop read every issue would work beside it (the review of the
+        # first pull request, 28 November 2026).
+        given = answers([feedback_issue(233)])
+        stand_in = Shell(given)
+        read_before = []
+        with (
+            mock.patch.object(shell, "run", stand_in),
+            mock.patch.object(pickup, "at_work", return_value=[]),
+            mock.patch.object(pickup, "hold", side_effect=lambda: read_before.extend(stand_in.ran)),
+            mock.patch.object(pickup, "ended"),
+            mock.patch.object(loop, "today", return_value=TODAY),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(loop.main("loop", ["start"]), 0)
+        self.assertEqual(read_before, ["git fetch origin"])
 
     def test_a_run_with_work_holds_the_schedule_and_prints_what_it_gathered(self):
         code, printed, _, hold = run(["start"], answers([feedback_issue(233)]))
@@ -238,11 +255,16 @@ class TheStart(unittest.TestCase):
         with mock.patch.object(shell, "run", stand_in):
             self.assertEqual(loop.run_branch(TODAY), "loop/2026-11-28-2")
 
-    def test_an_open_pull_request_of_the_loop_s_is_work_for_the_next_run(self):
-        pull = {"number": 270, "headRefName": "loop/2026-11-21", "isCrossRepository": False}
-        code, printed, _, _ = run(["start"], answers(pulls=[pull]))
+    def test_every_open_pull_request_of_the_loop_s_is_work_for_the_next_run(self):
+        # A fix to a page goes in a pull request of its own, so a run that ended early may leave two.
+        pulls = [
+            {"number": 270, "headRefName": "loop/2026-11-21", "isCrossRepository": False},
+            {"number": 271, "headRefName": "loop/2026-11-21-page", "isCrossRepository": False},
+            {"number": 272, "headRefName": "loop/from-a-fork", "isCrossRepository": True},
+        ]
+        code, printed, _, _ = run(["start"], answers(pulls=pulls))
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(printed)["pull"]["number"], 270)
+        self.assertEqual([pull["number"] for pull in json.loads(printed)["pulls"]], [270, 271])
 
     def test_a_dry_start_holds_nothing_whoever_is_at_work(self):
         code, printed, _, hold = run(["start", "--dry"], answers([feedback_issue(233)]), at_work=["a-checkout"])
@@ -379,6 +401,11 @@ class TheVerdicts(unittest.TestCase):
 
     def test_a_fault_no_longer_true_is_closed_as_already_fixed(self):
         self.assertEqual(len(self.faults(changed(64, verdict="close: not worth it"))), 1)
+
+    def test_a_fault_still_true_is_not_closed_as_already_fixed(self):
+        # The closing comment would say a live fault was mended (the review of the first pull request).
+        still = changed(233, verdict="close: already fixed", needs_owner=False, question=None, choice=None)
+        self.assertEqual([fault.split(":")[0] for fault in self.faults(still)], ["#233"])
 
     def test_an_issue_that_needs_the_owner_is_not_fixed_alone(self):
         self.assertEqual(len(self.faults(changed(189, needs_owner=True))), 1)
