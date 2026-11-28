@@ -50,14 +50,17 @@ def run_branch(day: date) -> str:
     return name
 
 
-def open_loop_pull() -> dict | None:
-    """The open pull request a run of the loop left, if one did: into main, from this repository, on a branch of
-    the loop's. A run that ended before it landed leaves it, and the next run lands it before it weighs anything."""
+def open_loop_pulls() -> list[dict]:
+    """Every open pull request runs of the loop left: into main, from this repository, on a branch of the loop's.
+    A run that ended before it landed leaves them, and a fix to a page goes in a pull request of its own, so there
+    may be more than one. The next run lands them before it weighs anything (the review of the first pull request,
+    28 November 2026)."""
     prefix = rules.LOOP_BRANCH.partition("{")[0]
-    ours = [
-        pull for pull in issue.pulls("open") if pull["headRefName"].startswith(prefix) and not pull["isCrossRepository"]
+    return [
+        {"number": pull["number"], "headRefName": pull["headRefName"]}
+        for pull in issue.pulls("open")
+        if pull["headRefName"].startswith(prefix) and not pull["isCrossRepository"]
     ]
-    return {"number": ours[0]["number"], "headRefName": ours[0]["headRefName"]} if ours else None
 
 
 def listed(state: str, fields: str) -> list[dict]:
@@ -114,7 +117,7 @@ def gather() -> dict:
     return {
         "main": shell.git("rev-parse", "origin/main"),
         "branch": run_branch(today()),
-        "pull": open_loop_pull(),
+        "pulls": open_loop_pulls(),
         "open": opened,
         "precedent": precedent,
         "closed": [{"number": one["number"], "title": one["title"]} for one in closed],
@@ -156,6 +159,9 @@ def faults_of(verdict: dict, by_number: dict) -> list[str]:
         found.append("it gives no reason")
     if still == "no" and given != "close: already fixed":
         found.append("its fault is no longer true, so its verdict is close: already fixed")
+    # The closing comment would tell the owner that a fault still there was mended.
+    if given == "close: already fixed" and still in ("yes", "partly"):
+        found.append(f"its fault is still true ({still}), so it is not closed as already fixed")
     needs = verdict.get("needs_owner")
     if type(needs) is not bool:
         found.append("needs_owner is neither true nor false")
@@ -261,17 +267,20 @@ def start(dry: bool, check: bool) -> int:
             return 4
     if check:
         waiting = [one for one in listed("open", "number,labels") if rules.LOOP_FEEDBACK not in issue.labels(one)]
-        if not waiting and open_loop_pull() is None:
+        if not waiting and not open_loop_pulls():
             print("No feedback issue is open, and no pull request of the loop's waits.")
             return 3
         print("There is work for the feedback loop.")
         return 0
-    gathered = gather()
-    if not dry and not gathered["open"] and gathered["pull"] is None:
-        print("No feedback issue is open, and no pull request of the loop's waits.")
-        return 3
+    # The hold comes before the reading, which takes a minute or more: a feature run that started in that minute
+    # would work beside the loop (the review of the first pull request, 28 November 2026).
     if not dry:
         pickup.hold()
+    gathered = gather()
+    if not dry and not gathered["open"] and not gathered["pulls"]:
+        pickup.ended()
+        print("No feedback issue is open, and no pull request of the loop's waits.")
+        return 3
     print(json.dumps(gathered, indent=2, ensure_ascii=False))
     return 0
 
