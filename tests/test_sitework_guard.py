@@ -49,6 +49,7 @@ GUARDED = {
     "AGENTS.md": "the workflow's own scripts and documents",
     "CLAUDE.md": "the workflow's own scripts and documents",
     ".claude/settings.json": "the workflow's own scripts and documents",
+    "docs/feedback-loop/README.md": "the feedback loop's own guidelines",
 }
 """One path, or two, of each kind a feature leaves alone, and why the guard says it is guarded."""
 
