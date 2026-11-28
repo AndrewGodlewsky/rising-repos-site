@@ -75,16 +75,25 @@ def test_a_loop_comment_is_known_by_its_first_line_and_kind(self):
     self.assertIsNone(rules.loop_kind_of("Feedback loop: praised\n\nRun: loop/2026-11-28"))
     self.assertIsNone(rules.loop_kind_of("Site workflow: plan\n\n..."))
 
+
 def test_a_loop_comment_is_not_the_owner_s_own(self):
     said = [{"body": "Feedback loop: question\n\nRun: loop/2026-11-28"}, {"body": "Yes, raise it."}]
     self.assertEqual(issue.owners_own(said), [{"body": "Yes, raise it."}])
+
 
 def test_every_path_the_loop_may_never_change_is_guarded_from_features_too(self):
     # `land` reads never before alone, and a feature's guard reads GUARDED, so each never path is in both.
     never = [p for patterns in rules.LOOP_NEVER.values() for p in patterns]
     guarded = [p for patterns in rules.GUARDED.values() for p in patterns]
-    for path in ("docs/feedback-loop/README.md", "evals/feedback-loop/marks.json", "sitework/loop.py",
-                 "tests/test_sitework_loop.py", "sitework/rules.py", "sitework/guard.py", "site-data/x.json"):
+    for path in (
+        "docs/feedback-loop/README.md",
+        "evals/feedback-loop/marks.json",
+        "sitework/loop.py",
+        "tests/test_sitework_loop.py",
+        "sitework/rules.py",
+        "sitework/guard.py",
+        "site-data/x.json",
+    ):
         self.assertTrue(any(fnmatchcase(path, p) for p in never), path)
         self.assertTrue(any(fnmatchcase(path, p) for p in guarded), path)
 ```
@@ -309,12 +318,18 @@ def test_a_review_without_a_whole_commit_is_refused(self):  # Commit: 1a2b3c4 ->
 def test_the_loop_may_change_the_workflow_s_scripts_and_documents_alone(self):
     self.commit({"sitework/pickup.py": "after\n", "docs/workflow/README.md": "after\n", "STANDARDS.md": "after\n"})
     self.assertEqual(self.guard("--loop"), (0, []))
+
+
 def test_the_loop_asks_the_owner_before_it_changes_a_workflow_or_a_limit(self):
     self.commit({".github/workflows/deploy.yml": "after\n", "tests/test_page_weight.py": "after\n"})
     self.assertEqual(self.guard("--loop")[0], 1)
+
+
 def test_the_loop_never_changes_its_own_guidelines_or_the_guard(self):
     self.commit({"sitework/rules.py": "after\n", "docs/feedback-loop/assess.md": "after\n"})
-def test_a_rename_out_of_a_never_path_is_refused(self):      # git mv sitework/loop.py sitework/elsewhere.py
+
+
+def test_a_rename_out_of_a_never_path_is_refused(self):  # git mv sitework/loop.py sitework/elsewhere.py
     self.assertIn("sitework/loop.py: never", self.guard("--loop")[1][0])
 ```
 
@@ -411,8 +426,13 @@ def test_close_refuses_before_the_pull_request_merged(self):
 def test_the_loop_s_readme_names_every_step_s_command(self):
     for sub in ("start", "record", "post", "land", "close", "end"):
         self.assertIn(f"sitework loop {sub}", text)
+
+
 def test_the_review_brief_has_the_two_lines_land_reads(self):
-    self.assertIn("Verdict: pass", text); self.assertIn("Commit: ", text)
+    self.assertIn("Verdict: pass", text)
+    self.assertIn("Commit: ", text)
+
+
 def test_the_implementer_is_told_the_loop_s_check(self):
     self.assertIn("sitework check --loop", text)
 ```
