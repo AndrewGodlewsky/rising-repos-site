@@ -217,6 +217,36 @@ def verdicts(file: Path, gathered: Path) -> int:
     return 1 if found else 0
 
 
+MARKS = shell.ROOT / "evals" / "feedback-loop" / "marks.json"
+"""The owner's own verdicts on the calibration set: added to by the owner, and never changed by an agent, as the
+owner's tests are (evals/feedback-loop/README.md)."""
+
+
+def compare(verdicts: dict, marks: dict) -> tuple[int, list[str]]:
+    """How many of the owner's marks a dry run's verdicts agree with, and a line for each that differs or that the
+    dry run left out."""
+    given = {verdict.get("number"): verdict.get("verdict") for verdict in verdicts.get("issues") or []}
+    agree, differ = 0, []
+    for one in marks["marks"]:
+        theirs = given.get(one["number"])
+        if theirs == one["verdict"]:
+            agree += 1
+        elif theirs is None:
+            differ.append(f"#{one['number']}: the owner's verdict is {one['verdict']}, and the dry run gave none")
+        else:
+            differ.append(f"#{one['number']}: the owner's verdict is {one['verdict']}, and the dry run's is {theirs}")
+    return agree, differ
+
+
+def calibrate(file: Path, marks: Path) -> int:
+    held = read_json(marks)
+    agree, differ = compare(read_json(file), held)
+    print(f"{agree} of {len(held['marks'])} agree")
+    for line in differ:
+        print(line)
+    return 1 if differ else 0
+
+
 def start(dry: bool, check: bool) -> int:
     """Begin a run: refuse one beside a run at work, end one that has nothing to do, and otherwise hold the
     schedule and print what the run weighs. The loop holds the schedule from its start, so that no feature run
@@ -283,6 +313,9 @@ def main(command: str, arguments: list[str]) -> int:
     check = steps.add_parser("verdicts", help="check the verdicts Assess wrote before anything is posted from them")
     check.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
     check.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
+    held = steps.add_parser("calibrate", help="hold a dry run's verdicts to the owner's own on the calibration set")
+    held.add_argument("--file", metavar="FILE", type=Path, required=True, help="the dry run's verdicts, as JSON")
+    held.add_argument("--marks", metavar="FILE", type=Path, default=MARKS, help="the owner's verdicts")
     options = parser.parse_args(arguments)
     if options.step == "end" and options.feedback is not None and not options.run:
         parser.error("--feedback needs --run, which names the issue")
@@ -291,6 +324,8 @@ def main(command: str, arguments: list[str]) -> int:
             return start(options.dry, options.check)
         if options.step == "verdicts":
             return verdicts(options.file, options.gathered)
+        if options.step == "calibrate":
+            return calibrate(options.file, options.marks)
         return end(options.run, options.feedback)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)

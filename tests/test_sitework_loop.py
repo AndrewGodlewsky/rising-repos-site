@@ -403,5 +403,38 @@ class TheVerdicts(unittest.TestCase):
         self.assertEqual(stand_in.ran, [])
 
 
+def mark(number: int, verdict: str) -> dict:
+    return {"number": number, "verdict": verdict, "why": "The owner's reason."}
+
+
+class TheCalibration(unittest.TestCase):
+    """A dry run's verdicts are held to the owner's own, issue by issue, before the loop runs alone (the design,
+    "Calibration")."""
+
+    def test_calibrate_names_each_verdict_that_differs_from_the_owner_s(self):
+        marks = {"main": MAIN, "marks": [mark(134, "close: already fixed"), mark(233, "ask the owner")]}
+        self.assertEqual(
+            loop.compare(sound(), marks),
+            (1, ["#134: the owner's verdict is close: already fixed, and the dry run's is fix"]),
+        )
+
+    def test_a_marked_issue_the_dry_run_left_out_is_a_difference(self):
+        marks = {"main": MAIN, "marks": [mark(90, "fix")]}
+        self.assertEqual(
+            loop.compare(sound(), marks), (0, ["#90: the owner's verdict is fix, and the dry run gave none"])
+        )
+
+    def test_calibrate_exits_0_only_when_every_verdict_agrees(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file, marks = Path(folder) / "verdicts.json", Path(folder) / "marks.json"
+            file.write_text(json.dumps(sound()), encoding="utf-8")
+            marks.write_text(json.dumps({"main": MAIN, "marks": [mark(189, "fix")]}), encoding="utf-8")
+            agreed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
+            marks.write_text(json.dumps({"main": MAIN, "marks": [mark(189, "defer")]}), encoding="utf-8")
+            differed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
+        self.assertEqual((agreed[0], agreed[1].splitlines()[0]), (0, "1 of 1 agree"))
+        self.assertEqual((differed[0], differed[1].splitlines()[0]), (1, "0 of 1 agree"))
+
+
 if __name__ == "__main__":
     unittest.main()
