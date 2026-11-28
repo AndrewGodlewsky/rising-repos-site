@@ -38,12 +38,15 @@ class Shell:
         self.ran = []
         self.words = []
         self.stdin = {}
+        self.inputs = []
+        """What each command was handed to read, in the order the commands ran, for a command run twice."""
 
     def __call__(self, *command, cwd=None, check=True, stdin=None, **_):
         line = " ".join(command)
         self.ran.append(line)
         self.words.append(command)
         self.stdin[line] = stdin
+        self.inputs.append(stdin)
         starts = [start for start in self.answers if line.startswith(start)]
         if not starts:
             raise AssertionError(f"the test gave no answer for: {line}")
@@ -266,7 +269,10 @@ class TheStart(unittest.TestCase):
         self.assertIn("issues/280", printed)
 
 
-GATHERED = {"main": MAIN, "open": [{"number": number} for number in (64, 134, 189, 233)]}
+GATHERED = {
+    "main": MAIN,
+    "open": [{"number": number, "seen_again": seen} for number, seen in ((64, 0), (134, 1), (189, 2), (233, 0))],
+}
 """What the verdicts are checked against: the head of main a run weighed, and its open issues."""
 
 
@@ -462,6 +468,123 @@ class TheCalibration(unittest.TestCase):
             differed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
         self.assertEqual((agreed[0], agreed[1].splitlines()[0]), (0, "1 of 1 agree"))
         self.assertEqual((differed[0], differed[1].splitlines()[0]), (1, "0 of 1 agree"))
+
+
+RUN = "loop/2026-11-28"
+POSTED = "https://github.com/the-owner/the-site/issues/1#issuecomment-1"
+
+
+def recording(said=None, states=None) -> dict:
+    """What GitHub answers while a run records the sound verdicts: each issue's comments, its id, and its state."""
+    given = {
+        "gh repo view --json owner": OWNER,
+        "gh issue comment": POSTED,
+        "gh api --method POST": {},
+        "gh issue edit": "",
+        "gh issue close": "",
+    }
+    for number in (64, 134, 189, 233):
+        given[comments_of(number)] = (said or {}).get(number, [])
+        given[f"gh api repos/{{owner}}/{{repo}}/issues/{number} --jq .id"] = f"990{number}"
+        given[f"gh issue view {number}"] = {"number": number, "state": (states or {}).get(number, "OPEN")}
+    return given
+
+
+def record(given: dict, verdicts: dict | None = None) -> tuple[int, str, Shell]:
+    with tempfile.TemporaryDirectory() as folder:
+        file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+        file.write_text(json.dumps(verdicts or sound()), encoding="utf-8")
+        gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+        code, printed, stand_in, _ = run(
+            ["record", "--file", str(file), "--gathered", str(gathered), "--run", RUN], given
+        )
+    return code, printed, stand_in
+
+
+def posted(stand_in: Shell, number: int) -> list[str]:
+    """Each comment posted on the issue, in order."""
+    return [
+        read
+        for line, read in zip(stand_in.ran, stand_in.inputs, strict=True)
+        if line.startswith(f"gh issue comment {number} ")
+    ]
+
+
+class TheRecord(unittest.TestCase):
+    """The run posts each verdict on its issue, links each group under its lead, asks the owner, and closes what
+    needs no change, once a script has found the verdicts sound (the design, "Record and link")."""
+
+    def test_each_issue_gets_its_grades_verdict_and_reason(self):
+        code, _, stand_in = record(recording())
+        self.assertEqual(code, 0)
+        (graded,) = posted(stand_in, 189)
+        self.assertTrue(graded.startswith("Feedback loop: graded\n\nRun: loop/2026-11-28\n\n"))
+        for line in ("Verdict: fix", "Lead: #189", "Still true: yes, README.md:300", "Value: 3", "Seen so far: 2"):
+            self.assertIn(f"\n{line}\n", graded)
+        self.assertTrue(graded.rstrip().endswith("Stopped a run."))
+
+    def test_record_posts_nothing_twice_for_one_run(self):
+        done = {
+            number: [comment(f"Feedback loop: {kind}\n\nRun: loop/2026-11-28\n\nVerdict: x") for kind in kinds]
+            for number, kinds in ((64, ("graded", "closed")), (134, ("graded", "grouped")), (189, ("graded",)))
+        }
+        done[233] = [comment(f"Feedback loop: {kind}\n\nRun: loop/2026-11-28\n\nx") for kind in ("graded", "question")]
+        code, _, stand_in = record(recording(said=done, states={64: "CLOSED"}))
+        self.assertEqual(code, 0)
+        self.assertEqual([line for line in stand_in.ran if line.startswith(("gh issue comment", "gh issue close"))], [])
+
+    def test_record_posts_nothing_when_the_verdicts_are_not_sound(self):
+        code, printed, stand_in = record(recording(), changed(189, needs_owner=True))
+        self.assertEqual(code, 1)
+        self.assertIn("#189", printed)
+        self.assertEqual(stand_in.changes(), [])
+
+    def test_a_member_is_made_a_sub_issue_of_its_lead_by_its_id(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(
+            stand_in.given("gh api --method POST repos/{owner}/{repo}/issues/189/sub_issues", "-F"),
+            ["sub_issue_id=990134", "replace_parent=true"],
+        )
+        (grouped,) = [body for body in posted(stand_in, 134) if body.startswith("Feedback loop: grouped")]
+        self.assertIn("Lead: #189", grouped)
+
+    def test_a_question_puts_needs_owner_on_the_issue(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(stand_in.given("gh issue edit 233", "--add-label"), [rules.NEEDS_OWNER])
+        (question,) = [body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")]
+        self.assertIn("Question: May the deploy wait for the upload?", question)
+        self.assertIn("Choice: Yes, with a retry.", question)
+
+    def test_a_fault_already_fixed_is_closed_as_completed(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(stand_in.given("gh issue close 64", "--reason"), ["completed"])
+
+    def test_an_issue_not_worth_it_is_closed_as_not_planned(self):
+        verdicts = changed(189, verdict="close: not worth it", lead=None)
+        verdicts = {**verdicts, "issues": [one for one in verdicts["issues"] if one["number"] != 134]}
+        gathered_without_134 = recording()
+        with mock.patch.dict(GATHERED, {"open": [one for one in GATHERED["open"] if one["number"] != 134]}):
+            _, _, stand_in = record(gathered_without_134, verdicts)
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["not planned"])
+
+    def test_a_review_without_a_whole_commit_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "review.md"
+            words.write_text("Verdict: pass\nCommit: 1a2b3c4\n\nRead it all.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {})
+        self.assertEqual((code, stand_in.ran), (1, []))
+
+    def test_a_review_names_its_verdict_and_whole_commit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "review.md"
+            words.write_text(f"Verdict: pass\nCommit: {MAIN}\n\nRead it all.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {"gh issue comment": POSTED}
+            )
+        self.assertEqual(code, 0)
+        self.assertTrue(
+            posted(stand_in, 189)[0].startswith("Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict:")
+        )
 
 
 if __name__ == "__main__":

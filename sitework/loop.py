@@ -14,6 +14,7 @@ that a step a script can decide costs no tokens and is the same from one week to
 import argparse
 import io
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -218,6 +219,113 @@ def verdicts(file: Path, gathered: Path) -> int:
     return 1 if found else 0
 
 
+CLOSES = {"close: already fixed": "completed", "close: not worth it": "not planned"}
+"""The reason GitHub is given when a verdict closes an issue with no change."""
+
+POSTED_BY_HAND = ("plan", "review", "deferred")
+"""The kinds of comment the run's agent writes the words of, and `loop post` posts. The others `loop record` and
+`loop close` write from the verdicts and the pull request."""
+
+COMMIT = re.compile(r"[0-9a-f]{40}")
+"""A commit by its whole name, as `sitework ship` asks a review to name it."""
+
+
+def body(kind: str, run: str, text: str) -> str:
+    """A comment of the loop's: its first line, the run it is of, and its words."""
+    return f"{rules.loop_first_line(kind)}\n\nRun: {run}\n\n{text.strip()}\n"
+
+
+def has(said: list[dict], kind: str, run: str) -> bool:
+    """Whether this run posted its comment of this kind already: a run whose record was cut off is taken up again,
+    and posts nothing twice (the plan's Review Focus)."""
+    return any(issue.value(comment["body"], "Run") == run for comment in issue.of_loop_kind(said, kind))
+
+
+def comment_on(number: int, kind: str, run: str, text: str) -> str:
+    posted = shell.gh("issue", "comment", str(number), "--body-file", "-", stdin=body(kind, run, text))
+    return f"#{number}: posted the {kind} comment: {posted}"
+
+
+def graded(verdict: dict, seen: int) -> str:
+    """The words of an issue's `graded` comment: each line a script or a later run reads back by its name, then
+    the reason."""
+    lines = [f"Verdict: {verdict['verdict']}"]
+    if verdict["verdict"] in GROUPED:
+        lines.append(f"Lead: #{verdict['lead']}")
+    lines.append(f"Still true: {verdict['still_true']}, {verdict['evidence']}")
+    marks = verdict.get("grades") or {}
+    names = {"value": "Value", "effort": "Effort", "recur": "Will recur", "risk": "Risk"}
+    lines += [f"{names[grade]}: {marks[grade]}" for grade in rules.GRADES if grade in marks]
+    lines += [f"Seen so far: {seen}", f"Needs the owner: {'yes' if verdict['needs_owner'] else 'no'}"]
+    return "\n".join(lines) + "\n\n" + verdict["reason"].strip()
+
+
+def link(lead: int, member: int) -> str:
+    """Make the member a sub-issue of its lead. GitHub's API takes the sub-issue by its `id`, not its number, and
+    `replace_parent` moves one that an earlier run put under another lead
+    (https://docs.github.com/en/rest/issues/sub-issues, read on 28 November 2026)."""
+    known = shell.gh("api", f"{issue.REPOSITORY}/issues/{member}", "--jq", ".id")
+    path = f"{issue.REPOSITORY}/issues/{lead}/sub_issues"
+    shell.gh("api", "--method", "POST", path, "-F", f"sub_issue_id={known}", "-F", "replace_parent=true")
+    return f"#{member}: made a sub-issue of #{lead}"
+
+
+def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
+    """Post each verdict on its issue, link each group under its lead, ask the owner, and close what needs no
+    change, and give a line for each thing done. The closes come here and not after the pull request, since they
+    need none: a run that ends early has still done them (the design, "Record and link")."""
+    owner = issue.owner()
+    seen = {one["number"]: one.get("seen_again", 0) for one in gathered["open"]}
+    done = []
+    for verdict in sorted(verdicts["issues"], key=lambda one: one["number"]):
+        number, given = verdict["number"], verdict["verdict"]
+        said = issue.comments(number, owner)
+        if not has(said, "graded", run):
+            done.append(comment_on(number, "graded", run, graded(verdict, seen.get(number, 0))))
+        if given in GROUPED and verdict["lead"] != number and not has(said, "grouped", run):
+            done.append(link(verdict["lead"], number))
+            text = f"{rules.LEAD}: #{verdict['lead']}\n\n{verdict['why_grouped'].strip()}"
+            done.append(comment_on(number, "grouped", run, text))
+        if given == "ask the owner" and not has(said, "question", run):
+            shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
+            text = f"Question: {verdict['question'].strip()}\nChoice: {verdict['choice'].strip()}"
+            done.append(comment_on(number, "question", run, text))
+        if given in CLOSES:
+            if not has(said, "closed", run):
+                text = f"Verdict: {given}\n\n{verdict['reason'].strip()}\n\nThe evidence: {verdict['evidence']}"
+                done.append(comment_on(number, "closed", run, text))
+            if issue.read(number)["state"] == "OPEN":
+                shell.gh("issue", "close", str(number), "--reason", CLOSES[given])
+                done.append(f"#{number}: closed as {CLOSES[given]}")
+    return done
+
+
+def recording(file: Path, gathered: Path, run: str) -> int:
+    held, weighed = read_json(file), read_json(gathered)
+    found = check_verdicts(held, weighed)
+    if found:
+        for fault in found:
+            print(fault)
+        print("Nothing was posted.")
+        return 1
+    for line in record(held, weighed, run):
+        print(line, flush=True)
+    return 0
+
+
+def post(number: int, kind: str, run: str, text: str) -> int:
+    """Post one of the comments the run's agent writes: a group's plan, a review, or a deferral. A review names its
+    verdict and the whole commit it read, as `land` reads them, or it is refused before anything is posted."""
+    if kind == "review":
+        verdict, commit = issue.value(text, "Verdict"), issue.value(text, "Commit")
+        if verdict not in ("pass", "changes needed") or not COMMIT.fullmatch(commit or ""):
+            print("A review gives `Verdict: pass` or `Verdict: changes needed`, and `Commit: ` with all 40 digits.")
+            print("Nothing was posted.")
+            return 1
+    print(comment_on(number, kind, run, text))
+    return 0
+
+
 MARKS = shell.ROOT / "evals" / "feedback-loop" / "marks.json"
 """The owner's own verdicts on the calibration set: added to by the owner, and never changed by an agent, as the
 owner's tests are (evals/feedback-loop/README.md)."""
@@ -317,6 +425,15 @@ def main(command: str, arguments: list[str]) -> int:
     held = steps.add_parser("calibrate", help="hold a dry run's verdicts to the owner's own on the calibration set")
     held.add_argument("--file", metavar="FILE", type=Path, required=True, help="the dry run's verdicts, as JSON")
     held.add_argument("--marks", metavar="FILE", type=Path, default=MARKS, help="the owner's verdicts")
+    writes = steps.add_parser("record", help="post the verdicts, link each group, ask the owner, and close the rest")
+    writes.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
+    writes.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
+    writes.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in each comment")
+    one = steps.add_parser("post", help="post a group's plan, a review, or a deferral on an issue")
+    one.add_argument("issue", type=int, metavar="ISSUE", help="the issue, a group's lead for a plan or a review")
+    one.add_argument("--kind", choices=POSTED_BY_HAND, required=True, help="the kind of the comment")
+    one.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
+    one.add_argument("--file", metavar="FILE", type=Path, required=True, help="the comment's words")
     options = parser.parse_args(arguments)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
@@ -329,6 +446,10 @@ def main(command: str, arguments: list[str]) -> int:
             return verdicts(options.file, options.gathered)
         if options.step == "calibrate":
             return calibrate(options.file, options.marks)
+        if options.step == "record":
+            return recording(options.file, options.gathered, options.run)
+        if options.step == "post":
+            return post(options.issue, options.kind, options.run, feedback.read_text(options.file))
         return end(options.run, options.feedback)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)
