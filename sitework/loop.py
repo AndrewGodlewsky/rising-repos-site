@@ -16,10 +16,13 @@ import io
 import json
 import re
 import sys
+import tempfile
+import time
+from collections.abc import Iterator
 from datetime import date, timedelta
 from pathlib import Path
 
-from sitework import feedback, issue, pickup, rules, shell, ship
+from sitework import confirm, feedback, issue, pickup, rules, shell, ship
 
 RUN_RECORD = "The run on #"
 """How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
@@ -343,6 +346,116 @@ def post(number: int, kind: str, run: str, text: str) -> int:
     return 0
 
 
+REFS = re.compile(r"^Refs #(\d+)", re.MULTILINE)
+REVERTS = re.compile(r"^This reverts commit ([0-9a-f]{40})", re.MULTILINE)
+
+sleep = time.sleep
+"""How the loop waits for GitHub to name a merge commit. A test waits for nothing."""
+
+
+def leads(base: str, head: str) -> list[int]:
+    """The leads of the groups a branch holds: the first issue of each commit's `Refs` line, lead first, as the
+    implementer's brief has it, each once and in the order of the commits. A group whose commit was reverted on the
+    branch, because its review still failed, is not in the pull request, so it needs no review to merge."""
+    printed = shell.git("log", "--reverse", "--format=%H%x00%B%x01", f"{base}..{head}")
+    found = [entry.split("\0", 1) for entry in printed.split("\x01") if "\0" in entry]
+    undone = {name for _, message in found for name in REVERTS.findall(message)}
+    named = []
+    for name, message in found:
+        if name.strip() in undone or REVERTS.search(message):
+            continue
+        for number in (int(first) for first in REFS.findall(message)):
+            if number not in named:
+                named.append(number)
+    return named
+
+
+def diff_id(start: str, end: str) -> str:
+    """What `git patch-id` names the change from one commit to another by, which is the same for two changes that
+    are the same whatever their commits. It reads the diff as `ship.patch_id` does, from a file and never as text,
+    so that two changes that differ only in a byte or a line's end do not share one id."""
+    with tempfile.TemporaryDirectory() as folder:
+        diff = Path(folder) / "change.diff"
+        shell.git("diff", "--full-index", "--binary", f"--output={diff}", start, end)
+        return shell.run("git", "patch-id", "--verbatim", stdin=diff).split(" ")[0]
+
+
+def merge_commit(pull: int) -> str | None:
+    """The merge commit GitHub made, once it has named it."""
+    for _ in range(6):
+        merged = shell.gh_json("pr", "view", str(pull), "--json", "mergeCommit")["mergeCommit"]
+        if merged:
+            return merged["oid"]
+        sleep(10)
+    return None
+
+
+def land(pull: int, revert: str | None = None) -> int:
+    """Merge the run's pull request once every condition holds, and follow its deploy. 0 when it merged and the
+    live site and the eval passed, 1 when nothing was merged, and 2 when it merged and the follow failed, which the
+    run mends once and then reverts (the design, "Land").
+
+    It holds the loop to what `sitework ship` holds a feature to: the job passed for the head, a review passed the
+    head on each lead, the head holds main's head, and main's copy of the guard, which a branch cannot loosen,
+    finds nothing the loop may not change alone. A revert of one of the loop's merges needs no review, and has to
+    be that merge undone and nothing else."""
+    fields = "number,title,state,baseRefName,headRefName,headRefOid,isCrossRepository,statusCheckRollup"
+    read = shell.gh_json("pr", "view", str(pull), "--json", fields)
+    head = read["headRefOid"]
+    shell.git("fetch", "origin")
+    main = shell.git("rev-parse", "origin/main")
+    base = shell.git("merge-base", "origin/main", head)
+    found = [] if revert else leads(base, head)
+    prefix = rules.LOOP_BRANCH.partition("{")[0]
+
+    def conditions() -> Iterator[tuple[bool, str]]:
+        ours = (
+            read["state"] == "OPEN"
+            and read["baseRefName"] == "main"
+            and not read["isCrossRepository"]
+            and read["headRefName"].startswith(prefix)
+        )
+        where = f"#{pull} is {read['state'].lower()}, into {read['baseRefName']}, from {read['headRefName']}"
+        yield ours, where + ("" if ours else f", and the loop lands only its own open {prefix} branches into main")
+        yield ship.checks(read["statusCheckRollup"], head)
+        contains = "contains" if base == main else "does not contain"
+        yield base == main, f"{head[:7]} {contains} the head of main, {main[:7]}"
+        if revert:
+            same = diff_id(base, head) == diff_id(revert, f"{revert}^1")
+            yield same, f"#{pull} {'is' if same else 'is not'} {revert[:7]} undone and nothing else"
+            return
+        yield bool(found), f"the branch's commits name {len(found)} lead in their Refs lines"
+        owner = issue.owner()
+        for lead in found:
+            holds, what = ship.reviewed(issue.comments(lead, owner), head, of=issue.of_loop_kind)
+            yield holds, f"#{lead}: {what}"
+        allowed = sorted({pattern for lead in found for pattern in allowed_for(lead)})
+        yield ship.guarded(base, head, allowed, loop=True)
+
+    every = True
+    for holds, what in conditions():
+        print(f"{'holds' if holds else 'fails'}: {what}", flush=True)
+        every = every and holds
+    if not every:
+        print("Nothing was merged.")
+        return 1
+    now = shell.git("ls-remote", "origin", "refs/heads/main").split("\t")[0]
+    if now != main:
+        print(f"fails: main moved from {main[:7]} to {now[:7] or 'no commit'} while the conditions were judged.")
+        print("Nothing was merged. Run it again.")
+        return 1
+    words = f"Reverts {revert}" if revert else "Refs " + ", ".join(f"#{lead}" for lead in found)
+    subject = f"Merge #{pull}: {read['title']}"
+    shell.gh("pr", "merge", str(pull), "--merge", "--match-head-commit", head, "--subject", subject, "--body", words)
+    merge = merge_commit(pull)
+    if merge is None:
+        print("It is merged, and GitHub has not named the merge commit, so its deploy was not followed.")
+        return 2
+    report = confirm.follow(merge)
+    print(json.dumps(report, indent=2))
+    return 2 if report["failed"] else 0
+
+
 MARKS = shell.ROOT / "evals" / "feedback-loop" / "marks.json"
 """The owner's own verdicts on the calibration set: added to by the owner, and never changed by an agent, as the
 owner's tests are (evals/feedback-loop/README.md)."""
@@ -451,6 +564,9 @@ def main(command: str, arguments: list[str]) -> int:
     one.add_argument("--kind", choices=POSTED_BY_HAND, required=True, help="the kind of the comment")
     one.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
     one.add_argument("--file", metavar="FILE", type=Path, required=True, help="the comment's words")
+    lands = steps.add_parser("land", help="merge the run's pull request once every condition holds, and follow it")
+    lands.add_argument("pull", type=int, metavar="PULL", help="the number of the pull request")
+    lands.add_argument("--revert", metavar="MERGE", help="the merge commit this pull request undoes, all 40 digits")
     options = parser.parse_args(arguments)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
@@ -465,6 +581,8 @@ def main(command: str, arguments: list[str]) -> int:
             return calibrate(options.file, options.marks)
         if options.step == "record":
             return recording(options.file, options.gathered, options.run)
+        if options.step == "land":
+            return land(options.pull, options.revert)
         if options.step == "post":
             return post(options.issue, options.kind, options.run, feedback.read_text(options.file))
         return end(options.run, options.feedback)

@@ -19,7 +19,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
 
-from sitework import issue, loop, pickup, rules, shell
+from sitework import confirm, issue, loop, pickup, rules, shell, ship
 
 MAIN = "5d6b1b8" + "0" * 33
 """The head of main the tests read, by all of its 40 digits."""
@@ -53,6 +53,8 @@ class Shell:
         answer = self.answers[max(starts, key=len)]
         if isinstance(answer, list) and answer and isinstance(answer[0], Turn):
             answer = (answer.pop(0) if len(answer) > 1 else answer[0]).value
+        if callable(answer):
+            answer = answer(stdin)
         if isinstance(answer, Exception):
             raise answer
         return answer if isinstance(answer, str) else json.dumps(answer)
@@ -585,6 +587,151 @@ class TheRecord(unittest.TestCase):
         self.assertTrue(
             posted(stand_in, 189)[0].startswith("Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict:")
         )
+
+
+HEAD = "abc1234" + "0" * 33
+"""The head of the loop's pull request the tests land."""
+MERGED = "fed4321" + "0" * 33
+PULL = {
+    "number": 270,
+    "title": "Mend what the runs taught about the page limit",
+    "state": "OPEN",
+    "baseRefName": "main",
+    "headRefName": "loop/2026-11-28",
+    "headRefOid": HEAD,
+    "isCrossRepository": False,
+    "statusCheckRollup": [
+        {"__typename": "CheckRun", "name": "build", "conclusion": "SUCCESS"},
+        {"__typename": "CheckRun", "name": "deploy", "conclusion": "SKIPPED"},
+    ],
+}
+
+
+def commits(*bodies: tuple[str, str]) -> str:
+    """The commits of a branch as `leads` reads them: each one's name and its message, oldest first."""
+    return "".join(f"{name}\0{message}\x01" for name, message in bodies)
+
+
+def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner") -> dict:
+    return comment(f"Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict: {verdict}\nCommit: {commit}", login)
+
+
+def landing(pull=None, reviews=None, log=None, main_now=MAIN) -> dict:
+    """What GitHub and git answer while a run lands its pull request."""
+    given = {
+        "gh pr view 270 --json number": pull or PULL,
+        "gh pr view 270 --json mergeCommit": {"mergeCommit": {"oid": MERGED}},
+        "git fetch origin": "",
+        "git rev-parse origin/main": MAIN,
+        "git merge-base origin/main": MAIN,
+        "git log --reverse": log
+        if log is not None
+        else commits(("1" * 40, "Mend the page limit\n\nRefs #189, #134\n")),
+        "gh repo view --json owner": OWNER,
+        comments_of(189): reviews if reviews is not None else [review()],
+        "git ls-remote origin refs/heads/main": [Turn(f"{main_now}\trefs/heads/main")],
+        "gh pr merge": "",
+    }
+    return given
+
+
+def land(given: dict, *arguments: str, followed=None) -> tuple[int, str, Shell, mock.Mock]:
+    stand_in = Shell(given)
+    printed = io.StringIO()
+    report = followed or {"merge": MERGED, "failed": []}
+    with (
+        mock.patch.object(shell, "run", stand_in),
+        mock.patch.object(ship, "guarded", return_value=(True, "main's copy of guard passes")) as guarded,
+        mock.patch.object(loop, "allowed_for", return_value=[]),
+        mock.patch.object(confirm, "follow", return_value=report),
+        mock.patch.object(loop, "sleep"),
+        contextlib.redirect_stdout(printed),
+    ):
+        code = loop.main("loop", ["land", "270", *arguments])
+    return code, printed.getvalue(), stand_in, guarded
+
+
+class TheLanding(unittest.TestCase):
+    """A run's pull request merges only when its job passed, a review passed its head on each lead, it holds
+    main's head, and main's copy of the loop's guard finds nothing it may not change alone; then the deploy is
+    followed with the owner's tests on the live site (the design, "Land")."""
+
+    def merged(self, stand_in: Shell) -> list[str]:
+        return [line for line in stand_in.ran if line.startswith("gh pr merge")]
+
+    def test_land_merges_a_reviewed_loop_branch_whose_job_passed(self):
+        code, _, stand_in, _ = land(landing())
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--match-head-commit"), [HEAD])
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), ["Refs #189"])
+
+    def test_land_holds_the_change_to_main_s_copy_of_the_loop_s_guard(self):
+        _, _, _, guarded = land(landing())
+        guarded.assert_called_once_with(MAIN, HEAD, [], loop=True)
+
+    def test_a_failed_job_lets_nothing_merge(self):
+        failed = PULL | {"statusCheckRollup": [{"__typename": "CheckRun", "name": "build", "conclusion": "FAILURE"}]}
+        code, _, stand_in, _ = land(landing(pull=failed))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_branch_behind_main_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing() | {"git merge-base origin/main": "6" * 40})
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_branch_whose_commits_name_no_issue_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing(log=commits(("1" * 40, "Mend the page limit\n"))))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_review_by_another_account_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing(reviews=[review(login="a-stranger")]))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_review_of_an_older_commit_lets_nothing_merge(self):
+        with mock.patch.object(ship, "patch_id", side_effect=lambda commit: f"the change of {commit}"):
+            code, _, stand_in, _ = land(landing(reviews=[review(commit="9" * 40)]))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_land_merges_nothing_when_main_moved(self):
+        code, printed, stand_in, _ = land(landing(main_now="2" * 40))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+        self.assertIn("main moved", printed)
+
+    def test_land_refuses_a_branch_that_is_not_the_loop_s(self):
+        code, _, stand_in, _ = land(landing(pull=PULL | {"headRefName": "agent/9-a-feature"}))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_group_reverted_on_the_branch_needs_no_review(self):
+        log = commits(
+            ("1" * 40, "Mend the page limit\n\nRefs #189, #134\n"),
+            ("3" * 40, "Give the line room on the left\n\nRefs #232\n"),
+            ("4" * 40, f'Revert "Give the line room on the left"\n\nThis reverts commit {"3" * 40}.\n'),
+        )
+        code, _, stand_in, _ = land(landing(log=log))
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), ["Refs #189"])
+
+    def test_a_revert_lands_only_when_it_is_exactly_the_merge_undone(self):
+        undone = {(MERGED, f"{MERGED}^1"): "the merge undone", (MAIN, HEAD): "the merge undone"}
+        with mock.patch.object(loop, "diff_id", side_effect=lambda *ends: undone[ends]):
+            code, _, stand_in, _ = land(landing(log=""), "--revert", MERGED)
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), [f"Reverts {MERGED}"])
+        undone[(MAIN, HEAD)] = "the merge undone, and a line more"
+        with mock.patch.object(loop, "diff_id", side_effect=lambda *ends: undone[ends]):
+            code, _, stand_in, _ = land(landing(log=""), "--revert", MERGED)
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_merge_whose_live_check_failed_exits_2(self):
+        code, printed, _, _ = land(landing(), followed={"merge": MERGED, "failed": ["live"]})
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(printed[printed.index("{") :])["failed"], ["live"])
+
+    def test_leads_are_the_first_issue_of_each_refs_line(self):
+        log = commits(
+            ("1" * 40, "One\n\nRefs #189, #134\n"), ("2" * 40, "Two\n\nRefs #232\n"), ("5" * 40, "Refs #189\n")
+        )
+        with mock.patch.object(shell, "run", Shell({"git log --reverse": log})):
+            self.assertEqual(loop.leads(MAIN, HEAD), [189, 232])
 
 
 class TheAllowance(unittest.TestCase):
