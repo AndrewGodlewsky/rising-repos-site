@@ -37,8 +37,8 @@ folder (`sitework.rules.LOOP_NEVER`).
    owner's marks the dry run agrees with, and each it differs from.
 5. Remove the checkout: `git worktree remove <folder>`.
 
-The first dry run was shown to the owner, who marked each verdict they
-would have decided otherwise. Each disagreement became a worked example in
-the Assess brief, and the dry run was made again until the owner judged
-that the verdicts matched closely enough. A later change to the brief is
-followed by a dry run, to show which verdicts it moved.
+The owner reads the first dry run, and marks each verdict they would have
+decided otherwise. Each disagreement becomes a worked example in the Assess
+brief, and the dry run is made again until the owner judges that the
+verdicts match closely enough. A later change to the brief is followed by a
+dry run, to show which verdicts it moved.
