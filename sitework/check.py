@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-from sitework import issue, newtests, rules, shell, ship
+from sitework import issue, loop, newtests, rules, shell, ship
 
 NAMED = "import sys, unittest; sys.path.insert(0, 'tests'); unittest.main(module=None)"
 """Runs the files of tests named after it as `unittest discover -s tests` runs them: each found in `tests` and
@@ -59,6 +59,7 @@ def steps(
     allowed: list[str],
     rest: list[str] | None = None,
     touched: list[str] | None = None,
+    loop: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Each step's name and its command, in the order they run. The lint reads the code in a moment, the steps
     that read the change need only git, and the tests take minutes, so a fault is met by the cheapest step that
@@ -75,7 +76,11 @@ def steps(
     files run, and no others: the pull request's job runs every test, and on 25 November 2026 a run's check took
     eight minutes on the machine to run the suite that the job then ran again in seven. The owner chose on 26
     November 2026 to run it once, on GitHub, which also spares the machine the browser that its low memory had
-    stopped twice that night."""
+    stopped twice that night.
+
+    With `loop`, the change is the feedback loop's, which has no feature's issue: the guard holds it to what the
+    loop may change alone and what the owner allowed for its group, and there is no plan's criteria to check
+    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Constraints")."""
     python = [sys.executable, "-m"]
     code = [
         ("the lint", [*python, "ruff", "check", "."]),
@@ -97,7 +102,10 @@ def steps(
         return [*code, *tests]
     change = [
         ("white space", ["git", "diff", "--check", "origin/main...HEAD"]),
-        ("the guarded paths", [*python, "sitework", "guard", *(["--allow", *allowed] if allowed else [])]),
+        (
+            "the guarded paths",
+            [*python, "sitework", "guard", *(["--loop"] if loop else []), *(["--allow", *allowed] if allowed else [])],
+        ),
     ]
     of_issue = [] if number is None else ["--issue", str(number)]
     proofs = [("the new tests", [*python, "sitework", "new-tests", *of_issue])]
@@ -125,6 +133,13 @@ def main(command: str, arguments: list[str]) -> int:
         action="store_true",
         help="run the lint, the format, and the two sets of tests alone, which is every step that needs no history",
     )
+    which.add_argument(
+        "--loop",
+        metavar="LEAD",
+        type=int,
+        help="the lead of a feedback loop's group: the guard holds the change to what the loop may change alone "
+        "and to what the owner allowed for the group, and there are no criteria",
+    )
     options = parser.parse_args(arguments)
     # The owner's comments are read once, before the first step, and only when there is an issue to read. They are
     # read on the lead and on each partner of its group, as the merge reads them (25 November 2026).
@@ -132,13 +147,16 @@ def main(command: str, arguments: list[str]) -> int:
     if options.issue is not None:
         owner = issue.owner()
         allowed = ship.allowed_for(options.issue, functools.cache(lambda number: issue.comments(number, owner)))
+    elif options.loop is not None:
+        allowed = loop.allowed_for(options.loop)
     # With nothing allowed, the guard's step, which comes before the tests, fails a change that touches a guarded
     # path. So the tests are reached only by a change that cannot alter the ones that are left out.
-    rest = None if options.suite or allowed else the_rest()
+    rest = None if options.suite or allowed or options.loop is not None else the_rest()
     # A feature's check runs the tests of the files its change touches, and leaves every test to the pull
     # request's job (26 November 2026).
-    touched = shell.git(*DIFF).splitlines() if options.issue is not None and not options.suite else None
-    for name, step in steps(options.issue, options.suite, allowed, rest, touched):
+    either = options.issue is not None or options.loop is not None
+    touched = shell.git(*DIFF).splitlines() if either and not options.suite else None
+    for name, step in steps(options.issue, options.suite, allowed, rest, touched, loop=options.loop is not None):
         print(f"{name}: started", flush=True)
         began = time.monotonic()
         try:

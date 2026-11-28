@@ -14,7 +14,7 @@ from unittest import mock
 from helpers import ROOT
 from test_sitework_guard import said
 
-from sitework import check, issue, rules, shell
+from sitework import check, issue, loop, rules, shell
 
 PYTHON = (sys.executable, "-m")
 LINT = (*PYTHON, "ruff", "check", ".")
@@ -195,6 +195,24 @@ class TheCheck(unittest.TestCase):
         pipe.flush()
         self.assertEqual(code, 1)
         self.assertEqual(written.getvalue().decode("cp1252").splitlines()[-1], "a row reads 1 \\u2192 2")
+
+    def test_the_loop_s_check_runs_the_loop_s_guard_and_no_criteria(self):
+        steps = dict(check.steps(None, False, [".github/workflows/deploy.yml"], touched=[], loop=True))
+        self.assertEqual(
+            tuple(steps["the guarded paths"]), (*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml")
+        )
+        self.assertNotIn("the criteria", steps)
+        self.assertEqual(tuple(steps["the new tests"])[-1], "new-tests")
+
+    def test_the_loop_s_check_lets_through_what_the_owner_allowed_for_its_group(self):
+        self.touched = "sitework/pickup.py\ntests/test_sitework_pickup.py\n"
+        with mock.patch.object(loop, "allowed_for", return_value=[".github/workflows/deploy.yml"]) as allowed:
+            code, _ = self.check("--loop", "189")
+        self.assertEqual(code, 0)
+        allowed.assert_called_once_with(189)
+        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml"), self.ran)
+        self.assertIn((sys.executable, "-c", check.NAMED, "test_sitework_pickup"), self.ran)
+        self.assertNotIn(CRITERIA, self.ran)
 
     def test_the_suite_and_an_issue_are_not_given_together(self):
         with mock.patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:

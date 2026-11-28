@@ -19,7 +19,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-from sitework import feedback, issue, pickup, rules, shell
+from sitework import feedback, issue, pickup, rules, shell, ship
 
 RUN_RECORD = "The run on #"
 """How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
@@ -268,6 +268,23 @@ def link(lead: int, member: int) -> str:
     path = f"{issue.REPOSITORY}/issues/{lead}/sub_issues"
     shell.gh("api", "--method", "POST", path, "-F", f"sub_issue_id={known}", "-F", "replace_parent=true")
     return f"#{member}: made a sub-issue of #{lead}"
+
+
+def members(lead: int) -> list[dict]:
+    """The sub-issues of a group's lead, each with its number and state, as GitHub lists them a page of a hundred
+    at a time."""
+    return shell.gh_json("api", f"{issue.REPOSITORY}/issues/{lead}/sub_issues?per_page=100", "--paginate")
+
+
+def allowed_for(lead: int) -> list[str]:
+    """The paths the owner let a group's change touch: each `Allowed:` line of the owner's own words on the lead
+    and on each of its members, as `sitework ship` reads them for a feature. The owner answers the loop's question
+    this way. It opens a path that asks the owner, and never one the loop never changes (`guard --loop`)."""
+    owner = issue.owner()
+    said = [*issue.comments(lead, owner)]
+    for member in members(lead):
+        said += issue.comments(member["number"], owner)
+    return ship.allowed(said)
 
 
 def record(verdicts: dict, gathered: dict, run: str) -> list[str]:

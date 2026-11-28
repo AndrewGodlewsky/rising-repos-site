@@ -587,5 +587,23 @@ class TheRecord(unittest.TestCase):
         )
 
 
+class TheAllowance(unittest.TestCase):
+    """The owner answers a question with an `Allowed:` line, as for a feature, and that opens the paths it names
+    for the group's change (the review of the first pull request, 28 November 2026)."""
+
+    def test_the_owner_s_allowed_line_on_a_member_opens_its_paths_for_the_group(self):
+        given = {
+            "gh repo view --json owner": OWNER,
+            comments_of(189): [comment("Feedback loop: question\n\nRun: x\n\nAllowed: tests/test_page_weight.py")],
+            "gh api repos/{owner}/{repo}/issues/189/sub_issues": [{"number": 134, "state": "open"}],
+            comments_of(134): [
+                comment("Yes, go ahead.\n\nAllowed: .github/workflows/deploy.yml"),
+                comment("Allowed: evals/**", login="a-stranger"),
+            ],
+        }
+        with mock.patch.object(shell, "run", Shell(given)):
+            self.assertEqual(loop.allowed_for(189), [".github/workflows/deploy.yml"])
+
+
 if __name__ == "__main__":
     unittest.main()
