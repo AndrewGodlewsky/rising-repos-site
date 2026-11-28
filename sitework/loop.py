@@ -302,20 +302,30 @@ def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
     need none: a run that ends early has still done them (the design, "Record and link")."""
     owner = issue.owner()
     seen = {one["number"]: one.get("seen_again", 0) for one in gathered["open"]}
+    marked = {one["number"]: one.get("labels", []) for one in gathered["open"]}
     done = []
     for verdict in sorted(verdicts["issues"], key=lambda one: one["number"]):
         number, given = verdict["number"], verdict["verdict"]
         said = issue.comments(number, owner)
+        # An issue that carries `needs-owner` holds an earlier run's question, unanswered or answered.
+        waiting = rules.NEEDS_OWNER in marked.get(number, [])
         if not has(said, "graded", run):
             done.append(comment_on(number, "graded", run, graded(verdict, seen.get(number, 0))))
         if given in GROUPED and verdict["lead"] != number and not has(said, "grouped", run):
             done.append(link(verdict["lead"], number))
             text = f"{rules.LEAD}: #{verdict['lead']}\n\n{verdict['why_grouped'].strip()}"
             done.append(comment_on(number, "grouped", run, text))
-        if given == "ask the owner" and not has(said, "question", run):
+        # The question is asked once, and asked again only by being left open: a run posts no new one while the
+        # issue waits for the owner (the review of the first pull request, 28 November 2026).
+        if given == "ask the owner" and not waiting and not has(said, "question", run):
             shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
             text = f"Question: {verdict['question'].strip()}\nChoice: {verdict['choice'].strip()}"
             done.append(comment_on(number, "question", run, text))
+        # An answer that let the loop decide ends the wait, so that a later run may ask the issue a question of its
+        # own. The label is read again first, since a record taken up again has taken it off already.
+        if given != "ask the owner" and waiting and rules.NEEDS_OWNER in issue.labels(issue.read(number)):
+            shell.gh("issue", "edit", str(number), "--remove-label", rules.NEEDS_OWNER)
+            done.append(f"#{number}: waits for the owner no longer")
         if given in CLOSES:
             if not has(said, "closed", run):
                 text = f"Verdict: {given}\n\n{verdict['reason'].strip()}\n\nThe evidence: {verdict['evidence']}"

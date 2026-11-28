@@ -584,6 +584,24 @@ class TheRecord(unittest.TestCase):
         self.assertIn("Question: May the deploy wait for the upload?", question)
         self.assertIn("Choice: Yes, with a retry.", question)
 
+    def test_a_question_is_not_asked_again_while_the_issue_waits_for_the_owner(self):
+        # A later run gives an unanswered question the same verdict, and posts nothing new on it (the review of the
+        # first pull request, 28 November 2026).
+        waiting = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 233 else one for one in GATHERED["open"]]
+        with mock.patch.dict(GATHERED, {"open": waiting}):
+            _, _, stand_in = record(recording())
+        self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+
+    def test_an_answered_question_takes_needs_owner_off_the_issue(self):
+        # The owner's answer let the loop decide, so the issue waits on them no longer, and a later run may ask it
+        # a question of its own.
+        answered = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 189 else one for one in GATHERED["open"]]
+        given = recording()
+        given["gh issue view 189"] = {"number": 189, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        with mock.patch.dict(GATHERED, {"open": answered}):
+            _, _, stand_in = record(given)
+        self.assertEqual(stand_in.given("gh issue edit 189", "--remove-label"), [rules.NEEDS_OWNER])
+
     def test_a_fault_already_fixed_is_closed_as_completed(self):
         _, _, stand_in = record(recording())
         self.assertEqual(stand_in.given("gh issue close 64", "--reason"), ["completed"])
