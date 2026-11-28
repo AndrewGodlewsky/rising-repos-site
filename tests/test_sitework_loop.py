@@ -9,6 +9,9 @@ test gives it, in the shapes `gh` answers in, and keeps each command it was give
 import contextlib
 import io
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import date
@@ -391,6 +394,31 @@ class TheVerdicts(unittest.TestCase):
 
     def test_an_issue_closed_or_asked_is_in_no_group(self):
         self.assertEqual(len(self.faults(changed(233, lead=189))), 1)
+
+    def test_the_loop_prints_a_letter_the_console_s_encoding_lacks(self):
+        # An issue's words reach what the loop prints, and a console of cp1252 has no arrow (#101).
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(changed(189, still_true="→")), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "sitework",
+                    "loop",
+                    "verdicts",
+                    "--file",
+                    str(file),
+                    "--gathered",
+                    str(gathered),
+                ],
+                cwd=shell.ROOT,
+                capture_output=True,
+                env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+            )
+        self.assertEqual(done.returncode, 1, done.stderr.decode("utf-8", "replace"))
+        self.assertIn("'→'", done.stdout.decode("utf-8"))
 
     def test_verdicts_prints_each_fault_and_exits_1(self):
         with tempfile.TemporaryDirectory() as folder:

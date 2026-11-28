@@ -12,6 +12,7 @@ that a step a script can decide costs no tokens and is the same from one week to
 """
 
 import argparse
+import io
 import json
 import sys
 from datetime import date, timedelta
@@ -317,6 +318,8 @@ def main(command: str, arguments: list[str]) -> int:
     held.add_argument("--file", metavar="FILE", type=Path, required=True, help="the dry run's verdicts, as JSON")
     held.add_argument("--marks", metavar="FILE", type=Path, default=MARKS, help="the owner's verdicts")
     options = parser.parse_args(arguments)
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
     if options.step == "end" and options.feedback is not None and not options.run:
         parser.error("--feedback needs --run, which names the issue")
     try:
