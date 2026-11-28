@@ -47,7 +47,15 @@ class TheDocuments(unittest.TestCase):
         in_table = set(re.findall(r"^\| `([a-z -]+)` \|", table, flags=re.MULTILINE))
         self.assertEqual(
             in_table,
-            {rules.IDEA, rules.APPROVED, rules.IN_PROGRESS, rules.NEEDS_OWNER, rules.BLOCKED_ON_DATA, rules.FEEDBACK},
+            {
+                rules.IDEA,
+                rules.APPROVED,
+                rules.IN_PROGRESS,
+                rules.NEEDS_OWNER,
+                rules.BLOCKED_ON_DATA,
+                rules.FEEDBACK,
+                rules.LOOP_FEEDBACK,
+            },
         )
 
     def test_the_review_s_form_has_the_two_lines_the_ship_script_reads(self):

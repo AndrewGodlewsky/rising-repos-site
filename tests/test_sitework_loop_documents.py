@@ -28,6 +28,25 @@ class TheLoopsDocuments(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(f"`{word}`", text)
 
+    def test_the_loop_s_readme_names_every_step_s_command(self):
+        named = set(NAMED.findall((LOOP_DOCS / "README.md").read_text(encoding="utf-8")))
+        for step in ("start", "verdicts", "record", "post", "land", "close", "end"):
+            with self.subTest(step=step):
+                self.assertIn(("loop", step), named)
+
+    def test_the_review_brief_has_the_two_lines_land_reads(self):
+        form = (LOOP_DOCS / "review.md").read_text(encoding="utf-8")
+        self.assertRegex(form, r"(?m)^Verdict: pass$")
+        self.assertRegex(form, r"(?m)^Commit: ")
+
+    def test_the_implementer_is_told_the_loop_s_check(self):
+        self.assertIn("sitework check --loop", (LOOP_DOCS / "implement.md").read_text(encoding="utf-8"))
+
+    def test_the_implementer_writes_the_refs_line_land_reads_a_group_s_lead_from(self):
+        # `sitework loop land` takes the first number of each commit's `Refs` line as its group's lead, and wants a
+        # passing review on each.
+        self.assertIn("Refs #<lead>, #<member>", (LOOP_DOCS / "implement.md").read_text(encoding="utf-8"))
+
     def test_every_command_a_loop_document_names_is_one_the_scripts_have(self):
         for document in sorted(LOOP_DOCS.glob("*.md")):
             for command, step in NAMED.findall(document.read_text(encoding="utf-8")):

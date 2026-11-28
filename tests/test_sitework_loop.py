@@ -614,6 +614,22 @@ class TheRecord(unittest.TestCase):
             _, _, stand_in = record(gathered_without_134, verdicts)
         self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["not planned"])
 
+    def test_a_question_posted_by_hand_waits_for_the_owner(self):
+        # A group whose change meets a path that asks the owner, or whose one mend failed, asks on its lead, and the
+        # next run waits for the answer as it does for a question Assess asked.
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "question.md"
+            words.write_text(
+                "Question: May the loop change the deploy?\nChoice: Yes, with a retry.\n", encoding="utf-8"
+            )
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "question", "--run", RUN, "--file", str(words)],
+                {"gh issue comment": POSTED, "gh issue edit": ""},
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh issue edit 189", "--add-label"), [rules.NEEDS_OWNER])
+        self.assertTrue(posted(stand_in, 189)[0].startswith("Feedback loop: question\n\nRun: loop/2026-11-28\n\n"))
+
     def test_a_review_without_a_whole_commit_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             words = Path(folder) / "review.md"

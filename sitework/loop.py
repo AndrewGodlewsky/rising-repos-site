@@ -231,9 +231,10 @@ def verdicts(file: Path, gathered: Path) -> int:
 CLOSES = {"close: already fixed": "completed", "close: not worth it": "not planned"}
 """The reason GitHub is given when a verdict closes an issue with no change."""
 
-POSTED_BY_HAND = ("plan", "review", "deferred")
+POSTED_BY_HAND = ("plan", "review", "deferred", "question")
 """The kinds of comment the run's agent writes the words of, and `loop post` posts. The others `loop record` and
-`loop close` write from the verdicts and the pull request."""
+`loop close` write from the verdicts and the pull request. A question is also `loop record`'s, from a verdict: the
+run asks one by hand when a group's change meets a path that asks the owner, or when its one mend failed."""
 
 COMMIT = re.compile(r"[0-9a-f]{40}")
 """A commit by its whole name, as `sitework ship` asks a review to name it."""
@@ -350,14 +351,18 @@ def recording(file: Path, gathered: Path, run: str) -> int:
 
 
 def post(number: int, kind: str, run: str, text: str) -> int:
-    """Post one of the comments the run's agent writes: a group's plan, a review, or a deferral. A review names its
-    verdict and the whole commit it read, as `land` reads them, or it is refused before anything is posted."""
+    """Post one of the comments the run's agent writes: a group's plan, a review, a deferral, or a question. A
+    review names its verdict and the whole commit it read, as `land` reads them, or it is refused before anything
+    is posted. A question puts `needs-owner` on the issue, as `loop record` does, so that the next run waits for
+    the answer."""
     if kind == "review":
         verdict, commit = issue.value(text, "Verdict"), issue.value(text, "Commit")
         if verdict not in ("pass", "changes needed") or not COMMIT.fullmatch(commit or ""):
             print("A review gives `Verdict: pass` or `Verdict: changes needed`, and `Commit: ` with all 40 digits.")
             print("Nothing was posted.")
             return 1
+    if kind == "question":
+        shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
     print(comment_on(number, kind, run, text))
     return 0
 
@@ -610,7 +615,7 @@ def main(command: str, arguments: list[str]) -> int:
     writes.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
     writes.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
     writes.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in each comment")
-    one = steps.add_parser("post", help="post a group's plan, a review, or a deferral on an issue")
+    one = steps.add_parser("post", help="post a group's plan, a review, a deferral, or a question on an issue")
     one.add_argument("issue", type=int, metavar="ISSUE", help="the issue, a group's lead for a plan or a review")
     one.add_argument("--kind", choices=POSTED_BY_HAND, required=True, help="the kind of the comment")
     one.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
