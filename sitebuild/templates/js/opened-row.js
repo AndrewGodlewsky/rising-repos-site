@@ -123,7 +123,7 @@
     box.appendChild(axis);
     box.appendChild(make("p", "drawing-note", real
       ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days." + (aside ? " " + aside : "")
-      :"Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
+      : "Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
     box.appendChild(make("p", "sr", said[3]));
     return box;
   }
