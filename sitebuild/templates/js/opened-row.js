@@ -224,12 +224,10 @@
     var wrap = make("div", "more-days-wrap");
     wrap.appendChild(list);
     {# A repository also on boards older than those: how many, the first, and its best rank on any board, as the file
-       words them, and where every board day is (#221). The part it is in scrolls sideways, and so cuts what falls
-       outside it: the room under it keeps its link's focus ring whole, and is set here so that only a board with
-       rows carries it. #}
+       words them, and where every board day is (#221). The room that keeps its link's focus ring whole is the
+       stylesheet's, on .more-days-wrap (#232). #}
     if (entry.before) {
       var before = make("p", "drawing-note", entry.before + " Every board day is in ");
-      before.style.paddingBottom = "4px";
       var all = make("a", "", "History");
       all.href = "/days/";
       before.appendChild(all);
