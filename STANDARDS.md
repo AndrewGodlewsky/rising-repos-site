@@ -528,7 +528,7 @@ Held by the reviewer. A check could hold this.
 **C16. A document says only what the code and the built pages do.** A
 sentence in README.md, a docstring, or a limit's stated reason that says more
 than the code does is wrong. A measurement is taken again in every file that
-quotes it: README.md and `evals/site/limits.json` each give the root's size.
+quotes it: README.md and `limits.json` each give the root's size.
 
 Held by the reviewer. A check could hold the measurements.
 

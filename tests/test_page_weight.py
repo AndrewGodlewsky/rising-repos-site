@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from helpers import ROOT, BuildTest, Page, read_json
+from helpers import BuildTest, Page, read_json
 
 from sitebuild import BOARD, board_day_page
 from sitework import limits
@@ -33,9 +33,6 @@ WIRE_BUDGET = limits.limit("root_gzipped_bytes")
 reason and every ruling that moved it (#261). The zlib-ng of Python 3.14 on Windows packs the root of 22 November to
 141,600, so a size measured there reads about 2% low. The eval's own transfer limit, also in limits.json, holds the
 real root it measures: 80,871 bytes with zlib 1.3.1 for the 264 rows of 21 November 2026."""
-
-EVAL_LIMITS = ROOT / "evals" / "site" / "limits.json"
-"""The site eval's limits, read here rather than copied, so that a change there is a change here."""
 
 LOADS = {"src", "srcset", "imagesrcset", "poster", "data", "background", "action", "formaction", "manifest", "ping"}
 """The attributes whose address a browser fetches, or sends something to, without following a link."""
@@ -271,9 +268,8 @@ class PageWeight(BuildTest):
     def test_a_long_boards_root_stays_within_its_transfer_budget_once_gzipped(self):
         """AndrewGodlewsky/RisingRepos#122 and #199. gzip at level 6 packs it a little less tightly than the server
         does. The budget is above the eval's own limit, which a root of the real board meets."""
-        limits = read_json(EVAL_LIMITS)
         self.assertGreaterEqual(
-            WIRE_BUDGET, max(limits[profile]["transfer_size"]["limit"] for profile in ("phone", "desktop"))
+            WIRE_BUDGET, max(limits.limit(f"eval.{profile}.transfer_size") for profile in ("phone", "desktop"))
         )
         board = read_json(self.board_file())
         self.write_board({**board, "rows": typical_rows(WIRE_ROWS)})

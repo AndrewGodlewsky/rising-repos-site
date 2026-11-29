@@ -12,7 +12,6 @@ instead, because it needs the network and a deployed page.
 | File | What it holds |
 | --- | --- |
 | `measure.py` | The code: it runs Lighthouse, takes the medians, judges them against the limits, and writes the summary and `results.json` |
-| `limits.json` | The limit for each number on each profile, and the reason for it |
 | `accepted.json` | The numbers accepted most recently, with the commit whose pages they measured, the run that measured them, and its date |
 | [`.github/workflows/site-eval.yml`](../../.github/workflows/site-eval.yml) | The workflow that runs it |
 
@@ -165,8 +164,9 @@ under each table. Its other numbers were close to those of the run before.
 
 ## The pass mark
 
-`limits.json` holds a limit for each number on each profile, and the reason for
-each. A median outside its limit fails the job. A failed job holds nothing back:
+`limits.json`, at the top of the repository, holds a limit for each number on
+each profile under `eval`, with the reason for each and the rulings that moved it.
+The keeper moves them, and the owner can always (#261, docs/workflow/README.md). A median outside its limit fails the job. A failed job holds nothing back:
 by the time it runs, the pages are already live. The limits were set from the
 first measurement, of the preview on 2026-11-12, by the agent that built this
 eval ([RisingRepos#74](https://github.com/AndrewGodlewsky/RisingRepos/issues/74)).
@@ -213,7 +213,8 @@ that gives the reason:
   `commit` with the commit whose deploy the site was serving, and say in the
   pull request how that was known. The pull request names the run, its commit,
   and its date, and its diff sets the earlier numbers beside the new ones.
-- **A limit.** Change it in `limits.json` with its new reason. A limit is never
+- **A limit.** Change it in `limits.json`, at the top of the repository, with its
+  new reason and a ruling. A limit is never
   moved only to make a failed run pass: either the page is fixed, or the pull
   request says why the new number is right for the page.
 

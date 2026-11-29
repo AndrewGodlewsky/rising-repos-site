@@ -162,7 +162,7 @@ What each one does:
   never appears there, and fail.
 - **`accepted.json`'s `base`** is held to the address in `measure.py` by
   `tests/test_site_eval.py`, so the two move together. Its numbers were
-  measured on the preview, and the limits in `evals/site/limits.json` were set
+  measured on the preview, and the limits now in `limits.json` were set
   there ([RisingRepos#74](https://github.com/AndrewGodlewsky/RisingRepos/issues/74)).
   The first runs on the live address are judged against them, and
   [RisingRepos#113](https://github.com/AndrewGodlewsky/RisingRepos/issues/113)

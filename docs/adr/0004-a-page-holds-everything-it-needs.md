@@ -15,9 +15,9 @@ Accepted. No single record holds it. Its reasons are written in three places:
 - No third-party code runs on a public site (RisingRepos's decision record
   0010).
 - A second request is something new that the page depends on, so the site
-  eval allows one request, the page itself (`evals/site/limits.json`).
+  eval allows one request, the page itself (`limits.json`, under `eval`).
 - Type inside the page, with a fallback face matched to its measures, is what
-  keeps the layout from shifting (`evals/site/limits.json`, since
+  keeps the layout from shifting (`limits.json`, since
   RisingRepos#199 put the type inside the page).
 
 ## Consequences

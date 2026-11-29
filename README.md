@@ -276,7 +276,7 @@ What every page holds to, each checked by a test in `tests/`:
   is where the limits that a longer board meets are weighed.
 - **The root on the wire.** The site eval gives the root a budget of 100,000
   transferred bytes in each of its two profiles, phone and desktop
-  (see `evals/site/limits.json`), and the root of 21 November 2026, 264 rows,
+  (see `limits.json`, under `eval`), and the root of 21 November 2026, 264 rows,
   takes 80,871 bytes gzipped at level 6. A test in
   `tests/test_page_weight.py` fills the newest board with 713 invented rows,
   gzips the built root at level 6, and checks the result against its budget,
@@ -1131,7 +1131,7 @@ each number means, and how its limits were set.
 **Reading the numbers.** A run's summary has a table for each page on each
 profile. Each number is the median of the five runs, with the lowest and the
 highest of them beside it, then the accepted number from
-`evals/site/accepted.json` and the limit from `evals/site/limits.json`. A number
+`evals/site/accepted.json` and the limit from `limits.json`. A number
 outside its limit, or one that could not be measured, fails the job and is
 listed under the tables. A failed job holds nothing back: by the time it runs,
 the pages are already live.

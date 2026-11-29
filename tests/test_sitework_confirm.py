@@ -26,7 +26,7 @@ DEPLOYS = "gh run list --workflow Build and deploy --branch main --event push"
 EVALS = "gh run list --workflow Site eval --event workflow_run"
 OWNERS_TESTS = f"{sys.executable} -m unittest discover -s owner_tests -t ."
 DOWNLOAD = "gh run download"
-LIMITS = "gh api -H Accept: application/vnd.github.raw repos/{owner}/{repo}/contents/evals/site/limits.json"
+LIMITS = "gh api -H Accept: application/vnd.github.raw repos/{owner}/{repo}/contents/limits.json"
 HEAD = "git ls-remote origin refs/heads/main"
 """The line that asks GitHub itself for the head of main, which the checkout's own `origin/main` may be behind."""
 
@@ -307,8 +307,10 @@ class Confirm(ConfirmTest):
         slower = {"performance": {"median": 100, "runs": [100] * 5}}
         self.answers[DOWNLOAD] = uploads({"commit": NEWER, "pages": {"/": {"phone": measured, "desktop": slower}}})
         self.answers[LIMITS] = {
-            "phone": {"performance": {"limit": 90, "reason": "The owner lowered it."}},
-            "desktop": {"performance": {"limit": 95, "reason": "Every run scored 100."}},
+            "eval": {
+                "phone": {"performance": {"limit": 90, "reason": "The owner lowered it."}},
+                "desktop": {"performance": {"limit": 95, "reason": "Every run scored 100."}},
+            }
         }
         code, report, _ = self.run_command("27")
         self.assertEqual(code, 0)

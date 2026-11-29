@@ -21,14 +21,15 @@ class TheSiteEvalWorkflow(unittest.TestCase):
         (self.job,) = self.workflow["jobs"].values()
         self.measure = step_named(self.job, "Measure")
 
-    def test_it_runs_after_each_deploy_by_hand_and_on_a_pull_request_that_changes_the_eval(self):
+    def test_it_runs_after_each_deploy_by_hand_and_on_a_pull_request_that_changes_the_eval_or_its_limits(self):
         self.assertEqual(set(self.workflow["on"]), {"workflow_run", "workflow_dispatch", "pull_request"})
         self.assertEqual(
             self.workflow["on"]["workflow_run"],
             {"workflows": [self.deploy["name"]], "types": ["completed"], "branches": ["main"]},
         )
         self.assertEqual(
-            self.workflow["on"]["pull_request"], {"paths": [".github/workflows/site-eval.yml", "evals/site/**"]}
+            self.workflow["on"]["pull_request"],
+            {"paths": [".github/workflows/site-eval.yml", "evals/site/**", "limits.json"]},
         )
 
     def test_after_a_deploy_it_measures_only_a_push_to_main_whose_run_succeeded(self):

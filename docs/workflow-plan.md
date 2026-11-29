@@ -1135,7 +1135,7 @@ answers one question the owner has of the workflow.
 
 Measured on the live root after every deploy, on a phone profile and on a
 desktop one, as the median of the eval's runs. Each number has a limit in
-`evals/site/limits.json`, and a number past its limit fails the eval.
+`limits.json`, under `eval`, and a number past its limit fails the eval.
 
 | Number | Phone | Desktop |
 | --- | --- | --- |

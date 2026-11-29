@@ -41,6 +41,8 @@ from urllib.parse import urlsplit
 from sitebuild import DATA, contract, listed
 
 HERE = Path(__file__).resolve().parent
+LIMITS = HERE.parent.parent / "limits.json"
+"""The limits the eval judges by, under `eval` in the file that holds every number the keeper moves (#261)."""
 
 DEPLOYED_SITE = "https://risingrepos.com"
 """Where each deploy uploads the pages, and so where the eval measures them when it is given no address: the live
@@ -635,7 +637,7 @@ def main() -> int:
     outcome = evaluate(
         lighthouse=shlex.split(os.environ["SITE_EVAL_LIGHTHOUSE"]),
         out=options.out,
-        limits=json.loads((HERE / "limits.json").read_text(encoding="utf-8")),
+        limits=json.loads(LIMITS.read_text(encoding="utf-8"))["eval"],
         accepted=json.loads((HERE / "accepted.json").read_text(encoding="utf-8")),
         address=os.environ.get("SITE_EVAL_ADDRESS", ""),
         commit=os.environ.get("SITE_EVAL_COMMIT", ""),
