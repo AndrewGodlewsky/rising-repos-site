@@ -1,5 +1,8 @@
 {% extends "board.html" %}
-{# The newest board day's board, at the site's root: the one page that states its board day. #}
+{# The newest board day's board, at the site's root: the one page that states its board day. Its title names no
+   board day, so that the address everything outside the site links to keeps one title from day to day, and a search
+   result for it says what the site lists (#314). #}
+{% block title %}Rising Repos: the daily board of rising GitHub repositories{% endblock %}
 {% block description %}The newest daily board, {{ board.board_day|long_date }}: GitHub repositories gaining stars faster than their own pace predicts.{% endblock %}
 {% block head %}
 {# How the deployed site states its board day, as the data contract says. #}

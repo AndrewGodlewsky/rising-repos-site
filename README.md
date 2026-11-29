@@ -345,6 +345,21 @@ it works' bars lead back to the newest board instead. The bar is 52 px tall,
 and 64 px from 768 px up, and `scroll-padding-top` clears it, and the column
 headings under it on a desktop.
 
+**The opening line.** Under the day bar, before anything else, a board's page
+says what the board is in one sentence: "GitHub repositories gaining stars
+faster than their own pace predicts, ranked for 28 November 2026." It is
+24 px below the day bar, as the notes are. From 768 px up it is a page's
+opening line as STYLE.md sets one, `.lede` at 18 px, in two lines. On a phone
+18 px took three lines above the rows, so there it is the body's 15 px, in
+two. A board's title and description are in the `<head>`, which
+search engines read and no visiting agent is documented to keep (#153), so the
+words people search for are said in the page's text too, where a crawler's
+snippet and an agent's first passage find them (#314). The root's title names
+no board day, "Rising Repos: the daily board of rising GitHub repositories",
+so that the address links from outside point at keeps one title; a board
+day's page keeps its day in its title, and every page but the not-found page
+names GitHub repositories in its own.
+
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
 held back, and repositories that could not be ranked. Each is words on the
