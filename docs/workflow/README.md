@@ -338,6 +338,13 @@ job is mended as any failing check is.
 2. Push the branch, and open the pull request against `main`, with
    `Refs #<issue>` for every idea of the group and a link to the plan's
    comment in its body.
+
+   The pull request's job pictures each page as it first opens, so a
+   change that adds a view reached by an address's query, such as
+   `?view=cards`, shows that view in the body too: take its pictures with
+   `sitework pictures --query <query> --out <folder>`, with the folder
+   outside the checkout, commit them to a prototype branch, and link them
+   from the body by the commit's whole name (#229).
 3. Wait for the pull request's own job: `sitework job`. It waits until the
    job has ended, also when GitHub has not listed the job yet, and its JSON
    names the run of each check.
@@ -379,13 +386,6 @@ passed.
 `sitework ship <issue>` merges the pull request, and a merge is a deploy. It
 prints each condition of the merge as `holds:` or `fails:`, and merges only
 when every one holds.
-
-The pull request's job pictures each page as it first opens, so a change
-that adds a view reached by an address's query, such as `?view=cards`,
-shows that view before it ships: take its pictures with `sitework pictures
---query <query> --out <folder>`, with the folder outside the checkout,
-commit them to a prototype branch, and link them from the pull request by
-the commit's whole name (#229).
 
 - When a condition fails that the run can make hold inside the plan, such as
   a branch that is behind `main`, make it hold and run the command again.

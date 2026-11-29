@@ -37,7 +37,7 @@ class TheDocuments(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(command, named)
         # A run takes no pictures of a page as it first opens: the pull request's job does, and keeps them. A run
-        # pictures only a view reached by a query, which Ship names (#229).
+        # pictures only a view reached by a query, which Check names (#229).
         for command in ("altered-tests", "layout-report", "digest", "feedback", "guard"):
             with self.subTest(command=command):
                 self.assertIn(command, named)
