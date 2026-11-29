@@ -546,6 +546,17 @@ caption, for a screen reader. The build words every figure and word of it in
 script places them and writes no figure of its own. A fact the file does not give is left
 out, never guessed.
 
+Under them, an opened row ends with a part for the repository's owner: "A card
+for its README", a link to see the card, the snippet to paste, and a button
+that copies it (#333). The snippet names the card that the query service draws
+at `/api/badge/<owner>/<name>`, the repository's best rank on any board and
+the board day it first reached it, and its link, `/api/go/<owner>/<name>`,
+which the service redirects to that board day with the row opened by
+`?open=`. The script builds the part from the row's own name, held to
+owner/name, so no row's markup grows, and it needs scripts, as the rest of
+the opened row's detail does. The page shows no picture of the card, since a
+page takes images from `data:` alone.
+
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not
 fit an opened row's box, where they were cut at the edge of the part that
