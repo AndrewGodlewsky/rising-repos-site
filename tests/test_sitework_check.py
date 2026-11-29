@@ -6,8 +6,10 @@ run, and fails the ones a test names, so that the owner's tests and the rest of 
 
 import fnmatch
 import io
+import os
 import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -43,6 +45,8 @@ class TheCheck(unittest.TestCase):
         self.enterContext(mock.patch.object(shell, "run", self.stand_in))
         self.enterContext(mock.patch.object(issue, "owner", return_value="the-owner"))
         self.comments = self.enterContext(mock.patch.object(issue, "comments", side_effect=lambda *asked: self.said))
+        # One job runs each step after the one before, as the check did before the tests ran side by side (#289).
+        self.enterContext(mock.patch.dict(os.environ, {check.JOBS: "1"}))
 
     def stand_in(self, *command: str, **options) -> str:
         self.ran.append(command)
@@ -116,17 +120,6 @@ class TheCheck(unittest.TestCase):
             (code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, PROSE, allowing, NEW_OF_ISSUE, CRITERIA])
         )
         self.assertEqual(self.comments.mock_calls, [mock.call(12, "the-owner")])
-
-    def test_with_an_issue_the_guard_lets_through_what_the_owner_allowed_on_a_partner_of_its_group(self):
-        # The ship script reads what the owner allowed on each idea of the group (25 November 2026). A check that
-        # read the lead's alone would fail on the machine a change the merge would let by, and stop the run.
-        on = {
-            12: [{"body": "Site workflow: sorted\n\nWith: #13"}],
-            13: [{"body": "Site workflow: joined\n\nLead: #12"}, {"body": "Allowed: uv.lock"}],
-        }
-        self.comments.side_effect = lambda number, owner: on[number]
-        self.check("--issue", "12")
-        self.assertIn((*GUARD, "--allow", "uv.lock"), self.ran)
 
     def test_without_an_issue_no_comment_is_read_and_the_guard_allows_nothing(self):
         self.said = [{"body": "Allowed: uv.lock"}]
@@ -252,6 +245,55 @@ class TheCheck(unittest.TestCase):
         with mock.patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
             check.main("check", ["--suite", "--issue", "12"])
         self.assertEqual((stopped.exception.code, self.ran), (2, []))
+
+
+class TestsSideBySide(unittest.TestCase):
+    """With more than one job, the steps of tests run side by side: the owner's tests as one command, and each file
+    of the agents' tests as its own, so that the suite takes less of each pull request's job (#289). The stand-in
+    of `TheCheck` takes the place of each command here too."""
+
+    def setUp(self):
+        self.ran: list[tuple[str, ...]] = []
+        self.failing: dict[tuple[str, ...], str] = {}
+        self.enterContext(mock.patch.object(shell, "run", self.stand_in))
+
+    def stand_in(self, *command: str, **options) -> str:
+        self.ran.append(command)
+        if command in self.failing:
+            raise shell.Failed(self.failing[command])
+        if self.failing and command[:3] == (sys.executable, "-c", check.NAMED):
+            # A file of the agents' tests takes a moment, as a real one does, so that a command that fails at once
+            # has failed before the next file would start.
+            time.sleep(0.05)
+        return ""
+
+    def test_the_owner_s_tests_run_as_one_command_and_each_file_of_the_agents_tests_as_its_own(self):
+        code, _ = said(check.main, "check", "--suite", "--jobs", "3")
+        files = {(sys.executable, "-c", check.NAMED, path.stem) for path in (ROOT / "tests").glob("test*.py")}
+        self.assertEqual((code, self.ran[:2]), (0, [LINT, FORMAT]))
+        self.assertEqual(set(self.ran[2:]), {OWNERS, *files})
+        self.assertEqual(len(self.ran[2:]), len(files) + 1)
+
+    def test_a_command_that_fails_fails_its_step_shows_what_it_printed_and_no_other_command_starts(self):
+        # Two run side by side: the owner's tests, which fail at once, and the files of the agents' tests. Once
+        # the owner's tests have failed no other file starts, and the agents' step is not said to have passed.
+        self.failing = {OWNERS: "FAILED (failures=1)"}
+        code, lines = said(check.main, "check", "--suite", "--jobs", "2")
+        named = [command for command in self.ran if command[:3] == (sys.executable, "-c", check.NAMED)]
+        self.assertEqual(code, 1)
+        self.assertLess(len(named), len(check.the_files()))
+        self.assertIn("FAILED (failures=1)", lines)
+        steps = dict(line.split(": ", 1) for line in lines if line.startswith("the ") and not line.endswith("started"))
+        self.assertRegex(steps["the owner's tests"], r"^failed after [\d.]+ s$")
+        self.assertRegex(steps["the agents' tests"], r"^stopped after [\d.]+ s, since another step failed$")
+
+    def test_the_owner_s_tests_start_first_and_then_the_slowest_file_of_the_agents_tests(self):
+        # The owner's tests are the longest single command, and a long file left to start last would leave one
+        # worker running it alone at the end.
+        batch = [("the agents' tests", list(AGENTS)), ("the owner's tests", list(OWNERS))]
+        started = check.units(batch)
+        self.assertEqual(started[0], ("the owner's tests", list(OWNERS)))
+        self.assertEqual(started[1], ("the agents' tests", [sys.executable, "-c", check.NAMED, check.SLOWEST[0]]))
 
 
 class AStepOfPython(unittest.TestCase):

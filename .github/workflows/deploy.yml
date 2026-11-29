@@ -58,10 +58,67 @@ jobs:
       - name: Install the locked dependencies
         run: uv sync --locked
 
+      - name: Find whether the pull request's job checked this tree
+        # The merge of a pull request that holds main's head has the very tree
+        # that pull request's own job checked, and `sitework ship` merges only
+        # such a pull request, once its job has passed. So the checks are not
+        # run a second time on the push of such a merge, which took about eight
+        # minutes of each feature's Confirm (#293). It is proved here and not
+        # trusted: the merge's tree has to be its second parent's, and every
+        # build GitHub ran on that parent has to have passed, as its public API
+        # says with no credential. A merge made by hand of a pull request whose
+        # job failed is checked, and so is every other push, a board day's
+        # among them. A pull request's own job always runs the checks.
+        if: github.event_name == 'push'
+        id: tested
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          import subprocess
+          import urllib.request
+
+
+          def git(*arguments):
+              done = subprocess.run(["git", *arguments], check=True, capture_output=True, text=True)
+              return done.stdout.strip()
+
+
+          def checked():
+              # The checkout is shallow, so git shows no parent of HEAD: the
+              # commit's own text still names them.
+              raw = git("cat-file", "-p", "HEAD").splitlines()
+              parents = [line.split()[1] for line in raw if line.startswith("parent ")]
+              if len(parents) != 2:
+                  return False, "HEAD is not the merge of a pull request"
+              head = parents[1]
+              git("fetch", "--no-tags", "--depth=1", "origin", head)
+              if git("rev-parse", "HEAD^{tree}") != git("rev-parse", head + "^{tree}"):
+                  return False, f"the merge holds more than {head[:7]}, its pull request's head"
+              api, repository = os.environ["GITHUB_API_URL"], os.environ["GITHUB_REPOSITORY"]
+              address = f"{api}/repos/{repository}/commits/{head}/check-runs?check_name=build"
+              with urllib.request.urlopen(address, timeout=30) as answer:
+                  builds = json.load(answer)["check_runs"]
+              if not builds or any(build["conclusion"] != "success" for build in builds):
+                  return False, f"not every build of {head[:7]} passed"
+              return True, f"the job of {head[:7]} checked this tree, and passed"
+
+
+          try:
+              tested, why = checked()
+          except Exception as error:
+              # Whatever cannot be read runs every check: they are skipped on proof alone.
+              tested, why = False, f"whether this tree was checked could not be told: {error}"
+          print(f"The checks {'are skipped' if tested else 'run'}: {why}.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"tested={'true' if tested else 'false'}", file=output)
+
       - name: Run the checks
         # The lint, the format, the agents' tests, and the owner's tests. The
         # owner's tests drive the Chrome that the runner's image holds, so no
-        # browser is downloaded.
+        # browser is downloaded. Left out only when the step before proved the
+        # tree was checked already.
+        if: steps.tested.outputs.tested != 'true'
         run: uv run --locked python -m sitework check --suite
 
       - name: Build the pages

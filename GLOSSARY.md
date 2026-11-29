@@ -300,6 +300,12 @@ One agent's pass through the feature workflow for one idea, from picking the
 issue up to the look back.
 _Avoid_: job (a job belongs to a workflow of GitHub's), session
 
+**Maker**:
+The fresh agent a run starts to shape an idea, build it on its branch, and
+check it, up to its pull request. The run reviews, ships, and confirms it
+(#287).
+_Avoid_: Shape agent
+
 **Owner's tests**:
 The plain sentences about what a reader can do on the site and what the site
 promises, each held by a test that drives the built site in a browser. A
@@ -317,10 +323,11 @@ format, the guarded paths, and both kinds of tests.
 _Avoid_: CI, pipeline
 
 **Mend**:
-A try a run makes at putting right a feature that failed on the live site: a
-pull request of the same idea after the feature's own, with the fix. A run
-makes one, or, while it talks to the keeper, one for each way the keeper
-names.
+A try a run makes at fitting a live feature under a number of the eval that
+the keeper weighs: a pull request of the same idea after the feature's own.
+A run makes one before it asks the keeper, and one for each way the keeper
+names. Any other failure on the live site is put back, and a fresh run
+retries the change with its fix (#297).
 _Avoid_: hotfix, patch
 
 **Guarded path**:

@@ -406,15 +406,6 @@ class IsSomethingInFlight(PickupTest):
             ],
         )
 
-    def test_a_partner_in_progress_is_never_taken_up_as_a_run_of_its_own(self):
-        # #27 joined #28's group, so both are in progress, and the partner has the lower number. Taken up alone, it
-        # would be worked a second time, apart from the branch that holds its work.
-        self.label(27, "site-idea", "approved", "in-progress")
-        self.answers[COMMENTS % 27] = [said("Site workflow: joined\n\nLead: #28")]
-        self.answers["orca worktree ps --json"] = orca("/work/Site-Feature", "done")
-        code, printed = self.run_command()
-        self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 28, "resume"))
-
 
 class HasAStoppedIssueBeenAnswered(PickupTest):
     STOPPED = [
@@ -457,49 +448,10 @@ class HasAStoppedIssueBeenAnswered(PickupTest):
         code, printed = self.run_command()
         self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 27, "new"))
 
-    def test_a_partner_stopped_with_its_lead_is_not_answered_on_its_own(self):
-        # The owner answers on the lead, and the partner goes on with it.
-        self.answers[COMMENTS % 27] = [
-            said("Site workflow: joined\n\nLead: #29", number=1),
-            said("Site workflow: stopped\n\nLead: #29\nStage: check\n\nThe question is on #29.", number=2),
-        ]
-        code, printed = self.run_command()
-        self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 28, "new"))
-
-    def test_a_stop_whose_own_words_hold_a_line_that_begins_lead_is_still_answered(self):
-        # Only the line the scripts write right after the first names a lead. The stop's text is the agent's, and a
-        # lead mistaken for a partner would never be taken up again.
-        stop = said("Site workflow: stopped\n\nStage: shape\n\nLead: #12 asked the same, and was closed.", number=3)
-        self.answers[COMMENTS % 29] = [*self.STOPPED[:2], stop]
-        code, printed = self.run_command()
-        self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 29, "answered"))
-
     def test_a_grade_after_the_stop_does_not_hide_the_answer(self):
         self.answers[COMMENTS % 29] = [*self.STOPPED, said("Site workflow: graded\n\nComplexity: Low", number=5)]
         code, printed = self.run_command()
         self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 29, "answered"))
-
-    def test_taking_an_answered_lead_up_takes_back_the_partners_stopped_with_it(self):
-        # The sort comes after the pick up and before the plan.
-        sort = said("Site workflow: sorted\n\nWith: #30", number=5)
-        self.answers[COMMENTS % 29] = [self.STOPPED[0], sort, *self.STOPPED[1:]]
-        self.answers[COMMENTS % 30] = [
-            said("Site workflow: joined\n\nLead: #29", number=1),
-            said("Site workflow: stopped\n\nLead: #29\nStage: shape\n\nThe question is on #29.", number=2),
-        ]
-        self.label(30, "site-idea", "approved", "needs-owner")
-        code, printed = self.run_command("--claim")
-        self.assertEqual((code, printed["issue"]), (0, 29))
-        self.assertEqual(
-            self.shell.changes()[-3:],
-            [
-                "gh issue edit 30 --remove-label needs-owner --add-label in-progress --add-assignee the-owner",
-                STATUS % (30, "In progress"),
-                "gh issue comment 30 --body-file -",
-            ],
-        )
-        joined = self.shell.stdin["gh issue comment 30 --body-file -"]
-        self.assertTrue(joined.startswith("Site workflow: joined\n\nLead: #29"), joined)
 
     def test_a_stopped_comment_that_a_stranger_wrote_stops_nothing(self):
         self.only(29)
@@ -646,20 +598,6 @@ class TheNextNewIdea(PickupTest):
         _, printed = self.run_command()
         self.assertEqual((printed["issue"], printed["take_up"]), (27, "new"))
 
-    def test_an_idea_sent_back_from_a_group_is_new_again(self):
-        self.answers[COMMENTS % 27] = [
-            said("Site workflow: joined\n\nLead: #26", number=1),
-            said("Site workflow: released\n\nLead: #26\n\nIt changes another part of the page.", number=2),
-        ]
-        _, printed = self.run_command()
-        self.assertEqual((printed["issue"], printed["take_up"]), (27, "new"))
-
-    def test_an_idea_that_joined_a_group_is_not_new(self):
-        # Its work is on its lead's branch. Taken as new, it would be worked a second time on a branch of its own.
-        self.answers[COMMENTS % 27] = [said("Site workflow: joined\n\nLead: #26")]
-        _, printed = self.run_command()
-        self.assertEqual(printed["issue"], 28)
-
     def test_an_idea_that_has_a_branch_on_origin_is_not_new(self):
         self.answers["git ls-remote --heads origin agent/*"] = f"{HEAD}\trefs/heads/agent/27-stop-clipping"
         _, printed = self.run_command()
@@ -703,8 +641,8 @@ class TheNextNewIdea(PickupTest):
 
 
 class Queue(PickupTest):
-    """`queue` lists the ideas a run could take as new, with their grades, for the sort's agent to grade those
-    that have none and to choose the lead's partners from (25 November 2026)."""
+    """`queue` lists the ideas a run could take as new, with their grades, which the agent that shapes an idea
+    writes when the idea is taken up (#296)."""
 
     GRADE = "Site workflow: graded\n\nComplexity: 5\nEffort: 2\nArea: the date bar\nCode: filters.js jump()\n\nWhy."
 
@@ -724,7 +662,6 @@ class Queue(PickupTest):
             {"complexity": 5, "effort": 2, "area": "the date bar", "code": "filters.js jump()"},
         )
         self.assertIsNone(printed["waiting"][0]["grade"])
-        self.assertIsNone(printed["lead"])
 
     def test_a_grade_that_is_not_in_points_counts_as_none_so_the_idea_is_graded_again(self):
         # Grades moved from Low, Medium, and High to Fibonacci points on 25 November 2026. An idea graded the old
@@ -735,14 +672,8 @@ class Queue(PickupTest):
                 _, printed = self.run_queue()
                 self.assertIsNone(printed["waiting"][1]["grade"])
 
-    def test_the_queue_gives_the_lead_apart_from_the_ideas_that_wait(self):
-        self.label(27, "site-idea", "approved", "in-progress")
-        _, printed = self.run_queue("--lead", "27")
-        self.assertEqual(printed["lead"]["number"], 27)
-        self.assertEqual([one["number"] for one in printed["waiting"]], [28, 29, 30])
-
     def test_the_queue_changes_nothing_on_github(self):
-        self.run_queue("--lead", "27")
+        self.run_queue()
         self.assertEqual(self.shell.changes(), [])
 
 
@@ -787,21 +718,10 @@ class WhatItPrints(PickupTest):
                 "merged": False,
                 "standing": 0,
                 "reverted": False,
-                "partners": [],
+                "reverts": [],
                 "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
-
-    def test_the_facts_name_the_partners_of_the_group(self):
-        self.label(28, "site-idea", "approved", "in-progress")
-        self.label(27, "site-idea", "approved", "in-progress")
-        self.answers[COMMENTS % 28] = [
-            said("Site workflow: picked up\n\nBranch: agent/28-latest-jump", number=1),
-            said("Site workflow: sorted\n\nWith: #27", number=2),
-        ]
-        self.answers[COMMENTS % 27] = [said("Site workflow: joined\n\nLead: #28")]
-        _, printed = self.run_command()
-        self.assertEqual((printed["issue"], printed["facts"]["partners"]), (28, [27]))
 
     def test_the_facts_of_an_issue_taken_up_again_show_how_far_it_came(self):
         self.only(29)
@@ -825,7 +745,7 @@ class WhatItPrints(PickupTest):
                 "merged": True,
                 "standing": 1,
                 "reverted": False,
-                "partners": [],
+                "reverts": [],
                 "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
@@ -865,6 +785,31 @@ class WhatItPrints(PickupTest):
                 self.answers["gh pr list"] = pulls
                 facts = self.run_command()[1]["facts"]
                 self.assertEqual((facts["merged"], facts["standing"], facts["reverted"]), expected)
+
+    def test_the_facts_name_each_merge_that_put_the_site_back_so_that_only_the_first_is_tried_again(self):
+        # After a Confirm that failed because of the change, the site is put back at once and a fresh run tries
+        # the fix once, and a second failure stops for the owner (#297). The retry undoes the newest of these
+        # merges on the feature's branch, which brings the change back.
+        self.only(29)
+        self.label(29, "site-idea", "approved", "in-progress")
+        self.answers[COMMENTS % 29] = [said("Site workflow: picked up\n\nBranch: agent/29-baseline-chart")]
+        feature, retry = (
+            merged(41, "agent/29-baseline-chart", "20:00:00"),
+            merged(44, "agent/29-baseline-chart", "22:00:00"),
+        )
+        first, second = merged(42, "agent/29-revert", "21:00:00"), merged(45, "agent/29-revert", "23:00:00")
+        cases = {
+            "never put back": ([feature], []),
+            "put back once": ([feature, first], [first["mergeCommit"]["oid"]]),
+            "put back after the retry as well": (
+                [feature, first, retry, second],
+                [first["mergeCommit"]["oid"], second["mergeCommit"]["oid"]],
+            ),
+        }
+        for case, (pulls, expected) in cases.items():
+            with self.subTest(case):
+                self.answers["gh pr list"] = pulls
+                self.assertEqual(self.run_command()[1]["facts"]["reverts"], expected)
 
 
 class Claim(PickupTest):

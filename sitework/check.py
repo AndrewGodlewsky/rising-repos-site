@@ -14,9 +14,12 @@ A step that passes says so in one line. A step that fails shows what it printed.
 """
 
 import argparse
+import concurrent.futures
 import fnmatch
 import functools
+import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -26,6 +29,133 @@ NAMED = "import sys, unittest; sys.path.insert(0, 'tests'); unittest.main(module
 """Runs the files of tests named after it as `unittest discover -s tests` runs them: each found in `tests` and
 taken under its own name. Discovery can take a file in and cannot leave one out, so when some are left out the
 rest are named."""
+
+
+JOBS = "SITEWORK_JOBS"
+"""The environment variable that says how many tests run side by side, as `--jobs` does. One runs every step one
+after the other, as the check did before 29 November 2026, which a machine short of memory may want: on 25 and
+26 November the browser of the owner's tests was stopped twice for this machine's low memory (#233)."""
+
+SLOWEST = (
+    "test_site_eval",
+    "test_filters_together",
+    "test_baseline_chart",
+    "test_sitework_guard",
+    "test_published_boards",
+    "test_build",
+    "test_the_opened_drawing",
+    "test_star_bands_on_a_phone",
+    "test_history_calendar",
+    "test_sitework_ship",
+    "test_card_view",
+    "test_sitework_new_tests",
+)
+"""The files of the agents' tests that took longest, the slowest first, each over 24 s when the files ran four at a
+time on the owner's machine on 29 November 2026, from 112 s down. They start first, so that the last file to
+start is a short one and no worker is left running a long file alone at the end. A file not named starts after
+them, in the order of its name. A list that has aged only spreads the time less evenly: every file still runs
+(#289)."""
+
+TESTS = (
+    "the agents' tests",
+    "the agents' tests, but for the workflow's own",
+    "the owner's tests",
+    "the agents' tests the change touches",
+    "the owner's tests the change touches",
+)
+"""The steps that run tests, which run side by side when more than one job is asked for. Every step before them
+reads the code or the change in seconds, and each after them reads what the tests left, so they run alone."""
+
+
+def jobs(given: int | None) -> int:
+    """How many tests run side by side: what `--jobs` gave, or else the environment's `SITEWORK_JOBS`, or else
+    four, or fewer on a machine with fewer processors. GitHub's runner for a public repository has four."""
+    if given is not None:
+        return max(1, given)
+    told = os.environ.get(JOBS, "")
+    return max(1, int(told)) if told.isdigit() else min(4, os.cpu_count() or 2)
+
+
+def units(batch: list[tuple[str, list[str]]]) -> list[tuple[str, list[str]]]:
+    """Each command the steps of tests run side by side, with the step it is of. The owner's tests stay one
+    command, since they build one made-up site and share one Chrome, and start first, as the longest. The agents'
+    tests are a command for each file, the slowest first (`SLOWEST`), run as discovery runs them (`NAMED`)."""
+    owners, agents = [], []
+    for name, command in batch:
+        if command[:3] == [sys.executable, "-c", NAMED]:
+            agents += [(name, file) for file in command[3:]]
+        elif command[:5] == [sys.executable, "-m", "unittest", "discover", "-s"] and command[5] == "tests":
+            agents += [(name, file) for file in the_files()]
+        else:
+            owners.append((name, command))
+    rank = {file: place for place, file in enumerate(SLOWEST)}
+    agents.sort(key=lambda unit: (rank.get(unit[1], len(rank)), unit[1]))
+    return [*owners, *((name, [sys.executable, "-c", NAMED, file]) for name, file in agents)]
+
+
+def the_files() -> list[str]:
+    """Every file of the agents' tests, each as unittest names it: what `unittest discover -s tests` finds."""
+    return sorted(path.stem for path in (shell.ROOT / "tests").glob("test*.py"))
+
+
+def together(batch: list[tuple[str, list[str]]], workers: int) -> bool:
+    """Run the steps of tests side by side, `workers` commands at a time, and say how each step ended once every
+    command that started has ended. Each step is said to have passed or failed in the order the steps were given,
+    with how long it took from the start, so that what is printed does not turn on which command ended first.
+
+    Once a command fails, no other starts: as one step after another stops at the first that fails, the check
+    stops spending time once it has its answer. Those already running end by themselves, and a step with a
+    command that never started is said to have stopped, and not to have passed."""
+    began = time.monotonic()
+    for name, _ in batch:
+        print(f"{name}: started", flush=True)
+    ended: dict[str, float] = {}
+    failed: dict[str, list[str]] = {}
+    left: set[str] = set()
+    stop, held = threading.Event(), threading.Lock()
+
+    def one(name: str, command: list[str]) -> None:
+        if stop.is_set():
+            with held:
+                left.add(name)
+            return
+        try:
+            shell.run(*command)
+        except shell.Failed as failure:
+            stop.set()
+            with held:
+                failed.setdefault(name, []).append(str(failure))
+        with held:
+            ended[name] = max(ended.get(name, 0.0), time.monotonic() - began)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in [pool.submit(one, name, command) for name, command in units(batch)]:
+            future.result()
+    for name, _ in batch:
+        took = ended.get(name, 0.0)
+        if name in failed:
+            print(f"{name}: failed after {took:.1f} s")
+            for what in failed[name]:
+                newtests.say(what)
+        elif name in left:
+            print(f"{name}: stopped after {took:.1f} s, since another step failed", flush=True)
+        else:
+            print(f"{name}: passed in {took:.1f} s", flush=True)
+    return not failed
+
+
+def alone(name: str, step: list[str]) -> bool:
+    """Run one step, and say as it starts and as it ends how it ended and how long it took."""
+    print(f"{name}: started", flush=True)
+    began = time.monotonic()
+    try:
+        shell.run(*step)
+    except shell.Failed as failure:
+        print(f"{name}: failed after {time.monotonic() - began:.1f} s")
+        newtests.say(str(failure))
+        return False
+    print(f"{name}: passed in {time.monotonic() - began:.1f} s", flush=True)
+    return True
 
 
 def the_rest() -> list[str]:
@@ -146,9 +276,16 @@ def main(command: str, arguments: list[str]) -> int:
         help="the lead of a feedback loop's group: the guard holds the change to what the loop may change alone "
         "and to what the owner allowed for the group, and there are no criteria",
     )
+    parser.add_argument(
+        "--jobs",
+        metavar="N",
+        type=int,
+        help=f"how many tests run side by side (default: ${JOBS}, or else 4, or fewer on a machine with fewer "
+        "processors). 1 runs every step one after the other",
+    )
     options = parser.parse_args(arguments)
-    # The owner's comments are read once, before the first step, and only when there is an issue to read. They are
-    # read on the lead and on each partner of its group, as the merge reads them (25 November 2026).
+    # The owner's comments are read once, before the first step, and only when there is an issue to read, as the
+    # merge reads them.
     allowed = []
     if options.issue is not None:
         owner = issue.owner()
@@ -176,14 +313,18 @@ def main(command: str, arguments: list[str]) -> int:
         if waits:
             print(f"the keeper's own files, which wait for its grant: {', '.join(waits)}", flush=True)
         allowed = [*allowed, *(path for path in rules.KEEPER_OWN if path not in allowed)]
+    workers = jobs(options.jobs)
+    batch: list[tuple[str, list[str]]] = []
     for name, step in steps(options.issue, options.suite, allowed, rest, touched, loop=options.loop is not None):
-        print(f"{name}: started", flush=True)
-        began = time.monotonic()
-        try:
-            shell.run(*step)
-        except shell.Failed as failure:
-            print(f"{name}: failed after {time.monotonic() - began:.1f} s")
-            newtests.say(str(failure))
+        # The steps of tests that come one after another are gathered, and run side by side once a step of
+        # another kind comes, or none does (#289).
+        if workers > 1 and name in TESTS:
+            batch.append((name, step))
+            continue
+        if batch:
+            if not together(batch, workers):
+                return 1
+            batch = []
+        if not alone(name, step):
             return 1
-        print(f"{name}: passed in {time.monotonic() - began:.1f} s", flush=True)
-    return 0
+    return 0 if not batch or together(batch, workers) else 1

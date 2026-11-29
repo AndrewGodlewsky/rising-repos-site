@@ -119,6 +119,15 @@ a site that shows text written by the owners of other repositories.
 
 ## 4. Shape
 
+**Since.** On 29 November 2026 the owner joined Shape, Build, and Check
+(sections 4 to 6) in one fresh agent, the maker, which shapes the idea,
+builds it on the feature's branch with no throwaway prototype, checks it,
+and opens the pull request, while the run reviews, ships, and confirms
+(#287). Its brief is docs/workflow/maker.md. This replaced the owner's
+decision of 24 November on #64 that Check, Ship, and Confirm stay in the
+session that builds. Shape had taken 18 to 24% of the tokens of the four
+runs before. What follows is how the stages were first agreed.
+
 Before any code, the agent finds out whether the idea is true, whether it
 fits, and what done means. It writes one plan, as one comment on the issue,
 and edits that comment when the plan changes. The owner agreed this section,
@@ -409,6 +418,11 @@ sentence is one more thing to keep in step.
 
 The owner agreed this section on 23 November 2026.
 
+**Since.** On 29 November 2026 the reviewer is started as soon as the pull
+request is open, beside its job, and reads the job's result last, so that
+the review no longer waits seven to ten minutes for the job (#295). It is
+read-only since the same day (#288).
+
 One fresh agent that did not write the change, started once the check has
 passed. It is the one place after the build where an agent's judgement is
 used: the check has already decided whatever a script can.
@@ -431,7 +445,9 @@ check ran.
   not because what the page does has changed. The agent that builds may
   change those tests (D19), so this is where a loosened one is caught.
 
-**It writes the owner's test for something new** (D19). When the feature adds
+**It writes the owner's test for something new** (D19). Since 29 November
+2026 the agent that builds writes it, and the review is read-only (#288).
+What follows is the rule before that. When the feature adds
 something a reader can do, the reviewer writes the sentence and its test among
 the owner's tests, from the plan and the built site. It is already a separate
 agent with both in hand, so a third agent would read the same things again. A
@@ -545,6 +561,12 @@ already had, and it is the reviewer who reads for a criterion met in its
 words alone.
 
 ## 10. Confirm
+
+**Since.** On 29 November 2026 the owner had a failure the change caused put
+back at once, and the fix tried by a fresh run, once, with a second failure
+stopping for the owner (#297). No feature had been mended or reverted by
+then. A change that does not fit a number the keeper weighs is still mended
+live, as the keeper's talk has it. What follows is the rule before that.
 
 1. **The deploy.** Wait for the run of "Build and deploy" for the merge, and
    see that its upload ran and was not left to a newer push.
@@ -991,6 +1013,13 @@ stays the owner's to change:
     what was added afterwards: the owner was asked whether that reading was
     right, and answered that it made sense. It is the reviewer, once the check has
     passed (section 8), as the owner agreed on 23 November 2026.
+  - **Changed on 29 November 2026.** The owner let the agent that builds add
+    the sentence and its test, under the guard's rule that nothing already
+    in the folder changes, and made the review read-only (#288). From 24 to
+    28 November 12 commits added one of the owner's sentences, against 20
+    ideas closed, and each was a reviewer's commit that the pull request's
+    job then ran again. The reviewer reads what was added, and the owner
+    reads it after.
   - Sections 4, 5, 7, 9, and 14 say this now. Standard C10 and the glossary
     name the two kinds once the owner's tests exist (section 13, step 3),
     since a standard says only what is there. Section 9 stops a change
@@ -1311,6 +1340,11 @@ rewritten and never only added to, so that it stays short.
 ## 19. Ideas graded, and worked together (new)
 
 The owner directed this on 25 November 2026, after four runs.
+
+**Since.** On 29 November 2026 the owner dropped the groups and the sort's
+agent, and kept the grade, which the Shape agent now writes (#296). In 17
+sorts no group had been formed: each named `With: none`. What follows is why
+the groups were tried.
 
 **Why.** A run spends its tokens rereading its own conversation: about 97% of
 the run on #30's 19.6 million were read from the cache (#105). Each run

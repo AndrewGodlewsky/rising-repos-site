@@ -16,6 +16,7 @@ from sitework import keeper, rules
 from sitework.__main__ import COMMANDS, main
 
 WORKFLOW = ROOT / "docs" / "workflow"
+AGENT_TYPES = ROOT / ".claude" / "agents"
 DOCUMENTS = [*sorted(WORKFLOW.glob("*.md")), ROOT / "AGENTS.md", ROOT / "README.md"]
 """Every document that tells a reader to run one of the workflow's commands."""
 
@@ -66,17 +67,9 @@ class TheDocuments(unittest.TestCase):
         self.assertRegex(form, r"(?m)^Commit: ")
 
     def test_the_plan_s_form_has_the_two_sections_the_criteria_check_reads(self):
-        form = (WORKFLOW / "shape.md").read_text(encoding="utf-8")
+        form = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         self.assertLess(form.index("\n## Criteria\n"), form.index("\n## How each is proven\n"))
         self.assertIn("| # | Proof |", form)
-
-    def test_the_document_a_run_follows_names_the_sorts_commands(self):
-        # The sort grades the ideas that wait and records the lead's group, and Shape or a later stage sends a
-        # partner back (25 November 2026).
-        named = set(NAMED.findall((WORKFLOW / "README.md").read_text(encoding="utf-8")))
-        for command in ("queue", "sort", "release"):
-            with self.subTest(command=command):
-                self.assertIn(command, named)
 
     def test_the_keepers_brief_has_the_lines_the_scripts_read_and_every_verdict_they_know(self):
         brief = (WORKFLOW / "keeper.md").read_text(encoding="utf-8")
@@ -87,20 +80,19 @@ class TheDocuments(unittest.TestCase):
             with self.subTest(verdict=verdict):
                 self.assertIn(f"`{verdict}`", brief)
 
-    def test_the_sorts_brief_has_the_lines_the_scripts_read(self):
-        brief = (WORKFLOW / "sort.md").read_text(encoding="utf-8")
+    def test_the_brief_that_grades_an_idea_has_the_lines_the_scripts_read(self):
+        # The maker grades the idea before it builds, since the sort that graded ideas was dropped (#296, #287).
+        brief = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         for line in ("Complexity: ", "Effort: ", "Area: ", "Code: "):
             with self.subTest(line=line):
                 self.assertRegex(brief, rf"(?m)^{line}")
 
-    def test_the_sorts_brief_gives_the_points_the_scripts_read(self):
-        # A grade in any other number counts as none, and the sort refuses a group with such an idea in it, so the
-        # brief that grades holds the same points (25 November 2026). It names how a lead elsewhere is given.
-        brief = (WORKFLOW / "sort.md").read_text(encoding="utf-8")
+    def test_the_brief_that_grades_an_idea_gives_the_points_the_scripts_read(self):
+        # A grade in any other number counts as none, so the brief that grades holds the same points.
+        brief = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         for point in rules.POINTS:
             with self.subTest(point=point):
                 self.assertRegex(brief, rf"(?m)^- \*\*{point}\.\*\*")
-        self.assertIn("--lead", brief)
 
     def test_the_statuses_a_run_is_told_of_are_the_ones_the_scripts_set(self):
         text = (WORKFLOW / "README.md").read_text(encoding="utf-8")
@@ -108,6 +100,18 @@ class TheDocuments(unittest.TestCase):
         for status in (rules.BACKLOG, rules.WORKING):
             with self.subTest(status=status):
                 self.assertIn(f"`{status}`", labels)
+
+    def test_each_agent_a_run_starts_but_the_keeper_is_one_of_the_workflow_s_own_types_with_its_tools_named(self):
+        # An agent of the default type reads every tool's instructions on every turn: on 28 November 2026 one began
+        # at 48,061 tokens, and one of the feedback loop's own types at 18,300 (#300). The keeper keeps how it is
+        # started, which the owner will review apart. A type with no tools line is given every tool again.
+        named = set(re.findall(r"`(feature-[a-z-]+)`", (WORKFLOW / "README.md").read_text(encoding="utf-8")))
+        self.assertEqual(named, {"feature-maker", "feature-reviewer", "feature-look-back"})
+        for name in sorted(named):
+            with self.subTest(agent=name):
+                text = (AGENT_TYPES / f"{name}.md").read_text(encoding="utf-8")
+                self.assertRegex(text, rf"(?m)^name: {name}$")
+                self.assertRegex(text, r"(?m)^tools: \S")
 
     def test_a_run_is_told_the_first_line_that_marks_its_own_comments(self):
         self.assertIn(f"`{rules.FIRST_LINE.strip()}`", (WORKFLOW / "README.md").read_text(encoding="utf-8"))

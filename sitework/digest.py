@@ -28,12 +28,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from sitework import rules, shell
-from sitework.issue import REPOSITORY, comments, lead_of, named_with, newest, owner
+from sitework.issue import REPOSITORY
 
 STAGES = ("sort", *rules.STAGES, "look back")
-"""The stages a run marks, in the order it meets them: the sort, which grades the ideas that wait and chooses
-the lead's partners (25 November 2026), each stage an issue can stop at, and the look back, which comes after
-the last of them."""
+"""The stages a run marks, in the order it meets them: each stage an issue can stop at, and the look back, which
+comes after the last of them. The sort, which graded the ideas that wait and chose the lead's partners from 25
+November 2026, is kept only so that the record of a run made before the owner dropped it on 29 November is still
+read by its stages (#296)."""
 
 PICK_UP = "pick up"
 """What the first record holds before its first stage: the choice of the issue, and the claim on it."""
@@ -68,7 +69,7 @@ SITEWORK = r"-m\s+sitework\s+"
 """How every command of the workflow is run. A command is read as a call only in this form, so that a sentence
 which names one is not taken for it."""
 STAGE_CALL = re.compile(SITEWORK + r"stage\s+[\"']?(" + "|".join(name.replace(" ", r"\s+") for name in STAGES) + r")\b")
-SITEWORK_CHECK = re.compile(SITEWORK + r"(check|guard|new-tests|criteria|ship|confirm)\b")
+SITEWORK_CHECK = re.compile(SITEWORK + r"(check|submit|guard|new-tests|criteria|ship|confirm)\b")
 STOP = re.compile(SITEWORK + r"stop\b([^&|;\n]*)")
 STEP = re.compile(r"^([A-Za-z' ]+): failed after [\d.]+ s\s*$", re.MULTILINE)
 """The line `sitework check` prints for the step it stopped at. A step's name is plain words, so a line that
@@ -116,6 +117,8 @@ class Call:
     """The step a failed run of `sitework check` stopped at, when the record holds what the run printed."""
     size: int = 0
     """How many characters the call's result held, which every message after it read again."""
+    record: int = 0
+    """Which record made the call: 0 for the run's own, which waits on the run's behalf."""
 
     @property
     def command(self) -> str:
@@ -142,6 +145,14 @@ class Run:
     """Each pair of a model and an effort that a record's messages ran at: what the digest calls the record, the
     model, the effort, and how many messages. A record that changed either part way has a pair for each, in the
     order it met them."""
+    minutes: dict[str, list[float]] = field(default_factory=dict)
+    """Each stage's clock time in the run's own record, from its mark to the next, and the part of it spent in
+    calls of the run's own that took longer than `WAITED`, in minutes (#294)."""
+
+
+WAITED = 60
+"""The seconds a call of the run's own takes before its time is counted as a wait: a pull request's job, a check
+run in the background, or a deploy being followed."""
 
 
 class NoRecord(Exception):
@@ -240,6 +251,9 @@ def read_run(records: list[Path]) -> Run:
     counted: dict[str, tuple[str, list[int], int, str, str]] = {}
     calls: dict[str, Call] = {}
     began = {}
+    marks: list[tuple[str, datetime]] = []
+    last_line = None
+    """Where the run's own record moved from one stage to another, and its last line, for the minutes."""
     for number, record in enumerate(records):
         with record.open(encoding="utf-8") as text:
             lines = [json.loads(line) for line in text if line.strip()]
@@ -250,12 +264,16 @@ def read_run(records: list[Path]) -> Run:
             run.roots.append(plain(started_in))
         for line in lines:
             kind = line.get("type")
+            if number == 0 and isinstance(line.get("timestamp"), str):
+                last_line = when(line["timestamp"])
             if kind == "assistant":
                 at = when(line["timestamp"])
                 run.times.append(at)
                 for block in tool_calls(line):
                     stage = stage_begun(block) or stage
-                    calls[block["id"]] = Call(stage, block["name"], block.get("input", {}), at)
+                    calls[block["id"]] = Call(stage, block["name"], block.get("input", {}), at, record=number)
+                if number == 0 and (not marks or marks[-1][0] != stage):
+                    marks.append((stage, at))
                 # One message is written as several lines, each with the whole message's tokens, so it is
                 # counted once, and in the stage its last line was in: the line with a stage call may not be
                 # its first. Each of its lines names the model that wrote it and the effort it ran at.
@@ -301,6 +319,14 @@ def read_run(records: list[Path]) -> Run:
     ]
     run.messages = len(counted)
     run.calls = list(calls.values())
+    if marks:
+        for (stage, began_at), (_, next_at) in zip(marks, [*marks[1:], ("", last_line)], strict=True):
+            spent = run.minutes.setdefault(stage, [0.0, 0.0])
+            spent[0] += (next_at - began_at).total_seconds() / 60
+        for call in run.calls:
+            seconds = (call.ended - call.at).total_seconds() if call.ended and not call.background else 0
+            if call.record == 0 and seconds > WAITED and call.stage in run.minutes:
+                run.minutes[call.stage][1] += seconds / 60
     return run
 
 
@@ -333,7 +359,8 @@ def check_names(command: str) -> list[str]:
     """Each check a shell command runs. A check is named by the words that choose its tests and by nothing else
     of the command: a run of unittest by `discover`, the options in `CHOOSES` with their values, and the tests it
     names, up to the first word that is none of those. So the name holds no folder, and no words of the agent's."""
-    names = [f"sitework {name}" for name in SITEWORK_CHECK.findall(command)]
+    # `submit` runs the check first and prints its lines, so it is read as one (#301).
+    names = [f"sitework {'check' if name == 'submit' else name}" for name in SITEWORK_CHECK.findall(command)]
     for arguments in UNITTEST.findall(command):
         words = [word.strip("\"'") for word in REDIRECT.sub(" ", arguments).split()]
         name, value_of = ["unittest"], None
@@ -449,10 +476,8 @@ def lasted(run: Run) -> str:
     return f"{minutes // 60}h {minutes % 60:02}m"
 
 
-def render(run: Run, issue: int | None = None, hours: float | None = None, group: list[int] = ()) -> str:
-    """The digest of a run, as Markdown. `group` is the lead's partners, which the run worked with it: the
-    figures name them, and say what each idea cost, since the owner had ideas worked together to spend fewer
-    tokens on each (25 November 2026)."""
+def render(run: Run, issue: int | None = None, hours: float | None = None) -> str:
+    """The digest of a run, as Markdown."""
     tokens = {stage: [*kinds, sum(kinds)] for stage, kinds in run.tokens.items()}
     total = [sum(column) for column in zip(*tokens.values(), strict=True)] if tokens else [0] * 5
     stops = [call for call in run.calls if STOP.search(call.command)]
@@ -466,9 +491,8 @@ def render(run: Run, issue: int | None = None, hours: float | None = None, group
 
     span = f", from {min(run.times):%Y-%m-%d %H:%M} to {max(run.times):%Y-%m-%d %H:%M} UTC" if run.times else ""
     records = "1 record" if run.records == 1 else f"{run.records} records"
-    named = ", ".join(f"#{one}" for one in ([issue, *group] if issue else []))
     lines = [
-        f"# Digest of the run on {named}" if issue else "# Digest of a run",
+        f"# Digest of the run on #{issue}" if issue else "# Digest of a run",
         "",
         f"Made from {records}: {run.messages:,} messages and {len(run.calls):,} tool calls{span}.",
         "",
@@ -494,6 +518,26 @@ def render(run: Run, issue: int | None = None, hours: float | None = None, group
         "",
         "Read by each is the context a message of the stage read, on average: its input and what it wrote "
         "to the cache and read from it. A stage costs about its messages times that.",
+        "",
+        "## Minutes by stage",
+        "",
+        *(
+            table(
+                ["Stage", "Minutes", "In calls over a minute"],
+                [
+                    [stage, f"{spent:.1f}", f"{waited:.1f}"]
+                    for stage, (spent, waited) in [
+                        *run.minutes.items(),
+                        ("Total", [sum(column) for column in zip(*run.minutes.values(), strict=True)]),
+                    ]
+                ],
+            )
+            if run.minutes
+            else ["The run's own record holds no message."]
+        ),
+        "",
+        "A stage's minutes run from its mark in the run's own record to the next. The calls over a minute are the "
+        "run's own waits in it: a pull request's job, a check left to run in the background, a deploy followed.",
         "",
         "## Fresh agents",
         "",
@@ -551,9 +595,8 @@ def render(run: Run, issue: int | None = None, hours: float | None = None, group
         waits_for = "data" if "--data" in STOP.search(call.command)[1].split() else "the owner"
         lines += [f"- in {call.stage}, at {call.at:%Y-%m-%d %H:%M} UTC, for {waits_for}."]
     lines += [] if stops else ["None."]
-    ideas = [issue, *group] if issue else []
     figures = [
-        ", ".join(f"#{one}" for one in ideas) or "-",
+        f"#{issue}" if issue else "-",
         all_of("shape", "build"),
         all_of("review"),
         all_of("look back"),
@@ -563,26 +606,10 @@ def render(run: Run, issue: int | None = None, hours: float | None = None, group
     ]
     lines += ["", "## Figures", "", FIGURES_HEADING, FIGURES_RULE, "| " + " | ".join(figures) + " |", ""]
     lines += ["A figure in tokens is the sum of the four kinds. Every stage includes the pick up."]
-    if len(ideas) > 1:
-        lines += ["", f"The run worked {len(ideas)} ideas: about {total[-1] // len(ideas):,} tokens each."]
     if run.times:
         # The hours from approval to close hold the wait for a run to begin, which was 36 of #27's 37.3 (#56).
         lines += ["", f"The run itself took {lasted(run)}, from the first message of its records to the last."]
     return "\n".join(lines)
-
-
-def worked_with(lead: int) -> list[int]:
-    """The ideas the lead's run carried with it to the end: each its sort named whose newest comment of the
-    workflow's still names this lead, and says it joined, stopped with the lead, or shipped with it. One sent
-    back, or stopped alone at Shape, was not carried through, and counting it would make each idea look cheaper
-    than it was, which is the figure the owner judges the groups by (25 November 2026)."""
-    asker = owner()
-    found = []
-    for number in named_with(comments(lead, asker)):
-        last = newest(comments(number, asker))
-        if lead_of(last) == f"#{lead}" and rules.kind_of(last["body"]) in ("joined", "stopped", "shipped"):
-            found.append(number)
-    return found
 
 
 def digest(records: list[Path], issue: int | None = None) -> str:
@@ -643,16 +670,15 @@ def main(command: str, arguments: list[str]) -> int:
     except (OSError, json.JSONDecodeError) as error:
         print(f"digest: a record could not be read: {error}", file=sys.stderr)
         return 1
-    hours, group, unanswered = None, [], None
+    hours, unanswered = None, None
     if options.issue:
         try:
             hours = hours_to_close(options.issue)
-            group = worked_with(options.issue)
         except shell.Failed as error:
             unanswered = error
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # a file's name may hold a letter the console's encoding lacks
-    print(render(run, options.issue, hours, group))
+    print(render(run, options.issue, hours))
     if unanswered:
         print(
             f"digest: GitHub did not give the issue's timeline, so the hours are left out.\n{unanswered}",

@@ -116,10 +116,8 @@ def allowed(said: list[dict]) -> list[str]:
 
 
 def owner_allowed(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
-    """The patterns the owner allowed for the change of this issue's run: on the lead and on each partner, whose
-    work is in the same change (25 November 2026)."""
-    group = issue.partners(number, comments)
-    return allowed([*comments(number), *(comment for partner in group for comment in comments(partner))])
+    """The patterns the owner allowed for the change of this issue's run, on its issue."""
+    return allowed(comments(number))
 
 
 def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
@@ -167,7 +165,7 @@ def reverts(number: int, main: str, head: str) -> tuple[bool, str]:
 
     This stands where `guard` does for a feature, and `guard` is not run on a revert. Each merge that is undone
     passed `guard`, so undoing exactly those merges takes nothing from what judges a feature. And `guard` would
-    refuse the revert of a feature whose reviewer added one of the owner's tests, since the revert takes those
+    refuse the revert of a feature that added one of the owner's tests, since the revert takes those
     lines out again, and the broken page would stay live for it.
 
     The revert is made in a worktree of its own and is never committed: the tree git would commit is all that
@@ -218,7 +216,7 @@ def delete_branch(branch: str) -> list[str]:
 
     The owner asked on 24 November 2026 that a finished run leave no branch lying about, and nothing else removes
     this one: `close` deletes a feature's branch, and it is not run for a feature that was put back. A feature's
-    own branch is not deleted here, because a mend is made on it.
+    own branch is not deleted here, because the fresh run that retries it works on it (#297).
 
     The merge is made by the time this runs, and it is not undone for a branch. So a branch that is already gone
     is no error, and a delete that is refused is a line to print and no failure. The branch in this repository
@@ -246,12 +244,10 @@ def ship(number: int, reverting: bool) -> int:
     main = shell.git("rev-parse", "origin/main")
     base = shell.git("merge-base", "origin/main", head)
     the_issue = issue.read(number)
-    # A revert turns on no comment: it needs no review, and nothing the owner allowed is asked about. It undoes the
-    # lead's merges, which hold its partners' work, so it asks nothing of the partners either.
+    # A revert turns on no comment: it needs no review, and nothing the owner allowed is asked about.
     owner = None if reverting else issue.owner()
     comments = functools.cache(lambda one: issue.comments(one, owner))
     said = [] if reverting else comments(number)
-    group = [] if reverting else issue.partners(number, comments)
 
     def conditions() -> Iterator[tuple[bool, str]]:
         yield checks(read["statusCheckRollup"], head)
@@ -263,12 +259,6 @@ def ship(number: int, reverting: bool) -> int:
         if reverting:
             yield reverts(number, main, head)
             return
-        # A partner's work is in this pull request, so the merge holds each partner to what holds the lead
-        # (25 November 2026). One the owner closed or withdrew is sent back, and its part taken out, before a merge.
-        for partner in group:
-            holds, what = approved(issue.read(partner))
-            back = f": send it back with `sitework release {partner}` and take its part out of the branch"
-            yield holds, what if holds else what + back
         yield keeper.granted(base, head, number, said, owner_allowed(number, comments))
         yield guarded(base, head, allowed_for(number, comments))
         yield checkout(head)

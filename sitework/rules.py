@@ -50,9 +50,10 @@ the same from one week to the next."""
 STAGES = ("shape", "build", "check", "review", "ship", "confirm", "mend")
 """The stages of a run that an issue can stop at, in the order a run meets them (docs/workflow-plan.md, section
 14). `stop` takes one of them, and the digest tells a run's stages apart by them. A run meets `mend` only when
-`confirm` failed because of the change, since the fault is mended once before the site is put back. It is a stage
-of its own so that an issue whose mend failed stops at `mend`, and so that the digest shows what a mend cost
-apart from what the feature cost."""
+`confirm` failed on numbers of the eval that the keeper weighs, and on nothing else: any other failure the change
+caused is put back at once, and a fresh run tries the fix (#297). It is a stage of its own so that an issue the
+keeper's talk stops after the merge stops at `mend`, and so that the digest shows what a mend cost apart from
+what the feature cost."""
 
 FIRST_LINE = "Site workflow: "
 KINDS = (
@@ -76,9 +77,10 @@ account, so the author of a comment does not tell the owner's words from an agen
 without this first line is the owner's own.
 
 The last five came on 25 November 2026, when the owner asked that each idea be graded and that ideas which change
-the same part of the code be worked in one run. `graded` gives an idea's complexity and effort and why. `sorted`
-names, on the group's lead, the ideas that go with it, `joined` marks each of those, and `released` marks one sent
-back to wait for a run of its own. `note` is a finding of a run's look back, added to an open idea.
+the same part of the code be worked in one run. `graded` gives an idea's complexity and effort and why. `note` is
+a finding of a run's look back, added to an open idea. `sorted`, `joined`, and `released` tied ideas into a group,
+which the owner dropped on 29 November 2026, since no group had ever been formed (#296). No script posts them now,
+and they stay here so that one already on an issue is still read as the workflow's and not as the owner's.
 
 The last two came on 28 November 2026, with the keeper (#261). `keeper request` is a run's case for room under a
 number of limits.json, and `keeper` is the keeper's answer to it. A round is one of each."""
@@ -107,13 +109,11 @@ issue of its own (25 November 2026). Like a grade, a note is no work begun on th
 far an issue came reads past it. It carries the workflow's first line so that no run reads it as the owner's."""
 
 COMMENTED = tuple(kind for kind in KINDS if kind not in ("sorted", "joined", "released", NOTE, *KEEPER_KINDS))
-"""The kinds `sitework comment` posts. Three others go with a change of labels, which `sort` and `release` make
-with them, so that a comment never says an idea is in a group when its labels say otherwise, a note is added by
+"""The kinds `sitework comment` posts. The three of the groups are posted no more, a note is added by
 `feedback add` alone, and the keeper's talk by `sitework keeper` alone."""
 
-LEAD, WITH = "Lead", "With"
-"""The names of the lines that tie a group together: `With: #90, #91` on the group's lead, or `With: none`,
-and `Lead: #89` on each idea that joined it, was sent back from it, or was stopped with it."""
+LEAD = "Lead"
+"""The name of the line by which a feedback loop's `grouped` comment names the lead of its group."""
 
 BACKLOG, WORKING = "Backlog", "In progress"
 """The statuses the scripts set on an issue, by the names GitHub gives them. GitHub shows an issue in progress
@@ -123,9 +123,9 @@ BRANCH = "agent/{issue}-{slug}"
 """A feature's branch, made from origin/main."""
 
 OWNERS_TESTS = "owner_tests/"
-"""The owner's tests. A change may add to them, which is how the reviewer adds a test for something new, and may
-change nothing that is there. `sitework.guard` holds a file of Python there by what it means, since a line that is
-added can switch a test off, and any other file by its lines."""
+"""The owner's tests. A change may add to them, which is how the agent that builds adds a test for something new
+(#288), and may change nothing that is there. `sitework.guard` holds a file of Python there by what it means, since
+a line that is added can switch a test off, and any other file by its lines."""
 
 ALLOWED = "Allowed:"
 """A line of the owner's own comment on an issue that begins with this word names the guarded paths the owner
@@ -227,6 +227,14 @@ limits.json, and `tests/test_limits.py`, which holds each number's entry, still 
 The scripts are named with what Python would import in their place: a package of the same name, or a compiled
 module beside them, either of which replaces `sitework/keeper.py` or `sitework/limits.py` (the review of #265, 29
 November 2026). Git reads each as a pathspec the same way, so the lists of what changed match `fnmatch`'s."""
+
+LOOP_SHORTER = "docs/workflow/*.md"
+"""The workflow's documents, which a change of the feedback loop's leaves no longer, taken together, than main's
+copy of them, unless the owner allowed this pattern with an `Allowed:` line on the lead (#299). The loop mends the
+workflow mostly by adding a rule, so once the workflow was made simpler nothing kept it so. The documents are
+counted together, since a change that moves a part of one into a brief of its own makes that one shorter and the
+set no shorter, as the loop's run in #291 did. Git reads the pattern as a pathspec, whose `*` crosses a `/` as
+`fnmatch`'s does."""
 
 OWN_TESTS = ("tests/test_sitework_*.py", "tests/test_stale_check.py")
 """The tests of what no feature changes: the workflow's own scripts, and the stale check. Each of these files

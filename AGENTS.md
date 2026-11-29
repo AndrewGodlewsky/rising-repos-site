@@ -32,9 +32,7 @@ This repository runs its own feature work, and its own issues are the tracker.
   goes from its issue to the live site, stage by stage, with nobody driving
   each step. Follow it for any issue that carries both labels.
 - A feature is delivered on a branch named `agent/<issue>-<slug>`, through a
-  PR. Its commits and its PR cite the issue here: `Refs #<n>`. Ideas worked
-  together are delivered on the branch of the one the run took up, the lead,
-  and their commits and PR cite each of them.
+  PR. Its commits and its PR cite the issue here: `Refs #<n>`.
 - A feature leaves alone what judges it: a workflow, a dependency, a limit,
   the standards, the owner's tests, and the feature workflow's own scripts and
   documents. That document lists them under "The guarded paths". A change to
@@ -61,7 +59,7 @@ of it.
   both repositories, in an order that keeps each one working (RisingRepos:
   `docs/adr/0004-the-site-stays-in-its-own-repository.md`).
 - A feature that needs a figure the site does not receive files an issue
-  there, and waits for the data (docs/workflow/shape.md).
+  there, and waits for the data (docs/workflow/maker.md).
 - Because RisingRepos is private and this repository is public, what is
   written here, in a file, a commit, a PR, a review, or a comment, names a
   RisingRepos issue by its number and says what it decided in other words. It
@@ -76,7 +74,8 @@ of it.
 
 ```sh
 uv sync --locked                                      # the pinned dependencies, into .venv
-uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first
+uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first, the tests side by side
+uv run --locked python -m sitework check --jobs 1     # the same, one step after another, for a machine short of memory
 uv run --locked python -m unittest discover -s tests  # the agents' tests alone. They need Node on the PATH, and Chrome
 uv run --locked python -m unittest discover -s tests -p test_page_weight.py  # one file of the agents' tests
 uv run --locked python -m unittest discover -s tests -p test_sitework_job.py -k Job  # one class, or one test by part of its name
@@ -141,7 +140,7 @@ tests, show three things (#48, #51):
 
 A test that is only renamed, because the change made its old name untrue, is
 not new, and a feature run holds it with a `stays the same:` row of its own
-(docs/workflow/shape.md, "The rules of Shape", #222).
+(docs/workflow/maker.md, "The rules of Shape", #222).
 
 No number is set on the tests. A test that restates the code, by expecting
 whatever the code gave or by checking that a call was made as it is

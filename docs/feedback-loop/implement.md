@@ -36,6 +36,9 @@ of a long file. A command says what it takes and what it prints with
    out of the code and passes with it put back, and no test already there
    fails with it. Words in a document are plain, complete sentences that
    say why, in British spelling, matching the file they are in.
+   A mend to the workflow replaces a rule or deletes one, and does not add
+   one beside it. It cites the issue that decided it by its number alone,
+   and tells nothing of what went wrong (#299).
 2. For a change to a page, `sitework weigh` before you change it and after,
    and put both in your report.
 3. `uv run --locked ruff format .`, then commit. The subject is one plain
@@ -65,6 +68,12 @@ take your commit out again, since it is not pushed:
 plan needs of it, and what you would choose. The run asks the owner on the
 lead. A security control's refusal is met the same way: report it with its
 exact words, and stop.
+
+The guard refuses `docs/workflow/*.md` when the change leaves the
+workflow's documents, taken together, longer than main's copy, unless the
+owner allowed that pattern on the lead (#299). Make the change shorter
+first: replace a rule, or delete one the change makes untrue. Only a change
+that cannot be made shorter is reported, as above.
 
 The keeper's own brief and scripts are not refused. The check lets them
 through, and names them on a line that begins `the keeper's own files,

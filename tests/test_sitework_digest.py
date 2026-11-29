@@ -280,6 +280,49 @@ class TheTokens(RecordTest):
         self.assertEqual(rows, {"build": "10", "review": "3", "agent-helper": "4", "Total": "17"})
 
 
+class TheMinutes(RecordTest):
+    """The simplification of the workflow is judged by how much sooner a run ends, and the digest gave no stage's
+    clock time (#294)."""
+
+    def test_each_stage_runs_from_its_mark_to_the_next_and_its_waits_are_its_calls_over_a_minute(self):
+        text = self.digest(
+            said("a", at="2026-11-02T10:00:00.000Z"),
+            stage("shape", at="2026-11-02T10:02:00.000Z"),
+            said("b", shell_call("1", "uv run --locked python -m sitework job"), at="2026-11-02T10:05:00.000Z"),
+            result("1", at="2026-11-02T10:08:00.000Z"),
+            stage("build", at="2026-11-02T10:12:00.000Z"),
+            said("c", shell_call("2", "git status"), at="2026-11-02T10:15:00.000Z"),
+            result("2", at="2026-11-02T10:15:30.000Z"),
+            said("d", at="2026-11-02T10:20:00.000Z"),
+        )
+        self.assertEqual(
+            self.rows(text, "Minutes by stage"),
+            [
+                ["pick up", "2.0", "0.0"],
+                ["shape", "10.0", "3.0"],
+                ["build", "8.0", "0.0"],
+                ["Total", "20.0", "3.0"],
+            ],
+        )
+
+    def test_a_fresh_agents_long_call_is_not_a_wait_of_the_run(self):
+        first = self.record(
+            "first",
+            stage("review", at="2026-11-02T10:00:00.000Z"),
+            said("a", call("start-1", "Agent", prompt="Review the change."), at="2026-11-02T10:00:30.000Z"),
+            said("b", at="2026-11-02T10:10:00.000Z"),
+        )
+        reviewer = self.record(
+            "agent-reviewer",
+            said("r1", shell_call("9", "uv run --locked python -m sitework job"), at="2026-11-02T10:01:00.000Z"),
+            result("9", at="2026-11-02T10:06:00.000Z"),
+        )
+        about = {"agentType": "general-purpose", "toolUseId": "start-1"}
+        reviewer.with_suffix(".meta.json").write_text(json.dumps(about), encoding="utf-8")
+        text = digest.digest([first, reviewer])
+        self.assertEqual(self.rows(text, "Minutes by stage")[0], ["review", "10.0", "0.0"])
+
+
 class TheModels(RecordTest):
     """Which model and which effort each agent of a run ran at, so that the look back can say where a cheaper
     model or a lower effort would have done."""
@@ -527,6 +570,22 @@ class TheChecks(RecordTest):
         )
         self.assertNotIn("page.py", text)
 
+    def test_a_check_that_submit_ran_is_read_as_the_check_with_the_step_it_stopped_at(self):
+        # `submit` runs the check first and prints its lines, so a run that submits still shows its checks (#301).
+        submit = "uv run --locked python -m sitework submit 7 --title Show the cards"
+        tests = "the lint: passed in 0.4 s\nthe agents' tests the change touches: failed after 12.0 s\nFAIL: test_x"
+        text = self.digest(
+            stage("build"),
+            said("a", shell_call("1", submit), at="2026-11-02T10:00:00.000Z"),
+            result("1", at="2026-11-02T10:00:15.000Z", failed=True, printed=tests),
+            said("b", shell_call("2", submit)),
+            result("2", printed="the lint: passed in 0.4 s"),
+        )
+        self.assertEqual(
+            self.section(text, "Checks that failed"),
+            "- `sitework check`, in build: failed at the agents' tests the change touches, and passed on try 2.",
+        )
+
     def test_a_check_that_was_piped_and_so_exited_0_failed_when_it_printed_the_step_it_stopped_at(self):
         # On #29 two failed checks ended in `| tail`, and the digest gave both as passed (#56).
         check = "uv run --locked python -m sitework check --issue 29 2>&1 | tail -30"
@@ -681,13 +740,6 @@ class TheFigures(RecordTest):
         self.assertEqual(asked.call_args.args[:2], ("gh", "api"))
         self.assertIn("issues/7/timeline", " ".join(asked.call_args.args))
 
-    def test_the_figures_name_every_idea_of_the_group_and_the_tokens_each(self):
-        # The owner grouped ideas to spend fewer tokens on each, so the digest says what each cost (25 November 2026).
-        run = digest.read_run([self.record("first", said("a", tokens=(1, 1, 1, 1)))])
-        text = digest.render(run, 89, None, group=[90])
-        self.assertEqual(self.figures(text)[2], "| #89, #90 | 0 | 0 | 0 | 4 | no | - |")
-        self.assertIn("The run worked 2 ideas: about 2 tokens each.", text)
-
     def test_an_issue_that_is_still_open_has_no_hours(self):
         with mock.patch.object(shell, "run", return_value="labeled\tapproved\t2026-11-01T09:00:00Z"):
             text = self.digest(said("a"), issue=7)
@@ -704,24 +756,9 @@ class TheCommand(RecordTest):
         self.assertEqual(printed, digest.digest([first, second]) + "\n")
 
     @staticmethod
-    def github(sorted_on_7: str = "", on_8: str = "shipped") -> mock.Mock:
-        """Stands in for `shell.run` as GitHub answers: #7's timeline, the owner, #7's comments, which hold a sort
-        when `sorted_on_7` gives its `With:` line, and #8's, whose newest is of the kind `on_8`, with #7 as lead."""
-        timeline = "labeled\tapproved\t2026-11-01T09:00:00Z\nclosed\t\t2026-11-01T10:00:00Z"
-        sort = [{"user": {"login": "the-owner"}, "body": f"Site workflow: sorted\n\nWith: {sorted_on_7}"}]
-        partner = [{"user": {"login": "the-owner"}, "body": f"Site workflow: {on_8}\n\nLead: #7\n\nWhy."}]
-
-        def answer(*command, **_):
-            line = " ".join(command)
-            if "timeline" in line:
-                return timeline
-            if line.startswith("gh repo view"):
-                return json.dumps({"owner": {"login": "the-owner"}})
-            if "issues/8/" in line:
-                return json.dumps(partner)
-            return json.dumps(sort if sorted_on_7 else [])
-
-        return mock.Mock(side_effect=answer)
+    def github() -> mock.Mock:
+        """Stands in for `shell.run` as GitHub answers with #7's timeline: approved, and closed an hour later."""
+        return mock.Mock(return_value="labeled\tapproved\t2026-11-01T09:00:00Z\nclosed\t\t2026-11-01T10:00:00Z")
 
     def test_with_an_issue_it_names_the_issue_and_asks_github_for_its_hours(self):
         first = self.record("first", said("a"))
@@ -729,22 +766,6 @@ class TheCommand(RecordTest):
             code, printed, _ = self.run_digest(str(first), "--issue", "7")
         self.assertEqual(code, 0)
         self.assertTrue(printed.startswith("# Digest of the run on #7\n"))
-        self.assertIn("| #7 | 0 | 0 | 0 | 10 | no | 1.0 |", printed)
-
-    def test_with_an_issue_it_names_every_idea_its_sort_named(self):
-        first = self.record("first", said("a"))
-        with mock.patch.object(shell, "run", self.github("#8")):
-            code, printed, _ = self.run_digest(str(first), "--issue", "7")
-        self.assertEqual(code, 0)
-        self.assertIn("| #7, #8 | 0 | 0 | 0 | 10 | no | 1.0 |", printed)
-        self.assertTrue(printed.startswith("# Digest of the run on #7, #8\n"), printed[:60])
-
-    def test_an_idea_sent_back_from_the_group_is_not_counted_among_those_the_run_worked(self):
-        # The tokens each idea cost are what the owner judges the groups by, so an idea the run did not carry
-        # through is not counted.
-        first = self.record("first", said("a"))
-        with mock.patch.object(shell, "run", self.github("#8", on_8="released")):
-            _, printed, _ = self.run_digest(str(first), "--issue", "7")
         self.assertIn("| #7 | 0 | 0 | 0 | 10 | no | 1.0 |", printed)
 
     def test_when_github_does_not_answer_it_prints_the_digest_without_the_hours_and_exits_1(self):

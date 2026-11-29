@@ -31,6 +31,9 @@ LIST = "gh issue list --label workflow feedback"
 IDEAS = "gh issue list --label site-idea --label approved"
 """How the open approved ideas are listed, which a finding can be added to as a note."""
 CREATE = "gh issue create"
+MINE = "gh issue list --label workflow feedback --state open --limit 1000 --json number,body,createdAt"
+"""How the issues this run filed already are listed, to hold it to one new issue (#298)."""
+PICKED = "gh api repos/{owner}/{repo}/issues/27/comments"
 VIEW = "gh issue view 44"
 COMMENT = "gh issue comment 44"
 
@@ -61,7 +64,8 @@ class Shell:
 
     def changes(self) -> list[str]:
         """The commands that were run and change something: every one but a reading."""
-        return [line for line in self.ran if not line.startswith(("gh issue list", "gh issue view", "git rev-parse"))]
+        readings = ("gh issue list", "gh issue view", "gh repo view", "gh api", "git rev-parse")
+        return [line for line in self.ran if not line.startswith(readings)]
 
     def given(self, start: str, option: str) -> list[str]:
         """Each value the one command that begins with `start` was given for `option`."""
@@ -98,6 +102,16 @@ class FeedbackTest(unittest.TestCase):
             "gh issue close 52": "",
             VIEW: issue(44, LABEL),
             COMMENT: ADDED,
+            # The run began when its issue was picked up, and has filed nothing yet.
+            "gh repo view": {"owner": {"login": "the-owner"}},
+            PICKED: [
+                {
+                    "user": {"login": "the-owner"},
+                    "body": "Site workflow: picked up\n\nBranch: agent/27-x",
+                    "created_at": "2026-11-29T10:00:00Z",
+                }
+            ],
+            MINE: [],
         }
         self.shell = Shell(self.answers)
         self.enterContext(mock.patch.object(shell, "run", self.shell))
@@ -123,6 +137,34 @@ class FeedbackTest(unittest.TestCase):
 
     def add_it(self, number: int = 44) -> tuple[int, str, str]:
         return self.run_command("add", str(number), "--run", "27", "--file", str(self.file))
+
+
+class TheCap(FeedbackTest):
+    """A run files at most one new issue besides its record, since what the runs filed became the rules that grew
+    the workflow threefold in six days (#298)."""
+
+    def filed_already(self, at: str, run: int = 27) -> None:
+        """One open issue with the label, filed from the run on `run` at the moment `at`."""
+        body = f"Fault: the check took long.\n\nFrom the run on #{run}.\n"
+        self.answers[MINE] = [{"number": 50, "body": body, "createdAt": at}]
+
+    def test_a_second_new_issue_from_one_run_is_refused_and_nothing_is_filed(self):
+        self.filed_already("2026-11-29T11:00:00Z")
+        code, _, complained = self.file_it()
+        self.assertEqual(code, 1)
+        self.assertIn("#50", complained)
+        self.assertNotIn(CREATE, " ".join(self.shell.changes()))
+
+    def test_an_issue_an_earlier_run_of_the_same_idea_filed_leaves_this_run_its_own(self):
+        # The idea was stopped and taken up again at 10:00, and the issue was filed by the run before that.
+        self.filed_already("2026-11-28T09:00:00Z")
+        code, printed, _ = self.file_it()
+        self.assertEqual((code, printed), (0, FILED + "\n"))
+
+    def test_the_run_s_record_is_filed_whatever_the_run_filed_before_it(self):
+        self.filed_already("2026-11-29T11:00:00Z")
+        code, printed, _ = self.file_it("--digest", str(self.digest), title="The run on #27")
+        self.assertEqual((code, printed), (0, FILED + "\n"))
 
 
 class TheLabel(unittest.TestCase):
