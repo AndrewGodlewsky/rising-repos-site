@@ -72,7 +72,7 @@ PROVEN = {1: f"`{FOUR}`", 2: LOOKED_AT, 3: f"A reader finds it: `{FINDS}`"}
 
 
 def plan(proofs: dict[int, str]) -> str:
-    """A plan with three criteria, in the form docs/workflow/README.md gives the workflow's comment on an issue,
+    """A plan with three criteria, in the form docs/workflow/shape.md gives the workflow's comment on an issue,
     and a row for each of `proofs`."""
     rows = "\n".join(f"| {number} | {proof} |" for number, proof in proofs.items())
     return f"""\

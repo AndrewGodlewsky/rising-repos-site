@@ -80,7 +80,12 @@ def steps(
 
     With `loop`, the change is the feedback loop's, which has no feature's issue: the guard holds it to what the
     loop may change alone and what the owner allowed for its group, and there is no plan's criteria to check
-    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Constraints")."""
+    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Constraints").
+
+    The prose comes after the white space, among the steps that read the change: a line of a document that
+    breaks its paragraph's wrap, or a size written as `12px`, had been left for a review to find, and the review
+    of #34 found both (#103, #131). The suite has no history to read the added lines from, so it does not run
+    there."""
     python = [sys.executable, "-m"]
     code = [
         ("the lint", [*python, "ruff", "check", "."]),
@@ -102,6 +107,7 @@ def steps(
         return [*code, *tests]
     change = [
         ("white space", ["git", "diff", "--check", "origin/main...HEAD"]),
+        ("the prose", [*python, "sitework", "prose"]),
         (
             "the guarded paths",
             [*python, "sitework", "guard", *(["--loop"] if loop else []), *(["--allow", *allowed] if allowed else [])],

@@ -349,6 +349,32 @@ class TheBrowser(FolderTest):
             wide = struct.unpack(">I", header[16:20])[0]
             self.assertEqual(wide, int(path.stem.rpartition("-")[2]), path.name)
 
+    def test_a_picture_of_each_view_a_query_names_is_written_beside_the_page_s_own(self):
+        base, head = self.sites({}, {"index.html": PAGE.format(more="")})
+        written = layout.take_pictures(head, layout.choose(base, head), self.folder / "pictures", ["view=cards"])
+        self.assertEqual(
+            [path.name for path in written],
+            ["root-390.png", "root-1440.png", "root-view-cards-390.png", "root-view-cards-1440.png"],
+        )
+        for path in written:
+            header = path.read_bytes()[:24]
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n", path.name)
+            wide = struct.unpack(">I", header[16:20])[0]
+            self.assertEqual(wide, int(path.stem.rpartition("-")[2]), path.name)
+
+    def test_a_query_reaches_the_page_as_its_address_s_query(self):
+        base, head = self.sites({}, {"index.html": PAGE.format(more="")})
+        searched, opened = [], layout.opened
+
+        def reading(*arguments):
+            page = opened(*arguments)
+            searched.append(page.evaluate("location.search"))
+            return page
+
+        with mock.patch.object(layout, "opened", reading):
+            layout.take_pictures(head, layout.choose(base, head), self.folder / "pictures", ["view=cards"])
+        self.assertEqual(searched, ["", "", "?view=cards", "?view=cards"])
+
 
 class Stand:
     """A stand-in for `sitework.shell.run`: it keeps each command, makes the folder a worktree would, and writes

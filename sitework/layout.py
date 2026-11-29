@@ -447,20 +447,26 @@ def report(base: Path, head: Path, base_stylesheet: str, head_stylesheet: str) -
     return "\n".join(lines)
 
 
-def take_pictures(head: Path, chosen: list[Chosen], out: Path) -> list[Path]:
+def take_pictures(head: Path, chosen: list[Chosen], out: Path, queries: list[str] | None = None) -> list[Path]:
     """Write a picture of the whole of each chosen page, as the head lays it out on each screen, and give the
-    files. A file is named for its page's address and its screen's width."""
+    files. A file is named for its page's address and its screen's width. Each of `queries`, such as `view=cards`,
+    is a second view of every chosen page, opened at the page's address with `?` and the query, and its files are
+    named for the query too, as `root-view-cards-390.png`. The pull request's job names no query, so its pictures
+    are what they were, and a run takes a view's pictures itself (#229)."""
     out.mkdir(parents=True, exist_ok=True)
     clock = published(head)
     written = []
     with served(head) as site, chrome() as browser:
         for chosen_page in chosen:
             name = chosen_page.path.removesuffix("index.html").removesuffix(".html").strip("/").replace("/", "-")
-            for width in SCREENS:
-                page = opened(browser, site + address(chosen_page.path), width, clock)
-                written.append(out / f"{name or 'root'}-{width}.png")
-                page.screenshot(path=written[-1], full_page=True)
-                page.close()
+            for query in ["", *(queries or [])]:
+                at = site + address(chosen_page.path) + (f"?{query}" if query else "")
+                named = [name or "root", re.sub(r"[^A-Za-z0-9_.]+", "-", query).strip("-")]
+                for width in SCREENS:
+                    page = opened(browser, at, width, clock)
+                    written.append(out / ("-".join(part for part in [*named, str(width)] if part) + ".png"))
+                    page.screenshot(path=written[-1], full_page=True)
+                    page.close()
     return written
 
 
@@ -508,6 +514,13 @@ def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=f"python -m sitework {command}", description=what[command])
     if command == "pictures":
         parser.add_argument("--out", type=Path, required=True, metavar="DIR", help="the folder the pictures go into")
+        parser.add_argument(
+            "--query",
+            action="append",
+            default=[],
+            metavar="QUERY",
+            help="a second view of each page, opened with ?QUERY, such as view=cards; it may be given more than once",
+        )
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"
     )
@@ -524,7 +537,11 @@ def main(command: str, arguments: list[str]) -> int:
             head_stylesheet = build("head", options.head, head)
             if command == "pictures":
                 chosen = choose(base, head)
-                said = "\n".join(str(path) for path in take_pictures(head, chosen, options.out)) if chosen else NO_PAGE
+                said = (
+                    "\n".join(str(path) for path in take_pictures(head, chosen, options.out, options.query))
+                    if chosen
+                    else NO_PAGE
+                )
             else:
                 said = report(base, head, base_stylesheet, head_stylesheet)
     except shell.Failed as error:
