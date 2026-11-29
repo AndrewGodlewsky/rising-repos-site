@@ -1228,7 +1228,10 @@ owner starts a run by hand, for now once a week. It weighs every open
 `workflow feedback` issue, with a reason and four grades, links the issues
 that share one fix under a lead, plans each fix on its lead, implements and
 reviews each group, lands the change on `main`, and closes each issue it
-changed with a note of what changed.
+changed with a note of what changed. What is worth doing and does not fit
+one run's review is deferred, and the run then starts a second run, which
+fixes it or closes it. What is too small to be worth it is closed with a
+note.
 [docs/feedback-loop/README.md](docs/feedback-loop/README.md) is what its
 agent follows, step by step, and
 [the design](docs/superpowers/specs/2026-11-28-feedback-loop-design.md)
@@ -1288,6 +1291,7 @@ owner_tests/        the owner's tests: what a reader can do on the site, driven 
 tests/              the agents' tests
   fixtures/         the data contract's example, which the tests build from
   run_page_script.js  runs a built page's script under Node, with the clock passed in, for test_old_board.py
+.claude/agents/     the types of the feedback loop's three fresh agents, each with only the tools its work uses
 .github/workflows/  the workflows
   deploy.yml        the build job and the deploy job
   stale-check.yml   the daily check that the site is fresh

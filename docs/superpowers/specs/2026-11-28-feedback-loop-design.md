@@ -212,6 +212,16 @@ There is no fixed cap on how much one run fixes (the writer's call, after the
 owner's word that the loop be flexible). Assess defers a group, with its
 reason, when the run's work would grow past what one review can read well.
 
+After the first run left 15 issues deferred, the owner asked on 28 November
+2026 that a deferral never be left open-ended: what is worth doing is done by
+a second run, started as soon as the first one is complete, and what is too
+small to be worth it is closed with a note. So a run whose verdicts defer an
+issue starts the loop's automation once more as it ends
+(`sitework loop end --verdicts`), and `sitework loop verdicts` refuses to
+defer an issue an earlier run deferred, which is also what keeps the runs
+from starting one another without end. A fault that waits on the owner is
+asked of the owner, and never deferred.
+
 ### Review
 
 One fresh reviewer, given [its brief](../../feedback-loop/review.md), the
@@ -385,6 +395,16 @@ are Assess's and the reviewer's. Assess and the reviewer are fresh agents on
 Opus. An implementer is on Opus, and the
 run may give a group whose plan changes only words to Sonnet. The look back
 already ran a trial of Sonnet for one stage (#64).
+
+Each fresh agent is of a type of the loop's own, `loop-grader`,
+`loop-implementer`, or `loop-reviewer`, defined in `.claude/agents/` with only
+the tools its work uses. Every turn reads the instructions of each tool an
+agent has. In the first run, a fresh agent began at about 47,000 tokens before
+it read anything, and the fresh agents took 300 of the run's 410 turns, each
+of which read that again. On 28 November 2026 an agent of one of these types began at 18,300
+tokens, where one of the default type began at 48,061. The run's own agent
+cannot be trimmed so: Orca lets an automation pass Claude only `--model`,
+`--effort`, and `--add-dir`.
 
 ## What changes outside the loop's own files
 

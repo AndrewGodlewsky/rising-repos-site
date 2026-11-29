@@ -212,6 +212,21 @@ def check_verdicts(verdicts: dict, gathered: dict) -> list[str]:
     by_number = {verdict.get("number"): verdict for verdict in given}
     for verdict in given:
         found += [f"#{verdict.get('number')}: {fault}" for fault in faults_of(verdict, by_number)]
+    # A run that defers an issue starts the next run as it ends, and that run fixes or closes it: an issue is
+    # deferred once, so that what one run leaves never piles up week after week (the owner, 28 November 2026).
+    deferred = {
+        one["number"]
+        for one in gathered["open"]
+        if any(
+            issue.value(comment["body"], "Verdict") == "defer"
+            for comment in issue.of_loop_kind(one.get("comments", []), "graded")
+        )
+    }
+    found += [
+        f"#{verdict.get('number')}: an earlier run deferred it, so this run fixes it or closes it"
+        for verdict in given
+        if verdict.get("verdict") == "defer" and verdict.get("number") in deferred
+    ]
     return found
 
 
@@ -641,9 +656,28 @@ def close(number: int, pull: int, run: str, text: str) -> int:
     return 0
 
 
-def end(run: str | None, words: Path | None) -> int:
+AUTOMATION = "Feedback loop"
+"""The name of the Orca automation that starts a run of the loop."""
+
+
+def next_run() -> int:
+    """Start the loop's automation once more, as Orca's Run now does. 0 when it started, and 1, with nothing
+    started, when Orca has no automation of that name."""
+    listed = json.loads(shell.run("orca", "automations", "list", "--json"))["result"]["automations"]
+    ids = [one["id"] for one in listed if one["name"] == AUTOMATION]
+    if not ids:
+        print(f"Orca has no automation named {AUTOMATION}, so the next run was not started: start it by hand.")
+        return 1
+    shell.run("orca", "automations", "run", ids[0], "--json")
+    print(f"Started the next run of the {AUTOMATION} automation, for what this run deferred.")
+    return 0
+
+
+def end(run: str | None, words: Path | None, verdicts: Path | None = None) -> int:
     """End the run: let go of the schedule, and, when the run has something to change about the loop itself, file
-    it as the one `loop feedback` issue for the owner (the owner, 28 November 2026)."""
+    it as the one `loop feedback` issue for the owner (the owner, 28 November 2026). When the run's verdicts
+    deferred an issue, start the next run, which takes it up at once and may not defer it again (the owner, the
+    same day). The schedule is let go of first, so that the next run's start does not find this one at work."""
     pickup.ended()
     if words is not None:
         title = f"What the feedback loop's run {run} would change about itself"
@@ -660,6 +694,8 @@ def end(run: str | None, words: Path | None) -> int:
                 stdin=feedback.read_text(words),
             )
         )
+    if verdicts is not None and any(one.get("verdict") == "defer" for one in read_json(verdicts).get("issues", [])):
+        return next_run()
     return 0
 
 
@@ -676,6 +712,9 @@ def main(command: str, arguments: list[str]) -> int:
     finish = steps.add_parser("end", help="let go of the schedule, and file what the loop would change of itself")
     finish.add_argument("--run", metavar="BRANCH", help="the run's branch, which names its loop feedback issue")
     finish.add_argument("--feedback", metavar="FILE", type=Path, help="what the loop would change about itself")
+    finish.add_argument(
+        "--verdicts", metavar="FILE", type=Path, help="the run's verdicts: when they defer an issue, start the next run"
+    )
     check = steps.add_parser("verdicts", help="check the verdicts Assess wrote before anything is posted from them")
     check.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
     check.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
@@ -723,7 +762,7 @@ def main(command: str, arguments: list[str]) -> int:
             return follow(options.merge)
         if options.step == "close":
             return close(options.issue, options.pull, options.run, feedback.read_text(options.file))
-        return end(options.run, options.feedback)
+        return end(options.run, options.feedback, options.verdicts)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)
         return 1
