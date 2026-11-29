@@ -1,6 +1,6 @@
 # A README card of a repository's best rank
 
-Design, 29 November 2026. The owner settled what the card says, where its link goes for now, and its look in
+Design, 29 November 2026, approved by the owner the same day. The owner settled what the card says, where its link goes for now, and its look in
 conversation on this date; the calls marked "the designer's call" are proposals the owner can overturn.
 
 ## Why
@@ -190,7 +190,9 @@ The page weight is measured before and after with `python -m sitework weigh`, si
 2. **The site**, on this repository's branch: the snippet in an opened row, and the amendment to 0010.
 
 The work is directed by the owner and built by hand, as the query service was, not by the feature workflow. Each
-repository's commits cite an issue of their own, filed with the owner's agreement.
+repository's commits cite an issue of their own, filed with the owner's agreement on 29 November 2026: #333 here,
+and AndrewGodlewsky/rising-repos-api#4 for the query service. Neither carries `site-idea` or `approved`, so no
+scheduled run takes them up.
 
 ## Later
 
