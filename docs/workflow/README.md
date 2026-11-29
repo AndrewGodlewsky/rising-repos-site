@@ -134,6 +134,14 @@ Five things hold for every stage:
   Python on this machine writes to a pipe in cp1252, and a script that
   prints one of the site's own arrows fails (#101). Keep the file outside
   the repository's folder.
+  The checkout's templates and other text files have CRLF endings, since
+  `core.autocrlf` is true here, and a script that reads one with `read_text`
+  and writes it back with `write_text` turns them to LF, which changes every
+  page's bytes and spoils a weigh. Read and write a file of the checkout as
+  bytes, or open it with `newline=""`, so that its endings are kept (#113).
+  Git Bash's `sort` refuses a line that holds a character outside ASCII,
+  such as `the multiplication sign` in a test's output ("Invalid or incomplete multibyte
+  character"), unless it runs as `LC_ALL=C sort` (#130).
 - Give each stage, and each agent it starts, a folder of its own inside the
   run's scratch folder, named for the stage, and have it write there. On
   #214 a file Shape handed back was overwritten by one of the run's own of
