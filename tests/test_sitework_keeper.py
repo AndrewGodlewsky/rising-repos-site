@@ -14,7 +14,7 @@ from test_sitework_ship import Shell, said
 from sitework import keeper, shell
 
 KNOWN = {
-    "page_bytes": {"limit": 550000, "bound": "at most", "tier": "keeper"},
+    "page_bytes": {"limit": 1000, "bound": "at most", "tier": "keeper"},
     "eval.phone.requests": {"limit": 1, "bound": "at most", "tier": "owner"},
     "eval.phone.accessibility": {"limit": 100, "bound": "at least", "tier": "floor"},
 }
@@ -107,7 +107,7 @@ class TheKeeperStarts(KeeperTest):
 
 class TheAnswer(KeeperTest):
     def test_an_answer_is_posted_as_the_workflows_keeper_comment(self):
-        keeper.answer(27, "Keeper: grant\nGrant: page_bytes 552000\n\nWhy.", [asked(1)], KNOWN)
+        keeper.answer(27, "Keeper: grant\nGrant: page_bytes 1020\n\nWhy.", [asked(1)], KNOWN)
         self.assertTrue(self.shell.stdin[POSTED].startswith("Site workflow: keeper\n\nKeeper: grant\n"))
 
     def test_an_answer_with_no_verdict_line_or_one_the_scripts_do_not_know_is_refused(self):
@@ -131,7 +131,7 @@ class TheAnswer(KeeperTest):
         self.assertRefused(keeper.answer, "Keeper: grant\nGrant: eval.phone.accessibility 95", [asked(1)], KNOWN)
 
     def test_a_grant_whose_value_is_not_a_plain_number_is_refused(self):
-        for value in ("560,000", "560_000", "560000 bytes"):
+        for value in ("1,100", "1_100", "1100 bytes"):
             with self.subTest(value=value):
                 self.assertRefused(keeper.answer, f"Keeper: grant\nGrant: page_bytes {value}", [asked(1)], KNOWN)
 
@@ -141,8 +141,8 @@ class TheAnswer(KeeperTest):
 
 class TheStatus(unittest.TestCase):
     def test_after_a_grant_the_run_carries_on_with_the_numbers_granted(self):
-        status = keeper.status([asked(1), answered("grant", 2, "Grant: page_bytes 560000")])
-        self.assertEqual((status["next"], status["grants"], status["rounds"]), ("carry on", {"page_bytes": 560000}, 1))
+        status = keeper.status([asked(1), answered("grant", 2, "Grant: page_bytes 1100")])
+        self.assertEqual((status["next"], status["grants"], status["rounds"]), ("carry on", {"page_bytes": 1100}, 1))
 
     def test_after_try_the_run_asks_again_until_the_fifth_round_and_then_stops(self):
         nexts = [keeper.status(rounds(count))["next"] for count in range(1, 6)]
@@ -154,9 +154,9 @@ class TheStatus(unittest.TestCase):
                 self.assertEqual(keeper.status([asked(1), answered(verdict, 2)])["next"], "stop")
 
     def test_a_later_grant_of_a_number_replaces_an_earlier_one(self):
-        talk = [asked(1), answered("grant", 2, "Grant: page_bytes 560000")]
-        talk += [asked(3), answered("grant", 4, "Grant: page_bytes 555000")]
-        self.assertEqual(keeper.status(talk)["grants"], {"page_bytes": 555000})
+        talk = [asked(1), answered("grant", 2, "Grant: page_bytes 1100")]
+        talk += [asked(3), answered("grant", 4, "Grant: page_bytes 1050")]
+        self.assertEqual(keeper.status(talk)["grants"], {"page_bytes": 1050})
 
     def test_keeper_and_grant_lines_in_a_comment_the_workflow_did_not_write_grant_nothing(self):
         by_hand = said("Keeper: grant\nGrant: page_bytes 999999", number=2)
