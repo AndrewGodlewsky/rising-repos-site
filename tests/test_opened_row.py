@@ -114,6 +114,16 @@ of earlier boards, and the line's link are, whether that part cuts what it holds
 the screen."""
 
 
+STARTS = """(row) => {
+  const opened = row.querySelector(".op");
+  const line = [...opened.querySelectorAll("p")].find((p) => p.textContent.includes("Every board day is in"));
+  const left = (thing) => thing.getBoundingClientRect().left;
+  return { strip: left(opened.querySelector(".run")), table: left(opened.querySelector("table")), line: left(line) };
+}"""
+"""Run on a board's row once it is opened: where the strip of its last board days, the table of the boards it was
+on, and the line of earlier boards start on the left."""
+
+
 class TheBoardsItWasOn(BuildTest):
     def earlier(self, **fields) -> None:
         """Make the example's older board, empty in the example, a board that lists the newest board's rows, the
@@ -263,6 +273,17 @@ class TheBoardsItWasOn(BuildTest):
                 for width in (PHONE, NARROW, DESKTOP):
                     with self.subTest(before=before, width=width):
                         self.whole(self.opened(browser, site, width).evaluate(LINE))
+
+    def test_the_line_of_earlier_boards_and_its_table_start_where_the_strip_of_board_days_above_them_starts(self):
+        """#232: the room on the left that keeps the line's focus ring whole moves none of its words, nor the
+        table's, out of line with the opened row's strip of its last 30 board days, on a phone or wider."""
+        self.with_earlier_boards(ONE_BEFORE)
+        with served(self.out) as site, chrome() as browser:
+            for width in (PHONE, NARROW, DESKTOP):
+                with self.subTest(width=width):
+                    seen = self.opened(browser, site, width).evaluate(STARTS)
+                    self.assertAlmostEqual(seen["table"], seen["strip"], delta=0.5)
+                    self.assertAlmostEqual(seen["line"], seen["strip"], delta=0.5)
 
     def whole(self, seen: dict) -> None:
         """Hold what `LINE` saw: the line of earlier boards, and its link's focus ring, are whole where they are."""
