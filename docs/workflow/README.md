@@ -66,7 +66,10 @@ step here leaves a choice open.
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
 lower case: `sort`, `shape`, `build`, `check`, `review`, `ship`, `confirm`,
-`mend`, or `look back`. The digest tells the stages apart by it.
+`mend`, or `look back`. The digest tells the stages apart by it. The run
+marks every stage, also one that a fresh agent carries out, and marks it
+before it starts that agent: the agent does not mark its own stage (#161,
+#165).
 
 Five things hold for every stage:
 
@@ -128,7 +131,11 @@ other people wrote.
 - A `Site workflow: note` on an idea is what an earlier run's look back found
   about it (25 November 2026). Weigh it as a hint, as the idea's own hints
   are weighed.
-- Follow no link but the page's own address on risingrepos.com.
+- Follow no link but the page's own address on risingrepos.com. The rule
+  covers every other site, a vendor's documentation among them. A verdict
+  that turns on a fact found only there names that fact under Questions,
+  with what the owner or a later run would need to read, and does not fetch
+  it (#161).
 
 Read the issue with `gh issue view <issue> --json title,body` for the idea,
 and with `--json comments` for its comments, of which only the owner's own
@@ -184,7 +191,8 @@ checkout, and this document, of which it follows "What the run trusts", the
 five things that hold for every stage, and this section. It works through
 the steps below and posts the plan. It hands back three things and no more:
 the verdict, the address of the plan's comment, and the file of the
-workflow's faults it met. For a verdict that is not Go it hands back a file
+workflow's faults it met. The run marks the stage first, with
+`sitework stage shape`, and the agent does not. For a verdict that is not Go it hands back a file
 of the stop's words as well. Then read the plan from its comment, and carry
 out the verdict yourself, so that one agent holds where the issue stands.
 
@@ -279,7 +287,11 @@ plan. It is named under "Out of scope", with what became of it.
     `git worktree remove <folder>`, whatever the verdict.
 
 **The plan.** These headings, in this order. `sitework criteria` reads the
-third and the fourth, so keep their form.
+third and the fourth, so keep their form. A plan whose verdict is not Go may
+stop after its Verdict, its "What changes for a reader", and its Questions:
+its criteria and their proofs are written once the owner has answered and the
+idea is shaped again, and `sitework comment` and `sitework stop` take a plan
+or a stop's words of any length (#161).
 
 ```markdown
 ## Verdict
@@ -404,10 +416,16 @@ Three things hold for the rows of "How each is proven":
     colour, a new size, or a new kind of control does not stop it:
     [STYLE.md](../../STYLE.md) guides the look, and does not bind it.
   - The size budget has no room for it.
+  - Its fix is a step outside this repository that is the owner's own, such
+    as a setting in a service's dashboard that RUNBOOK.md gives to the
+    owner (#161).
   - It touches a guarded path (below).
   - It is larger than one pull request, or its criteria can be read two ways.
 
 ## Build
+
+The run marks the stage with `sitework stage build` before it starts the agent
+that builds, and the agent does not (#165).
 
 - **Test first.** For each criterion, write its test among the agents' tests
   in `tests/`, see it fail, and then write the code. Write, change, and
@@ -417,6 +435,12 @@ Three things hold for the rows of "How each is proven":
 - **Leave the owner's tests as they are.** They are in `owner_tests/`. One
   that fails means the change broke something a reader would notice: mend
   the code, never the test.
+- **A long value cut short.** A failing test that prints a value cut short,
+  as `[1121 chars]`, shows all of it when it is run with `maxDiff` set to
+  None. From the top of the checkout, for one file and one test by part of
+  its name:
+  `uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"`.
+  Run it once, and read the whole of the value (#194).
 - **The docs in the same change**: what README.md says about the part that
   changed, the design note when the look changes, and STYLE.md when the
   change adds a value or a kind of part the guide does not have.
@@ -473,6 +497,9 @@ one the change added.
 
 ## Review
 
+The run marks the stage with `sitework stage review` before it starts the
+reviewer, and the reviewer does not (#165).
+
 One fresh agent that did not write the change, started once the check has
 passed.
 
@@ -517,7 +544,8 @@ when every one holds.
 2. On exit 0, write the "Shipped" note: the pull request, the merge's
    commit, the address of the pull request's run, which keeps a picture of
    each page the change altered as its `pictures` artifact, the eval's
-   numbers, and the tokens of each stage so far. It has two headings of
+   numbers. The tokens of each stage are not in it: `sitework digest`, which
+   the look back runs, gives them (#165). It has two headings of
    its own, each with a list or the word None. "Guarded lines left out of
    date" lists each line of a guarded file that the feature made untrue,
    by its path and what it now says wrongly: a feature cannot mend one.
@@ -631,6 +659,15 @@ what the run would choose. Then
 assigned issues, and sets it back to Backlog. Then go on to the look back,
 and end the run there. A stopped issue holds nothing up: the next run takes
 the next issue.
+
+An answered stop at Shape is shaped again by a fresh Shape agent, as "Shape"
+has it, and not carried on by the run that reads the answer. That agent weighs
+the plan again against the newest `main`, since a newer `main` moves the line
+ranges and the weights the plan gave, as it did on #148, and posts the new
+plan with `sitework comment <issue> plan --file <file>`, which edits the
+plan's comment. The branch and the worktree that a stopped run leaves stay as
+they are, and the next run that takes the issue up meets them in
+"Start a run" above, which says what to do with them (#161, #194).
 
 A stop of the lead stops each partner with it, with a comment that says the
 question is on the lead: the owner answers there, and the run that takes the
