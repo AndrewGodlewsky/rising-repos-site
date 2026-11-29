@@ -1420,11 +1420,24 @@ Each download is checked before it is used, under the RisingRepos project's
 rule: no known vulnerability on [osv.dev](https://osv.dev), and published at
 least 14 days earlier.
 
-- **Python packages.** Move `exclude-newer` in `pyproject.toml` forward, run
-  `uv lock`, and check `uv.lock` with RisingRepos's
-  `scripts/run_limits/check_downloads.py` before running `uv sync`. Lock with
-  the uv version that `deploy.yml` names, so that the lock file's format is the
-  one the build job reads. fastjsonschema is pinned to one version in
+- **Python packages.** Move `exclude-newer` in `pyproject.toml` forward, then
+  lock, check, and only then sync, in that order.
+  - Lock with the uv version that the `setup-uv` step of `deploy.yml` names
+    in its `version:`, whatever uv the machine has, so that the lock file's
+    format is the one the build job reads:
+    `uvx --from uv==<the version> uv lock`. That uv is itself a download, so
+    check it first with
+    `python -I scripts/run_limits/check_downloads.py --package PyPI:uv==<the version>`.
+  - Check `uv.lock` before anything installs it: from a checkout of
+    RisingRepos, with the system Python, run
+    `python -I scripts/run_limits/check_downloads.py <this repository's uv.lock>`
+    (RisingRepos: `scripts/run_limits/check_downloads.py`). That script
+    installs nothing. Do not check with `uv run`: without `--locked` it syncs
+    the changed lock first, and so installs the new package before it has been
+    checked.
+  - Then run `uv sync`.
+
+  fastjsonschema is pinned to one version in
   `pyproject.toml`, because RisingRepos checks the same files with the same
   version, and the two move together.
 - **wrangler.** In an empty folder, run
