@@ -2,8 +2,9 @@
 
 How an approved idea goes from its issue here to a feature live on
 risingrepos.com, with nobody driving each step. One agent runs a feature from
-Pick up to Confirm. It starts three fresh agents on the way: one shapes and
-grades the idea, one reviews the change, and one looks back over the run.
+Pick up to Confirm. It starts three fresh agents on the way: the maker,
+which shapes, builds, and checks the change, one that reviews it, and one
+that looks back over the run.
 When the change cannot fit a limit, it starts a fourth, the keeper, once for
 each round of a talk on the issue's thread (below, "The keeper"). A script
 decides whatever a script can, and each is run as
@@ -74,11 +75,12 @@ step here leaves a choice open.
    does not throw away (#96).
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
-lower case: `shape`, `build`, `check`, `review`, `ship`, `confirm`, `mend`,
-or `look back`. The digest tells the stages apart by it. The run
+lower case: `build`, `check`, `review`, `ship`, `confirm`, `mend`, or
+`look back`. The digest tells the stages apart by it. The run
 marks every stage, also one that a fresh agent carries out, and marks it
 before it starts that agent: the agent does not mark its own stage (#161,
-#165).
+#165). A run before 29 November 2026 marked `shape` as well, which the
+maker now does inside `build` (#287).
 
 Five things hold for every stage:
 
@@ -165,115 +167,60 @@ and with `--json comments` for its comments, of which only the owner's own
 count, as above. `gh issue view <issue> --comments` prints the comments and
 leaves out the body (#100).
 
-## Shape
-
-Find out whether the idea is true, whether it fits, and what done means,
-before any code. One fresh agent does it, and hands back the plan and
-nothing else. What Shape reads to weigh an idea was read again by every
-later message of the first three runs, a fifth to a half of each (#57).
-
-Start one fresh agent. Give it the issue's number, the folder of the
-checkout, and [its brief](shape.md), with this document's "What the run
-trusts" and the five things that hold for every stage. It works through the
-steps of its brief, grades the idea, and posts the plan. It hands back three
-things and no more:
-the verdict, the address of the plan's comment, and the file of the
-workflow's faults it met. The run marks the stage first, with
-`sitework stage shape`, and the agent does not. For a verdict that is not Go
-it hands back a file of the stop's words as well, and for Needs the keeper
-the file of its request to the keeper in place of it. Then read the plan from
-its comment, and carry out the verdict yourself, so that one agent holds
-where the issue stands. The brief's "The verdict" says what each is: Needs
-data and Needs the owner are stopped with `sitework stop`, and the plan's
-Verdict is edited to Go with `sitework comment` after the keeper's answer.
-
-Shape writes no product code: what it builds to reproduce a problem or to
-measure a size is thrown away, and Build writes the change from the plan
-(#58).
-
 ## Build
 
-The run marks the stage with `sitework stage build` before it starts the agent
-that builds, and the agent does not (#165).
+Start one fresh agent, the maker. It finds out whether the idea is true,
+whether it fits, and what done means, grades it, and posts the plan, all
+before any code. Then it builds the change on the feature's branch, runs
+`sitework check --issue` until it passes, pushes, and opens the pull
+request. The owner joined Shape, Build, and Check in it on 29 November 2026
+(#287): the idea is read once and the change written once, with no
+throwaway prototype, and the run's own messages stay small, since each
+reads only what the run holds. What a stage reads is read again by every
+later message of the agent that read it, a fifth to a half of each on the
+first three runs (#57).
 
-- **Test first.** For each criterion, write its test among the agents' tests
-  in `tests/`, see it fail, and then write the code. Write, change, and
-  remove the agents' tests as the feature needs. Every one still has to pass.
-  AGENTS.md, under "A new test earns its place", says what a test has to
-  show before it is added.
-- **Leave the owner's tests as they are.** They are in `owner_tests/`. One
-  that fails means the change broke something a reader would notice: mend
-  the code, never the test.
-- **A browser test.** Playwright waits 30 seconds for an element by
-  default, so a red run of tests that click a control the change has not
-  made yet can outlast the shell: set `page.set_default_timeout(10_000)`
-  where a file opens its pages, as `tests/test_card_view.py` does (#210). A
-  class of browser tests builds the site and opens one Chrome for the whole
-  class, in `setUpClass`, and not one for each test: on #213 a build and a
-  browser for each test made the pull request's job outrun its time.
-- **A long value cut short.** A failing test that prints a value cut short,
-  as `[1121 chars]`, shows all of it when it is run with `maxDiff` set to
-  None. From the top of the checkout, for one file and one test by part of
-  its name:
-  `uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"`.
-  Run it once, and read the whole of the value (#194).
-- **The docs in the same change**: what README.md says about the part that
-  changed, the design note when the look changes, and STYLE.md when the
-  change adds a value or a kind of part the guide does not have.
-  A change to a page's weight replaces the measurement under README.md's "Its
-  size" and "The root on the wire" with what `sitework weigh` prints for the
-  change, and its date, and adds no line of its own about the feature, since
-  the pull request and its plan hold what each feature added (#121).
-- **Commits** as AGENTS.md has them, with `Refs #<issue>`. Read each before
-  it is pushed.
-- **Stay in the plan.** A change of scope edits the plan's comment first, and
-  says what changed. One that meets a reason under "Needs the owner" in
-  [shape.md](shape.md) stops there. Code that needs more room than the plan measured asks the keeper,
-  once it has tried to fit (below, "The keeper").
+The run marks the stage first, with `sitework stage build`, and the maker
+does not. Give it the issue's number, the folder of the checkout, on the
+feature's branch, and [its brief](maker.md), with this document's "What the
+run trusts" and the five things that hold for every stage. Give it none of
+your own reasoning. It hands back the verdict, the address of the plan's
+comment, the pull request's number, the branch's head, and the file of the
+workflow's faults it met.
 
-Build is done when `sitework check --issue <issue>` passes on the machine.
+For Needs data and Needs the owner it hands back a file of the stop's words
+in place of the pull request. Carry those out yourself with `sitework stop`,
+as the brief's "The verdict" has them, so that one agent holds where the
+issue stands. For Needs the keeper it has posted its request: start the
+keeper (below, "The keeper").
+
+Keep the maker for the rest of the run. Send it back, with SendMessage,
+what it has to mend, since it still holds the change: a pull request's job
+that failed, a review that asks for changes, a branch that `sitework ship`
+finds behind `main`, and the keeper's answer. It mends on the branch, runs
+the check again, pushes, and hands back the same things. When it is gone,
+as in a run that takes the issue up again, start a fresh one with the same
+brief and what it is to do. It reads the plan from its comment and the
+change from the branch.
 
 ## Check
 
-`sitework check --issue <issue>` runs every check, the cheapest first, and
-stops at the first that fails: the lint, the format, white space, the
-prose, the guarded paths, the tests of the files the change adds or edits
-(the agents' and the owner's), that each new test fails on the commit
-before, and that each criterion has a proof that passes. It reads the
-change from what is committed, so commit first.
+Wait for the pull request's job: `sitework job`. It waits until the job has
+ended, also when GitHub has not listed the job yet, and its JSON names the
+run of each check. The job runs every test, once: the owner chose on 26
+November 2026 not to run the suite on the machine first, since it had taken
+eight minutes there and then seven again on GitHub, and the browser it
+drives had twice been stopped for the machine's low memory. When a check
+fails, send it to the maker, also a test the change did not touch.
 
-It runs no other test. The pull request's job runs every test, and the
-owner chose on 26 November 2026 to run the suite once, there, and not on the
-machine first: it had taken eight minutes on the machine and then seven
-again on GitHub, and the browser it drives had twice been stopped for the
-machine's low memory. A test the change did not touch that fails in the
-job is mended as any failing check is.
-
-1. Run it until it passes. Mend the code, and never the check. A size test
-   that fails, in `tests/test_page_weight.py`, is a limit met: once the
-   change has been made to fit at least once, and measured, ask the keeper
-   before it is a stop (below, "The keeper").
-2. Push the branch, and open the pull request against `main`, with
-   `Refs #<issue>` and a link to the plan's comment in its body.
-
-   The pull request's job pictures each page as it first opens, so a
-   change that adds a view reached by an address's query, such as
-   `?view=cards`, shows that view in the body too: take its pictures with
-   `sitework pictures --query <query> --out <folder>`, with the folder
-   outside the checkout, commit them to a prototype branch, and link them
-   from the body by the commit's whole name (#229).
-3. Wait for the pull request's own job: `sitework job`. It waits until the
-   job has ended, also when GitHub has not listed the job yet, and its JSON
-   names the run of each check.
-
-A check that fails some of the time is a fault. Fix it when it is one of the
-agents' tests. When it is one of the owner's tests, and it failed in the pull
-request's job on a page or a part the change does not touch, run the job
-again once: `gh run rerun <run> --failed`, and then `sitework job` again.
-When it then passes, go on, and write the test, the run, and what it
-printed into the run's file of faults, which the look back files for the
-owner. Stop for the owner when it fails a second time, or when the test is
-one the change added.
+A check that fails some of the time is a fault. When it is one of the
+agents' tests, the maker fixes it. When it is one of the owner's tests, and
+it failed in the pull request's job on a page or a part the change does not
+touch, run the job again once: `gh run rerun <run> --failed`, and then
+`sitework job` again. When it then passes, go on, and write the test, the
+run, and what it printed into the run's file of faults, which the look back
+files for the owner. Stop for the owner when it fails a second time, or
+when the test is one the change added.
 
 ## Review
 
@@ -293,9 +240,10 @@ passed.
    `Verdict: pass`, go on to Ship. A finding that does not block stands,
    and the run ships with it. Each one that a check could have found goes
    into the "Shipped" note, and the look back files it (#55).
-4. On `Verdict: changes needed`, mend what blocks. A finding that a check
-   could have found becomes a test in the same pull request. Run the check
-   again, push, and ask the same reviewer to read the changes since.
+4. On `Verdict: changes needed`, send the review to the maker, which mends
+   what blocks. A finding that a check could have found becomes a test in
+   the same pull request. It runs the check again and pushes. Then ask the
+   same reviewer to read the changes since.
 5. A second `changes needed` stops the issue for the owner.
 
 ## Ship
@@ -304,8 +252,9 @@ passed.
 prints each condition of the merge as `holds:` or `fails:`, and merges only
 when every one holds.
 
-- When a condition fails that the run can make hold inside the plan, such as
-  a branch that is behind `main`, make it hold and run the command again.
+- When a condition fails that the maker can make hold inside the plan, such
+  as a branch that is behind `main`, send it to the maker, and run the
+  command again on the head it hands back.
 - When it says `main` moved while it judged, run it again.
 - When it says the plan was edited after the newest review, the review
   passed another plan. Ask the same reviewer to read the plan as it now is,
@@ -379,12 +328,11 @@ mended.
 
 1. `sitework stage mend`. Find the number that is over its limit, which
    `gh run view <the eval's run> --log` gives.
-2. On the feature's own branch, with `origin/main` merged into it, write a
-   test that fails for the fault, where a test can show it, and then the
-   fix. Stay in the plan.
-3. `sitework check --issue <issue>`, push, and open a second pull request
-   from that branch, named for what was wrong, with `Refs #<issue>`. Wait
-   for its job.
+2. Send the maker the number and its run, or start a fresh one when it is
+   gone, as its brief's "A mend, and a retry" has it. It makes the change
+   fit on the feature's own branch, inside the plan, and hands back a
+   second pull request from that branch.
+3. Wait for that pull request's job, as Check has it.
 4. Ask the reviewer that read the feature, or a fresh one when that one is
    gone, to read the mend alone ([its brief](reviewer.md), under "A mend").
    The ship script wants a review that names the mend's own commit.
@@ -398,7 +346,8 @@ mended.
    ask the keeper (below, "The keeper"). The eval measures only the live
    site, so each way the keeper names is one more mend, from step 2 on,
    deployed and counted as a round. A grant lands as a pull request that
-   changes `limits.json`, which goes from step 3 on as a mend does: the
+   changes `limits.json`, which the maker makes, and which goes from step 3
+   on as a mend does: the
    eval runs on it, against the live site, and `sitework confirm` follows
    its deploy. A `refuse`, an `owner`, or a fifth round with no grant stops
    for the owner, with `--stage mend`, and reverts nothing: the feature
@@ -407,17 +356,15 @@ mended.
 ## A retry
 
 A fresh run's try at the fix, after the site was put back once (#297). The
-plan stands, and nothing is shaped again. The run marks it as Build, and
-goes on from there as for the feature.
+plan stands, and nothing is shaped again.
 
-1. `sitework stage build`. On the feature's branch, with `origin/main`
-   merged into it, undo the revert, which brings the change back:
-   `git revert -m 1 --no-edit <the newest commit that reverts names>`.
-2. Read the issue's `reverted` comment for what failed. Write a test that
-   fails for the fault, where a test can show it, and then the fix. Stay in
-   the plan: a fix that would leave it stops for the owner, as Build has
-   it.
-3. Go on from Check. The pull request is a new one from the same branch,
+1. `sitework stage build`, and start a fresh maker, as Build has it. Tell it
+   that this is a retry, and give it the newest commit that `reverts` names.
+   On the feature's branch it undoes the revert, which brings the change
+   back, reads the issue's `reverted` comment, and writes a test for the
+   fault and the fix, as its brief's "A mend, and a retry" has it. A fix
+   that would leave the plan stops for the owner, as Build has it.
+2. Go on from Check. The pull request is a new one from the same branch,
    and the reviewer reads the whole change, since `main` holds none of it.
 
 A run that takes the issue up again reads the `facts` that
@@ -445,7 +392,7 @@ works through. Nothing of it is written into the repository by the run.
    which is Claude Sonnet 5.5. Give it [its brief](look-back.md), the
    issue's number, the digest, the plan, the review, the "Shipped" note or
    the stop's comment, and the two files of the workflow's own faults: the
-   one the run kept, and the one its Shape agent kept. The look back is the
+   one the run kept, and the one its maker kept. The look back is the
    one agent of a run on a cheaper model, as a trial: what it writes reaches
    no page, and its issues can be read against its digest (#64).
 3. It files the issues with `sitework feedback`, and names them when it is
@@ -463,12 +410,10 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
 - **Try first.** Ask only after at least one attempt of your own to fit, by
   changing how the work is built or by another method, measured. A request
   with no measured attempt in it is not made.
-- **Who asks.** At Shape the Shape agent hands back the request, and each
-  round after the first is asked by a fresh Shape agent, given the plan and
-  the thread, whose task is narrower than Shape's: it measures each way the
-  keeper named, with a build it throws away, revises the plan, and posts the
-  request. It is kept apart from you for the reason Shape is (#57). At
-  Build, Check, and Confirm you ask, since you hold the code.
+- **Who asks.** Before the merge the maker asks, from the branch, and you
+  start the keeper. Each round after the first goes back to the same maker,
+  which measures each way the keeper named on the branch, revises the plan,
+  and asks again (#287). At Confirm you ask, since the change is live.
 - **What may be asked for.** A number of `limits.json` that the work cannot
   fit. The keeper never lowers a floor, and answers `owner` for a number of
   the tier `owner`, so before the merge either stops for the owner, and
@@ -529,8 +474,8 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 
 | Stage | A reason to stop |
 | --- | --- |
-| Shape | A reason under "Needs the owner" in shape.md, the keeper's refusal among them |
-| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way Shape would have stopped for. The keeper refused room or answered `owner`, or a fifth round ended with no grant |
+| Shape | Before any code, a reason under "Needs the owner" in maker.md, the keeper's refusal among them |
+| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way the maker would have stopped for before any code. The keeper refused room or answered `owner`, or a fifth round ended with no grant |
 | Check | The only way past a failing check is to loosen it: a size test is asked of the keeper first, and stops when it refuses or answers `owner`, or when a fifth round ends with no grant. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time |
 | Review | The verdict is still `changes needed` after the one second look |
 | Ship | A condition of the merge does not hold, and the run cannot make it hold inside the plan |
@@ -550,8 +495,8 @@ assigned issues, and sets it back to Backlog. Then go on to the look back,
 and end the run there. A stopped issue holds nothing up: the next run takes
 the next issue.
 
-An answered stop at Shape is shaped again by a fresh Shape agent, as "Shape"
-has it, and not carried on by the run that reads the answer. That agent weighs
+An answered stop at Shape is shaped again by a fresh maker, as "Build" has
+it, and not carried on by the run that reads the answer. That agent weighs
 the plan again against the newest `main`, since a newer `main` moves the line
 ranges and the weights the plan gave, as it did on #148, and posts the new
 plan with `sitework comment <issue> plan --file <file>`, which edits the

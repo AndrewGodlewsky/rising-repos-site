@@ -300,6 +300,12 @@ One agent's pass through the feature workflow for one idea, from picking the
 issue up to the look back.
 _Avoid_: job (a job belongs to a workflow of GitHub's), session
 
+**Maker**:
+The fresh agent a run starts to shape an idea, build it on its branch, and
+check it, up to its pull request. The run reviews, ships, and confirms it
+(#287).
+_Avoid_: Shape agent
+
 **Owner's tests**:
 The plain sentences about what a reader can do on the site and what the site
 promises, each held by a test that drives the built site in a browser. A

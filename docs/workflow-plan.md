@@ -119,6 +119,15 @@ a site that shows text written by the owners of other repositories.
 
 ## 4. Shape
 
+**Since.** On 29 November 2026 the owner joined Shape, Build, and Check
+(sections 4 to 6) in one fresh agent, the maker, which shapes the idea,
+builds it on the feature's branch with no throwaway prototype, checks it,
+and opens the pull request, while the run reviews, ships, and confirms
+(#287). Its brief is docs/workflow/maker.md. This replaced the owner's
+decision of 24 November on #64 that Check, Ship, and Confirm stay in the
+session that builds. Shape had taken 18 to 24% of the tokens of the four
+runs before. What follows is how the stages were first agreed.
+
 Before any code, the agent finds out whether the idea is true, whether it
 fits, and what done means. It writes one plan, as one comment on the issue,
 and edits that comment when the plan changes. The owner agreed this section,

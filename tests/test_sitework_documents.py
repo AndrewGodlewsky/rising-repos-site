@@ -66,7 +66,7 @@ class TheDocuments(unittest.TestCase):
         self.assertRegex(form, r"(?m)^Commit: ")
 
     def test_the_plan_s_form_has_the_two_sections_the_criteria_check_reads(self):
-        form = (WORKFLOW / "shape.md").read_text(encoding="utf-8")
+        form = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         self.assertLess(form.index("\n## Criteria\n"), form.index("\n## How each is proven\n"))
         self.assertIn("| # | Proof |", form)
 
@@ -80,15 +80,15 @@ class TheDocuments(unittest.TestCase):
                 self.assertIn(f"`{verdict}`", brief)
 
     def test_the_brief_that_grades_an_idea_has_the_lines_the_scripts_read(self):
-        # The Shape agent grades the idea it shapes, since the sort that graded ideas was dropped (#296).
-        brief = (WORKFLOW / "shape.md").read_text(encoding="utf-8")
+        # The maker grades the idea before it builds, since the sort that graded ideas was dropped (#296, #287).
+        brief = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         for line in ("Complexity: ", "Effort: ", "Area: ", "Code: "):
             with self.subTest(line=line):
                 self.assertRegex(brief, rf"(?m)^{line}")
 
     def test_the_brief_that_grades_an_idea_gives_the_points_the_scripts_read(self):
         # A grade in any other number counts as none, so the brief that grades holds the same points.
-        brief = (WORKFLOW / "shape.md").read_text(encoding="utf-8")
+        brief = (WORKFLOW / "maker.md").read_text(encoding="utf-8")
         for point in rules.POINTS:
             with self.subTest(point=point):
                 self.assertRegex(brief, rf"(?m)^- \*\*{point}\.\*\*")
