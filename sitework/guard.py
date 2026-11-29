@@ -270,13 +270,17 @@ def loop_refused(base: str, head: str, allowed: list[str], repository: Path | No
     """Each path of the change that the feedback loop may not change alone, with why. A path the loop never
     changes is read against every path the change touches, under both names of a rename, and nothing opens it. A
     guarded path that `rules.LOOP_ALONE` does not name asks the owner, unless the owner allowed it with an
-    `Allowed:` line on the issue, as for a feature. A path that is not guarded at all is let through
-    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "What the loop may change")."""
+    `Allowed:` line on the issue, as for a feature. One of the keeper's own files asks the keeper, read as a never
+    path is read, and `allowed` holds them once the keeper granted the change (#261). A path that is not guarded
+    at all is let through (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "What the loop may
+    change")."""
     refused = {}
     for path in changed(base, head, repository=repository):
         for why, patterns in rules.LOOP_NEVER.items():
             if any(fnmatchcase(path, pattern) for pattern in patterns):
                 refused.setdefault(path, f"never: {why}")
+        if path in rules.KEEPER_OWN and not any(fnmatchcase(path, pattern) for pattern in allowed):
+            refused.setdefault(path, "asks the keeper: the keeper's own brief and scripts")
     for path, why in touched(base, head, repository).items():
         if path in refused or any(fnmatchcase(path, pattern) for pattern in (*rules.LOOP_ALONE, *allowed)):
             continue

@@ -172,6 +172,7 @@ class TheWords(unittest.TestCase):
             "sitework/rules.py",
             "sitework/guard.py",
             "site-data/boards/index.json",
+            "docs/workflow/keeper-charter.md",
         ):
             with self.subTest(path=path):
                 self.assertTrue(any(fnmatchcase(path, pattern) for pattern in never))

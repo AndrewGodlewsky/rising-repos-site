@@ -654,6 +654,29 @@ class TheLoopsGuard(RepositoryTest):
             (1, ["sitework/rules.py: never: the lists the guards are built from"]),
         )
 
+    def test_the_loop_asks_the_keeper_before_it_changes_the_keeper_s_own_brief_and_scripts(self):
+        # A feedback issue in the keeper's domain asks the keeper, as a feature run does (the owner, 28 November
+        # 2026).
+        self.commit({"sitework/keeper.py": "after\n", "docs/workflow/keeper.md": "after\n"})
+        self.assertEqual(
+            self.guard("--loop"),
+            (
+                1,
+                [
+                    "docs/workflow/keeper.md: asks the keeper: the keeper's own brief and scripts",
+                    "sitework/keeper.py: asks the keeper: the keeper's own brief and scripts",
+                ],
+            ),
+        )
+
+    def test_the_keeper_s_grant_opens_its_own_files_and_never_its_charter(self):
+        # The charter is the owner's alone (the owner, 28 November 2026).
+        self.commit({"sitework/keeper.py": "after\n", "docs/workflow/keeper-charter.md": "after\n"})
+        self.assertEqual(
+            self.guard("--loop", "--allow", *rules.KEEPER_OWN, "docs/workflow/keeper-charter.md"),
+            (1, ["docs/workflow/keeper-charter.md: never: the keeper's charter"]),
+        )
+
 
 class ThePolicy(unittest.TestCase):
     """What the guard reads as the policy's own text."""
