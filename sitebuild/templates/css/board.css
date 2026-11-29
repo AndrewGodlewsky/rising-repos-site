@@ -1,7 +1,7 @@
 {# Segmented controls, shared by a board's filter bar and How it works's examples. #}
 {% if filtering or template == "how-it-works.html" %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.segments button{% if filtering %}, .toolbar select{% endif %} { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
+.segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
 .segments button:hover { color: var(--text); }
 {# Cards, pressed from the root's mark before the script has pressed it, takes the filter's own pressed look (#227). #}
 .segments button[aria-pressed="true"]{% if filtering and board.rows %}, :root[data-layout=cards] #layout [data-layout=cards]{% endif %} { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
@@ -16,6 +16,14 @@ input[type="search"] { height: 38px; padding: 0 12px; border: 1px solid var(--li
 input[type="search"]::placeholder { color: var(--text-3); opacity: 1; }
 input[type="search"]:hover { border-color: var(--line-strong); }
 input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+{# A menu is a field, with a field's height, edge, corner, and fill, in the segmented controls' type. A board's
+   filter and the Search page's form share this one rule, so that a menu looks alike on both (#307). Each selector is
+   as specific as the ring's `select:focus-visible` in chrome.css and comes after it, so that a menu keeps its 10 px
+   corner when the keyboard is on it. #}
+{% if filtering or template == "search.html" %}
+.toolbar select, .search-form select { height: 38px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+{% endif %}
 
 {# The board: a toolbar of filters, then the ranked list #}
 {% if filtering %}
@@ -38,7 +46,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    over them. From 768 px up the language menu is 150 px wide and the order menu, whose options are the same on every
    board, as wide as its longest. A name too long for its menu ends in an ellipsis, which needs the line kept whole, and
    the open list shows it in full. #}
-.toolbar select { padding-right: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); height: 38px; flex: 1 1 calc(50% - 8px); min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.toolbar select { flex: 1 1 calc(50% - 8px); min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 #language { width: 150px; }
 .toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
 {# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).

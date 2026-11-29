@@ -8,6 +8,13 @@
   .site .theme { order: 1; margin-left: 4px; }
   .head { padding: 48px 0 32px; }
   h1 { font-size: 56px; letter-spacing: -0.03em; }
+  {% if template == "search.html" %}
+  {# The Search page's box, its two menus, and its button lie on one row, each menu as wide as its longest option.
+     The box asks for 160 px, as the day bar's search does at its narrowest, and takes the rest of the row: at
+     260 px it left no room for the button at 768 px, which fell alone onto a line of its own (#307). #}
+  .search-words { flex-basis: 160px; }
+  .search-field:not(.search-words), .search-go { flex: none; }
+  {% endif %}
   {% if template == "baseline.html" %}
   .numbers th, .numbers td { padding-right: 12px; }
   .numbers .n { padding-right: 0; padding-left: 12px; }

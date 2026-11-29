@@ -1,9 +1,19 @@
 {# Archive search page (/search/, #242): scoped exclusively to search.html so board pages carry zero extra bytes. #}
 {% if template == "search.html" %}
 .search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
-.search-words { flex: 1 1 260px; }
+{# The menus take a board's menus' look from board.css (#307). A menu is as wide as its longest option, and the
+   language menu's options are every language any board has listed, so on a phone the two menus and the button lay
+   on lines of different widths. So below 768 px the search box has its own line, the two menus share the next in
+   equal halves, and the button, a target as wide as the form, has the line under them. A name too long for its
+   half ends in an ellipsis, and the open list shows it in full. From 768 px up responsive.css lays the four on one
+   row. #}
+.search-words { flex: 1 1 100%; }
 .search-words input { width: 100%; }
-.search-go { height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
+.search-field:not(.search-words) { flex: 1 1 calc(50% - 5px); min-width: 0; }
+.search-form select { width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+{# Under the pointer a menu's edge darkens, as the search box's beside it does. #}
+.search-form select:hover { border-color: var(--line-strong); }
+.search-go { flex: 1 1 100%; height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
 .search-go:hover { opacity: 0.92; }
 .search-status { margin-top: 16px; color: var(--text-2); font-size: 14px; }
 .search-results { display: grid; gap: 12px; margin-top: 16px; }
