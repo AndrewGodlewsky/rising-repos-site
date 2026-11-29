@@ -12,7 +12,7 @@ import unittest
 
 from helpers import ROOT
 
-from sitework import rules
+from sitework import keeper, rules
 from sitework.__main__ import COMMANDS, main
 
 WORKFLOW = ROOT / "docs" / "workflow"
@@ -47,7 +47,15 @@ class TheDocuments(unittest.TestCase):
         in_table = set(re.findall(r"^\| `([a-z -]+)` \|", table, flags=re.MULTILINE))
         self.assertEqual(
             in_table,
-            {rules.IDEA, rules.APPROVED, rules.IN_PROGRESS, rules.NEEDS_OWNER, rules.BLOCKED_ON_DATA, rules.FEEDBACK},
+            {
+                rules.IDEA,
+                rules.APPROVED,
+                rules.IN_PROGRESS,
+                rules.NEEDS_OWNER,
+                rules.BLOCKED_ON_DATA,
+                rules.FEEDBACK,
+                rules.KEEPER_RULING,
+            },
         )
 
     def test_the_review_s_form_has_the_two_lines_the_ship_script_reads(self):
@@ -67,6 +75,15 @@ class TheDocuments(unittest.TestCase):
         for command in ("queue", "sort", "release"):
             with self.subTest(command=command):
                 self.assertIn(command, named)
+
+    def test_the_keepers_brief_has_the_lines_the_scripts_read_and_every_verdict_they_know(self):
+        brief = (WORKFLOW / "keeper.md").read_text(encoding="utf-8")
+        for line in ("Keeper: ", "## Try", "Grant: "):
+            with self.subTest(line=line):
+                self.assertRegex(brief, rf"(?m)^{re.escape(line)}")
+        for verdict in keeper.VERDICTS:
+            with self.subTest(verdict=verdict):
+                self.assertIn(f"`{verdict}`", brief)
 
     def test_the_sorts_brief_has_the_lines_the_scripts_read(self):
         brief = (WORKFLOW / "sort.md").read_text(encoding="utf-8")

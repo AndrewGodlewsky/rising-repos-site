@@ -469,11 +469,12 @@ Held by the reviewer.
 
 **C10. A feature leaves the guards as they are.** The guards are what judges
 a feature: a workflow, a pinned version, the policy that lets the script run,
-a limit of the site eval, a limit or an assertion of a test, the owner's
+the limits in `limits.json`, a limit or an assertion of a test, the owner's
 tests, these standards, and the feature workflow's own scripts and documents.
-`GUARDED` in `sitework/rules.py` lists their paths, and
-`python -m sitework guard` names each one a change touches. A change that has
-to move one says so, and waits for the owner, who allows it on the issue. A
+A number of `limits.json` moves only as C24 says. `GUARDED` in
+`sitework/rules.py` lists their paths, and `python -m sitework guard` names
+each one a change touches. A change that has to move one says so, and waits
+for the owner, who allows it on the issue. A
 test is never skipped or loosened so that a change passes, and one is removed
 only when another test holds what it held.
 
@@ -588,6 +589,16 @@ tests.
 
 Held by
 `tests/test_sitework_check.py::TheCheck::test_it_runs_every_check_of_a_change_the_cheapest_first`.
+
+**C24. A number in `limits.json` moves only by the keeper's grant on its
+issue, or by the owner.** The keeper decides the size and speed numbers,
+advises on those the owner decides, and never lowers a floor, and each move
+is written in the number's rulings (#261).
+
+Held by
+`tests/test_sitework_ship.py::TheLimits::test_a_number_changed_to_a_value_no_grant_gave_merges_nothing`,
+`tests/test_sitework_ship.py::TheLimits::test_a_grant_cannot_lower_a_floor`,
+and `tests/test_limits.py::TheLimits::test_a_numbers_newest_ruling_ends_at_the_number_it_holds`.
 
 ## Changing them
 

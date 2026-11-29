@@ -317,8 +317,10 @@ format, the guarded paths, and both kinds of tests.
 _Avoid_: CI, pipeline
 
 **Mend**:
-The one try a run makes at putting right a feature that failed on the live
-site: a second pull request of the same idea, with the fix.
+A try a run makes at putting right a feature that failed on the live site: a
+pull request of the same idea after the feature's own, with the fix. A run
+makes one, or, while it talks to the keeper, one for each way the keeper
+names.
 _Avoid_: hotfix, patch
 
 **Guarded path**:
@@ -326,6 +328,26 @@ A file that judges a feature, and that a feature therefore leaves alone: a
 workflow, a limit, the standards, the owner's tests, the feature workflow's
 own scripts.
 _Avoid_: protected file, locked file
+
+**Keeper**:
+The agent that guards the site's limits for its readers. A run whose change
+cannot fit a number of `limits.json` asks it for room on the issue's thread,
+and a fresh one answers each round. It decides the size and speed numbers
+itself, and the owner is told after.
+_Avoid_: guardian, gatekeeper, approver
+
+**Grant**:
+The keeper's answer that moves a number of `limits.json`: the number's key
+and its new value, which the run copies into the file, and which the merge
+holds the change to.
+_Avoid_: exception, waiver, approval
+
+**Ruling**:
+One move of a number of `limits.json`, written in that number's rulings with
+its date, its issue, the old value and the new, who made it, and why. A
+ruling of the keeper's is told to the owner in an issue labelled
+`keeper ruling`.
+_Avoid_: decision (a decision is a record in docs/adr/), override
 
 **Stop**:
 A run handing its issue to the owner with a question, for one of the named
