@@ -279,7 +279,10 @@ What every page holds to, each checked by a test in `tests/`:
   takes 80,871 bytes gzipped at level 6. A test in
   `tests/test_page_weight.py` fills the newest board with 713 invented rows,
   gzips the built root at level 6, and checks the result against 155,000
-  bytes. It has been a budget of its own, 150,000, since
+  bytes. `sitework weigh` builds that root from the code before a change and
+  after it, with the rows each side's own test makes, and prints both figures
+  with the zlib that packed them, so a change measures it there (#120). It
+  has been a budget of its own, 150,000, since
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199),
   and the owner raised it to 155,000 on 27 November 2026 (#184), so that the
   two-day gain #90 sets under each row fits: with it, the root came to
