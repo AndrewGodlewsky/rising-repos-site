@@ -38,6 +38,21 @@ step here leaves a choice open.
    issue at once (#95). A run that has truly ended without filing its
    record holds the schedule until the owner closes its workspace.
 
+   An idea the owner directs takes another route into the queue, as on
+   #213, #214, and #227. The owner, in a working session, files the idea
+   with `site-idea` and `approved`, or approves one already filed. The run
+   in that session claims it at once with
+   `sitework pickup --claim --issue <n>`, before the schedule can take
+   another, and runs every stage in that session. It claims the named idea
+   and no other. A run at work and a site that is not healthy end it with
+   the same exits as above. It exits 1 and claims nothing when another
+   issue is in flight, since features go one at a time, and when the named
+   issue is not open, does not carry both labels, is in progress already,
+   or is not an idea the schedule would take: one the owner's account wrote
+   and labelled, with no branch or pull request yet. So the two routes
+   never differ on which ideas a run may claim. Its `picked up` comment says it was named by the owner. Without
+   `--claim`, it prints what it would claim and claims nothing (#218).
+
 3. For a new idea, and for one taken up again that has no `sorted` comment,
    sort first (below, "Sort"): the sort may hand the claim to another idea,
    and the branch is the lead's, which `sitework sort` prints last as
@@ -405,7 +420,9 @@ Four things hold for the rows of "How each is proven":
   the test keeps. On #214 such a test was refused, and the plan was written
   again in Build to add the row (#222).
 - The run never applies `approved` and never files an idea. What is worth
-  doing but lies outside the idea goes under Out of scope.
+  doing but lies outside the idea goes under Out of scope. An idea the
+  owner directs is no exception: the owner applies `approved`, and the run
+  only claims the idea it was named (above, "Start a run", and #218).
 
 **The verdict**
 
