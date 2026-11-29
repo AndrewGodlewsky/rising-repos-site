@@ -86,12 +86,17 @@ Five things hold for every stage:
   look is a message that reads the whole context again.
 - A command that was cut short has not failed: it measured nothing. When
   the harness stops one, for low memory or for its time limit, wait a
-  minute and run it again yourself. Never end your turn to ask whether to:
+  minute and run it again yourself. The harness's notice for low memory
+  says not to start the command again unless asked: this document is that
+  asking, and the rerun wins over the notice (#233). Never end your turn to
+  ask whether to:
   no one is there to answer, and on 25 and 26 November 2026 a run sat idle
   for up to 76 minutes on that question. Only when the same command has
   been stopped three times in a row, stop for the owner (below, "Any").
-- Wait for a pull request's job with `sitework job`, in the foreground. It
-  takes about four minutes, and prints how each check ended.
+- Wait for a pull request's job with `sitework job`, in the foreground, once.
+  It takes four to twelve minutes (on #214 it took nine to twelve), and
+  prints how each check ended. `sitework job` waits 20 minutes, so the wait
+  holds it (#205).
 - Read round the lines a search finds, and not the whole file: the
   stylesheet, the script, STANDARDS.md, and the owner's tests are each long,
   and everything read is read again by every message after it. Each
@@ -350,7 +355,14 @@ What the idea touches that this change leaves alone.
 What only the owner can answer, and what the agent would choose.
 ```
 
-Three things hold for the rows of "How each is proven":
+Four things hold for the rows of "How each is proven":
+
+- Before a row names a proof, search the tests for the one that already
+  holds the criterion, and name that one. For a page's size it is
+  `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`,
+  beside the size test. For the colour that text is set in it is
+  `tests/test_colour.py::TheColours::test_the_page_sets_text_only_in_those_colours`
+  (#205).
 
 - A proof of what no test can show is written `looked at:`, with the colon
   straight after the two words. `sitework criteria` reads no other form,

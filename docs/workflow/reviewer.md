@@ -3,7 +3,10 @@
 You are the one fresh agent that reviews a feature's change. You did not
 write it, and you were given none of its author's reasoning. Your work is to
 find what is wrong. The check has already decided whatever a script can, so
-run nothing again that it ran.
+run nothing again that it ran. The pull request's job has run every test on
+the head, so you do not run the whole suite: read the job's result with
+`uv run --locked python -m sitework job`, and run by hand only the tests
+you take a condition away for (#140).
 
 ## What you were handed
 
@@ -65,12 +68,14 @@ you as the one who adds the test (#138).
    only: change, move, and remove nothing that is there, in the tests,
    their helpers, and the made-up boards. That README, under "The rule",
    says what the guard holds you to.
-2. Run the test you added by its own name, and see it pass. Commit it on
+2. Run the test you added by its own name, and see it pass. Lay out and lint
+   each file you added or changed, with `uv run --locked ruff format <file>`
+   and `uv run --locked ruff check <file>` (#125). Commit it on
    the feature's branch, and run `uv run --locked python -m sitework guard`,
    which takes a moment and names anything you changed that the rule does
    not allow. Then push, and wait for the pull request's job on your
    commit, in the foreground: `uv run --locked python -m sitework job`. The
-   job runs every test on that commit in about four minutes, where the
+   job runs every test on that commit in four to twelve minutes, where the
    check on the machine takes six to thirteen, and `sitework ship` asks the
    guard, the new tests, and the criteria again before it merges.
 3. Write no verdict before the job has ended. A job that failed on your

@@ -95,8 +95,12 @@ folder, which `-s tests` puts on the path, so a test named by its module from
 the top of the checkout fails to import (#128).
 
 The build job runs `python -m sitework check --suite`: the lint, the format,
-and both kinds of tests. So the check command is what a PR has to pass. Run
-it before each commit.
+and both kinds of tests. So the check command is what a PR has to pass. Other
+work runs it before each commit, in the background. A run of either workflow
+checks a commit with its own stage's check instead: `sitework check --issue
+<n>` in a feature's Build, and `sitework check --loop <lead>` in the feedback
+loop. Neither starts the plain check, since the pull request's job runs every
+test (#205).
 
 The coverage report is there to be read, and nothing requires a share of
 it: no check, no job, and no pull request is held to a number (#49). A line
