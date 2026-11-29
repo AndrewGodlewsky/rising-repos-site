@@ -111,7 +111,9 @@ class TheBuild(BuildTest):
     def test_the_board_shows_the_latest_board_day_which_is_the_first_in_the_index(self):
         page = self.build_pages()[BOARD]
         self.assertIn("Rising Repos", page.one("title").text())
-        self.assertIn("9 November 2026", page.one("title").text())
+        # The root's title names no board day, so that it stays the same from day to day (#314): its description
+        # and its heading name the newest.
+        self.assertIn("9 November 2026", page.meta("description")[0])
         self.assertEqual(page.one("h1").all("time")[0].attrs["datetime"], NEWEST)
         self.assertEqual(page.one("h1").text(), "The daily board for 9 Nov 2026")
 
@@ -656,6 +658,22 @@ class TheBoardDays(BuildTest):
         self.assertEqual(older.all("h1")[0].text(), "The daily board for 8 Nov 2026")
         self.assertIn("First board", older.text())
         self.assertIn("The board after, 9 Nov ›", older.text())
+
+    def test_a_boards_page_opens_with_one_sentence_that_says_what_the_board_is_and_its_board_day(self):
+        """A crawler's snippet and a visiting agent's first passage read the page's text, not its head (#153), so the
+        board says what it is before its notes and its rows, an empty board too (#314)."""
+        pages = self.build_pages()
+        for path, day in (
+            (BOARD, "9 November 2026"),
+            (board_day_page(NEWEST), "9 November 2026"),
+            (board_day_page(OLDER), "8 November 2026"),
+        ):
+            with self.subTest(path):
+                first = pages[path].one("main").all("p")[0]
+                self.assertEqual(
+                    first.text(),
+                    f"GitHub repositories gaining stars faster than their own pace predicts, ranked for {day}.",
+                )
 
     def test_an_earlier_boards_page_says_so_and_links_to_the_newest(self):
         pages = self.build_pages()

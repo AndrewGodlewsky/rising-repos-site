@@ -363,11 +363,14 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
 
 def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     """What a page's card and canonical address name, by the page's kind, and never by whether it is given a board:
-    Baseline is given the newest. The root's canonical address is the newest board day's own page, which shows the
-    same board, and the page for an address that holds none has no address of its own. A board day's page names its
-    own share image, and every other page the newest board day's."""
+    Baseline is given the newest. Every page names its own address as canonical, the root among them, and the page
+    for an address that holds none has no address of its own. The root once named the newest board day's page, which
+    shows the same board (#35); but the root is the address that links from outside the site point at, and the
+    sitemap lists it, so it names itself and keeps a place in search indexes of its own, while each board day's page
+    keeps its own for good (#313). A board day's page names its own share image, and every other page the newest
+    board day's."""
     day = context["board"]["board_day"] if page in (BOARD, BOARD_DAY) else newest["board_day"]
-    own = {BOARD: day_address(day), NOT_FOUND: None}.get(page, address(written))
+    own = {NOT_FOUND: None}.get(page, address(written))
     return {
         "canonical": own and SITE + own,
         "share_image": SITE + day_address(day) + SHARE_IMAGE,

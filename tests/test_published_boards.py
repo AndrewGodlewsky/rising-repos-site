@@ -294,14 +294,20 @@ class EveryPublishedBoard(unittest.TestCase):
                 assert_policy_is_otherwise_as_it_was(self, page, fetches="filters.js" in parts or "search.js" in parts)
 
     def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_its_own_page(self):
-        """So does the address a board's table gives its script for the history that an opened row fetches."""
+        """So does the address a board's table gives its script for the history that an opened row fetches. A link to
+        a place on another page, as For agents links the answer on How it works to what Rising Repos is (#315), leads
+        to that page's file, and the place has to be an id on that page."""
         written = {address(path.relative_to(self.out).as_posix()) for path in self.out.rglob("*") if path.is_file()}
+
+        def places(page) -> set[str]:
+            return {"#" + element.attrs["id"] for element in page.all() if "id" in element.attrs}
+
+        elsewhere = {address(path) + place for path, page in self.pages.items() for place in places(page)}
         for path, page in self.pages.items():
             with self.subTest(path):
-                places = {"#" + element.attrs["id"] for element in page.all() if "id" in element.attrs}
                 asked = [href for href, _ in page.links() if not href.startswith(GITHUB)]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
-                self.assertEqual([href for href in asked if href not in written | places], [])
+                self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
     def test_the_only_links_off_the_site_are_each_rows_to_its_own_repository_on_github(self):
         """On a board and on the Baseline page, which lists the newest board's rows. No other page has one, so no
