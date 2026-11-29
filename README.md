@@ -67,7 +67,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its baseline against its recent pace, with every one in a table |
-| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, and what the site is set in (#214) |
+| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, and `/baseline/` carry a `lastmod`, the time a board day's file was published, the newest's for the three that show the newest board. `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
@@ -116,9 +116,12 @@ What every page holds to, each checked by a test in `tests/`:
   description of its own: a board day's names its board day, the root's
   names the newest, and the not-found page keeps the site's own. Every page
   but the not-found page, which is served at every address that holds none,
-  names its canonical address in `<link rel="canonical">` and `og:url`. The
-  root's is the newest board day's own page, which shows the same board, so
-  the two are one page to a search engine. A board day's page and the root
+  names its own address as canonical in `<link rel="canonical">` and
+  `og:url`, the root among them. The root once named the newest board day's
+  page, which shows the same board (#35). But links from outside the site
+  point at the root, and the sitemap lists it, so it names itself and keeps a
+  place of its own in search indexes, while each board day's page keeps its
+  own address for good (#313). A board day's page and the root
   name that board day's image, and every other page the newest board day's.
   Each address is whole, on `https://risingrepos.com` (`SITE` in
   `sitebuild/__init__.py`), since a crawler reads it away from the page; the
@@ -171,13 +174,13 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  508,725 bytes, 41,275 under the limit; the root is 359,699, History 90,303,
-  Baseline 139,562, Search 60,545, How it works 68,991, For agents 51,282, and
+  508,953 bytes, 41,047 under the limit; the root is 359,893, History 90,337,
+  Baseline 139,574, Search 60,565, How it works 70,942, For agents 51,488, and
   the not-found page 47,627, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,342 bytes, 48,658 under the limit. Those rows are invented because no
+  is 501,537 bytes, 48,463 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -206,8 +209,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,543 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,457 under the budget, and a size measured on Windows reads about
+  2026 it came to 146,619 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,381 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -344,6 +347,21 @@ below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
 and 64 px from 768 px up, and `scroll-padding-top` clears it, and the column
 headings under it on a desktop.
+
+**The opening line.** Under the day bar, before anything else, a board's page
+says what the board is in one sentence: "GitHub repositories gaining stars
+faster than their own pace predicts, ranked for 28 November 2026." It is 24 px
+below the day bar, as the notes are. From 768 px up it is a page's opening
+line as STYLE.md sets one, `.lede` at 18 px, in two lines. On a phone 18 px
+took three lines above the rows, so there it is the body's 15 px, in two. A
+board's title and description are in the `<head>`, which search engines read
+and no visiting agent is documented to keep (#153), so the words people search
+for are said in the page's text too, where a crawler's snippet and an agent's
+first passage find them (#314). The root's title names no board day, "Rising
+Repos: the daily board of rising GitHub repositories", so that the address
+links from outside point at keeps one title; a board day's page keeps its day
+in its title, and every page but the not-found page names GitHub repositories
+in its own.
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
@@ -694,8 +712,17 @@ version, the diagram is redrawn from that code and `DESCRIBED_FORMULA` raised
 in the same change (AGENTS.md, "How it works is written for one formula"). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
-would hide its text. Under "The type", it names the fonts and links to their
-licence. The diagram's rules are in this page's stylesheet alone.
+would hide its text. Under the diagram, four questions are answered in plain
+prose, each heading worded as the question people ask: what Rising Repos is,
+how it differs from GitHub's Trending list, why a fast-growing repository is
+not on a board, and how to follow the boards (#315). Within a site, the page
+whose title and paragraphs match the question asked is the one an AI answer
+cites (arXiv 2610.15033). Their figures are the formula's, as the diagram's
+are, so a redraw for a new formula redraws them too, and they say nothing of
+how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
+For agents link the first answer by its id, `#what-it-is`. Under "The type",
+it names the fonts and links to their licence. The diagram's rules are in this
+page's stylesheet alone.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a

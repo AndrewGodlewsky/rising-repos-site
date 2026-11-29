@@ -73,11 +73,32 @@ class TheCard(BuildTest):
                 self.assertTrue(tags["og:image"][0].startswith(SITE + "/"), tags["og:image"])
 
 
-class TheCanonical(BuildTest):
-    def test_the_root_and_the_newest_board_days_page_declare_the_same_canonical_the_board_days_own(self):
+class TheTitles(BuildTest):
+    def test_the_roots_title_names_no_board_day_and_each_board_days_page_names_its_own(self):
+        """The root is the address that links from outside the site point at, so its title stays the same from one
+        board day to the next, and a board day's page keeps its day in its title (#314)."""
         pages = self.build_pages()
-        own = f"{SITE}/days/{NEWEST}/"
-        for path in (BOARD, board_day_page(NEWEST)):
+        root = pages[BOARD].one("title").text()
+        self.assertNotIn("9 November 2026", root)
+        self.assertNotIn("9 Nov", root)
+        self.assertIn("9 November 2026", pages[board_day_page(NEWEST)].one("title").text())
+        self.assertIn("8 November 2026", pages[board_day_page(OLDER)].one("title").text())
+
+    def test_every_page_but_the_not_found_page_names_github_repositories_in_its_title(self):
+        """People who do not know the site search for GitHub repositories, not for its name, so each page's title,
+        which its card repeats, says what it lists (#314)."""
+        for path, page in self.build_pages().items():
+            if path != NOT_FOUND:
+                with self.subTest(path):
+                    self.assertIn("GitHub repositories", page.one("title").text())
+
+
+class TheCanonical(BuildTest):
+    def test_the_root_declares_its_own_address_and_the_newest_board_days_page_its_own(self):
+        """The root is the address links from outside the site point at, and the sitemap lists it, so it names
+        itself rather than the board day it shows today (#313)."""
+        pages = self.build_pages()
+        for path, own in ((BOARD, f"{SITE}/"), (board_day_page(NEWEST), f"{SITE}/days/{NEWEST}/")):
             with self.subTest(path):
                 self.assertEqual(canonicals(pages[path]), [own])
                 self.assertEqual(card(pages[path])["og:url"], [own])

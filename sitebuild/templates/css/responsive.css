@@ -25,6 +25,8 @@
   #bands { display: flex; flex: initial; }
   .toolbar select { flex: none; }
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
+  {# The board's opening line is a page's opening line here, as STYLE.md sets it (#314). #}
+  .opening { font-size: 18px; }
   .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts" "run run" "days days"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
   .op .rs { grid-area: reason; }
   .op .fa { grid-area: facts; grid-template-columns: 1fr; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }

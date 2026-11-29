@@ -150,7 +150,9 @@ class TheDiagram(BuildTest):
         (flow,) = [element for element in page.all("div") if "flow" in element.classes()]
         return flow
 
-    def test_below_the_title_block_the_page_holds_the_diagram_and_the_type_and_none_of_the_prose_or_its_drawing(self):
+    def test_below_the_title_block_the_page_holds_the_diagram_its_answers_and_the_type_and_none_of_the_old_prose(self):
+        """The article under the diagram answers what the site is, in four questions (#315), then names the type.
+        None of the six sections the diagram took the place of comes back (#214)."""
         main = self.page().one("main")
         parts = [child for child in main.children if not isinstance(child, str)]
         self.assertEqual(["head" in part.classes() for part in parts[:3]], [True, False, False])
@@ -158,7 +160,16 @@ class TheDiagram(BuildTest):
         diagram, article = parts[1], parts[2]
         self.assertEqual(len([element for element in diagram.all("div") if "flow" in element.classes()]), 1)
         self.assertEqual(article.tag, "article")
-        self.assertEqual([heading.text() for heading in article.all("h2")], ["The type"])
+        self.assertEqual(
+            [heading.text() for heading in article.all("h2")],
+            [
+                "What is Rising Repos?",
+                "How is it different from GitHub's Trending list?",
+                "Why is a fast-growing repository not on the board?",
+                "How can I follow the boards?",
+                "The type",
+            ],
+        )
         headings = [heading.text() for heading in main.all() if heading.tag in ("h2", "h3")]
         for title in PROSE:
             with self.subTest(title):
