@@ -1,0 +1,344 @@
+"""`loop`: the steps of the feedback loop that a script can decide.
+
+The feature workflow's look back files what each run taught as issues labelled `workflow feedback`. The feedback
+loop is the second workflow, which weighs them and acts on the ones worth acting on: it grades every open one,
+links the ones that share a fix, plans on the issues, makes the changes, lands them through a pull request, and
+closes each issue with a note. Its purpose is to make the feature workflow more efficient and more effective,
+since that workflow is what builds the site (docs/superpowers/specs/2026-11-28-feedback-loop-design.md).
+
+A run follows docs/feedback-loop/README.md. Judgement is in that folder's briefs, and the mechanics are here, so
+that a step a script can decide costs no tokens and is the same from one week to the next (the owner, 28 November
+2026). The loop never changes this file: `rules.LOOP_NEVER` names it.
+"""
+
+import argparse
+import io
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+from sitework import feedback, issue, pickup, rules, shell
+
+RUN_RECORD = "The run on #"
+"""How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
+once (docs/workflow/look-back.md). It holds a digest and nothing to mend, so the loop reads past it."""
+
+SEEN_AGAIN = feedback.SEEN_AGAIN.partition("{")[0]
+"""How the comment begins that adds a finding to an issue when a later run met it again."""
+
+
+def today() -> date:
+    """The day of the run, which names its branch. A test gives its own."""
+    return date.today()
+
+
+def seen_again(said: list[dict]) -> int:
+    """How many runs met the issue's fault again after the run that filed it: the comments `feedback add` wrote.
+    A script counts it, so that the agent that grades the issue never guesses it (the owner, 28 November 2026)."""
+    return sum(1 for comment in said if comment["body"].lstrip().startswith(SEEN_AGAIN))
+
+
+def run_branch(day: date) -> str:
+    """The branch of a run on this day: `loop/<day>`, or with `-2`, `-3` after it when GitHub has that name
+    already, so that a second run on one day never takes up the first one's branch."""
+    base = rules.LOOP_BRANCH.format(date=day.isoformat())
+    name, count = base, 1
+    while shell.git("ls-remote", "origin", f"refs/heads/{name}"):
+        count += 1
+        name = f"{base}-{count}"
+    return name
+
+
+def open_loop_pulls() -> list[dict]:
+    """Every open pull request runs of the loop left: into main, from this repository, on a branch of the loop's.
+    A run that ended before it landed leaves them, and a fix to a page goes in a pull request of its own, so there
+    may be more than one. The next run lands them before it weighs anything (the review of the first pull request,
+    28 November 2026)."""
+    prefix = rules.LOOP_BRANCH.partition("{")[0]
+    return [
+        {"number": pull["number"], "headRefName": pull["headRefName"]}
+        for pull in issue.pulls("open")
+        if pull["headRefName"].startswith(prefix) and not pull["isCrossRepository"]
+    ]
+
+
+def listed(state: str, fields: str) -> list[dict]:
+    """The feedback issues in this state, oldest first."""
+    found = shell.gh_json(
+        "issue", "list", "--label", rules.FEEDBACK, "--state", state, "--limit", "1000", "--json", fields
+    )
+    return sorted(found, key=lambda one: one["number"])
+
+
+def gather() -> dict:
+    """What a run weighs, as one object: the head of main it is judged against, the run's branch, a pull request
+    an earlier run left, every open feedback issue with the owner's account's comments, the loop's verdicts on the
+    issues it closed lately, and the title of every closed feedback issue, so that a fault that comes back can be
+    found.
+
+    Only the owner's account's comments are read (`issue.comments`): the repository is public, and anyone can
+    comment on an issue. An issue labelled `loop feedback` is never read, since it is what the loop said of
+    itself, for the owner."""
+    owner = issue.owner()
+    opened = []
+    for one in listed("open", "number,title,labels,body"):
+        names = [label["name"] for label in one["labels"]]
+        if rules.LOOP_FEEDBACK in names:
+            continue
+        said = issue.comments(one["number"], owner)
+        opened.append(
+            {
+                "number": one["number"],
+                "title": one["title"],
+                "labels": names,
+                "body": one["body"],
+                "seen_again": seen_again(said),
+                "comments": [{"created_at": each["created_at"], "body": each["body"]} for each in said],
+            }
+        )
+    # GitHub writes a moment as UTC in one form, and a day in that form sorts before every moment of the day.
+    since = (today() - timedelta(days=rules.PRECEDENT_DAYS)).isoformat()
+    closed = [one for one in listed("closed", "number,title,closedAt") if not one["title"].startswith(RUN_RECORD)]
+    precedent = []
+    for one in closed:
+        if one["closedAt"] < since:
+            continue
+        graded = issue.of_loop_kind(issue.comments(one["number"], owner), "graded")
+        if graded:
+            precedent.append(
+                {
+                    "number": one["number"],
+                    "title": one["title"],
+                    "closed_at": one["closedAt"],
+                    "graded": graded[-1]["body"],
+                }
+            )
+    return {
+        "main": shell.git("rev-parse", "origin/main"),
+        "branch": run_branch(today()),
+        "pulls": open_loop_pulls(),
+        "open": opened,
+        "precedent": precedent,
+        "closed": [{"number": one["number"], "title": one["title"]} for one in closed],
+    }
+
+
+GROUPED = ("fix", "defer")
+"""The verdicts whose issues are worked in a group, under a lead: a group is the unit of implementation, the
+issues that share one fix or change the same part of the same file (the design, "Assess")."""
+
+ASKED_OR_CLOSED = ("ask the owner", "close: already fixed", "close: not worth it")
+
+
+def said(value) -> bool:
+    """Whether a field of a verdict holds words."""
+    return isinstance(value, str) and bool(value.strip())
+
+
+def faults_of(verdict: dict, by_number: dict) -> list[str]:
+    """What is wrong with one issue's verdict, each fault in words."""
+    found = []
+    still, given, marks = verdict.get("still_true"), verdict.get("verdict"), verdict.get("grades")
+    if still not in rules.STILL_TRUE:
+        found.append(f"still_true is {still!r}, and not one of {', '.join(rules.STILL_TRUE)}")
+    if not said(verdict.get("evidence")):
+        found.append("it gives no evidence for whether its fault is still true")
+    if marks is None:
+        if still != "no":
+            found.append("it has no grades, which only a fault that is no longer true may lack")
+    elif (
+        not isinstance(marks, dict)
+        or set(marks) != set(rules.GRADES)
+        or not all(type(mark) is int and 1 <= mark <= 3 for mark in marks.values())
+    ):
+        found.append(f"its grades are not {', '.join(rules.GRADES)}, each a whole number from 1 to 3")
+    if given not in rules.VERDICTS:
+        found.append(f"its verdict {given!r} is not one of {', '.join(rules.VERDICTS)}")
+    if not said(verdict.get("reason")):
+        found.append("it gives no reason")
+    if still == "no" and given != "close: already fixed":
+        found.append("its fault is no longer true, so its verdict is close: already fixed")
+    # The closing comment would tell the owner that a fault still there was mended.
+    if given == "close: already fixed" and still in ("yes", "partly"):
+        found.append(f"its fault is still true ({still}), so it is not closed as already fixed")
+    needs = verdict.get("needs_owner")
+    if type(needs) is not bool:
+        found.append("needs_owner is neither true nor false")
+    # The loop asks the owner what it may not decide, and nothing else (the design, "Anti-goals").
+    if needs is True and given not in ASKED_OR_CLOSED:
+        found.append("it needs the owner, so the loop asks or closes it, and does not fix or defer it alone")
+    if given == "ask the owner":
+        if needs is not True:
+            found.append("the owner is asked only what needs the owner")
+        if not (said(verdict.get("question")) and said(verdict.get("choice"))):
+            found.append("a question for the owner says what it asks and what the loop would choose")
+    lead = verdict.get("lead")
+    if given in GROUPED:
+        head = by_number.get(lead) if type(lead) is int else None
+        if head is None:
+            found.append(f"its lead {lead!r} is not an open issue of this run")
+        else:
+            if head.get("lead") != lead:
+                found.append(f"its lead #{lead} does not lead itself")
+            if head.get("verdict") != given:
+                found.append(f"its lead #{lead} is to {head.get('verdict')}, and a group's issues share one verdict")
+            if lead != verdict.get("number") and not said(verdict.get("why_grouped")):
+                found.append(f"it says nothing of why it goes with #{lead}")
+    elif lead is not None:
+        found.append("only an issue to fix or to defer is in a group")
+    return found
+
+
+def check_verdicts(verdicts: dict, gathered: dict) -> list[str]:
+    """Each fault of the verdicts Assess wrote, as one line, or none when nothing may be posted from them. They
+    are of the head of main the run gathered, they give every open issue one verdict, and each verdict keeps to
+    the rules of docs/feedback-loop/assess.md."""
+    found = []
+    if verdicts.get("main") != gathered["main"]:
+        found.append(
+            f"the verdicts are of {str(verdicts.get('main'))[:7]}, and the run gathered {gathered['main'][:7]}"
+        )
+    given = verdicts.get("issues") or []
+    numbers = [verdict.get("number") for verdict in given]
+    wanted = {one["number"] for one in gathered["open"]}
+    found += [f"#{number} is open and has no verdict" for number in sorted(wanted - set(numbers))]
+    found += [f"#{number} has more than one verdict" for number in sorted({n for n in numbers if numbers.count(n) > 1})]
+    found += [f"#{number} is no open issue of this run" for number in sorted(set(numbers) - wanted, key=str)]
+    by_number = {verdict.get("number"): verdict for verdict in given}
+    for verdict in given:
+        found += [f"#{verdict.get('number')}: {fault}" for fault in faults_of(verdict, by_number)]
+    return found
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def verdicts(file: Path, gathered: Path) -> int:
+    found = check_verdicts(read_json(file), read_json(gathered))
+    for fault in found:
+        print(fault)
+    if not found:
+        print("The verdicts are sound.")
+    return 1 if found else 0
+
+
+MARKS = shell.ROOT / "evals" / "feedback-loop" / "marks.json"
+"""The owner's own verdicts on the calibration set: added to by the owner, and never changed by an agent, as the
+owner's tests are (evals/feedback-loop/README.md)."""
+
+
+def compare(verdicts: dict, marks: dict) -> tuple[int, list[str]]:
+    """How many of the owner's marks a dry run's verdicts agree with, and a line for each that differs or that the
+    dry run left out."""
+    given = {verdict.get("number"): verdict.get("verdict") for verdict in verdicts.get("issues") or []}
+    agree, differ = 0, []
+    for one in marks["marks"]:
+        theirs = given.get(one["number"])
+        if theirs == one["verdict"]:
+            agree += 1
+        elif theirs is None:
+            differ.append(f"#{one['number']}: the owner's verdict is {one['verdict']}, and the dry run gave none")
+        else:
+            differ.append(f"#{one['number']}: the owner's verdict is {one['verdict']}, and the dry run's is {theirs}")
+    return agree, differ
+
+
+def calibrate(file: Path, marks: Path) -> int:
+    held = read_json(marks)
+    agree, differ = compare(read_json(file), held)
+    print(f"{agree} of {len(held['marks'])} agree")
+    for line in differ:
+        print(line)
+    return 1 if differ else 0
+
+
+def start(dry: bool, check: bool) -> int:
+    """Begin a run: refuse one beside a run at work, end one that has nothing to do, and otherwise hold the
+    schedule and print what the run weighs. The loop holds the schedule from its start, so that no feature run
+    starts under it and the loop never merges beneath one that is working (the design, "Start"). A dry start only
+    prints, whoever is at work: it makes the calibration's snapshot."""
+    shell.git("fetch", "origin")
+    if not dry:
+        busy = pickup.at_work()
+        if busy:
+            print(f"A run is at work, so the loop does not start beside it: {', '.join(busy)}.")
+            return 4
+    if check:
+        waiting = [one for one in listed("open", "number,labels") if rules.LOOP_FEEDBACK not in issue.labels(one)]
+        if not waiting and not open_loop_pulls():
+            print("No feedback issue is open, and no pull request of the loop's waits.")
+            return 3
+        print("There is work for the feedback loop.")
+        return 0
+    # The hold comes before the reading, which takes a minute or more: a feature run that started in that minute
+    # would work beside the loop (the review of the first pull request, 28 November 2026).
+    if not dry:
+        pickup.hold()
+    gathered = gather()
+    if not dry and not gathered["open"] and not gathered["pulls"]:
+        pickup.ended()
+        print("No feedback issue is open, and no pull request of the loop's waits.")
+        return 3
+    print(json.dumps(gathered, indent=2, ensure_ascii=False))
+    return 0
+
+
+def end(run: str | None, words: Path | None) -> int:
+    """End the run: let go of the schedule, and, when the run has something to change about the loop itself, file
+    it as the one `loop feedback` issue for the owner (the owner, 28 November 2026)."""
+    pickup.ended()
+    if words is not None:
+        title = f"What the feedback loop's run {run} would change about itself"
+        print(
+            shell.gh(
+                "issue",
+                "create",
+                "--label",
+                rules.LOOP_FEEDBACK,
+                "--title",
+                title,
+                "--body-file",
+                "-",
+                stdin=feedback.read_text(words),
+            )
+        )
+    return 0
+
+
+def main(command: str, arguments: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog=f"python -m sitework {command}",
+        description="Run the steps of the feedback loop that a script can decide (docs/feedback-loop/README.md).",
+    )
+    steps = parser.add_subparsers(dest="step", required=True)
+    begin = steps.add_parser("start", help="hold the schedule and print what the run weighs, as JSON")
+    how = begin.add_mutually_exclusive_group()
+    how.add_argument("--dry", action="store_true", help="print what a run would weigh, and hold nothing")
+    how.add_argument("--check", action="store_true", help="say only whether there is work: the schedule's precheck")
+    finish = steps.add_parser("end", help="let go of the schedule, and file what the loop would change of itself")
+    finish.add_argument("--run", metavar="BRANCH", help="the run's branch, which names its loop feedback issue")
+    finish.add_argument("--feedback", metavar="FILE", type=Path, help="what the loop would change about itself")
+    check = steps.add_parser("verdicts", help="check the verdicts Assess wrote before anything is posted from them")
+    check.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
+    check.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
+    held = steps.add_parser("calibrate", help="hold a dry run's verdicts to the owner's own on the calibration set")
+    held.add_argument("--file", metavar="FILE", type=Path, required=True, help="the dry run's verdicts, as JSON")
+    held.add_argument("--marks", metavar="FILE", type=Path, default=MARKS, help="the owner's verdicts")
+    options = parser.parse_args(arguments)
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
+    if options.step == "end" and options.feedback is not None and not options.run:
+        parser.error("--feedback needs --run, which names the issue")
+    try:
+        if options.step == "start":
+            return start(options.dry, options.check)
+        if options.step == "verdicts":
+            return verdicts(options.file, options.gathered)
+        if options.step == "calibrate":
+            return calibrate(options.file, options.marks)
+        return end(options.run, options.feedback)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)
+        return 1

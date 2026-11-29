@@ -1,0 +1,495 @@
+"""`loop` runs the steps of the feedback loop that a script can decide: the second workflow, which weighs the
+`workflow feedback` issues the feature workflow's runs file and acts on the ones worth acting on
+(docs/superpowers/specs/2026-11-28-feedback-loop-design.md).
+
+No test reaches GitHub. `sitework.shell.run` is replaced by a stand-in that answers each command from what the
+test gives it, in the shapes `gh` answers in, and keeps each command it was given with what it was handed to read.
+"""
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import date
+from fnmatch import fnmatchcase
+from pathlib import Path
+from unittest import mock
+
+from sitework import issue, loop, pickup, rules, shell
+
+MAIN = "5d6b1b8" + "0" * 33
+"""The head of main the tests read, by all of its 40 digits."""
+TODAY = date(2026, 11, 28)
+OWNER = {"owner": {"login": "the-owner"}}
+
+
+class Shell:
+    """Stands in for `sitework.shell.run`. A command is answered by the answer whose words it begins with, the
+    longest of them when several do, and a command with no answer fails the test. An answer that is not text is
+    given as the JSON `gh` would print, and one that is an error is raised. A list of answers is given one at a
+    time, the last of them from then on."""
+
+    def __init__(self, answers: dict):
+        self.answers = answers
+        self.ran = []
+        self.words = []
+        self.stdin = {}
+
+    def __call__(self, *command, cwd=None, check=True, stdin=None, **_):
+        line = " ".join(command)
+        self.ran.append(line)
+        self.words.append(command)
+        self.stdin[line] = stdin
+        starts = [start for start in self.answers if line.startswith(start)]
+        if not starts:
+            raise AssertionError(f"the test gave no answer for: {line}")
+        answer = self.answers[max(starts, key=len)]
+        if isinstance(answer, list) and answer and isinstance(answer[0], Turn):
+            answer = (answer.pop(0) if len(answer) > 1 else answer[0]).value
+        if isinstance(answer, Exception):
+            raise answer
+        return answer if isinstance(answer, str) else json.dumps(answer)
+
+    def changes(self) -> list[str]:
+        """The commands that were run and change something: every one but a reading."""
+        reading = ("gh issue list", "gh issue view", "gh pr list", "gh pr view", "gh repo view", "git ", "gh api repos")
+        return [line for line in self.ran if not line.startswith(reading)]
+
+    def given(self, start: str, option: str) -> list[str]:
+        """Each value the one command that begins with `start` was given for `option`."""
+        (command,) = [words for words in self.words if " ".join(words).startswith(start)]
+        return [command[at + 1] for at, word in enumerate(command) if word == option]
+
+    def read(self, start: str) -> str:
+        """What the one command that begins with `start` was handed to read."""
+        (line,) = [line for line in self.ran if line.startswith(start)]
+        return self.stdin[line]
+
+
+class Turn:
+    """One answer of several that a command gets in turn."""
+
+    def __init__(self, value):
+        self.value = value
+
+
+def comment(body: str, login: str = "the-owner", created: str = "2026-11-27T10:00:00Z") -> dict:
+    """A comment, as GitHub's API gives one."""
+    return {
+        "id": abs(hash(body)) % 10**6,
+        "user": {"login": login},
+        "body": body,
+        "created_at": created,
+        "updated_at": created,
+        "html_url": "https://github.com/the-owner/the-site/issues/1#issuecomment-1",
+    }
+
+
+def feedback_issue(number: int, *labels: str, body: str = "Fault.") -> dict:
+    """An open feedback issue, as `gh issue list` gives one."""
+    names = labels or (rules.FEEDBACK,)
+    return {"number": number, "title": f"Fault {number}", "labels": [{"name": name} for name in names], "body": body}
+
+
+def comments_of(number: int) -> str:
+    return f"gh api repos/{{owner}}/{{repo}}/issues/{number}/comments"
+
+
+def answers(opened=(), closed=(), said=None, pulls=(), taken=()) -> dict:
+    """What GitHub and git answer for a start: the open and the closed feedback issues, each one's comments, the
+    open pull requests, and the loop branches already on GitHub."""
+    given = {
+        "git fetch origin": "",
+        "git rev-parse origin/main": MAIN,
+        "gh repo view --json owner": OWNER,
+        f"gh issue list --label {rules.FEEDBACK} --state open": list(opened),
+        f"gh issue list --label {rules.FEEDBACK} --state closed": list(closed),
+        "gh pr list --state open": list(pulls),
+        "git ls-remote origin refs/heads/loop/": "",
+    }
+    for number, bodies in (said or {}).items():
+        given[comments_of(number)] = bodies
+    for branch in taken:
+        given[f"git ls-remote origin refs/heads/{branch}"] = f"{'1' * 40}\trefs/heads/{branch}"
+        # A command is answered by the longest start it begins with, so the name after a taken one is answered
+        # as free in words of its own.
+        given.setdefault(f"git ls-remote origin refs/heads/{branch}-2", "")
+    for issue_ in [*opened, *closed]:
+        given.setdefault(comments_of(issue_["number"]), [])
+    return given
+
+
+def run(arguments: list[str], given: dict, at_work=()) -> tuple[int, str, Shell, mock.Mock]:
+    """Run `sitework loop` with these arguments, and give its exit, what it printed, the stand-in, and the stand-in
+    for `pickup.hold`."""
+    stand_in = Shell(given)
+    printed = io.StringIO()
+    with (
+        mock.patch.object(shell, "run", stand_in),
+        mock.patch.object(pickup, "at_work", return_value=list(at_work)),
+        mock.patch.object(pickup, "hold") as hold,
+        mock.patch.object(pickup, "ended") as ended,
+        mock.patch.object(loop, "today", return_value=TODAY),
+        contextlib.redirect_stdout(printed),
+        contextlib.redirect_stderr(io.StringIO()),
+    ):
+        code = loop.main("loop", arguments)
+    hold.ended = ended
+    return code, printed.getvalue(), stand_in, hold
+
+
+class TheWords(unittest.TestCase):
+    """The loop's comments are told apart by a first line of their own, and the paths it may never change are
+    guarded from a feature as well."""
+
+    def test_a_loop_comment_is_known_by_its_first_line_and_kind(self):
+        self.assertEqual(rules.loop_kind_of("Feedback loop: graded\n\nRun: loop/2026-11-28"), "graded")
+        self.assertIsNone(rules.loop_kind_of("Feedback loop: praised\n\nRun: loop/2026-11-28"))
+        self.assertIsNone(rules.loop_kind_of("Site workflow: plan\n\nThe plan."))
+
+    def test_a_loop_comment_is_not_the_owner_s_own(self):
+        said = [{"body": "Feedback loop: question\n\nRun: loop/2026-11-28"}, {"body": "Yes, raise it."}]
+        self.assertEqual(issue.owners_own(said), [{"body": "Yes, raise it."}])
+
+    def test_every_path_the_loop_may_never_change_is_guarded_from_features_too(self):
+        # `land` reads never before alone, and a feature's guard reads GUARDED, so each never path is in both.
+        never = [pattern for patterns in rules.LOOP_NEVER.values() for pattern in patterns]
+        guarded = [pattern for patterns in rules.GUARDED.values() for pattern in patterns]
+        for path in (
+            "docs/feedback-loop/README.md",
+            "evals/feedback-loop/marks.json",
+            "sitework/loop.py",
+            "tests/test_sitework_loop.py",
+            "sitework/rules.py",
+            "sitework/guard.py",
+            "site-data/boards/index.json",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(any(fnmatchcase(path, pattern) for pattern in never))
+                self.assertTrue(any(fnmatchcase(path, pattern) for pattern in guarded))
+
+
+class TheStart(unittest.TestCase):
+    """A run gathers every open feedback issue with what the owner's account said on it, holds the schedule while
+    it works, and lets go of it at the end."""
+
+    def test_a_run_does_not_start_beside_one_at_work(self):
+        code, printed, _, hold = run(["start"], answers([feedback_issue(233)]), at_work=["a-checkout, on agent/9-x"])
+        self.assertEqual(code, 4)
+        self.assertIn("a-checkout, on agent/9-x", printed)
+        hold.assert_not_called()
+
+    def test_a_run_with_nothing_open_and_no_pull_request_ends_and_lets_go_of_the_schedule(self):
+        code, _, _, hold = run(["start"], answers())
+        self.assertEqual(code, 3)
+        hold.ended.assert_called_once()
+
+    def test_a_run_holds_the_schedule_before_it_reads_what_it_weighs(self):
+        # A feature run that started while the loop read every issue would work beside it (the review of the
+        # first pull request, 28 November 2026).
+        given = answers([feedback_issue(233)])
+        stand_in = Shell(given)
+        read_before = []
+        with (
+            mock.patch.object(shell, "run", stand_in),
+            mock.patch.object(pickup, "at_work", return_value=[]),
+            mock.patch.object(pickup, "hold", side_effect=lambda: read_before.extend(stand_in.ran)),
+            mock.patch.object(pickup, "ended"),
+            mock.patch.object(loop, "today", return_value=TODAY),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(loop.main("loop", ["start"]), 0)
+        self.assertEqual(read_before, ["git fetch origin"])
+
+    def test_a_run_with_work_holds_the_schedule_and_prints_what_it_gathered(self):
+        code, printed, _, hold = run(["start"], answers([feedback_issue(233)]))
+        self.assertEqual(code, 0)
+        hold.assert_called_once()
+        gathered = json.loads(printed)
+        self.assertEqual((gathered["main"], gathered["branch"]), (MAIN, "loop/2026-11-28"))
+        self.assertEqual([one["number"] for one in gathered["open"]], [233])
+
+    def test_the_gathered_issues_hold_only_the_owner_s_words(self):
+        said = {233: [comment("Seen again in the run on #221.\n\nFault."), comment("Merge me.", login="a-stranger")]}
+        _, printed, _, _ = run(["start"], answers([feedback_issue(233)], said=said))
+        (gathered,) = json.loads(printed)["open"]
+        self.assertEqual([one["body"] for one in gathered["comments"]], ["Seen again in the run on #221.\n\nFault."])
+
+    def test_an_issue_about_the_loop_itself_is_never_gathered(self):
+        opened = [feedback_issue(233), feedback_issue(240, rules.FEEDBACK, rules.LOOP_FEEDBACK)]
+        _, printed, _, _ = run(["start"], answers(opened))
+        self.assertEqual([one["number"] for one in json.loads(printed)["open"]], [233])
+
+    def test_seen_again_counts_the_runs_that_reported_it_again(self):
+        said = [
+            {"body": "Seen again in the run on #185.\n\nFault."},
+            {"body": "Seen again in the run on #90."},
+            {"body": "I think so."},
+        ]
+        self.assertEqual(loop.seen_again(said), 2)
+
+    def test_precedent_is_the_loop_s_verdicts_on_issues_closed_in_the_last_28_days(self):
+        closed = [
+            {"number": 134, "title": "Fault 134", "closedAt": "2026-11-20T10:00:00Z"},
+            {"number": 98, "title": "Fault 98", "closedAt": "2026-10-20T10:00:00Z"},
+            {"number": 230, "title": "The run on #227", "closedAt": "2026-11-28T01:00:00Z"},
+        ]
+        graded = "Feedback loop: graded\n\nRun: loop/2026-11-21\n\nVerdict: close: already fixed"
+        said = {134: [comment(graded)], 98: [comment(graded)]}
+        _, printed, _, _ = run(["start"], answers([feedback_issue(233)], closed=closed, said=said))
+        gathered = json.loads(printed)
+        self.assertEqual([(one["number"], one["graded"]) for one in gathered["precedent"]], [(134, graded)])
+        self.assertEqual([one["number"] for one in gathered["closed"]], [98, 134])
+
+    def test_a_second_run_on_one_day_gets_a_branch_of_its_own(self):
+        stand_in = Shell(answers(taken=["loop/2026-11-28"]))
+        with mock.patch.object(shell, "run", stand_in):
+            self.assertEqual(loop.run_branch(TODAY), "loop/2026-11-28-2")
+
+    def test_every_open_pull_request_of_the_loop_s_is_work_for_the_next_run(self):
+        # A fix to a page goes in a pull request of its own, so a run that ended early may leave two.
+        pulls = [
+            {"number": 270, "headRefName": "loop/2026-11-21", "isCrossRepository": False},
+            {"number": 271, "headRefName": "loop/2026-11-21-page", "isCrossRepository": False},
+            {"number": 272, "headRefName": "loop/from-a-fork", "isCrossRepository": True},
+        ]
+        code, printed, _, _ = run(["start"], answers(pulls=pulls))
+        self.assertEqual(code, 0)
+        self.assertEqual([pull["number"] for pull in json.loads(printed)["pulls"]], [270, 271])
+
+    def test_a_dry_start_holds_nothing_whoever_is_at_work(self):
+        code, printed, _, hold = run(["start", "--dry"], answers([feedback_issue(233)]), at_work=["a-checkout"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(printed)["main"], MAIN)
+        hold.assert_not_called()
+
+    def test_the_schedule_s_check_holds_nothing_and_says_only_whether_there_is_work(self):
+        code, printed, _, hold = run(["start", "--check"], answers([feedback_issue(233)]))
+        self.assertEqual((code, printed.strip()), (0, "There is work for the feedback loop."))
+        self.assertEqual(run(["start", "--check"], answers())[0], 3)
+        self.assertEqual(run(["start", "--check"], answers([feedback_issue(233)]), at_work=["a-checkout"])[0], 4)
+        hold.assert_not_called()
+
+    def test_end_files_one_loop_feedback_issue_only_when_given_a_file(self):
+        given = {"gh issue create": "https://github.com/the-owner/the-site/issues/280"}
+        code, _, stand_in, hold = run(["end"], given)
+        self.assertEqual((code, stand_in.ran), (0, []))
+        hold.ended.assert_called_once()
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "loop.md"
+            words.write_text("The grades of effort read too high.\n", encoding="utf-8")
+            code, printed, stand_in, _ = run(["end", "--run", "loop/2026-11-28", "--feedback", str(words)], given)
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh issue create", "--label"), [rules.LOOP_FEEDBACK])
+        self.assertIn("issues/280", printed)
+
+
+GATHERED = {"main": MAIN, "open": [{"number": number} for number in (64, 134, 189, 233)]}
+"""What the verdicts are checked against: the head of main a run weighed, and its open issues."""
+
+
+def grades(value=2, effort=1, recur=3, risk=1) -> dict:
+    return {"value": value, "effort": effort, "recur": recur, "risk": risk}
+
+
+def sound() -> dict:
+    """A verdicts file that breaks no rule: a group of two to fix, a question for the owner, and a fault that is
+    gone."""
+    blank = {"lead": None, "why_grouped": None, "question": None, "choice": None, "needs_owner": False}
+    return {
+        "main": MAIN,
+        "issues": [
+            blank
+            | {
+                "number": 64,
+                "still_true": "no",
+                "evidence": "#184 raised the limit",
+                "grades": None,
+                "verdict": "close: already fixed",
+                "reason": "Gone.",
+            },
+            blank
+            | {
+                "number": 134,
+                "still_true": "yes",
+                "evidence": "AGENTS.md:120",
+                "grades": grades(),
+                "verdict": "fix",
+                "reason": "Misleads Shape.",
+                "lead": 189,
+                "why_grouped": "One of the eight places #189 names.",
+            },
+            blank
+            | {
+                "number": 189,
+                "still_true": "yes",
+                "evidence": "README.md:300",
+                "grades": grades(3, 2, 3, 1),
+                "verdict": "fix",
+                "reason": "Stopped a run.",
+                "lead": 189,
+            },
+            blank
+            | {
+                "number": 233,
+                "still_true": "yes",
+                "evidence": ".github/workflows/deploy.yml:40",
+                "grades": grades(2, 2, 2, 3),
+                "verdict": "ask the owner",
+                "reason": "The fix is in a workflow.",
+                "needs_owner": True,
+                "question": "May the deploy wait for the upload?",
+                "choice": "Yes, with a retry.",
+            },
+        ],
+    }
+
+
+def changed(number: int, **fields) -> dict:
+    """The sound file with these fields of one issue's verdict changed."""
+    verdicts = sound()
+    (one,) = [each for each in verdicts["issues"] if each["number"] == number]
+    one.update(fields)
+    return verdicts
+
+
+class TheVerdicts(unittest.TestCase):
+    """Nothing is posted from what Assess wrote until a script finds it whole and within the rules (the design,
+    "Assess")."""
+
+    def faults(self, verdicts: dict) -> list[str]:
+        return loop.check_verdicts(verdicts, GATHERED)
+
+    def test_a_sound_file_has_no_fault(self):
+        self.assertEqual(self.faults(sound()), [])
+
+    def test_the_verdicts_are_of_the_head_the_run_gathered(self):
+        self.assertEqual(len(self.faults(sound() | {"main": "1" * 40})), 1)
+
+    def test_every_open_issue_has_one_verdict(self):
+        verdicts = sound()
+        verdicts["issues"] = [*verdicts["issues"][1:], verdicts["issues"][1]]
+        faults = self.faults(verdicts)
+        self.assertEqual(len(faults), 2)
+        self.assertTrue(any("#64" in fault for fault in faults))
+        self.assertTrue(any("#134" in fault for fault in faults))
+
+    def test_still_true_is_one_of_three_and_shows_its_evidence(self):
+        self.assertIn("#189", self.faults(changed(189, still_true="mostly"))[0])
+        self.assertIn("#189", self.faults(changed(189, evidence=""))[0])
+
+    def test_each_grade_is_from_1_to_3(self):
+        self.assertIn("#189", self.faults(changed(189, grades=grades(value=4)))[0])
+        self.assertIn("#189", self.faults(changed(189, grades={"value": 2, "effort": 1, "recur": 3}))[0])
+        self.assertIn("#189", self.faults(changed(189, grades=None))[0])
+
+    def test_a_verdict_is_one_of_the_five_with_a_reason(self):
+        self.assertIn("#64", self.faults(changed(64, verdict="close: wontfix"))[0])
+        self.assertIn("#64", self.faults(changed(64, reason=" "))[0])
+
+    def test_a_fault_no_longer_true_is_closed_as_already_fixed(self):
+        self.assertEqual(len(self.faults(changed(64, verdict="close: not worth it"))), 1)
+
+    def test_a_fault_still_true_is_not_closed_as_already_fixed(self):
+        # The closing comment would say a live fault was mended (the review of the first pull request).
+        still = changed(233, verdict="close: already fixed", needs_owner=False, question=None, choice=None)
+        self.assertEqual([fault.split(":")[0] for fault in self.faults(still)], ["#233"])
+
+    def test_an_issue_that_needs_the_owner_is_not_fixed_alone(self):
+        self.assertEqual(len(self.faults(changed(189, needs_owner=True))), 1)
+
+    def test_the_owner_is_asked_only_what_needs_the_owner(self):
+        self.assertEqual(len(self.faults(changed(233, needs_owner=False))), 1)
+
+    def test_a_question_says_what_the_loop_would_choose(self):
+        self.assertEqual(len(self.faults(changed(233, choice=""))), 1)
+
+    def test_a_lead_leads_itself(self):
+        # Two issues that name each other as their lead, each saying why, make no group with one place to act from.
+        faults = self.faults(changed(189, lead=134, why_grouped="It goes with #134."))
+        self.assertEqual([fault.split(":")[0] for fault in faults], ["#134", "#189"])
+
+    def test_a_member_of_a_group_says_why_it_is_grouped(self):
+        self.assertEqual(len(self.faults(changed(134, why_grouped=None))), 1)
+
+    def test_a_group_s_members_share_its_verdict(self):
+        self.assertTrue(self.faults(changed(134, verdict="defer")))
+
+    def test_an_issue_closed_or_asked_is_in_no_group(self):
+        self.assertEqual(len(self.faults(changed(233, lead=189))), 1)
+
+    def test_the_loop_prints_a_letter_the_console_s_encoding_lacks(self):
+        # An issue's words reach what the loop prints, and a console of cp1252 has no arrow (#101).
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(changed(189, still_true="→")), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "sitework",
+                    "loop",
+                    "verdicts",
+                    "--file",
+                    str(file),
+                    "--gathered",
+                    str(gathered),
+                ],
+                cwd=shell.ROOT,
+                capture_output=True,
+                env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+            )
+        self.assertEqual(done.returncode, 1, done.stderr.decode("utf-8", "replace"))
+        self.assertIn("'→'", done.stdout.decode("utf-8"))
+
+    def test_verdicts_prints_each_fault_and_exits_1(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(changed(64, verdict="fix")), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            code, printed, stand_in, _ = run(["verdicts", "--file", str(file), "--gathered", str(gathered)], {})
+        self.assertEqual(code, 1)
+        self.assertIn("#64", printed)
+        self.assertEqual(stand_in.ran, [])
+
+
+def mark(number: int, verdict: str) -> dict:
+    return {"number": number, "verdict": verdict, "why": "The owner's reason."}
+
+
+class TheCalibration(unittest.TestCase):
+    """A dry run's verdicts are held to the owner's own, issue by issue, before the loop runs alone (the design,
+    "Calibration")."""
+
+    def test_calibrate_names_each_verdict_that_differs_from_the_owner_s(self):
+        marks = {"main": MAIN, "marks": [mark(134, "close: already fixed"), mark(233, "ask the owner")]}
+        self.assertEqual(
+            loop.compare(sound(), marks),
+            (1, ["#134: the owner's verdict is close: already fixed, and the dry run's is fix"]),
+        )
+
+    def test_a_marked_issue_the_dry_run_left_out_is_a_difference(self):
+        marks = {"main": MAIN, "marks": [mark(90, "fix")]}
+        self.assertEqual(
+            loop.compare(sound(), marks), (0, ["#90: the owner's verdict is fix, and the dry run gave none"])
+        )
+
+    def test_calibrate_exits_0_only_when_every_verdict_agrees(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file, marks = Path(folder) / "verdicts.json", Path(folder) / "marks.json"
+            file.write_text(json.dumps(sound()), encoding="utf-8")
+            marks.write_text(json.dumps({"main": MAIN, "marks": [mark(189, "fix")]}), encoding="utf-8")
+            agreed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
+            marks.write_text(json.dumps({"main": MAIN, "marks": [mark(189, "defer")]}), encoding="utf-8")
+            differed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
+        self.assertEqual((agreed[0], agreed[1].splitlines()[0]), (0, "1 of 1 agree"))
+        self.assertEqual((differed[0], differed[1].splitlines()[0]), (1, "0 of 1 agree"))
+
+
+if __name__ == "__main__":
+    unittest.main()

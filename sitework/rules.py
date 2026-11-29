@@ -17,6 +17,36 @@ and not one of the five above, so that the owner and the agent that mends the wo
 taught apart from the ideas for the site. `pickup` takes up only an issue that carries both `site-idea` and
 `approved`, and a feedback issue is given neither, so it is never picked up as a feature."""
 
+LOOP_FEEDBACK = "loop feedback"
+"""The label of the one issue a run of the feedback loop files about the loop itself: what it would change in its
+own guidelines or scripts, and why. The owner reads these and decides, and the loop never reads them or acts on
+them (the owner, 28 November 2026). A label of its own, apart from `workflow feedback`, keeps the loop from
+weighing what it said of itself."""
+
+LOOP_FIRST_LINE = "Feedback loop: "
+LOOP_KINDS = ("graded", "grouped", "question", "plan", "review", "deferred", "closed")
+"""Every comment the feedback loop writes begins `Feedback loop: ` and one of these, then a line `Run: ` that names
+the run's branch. It is a first line apart from the feature workflow's, so that neither workflow's scripts read
+the other's comments as their own, and so that a later run of the loop finds the verdicts it gave before. A
+comment by the owner's account with neither first line is the owner's own
+(docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "The comments' first line")."""
+
+VERDICTS = ("fix", "defer", "close: already fixed", "close: not worth it", "ask the owner")
+GRADES = ("value", "effort", "recur", "risk")
+STILL_TRUE = ("yes", "partly", "no")
+"""What the loop's Assess agent gives each open feedback issue: whether its fault is still true on main, a grade
+from 1 to 3 for each of the four, and one verdict. The owner chose that an agent weigh the grades and decide with
+a reason, and not a fixed rule, since a rule written for today's scripts would age as the site grows (the owner,
+28 November 2026). `sitework loop verdicts` holds what the agent wrote to these words."""
+
+LOOP_BRANCH = "loop/{date}"
+"""A run of the feedback loop's branch, made from origin/main. A prefix of its own, so that no script of the
+feature workflow takes it for a feature's branch."""
+
+PRECEDENT_DAYS = 28
+"""How far back a run of the loop reads the verdicts it gave on issues it has since closed, so that its calls stay
+the same from one week to the next."""
+
 STAGES = ("shape", "build", "check", "review", "ship", "confirm", "mend")
 """The stages of a run that an issue can stop at, in the order a run meets them (docs/workflow-plan.md, section
 14). `stop` takes one of them, and the digest tells a run's stages apart by them. A run meets `mend` only when
@@ -115,6 +145,7 @@ GUARDED = {
         "CLAUDE.md",
         ".claude/**",
     ),
+    "the feedback loop's own guidelines": ("docs/feedback-loop/**",),
 }
 """The guarded paths: what judges a feature, which a feature's change leaves alone unless the owner allowed it.
 Each reason a path is guarded, with the patterns of the paths it covers. A pattern is matched against the whole
@@ -126,6 +157,35 @@ A `ruff.toml` or a `.ruff.toml` holds the lint's and the format's settings in pl
 `uv.toml` those that say how the dependencies are resolved. Ruff takes its settings for a file from the nearest
 folder that holds some, and git takes a folder's `.gitattributes` for what is under it, so those two are guarded
 in every folder and not at the top alone."""
+
+LOOP_ALONE = (
+    "sitework/**",
+    "docs/workflow/**",
+    "docs/workflow-plan.md",
+    "AGENTS.md",
+    "STANDARDS.md",
+    "docs/adr/**",
+    "tests/test_sitework_*.py",
+    "tests/test_context.py",
+)
+"""The guarded paths the feedback loop may change without asking the owner, which is where the workflow's feedback
+lands. The owner let it change the standards and the decision records too (28 November 2026). A guarded path
+that no pattern here names asks the owner: a workflow, a dependency, a limit, an owner's test already written,
+the type, the settings of the lint and the format, and the tests that hold a workflow or the rule on credentials,
+which go with what they hold. `tests/test_context.py` is here because it holds the standards, the decision
+records, and AGENTS.md to the files, and a change to those may have to change it. A path that is not guarded at
+all, such as a page's code or README.md, needs no pattern here."""
+
+LOOP_NEVER = {
+    "the feedback loop's own guidelines and calibration": ("docs/feedback-loop/**", "evals/feedback-loop/**"),
+    "the feedback loop's own script": ("sitework/loop.py", "tests/test_sitework_loop*.py"),
+    "the lists the guards are built from": ("sitework/rules.py", "sitework/guard.py"),
+    "the data RisingRepos publishes": ("site-data/**",),
+}
+"""What the feedback loop never changes, though some of it is under a pattern of `LOOP_ALONE`, so it is read
+first. Its own guidelines, its calibration, and its script would let it judge itself by rules it had rewritten,
+and these rules and the guard are what its refusals are built from. What it would change about itself it files
+as one `loop feedback` issue for the owner (28 November 2026). The data is RisingRepos's to write."""
 
 OWN_TESTS = ("tests/test_sitework_*.py", "tests/test_stale_check.py")
 """The tests of what no feature changes: the workflow's own scripts, and the stale check. Each of these files
@@ -157,4 +217,21 @@ def kind_of(body: str) -> str | None:
     first = lines[0].strip() if lines else ""
     if first.startswith(FIRST_LINE) and first[len(FIRST_LINE) :] in KINDS:
         return first[len(FIRST_LINE) :]
+    return None
+
+
+def loop_first_line(kind: str) -> str:
+    """The first line of the feedback loop's comment of this kind."""
+    if kind not in LOOP_KINDS:
+        raise ValueError(f"{kind!r} is not a kind of comment the feedback loop writes")
+    return LOOP_FIRST_LINE + kind
+
+
+def loop_kind_of(body: str) -> str | None:
+    """Which of the feedback loop's comments this is, from its first line, or None for one that is not the
+    loop's."""
+    lines = body.strip().splitlines()
+    first = lines[0].strip() if lines else ""
+    if first.startswith(LOOP_FIRST_LINE) and first[len(LOOP_FIRST_LINE) :] in LOOP_KINDS:
+        return first[len(LOOP_FIRST_LINE) :]
     return None
