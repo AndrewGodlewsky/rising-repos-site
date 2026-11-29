@@ -30,6 +30,33 @@
   }
   function role(element, name) { element.setAttribute("role", name); return element; }
   var SVG = "http://www.w3.org/2000/svg";
+  {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
+     put into an address, of the query service's or of a README's card (P5, #242, #333). #}
+  var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+  {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
+     the query service draws and the link it leads to the board day of the best rank, and the card to look at. The
+     page shows no picture of it, since a page takes images from data: alone (#333). #}
+  function readmeCard(name) {
+    var part = make("div", "readme");
+    part.appendChild(make("p", "part-title", "A card for its README"));
+    var said = make("p", "drawing-note", "Its best rank on any board, for its owner to show. ");
+    var see = make("a", "", "See the card");
+    see.href = "/api/badge/" + name;
+    said.appendChild(see);
+    part.appendChild(said);
+    var snippet = "[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/" + name +
+      ")](https://risingrepos.com/api/go/" + name + ")";
+    part.appendChild(make("pre", "snippet", snippet));
+    var copy = make("button", "copy", "Copy");
+    copy.type = "button";
+    copy.addEventListener("click", function () {
+      function refused() { copy.textContent = "Select the text to copy"; }
+      if (!navigator.clipboard) { refused(); return; }
+      navigator.clipboard.writeText(snippet).then(function () { copy.textContent = "Copied"; }, refused);
+    });
+    part.appendChild(copy);
+    return part;
+  }
   {# A figure of the opened row, named by its caption through aria-labelledby, so that its name does not rest on a
      browser taking it from the figcaption. #}
   var captions = 0;
@@ -241,7 +268,7 @@
       {# Progressive enhancement via the same-origin query service (/api/repo/, #242): only requested when a reader
          explicitly asks to expand boards older than the 30-day window. Kept after the note paragraph so the note text
          stays whole (#221). #}
-      if (/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(row.name)) {
+      if (NAME.test(row.name)) {
         var more = make("button", "more-before", "Show all earlier boards");
         more.type = "button";
         more.addEventListener("click", function () {
@@ -284,6 +311,7 @@
       }
     }
     opened.appendChild(wrap);
+    if (NAME.test(row.name)) opened.appendChild(readmeCard(row.name));
   }
   {# A row opens once its detail is drawn, or once the file has failed, never before: the browser's own opening is
      held back, and the row is opened here. #}

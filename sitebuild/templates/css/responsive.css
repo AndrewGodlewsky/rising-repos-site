@@ -27,14 +27,15 @@
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# The board's opening line is a page's opening line here, as STYLE.md sets it (#314). #}
   .opening { font-size: 18px; }
-  .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts" "run run" "days days"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
+  .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts" "run run" "days days" "readme readme"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
   .op .rs { grid-area: reason; }
   .op .fa { grid-area: facts; grid-template-columns: 1fr; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
   .op .drawing { grid-area: drawing; }
   .op .run { grid-area: run; }
-  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "run run" "days days"; grid-template-rows: auto auto 1fr; }
+  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "run run" "days days" "readme readme"; grid-template-rows: auto auto 1fr; }
   .op .month-line { grid-area: month; }
   .op .more-days-wrap { grid-area: days; }
+  .op .readme { grid-area: readme; }
   .more-days { display: table; }
   .more-days caption { display: table-caption; }
   .more-days tbody { display: table-row-group; }
