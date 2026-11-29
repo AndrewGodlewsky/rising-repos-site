@@ -78,6 +78,8 @@ of it.
 uv sync --locked                                      # the pinned dependencies, into .venv
 uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first
 uv run --locked python -m unittest discover -s tests  # the agents' tests alone. They need Node on the PATH, and Chrome
+uv run --locked python -m unittest discover -s tests -p test_page_weight.py  # one file of the agents' tests
+uv run --locked python -m unittest discover -s tests -p test_sitework_job.py -k Job  # one class, or one test by part of its name
 uv run --locked python -m unittest discover -s owner_tests -t .  # the owner's tests alone, in the machine's Chrome
 uv run --locked ruff format .                         # lay the Python out as the format check asks
 uv run --locked coverage run -m unittest discover -s tests  # the agents' tests, noting each line and branch they ran
@@ -87,9 +89,18 @@ uv run --locked python -m sitebuild dist              # the pages; it refuses a 
 python -m http.server 8000 --bind 127.0.0.1 --directory dist  # then open http://127.0.0.1:8000/
 ```
 
+To run one file or one class of the agents' tests, keep `discover -s tests`
+and narrow it with `-p` and `-k`. The tests import `helpers` from their own
+folder, which `-s tests` puts on the path, so a test named by its module from
+the top of the checkout fails to import (#128).
+
 The build job runs `python -m sitework check --suite`: the lint, the format,
-and both kinds of tests. So the check command is what a PR has to pass. Run
-it before each commit.
+and both kinds of tests. So the check command is what a PR has to pass. Other
+work runs it before each commit, in the background. A run of either workflow
+checks a commit with its own stage's check instead: `sitework check --issue
+<n>` in a feature's Build, and `sitework check --loop <lead>` in the feedback
+loop. Neither starts the plain check, since the pull request's job runs every
+test (#205).
 
 The coverage report is there to be read, and nothing requires a share of
 it: no check, no job, and no pull request is held to a number (#49). A line
@@ -127,6 +138,10 @@ tests, show three things (#48, #51):
 - **No test already there fails with it.** While the condition is away, run
   the tests the file had. If one of them fails too, the fault is held
   already: add nothing, or give that test the name that says so.
+
+A test that is only renamed, because the change made its old name untrue, is
+not new, and a feature run holds it with a `stays the same:` row of its own
+(docs/workflow/README.md, "The rules of Shape", #222).
 
 No number is set on the tests. A test that restates the code, by expecting
 whatever the code gave or by checking that a call was made as it is

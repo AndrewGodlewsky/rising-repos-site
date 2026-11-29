@@ -37,7 +37,10 @@ def tests_at(ref: str, path: str) -> dict[str, str]:
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
-        description="List each of the agents' tests that a change altered or removed. It informs, and exits 0.",
+        description="List each of the agents' tests that a change altered or removed. It informs, and exits 0. "
+        "The owner's tests are not read: the guard names a change to one. A test whose name stays and whose body "
+        "changes is listed as altered. A change outside a test's own method, to a helper or to setUp, is not "
+        "listed (#192).",
     )
     guard.add_change(parser)
     options = parser.parse_args(arguments)

@@ -7,6 +7,7 @@ import gzip
 import json
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import test_page_weight
@@ -22,9 +23,9 @@ def write(folder: Path, files: dict[str, str]) -> Path:
 
 
 class TheWeights(unittest.TestCase):
-    def report(self, base: dict[str, str], head: dict[str, str]) -> str:
+    def report(self, base: dict[str, str], head: dict[str, str], made_up: dict | None = None) -> str:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        return weigh.report(write(folder / "base", base), write(folder / "head", head))
+        return weigh.report(write(folder / "base", base), write(folder / "head", head), made_up)
 
     def rows(self, report: str) -> list[list[str]]:
         table = [line for line in report.splitlines() if line.startswith("|")]
@@ -76,15 +77,14 @@ class TheWeights(unittest.TestCase):
             report,
         )
 
-    def test_the_made_up_boards_are_given_before_and_after_with_the_room_left_under_each_limit(self):
-        """#120: the size tests judge a change on boards they make up, and the real boards are far under the root's
-        budget, so a figure of the real boards alone can never show that budget broken (#261)."""
+    def test_the_largest_made_up_board_s_heaviest_page_is_given_before_and_after_with_the_room_it_leaves(self):
+        """#120: the size tests judge a page on a board they make up, its rows at their longest, so a figure of the
+        real boards alone can show a page under its limit that the test holds over it (#261)."""
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         base, head = write(folder / "base", {"index.html": "r"}), write(folder / "head", {"index.html": "r"})
-        report = weigh.report(base, head, {"page": (480_000, 481_000), "root": (150_000, 150_500)})
+        report = weigh.report(base, head, {"page": (480_000, 481_000)})
         table = report[report.index("## On the boards the size tests make up") :]
         self.assertIn(f"| 480,000 | 481,000 | +1,000 | {weigh.PAGE_LIMIT - 481_000:,} |", table)
-        self.assertIn(f"| 150,000 | 150,500 | +500 | {weigh.WIRE_BUDGET - 150_500:,} |", table)
 
     def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
         """The build refuses an index whose count of rows differs from its board day's file (P19), so a made-up site
@@ -95,6 +95,20 @@ class TheWeights(unittest.TestCase):
         board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
         self.assertEqual(len(board["rows"]), 3)
         self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
+
+    def test_the_report_gives_the_713_row_root_gzipped_before_and_after_against_the_wire_budget(self):
+        """#120: the figure the wire budget binds is the root of the 713-row board the size test makes up."""
+        report = self.report({"index.html": "r"}, {"index.html": "r"}, {"root": (150_100, 150_400)})
+        self.assertIn(
+            "| The root of the 713-row board, gzipped at level 6 | 150,100 | 150,400 | +300 | "
+            f"{weigh.WIRE_BUDGET - 150_400:,} |",
+            report,
+        )
+
+    def test_the_report_names_the_zlib_that_packed_its_figures(self):
+        """#120: a figure from a zlib other than the workflow's 1.3.1 reads about 2% low."""
+        report = self.report({"index.html": "r"}, {"index.html": "r"})
+        self.assertIn(f"zlib {zlib.ZLIB_RUNTIME_VERSION}", report)
 
 
 if __name__ == "__main__":

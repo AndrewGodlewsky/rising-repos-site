@@ -8,6 +8,10 @@ to work on, 3 when there is nothing to do, and 4 when the site is not healthy.
 Without `--claim` it changes nothing on GitHub. An Orca automation runs it that way before each scheduled run, and
 starts an agent only when it exits 0, so a run with nothing to do starts no agent. The agent then runs it with
 `--claim`.
+
+With `--issue` it takes up the idea it names, and no other: the route of an idea the owner directs in a working
+session, which the run claims at once, before the schedule can take another (#218). Whatever ends a run without a
+claim still ends it.
 """
 
 import argparse
@@ -27,6 +31,9 @@ from sitework import confirm, issue, keeper, rules, shell
 
 NOTHING, UNHEALTHY = 3, 4
 """The exit codes when there is nothing to do, and when the site is not healthy."""
+
+REFUSED = 1
+"""The exit code when the issue `--issue` names is not one a run may take up."""
 
 WORKFLOWS = {rules.IN_PROGRESS, rules.NEEDS_OWNER, rules.BLOCKED_ON_DATA}
 """The labels the workflow sets. An idea that carries one is not new."""
@@ -310,6 +317,28 @@ def new_idea(opened: list[dict], owner: str, comments: Comments, pulls: list[dic
     return Taken(one, "new", f"It is the approved idea that was approved earliest, at {when}.", said)
 
 
+def named(number: int, opened: list[dict], owner: str, comments: Comments, pulls: list[dict]) -> Taken:
+    """The idea the owner named for this run. It is open and carries both `site-idea` and `approved`, and no run
+    has it in progress. The owner applied `approved`, filing the idea with it or approving one filed already, and
+    the run never does (#218).
+
+    It is taken only when it is among the ideas the schedule would take (`ideas_waiting`), so that the two routes
+    never differ on which ideas a run may claim. The repository is public, and an issue a stranger wrote and
+    labelled is never claimed by its number."""
+    one = next((one for one in opened if one["number"] == number), None)
+    if one is None:
+        raise End(REFUSED, f"#{number} is not open.")
+    marks = issue.labels(one)
+    missing = [label for label in (rules.IDEA, rules.APPROVED) if label not in marks]
+    if missing:
+        raise End(REFUSED, f"#{number} does not carry {' or '.join(missing)}.")
+    if rules.IN_PROGRESS in marks:
+        raise End(REFUSED, f"#{number} is in progress already.")
+    if all(found != number for _, found, _, _ in ideas_waiting(opened, owner, comments, pulls)):
+        raise End(REFUSED, f"#{number} is not an approved idea of the owner's that waits for a run.")
+    return Taken(one, "named by the owner", "The owner named it for this run.", comments(number))
+
+
 def open_issues() -> list[dict]:
     """Every open issue, with what the choice of one reads of it."""
     return shell.gh_json("issue", "list", "--state", "open", "--limit", "1000", "--json", "number,title,labels,author")
@@ -446,7 +475,7 @@ def told(refused: str | None) -> None:
         print(refused, file=sys.stderr)
 
 
-def pickup(claiming: bool) -> tuple[int, dict]:
+def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
     """The exit code, and the JSON object to print.
 
     Whether the site is healthy is asked before anything new is started, and before an issue in flight that
@@ -455,7 +484,9 @@ def pickup(claiming: bool) -> tuple[int, dict]:
     a feature that broke the site eval and lost its run would have kept every later run from starting.
 
     Before any of that, nothing starts while a run is still at work: features go one at a time, and the next
-    waits until the one before has wholly ended, its look back with it."""
+    waits until the one before has wholly ended, its look back with it.
+
+    An issue named by `number` is asked of once the site is healthy, and is the only one taken up (#218)."""
     try:
         busy = at_work()
         if busy:
@@ -464,10 +495,18 @@ def pickup(claiming: bool) -> tuple[int, dict]:
         opened = open_issues()
         pulls = issue.pulls()
         comments = functools.cache(lambda number: issue.comments(number, owner))
-        taken = in_flight(opened, comments)
-        if not (taken and issue.standing_among(pulls, taken.issue["number"])):
+        if number is not None:
+            # Features go one at a time, so an issue in flight is carried on before any other is named.
+            flying = in_flight(opened, comments)
+            if flying and flying.issue["number"] != number:
+                raise End(REFUSED, f"#{flying.issue['number']} is in flight, and is carried on before #{number}.")
             healthy()
-            taken = taken or answered(opened, comments) or new_idea(opened, owner, comments, pulls)
+            taken = named(number, opened, owner, comments, pulls)
+        else:
+            taken = in_flight(opened, comments)
+            if not (taken and issue.standing_among(pulls, taken.issue["number"])):
+                healthy()
+                taken = taken or answered(opened, comments) or new_idea(opened, owner, comments, pulls)
     except End as end:
         return end.code, {"why": str(end)}
     answer = {
@@ -492,9 +531,16 @@ def main(command: str, arguments: list[str]) -> int:
         "when the site is not healthy.",
     )
     parser.add_argument("--claim", action="store_true", help="claim the issue: add in-progress and post picked up")
+    parser.add_argument(
+        "--issue",
+        type=int,
+        metavar="N",
+        help="take up this approved idea, one the owner named, and no other; exit 1 when another issue is in "
+        "flight, or when it is not an approved idea of the owner's that waits for a run",
+    )
     options = parser.parse_args(arguments)
     try:
-        code, answer = pickup(options.claim)
+        code, answer = pickup(options.claim, options.issue)
     except shell.Failed as error:
         print(error, file=sys.stderr)
         return 1

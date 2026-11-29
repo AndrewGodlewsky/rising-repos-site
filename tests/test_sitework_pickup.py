@@ -918,5 +918,50 @@ class Claim(PickupTest):
         self.assertEqual(runs.read_text(encoding="utf-8").splitlines(), ["/work/one", "/work/two"])
 
 
+class ANamedIdea(PickupTest):
+    """The owner, in a working session, files an idea with both labels or approves one, and the run claims it at
+    once with `--issue`, before the schedule can take another (#218). Here #27 was approved before #29, so the
+    schedule would take #27."""
+
+    def test_a_named_idea_is_claimed_when_another_was_approved_earlier(self):
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, printed["issue"], printed["take_up"]), (0, 29, "named by the owner"))
+        posted = [line for line in self.shell.changes() if line.startswith("gh issue comment")]
+        self.assertEqual(posted, ["gh issue comment 29 --body-file -"])
+        body = self.shell.stdin["gh issue comment 29 --body-file -"]
+        self.assertIn("Taken up: named by the owner.", body)
+
+    def test_a_named_issue_without_approved_is_refused_and_nothing_is_posted_or_labelled(self):
+        self.label(29, "site-idea")
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, list(printed)), (1, ["why"]))
+        self.assertIn("does not carry approved", printed["why"])
+        self.assertEqual(self.shell.changes(), [])
+
+    def test_a_named_issue_with_both_labels_that_another_account_wrote_is_refused_and_nothing_is_posted(self):
+        (one,) = [one for one in self.answers["gh issue list"] if one["number"] == 29]
+        one["author"]["login"] = "a-stranger"
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, list(printed)), (1, ["why"]))
+        self.assertEqual(self.shell.changes(), [])
+
+    def test_a_named_idea_is_refused_while_another_issue_is_in_flight(self):
+        self.label(28, "site-idea", "approved", "in-progress")
+        self.answers[COMMENTS % 28] = [said("Site workflow: picked up\n\nBranch: agent/28-latest-jump")]
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, list(printed)), (1, ["why"]))
+        self.assertIn("#28", printed["why"])
+        self.assertEqual(self.shell.changes(), [])
+
+    def test_a_named_idea_is_not_claimed_while_another_run_is_at_work(self):
+        self.answers["git worktree list --porcelain"] = "\n".join(
+            [worktree("/work/site", "main"), worktree("/work/Earlier-Run", "agent/26-an-earlier-idea")]
+        )
+        self.answers["orca worktree ps --json"] = orca("/work/Earlier-Run", "working")
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, list(printed)), (3, ["why"]))
+        self.assertEqual(self.shell.changes(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
