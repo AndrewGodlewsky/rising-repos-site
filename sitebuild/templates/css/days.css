@@ -21,6 +21,10 @@
 .shade-4 { background: var(--shade-4); }
 .months { display: grid; gap: 40px; margin-top: 8px; }
 .month h2 { padding-bottom: 8px; font-size: 20px; font-weight: 500; }
+{# A month that is over links its own page, of the repositories on the most of its boards (#320). The link's name
+   says "On the most boards" and not "repositories", which names each day's link, so that a month's days can be
+   counted by their names alone (the owner's sentence 9). #}
+.month-page { margin: -4px 0 12px; font-size: 14px; }
 .cal { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; margin: 0 -4px; }
 .cal th { padding: 0 0 4px 4px; color: var(--text-3); font-size: 12px; font-weight: 400; text-align: left; }
 .cal td { padding: 0; vertical-align: top; }

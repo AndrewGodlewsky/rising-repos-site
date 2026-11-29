@@ -17,7 +17,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from sitebuild import agent_copy, crawl, repo_list, share
+from sitebuild import agent_copy, crawl, months, repo_list, share
 from sitebuild.charts import LABELLED, TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.formatting import (
@@ -87,6 +87,7 @@ from sitebuild.paths import (
     DESCRIBED_FORMULA,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    MONTH,
     NOT_FOUND,
     PAGES,
     SEARCH,
@@ -97,6 +98,8 @@ from sitebuild.paths import (
     address,
     board_day_page,
     day_address,
+    month_address,
+    month_page,
 )
 
 __all__ = [
@@ -116,6 +119,7 @@ __all__ = [
     "LABELLED",
     "MADE_LATE",
     "MINUS",
+    "MONTH",
     "MONTHS",
     "NEW_UNTOLD",
     "NOT_FOUND",
@@ -162,7 +166,9 @@ __all__ = [
     "long_date",
     "long_dates",
     "made_late",
+    "month_address",
     "month_name",
+    "month_page",
     "month_words",
     "new_means",
     "own_pace",
@@ -274,6 +280,7 @@ def _render_environment() -> Environment:
         thousands="{:,}".format,
         repositories=repositories,
         day_address=day_address,
+        month_address=month_address,
         why=why,
         growth=growth,
         per_day=per_day,
@@ -298,6 +305,8 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
     boards = read_boards(data)
     templates = _render_environment()
+    # Each month that is over, whose page lists the repositories on the most of its boards (#320).
+    found = months.months(boards)
     common = {
         "newest": boards[0],
         "days_address": address(DAYS),
@@ -310,6 +319,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "baseline_name": BASELINE_NAME,
         "top": TOP,
         "font_faces": font_faces(),
+        "newest_month": found[0].month if found else None,
     }
     history = History(boards)
     guide = agent_copy.guide(boards, history)
@@ -318,7 +328,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         written: templates.get_template(PAGES[page]).render(
             **context, **common, **guide, site=SITE, **_card(written, page, context, boards[0]), template=PAGES[page]
         )
-        for written, page, context in _pages(boards, history)
+        for written, page, context in _pages(boards, history, found)
     }
     for path, page in pages.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
@@ -342,11 +352,14 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
                 json.dumps(history_file(boards, history, number), separators=(",", ":")), encoding="utf-8"
             )
     # What crawlers and feed readers read: the sitemap, robots.txt (#170), and the Atom feed (#243).
-    (out / "sitemap.xml").write_text(crawl.sitemap(boards), encoding="utf-8", newline="\n")
+    (out / "sitemap.xml").write_text(crawl.sitemap(boards, found), encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(crawl.robots(noindex=noindex), encoding="utf-8", newline="\n")
-    (out / "feed.xml").write_text(crawl.atom_feed(boards), encoding="utf-8", newline="\n")
+    (out / "feed.xml").write_text(crawl.atom_feed(boards, found), encoding="utf-8", newline="\n")
     # What a visiting agent reads: each board again, as text and as JSON (#176).
     for path, text in agent_copy.copies(boards, history).items():
+        (out / path).write_text(text, encoding="utf-8", newline="\n")
+    # And each month that is over, as text and as JSON beside its page (#320).
+    for path, text in months.copies(found).items():
         (out / path).write_text(text, encoding="utf-8", newline="\n")
     # What the query service reads: every repository that has been on a board, with its history (#177).
     (out / "repos.tsv").write_text(repo_list.repo_list(boards), encoding="utf-8", newline="\n")
@@ -378,8 +391,9 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     }
 
 
-def _pages(boards: list[dict], history: History) -> Iterator[tuple[str, str, dict]]:
-    """Each page the build writes: its path in the site, its entry in `PAGES`, and what its template is given."""
+def _pages(boards: list[dict], history: History, found: list[months.Month]) -> Iterator[tuple[str, str, dict]]:
+    """Each page the build writes: its path in the site, its entry in `PAGES`, and what its template is given.
+    `found` is each month that is over, newest first, which History links and which has a page of its own."""
     yield BOARD, BOARD, _beside(boards, 0, history)
     for number, board in enumerate(boards):
         yield board_day_page(board["board_day"]), BOARD_DAY, _beside(boards, number, history)
@@ -392,8 +406,20 @@ def _pages(boards: list[dict], history: History) -> Iterator[tuple[str, str, dic
             "calendar": cal,
             "years": sorted({month["month"][:4] for month in cal}, reverse=True),
             "ramp": RAMP,
+            "month_pages": {month.month for month in found},
         },
     )
+    for month in found:
+        yield (
+            month_page(month.month),
+            MONTH,
+            {
+                "month": month,
+                "opening": months.opening(month),
+                "description": months.description(month),
+                "leading": month.standings[: months.LEADING],
+            },
+        )
     # Breaks out, How it works' worked example, has 4,200 stars, and its readout names the newest board's band for
     # them as a row's facts do, by `band_name` (C17, #223). A file from before the star bands gives none to name.
     bands = bands_of(boards[0])

@@ -16,6 +16,7 @@ A failure names the page in its subTest and the row in its message. It is a find
 stays as it is.
 """
 
+import calendar
 import re
 import tempfile
 import unittest
@@ -73,6 +74,17 @@ NO_COUNT = "\N{EN DASH}"
 
 NO_FIGURE = "\N{EM DASH}"
 """What a table shows where a row has no multiple, and where an earlier board gave no figure."""
+
+MONTH_PAGE = re.compile(r"months/[0-9]{4}-[0-9]{2}/index\.html")
+"""The path of a month's page, which lists the repositories on the most of its boards (#320)."""
+
+
+def month_end(month: str) -> str:
+    """The last day of `month`, '2026-11' as '2026-11-30', by the calendar, so that a month is over by a board day
+    on it or later."""
+    year, number = (int(part) for part in month.split("-"))
+    return f"{month}-{calendar.monthrange(year, number)[1]:02d}"
+
 
 PACES = re.compile(rf"Usual ({MINUS}?{FIGURE}) a day, then ({MINUS}?{FIGURE}) a day")
 """What a row's own-pace cell says for a screen reader: its usual pace, then its recent pace, in stars a day."""
@@ -217,11 +229,11 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def parts(self, path: str) -> tuple[str, ...]:
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
-        theme on every page; the notice of an old board on every page but the three that hold no board; a board's
-        filters where the board has rows; the Baseline page's readout where the newest board has rows to place; and How
-        it works's examples (#214)."""
+        theme on every page; the notice of an old board on every page but those that hold no board, a month's page
+        among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
+        board has rows to place; and How it works's examples (#214)."""
         parts = ["theme.js"]
-        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH):
+        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
         if path in self.shows and self.shows[path]["rows"]:
             parts.append("filters.js")
@@ -263,6 +275,9 @@ class EveryPublishedBoard(unittest.TestCase):
         expected += [board_day_page(day) for day in days]
         expected += [board_day_page(day).replace("index.html", "share.png") for day in days]
         expected += [history_file(day) for day in self.histories]
+        # Each month that is over by the newest board day has its page, and its text and JSON beside it (#320).
+        over = [month for month in {day[:7] for day in days} if days[0] >= month_end(month)]
+        expected += [f"months/{month}/{name}" for month in over for name in ("index.html", "month.md", "month.json")]
         self.assertEqual(written, sorted(expected))
 
     def test_no_page_is_over_the_size_limit(self):
@@ -310,10 +325,20 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
     def test_the_only_links_off_the_site_are_each_rows_to_its_own_repository_on_github(self):
-        """On a board and on the Baseline page, which lists the newest board's rows. No other page has one, so no
-        value an owner wrote is made a link."""
+        """On a board and on the Baseline page, which lists the newest board's rows. A month's page links each
+        repository it lists, and each was on one of that month's boards (#320). No other page has one, so no value an
+        owner wrote is made a link."""
         lists = {**self.shows, BASELINE: self.boards[0]}
         for path, page in self.pages.items():
+            if MONTH_PAGE.fullmatch(path):
+                month = path.split("/")[1]
+                named = {row["full_name"] for b in self.boards if b["board_day"][:7] == month for row in b["rows"]}
+                with self.subTest(path):
+                    off = [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))]
+                    self.assertTrue(off)
+                    self.assertEqual([(href, text) for href, text in off if text not in named], [])
+                    self.assertEqual([text for href, text in off if href != GITHUB + text], [])
+                continue
             with self.subTest(path):
                 rows = lists[path]["rows"] if path in lists else []
                 self.assertEqual(

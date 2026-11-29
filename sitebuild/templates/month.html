@@ -1,0 +1,52 @@
+{% extends "page.html" %}
+{# A month that is over (#320): what its boards held, in sentences the build writes from its counts, then the
+   repositories on the most of its boards, and the five languages with the most repositories that month, five each.
+   The order is a sort by how many of the month's boards a repository was on, then by its best rank there, then by its
+   name, and not a rank the site makes (B1), so no row carries a place number. The page is whole with scripts off, and
+   it uses Baseline's table (#147), with a repository's language and description in a line under its name, so that
+   on a phone the name keeps the width of three short columns of figures. #}
+{% block title %}Rising Repos: rising GitHub repositories of {{ month.month|month_name }}{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+{% block strip %}
+<nav class="strip" aria-label="Board days">
+<div class="wrap">
+<a class="newest" href="{{ days_address }}"><span aria-hidden="true">‹&nbsp;</span>History</a>
+<span class="here">{{ month.month|month_name }}</span>
+</div>
+</nav>
+{% endblock %}
+{% macro standings(kept_all, labelled) %}
+<table class="numbers standings" aria-labelledby="{{ labelled }}">
+<thead><tr><th scope="col">Repository</th><th scope="col" class="n">Boards</th><th scope="col" class="n">Best rank</th><th scope="col" class="n">Stars</th></tr></thead>
+<tbody>
+{% for kept in kept_all %}
+{% set owner, _, name = kept.full_name.partition("/") %}
+<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}"><span>{{ owner }}/</span>{{ name }}</a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.best_day|day_address }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
+{% block band %}
+<div class="head">
+<p class="kind">A month of daily boards</p>
+<h1 id="month">{{ month.month|month_name }}</h1>
+<p class="lede">{{ opening }}</p>
+</div>
+{% endblock %}
+{% block main %}
+{% if leading %}
+<section class="figures" aria-labelledby="leading-title">
+<h2 id="leading-title">The {{ leading|length }} on the most boards</h2>
+{{ standings(leading, "leading-title") }}
+<p class="note">Boards is how many of the month's {{ month.days|length }} boards each was on. Best rank is its best on them, and links to the first board day it had it. Stars are its total on the last of them. The most boards come first, then the best rank, then the name.</p>
+</section>
+{% for language, count, kept in month.languages %}
+<section class="figures" aria-labelledby="language-{{ loop.index }}">
+<h2 id="language-{{ loop.index }}">{{ language }}: {{ count|repositories|lower }}</h2>
+{{ standings(kept, "language-" ~ loop.index) }}
+</section>
+{% endfor %}
+{% else %}
+<div class="message"><p class="message-title">No repository was on this month's boards.</p></div>
+{% endif %}
+{% endblock %}

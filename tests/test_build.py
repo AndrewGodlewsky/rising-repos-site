@@ -20,6 +20,7 @@ from sitebuild import (
     DAYS,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    MONTH,
     NOT_FOUND,
     PAGES,
     SEARCH,
@@ -106,7 +107,9 @@ class TheBuild(BuildTest):
                 ]
             ),
         )
-        self.assertEqual(set(PAGES), {BOARD, DAYS, HOW_IT_WORKS, FOR_AGENTS, BASELINE, SEARCH, NOT_FOUND, BOARD_DAY})
+        self.assertEqual(
+            set(PAGES), {BOARD, DAYS, HOW_IT_WORKS, FOR_AGENTS, BASELINE, SEARCH, NOT_FOUND, BOARD_DAY, MONTH}
+        )
 
     def test_the_board_shows_the_latest_board_day_which_is_the_first_in_the_index(self):
         page = self.build_pages()[BOARD]
