@@ -945,7 +945,7 @@ job that holds the Cloudflare credential.
 
 | Job | Runs on | What it does | What it can reach |
 | --- | --- | --- | --- |
-| `build` | Every pull request, and every push to `main` | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`), builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
+| `build` | Every pull request, and every push to `main` | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`) unless the push is a merge whose tree its pull request's own job checked and passed, builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
 | `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247), leaves the upload to a newer push if `main` has moved on, and uploads with wrangler | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
 
 The deploy job runs wrangler with
@@ -981,6 +981,18 @@ the agents' tests, and the owner's tests, the cheapest first, and stops at the
 first that fails. The owner's tests, and the agents' tests of an opened row,
 drive the Chrome that the runner's image already holds, so the job downloads
 no browser.
+
+A push to `main` runs them only when its tree has not been checked already
+(#293). `sitework ship` merges a pull request only when it holds the head of
+`main` and its job has passed, so its merge has the very tree that job
+checked, and running the checks again took about eight minutes of each
+feature's Confirm. The step before them proves it, and trusts nothing: the
+push has to be a merge whose tree is its second parent's, and every build
+GitHub ran on that parent has to have passed, which GitHub's public API
+tells with no credential. Any other push runs every check: a board day's, a
+merge of a pull request that did not hold `main`'s head, one merged by hand
+whose job failed, and any push whose builds cannot be read. A pull
+request's own job always runs them.
 
 ## Building locally
 

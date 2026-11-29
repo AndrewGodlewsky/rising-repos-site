@@ -5,7 +5,15 @@ So nothing it can change may run in the job that holds the Cloudflare
 credential. Each test below names one thing the workflow has to guarantee.
 """
 
+import http.server
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
 import unittest
+from pathlib import Path
 
 import yaml
 from helpers import FULL_SHA, SECRET, load_workflow, step_named, step_using
@@ -178,6 +186,129 @@ class TheWorkflow(unittest.TestCase):
             for step in job["steps"]:
                 if "uses" in step:
                     self.assertRegex(step["uses"], FULL_SHA)
+
+
+TESTED = "Find whether the pull request's job checked this tree"
+"""The build job's step that says whether the checks ran already, on the pull request whose merge this is."""
+
+
+class TheBuilds(http.server.BaseHTTPRequestHandler):
+    """A stand-in for GitHub's API, which answers for the builds of a commit what `answers` holds for it: a list of
+    their conclusions, or the status of a refusal."""
+
+    answers: dict[str, list[str] | int] = {}
+
+    def do_GET(self):
+        commit = self.path.split("/commits/")[1].split("/")[0]
+        answer = self.answers.get(commit, [])
+        if isinstance(answer, int):
+            self.send_error(answer)
+            return
+        body = json.dumps({"check_runs": [{"name": "build", "conclusion": one} for one in answer]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *arguments):
+        pass
+
+
+class TheChecksOnAPushToMain(unittest.TestCase):
+    """On a push to main the build job leaves the checks out only when the pull request's own job checked that very
+    tree and passed, since `sitework ship` merges such a pull request alone and the second run cost each feature
+    about eight minutes (#293). Each test makes a repository of its own, clones it as the job's checkout does, with
+    one commit, and runs the step's own script against a stand-in for GitHub's API."""
+
+    def setUp(self):
+        self.step = step_named(load_workflow("deploy.yml")["jobs"]["build"], TESTED)
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.origin = self.root / "origin"
+        self.git(self.root, "init", "--quiet", "--initial-branch=main", str(self.origin))
+        # The clone's fetch of a commit by its name is what the job's fetch from GitHub does.
+        self.git(self.origin, "config", "uploadpack.allowAnySHA1InWant", "true")
+        self.write("board.txt", "a board\n")
+        self.builds = {}
+        handler = type("Answers", (TheBuilds,), {"answers": self.builds})
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.api = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def git(self, where: Path, *arguments: str) -> str:
+        settings = ["-c", "user.name=A test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"]
+        settings += ["-c", "core.autocrlf=false"]
+        done = subprocess.run(["git", *settings, *arguments], cwd=where, check=True, capture_output=True, text=True)
+        return done.stdout.strip()
+
+    def write(self, path: str, text: str) -> str:
+        """Commit `text` to the file at `path` on the branch the origin is on, and give the commit."""
+        (self.origin / path).write_text(text, encoding="utf-8", newline="\n")
+        self.git(self.origin, "add", path)
+        self.git(self.origin, "commit", "--quiet", "--message", f"Write {path}")
+        return self.git(self.origin, "rev-parse", "HEAD")
+
+    def pull_request(self) -> str:
+        """A branch from main with one commit, and back on main: the pull request's head."""
+        self.git(self.origin, "switch", "--quiet", "--create", "feature")
+        head = self.write("feature.txt", "a feature\n")
+        self.git(self.origin, "switch", "--quiet", "main")
+        return head
+
+    def merge(self) -> None:
+        self.git(self.origin, "merge", "--quiet", "--no-ff", "--no-edit", "feature")
+
+    def what_the_step_wrote(self) -> str:
+        """Clone main as the job's checkout does, run the step's script there, and give what it wrote."""
+        checkout = self.root / "checkout"
+        self.git(self.root, "clone", "--quiet", "--depth=1", self.origin.as_uri(), str(checkout))
+        script = self.root / "tested.py"
+        script.write_text(self.step["run"], encoding="utf-8", newline="\n")
+        written = self.root / "output"
+        written.write_text("", encoding="utf-8")
+        given = {
+            "GITHUB_API_URL": self.api,
+            "GITHUB_REPOSITORY": "AndrewGodlewsky/rising-repos-site",
+            "GITHUB_OUTPUT": str(written),
+            "NO_PROXY": "127.0.0.1",
+        }
+        command = [
+            {"python3": sys.executable, "{0}": str(script)}.get(word, word) for word in self.step["shell"].split()
+        ]
+        done = subprocess.run(command, cwd=checkout, env=os.environ | given, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return written.read_text(encoding="utf-8").strip()
+
+    def test_the_merge_of_a_pull_request_whose_job_checked_its_tree_and_passed_leaves_the_checks_out(self):
+        self.builds[self.pull_request()] = ["success"]
+        self.merge()
+        self.assertEqual(self.what_the_step_wrote(), "tested=true")
+
+    def test_the_merge_of_a_pull_request_whose_job_failed_runs_every_check(self):
+        # A merge made by hand is held to nothing `sitework ship` holds, and main asks no check of a merge.
+        self.builds[self.pull_request()] = ["success", "failure"]
+        self.merge()
+        self.assertEqual(self.what_the_step_wrote(), "tested=false")
+
+    def test_a_merge_that_holds_more_than_its_pull_request_runs_every_check(self):
+        # The pull request did not hold main's head, so its job checked another tree than the one that merged.
+        self.builds[self.pull_request()] = ["success"]
+        self.write("board.txt", "the next board\n")
+        self.merge()
+        self.assertEqual(self.what_the_step_wrote(), "tested=false")
+
+    def test_a_merge_whose_builds_github_does_not_tell_runs_every_check(self):
+        self.builds[self.pull_request()] = 403
+        self.merge()
+        self.assertEqual(self.what_the_step_wrote(), "tested=false")
+
+    def test_a_pull_requests_own_job_always_runs_the_checks(self):
+        # A pull request's checkout is a merge whose tree is the head's, so on a run made again the step would find
+        # its own earlier build.
+        self.assertEqual(self.step["if"], "github.event_name == 'push'")
+        checks = step_named(load_workflow("deploy.yml")["jobs"]["build"], "Run the checks")
+        self.assertEqual(checks["if"], f"steps.{self.step['id']}.outputs.tested != 'true'")
 
 
 if __name__ == "__main__":
