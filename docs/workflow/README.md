@@ -247,20 +247,22 @@ measure a size is thrown away, and Build writes the change from the plan
 (#58).
 
 **A group.** Give the Shape agent the partners' numbers with the lead's. It
-weighs each idea of the group by the steps below, and shapes those that go
-on in one plan, posted on the lead. "What changes for a reader" has a line
-for each idea, and the criteria are numbered across the group, each
-beginning with its idea: `1. (#89) Given ...`. The plan's one Verdict is the
-lead's, and so the group's. Shape is where the group can be split, before any
-code is written. For each partner that does not go on, the Shape agent hands
-back, beside its three things, the partner's number, what becomes of it, and
-a file of why, and you carry each out, as you carry out the lead's verdict:
+weighs each idea of the group by the steps of [its brief](shape.md), and
+shapes those that go on in one plan, posted on the lead. "What changes for a
+reader" has a line for each idea, and the criteria are numbered across the
+group, each beginning with its idea: `1. (#89) Given ...`. The plan's one
+Verdict is the lead's, and so the group's. Shape is where the group can be
+split, before any code is written. For each partner that does not go on, the
+Shape agent hands back, beside its three things, the partner's number, what
+becomes of it, and a file of why, and you carry each out, as you carry out the
+lead's verdict:
 
 - A partner that does not fit the group after all is sent back to wait for
   a run of its own: `sitework release <n> --file <file>`. That is no stop,
   and the rest go on.
 - A partner whose own verdict is Needs data or Needs the owner is stopped
-  alone, with `sitework stop <n>` as below, and leaves the group.
+  alone, with `sitework stop <n>` as shape.md's "The verdict" has it for
+  each, and leaves the group.
 - When the lead's verdict is Needs data or Needs the owner, `sitework stop`
   on the lead sends each partner back to wait by itself, since no code holds
   them to the lead yet.
@@ -297,8 +299,8 @@ that builds, and the agent does not (#165).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>` for every idea of
   the group. Read each before it is pushed.
 - **Stay in the plan.** A change of scope edits the plan's comment first, and
-  says what changed. One that meets a reason under "Needs the owner" in [shape.md](shape.md) stops
-  there. Code that needs more room than the plan measured asks the keeper,
+  says what changed. One that meets a reason under "Needs the owner" in
+  [shape.md](shape.md) stops there. Code that needs more room than the plan measured asks the keeper,
   once it has tried to fit (below, "The keeper").
 - **A partner that holds the group up.** Before Ship, send back a partner
   that alone keeps the group from going on: a criterion of its own cannot be
