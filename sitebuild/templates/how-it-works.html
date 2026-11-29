@@ -162,6 +162,19 @@
 </div>
 </div>
 <article class="prose">
+{# What the site is, as answers to the questions people put to search engines and AI assistants, each heading worded
+   as its question, since within a site the page whose title and paragraphs match the question asked is the one cited
+   (#315). Every figure here is the formula's that DESCRIBED_FORMULA names, as the diagram's are, so that redrawing
+   the page for a new formula redraws these too. It says what Rising Repos does and nothing of how GitHub ranks its
+   own Trending list, which GitHub has not published. /llms.txt and For agents link the first answer by its id. #}
+<h2 id="what-it-is">What is Rising Repos?</h2>
+<p>Rising Repos is a daily board of the GitHub repositories gaining stars faster than their own pace predicts. Once a day, RisingRepos counts the stars of every repository it follows, and the board ranks those whose last two days outran the twelve before them by enough to count as a rise. A new board is published each day, and every board since the first, for {{ first_day|long_date }}, stays at its own address.</p>
+<h2 id="trending">How is it different from GitHub's Trending list?</h2>
+<p>Each repository is measured against its own baseline, the pace it usually keeps, and not against the others. A list of the most stars gained is mostly led by the largest repositories, which gain the most stars on an ordinary day. On a board, a repository of 52,000 stars that keeps gaining about 400 a day, as it always has, is not rising, and one of 4,200 stars that goes from 30 a day to 260 is. So a small repository breaking out can lead a board that a large, steady one is not on. The diagram above gives each check in order.</p>
+<h2 id="left-off">Why is a fast-growing repository not on the board?</h2>
+<p>Because it is growing at its usual pace, however fast that is, and its score is under 3. Or it is too new to judge, with fewer than 15 days of counts; or it is not far enough above its own trend; or it has never been seen at 200 stars or more, so it is not counted at all; or its star band is held back that day. Each is a way off the board in the diagram.</p>
+<h2 id="follow">How can I follow the boards?</h2>
+<p>The newest board is at <a href="/">the site's root</a>, every earlier board is in <a href="{{ days_address }}">History</a>, and <a href="{{ search_address }}">Search</a> finds any repository that has been on a board. The boards are also an Atom feed, at /feed.xml, and a visiting agent can read each board as text or as JSON, or search them all, as <a href="{{ agents_address }}">For agents</a> says.</p>
 {# The licence asks that a modified font keep IBM's notice and licence, and not use the reserved name:
    the site's type is named Rising Sans and Rising Mono, and this says where it comes from, as acknowledgement. #}
 <h2>The type</h2>

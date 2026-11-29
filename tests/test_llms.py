@@ -61,10 +61,27 @@ class TheLlmsTxt(BuildTest):
         self.assertIn(f"{SITE}/latest.md", named)
         self.assertIn(f"{SITE}/repos.tsv", named)
         for address in named:
-            path = address.removeprefix(SITE).lstrip("/")
+            # A link to one part of a page names the page's file, whose part the next test finds (#315).
+            path = address.removeprefix(SITE).lstrip("/").split("#")[0]
             built = self.out / path
             with self.subTest(address):
                 self.assertTrue(built.is_file() or (built / "index.html").is_file(), address)
+
+    def test_each_part_of_a_page_llms_txt_links_to_is_an_id_on_that_page(self):
+        """The answer to what Rising Repos is has a link of its own, which is worth its line only while the page holds
+        the part it names (#315). The pages' own links to a part are held by `test_published_boards.py`."""
+        pages = self.build_pages()
+        named = [
+            address
+            for address in ADDRESS.findall((self.out / "llms.txt").read_text(encoding="utf-8"))
+            if "#" in address
+        ]
+        self.assertEqual(len(named), 1, named)
+        for address in named:
+            path, part = address.removeprefix(SITE).lstrip("/").split("#")
+            with self.subTest(address):
+                ids = [element.attrs["id"] for element in pages[path + "index.html"].all() if element.attrs.get("id")]
+                self.assertIn(part, ids)
 
     def test_llms_txt_names_both_addresses_of_the_query_service_with_a_worked_example_of_each(self):
         section = self.text().split("## Search every repository\n", 1)[1].split("\n## ", 1)[0]

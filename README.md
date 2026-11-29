@@ -67,7 +67,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its baseline against its recent pace, with every one in a table |
-| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, and what the site is set in (#214) |
+| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, and `/baseline/` carry a `lastmod`, the time a board day's file was published, the newest's for the three that show the newest board. `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
@@ -712,8 +712,16 @@ version, the diagram is redrawn from that code and `DESCRIBED_FORMULA` raised
 in the same change (AGENTS.md, "How it works is written for one formula"). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
-would hide its text. Under "The type", it names the fonts and links to their
-licence. The diagram's rules are in this page's stylesheet alone.
+would hide its text. Under the diagram, four questions are answered in plain
+prose, each heading worded as the question people ask: what Rising Repos is,
+how it differs from GitHub's Trending list, why a fast-growing repository is
+not on a board, and how to follow the boards (#315). Within a site, the page
+whose title and paragraphs match the question asked is the one an AI answer
+cites (arXiv 2610.15033). Their figures are the formula's, as the diagram's
+are, so a redraw for a new formula redraws them too, and they say nothing of
+how GitHub ranks its own list, which GitHub has not published. `/llms.txt`
+and For agents link the first answer by its id, `#what-it-is`. Under "The
+type", it names the fonts and links to their licence. The diagram's rules are in this page's stylesheet alone.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
