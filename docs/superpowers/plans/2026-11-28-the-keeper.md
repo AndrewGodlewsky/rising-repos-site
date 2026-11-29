@@ -275,21 +275,22 @@ git commit -m "Read the site eval's limits from limits.json, and run the eval wh
 - [ ] **Step 1: Write the failing tests in `tests/test_sitework_weigh.py`**
 
 ```python
-    def test_the_made_up_boards_are_given_before_and_after_with_the_room_left_under_each_limit(self):
-        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        base, head = write(folder / "base", {"index.html": "r"}), write(folder / "head", {"index.html": "r"})
-        report = weigh.report(base, head, {"page": (480_000, 481_000), "root": (150_000, 150_500)})
-        table = report[report.index("## On the boards the size tests make up") :]
-        self.assertIn(f"| 480,000 | 481,000 | +1,000 | {weigh.PAGE_LIMIT - 481_000:,} |", table)
-        self.assertIn(f"| 150,000 | 150,500 | +500 | {weigh.WIRE_BUDGET - 150_500:,} |", table)
+def test_the_made_up_boards_are_given_before_and_after_with_the_room_left_under_each_limit(self):
+    folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+    base, head = write(folder / "base", {"index.html": "r"}), write(folder / "head", {"index.html": "r"})
+    report = weigh.report(base, head, {"page": (480_000, 481_000), "root": (150_000, 150_500)})
+    table = report[report.index("## On the boards the size tests make up") :]
+    self.assertIn(f"| 480,000 | 481,000 | +1,000 | {weigh.PAGE_LIMIT - 481_000:,} |", table)
+    self.assertIn(f"| 150,000 | 150,500 | +500 | {weigh.WIRE_BUDGET - 150_500:,} |", table)
 
-    def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
-        rows = test_page_weight.made_up_rows(3)
-        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
-        index = json.loads((data / "boards" / "index.json").read_text(encoding="utf-8"))
-        board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(board["rows"]), 3)
-        self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
+
+def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
+    rows = test_page_weight.made_up_rows(3)
+    data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+    index = json.loads((data / "boards" / "index.json").read_text(encoding="utf-8"))
+    board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
+    self.assertEqual(len(board["rows"]), 3)
+    self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
 ```
 
 - [ ] **Step 2: Run them to see them fail**
@@ -337,10 +338,13 @@ In `tests/test_sitework_guard.py`, `GUARDED` gains `"limits.json": "the limits"`
 In `tests/test_sitework_issue.py`, in the class of `newest`'s tests:
 
 ```python
-    def test_a_keeper_request_or_answer_is_no_stage_and_how_far_an_issue_came_reads_past_it(self):
-        said = [comment("Site workflow: plan\n\n## Verdict\n\nNeeds the keeper", 1),
-                comment("Site workflow: keeper request\n\n...", 2), comment("Site workflow: keeper\n\nKeeper: try", 3)]
-        self.assertEqual(issue.newest(said)["id"], said[0]["id"])
+def test_a_keeper_request_or_answer_is_no_stage_and_how_far_an_issue_came_reads_past_it(self):
+    said = [
+        comment("Site workflow: plan\n\n## Verdict\n\nNeeds the keeper", 1),
+        comment("Site workflow: keeper request\n\n...", 2),
+        comment("Site workflow: keeper\n\nKeeper: try", 3),
+    ]
+    self.assertEqual(issue.newest(said)["id"], said[0]["id"])
 ```
 
 Use that file's own maker of a comment. In the class `Comment`, `test_a_keeper_comment_cannot_be_posted_with_comment` asserts that `sitework comment 27 keeper --file f` exits 2 and posts nothing, as `test_a_sorted_joined_or_released_comment_cannot_be_posted_by_hand` does.
