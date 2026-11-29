@@ -283,6 +283,13 @@ that builds, and the agent does not (#165).
 - **Leave the owner's tests as they are.** They are in `owner_tests/`. One
   that fails means the change broke something a reader would notice: mend
   the code, never the test.
+- **A browser test.** Playwright waits 30 seconds for an element by
+  default, so a red run of tests that click a control the change has not
+  made yet can outlast the shell: set `page.set_default_timeout(10_000)`
+  where a file opens its pages, as `tests/test_card_view.py` does (#210). A
+  class of browser tests builds the site and opens one Chrome for the whole
+  class, in `setUpClass`, and not one for each test: on #213 a build and a
+  browser for each test made the pull request's job outrun its time.
 - **A long value cut short.** A failing test that prints a value cut short,
   as `[1121 chars]`, shows all of it when it is run with `maxDiff` set to
   None. From the top of the checkout, for one file and one test by part of

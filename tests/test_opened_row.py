@@ -83,6 +83,10 @@ ROLES = """(row) => {
 BEFORE = "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best rank on any board: 1."
 """The line of boards older than the window that #9 openJiuwen-ai/jiuwenswarm gives on the 26 Nov 2026 board (#221)."""
 
+ONE_BEFORE = "And 1 board before 28 Oct, on 7 Aug 2026. Its best rank on any board: 11."
+"""The line of a repository on one board older than the window: on a phone it wraps so that "History" starts a line
+at the left edge of the part that holds it, where the 14-board line does not (#232)."""
+
 RING = 4
 """How far out from a focused link its ring reaches: an outline 2 px wide, drawn 2 px from it (site.css)."""
 
@@ -108,6 +112,16 @@ LINE = """(row) => {
 """Run on a board's row once it is opened: where its box, the part of it that holds the table, the table, the line
 of earlier boards, and the line's link are, whether that part cuts what it holds, and whether the page is wider than
 the screen."""
+
+
+STARTS = """(row) => {
+  const opened = row.querySelector(".op");
+  const line = [...opened.querySelectorAll("p")].find((p) => p.textContent.includes("Every board day is in"));
+  const left = (thing) => thing.getBoundingClientRect().left;
+  return { strip: left(opened.querySelector(".run")), table: left(opened.querySelector("table")), line: left(line) };
+}"""
+"""Run on a board's row once it is opened: where the strip of its last board days, the table of the boards it was
+on, and the line of earlier boards start on the left."""
 
 
 class TheBoardsItWasOn(BuildTest):
@@ -203,15 +217,20 @@ class TheBoardsItWasOn(BuildTest):
                     self.assertEqual(table.get_by_role("rowheader").get_by_role("link").all_text_contents(), dates)
                     self.assertEqual(table.get_by_role("cell").count(), 8)
 
-    def with_earlier_boards(self) -> None:
+    def with_earlier_boards(self, before: str = BEFORE) -> None:
         """Build the example with every row on both its boards, and give the newest board's first row, in its
         history, the line of boards older than its window that a board with more than 30 boards before it gives. The
         example holds two boards, so the line is written into the file, as the build words it, for the script to
         place."""
         self.earlier()
-        history = self.history()
-        history["rows"][0]["before"] = BEFORE
+        self.history()
+        self.give_before(before)
+
+    def give_before(self, before: str) -> None:
+        """Write `before` into the built history as the newest board's first row's line of earlier boards."""
         path = self.out / board_day_page(NEWEST).replace("index.html", "history.json")
+        history = read_json(path)
+        history["rows"][0]["before"] = before
         path.write_text(json.dumps(history), encoding="utf-8")
 
     def test_the_table_of_the_boards_it_was_on_is_named_with_the_number_of_board_days_it_covers(self):
@@ -244,24 +263,42 @@ class TheBoardsItWasOn(BuildTest):
 
     def test_on_a_phone_the_line_of_earlier_boards_is_whole_and_the_page_does_not_scroll_sideways(self):
         """#221: on a phone the line is whole inside the opened row's box, and nothing of it pushes the page wider
-        than the screen. From 768 px up it sits under the table, inside the table's part of the opened row."""
+        than the screen. From 768 px up it sits under the table, inside the table's part of the opened row. #232: on
+        the one-board line as well as the 14-board one, at 390 and 320 px, where the one-board line's link starts a
+        line at the part's left edge."""
         self.with_earlier_boards()
         with served(self.out) as site, chrome() as browser:
-            for width in (PHONE, DESKTOP):
+            for before in (BEFORE, ONE_BEFORE):
+                self.give_before(before)
+                for width in (PHONE, NARROW, DESKTOP):
+                    with self.subTest(before=before, width=width):
+                        self.whole(self.opened(browser, site, width).evaluate(LINE))
+
+    def test_the_line_of_earlier_boards_and_its_table_start_where_the_strip_of_board_days_above_them_starts(self):
+        """#232: the room on the left that keeps the line's focus ring whole moves none of its words, nor the
+        table's, out of line with the opened row's strip of its last 30 board days, on a phone or wider."""
+        self.with_earlier_boards(ONE_BEFORE)
+        with served(self.out) as site, chrome() as browser:
+            for width in (PHONE, NARROW, DESKTOP):
                 with self.subTest(width=width):
-                    seen = self.opened(browser, site, width).evaluate(LINE)
-                    self.assertFalse(seen["wider"], "the page scrolls sideways")
-                    self.assertGreaterEqual(seen["line"]["left"], seen["box"]["left"] - 0.5)
-                    self.assertLessEqual(seen["line"]["right"], seen["box"]["right"] + 0.5)
-                    self.assertLessEqual(seen["line"]["bottom"], seen["box"]["bottom"] + 0.5)
-                    self.assertGreaterEqual(seen["line"]["top"], seen["table"]["bottom"] - 0.5)
-                    self.assertGreaterEqual(seen["line"]["left"], seen["part"]["left"] - 0.5)
-                    self.assertLessEqual(seen["line"]["right"], seen["part"]["right"] + 0.5)
-                    self.assertFalse(seen["cut"], "the part that holds the line cuts it")
-                    # The part scrolls sideways, so it cuts what falls outside it: the ring that a focused link draws
-                    # 2 px out from it, 2 px wide, falls inside.
-                    self.assertLessEqual(seen["link"]["bottom"] + RING, seen["part"]["bottom"] + 0.5)
-                    self.assertGreaterEqual(seen["link"]["left"] - RING, seen["part"]["left"] - 0.5)
+                    seen = self.opened(browser, site, width).evaluate(STARTS)
+                    self.assertAlmostEqual(seen["table"], seen["strip"], delta=0.5)
+                    self.assertAlmostEqual(seen["line"], seen["strip"], delta=0.5)
+
+    def whole(self, seen: dict) -> None:
+        """Hold what `LINE` saw: the line of earlier boards, and its link's focus ring, are whole where they are."""
+        self.assertFalse(seen["wider"], "the page scrolls sideways")
+        self.assertGreaterEqual(seen["line"]["left"], seen["box"]["left"] - 0.5)
+        self.assertLessEqual(seen["line"]["right"], seen["box"]["right"] + 0.5)
+        self.assertLessEqual(seen["line"]["bottom"], seen["box"]["bottom"] + 0.5)
+        self.assertGreaterEqual(seen["line"]["top"], seen["table"]["bottom"] - 0.5)
+        self.assertGreaterEqual(seen["line"]["left"], seen["part"]["left"] - 0.5)
+        self.assertLessEqual(seen["line"]["right"], seen["part"]["right"] + 0.5)
+        self.assertFalse(seen["cut"], "the part that holds the line cuts it")
+        # The part scrolls sideways, so it cuts what falls outside it: the ring that a focused link draws
+        # 2 px out from it, 2 px wide, falls inside.
+        self.assertLessEqual(seen["link"]["bottom"] + RING, seen["part"]["bottom"] + 0.5)
+        self.assertGreaterEqual(seen["link"]["left"] - RING, seen["part"]["left"] - 0.5)
 
 
 if __name__ == "__main__":

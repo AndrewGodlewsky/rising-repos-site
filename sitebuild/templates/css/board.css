@@ -169,8 +169,12 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    and under it its four figures, each under its column's heading, which the script copies into the cell's data-h.
    The board's own rules reach this table inside a row. On a phone they cut its row of headings to a pixel, as they
    do the board's, so a screen reader still has it, and they give each board day the rule over it and the room round
-   it. From 768 px up, the rules there put it back to an ordinary table under its headings. #}
-.more-days-wrap { overflow-x: auto; }
+   it. From 768 px up, the rules there put it back to an ordinary table under its headings.
+   The part scrolls sideways, and so cuts what falls outside it, the focus ring of a link at its left edge or its foot
+   among them: on a phone the History link of the line of earlier boards under the table can start a line there
+   (#221, #232). So it has 4 px of room on the left and under it, inside its own edge, which the same negative margin
+   gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
+.more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
 .more-days { display: block; border-collapse: collapse; font-size: 13px; }
 .more-days tbody { display: block; }
 .chart .more-days thead tr, .chart .more-days tbody tr { background: none; box-shadow: none; cursor: auto; }

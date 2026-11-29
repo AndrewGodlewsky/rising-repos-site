@@ -12,16 +12,24 @@ say. They share one build, served once and opened in one Chrome, as `tests/test_
 that the pull request's job stays inside its time (#213).
 """
 
+import re
 import shutil
 import unittest
+from pathlib import Path
 
 from helpers import BuildTest, Page, read_json, write_json
 
-from sitebuild import HOW_IT_WORKS, bands_of
+from sitebuild import HOW_IT_WORKS
 from sitework.layout import chrome, served
 
 PHONE, NARROW, DESKTOP = (390, 844), (360, 740), (1440, 900)
 """The screens the issue names: two phones and a desktop."""
+
+SHORT = (1366, 657)
+"""The window of #223 on which the sticky examples kept the foot of Breaks out's verdict out of sight."""
+
+DIAGRAM_RULES = Path(__file__).parent.parent / "sitebuild" / "templates" / "css" / "how-it-works.css"
+"""The stylesheet whose second part holds the diagram's rules, which How it works alone carries."""
 
 PROSE = (
     "Two days against the twelve before",
@@ -220,6 +228,21 @@ class TheDiagram(BuildTest):
         page = Page((self.out / HOW_IT_WORKS).read_text(encoding="utf-8"))
         self.assertEqual(listed(page), ["500–5k", "5k+"])
 
+    def test_no_class_the_diagram_s_rules_name_is_carried_outside_the_diagram(self):
+        rules = DIAGRAM_RULES.read_text(encoding="utf-8").split('{% if template == "how-it-works.html" %}')[1]
+        # The selectors alone: each Jinja comment and each body of declarations taken out, and so no figure in them.
+        selectors = re.sub(r"\{[^{}]*\}", " ", re.sub(r"\{#.*?#\}", " ", rules, flags=re.S))
+        named = set(re.findall(r"\.(-?[A-Za-z_][\w-]*)", selectors))
+        page = self.page()
+        (diagram,) = [part for part in page.one("main").children if not isinstance(part, str)][1:2]
+        inside = {id(diagram), *(id(element) for element in diagram.all())}
+        outside = [element for element in page.all() if id(element) not in inside]
+        self.assertTrue(named, "no class was read from the diagram's rules")
+        self.assertEqual(
+            sorted({f"{element.tag}.{kind}" for element in outside for kind in element.classes() if kind in named}),
+            [],
+        )
+
     def test_a_key_along_its_foot_names_a_check_a_step_a_way_off_and_the_chosen_path(self):
         flow = self.flow(self.page())
         (key,) = [element for element in flow.all() if "key" in element.classes()]
@@ -279,6 +302,31 @@ class TheDiagramOnScreen(unittest.TestCase):
         finally:
             context.close()
 
+    def test_with_scripts_off_the_sentence_on_the_examples_is_not_shown(self):
+        context, page = open_page(DESKTOP, scripts=False)
+        try:
+            sentence = page.get_by_text("Each assumes a count every day, no large loss, and a complete snapshot.")
+            self.assertEqual(sentence.count(), 1)
+            self.assertFalse(sentence.is_visible())
+        finally:
+            context.close()
+
+    def test_at_1366_by_657_breaks_out_s_verdict_can_be_read_whole(self):
+        context, page = open_page(SHORT)
+        try:
+            seen = page.locator(".examples").evaluate(
+                """examples => {
+                  window.scrollTo(0, examples.parentElement.getBoundingClientRect().top + window.scrollY);
+                  const verdict = document.querySelector('.trace[data-example="breakout"] .verdict');
+                  const box = verdict.getBoundingClientRect();
+                  return {top: box.top, bottom: box.bottom, window: window.innerHeight};
+                }"""
+            )
+            self.assertGreaterEqual(seen["top"], 0, "the verdict's head is above the window")
+            self.assertLessEqual(seen["bottom"], seen["window"], "the verdict's foot is below the window")
+        finally:
+            context.close()
+
 
 class TheExamples(unittest.TestCase):
     def setUp(self):
@@ -309,8 +357,6 @@ class TheExamples(unittest.TestCase):
                 self.assertIn(words, text)
 
     def test_when_the_page_opens_breaks_out_is_chosen_its_path_lit_to_on_the_board_and_its_figures_shown(self):
-        board = read_json(SHARED.board_file())
-        (band,) = [band for band in bands_of(board) if band.below is None or 4200 < band.below][:1]
         self.assert_chosen(
             "Breaks out",
             [
@@ -320,7 +366,7 @@ class TheExamples(unittest.TestCase):
                 "520 ÷ 2 = 260",
                 "260 ÷ 30 = 8.67",
                 "(260 − 30) × 2 = 460, needs 20",
-                f"{band.label}, not held",
+                "3k–10k, not held",
                 "On the board",
             ],
             None,

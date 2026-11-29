@@ -602,6 +602,36 @@ class TheRanksMarks(ChartTest):
             with self.subTest(tried):
                 self.assertEqual(misnamed(chart), [])
 
+    def test_a_rank_s_mark_lies_as_far_from_its_dot_with_the_script_as_without_it(self):
+        """The gap from a mark's near edge to the centre of the dot it sits beside: with scripts off the build's mark
+        is set to the right of its first dot, and with them on the script sets it to the right or the left of one of
+        its dots, level with it. Both are read on 25 November, at each size."""
+        self.write_board(
+            {
+                **read_json(self.board_file()),
+                "rows": read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"],
+            }
+        )
+        with self.run_chart() as browser:
+            for width, height, touch in SIZES:
+                with self.subTest(width=width):
+                    off = self.baseline(browser, width, touch, scripts=False, height=height)
+                    built = off.evaluate(MARKS)
+                    off.context.close()
+                    on = self.baseline(browser, width, touch, height=height)
+                    drawn = on.evaluate(MARKS)
+                    on.context.close()
+                    without = [mark["box"][0] - built["dots"][mark["ranks"][0] - 1]["x"] for mark in built["marks"]]
+                    within = []
+                    for mark in drawn["marks"]:
+                        box, level = mark["box"], [drawn["dots"][rank - 1] for rank in mark["ranks"]]
+                        level = [dot for dot in level if abs((box[1] + box[3]) / 2 - dot["y"]) <= 1]
+                        sides = [box[0] - dot["x"] if box[0] >= dot["x"] else dot["x"] - box[2] for dot in level]
+                        within.append(min(side for side in sides if side >= 0))
+                    self.assertGreater(len(without), 0)
+                    for gap_on in within:
+                        self.assertAlmostEqual(gap_on, without[0], delta=1, msg=f"{within} with, {without} without")
+
     def test_no_mark_meets_another_mark_or_another_of_the_charts_labels_and_each_stays_in_the_card(self):
         """Tried on `GUIDE` too, where the place a mark takes first, to the right of its dot, meets the "10×" label."""
         for tried, _, chart in self.charts(boards=(*NEWEST, GUIDE)):

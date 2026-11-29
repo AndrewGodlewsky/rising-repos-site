@@ -152,6 +152,33 @@ class TheFocus(CalendarTest):
                 self.assertEqual(on_board[:3], [True, "solid", "2px"])
 
 
+class TheHover(CalendarTest):
+    """#149: the rule that takes an empty board's solid edge away weighed as a class more than `.cal a:hover`, so
+    under the pointer an empty board's cell showed no edge, where every other link of the calendar draws
+    `inset 0 0 0 1px` in `--text`."""
+
+    def test_under_the_pointer_an_empty_board_s_cell_shows_the_same_edge_as_a_board_s(self):
+        shadow = "(element) => getComputedStyle(element).boxShadow"
+        text = """() => { const probe = document.createElement('i'); probe.style.color = 'var(--text)';
+          document.body.append(probe); const color = getComputedStyle(probe).color; probe.remove(); return color; }"""
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme), served(self.out) as site, chrome() as browser:
+                context = browser.new_context(viewport={"width": DESKTOP, "height": 900})
+                page = context.new_page()
+                page.emulate_media(color_scheme=scheme)
+                page.clock.set_fixed_time(published(self.out))
+                page.goto(f"{site}/{DAYS.removesuffix('index.html')}", wait_until="load")
+                edges = []
+                for day in (BOARD, EMPTY):
+                    cell = page.locator(f'.cal a[href="/days/{day}/"]')
+                    cell.hover()
+                    page.wait_for_timeout(300)  # past the edge's 150 ms transition
+                    edges.append(cell.evaluate(shadow))
+                colour = page.evaluate(text)
+                context.close()
+                self.assertEqual(edges, [f"{colour} 0px 0px 0px 1px inset"] * 2)
+
+
 class TheLegend(CalendarTest):
     def test_each_new_swatch_is_drawn_as_the_cell_it_names_in_both_themes_and_in_forced_colours(self):
         looks = [("light", "none"), ("dark", "none"), ("light", "active"), ("dark", "active")]

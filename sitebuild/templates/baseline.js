@@ -38,6 +38,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var named = marks.reduce(function (n, mark) { return n + mark.textContent.split(",").length; }, 0);
   var top = paths[1].getAttribute("d").split("M").length - 1;
   var others = [].slice.call(plot.querySelectorAll(".tick, .glabel, .axis"));
+  {# How far a mark sits from its dot's centre, which the stylesheet sets for the build's marks too (#210). #}
+  var offset = parseFloat(getComputedStyle(plot).getPropertyValue("--mark-gap"));
   {# How far a dot's centre is from a box, [left, top, right, bottom], 0 inside it. #}
   function gap(b, dot) {
     return Math.hypot(dot.x - Math.min(Math.max(dot.x, b[0]), b[2]), dot.y - Math.min(Math.max(dot.y, b[1]), b[3]));
@@ -74,27 +76,27 @@ document.addEventListener("DOMContentLoaded", function () {
       mark.textContent = g.map(function (dot) { return rows[dot.i].children[0].textContent; }).join(", ");
       mark.style.transform = "none";
       var w = mark.offsetWidth, h = mark.offsetHeight, across = g.slice().sort(function (a, b) { return b.x - a.x; });
-      var tries = across.map(function (dot) { return [dot.x + 10, dot.y - h / 2]; }).concat(
-        across.reverse().map(function (dot) { return [dot.x - 10 - w, dot.y - h / 2]; }));
-      function clear(at) {
-        var b = [at[0], at[1], at[0] + w, at[1] + h];
+      var tries = across.map(function (dot) { return [dot.x + offset, dot.y - h / 2]; }).concat(
+        across.reverse().map(function (dot) { return [dot.x - offset - w, dot.y - h / 2]; }));
+      function clear(spot) {
+        var b = [spot[0], spot[1], spot[0] + w, spot[1] + h];
         return b[0] >= bounds[0] && b[1] >= bounds[1] && b[2] <= bounds[2] && b[3] <= bounds[3] &&
           dots.every(function (dot) { return gap(b, dot) >= radius; }) &&
           taken.every(function (t) { return t[2] <= b[0] || b[2] <= t[0] || t[3] <= b[1] || b[3] <= t[1]; });
       }
-      function own(at) {
-        var b = [at[0], at[1], at[0] + w, at[1] + h], mine = Infinity, theirs = Infinity;
+      function own(spot) {
+        var b = [spot[0], spot[1], spot[0] + w, spot[1] + h], mine = Infinity, theirs = Infinity;
         dots.forEach(function (dot) {
           if (g.indexOf(dot) >= 0) mine = Math.min(mine, gap(b, dot));
           else theirs = Math.min(theirs, gap(b, dot));
         });
         return mine <= theirs;
       }
-      var at = tries.filter(function (t) { return clear(t) && own(t); })[0] || tries.filter(clear)[0] ||
-        [g[0].x + 10, g[0].y - h / 2];
-      taken.push([at[0], at[1], at[0] + w, at[1] + h]);
-      mark.style.left = at[0] + "px";
-      mark.style.top = at[1] + "px";
+      var spot = tries.filter(function (t) { return clear(t) && own(t); })[0] || tries.filter(clear)[0] ||
+        [g[0].x + offset, g[0].y - h / 2];
+      taken.push([spot[0], spot[1], spot[0] + w, spot[1] + h]);
+      mark.style.left = spot[0] + "px";
+      mark.style.top = spot[1] + "px";
     });
     plot.classList.add("placed");
   }

@@ -103,6 +103,10 @@ sentence of a note, and everything else is 400.
 | 20 px | A heading within a page, and a board's date in the day bar, 28 px from 768 px up |
 | 36 px | A page's title, 56 px from 768 px up |
 
+A label in capitals, such as a stage, a branch, the key's title, or a heading
+over the examples on How it works, is in Rising Mono at 500 with
+`letter-spacing: 0.08em`, so that its capitals stand apart (#223).
+
 The site's own words keep to the characters the two faces hold, which
 `CHARACTERS` in `sitebuild/fonts/characters.py` names. A new symbol in a heading
 or a label is drawn in the fallback face until the faces are cut again, and
@@ -118,6 +122,9 @@ that file's docstring says how.
 - Running text keeps a measure: 640 px for an opening line, a notice, or a
   note; 680 px for How it works' note on the type, and 62 characters in a box
   of its diagram; 760 px for the notes above the rows and About this board.
+- How it works' diagram sets its spine 31 px in from the column's edge, with
+  every mark, arrowhead, and line on it, and indents a box's words, and a way
+  off on a phone, 52 px, so that they clear the marks (#223).
 
 ### Shape
 

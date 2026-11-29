@@ -12,7 +12,9 @@
 
 {# The plot. The SVG stretches to the box; its dots are zero-length strokes with round caps and its lines keep their
    width, so both stay true at any shape. Every label is HTML placed by percentage, at its own size. #}
-.plot { position: relative; height: 260px; margin: 28px 8px 48px 40px; }
+{# `--mark-gap` is how far a rank's mark sits from its dot's centre, set here alone: the build's marks take it in
+   their `transform`, and the script reads it to set the marks it places (#210). #}
+.plot { --mark-gap: 10px; position: relative; height: 260px; margin: 28px 8px 48px 40px; }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plot .grid line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .plot .guide { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -36,7 +38,7 @@
 {# On a phone "own pace" sits beside its dashed line, below and to the right of it, where no other label is (#34);
    from 768px it is at the line's end, as every guide's label is. #}
 .plot .glabel.own { left: var(--bx); top: var(--by); transform: translate(6px, 0); color: var(--text-2); }
-.plot .rk { transform: translate(10px, -50%); text-shadow: 0 0 2px var(--surface), 0 0 4px var(--surface), 0 0 6px var(--surface); color: var(--accent); font-weight: 500; font-size: 12px; }
+.plot .rk { transform: translate(var(--mark-gap), -50%); text-shadow: 0 0 2px var(--surface), 0 0 4px var(--surface), 0 0 6px var(--surface); color: var(--accent); font-weight: 500; font-size: 12px; }
 
 {# The field that finds a repository on the chart (#29): its label, with how many names match at the line's end,
    above a box that takes the board's search box's look. #}
