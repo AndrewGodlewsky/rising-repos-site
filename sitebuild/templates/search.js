@@ -1,5 +1,9 @@
 {# Archive search client for /search/ (#242): sends no request until the reader submits a query or opens a shared
-   search address with query parameters, and renders every owner-written field through textContent alone (P5, P6). #}
+   search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
+   The query service answers a search with no words with nothing, so a search without words sends no request and says
+   to type a word, in place of saying that the archive holds nothing, and drops the answer to a search still on its
+   way (#306). The status line's first words are the template's, read once here, so that they are written in one
+   place (C17). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -12,6 +16,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   var token = 0;
+  var firstStatus = status.textContent;
+  var TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own.";
 
   function make(tag, className, text) {
     var element = document.createElement(tag);
@@ -109,19 +115,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function run(page, updateUrl) {
     var params = currentParams(page);
-    if (!params.get("q") && !params.get("lang") && !params.get("since")) {
-      clear(results);
-      clear(pager);
-      pager.hidden = true;
-      status.textContent = "Enter words or choose a language, then press Search.";
-      if (updateUrl && location.search) window.history.replaceState(null, "", location.pathname);
-      return;
-    }
     if (updateUrl) {
-      var nextSearch = "?" + params.toString();
+      var nextSearch = params.toString() ? "?" + params.toString() : "";
       if (nextSearch !== location.search) {
         window.history.replaceState(null, "", location.pathname + nextSearch);
       }
+    }
+    if (!params.get("q")) {
+      ++token;
+      clear(results);
+      clear(pager);
+      pager.hidden = true;
+      status.textContent = params.get("lang") || params.get("since") ? TYPE_A_WORD : firstStatus;
+      return;
     }
     var apiParams = new URLSearchParams(params.toString());
     apiParams.set("format", "json");

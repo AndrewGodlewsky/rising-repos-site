@@ -177,7 +177,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   509,214 bytes, 40,786 under the limit; the root is 360,154, History 90,749,
-  Baseline 139,715, Search 60,565, How it works 70,942, For agents 51,745, the
+  Baseline 139,715, Search 60,748, How it works 70,942, For agents 51,745, the
   heaviest month's page, September 2026's, 72,258 (#320), and the not-found
   page 47,627, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
