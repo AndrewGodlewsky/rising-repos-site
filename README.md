@@ -116,9 +116,12 @@ What every page holds to, each checked by a test in `tests/`:
   description of its own: a board day's names its board day, the root's
   names the newest, and the not-found page keeps the site's own. Every page
   but the not-found page, which is served at every address that holds none,
-  names its canonical address in `<link rel="canonical">` and `og:url`. The
-  root's is the newest board day's own page, which shows the same board, so
-  the two are one page to a search engine. A board day's page and the root
+  names its own address as canonical in `<link rel="canonical">` and
+  `og:url`, the root among them. The root once named the newest board day's
+  page, which shows the same board (#35). But links from outside the site
+  point at the root, and the sitemap lists it, so it names itself and keeps a
+  place of its own in search indexes, while each board day's page keeps its
+  own address for good (#313). A board day's page and the root
   name that board day's image, and every other page the newest board day's.
   Each address is whole, on `https://risingrepos.com` (`SITE` in
   `sitebuild/__init__.py`), since a crawler reads it away from the page; the

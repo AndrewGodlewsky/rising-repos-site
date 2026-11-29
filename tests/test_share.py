@@ -94,10 +94,11 @@ class TheTitles(BuildTest):
 
 
 class TheCanonical(BuildTest):
-    def test_the_root_and_the_newest_board_days_page_declare_the_same_canonical_the_board_days_own(self):
+    def test_the_root_declares_its_own_address_and_the_newest_board_days_page_its_own(self):
+        """The root is the address links from outside the site point at, and the sitemap lists it, so it names
+        itself rather than the board day it shows today (#313)."""
         pages = self.build_pages()
-        own = f"{SITE}/days/{NEWEST}/"
-        for path in (BOARD, board_day_page(NEWEST)):
+        for path, own in ((BOARD, f"{SITE}/"), (board_day_page(NEWEST), f"{SITE}/days/{NEWEST}/")):
             with self.subTest(path):
                 self.assertEqual(canonicals(pages[path]), [own])
                 self.assertEqual(card(pages[path])["og:url"], [own])
