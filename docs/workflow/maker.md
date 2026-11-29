@@ -17,8 +17,8 @@ things that hold for every stage, which you follow. The run marks the stage
 with `sitework stage build`, and you do not.
 
 You hand back, and no more: the verdict, the address of the plan's comment,
-the pull request's number, the branch's head, and the file of the workflow's
-faults you met. For Needs data or Needs the owner, hand back a file of the
+the pull request's number, the branch's head, the last lines
+`sitework check` printed, and the file of the workflow's faults you met. For Needs data or Needs the owner, hand back a file of the
 stop's words in place of the pull request, and the run stops the issue
 ("Build" in the workflow's document says how). For Needs the keeper, ask the
 keeper first, as "The verdict" below says.
@@ -172,7 +172,8 @@ pull request's job runs every test, once (the owner, 26 November 2026).
    `sitework pictures --query <query> --out <folder>`, with the folder
    outside the checkout, commit them to a prototype branch, and link them
    from the body by the commit's whole name (#229).
-3. Hand back. The run waits for the pull request's job.
+3. Hand back. The run starts the reviewer and waits for the pull
+   request's job beside it.
 
 ## A mend, and a retry
 

@@ -418,6 +418,11 @@ sentence is one more thing to keep in step.
 
 The owner agreed this section on 23 November 2026.
 
+**Since.** On 29 November 2026 the reviewer is started as soon as the pull
+request is open, beside its job, and reads the job's result last, so that
+the review no longer waits seven to ten minutes for the job (#295). It is
+read-only since the same day (#288).
+
 One fresh agent that did not write the change, started once the check has
 passed. It is the one place after the build where an agent's judgement is
 used: the check has already decided whatever a script can.

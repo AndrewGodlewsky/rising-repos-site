@@ -75,12 +75,13 @@ step here leaves a choice open.
    does not throw away (#96).
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
-lower case: `build`, `check`, `review`, `ship`, `confirm`, `mend`, or
-`look back`. The digest tells the stages apart by it. The run
+lower case: `build`, `review`, `ship`, `confirm`, `mend`, or `look back`.
+The digest tells the stages apart by it. The run
 marks every stage, also one that a fresh agent carries out, and marks it
 before it starts that agent: the agent does not mark its own stage (#161,
-#165). A run before 29 November 2026 marked `shape` as well, which the
-maker now does inside `build` (#287).
+#165). A run before 29 November 2026 marked `shape` and `check` as well:
+the maker now shapes and checks inside `build`, and the run waits for the
+pull request's job inside `review` (#287, #295).
 
 Five things hold for every stage:
 
@@ -185,8 +186,8 @@ does not. Give it the issue's number, the folder of the checkout, on the
 feature's branch, and [its brief](maker.md), with this document's "What the
 run trusts" and the five things that hold for every stage. Give it none of
 your own reasoning. It hands back the verdict, the address of the plan's
-comment, the pull request's number, the branch's head, and the file of the
-workflow's faults it met.
+comment, the pull request's number, the branch's head, the last lines
+`sitework check` printed, and the file of the workflow's faults it met.
 
 For Needs data and Needs the owner it hands back a file of the stop's words
 in place of the pull request. Carry those out yourself with `sitework stop`,
@@ -205,13 +206,22 @@ change from the branch.
 
 ## Check
 
-Wait for the pull request's job: `sitework job`. It waits until the job has
-ended, also when GitHub has not listed the job yet, and its JSON names the
-run of each check. The job runs every test, once: the owner chose on 26
-November 2026 not to run the suite on the machine first, since it had taken
-eight minutes there and then seven again on GitHub, and the browser it
-drives had twice been stopped for the machine's low memory. When a check
-fails, send it to the maker, also a test the change did not touch.
+Once the maker hands back the pull request, start the reviewer at once
+(below, "Review"), and then wait for the pull request's job:
+`sitework job`. The review does not need the job's result until it writes
+its verdict, so the two go side by side, where the run had waited seven to
+ten minutes for the job before the review began (#295). `sitework job`
+waits until the job has ended, also when GitHub has not listed the job yet,
+and its JSON names the run of each check. The job runs every test, once:
+the owner chose on 26 November 2026 not to run the suite on the machine
+first, since it had taken eight minutes there and then seven again on
+GitHub, and the browser it drives had twice been stopped for the machine's
+low memory.
+
+When a check fails, send it to the maker, also a test the change did not
+touch. Once it has pushed, wait for the job again, and ask the reviewer to
+read the changes since. That is not the one second look that a
+`changes needed` allows: the job's failure was no finding of the review.
 
 A check that fails some of the time is a fault. When it is one of the
 agents' tests, the maker fixes it. When it is one of the owner's tests, and
@@ -225,10 +235,11 @@ when the test is one the change added.
 ## Review
 
 The run marks the stage with `sitework stage review` before it starts the
-reviewer, and the reviewer does not (#165).
+reviewer, and the reviewer does not (#165). The job is waited for inside
+this stage, as Check has it.
 
-One fresh agent that did not write the change, started once the check has
-passed.
+One fresh agent that did not write the change, started as soon as the pull
+request is open.
 
 1. Write the plan's text and the output of `sitework altered-tests` to
    files. When the change alters a page's markup or its CSS, write the
@@ -237,9 +248,10 @@ passed.
 2. Start one fresh agent. Give it [its brief](reviewer.md), the issue's
    number, the base and the head commit, the files, and the check's last
    lines. Give it none of your own reasoning.
-3. It posts its review on the issue, and changes nothing in the
-   repository: the maker adds any test the change needs. On
-   `Verdict: pass`, go on to Ship. A finding that does not block stands,
+3. It reads the job's result last, just before its verdict, and posts its
+   review on the issue. It changes nothing in the repository: the maker
+   adds any test the change needs. On `Verdict: pass`, with the job passed
+   on the head the review names, go on to Ship. A finding that does not block stands,
    and the run ships with it. Each one that a check could have found goes
    into the "Shipped" note, and the look back files it (#55).
 4. On `Verdict: changes needed`, send the review to the maker, which mends

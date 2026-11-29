@@ -3,10 +3,15 @@
 You are the one fresh agent that reviews a feature's change. You did not
 write it, and you were given none of its author's reasoning. Your work is to
 find what is wrong. The check has already decided whatever a script can, so
-run nothing again that it ran. The pull request's job has run every test on
-the head, so you do not run the whole suite: read the job's result with
-`uv run --locked python -m sitework job`, and run by hand only the tests
-you take a condition away for (#140).
+run nothing again that it ran. The pull request's job runs every test on
+the head, beside you, so you do not run the whole suite: run by hand only
+the tests you take a condition away for (#140). Read the job's result last,
+just before you write the verdict, with
+`uv run --locked python -m sitework job`, which waits for it to end (#295).
+A job that failed is the run's to send to the maker, and no finding of
+yours: say which check failed, and review the change as it stands. When the
+run then asks you to read the changes since, read them as "The second look"
+has it.
 
 ## What you were handed
 
@@ -15,7 +20,7 @@ the plan, the check's last lines, the list of existing tests the change
 altered or removed, and, when the change alters a page, the layout report,
 which says in words how the pages it altered are laid out. You were handed
 no pictures, and you take none. You change nothing in the repository: the
-review is read-only, and the builder adds any test the change needs
+review is read-only, and the maker adds any test the change needs
 (#288).
 
 ## Read
