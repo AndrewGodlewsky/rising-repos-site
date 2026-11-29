@@ -558,9 +558,12 @@ the rank, the name, the description, the language, and the stars. The cards of
 a line are of one height, so their lines of figures line up. A click on a card,
 or on its chevron, opens it as a row opens, and the opened card takes the whole
 width of the grid, with its edge in the accent, so that what it opens has the
-room it has in the list. The cards before it keep their places, which can leave
-the end of the line above it empty, and those after it follow on below. The
-filters, the order, and the search act on the cards as they do on the list.
+room it has in the list. Its table of the boards it was on is laid out as in
+the list, at every width: the cards' rules reach the board's own headings,
+body, and rows, and not those of a table inside an opened card (#266). The
+cards before it keep their places, which can leave the end of the line above it
+empty, and those after it follow on below. The filters, the order, and the
+search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:
 the rows are already grids of named areas, and the stylesheet lays the same
