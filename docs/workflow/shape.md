@@ -215,7 +215,8 @@ Four things hold for the rows of "How each is proven":
 - The run never applies `approved` and never files an idea. What is worth
   doing but lies outside the idea goes under Out of scope. An idea the
   owner directs is no exception: the owner applies `approved`, and the run
-  only claims the idea it was named ([README.md](README.md), "Start a run", and #218).
+  only claims the idea it was named ([README.md](README.md), "Start a run",
+  and #218).
 
 **The verdict**
 
@@ -230,8 +231,8 @@ Four things hold for the rows of "How each is proven":
 - **Needs the keeper.** The plan does not fit a number of `limits.json`,
   though Shape tried at least once to make it fit and measured the try. The
   Shape agent hands back its request beside the plan, and the run asks the
-  keeper ([README.md](README.md), "The keeper"). After `fits` or `grant`, edit the plan's
-  Verdict to Go, with the keeper's answer named under Budget
+  keeper ([README.md](README.md), "The keeper"). After `fits` or `grant`,
+  edit the plan's Verdict to Go, with the keeper's answer named under Budget
   (`sitework comment <issue> plan --file <file>`), and Build starts. After
   `try`, a fresh Shape agent measures each way the keeper named, revises the
   plan, and asks again.

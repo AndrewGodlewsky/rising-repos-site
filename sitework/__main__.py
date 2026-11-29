@@ -17,6 +17,10 @@ COMMANDS = {
     "close": ("sitework.issue", "Post what shipped, close the issue, and remove its branch"),
     "check": ("sitework.check", "Run every check a change has to pass"),
     "guard": ("sitework.guard", "Name each guarded path a change touches"),
+    "prose": (
+        "sitework.prose",
+        "Name each line of prose a change adds that breaks its paragraph's wrap or writes a size as `12px`",
+    ),
     "new-tests": ("sitework.newtests", "Show that each test a change adds fails on the commit before"),
     "criteria": ("sitework.criteria", "Show that each criterion of the plan has a proof that passes"),
     "altered-tests": ("sitework.altered", "List the existing tests a change altered or removed"),

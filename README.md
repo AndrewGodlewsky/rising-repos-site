@@ -622,7 +622,7 @@ across, against its recent pace, up, both on log scales, with the diagonals of
 its own pace, dashed, and of 3×, 10×, 100×, and 1,000×. The top ten are in the
 accent, and the first five are labelled with their ranks. With the script,
 the ranks' marks are set at the size the chart is drawn (#187): ranks whose
-dots are less than 12px apart share one mark, and each mark sits beside a dot
+dots are less than 12 px apart share one mark, and each mark sits beside a dot
 it names, to its right or else its left, where it covers no top-ten dot, meets
 no other label, stays in the card, and where it can has no other top dot
 nearer than its own. The marks wait, unseen, until they are set, and are set
@@ -632,10 +632,11 @@ the first of them, which on a desktop's wide chart can run a mark across the
 other dots it names. Each diagonal is
 labelled where it leaves the plot, except "own pace" on a phone (#34): there
 the dashed line and the 3× line can leave by the same corner, and the two
-labels printed on top of each other, so below 768px "own pace" sits beside
+labels printed on top of each other, so below 768 px "own pace" sits beside
 its line, 60% of the way along it, below and to the right of it, where a row
 is only when its recent pace is under its usual one. The axis's title stands
-4px higher on a phone, clear of the guides' labels on the plot's top edge. With the script,
+4 px higher on a phone, clear of the guides' labels on the plot's top edge.
+With the script,
 the dot nearest a mouse's pointer names its repository, its rank, its
 baseline, its recent pace, and its growth in a readout, each copied from its
 line in the table, and a click on it goes to that line. A tap, the keyboard,
@@ -652,12 +653,12 @@ another, and only the readout names a dot. The readout sits beside its dot,
 on the side where it fits, or over or under it where it fits on neither, as
 on a phone, and wraps a long name, so that it stays in the card. Under the chart,
 the table gives every repository in words, so the chart holds nothing a
-screen reader cannot reach. Below 768px a name's owner and its slash stand on
-a line of their own in the table, in `--text-3` at 13px, and the name starts
+screen reader cannot reach. Below 768 px a name's owner and its slash stand on
+a line of their own in the table, in `--text-3` at 13 px, and the name starts
 below, so that a name breaks at its slash and not inside a word (#147): only
 a single word wider than the column is broken to fit. The line break is
 generated content with empty alternative text, so the link and what a screen
-reader hears still read `owner/name` as one run. From 768px the owner is in
+reader hears still read `owner/name` as one run. From 768 px the owner is in
 the name's own ink and type again, on the name's line. `pace_chart` in
 `sitebuild/__init__.py` places the dots from the file's own numbers: the
 usual pace is the divisor the file gives, and the recent pace its recent

@@ -317,10 +317,10 @@ Build is done when `sitework check --issue <issue>` passes on the machine.
 
 `sitework check --issue <issue>` runs every check, the cheapest first, and
 stops at the first that fails: the lint, the format, white space, the
-guarded paths, the tests of the files the change adds or edits (the agents'
-and the owner's), that each new test fails on the commit before, and that
-each criterion has a proof that passes. It reads the change from what is
-committed, so commit first.
+prose, the guarded paths, the tests of the files the change adds or edits
+(the agents' and the owner's), that each new test fails on the commit
+before, and that each criterion has a proof that passes. It reads the
+change from what is committed, so commit first.
 
 It runs no other test. The pull request's job runs every test, and the
 owner chose on 26 November 2026 to run the suite once, there, and not on the

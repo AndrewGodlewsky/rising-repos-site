@@ -20,6 +20,7 @@ PYTHON = (sys.executable, "-m")
 LINT = (*PYTHON, "ruff", "check", ".")
 FORMAT = (*PYTHON, "ruff", "format", "--check", ".")
 WHITE_SPACE = ("git", "diff", "--check", "origin/main...HEAD")
+PROSE = (*PYTHON, "sitework", "prose")
 GUARD = (*PYTHON, "sitework", "guard")
 AGENTS = (*PYTHON, "unittest", "discover", "-s", "tests")
 THE_REST = ("the agents' tests, each file named",)  # stands for that command below, whichever files it names
@@ -59,11 +60,15 @@ class TheCheck(unittest.TestCase):
 
     def test_it_runs_every_check_of_a_change_the_cheapest_first(self):
         code, _ = self.check()
-        self.assertEqual((code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, GUARD, THE_REST, OWNERS, NEW]))
+        self.assertEqual(
+            (code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, PROSE, GUARD, THE_REST, OWNERS, NEW])
+        )
 
     def test_the_criteria_are_checked_last_and_only_when_an_issue_is_given(self):
         code, _ = self.check("--issue", "12")
-        self.assertEqual((code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, GUARD, NEW_OF_ISSUE, CRITERIA]))
+        self.assertEqual(
+            (code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, PROSE, GUARD, NEW_OF_ISSUE, CRITERIA])
+        )
 
     def test_with_an_issue_only_the_test_files_the_change_touches_run_on_the_machine(self):
         # The owner chose on 26 November 2026 that a feature's check run the tests of the files its change adds or
@@ -107,7 +112,9 @@ class TheCheck(unittest.TestCase):
         ]
         code, _ = self.check("--issue", "12")
         allowing = (*GUARD, "--allow", "pyproject.toml", "uv.lock", "docs/adr/*")
-        self.assertEqual((code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, allowing, NEW_OF_ISSUE, CRITERIA]))
+        self.assertEqual(
+            (code, self.steps_run()), (0, [LINT, FORMAT, WHITE_SPACE, PROSE, allowing, NEW_OF_ISSUE, CRITERIA])
+        )
         self.assertEqual(self.comments.mock_calls, [mock.call(12, "the-owner")])
 
     def test_with_an_issue_the_guard_lets_through_what_the_owner_allowed_on_a_partner_of_its_group(self):
@@ -143,7 +150,7 @@ class TheCheck(unittest.TestCase):
     def test_it_stops_at_the_first_step_that_fails_and_shows_what_that_step_printed(self):
         self.failing = {GUARD: "uv.lock: a dependency\nAGENTS.md: the workflow's own scripts and documents"}
         code, lines = self.check()
-        self.assertEqual((code, self.steps_run()), (1, [LINT, FORMAT, WHITE_SPACE, GUARD]))
+        self.assertEqual((code, self.steps_run()), (1, [LINT, FORMAT, WHITE_SPACE, PROSE, GUARD]))
         self.assertEqual(lines[-2:], ["uv.lock: a dependency", "AGENTS.md: the workflow's own scripts and documents"])
 
     def test_it_prints_a_line_as_each_step_starts_and_one_as_it_ends_with_how_long_it_took(self):
@@ -178,6 +185,7 @@ class TheCheck(unittest.TestCase):
                 "the lint",
                 "the format",
                 "white space",
+                "the prose",
                 "the guarded paths",
                 "the agents' tests the change touches",
                 "the owner's tests the change touches",
