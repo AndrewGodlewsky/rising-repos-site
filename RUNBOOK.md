@@ -139,6 +139,7 @@ sets the Pages branch, is a row here.
 | File | Before go-live | After go-live |
 | --- | --- | --- |
 | `.github/workflows/deploy.yml` | `PAGES_BRANCH: preview` | `PAGES_BRANCH: main` |
+| `.github/workflows/deploy.yml` | `INDEXNOW_SITE: https://preview.risingrepos.pages.dev` | `INDEXNOW_SITE: https://risingrepos.com` |
 | `.github/workflows/stale-check.yml` | `default: https://preview.risingrepos.pages.dev/` | `default: https://risingrepos.com/` |
 | `.github/workflows/stale-check.yml` | `DEFAULT_ADDRESS: https://preview.risingrepos.pages.dev/` | `DEFAULT_ADDRESS: https://risingrepos.com/` |
 | `.github/workflows/site-eval.yml` | `default: https://preview.risingrepos.pages.dev/` | `default: https://risingrepos.com/` |
@@ -231,6 +232,11 @@ November 2026.
   `crawlhints_enabled` as `true`
   (`GET /zones/<zone>/flags/products/cache/changes`).
 - **How it is undone:** turn it off in the same place.
+- **What it does here:** most likely nothing. Cloudflare says it pings
+  IndexNow on a cache MISS, and every page of the site answers
+  `cf-cache-status: DYNAMIC`. So the deploy job tells IndexNow of the newest
+  board day's pages itself (#316, README.md, "The workflow"), and Crawler Hints
+  is left on, since it costs nothing.
 
 ### Google's verification record
 

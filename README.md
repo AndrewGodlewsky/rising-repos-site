@@ -979,7 +979,7 @@ job that holds the Cloudflare credential.
 | Job | Runs on | What it does | What it can reach |
 | --- | --- | --- | --- |
 | `build` | Every pull request, and every push to `main` | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`) unless the push is a merge whose tree its pull request's own job checked and passed, builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
-| `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247), leaves the upload to a newer push if `main` has moved on, and uploads with wrangler | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
+| `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247) and the IndexNow key at the site's root (#316), leaves the upload to a newer push if `main` has moved on, uploads with wrangler, and then tells IndexNow of the newest board day's pages | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
 
 The deploy job runs wrangler with
 `npm exec --ignore-scripts --before=<date> --package=wrangler@<version>`. The
@@ -987,6 +987,23 @@ version is pinned in the workflow, npm resolves every package that wrangler
 pulls in as the registry stood on that date, and no package's install script
 runs. Node is the runner image's own. Every action in the workflow is pinned to
 a full commit SHA. `tests/test_workflow.py` checks each of these.
+
+**Telling IndexNow.** Bing, and the engines that share IndexNow's pings, learn
+of a new board day from the deploy job (#316). Cloudflare's Crawler Hints was
+tried first (#159), but Cloudflare says it pings on a cache MISS and names no
+other trigger, and every page of the site answers `cf-cache-status: DYNAMIC`,
+so it most likely told IndexNow of nothing. Before the upload, the job writes
+the key into `/<key>.txt` at the site's root, where IndexNow reads it back. The
+key is public by design and is no credential (C6), and the job writes the file
+itself so that a data push cannot change it. After each upload to production,
+it sends IndexNow the four pages a new board day changes, the ones the sitemap
+stamps with its publish time: `/`, `/days/`, `/baseline/`, and the newest
+`/days/<board day>/`, whose date it reads from the artifact's `latest.json` and
+uses only once it is a date. IndexNow's answer says that it has the addresses,
+and nothing of when Bing crawls them. A refusal, or a ping that cannot be sent,
+is a warning in the log and never fails the job. Both steps are short Python
+scripts written in the workflow and run by the runner's own `python3`, so the
+job still runs nothing from the repository's files (C7).
 
 **Pushes close together.** However many there are, their builds run at the
 same time and can finish in any order. Their uploads take turns, in the
