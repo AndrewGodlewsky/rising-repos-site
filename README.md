@@ -402,7 +402,13 @@ band buttons are a grid as wide as the toolbar, under All and New: three
 columns, so that six buttons lie in two lines of three of one width, or two
 when two or four bands are held back, so that no button lies alone on a line,
 as "30k+" did (#32). From 768 px up they are one row, each as wide as its
-label. The filter says
+label. The language and order menus are sized by the layout, and not by their
+options, so that a board that lists a long language lies as any other does
+(#185). On a phone they are one row of two equal halves, as wide as the search
+box over them. From 768 px up the language menu is 150 px wide, and the order
+menu, whose options are the same on every board, is as wide as its longest. A
+name too long for its menu ends in an ellipsis there, and the open list shows
+it whole. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched), and under it one

@@ -155,7 +155,11 @@ Below 768 px the filter's star bands are a grid of two or three columns, as
 wide as the toolbar, so that no button is left alone on a line (#32). From
 768 px up the board's search leaves the filter for the day bar, so that on a
 window 1,200 px wide or more the filter keeps one row whatever languages a
-board lists (#213). A board's cards lie as many to a line as fit at 280 px or
+board lists (#213). A control whose options come from the data is given its
+width by the layout, so that the filter lies alike on every board: below
+768 px the language and order menus share one row in equal halves, and from
+768 px up the language menu is 150 px wide, and a name longer than that ends
+in an ellipsis (#185). A board's cards lie as many to a line as fit at 280 px or
 wider, 16 px apart: three in the site's column of 1,200 px, two at a 768 px
 window, and one on a phone (#227).
 

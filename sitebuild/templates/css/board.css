@@ -28,7 +28,15 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    one row again. #}
 #bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; }
 #bands:has(> [hidden] ~ [hidden]):not(:has(> [hidden] ~ [hidden] ~ [hidden])), #bands:has(> [hidden] ~ [hidden] ~ [hidden] ~ [hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.toolbar select { padding-right: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); height: 38px; }
+{# A menu is as wide as its longest option unless it is given a width, and the language menu's options are the
+   board's languages, so the filter lay differently on a day that listed a long one (#185). So the layout sizes the
+   two menus. On a phone each starts from 40% of the row, which with the gap leaves too little for the view's switch
+   after them, so it keeps a line of its own, and the two grow to share the row in equal halves, as wide as the
+   search box over them. From 768 px up the language menu is 150 px wide and the order menu, whose options are the
+   same on every board, as wide as its longest. A name too long for its menu ends in an ellipsis, which needs the
+   line kept whole, and the open list shows it in full. #}
+.toolbar select { padding-right: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); height: 38px; flex: 1 1 40%; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+#language { width: 150px; }
 .toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
 .filtered-none { padding: 24px 0; color: var(--text-2); border-top: 1px solid var(--line); }
 {# Its one button, which clears the view (#33): the filter's own control, with the edge of a field that can be pressed. #}
