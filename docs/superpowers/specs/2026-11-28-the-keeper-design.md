@@ -202,7 +202,9 @@ the new kind `Site workflow: keeper`.
 
 ### What the keeper reads and checks
 
-- Its brief and its charter, in `docs/workflow/keeper.md`.
+- Its brief, in `docs/workflow/keeper.md`, and its charter, which moved to
+  `docs/workflow/keeper-charter.md` on the same day so that the feedback
+  loop never changes it (ADR 0012).
 - `limits.json`, with each number's reason and its past rulings.
 - The issue, its plan, and the thread.
 - It measures for itself what it can: `sitework weigh` on the branch, once the

@@ -92,7 +92,8 @@ names, and read round the lines a search finds, not whole files.
    anywhere, or met a security control's refusal. The loop may not change
    alone: a workflow under `.github/`; a dependency (`pyproject.toml`,
    `uv.lock`, `.python-version`, `uv.toml`); a file already in
-   `owner_tests/`; `tests/test_page_weight.py`; the site eval under
+   `owner_tests/`; `tests/test_page_weight.py`; `limits.json` and
+   `tests/test_limits.py`; the site eval under
    `evals/site/`; the tests that hold a workflow, the eval, or the rule on
    credentials (`tests/test_workflow.py`, `tests/test_site_eval*.py`,
    `tests/test_runbook.py`, `tests/test_stale_check.py`,
@@ -103,8 +104,14 @@ names, and read round the lines a search finds, not whole files.
    (`docs/feedback-loop/`, `evals/feedback-loop/`), its own script
    (`sitework/loop.py` and its tests), `sitework/rules.py`,
    `sitework/guard.py`, or `site-data/`: a fix that needs one of those
-   needs the owner too, and the question says so. Everything else the loop
-   may change alone, the standards and the decision records among it.
+   needs the owner too, and the question says so. The keeper's charter,
+   `docs/workflow/keeper-charter.md`, is one of those. The rest of the
+   keeper's own brief and scripts (`docs/workflow/keeper.md`,
+   `sitework/keeper.py`, `sitework/limits.py`, and
+   `tests/test_sitework_keeper.py`) asks the keeper and not the owner, so
+   `needs_owner` stays false for it: the run asks the keeper once the
+   group's commit is in. Everything else the loop may change alone, the
+   standards and the decision records among it.
 5. **The verdict**, one of five:
    - `fix`: worth it, and done in this run.
    - `defer`: worth it, and not in this run. The reason says why: most

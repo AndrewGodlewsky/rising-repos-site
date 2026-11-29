@@ -454,7 +454,7 @@ def granted_on(head: str, numbers) -> bool:
     grant asks the keeper again, and a commit this checkout does not hold grants nothing (#261)."""
     owner = issue.owner()
     for number in numbers:
-        for commit in keeper.approved(issue.comments(number, owner)):
+        for commit in keeper.granted_commits(issue.comments(number, owner)):
             try:
                 if not shell.git("diff", "--name-only", commit, head, "--", *rules.KEEPER_OWN).strip():
                     return True
@@ -649,7 +649,7 @@ def close(number: int, pull: int, run: str, text: str) -> int:
     still = [f"#{one['number']}" for one in members(number) if one["state"] == "open"]
     if still:
         refused.append(f"#{number} leads {', '.join(still)}, still open, and closes after them")
-    if keeper.approved(said) and not merge:
+    if keeper.granted_commits(said) and not merge:
         refused.append(f"GitHub has not named the merge commit of #{pull}, which the keeper's ruling reads")
     if refused:
         for why in refused:

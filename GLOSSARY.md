@@ -333,13 +333,15 @@ _Avoid_: protected file, locked file
 The agent that guards the site's limits for its readers. A run whose change
 cannot fit a number of `limits.json` asks it for room on the issue's thread,
 and a fresh one answers each round. It decides the size and speed numbers
-itself, and the owner is told after.
+itself, and the owner is told after. The feedback loop asks it too, before
+it changes the keeper's own brief and scripts.
 _Avoid_: guardian, gatekeeper, approver
 
 **Grant**:
 The keeper's answer that moves a number of `limits.json`: the number's key
 and its new value, which the run copies into the file, and which the merge
-holds the change to.
+holds the change to. A grant of a change to the keeper's own files moves no
+number, and is of the one commit the keeper read.
 _Avoid_: exception, waiver, approval
 
 **Ruling**:

@@ -1237,7 +1237,9 @@ A script holds what the loop may change. Alone it changes the workflow's
 scripts, documents, and tests, the standards, and the decision records. A
 change to a workflow, a dependency, a limit, or one of the owner's tests
 is asked of the owner, and its own guidelines, its calibration, and its
-guard it never changes. What a run would change about the loop itself is
+guard it never changes. A change to the keeper's own brief and scripts asks
+the keeper, as a feature that cannot fit a limit does, and the keeper's
+charter is the owner's alone. What a run would change about the loop itself is
 filed as one issue labelled `loop feedback`, which the owner reads and acts
 on. Before the loop runs alone, the owner marks a dry run's verdicts on a
 fixed set of issues (`evals/feedback-loop/`), and its brief learns from

@@ -111,9 +111,9 @@ def waiting_change(said: list[dict]) -> str | None:
     return commit_of(talk(said)[-1]["body"]) if waiting(said) else None
 
 
-def approved(said: list[dict]) -> list[str]:
-    """Each commit the keeper granted as a change to its own files, oldest first. A grant approves the commit of the
-    request it answered, and no other: one the keeper sent back with `try` is approved by nothing."""
+def granted_commits(said: list[dict]) -> list[str]:
+    """Each commit the keeper granted as a change to its own files, oldest first. A grant is of the commit of the
+    request it answered, and no other: one the keeper sent back with `try` is granted by nothing."""
     found, commit = [], None
     for comment in talk(said):
         if rules.kind_of(comment["body"]) == REQUEST:
@@ -160,7 +160,7 @@ def status(said: list[dict]) -> dict:
         "verdict": last,
         "waiting": waiting(said),
         "grants": grants(said),
-        "approved": approved(said),
+        "commits": granted_commits(said),
         "next": step,
     }
 
@@ -238,7 +238,7 @@ def file_change_ruling(number: int, said: list[dict], merge: str) -> str | None:
     feedback issue and the loop merged: which files the merge changed, the commit the keeper read, and the grant,
     quoted. The owner is told after, and revokes it there (the owner, 28 November 2026, on #261). None when the
     keeper granted no change on the issue, or when the merge changed none of its files after all."""
-    given = approved(said)
+    given = granted_commits(said)
     if not given:
         return None
     title = f"Keeper ruling on #{number}"

@@ -617,6 +617,12 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
   `sitework keeper` refuses a sixth request. The count does not start again
   once the owner answers a stop: from then on a number moves on that issue
   only by the owner's `Allowed:` line.
+- **The feedback loop asks too**, before it changes the keeper's own brief
+  and scripts (`KEEPER_OWN` in `sitework/rules.py`), with a request that
+  names the commit of the change in place of a number, and the keeper grants
+  that commit alone (docs/feedback-loop/README.md, "Implement", step 4). The
+  charter, [keeper-charter.md](keeper-charter.md), is the owner's alone, and
+  the loop never changes it.
 
 ## Stopping for the owner
 

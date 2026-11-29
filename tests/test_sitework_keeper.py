@@ -221,11 +221,11 @@ class TheStatus(unittest.TestCase):
         talk += [asked(3), answered("grant", 4, "Grant: page_bytes 1050")]
         self.assertEqual(keeper.status(talk)["grants"], {"page_bytes": 1050})
 
-    def test_a_grant_of_a_change_approves_the_commit_its_request_named_and_no_other(self):
+    def test_a_grant_of_a_change_is_of_the_commit_its_request_named_and_no_other(self):
         talk = [asked_change(1, "f" * 40), answered("try", 2, "## Try\n\n- Name the board.")]
         talk += [asked_change(3), answered("grant", 4)]
         status = keeper.status(talk)
-        self.assertEqual((status["next"], status["approved"], status["grants"]), ("carry on", [SHA], {}))
+        self.assertEqual((status["next"], status["commits"], status["grants"]), ("carry on", [SHA], {}))
 
     def test_keeper_and_grant_lines_in_a_comment_the_workflow_did_not_write_grant_nothing(self):
         by_hand = said("Keeper: grant\nGrant: page_bytes 999999", number=2)

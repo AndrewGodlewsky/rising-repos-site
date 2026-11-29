@@ -126,6 +126,8 @@ A plan that needs a path the loop may not change alone, which the Assess
 brief lists under step 4, waits for the owner, unless an `Allowed:` line of
 the owner's on the group already names that path. One that needs a path the
 loop never changes waits for the owner's own change, whatever the answer.
+One that needs the keeper's own brief and scripts goes on, and the keeper is
+asked once the group's commit is in (Implement, step 4).
 Ask on the lead with `sitework loop post <lead> --kind question --run
 <branch> --file <question>`, whose file holds a `Question:` line and a
 `Choice:` line, and leave the group out of the run.
@@ -147,11 +149,30 @@ they share files.
 3. When it is done, read its commit: `git -C <folder> show --stat HEAD`. It
    is one commit whose body ends with the `Refs` line its brief gives, and
    whose `sitework check --loop` passed. Push it.
-4. When it reports a path the guard refused in place of a commit, ask the
+4. When that check named the keeper's own files as waiting for its grant,
+   ask the keeper on the lead before the next group starts, as a feature run
+   asks it (the owner, 28 November 2026, on #261). The request is one file:
+   `## What it changes`, `## Why it is worth it`, and a line `Commit: <the
+   commit's whole name>`. Post it with `sitework keeper <lead> --ask --file
+   <request>`. Start one fresh agent, with `model` set to `opus`, with
+   exactly what `sitework keeper <lead>` prints, and nothing added. Then
+   `sitework keeper <lead> --status` says what is next:
+   - `carry on`, after a grant. `sitework loop land` lets the keeper's files
+     through only while they are as they were in the commit it granted, so a
+     later mend of them asks again, as here.
+   - `ask again`, after `try`. The group's agent mends as the answer's
+     `## Try` names, in a new commit with the group's `Refs` line, and the
+     run asks again, naming the new commit.
+   - `stop`, after `refuse` or `owner`, or a fifth round. Revert the group's
+     commits as step 6 reverts them, and in place of its `deferred` comments
+     ask the owner on the lead, as Plan says, with the keeper's answer
+     quoted.
+5. When it reports a path the guard refused in place of a commit, ask the
    owner on the lead, as Plan says, and go on to the next group.
-5. When the last group is in, `sitework check --suite` in each worktree.
+6. When the last group is in, `sitework check --suite` in each worktree.
    Mend a check that fails through the agent of the group whose change made
-   it fail, once, in a new commit with the group's `Refs` line. A group that
+   it fail, once, in a new commit with the group's `Refs` line. A mend of
+   the keeper's own files asks the keeper again, as step 4 says. A group that
    still fails is reverted: each of its commits, newest first, with
    `git -C <folder> revert --no-edit <commit>`, pushed, and a `deferred`
    comment on its lead and each member, with `sitework loop post <issue>
@@ -173,13 +194,15 @@ change. It gets no pull request: remove it, `git push origin --delete
 3. It posts a review on each group's lead. On `Verdict: pass` for every
    group, go on to Land.
 4. A group with `Verdict: changes needed` is mended once, by its agent, in
-   a new commit with the group's `Refs` line, and pushed. Ask the same
-   reviewer to read what changed since. A review names the head it read,
+   a new commit with the group's `Refs` line, and pushed. A mend of the
+   keeper's own files asks the keeper again, as Implement's step 4 says,
+   before the reviewer reads it. Ask the same reviewer to read what changed
+   since. A review names the head it read,
    and `sitework loop land` wants the newest review on each lead to have
    passed the pull request's head, so the reviewer posts again on every
    lead of that branch, naming the new head.
 5. A group that is still `changes needed` is reverted, each of its commits
-   as Implement's step 5 has it, and the reviewer posts again on the leads
+   as Implement's step 6 has it, and the reviewer posts again on the leads
    that are left, naming the head after the revert.
 
 ## Land
@@ -215,6 +238,9 @@ each pull request's body (the owner, 28 November 2026).
      review passed another change, main's new commits change what the
      branch changes: ask the reviewer to read what changed, and to post
      again on every lead.
+   - When the guard says a path asks the keeper, the keeper's own files
+     changed after its grant: ask it again, as Implement's step 4 says, and
+     run it again.
    - A condition the run cannot make hold is a stop.
 4. On exit 2, read what it printed, and tell three cases apart:
    - **It measured nothing.** GitHub had not named the merge commit, the
@@ -252,7 +278,9 @@ each pull request's body (the owner, 28 November 2026).
 For each pull request that landed and stands, close each issue it changed
 with `sitework loop close <issue> --pull <pull> --run <branch> --file
 <note>`: the members of a group first, and its lead last. It refuses a lead
-while a member of it is open. The note says what changed, in which commit,
+while a member of it is open. On a lead whose change to the keeper's own
+files the keeper granted, it first files the `keeper ruling` issue that
+tells the owner, once. The note says what changed, in which commit,
 and anything still open. When it says the issue is closed already, a close
 run before this one went through, and it is done. An issue whose group was
 reverted, deferred, or asked of the owner stays open, and the next run meets
@@ -278,6 +306,7 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 | What happened | What the run does |
 | --- | --- |
 | A group needs a path that asks the owner, or that the loop never changes | Asks on the group's lead (Plan), leaves the group out, and goes on with the rest |
+| The keeper refused a change to its own files, gave it to the owner, or five rounds passed | Reverts the group, asks on its lead (Implement, step 4), and goes on with the rest |
 | The one mend did not put the live site right | Puts the site back and asks on each lead (Land, step 6), and goes on to Close |
 | A security control refused an action, or the harness stopped the same command three times in a row | Looks for no way round it. Pushes what is committed, writes what was refused or stopped, with its exact words, into the run's file of faults, and goes to the end |
 | A condition of the merge does not hold, and the run cannot make it hold | Leaves the pull request open for the next run, writes the condition into the run's file of faults, and goes to the end |

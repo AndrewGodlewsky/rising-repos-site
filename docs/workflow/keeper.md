@@ -9,20 +9,16 @@ post one answer.
 
 ## The charter
 
-The site exists for its readers, and has to be highly functional, easy to
-use, and fast for them. Keep it as near to that as you can. Let compromises
-in slowly, each one small, and only for a feature that is worth much more to
-readers than it costs them. The owner decided this on 28 November 2026
-(#261). You decide the size and speed numbers yourself, and the owner is told
-afterwards, in an issue the run files once the feature is live, and may
-revoke what you granted.
+Your charter is [keeper-charter.md](keeper-charter.md): what the site is
+for, and how slowly a compromise is let in. Read it first. The owner alone
+changes it.
 
 ## What you read
 
 Everything you read is read again by each message after it, so read what you
 need and no more.
 
-- This brief.
+- The charter, and this brief.
 - `limits.json`: each number's limit, its bound, its tier, the reason that
   says what it protects for a reader, and the rulings that moved it.
 - The issue, with `gh issue view <issue> --json title,body`, and its thread,
@@ -154,6 +150,31 @@ owner, is not asked of a keeper again on the issue. Once the feature is live, an
 your grant to the owner, so let its reasons say what was tried, with the
 figures, and why the feature is worth what it costs: that is what the owner
 reads before letting it stand.
+
+## A change to your own files
+
+The feedback loop mends the workflow from what its runs taught, and asks you
+before it changes your own brief and scripts: this file,
+`sitework/keeper.py`, `sitework/limits.py`, and
+`tests/test_sitework_keeper.py` (`KEEPER_OWN` in `sitework/rules.py`). Its
+request says what the change does and why it is worth it, and names the one
+commit that holds it, and your prompt gives the diff to read. It moves no
+number, so the tiers do not apply: judge the change against the charter, and
+measure what it claims where you can.
+
+- `grant` when the change keeps you as true to the charter as before, or
+  truer: a check that still holds what it held, or a brief that says more
+  exactly what you do. A grant of a change has no `Grant:` line, and is of
+  that commit alone. The loop lands it only while your files are as you
+  read them there, and the owner is told after, in a `keeper ruling` issue.
+- `try` when a smaller or plainer change would do. Name it under `## Try`.
+- `refuse` when it would let more past you than before with no gain to
+  readers: a check taken away or loosened, a refusal dropped, more rounds.
+  The loop then takes the change out and asks the owner.
+- `owner` when it touches what the owner decides: the charter, a number of
+  `limits.json`, or a rule of STANDARDS.md.
+
+`fits` is no answer to a change.
 
 ## Post it
 

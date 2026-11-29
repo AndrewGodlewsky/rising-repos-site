@@ -23,6 +23,13 @@ floor, the contrast of P7 and the eval's accessibility, may only be raised. A
 number the owner decides, the eval's `requests`, is advised on and waits for
 the owner. The owner's `Allowed:` line still moves any number.
 
+On the same day the owner chose that a feedback issue in the keeper's domain
+asks the keeper as a feature run does: the feedback loop changes the
+keeper's own brief and scripts only with its grant, and one the keeper does
+not grant waits for the owner. The charter moved to a file of its own, which
+the owner alone changes and the loop never does. A number of `limits.json`
+that the loop would move still asks the owner.
+
 ## Considered options
 
 - **Who decides.** The keeper filtering requests and the owner deciding left
@@ -51,6 +58,9 @@ the owner. The owner's `Allowed:` line still moves any number.
   issue.
 - A refusal, or a fifth round with no grant, stops the run where it stands
   and reverts nothing, and the owner decides.
+- The loop's change to the keeper's files lands only while they are as
+  they were in the commit the keeper granted, and each one is told to the
+  owner after, in a `keeper ruling` issue, as a number's move is.
 - A revoke puts the old number back in the same pull request as whatever
   brings the site back under it, since every push to `main` runs the whole
   suite before it deploys: a main that held the old limit while a page was
@@ -62,6 +72,8 @@ the owner. The owner's `Allowed:` line still moves any number.
 - tests/test_sitework_ship.py::TheLimits::test_a_grant_cannot_lower_a_floor
 - tests/test_sitework_ship.py::TheLimits::test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing
 - tests/test_limits.py::TheLimits::test_a_numbers_newest_ruling_ends_at_the_number_it_holds
+- tests/test_sitework_guard.py::TheLoopsGuard::test_the_loop_asks_the_keeper_before_it_changes_the_keeper_s_own_brief_and_scripts
+- tests/test_sitework_loop.py::TheAllowance::test_the_keeper_s_grant_opens_nothing_once_its_files_differ_from_the_commit_it_read
 
 ## Reopen when
 

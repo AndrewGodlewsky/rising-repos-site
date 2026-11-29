@@ -332,6 +332,10 @@ cannot loosen its own refusals. The owner settled the rows on 28 November
 | Asks the owner | `.github/**`, the dependencies, a file already in `owner_tests/`, `tests/test_page_weight.py`, `evals/site/**`, the tests that hold the workflows and the eval (`tests/test_workflow.py`, `tests/test_site_eval*.py`), the settings of the lint and the format, `.gitattributes`, `sitebuild/fonts/**`, `CLAUDE.md`, `.claude/**` | Each judges every feature, or is a choice the owner keeps. A test that holds one of them goes with it (the writer's call). A dependency is asked about by the owner's standing rule |
 | Never | `docs/feedback-loop/**`, `evals/feedback-loop/**`, `sitework/loop.py` and its tests, `sitework/rules.py`, `sitework/guard.py`, and `site-data/**` | The loop's own guidelines and the lists its guards are built from. `site-data/` is RisingRepos's to write |
 
+On 28 November 2026 the owner added a fourth row, on #261: the keeper's own
+brief and scripts (`rules.KEEPER_OWN`) ask the keeper, which grants the one
+commit it read, and the keeper's charter is never changed (ADR 0012).
+
 A fix that needs a path under "Asks the owner" gets the verdict
 `ask the owner`. The loop's direction to change the standards and the
 decision records stands in for the line of AGENTS.md that has a change
