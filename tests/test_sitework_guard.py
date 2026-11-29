@@ -51,6 +51,7 @@ GUARDED = {
     "AGENTS.md": "the workflow's own scripts and documents",
     "CLAUDE.md": "the workflow's own scripts and documents",
     ".claude/settings.json": "the workflow's own scripts and documents",
+    "docs/feedback-loop/README.md": "the feedback loop's own guidelines",
 }
 """One path, or two, of each kind a feature leaves alone, and why the guard says it is guarded."""
 
@@ -253,12 +254,18 @@ class RepositoryTest(unittest.TestCase):
         return commit
 
 
+def starting_files() -> dict[str, str]:
+    """What main holds where a change the guard reads begins: every guarded and free path, and the owner's
+    tests."""
+    before = dict.fromkeys([*GUARDED, *FREE], "before\n")
+    owners = {LOADER: "", READER: READS, SCENARIO: STARTS, SENTENCES: "one\ntwo\nthree\n"}
+    return {**before, **owners, TEMPLATE: PAGE}
+
+
 class TheGuard(RepositoryTest):
     def setUp(self):
         super().setUp()
-        before = dict.fromkeys([*GUARDED, *FREE], "before\n")
-        owners = {LOADER: "", READER: READS, SCENARIO: STARTS, SENTENCES: "one\ntwo\nthree\n"}
-        self.base = self.on_main({**before, **owners, TEMPLATE: PAGE})
+        self.base = self.on_main(starting_files())
 
     def guard(self, *arguments: str) -> tuple[int, list[str]]:
         return said(guard.main, "guard", "--repository", str(self.root), *arguments)
@@ -590,6 +597,62 @@ class TheSitesOwnOwnersTests(unittest.TestCase):
         for file in files:
             with self.subTest(file=file.name):
                 self.assertIsNone(guard.more_than_added("", file.read_text(encoding="utf-8")))
+
+
+class TheLoopsGuard(RepositoryTest):
+    """The feedback loop may change the workflow's scripts and documents alone, asks the owner before it changes
+    any other guarded path, and never changes its own guidelines or the lists its guards are built from (the
+    owner, 28 November 2026). It starts from the repository `TheGuard` starts from, and does not run that class's
+    tests a second time."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.on_main(starting_files())
+
+    guard = TheGuard.guard
+
+    def test_the_loop_may_change_the_workflow_s_scripts_and_documents_alone(self):
+        self.commit({path: "after\n" for path in ("sitework/ship.py", "docs/workflow/README.md", "STANDARDS.md")})
+        self.assertEqual(self.guard("--loop"), (0, []))
+
+    def test_the_loop_asks_the_owner_before_it_changes_a_workflow_or_a_limit(self):
+        self.commit({".github/workflows/deploy.yml": "after\n", "tests/test_page_weight.py": "after\n"})
+        self.assertEqual(
+            self.guard("--loop"),
+            (
+                1,
+                [
+                    ".github/workflows/deploy.yml: asks the owner: a workflow",
+                    "tests/test_page_weight.py: asks the owner: a size limit",
+                ],
+            ),
+        )
+
+    def test_the_loop_never_changes_its_own_guidelines_or_the_guard(self):
+        self.commit({"sitework/rules.py": "after\n", "docs/feedback-loop/README.md": "after\n"})
+        self.assertEqual(
+            self.guard("--loop"),
+            (
+                1,
+                [
+                    "docs/feedback-loop/README.md: never: the feedback loop's own guidelines and calibration",
+                    "sitework/rules.py: never: the lists the guards are built from",
+                ],
+            ),
+        )
+
+    def test_a_rename_out_of_a_never_path_is_refused(self):
+        self.on_main({"sitework/loop.py": "the loop\n"})
+        self.commit({"sitework/loop.py": None, "sitework/elsewhere.py": "the loop\n"})
+        self.assertEqual(self.guard("--loop"), (1, ["sitework/loop.py: never: the feedback loop's own script"]))
+
+    def test_the_owner_s_allowance_opens_a_path_that_asks_and_never_one_the_loop_never_changes(self):
+        # The owner answers a question with an `Allowed:` line, as for a feature (docs/workflow/README.md).
+        self.commit({".github/workflows/deploy.yml": "after\n", "sitework/rules.py": "after\n"})
+        self.assertEqual(
+            self.guard("--loop", "--allow", ".github/workflows/deploy.yml", "sitework/rules.py"),
+            (1, ["sitework/rules.py: never: the lists the guards are built from"]),
+        )
 
 
 class ThePolicy(unittest.TestCase):

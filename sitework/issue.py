@@ -64,6 +64,11 @@ def of_kind(comments: list[dict], kind: str) -> list[dict]:
     return [comment for comment in comments if rules.kind_of(comment["body"]) == kind]
 
 
+def of_loop_kind(comments: list[dict], kind: str) -> list[dict]:
+    """The feedback loop's comments of one kind among the owner's account's, oldest first."""
+    return [comment for comment in comments if rules.loop_kind_of(comment["body"]) == kind]
+
+
 def newest(said: list[dict]) -> dict | None:
     """The newest of the workflow's comments among the owner's account's, past any grade or note. Each run grades
     the ideas that wait, and a run's look back may add a note to one (25 November 2026). Neither is work begun on
@@ -129,10 +134,14 @@ def says_it_is_the_workflows(body: str) -> bool:
     marks and spaces before it, and in any case. The scripts write the line one way, and `sitework.rules.kind_of`
     knows that way alone. An agent that writes a comment by hand can miss it, with `Site workflow: Review`, with
     `**Site workflow: review**`, or with a kind the workflow does not have, and such a comment is still an
-    agent's."""
+    agent's.
+
+    The feedback loop's first line counts as well: the loop is a workflow too, and acts under the same account
+    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "The comments' first line")."""
     lines = body.strip().splitlines()
     first = lines[0] if lines else ""
-    return first[BEFORE_THE_WORDS.match(first).end() :].lower().startswith(rules.FIRST_LINE.strip().lower())
+    words = first[BEFORE_THE_WORDS.match(first).end() :].lower()
+    return any(words.startswith(line.strip().lower()) for line in (rules.FIRST_LINE, rules.LOOP_FIRST_LINE))
 
 
 def owners_own(comments: list[dict]) -> list[dict]:

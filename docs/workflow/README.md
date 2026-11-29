@@ -530,8 +530,8 @@ since the fault may be its own.
 
 Nothing waits on it. A run that stopped gets one too. What a run taught
 about the workflow itself is filed as issues here, labelled
-`workflow feedback`, which the owner and another agent work through.
-Nothing of it is written into the repository.
+`workflow feedback`, which [the feedback loop](../feedback-loop/README.md)
+works through. Nothing of it is written into the repository by the run.
 
 1. `sitework digest --issue <issue> --this-run` makes the run's digest from
    the record of this run and of each fresh agent it started. Save what it
@@ -659,7 +659,8 @@ a branch cannot loosen it.
   (above, "The keeper"), or when the owner allowed it.
 - The policy that lets a page's script run, the type, the standards, and the
   decision records.
-- The workflow's own scripts and documents, and the tests that hold them.
+- The workflow's own scripts and documents, and the tests that hold them,
+  and the feedback loop's own guidelines in `docs/feedback-loop/`.
 - The settings of the lint and the format, how git reads a file, and any
   new file or folder at the top of the repository, since every check is run
   from there.
@@ -683,9 +684,10 @@ merge.
 | `site-idea` | Proposed by the daily site review | The idea agent | Nobody |
 | `approved` | The owner approved the idea | The owner | The owner, to withdraw it |
 | `in-progress` | A run holds it | `sitework pickup --claim`, or `sitework sort` for each idea of the group it claims | `sitework close`, a stop, `sitework release`, or `sitework sort` for an idea another group went before |
-| `needs-owner` | A question is waiting | `sitework stop` | The owner, by answering and removing it |
+| `needs-owner` | A question is waiting | `sitework stop`, and on a feedback issue `sitework loop record` or `sitework loop post` | The owner, by answering and removing it. On a feedback issue, also `sitework loop record`, once the answer let the loop decide |
 | `blocked-on-data` | Waiting on a RisingRepos issue | `sitework stop --data` | A run that finds the field has arrived |
-| `workflow feedback` | One thing a run taught about the workflow itself. It is no idea, and no run takes it up | The look back, with `sitework feedback` | The owner, by closing the issue |
+| `workflow feedback` | One thing a run taught about the workflow itself. It is no idea, and no run takes it up | The look back, with `sitework feedback` | The owner or the feedback loop, by closing the issue |
+| `loop feedback` | What a run of the feedback loop would change about the loop itself, for the owner alone. No run of either workflow reads it | The feedback loop's end, with `sitework loop end` | The owner, by closing the issue |
 | `keeper ruling` | A number the keeper moved, told to the owner | `sitework close` | The owner, by closing it |
 
 **What GitHub shows.** GitHub gives each issue a status, which decides the

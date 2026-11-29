@@ -1209,7 +1209,7 @@ into the repository. One issue is the run's, with a digest a script makes
 from the run's record: the tokens of each stage, and the model and the
 effort each agent ran at. Each fault the workflow had, and each way the run
 could have cost less, has an issue of its own, so that it can be mended and
-closed by itself. The owner and another agent work through them.
+closed by itself. The feedback loop works through them (below).
 
 **Starting a run.** A person starts each run for now: a new Orca workspace
 on this repository, and one line to its agent, "Follow
@@ -1219,6 +1219,29 @@ take up and changes nothing.
 
 **Not built yet.** The scheduled run in Orca, which starts a run by itself,
 comes last.
+
+## The feedback loop
+
+A second workflow, which mends the first from what its runs taught. The
+owner starts a run by hand, for now once a week. It weighs every open
+`workflow feedback` issue, with a reason and four grades, links the issues
+that share one fix under a lead, plans each fix on its lead, implements and
+reviews each group, lands the change on `main`, and closes each issue it
+changed with a note of what changed.
+[docs/feedback-loop/README.md](docs/feedback-loop/README.md) is what its
+agent follows, step by step, and
+[the design](docs/superpowers/specs/2026-11-28-feedback-loop-design.md)
+says why each part is so.
+
+A script holds what the loop may change. Alone it changes the workflow's
+scripts, documents, and tests, the standards, and the decision records. A
+change to a workflow, a dependency, a limit, or one of the owner's tests
+is asked of the owner, and its own guidelines, its calibration, and its
+guard it never changes. What a run would change about the loop itself is
+filed as one issue labelled `loop feedback`, which the owner reads and acts
+on. Before the loop runs alone, the owner marks a dry run's verdicts on a
+fixed set of issues (`evals/feedback-loop/`), and its brief learns from
+each mark it missed.
 
 ## The standards, the decisions, and the glossary
 
@@ -1276,6 +1299,9 @@ STYLE.md            the style guide: what a new part of a page reaches for. A gu
 docs/adr/           the decisions about the site that are hard to undo, each with its reasons
 docs/workflow/      what a run of the feature workflow follows, and the briefs of its two fresh agents
 docs/workflow-plan.md  why the feature workflow is as it is, and what is still open
+docs/feedback-loop/ what a run of the feedback loop follows, and the briefs of its three fresh agents
+evals/feedback-loop/  the feedback loop's calibration: a snapshot of the issues, and the owner's marks
+docs/superpowers/   the feedback loop's design, and the plan it was built from
 docs/research/      what was read or tried before a change, with the source of each claim, and the code a trial ran. Nothing builds or runs it
 RUNBOOK.md          going live, and going back
 GOING-PRIVATE.md    what making this repository private would take, and where it would break. Not done

@@ -54,6 +54,7 @@ class TheDocuments(unittest.TestCase):
                 rules.NEEDS_OWNER,
                 rules.BLOCKED_ON_DATA,
                 rules.FEEDBACK,
+                rules.LOOP_FEEDBACK,
                 rules.KEEPER_RULING,
             },
         )

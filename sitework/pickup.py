@@ -425,8 +425,14 @@ def claim(taken: Taken, branch: str, owner: str, comments: Comments) -> None:
         shell.gh("issue", "edit", str(partner), *edit)
         told(issue.set_status(partner, rules.WORKING))
         issue.post(partner, "joined", f"{rules.LEAD}: #{number}\n\nIt goes on with #{number}, whose stop was answered.")
-    # The run is written down by the checkout it works in, so that a later look finds it for as long as its agent
-    # is at work there, whatever branch the checkout is on by then.
+    hold()
+
+
+def hold() -> None:
+    """Write this checkout down as a run at work, so that the schedule starts no other run beside it until it
+    ends (`ended`). The run is written down by the checkout it works in, so that a later look finds it for as long
+    as its agent is at work there, whatever branch the checkout is on by then. A run of the feedback loop holds the
+    schedule the same way, from its start, so that no feature run starts under it."""
     runs = common(RUNS)
     with _runs_lock(runs):
         written = runs.read_text(encoding="utf-8").splitlines() if runs.is_file() else []

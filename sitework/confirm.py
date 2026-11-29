@@ -241,10 +241,17 @@ def confirm(number: int, reverting: bool = False) -> int:
         what = "merged pull request that reverts it" if reverting else "pull request that merged"
         print(f"#{number} has no {what}, so there is nothing to confirm.")
         return 1
-    merge = pull["mergeCommit"]["oid"]
+    report = {"issue": number, **follow(pull["mergeCommit"]["oid"])}
+    print(json.dumps(report, indent=2))
+    return 1 if report["failed"] else 0
+
+
+def follow(merge: str) -> dict:
+    """Follow one merge through the three steps: its deploy, the owner's tests on the live site, and the eval
+    after the deploy. The feedback loop follows its own merges this way too, since a merge of the loop's is a
+    deploy as a feature's is (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Land")."""
     deploy, run = deployed(merge)
     report = {
-        "issue": number,
         "merge": merge,
         "deploy": deploy,
         "live": {"result": "not run"},
@@ -257,8 +264,7 @@ def confirm(number: int, reverting: bool = False) -> int:
             report["eval"] |= numbers(report["eval"]["run"])
     wanted = {"deploy": "success", "live": "passed", "eval": "success"}
     report["failed"] = [step for step, result in wanted.items() if report[step]["result"] != result]
-    print(json.dumps(report, indent=2))
-    return 1 if report["failed"] else 0
+    return report
 
 
 def main(command: str, arguments: list[str]) -> int:
