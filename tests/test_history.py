@@ -183,6 +183,30 @@ class TheHistoryFile(Boards):
         self.assertEqual(said[0], f"{MINUS}13 in {row['recent_days']} days")
         self.assertIn(f"it gained {MINUS}13,", said[3])
 
+    def test_a_one_day_row_whose_day_before_was_set_aside_words_that_loss_for_its_drawings_note(self):
+        """#267: the ranking set aside the day before the board day, which lost 563 stars, and kept the board day's
+        216, as it did for deeplethe/sandstorm on the board of 27 November 2026. The drawing's note names that loss,
+        worded by the build as every figure is, so a loss of 1,938, as Orkas-AI/Orkas's that day, parts its
+        thousands."""
+        (row,) = [row for row in self.newest_rows() if row["recent_days"] == 1]
+        for before, kept, loss in ((6111, 216, "563"), (20000, 332, "1,938")):
+            fell = before - int(loss.replace(",", ""))
+            counts = [*row["star_history"][:28], before, fell, fell + kept]
+            with self.subTest(loss=loss):
+                _, said = drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts})
+                self.assertEqual(
+                    said[4:],
+                    [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
+                )
+
+    def test_a_two_day_row_and_a_one_day_row_whose_loss_was_on_the_board_day_add_no_clause(self):
+        """#267: only a row whose ranking set aside the day before the board day names a loss under its drawing. The
+        example's one-day row lost its stars on the board day, and kept the day before, so it and every two-day row
+        give the four words of a drawing as they did."""
+        for row in self.newest_rows():
+            with self.subTest(row["full_name"], days=row["recent_days"]):
+                self.assertEqual(len(drawing_words(row)[1]), 4)
+
     def test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts(self):
         counts = [None] * 10 + [380, 381] + [None] + list(range(382, 400))
         self.assertEqual(len(counts), 31)

@@ -528,6 +528,12 @@ it, and above the tag of its usual pace where the two would meet; its stars over
 last 30 board days, each a link to that board, carrying its rank there; and a
 table of the boards it was on among those, which its caption says: "The
 boards it was on, of the last 30", or fewer on the site's first board days.
+Where the ranking set aside the day before the board day, for a loss too
+large to be believed, and kept the board day, the drawing starts on the board
+day: the line and the dashed line run flat across the day set aside, at the
+count before it, so the kept gain rises from the dashed line, and the note
+under the drawing names the loss. The build tells that day from the counts,
+since the kept day's step is the gain and the other is not (#267).
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
 board up to this one, and that every board day is in History, with a link to

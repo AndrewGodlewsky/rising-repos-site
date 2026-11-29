@@ -60,11 +60,16 @@
      tag of its usual pace stands there too, so the drawing leaves more room at its top and the tag of the gain
      stands above the other: both are placed as the drawing is made, so nothing moves once it is drawn.
      `pace` is what its lines are drawn from, and `said` its three labels and its sentence for a screen reader; `real`
-     is the 15 counts from 14 days before the board day to the board day. #}
+     is the 15 counts from 14 days before the board day to the board day. Where the ranking set aside the day before
+     the board day and kept the board day, `said` adds the clause the note adds, and the comparison starts at `at`,
+     the day before the board day: the day set aside is drawn flat at the count before it, the line and the dashed
+     line alike, since the loss rule leaves it out of both paces, so the kept gain rises from the dashed line as the
+     score counts it (#267). #}
   function drawing(pace, said, counts) {
-    var baseline = pace[0], gained = pace[1], days = pace[2];
-    var end = 12 + days;
+    var baseline = pace[0], gained = pace[1], days = pace[2], aside = said[4];
+    var at = aside ? 13 : 12, end = at + days;
     var real = counts ? counts.slice(16) : null;
+    if (aside) real.splice(13, 2, real[12], real[12] + gained);
     if (real && (real[12] === null || real[end] === null)) real = null;
     var start, own, got, values;
     if (real) {
@@ -89,12 +94,12 @@
     var plot = make("div", "drawing-plot");
     var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
     if (!real) svg.appendChild(shape("path", { "class": "floor", d: "M0 " + y(0) + "H100" }));
-    svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(12) + " 0V100" }));
+    svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(at) + " 0V100" }));
     var recent = real
-      ? real.slice(12, end + 1).map(function (n, i) { return n === null ? null : [x(12 + i), y(n)]; }).filter(Boolean)
+      ? real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(n)]; }).filter(Boolean)
       : [[x(12), y(start)], [x(end), y(got)]];
     svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + "Z" }));
-    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + (real ? "" : "L" + x(12) + " " + y(start)) + "L" + x(end) + " " + y(own) }));
+    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + (real && !aside ? "" : "L" + x(12) + " " + y(start)) + (aside ? "H" + x(at) : "") + "L" + x(end) + " " + y(own) }));
     svg.appendChild(shape("path", { "class": "gained", d: real
       ? trace(real.map(function (n, day) { return n === null ? null : [x(day), y(n)]; }))
       : "M" + x(12) + " " + y(start) + "L" + x(end) + " " + y(got) }));
@@ -117,8 +122,8 @@
     axis.appendChild(make("span", "", days === 1 ? "The day kept" : "The last 2 days"));
     box.appendChild(axis);
     box.appendChild(make("p", "drawing-note", real
-      ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days."
-      : "Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
+      ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days." + (aside ? " " + aside : "")
+      :"Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
     box.appendChild(make("p", "sr", said[3]));
     return box;
   }
