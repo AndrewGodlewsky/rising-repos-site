@@ -273,7 +273,10 @@ def loop_refused(base: str, head: str, allowed: list[str], repository: Path | No
     `Allowed:` line on the issue, as for a feature. One of the keeper's own files asks the keeper, read as a never
     path is read, and `allowed` holds them once the keeper granted the change (#261). A path that is not guarded
     at all is let through (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "What the loop may
-    change")."""
+    change").
+
+    A change that leaves the workflow's documents longer, taken together, asks the owner too, named by their
+    pattern, `rules.LOOP_SHORTER`, which the owner allows as a path is allowed (#299)."""
     refused = {}
     for path in changed(base, head, repository=repository):
         for why, patterns in rules.LOOP_NEVER.items():
@@ -286,7 +289,20 @@ def loop_refused(base: str, head: str, allowed: list[str], repository: Path | No
         if path in refused or any(fnmatchcase(path, pattern) for pattern in (*rules.LOOP_ALONE, *allowed)):
             continue
         refused[path] = f"asks the owner: {why}"
+    more = grown(base, head, repository)
+    if more > 0 and not any(fnmatchcase(rules.LOOP_SHORTER, pattern) for pattern in allowed):
+        lines = f"{more} line{'' if more == 1 else 's'}"
+        refused[rules.LOOP_SHORTER] = f"asks the owner: the workflow's documents, taken together, gained {lines}"
     return refused
+
+
+def grown(base: str, head: str, repository: Path | None = None) -> int:
+    """How many more lines the workflow's documents, `rules.LOOP_SHORTER`, hold at the head than where the change
+    began, taken together: the lines the change adds to them less those it takes away, so that a part moved from
+    one into another counts for nothing. A file git reads as binary counts no lines."""
+    printed = shell.git("diff", "--numstat", "--no-renames", base, head, "--", rules.LOOP_SHORTER, cwd=repository)
+    counts = [line.split("\t")[:2] for line in printed.splitlines()]
+    return sum(int(added) - int(taken) for added, taken in counts if added != "-")
 
 
 def main(command: str, arguments: list[str]) -> int:

@@ -602,12 +602,14 @@ class TheSitesOwnOwnersTests(unittest.TestCase):
 class TheLoopsGuard(RepositoryTest):
     """The feedback loop may change the workflow's scripts and documents alone, asks the owner before it changes
     any other guarded path, and never changes its own guidelines or the lists its guards are built from (the
-    owner, 28 November 2026). It starts from the repository `TheGuard` starts from, and does not run that class's
-    tests a second time."""
+    owner, 28 November 2026). It starts from the repository `TheGuard` starts from, with the keeper's two documents
+    beside it, so that a change to them leaves the workflow's documents no longer (#299), and does not run that
+    class's tests a second time."""
 
     def setUp(self):
         super().setUp()
-        self.base = self.on_main(starting_files())
+        keepers = dict.fromkeys(("docs/workflow/keeper.md", "docs/workflow/keeper-charter.md"), "before\n")
+        self.base = self.on_main({**starting_files(), **keepers})
 
     guard = TheGuard.guard
 
@@ -653,6 +655,20 @@ class TheLoopsGuard(RepositoryTest):
             self.guard("--loop", "--allow", ".github/workflows/deploy.yml", "sitework/rules.py"),
             (1, ["sitework/rules.py: never: the lists the guards are built from"]),
         )
+
+    def test_a_change_that_leaves_the_workflow_s_documents_longer_taken_together_asks_the_owner(self):
+        # The loop's run in #291 made the README shorter by moving a part of it into a brief of its own, and the
+        # documents together longer (#299).
+        self.on_main({"docs/workflow/README.md": "one\ntwo\nthree\n"})
+        self.commit({"docs/workflow/README.md": "one\n", "docs/workflow/shape.md": "two\nthree\nfour\n"})
+        self.assertEqual(
+            self.guard("--loop"),
+            (1, ["docs/workflow/*.md: asks the owner: the workflow's documents, taken together, gained 1 line"]),
+        )
+
+    def test_the_owner_s_allowance_lets_the_workflow_s_documents_grow(self):
+        self.commit({"docs/workflow/README.md": "before\nand a rule more\n"})
+        self.assertEqual(self.guard("--loop", "--allow", "docs/workflow/*.md"), (0, []))
 
     def test_the_loop_asks_the_keeper_before_it_changes_the_keeper_s_own_brief_and_scripts(self):
         # A feedback issue in the keeper's domain asks the keeper, as a feature run does (the owner, 28 November

@@ -124,7 +124,10 @@ the code each fault names, round the lines a search finds. A plan says:
 - for a fix to code, the test that fails before it and passes after, held to
   AGENTS.md, "A new test earns its place";
 - what "done" means for each member, by its number;
-- whether it changes a page: anything the build reads, under `sitebuild/`.
+- whether it changes a page: anything the build reads, under `sitebuild/`;
+- for a change to the workflow's documents, the rule it replaces or
+  deletes. One that leaves `docs/workflow/*.md`, taken together, longer than
+  main's copy asks the owner, as a guarded path does (#299).
 
 A plan that needs a path the loop may not change alone, which the Assess
 brief lists under step 4, waits for the owner, unless an `Allowed:` line of

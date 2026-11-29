@@ -228,6 +228,14 @@ The scripts are named with what Python would import in their place: a package of
 module beside them, either of which replaces `sitework/keeper.py` or `sitework/limits.py` (the review of #265, 29
 November 2026). Git reads each as a pathspec the same way, so the lists of what changed match `fnmatch`'s."""
 
+LOOP_SHORTER = "docs/workflow/*.md"
+"""The workflow's documents, which a change of the feedback loop's leaves no longer, taken together, than main's
+copy of them, unless the owner allowed this pattern with an `Allowed:` line on the lead (#299). The loop mends the
+workflow mostly by adding a rule, so once the workflow was made simpler nothing kept it so. The documents are
+counted together, since a change that moves a part of one into a brief of its own makes that one shorter and the
+set no shorter, as the loop's run in #291 did. Git reads the pattern as a pathspec, whose `*` crosses a `/` as
+`fnmatch`'s does."""
+
 OWN_TESTS = ("tests/test_sitework_*.py", "tests/test_stale_check.py")
 """The tests of what no feature changes: the workflow's own scripts, and the stale check. Each of these files
 is guarded, and so is what it tests, so `sitework check` leaves them out for a change that touches no guarded
