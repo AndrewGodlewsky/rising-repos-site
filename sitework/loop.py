@@ -22,7 +22,7 @@ from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from sitework import confirm, feedback, issue, pickup, rules, shell, ship
+from sitework import confirm, feedback, issue, keeper, pickup, rules, shell, ship
 
 RUN_RECORD = "The run on #"
 """How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
@@ -442,7 +442,25 @@ def allowed_on(head: str, lead: int | None = None) -> list[str]:
     lets through (the review of the second pull request, 28 November 2026)."""
     named = leads(shell.git("merge-base", "origin/main", head), head)
     every = dict.fromkeys([*named, *([lead] if lead is not None else [])])
-    return sorted({pattern for one in every for pattern in allowed_for(one)})
+    patterns = {pattern for one in every for pattern in allowed_for(one)}
+    if granted_on(head, every):
+        patterns.update(rules.KEEPER_OWN)
+    return sorted(patterns)
+
+
+def granted_on(head: str, numbers) -> bool:
+    """Whether the keeper granted, on one of these leads, a change to its own files that they still hold at the
+    head: each file of `rules.KEEPER_OWN` as it is in the commit the keeper read. A change made to them after the
+    grant asks the keeper again, and a commit this checkout does not hold grants nothing (#261)."""
+    owner = issue.owner()
+    for number in numbers:
+        for commit in keeper.approved(issue.comments(number, owner)):
+            try:
+                if not shell.git("diff", "--name-only", commit, head, "--", *rules.KEEPER_OWN).strip():
+                    return True
+            except shell.Failed:
+                continue
+    return False
 
 
 def follow(merge: str) -> int:
@@ -614,9 +632,13 @@ def close(number: int, pull: int, run: str, text: str) -> int:
     changed it and when it merged, then the agent's words, and then the close. 0 when it is closed, and 1, with
     nothing posted, when the pull request has not merged, the issue is no open feedback issue, or the issue leads a
     group a member of which is still open: a lead closes last, so that the group's note is whole (the design,
-    "Close"). A close cut off after its note posts the note once."""
-    merged = shell.gh_json("pr", "view", str(pull), "--json", "number,state,mergedAt")
+    "Close"). A close cut off after its note posts the note once. On a lead whose change to the keeper's own files
+    the keeper granted, it first files the keeper ruling that tells the owner, once, and refuses while GitHub has not
+    named the merge commit the ruling reads (#261)."""
+    merged = shell.gh_json("pr", "view", str(pull), "--json", "number,state,mergedAt,mergeCommit")
     found = issue.read(number)
+    said = issue.comments(number, issue.owner())
+    merge = (merged.get("mergeCommit") or {}).get("oid")
     refused = []
     if merged["state"] != "MERGED" or not merged.get("mergedAt"):
         refused.append(f"#{pull} has not merged, so #{number} is not changed on main yet")
@@ -627,12 +649,17 @@ def close(number: int, pull: int, run: str, text: str) -> int:
     still = [f"#{one['number']}" for one in members(number) if one["state"] == "open"]
     if still:
         refused.append(f"#{number} leads {', '.join(still)}, still open, and closes after them")
+    if keeper.approved(said) and not merge:
+        refused.append(f"GitHub has not named the merge commit of #{pull}, which the keeper's ruling reads")
     if refused:
         for why in refused:
             print(why)
         print("Nothing was posted.")
         return 1
-    if not has(issue.comments(number, issue.owner()), "closed", run):
+    told = keeper.file_change_ruling(number, said, merge) if merge else None
+    if told:
+        print(told)
+    if not has(said, "closed", run):
         moment = datetime.fromisoformat(merged["mergedAt"])
         words = f"Changed in #{pull}, which merged on {moment.day} {moment:%B %Y}.\n\n{text.strip()}"
         print(comment_on(number, "closed", run, words))

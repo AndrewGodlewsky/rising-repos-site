@@ -19,7 +19,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
 
-from sitework import confirm, issue, loop, pickup, rules, shell, ship
+from sitework import confirm, issue, keeper, loop, pickup, rules, shell, ship
 
 MAIN = "5d6b1b8" + "0" * 33
 """The head of main the tests read, by all of its 40 digits."""
@@ -867,6 +867,19 @@ class TheLanding(unittest.TestCase):
             self.assertEqual(loop.leads(MAIN, HEAD), [189, 232])
 
 
+SHA = "0123456789abcdef0123456789abcdef01234567"
+MERGE = "fedcba9876543210fedcba9876543210fedcba98"
+
+GRANTED = [
+    comment(
+        "Site workflow: keeper request\n\n## What it changes\n\nThe brief names the board.\n\n"
+        f"## Why it is worth it\n\nTwo keepers measured a smaller board.\n\nCommit: {SHA}"
+    ),
+    comment("Site workflow: keeper\n\nKeeper: grant\n\nWhy: the brief is truer to the charter."),
+]
+"""The talk on #189 when the keeper granted a change to its own files at `SHA`."""
+
+
 class TheAllowance(unittest.TestCase):
     """The owner answers a question with an `Allowed:` line, as for a feature, and that opens the paths it names
     for the group's change (the review of the first pull request, 28 November 2026)."""
@@ -895,6 +908,28 @@ class TheAllowance(unittest.TestCase):
         with mock.patch.object(shell, "run", Shell(given)):
             self.assertEqual(loop.allowed_for(189), [])
 
+    def on_branch(self, differs: str) -> list[str]:
+        """What `allowed_on` lets through on a branch whose lead #189 holds the keeper's grant, when the keeper's own
+        files at the head differ from the commit it read by `differs`."""
+        given = {
+            "gh repo view --json owner": OWNER,
+            "git merge-base origin/main HEAD": "base\n",
+            comments_of(189): GRANTED,
+            f"git diff --name-only {SHA} HEAD --": differs,
+        }
+        with (
+            mock.patch.object(shell, "run", Shell(given)),
+            mock.patch.object(loop, "leads", return_value=[189]),
+            mock.patch.object(loop, "allowed_for", return_value=[]),
+        ):
+            return loop.allowed_on("HEAD")
+
+    def test_the_keeper_s_grant_on_a_lead_opens_its_own_files_while_they_are_as_it_read_them(self):
+        self.assertEqual(self.on_branch(""), sorted(rules.KEEPER_OWN))
+
+    def test_the_keeper_s_grant_opens_nothing_once_its_files_differ_from_the_commit_it_read(self):
+        self.assertEqual(self.on_branch("sitework/keeper.py\n"), [])
+
 
 MERGED_AT = "2026-11-28T15:04:05Z"
 
@@ -920,9 +955,51 @@ def close(given: dict) -> tuple[int, str, Shell]:
     return code, printed, stand_in
 
 
+def ruling(filed=(), changed: str = "docs/workflow/keeper.md\n") -> dict:
+    """What GitHub and git answer while the run closes #189, whose change the keeper granted, after #270 merged."""
+    given = closing(
+        pull={"number": 270, "state": "MERGED", "mergedAt": MERGED_AT, "mergeCommit": {"oid": MERGE}}, said=GRANTED
+    )
+    given.update(
+        {
+            f"gh issue list --label {rules.KEEPER_RULING}": list(filed),
+            "git fetch origin main": "",
+            f"git diff --name-only {MERGE}^1 {MERGE} --": changed,
+            "gh issue create": "https://github.com/the-owner/the-site/issues/400\n",
+        }
+    )
+    return given
+
+
 class TheClose(unittest.TestCase):
     """Each issue the run changed is closed once the change is on main, with a note of what changed, and a lead
     only after every member of its group (the design, "Close")."""
+
+    def test_close_tells_the_owner_of_a_change_the_keeper_granted_in_a_keeper_ruling(self):
+        code, _, stand_in = close(ruling())
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh issue create", "--title"), ["Keeper ruling on #189"])
+        self.assertEqual(stand_in.given("gh issue create", "--label"), [rules.KEEPER_RULING])
+        body = stand_in.read("gh issue create")
+        for part in ("- `docs/workflow/keeper.md`", f"commit {SHA}", "> Why: the brief is", keeper.REVOKE_CHANGE):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
+
+    def test_a_close_run_again_does_not_file_the_change_s_ruling_twice(self):
+        filed = [{"title": "Keeper ruling on #189", "url": "https://github.com/the-owner/the-site/issues/400"}]
+        code, printed, stand_in = close(ruling(filed=filed))
+        self.assertEqual(code, 0)
+        self.assertNotIn("gh issue create", " ".join(stand_in.ran))
+        self.assertIn("the keeper ruling was filed before: https://github.com/the-owner/the-site/issues/400", printed)
+
+    def test_no_ruling_is_filed_when_the_merge_changed_none_of_the_keeper_s_files(self):
+        code, _, stand_in = close(ruling(changed=""))
+        self.assertEqual(code, 0)
+        self.assertNotIn("gh issue create", " ".join(stand_in.ran))
+
+    def test_a_granted_change_is_not_closed_before_github_names_the_merge_commit_its_ruling_reads(self):
+        code, _, stand_in = close(closing(said=GRANTED))
+        self.assertEqual((code, stand_in.changes()), (1, []))
 
     def test_close_says_which_pull_request_changed_it_and_when(self):
         code, _, stand_in = close(closing())
