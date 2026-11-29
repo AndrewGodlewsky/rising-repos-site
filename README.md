@@ -166,7 +166,8 @@ What every page holds to, each checked by a test in `tests/`:
   on a board the reader's choice of the cards, under `layout`, which holds only
   the word `cards` (#227), and sends nothing anywhere.
 - **Its size.** A page, with its styles, its script, and its type, stays
-  within **550,000 bytes**. Measured on 2026-11-21, without `--noindex`:
+  within its limit, `page_bytes` in `limits.json`, which the keeper moves
+  (#261). Measured on 2026-11-21, without `--noindex`:
 
   | Board | A board's page | History | Baseline | How it works | The not-found page |
   | --- | --- | --- | --- | --- | --- |
@@ -278,8 +279,9 @@ What every page holds to, each checked by a test in `tests/`:
   (see `evals/site/limits.json`), and the root of 21 November 2026, 264 rows,
   takes 80,871 bytes gzipped at level 6. A test in
   `tests/test_page_weight.py` fills the newest board with 713 invented rows,
-  gzips the built root at level 6, and checks the result against 155,000
-  bytes. It has been a budget of its own, 150,000, since
+  gzips the built root at level 6, and checks the result against its budget,
+  `root_gzipped_bytes` in `limits.json`. It has been a budget of its own,
+  150,000, since
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199),
   and the owner raised it to 155,000 on 27 November 2026 (#184), so that the
   two-day gain #90 sets under each row fits: with it, the root came to

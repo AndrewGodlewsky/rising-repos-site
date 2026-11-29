@@ -17,12 +17,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from sitework import layout, shell
+from sitework import layout, limits, shell
 
-PAGE_LIMIT = 550_000
-WIRE_BUDGET = 155_000
-"""The two limits of `tests/test_page_weight.py`, which `tests/test_sitework_weigh.py` holds to that file's own:
-the most bytes a page may take, and the most the root of a long board may take gzipped."""
+PAGE_LIMIT = limits.limit("page_bytes")
+WIRE_BUDGET = limits.limit("root_gzipped_bytes")
+"""The two limits `tests/test_page_weight.py` holds the pages to, read from limits.json as that file reads them
+(#261): the most bytes a page may take, and the most the root of a long board may take gzipped."""
 
 FILE_LIMIT = 20_000
 """Cloudflare Pages's file count cap for a single deployment, tracked here as the archive grows (#246)."""

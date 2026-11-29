@@ -152,8 +152,10 @@ Held by
 for the theme switch, and the reviewer, for the filter's controls, for a new
 control, and for the look with scripts off. A check could hold the controls.
 
-**P4. A page stays within 550,000 bytes, and the root of a 713-row board
-within 155,000 gzipped.** The owner raised both on 27 November 2026, from
+**P4. A page stays within its limit, and the root of a 713-row board within
+its gzipped budget, as `limits.json` gives them.** They are `page_bytes` and
+`root_gzipped_bytes` there, which the keeper moves and the owner can always
+move (#261). The owner raised both on 27 November 2026, from
 500,000 and 150,000, to make room for the features then waiting, which use
 much of it (#184): README.md, "The pages", gives the last measurements.
 Markup added to a board's row is multiplied by every row, so it is measured
@@ -162,7 +164,7 @@ page carries a note written for whoever reads the stylesheet or the script,
 and no file a page ships or fetches carries a value that nothing reads. A
 field a page newly shows goes into the made-up rows the size tests measure,
 at its longest, so that their worst case stays the worst. Every page built from
-`site-data/` is also held to the 550,000-byte limit (#251).
+`site-data/` is also held to the page limit (#251).
 
 Held by
 `tests/test_page_weight.py::PageWeight::test_each_page_of_the_example_is_within_the_size_limit`,
@@ -208,7 +210,9 @@ Held by
 and the reviewer, for a figure the script would word and for the set of tags.
 
 **P7. Every text colour meets 4.5:1 against each background it is set on, in
-both themes.** A line or a ring that carries meaning meets 3:1. A new text
+both themes.** A line or a ring that carries meaning meets 3:1. The two are
+`contrast_text` and `contrast_lines` in `limits.json`, floors that the keeper
+may raise and never lower (#261). A new text
 colour comes with a background that gives it 4.5:1, and with a line in
 `tests/test_colour.py`.
 

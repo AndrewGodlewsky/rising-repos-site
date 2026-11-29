@@ -165,7 +165,8 @@ work reaches `main` through a pull request.
 ## Where a change most often goes wrong
 
 - **A page has little room left.** `tests/test_page_weight.py` holds a page to
-  550,000 bytes and the root of a 713-row board to 155,000 gzipped. The owner
+  its limit and the root of a 713-row board to its gzipped budget, both read
+  from `limits.json`. The owner
   raised both on 27 November 2026 (#184) to make room for the features then
   waiting, which use much of it. README.md, "The pages", under "Its size" and
   "The root on the wire", gives the last measurements. Markup added

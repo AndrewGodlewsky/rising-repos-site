@@ -4,7 +4,10 @@ Each number has its bound, its tier, its reason, and the rulings that moved it, 
 number is where it is. The checks read their numbers from the file, so that a ruling changes one place (#189).
 """
 
+import re
 import unittest
+
+from helpers import ROOT
 
 from evals.site import measure
 from sitework import limits
@@ -42,6 +45,18 @@ class TheLimits(unittest.TestCase):
         most, least = {"limit": 100, "bound": "at most"}, {"limit": 90, "bound": "at least"}
         self.assertEqual([limits.looser(most, n) for n in (99, 100, 101)], [False, False, True])
         self.assertEqual([limits.looser(least, n) for n in (89, 90, 91)], [True, False, False])
+
+    def test_no_check_writes_a_size_limit_of_its_own_but_reads_it_from_limits_json(self):
+        """#189: the page limit was written in eight places, and the owner's answer changed only one."""
+        written = set()
+        for key in ("page_bytes", "root_gzipped_bytes"):
+            value = limits.limit(key)
+            written |= {f"{value:_}", str(value)}
+        pattern = re.compile(r"\b(" + "|".join(map(re.escape, sorted(written))) + r")\b")
+        for folder in ("tests", "owner_tests", "sitework", "evals"):
+            for path in sorted((ROOT / folder).rglob("*.py")):
+                with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                    self.assertIsNone(pattern.search(path.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,13 @@ import unittest
 
 from helpers import BuildTest
 
+from sitework import limits
+
+TEXT_CONTRAST = limits.limit("contrast_text")
+LINE_CONTRAST = limits.limit("contrast_lines")
+"""The least contrast text, and a line or ring that carries meaning, may have: floors in limits.json, which the
+keeper may raise and never lower (#261)."""
+
 TEXT = ("--text", "--text-2", "--text-3")
 """The three neutral inks, each set on every surface a page has."""
 
@@ -135,14 +142,14 @@ class TheColours(BuildTest):
             for theme, tokens in self.themes(style).items():
                 for text, background in TEXT_ON_BACKGROUND:
                     with self.subTest(path, theme=theme, text=text, background=background):
-                        self.assertGreaterEqual(contrast(tokens[text], self.colour(tokens, background)), 4.5)
+                        self.assertGreaterEqual(contrast(tokens[text], self.colour(tokens, background)), TEXT_CONTRAST)
 
     def test_the_lines_that_carry_meaning_and_the_focus_ring_meet_3_to_1_in_both_themes(self):
         for path, style in self.styles.items():
             for theme, tokens in self.themes(style).items():
                 for line, background in LINES_ON_BACKGROUND:
                     with self.subTest(path, theme=theme, line=line, background=background):
-                        self.assertGreaterEqual(contrast(tokens[line], tokens[background]), 3.0)
+                        self.assertGreaterEqual(contrast(tokens[line], tokens[background]), LINE_CONTRAST)
             with self.subTest(path, ring=True):
                 self.assertIn(
                     "a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, "
