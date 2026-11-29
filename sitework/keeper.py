@@ -10,6 +10,11 @@ So this command writes the keeper's prompt itself: the run starts the keeper wit
 reads the thread from GitHub. A new keeper starts each round, since a message to one still open would be a way
 around the thread. The command also checks a request and an answer before it posts either, and counts the rounds,
 of which an issue has at most five, with one or two expected (the owner, 28 November 2026).
+
+The feedback loop asks the keeper the same way before it changes the keeper's own brief and scripts
+(`rules.KEEPER_OWN`): its request names the commit that holds the change in place of a number, and a grant lets
+the loop land that change while those files stay as the keeper read them. A change the keeper does not grant waits
+for the owner (the owner, 28 November 2026, on #261).
 """
 
 import argparse
@@ -33,6 +38,9 @@ PARTS = ("## What it tried", "## What it breaks", "## Why it is worth it")
 """The three parts of a request, which the owner named: the run's own attempts to fit, with their figures, the number
 it breaks and by how much, and why the feature is worth what it costs readers."""
 
+CHANGE_PARTS = ("## What it changes", "## Why it is worth it")
+"""The parts of a request for a change to the keeper's own files: what the change does, and why it is worth it."""
+
 PROMPT = """You are the keeper of this site's limits, for issue #{issue}, in the checkout at {root}.
 Follow docs/workflow/keeper.md. Read the issue and its whole thread from GitHub yourself:
 gh issue view {issue} --comments
@@ -42,13 +50,24 @@ Post your answer with: uv run --locked python -m sitework keeper {issue} --answe
 Then hand back its verdict line and nothing more."""
 """The keeper's whole prompt. The run hands it to a fresh agent as it is, and adds nothing."""
 
+CHANGE_PROMPT = """
+The request asks you to grant a change to your own brief and scripts, at commit {commit}. Read it with:
+git diff origin/main...{commit} -- {paths}
+Judge it as the brief's "A change to your own files" says."""
+"""What the prompt adds when the request that waits is for a change to the keeper's own files."""
+
 REQUEST, ANSWER = rules.KEEPER_KINDS
 LIMIT = re.compile(r"^Limit: (\S+)\s*$", re.MULTILINE)
 GRANT = re.compile(r"^Grant: (\S+) (.+?)\s*$", re.MULTILINE)
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+COMMIT = re.compile(r"^Commit: ([0-9a-f]{40})\s*$", re.MULTILINE)
 """A request's lines naming the numbers it breaks, an answer's lines naming what it grants, and the plain number a
 grant must give, which the merge compares with limits.json value for value. `560,000` and `560_000` are refused
-when posted, so that they never fail to match at the merge."""
+when posted, so that they never fail to match at the merge. A request for a change to the keeper's own files names
+the whole name of the commit that holds it, so that what the keeper read is one commit and no other."""
+
+OWN_FILES = "the keeper's own files"
+"""What a request for a change asks of the keeper, as `closed` names it beside the numbers."""
 
 
 class Refused(Exception):
@@ -74,6 +93,34 @@ def waiting(said: list[dict]) -> bool:
 def verdict(comment: dict) -> str:
     """The value of an answer's `Keeper:` line."""
     return issue.value(comment["body"], "Keeper") or ""
+
+
+def commit_of(body: str) -> str | None:
+    """The commit a request for a change to the keeper's own files names, and None for a request for room."""
+    found = COMMIT.search(body)
+    return found.group(1) if found else None
+
+
+def asked_of(body: str) -> list[str]:
+    """What a request asks the keeper for: the numbers its `Limit:` lines name, or the keeper's own files."""
+    return LIMIT.findall(body) or ([OWN_FILES] if commit_of(body) else [])
+
+
+def waiting_change(said: list[dict]) -> str | None:
+    """The commit of the request that waits, when it is for a change to the keeper's own files."""
+    return commit_of(talk(said)[-1]["body"]) if waiting(said) else None
+
+
+def approved(said: list[dict]) -> list[str]:
+    """Each commit the keeper granted as a change to its own files, oldest first. A grant approves the commit of the
+    request it answered, and no other: one the keeper sent back with `try` is approved by nothing."""
+    found, commit = [], None
+    for comment in talk(said):
+        if rules.kind_of(comment["body"]) == REQUEST:
+            commit = commit_of(comment["body"])
+        elif commit and verdict(comment) == "grant":
+            found.append(commit)
+    return found
 
 
 def plain(text: str) -> int | float | None:
@@ -108,7 +155,14 @@ def status(said: list[dict]) -> dict:
         step = "ask again"
     else:
         step = "stop"
-    return {"rounds": len(done), "verdict": last, "waiting": waiting(said), "grants": grants(said), "next": step}
+    return {
+        "rounds": len(done),
+        "verdict": last,
+        "waiting": waiting(said),
+        "grants": grants(said),
+        "approved": approved(said),
+        "next": step,
+    }
 
 
 REVOKE = (
@@ -117,6 +171,29 @@ REVOKE = (
     "the whole suite before it deploys."
 )
 """The last paragraph of a keeper ruling, in the words the owner chose (#261)."""
+
+REVOKE_CHANGE = (
+    "To revoke it, say so here, and work it through with an AI session: a pull request of its own takes the change "
+    "back, or mends it."
+)
+"""The last paragraph of a keeper ruling on a change to the keeper's own files."""
+
+
+def ruled(title: str) -> str | None:
+    """The address of the keeper ruling of this title, when one was filed, so that a close cut short and run again
+    files none twice."""
+    there = shell.gh_json(
+        "issue", "list", "--label", rules.KEEPER_RULING, "--state", "all", "--search", title, "--json", "title,url"
+    )
+    filed = [one["url"] for one in there if one["title"] == title]
+    return filed[0] if filed else None
+
+
+def quoted(said: list[dict]) -> tuple[str, str]:
+    """The newest grant's address, and its words below the verdict, quoted."""
+    grant = [comment for comment in answers(said) if verdict(comment) == "grant"][-1]
+    words = grant["body"].split("\n", 1)[-1].strip()
+    return grant["html_url"], "\n".join(f"> {line}".rstrip() for line in words.splitlines())
 
 
 def file_ruling(number: int, said: list[dict], before: str, after: str) -> str | None:
@@ -129,56 +206,88 @@ def file_ruling(number: int, said: list[dict], before: str, after: str) -> str |
     if not given:
         return None
     title = f"Keeper ruling on #{number}"
-    there = shell.gh_json(
-        "issue", "list", "--label", rules.KEEPER_RULING, "--state", "all", "--search", title, "--json", "title,url"
-    )
-    filed = [one["url"] for one in there if one["title"] == title]
+    filed = ruled(title)
     if filed:
-        return f"the keeper ruling was filed before: {filed[0]}"
+        return f"the keeper ruling was filed before: {filed}"
     # GitHub made the merges, so the checkout holds them only once main is fetched.
     shell.git("fetch", "origin", "main")
     was, now = limits.at(before), limits.at(after)
     rows = [f"| {key} | {(was.get(key) or {}).get('limit')} | {(now.get(key) or {}).get('limit')} |" for key in given]
-    grant = [comment for comment in answers(said) if verdict(comment) == "grant"][-1]
-    words = grant["body"].split("\n", 1)[-1].strip()
+    address, quote = quoted(said)
     body = "\n\n".join(
         [
             f"The keeper moved these numbers for #{number}, which is live.",
             "| Number | From | To |\n| --- | --- | --- |\n" + "\n".join(rows),
-            f"The keeper's grant, at {grant['html_url']}:",
-            "\n".join(f"> {line}".rstrip() for line in words.splitlines()),
+            f"The keeper's grant, at {address}:",
+            quote,
             REVOKE,
         ]
     )
-    address = shell.gh(
+    return f"filed the keeper ruling: {create(title, body)}"
+
+
+def create(title: str, body: str) -> str:
+    """File a keeper ruling, and give its address."""
+    return shell.gh(
         "issue", "create", "--title", title, "--label", rules.KEEPER_RULING, "--body-file", "-", stdin=body + "\n"
     )
-    return f"filed the keeper ruling: {address}"
+
+
+def file_change_ruling(number: int, said: list[dict], merge: str) -> str | None:
+    """Tell the owner, in an issue of its own, of a change to the keeper's own files that the keeper granted on a
+    feedback issue and the loop merged: which files the merge changed, the commit the keeper read, and the grant,
+    quoted. The owner is told after, and revokes it there (the owner, 28 November 2026, on #261). None when the
+    keeper granted no change on the issue, or when the merge changed none of its files after all."""
+    given = approved(said)
+    if not given:
+        return None
+    title = f"Keeper ruling on #{number}"
+    filed = ruled(title)
+    if filed:
+        return f"the keeper ruling was filed before: {filed}"
+    shell.git("fetch", "origin", "main")
+    files = shell.git("diff", "--name-only", f"{merge}^1", merge, "--", *rules.KEEPER_OWN).split()
+    if not files:
+        return None
+    address, quote = quoted(said)
+    body = "\n\n".join(
+        [
+            f"The keeper granted a change to its own brief and scripts for #{number}, which the feedback loop merged "
+            f"in {merge[:7]}. It changed:",
+            "\n".join(f"- `{path}`" for path in files),
+            f"The keeper read commit {given[-1]}, and granted it at {address}:",
+            quote,
+            REVOKE_CHANGE,
+        ]
+    )
+    return f"filed the keeper ruling: {create(title, body)}"
 
 
 def prompt(number: int, said: list[dict]) -> str:
     """The keeper's prompt for the request that waits."""
     if not waiting(said):
         raise Refused(f"no request on #{number} waits for the keeper's answer")
-    return PROMPT.format(issue=number, root=shell.ROOT, round=len(answers(said)) + 1, rounds=ROUNDS)
+    text = PROMPT.format(issue=number, root=shell.ROOT, round=len(answers(said)) + 1, rounds=ROUNDS)
+    commit = waiting_change(said)
+    return text + CHANGE_PROMPT.format(commit=commit, paths=" ".join(rules.KEEPER_OWN)) if commit else text
 
 
 def closed(said: list[dict]) -> set[str]:
-    """The numbers of each request that the keeper answered `refuse` or `owner`. A run asks again of none of them,
-    since its talk with the keeper on them is over and a fresh keeper is not asked the same thing until one grants
-    it (#261)."""
+    """The numbers of each request that the keeper answered `refuse` or `owner`, and its own files when the request
+    was for a change to them. A run asks again of none of them, since its talk with the keeper on them is over and a
+    fresh keeper is not asked the same thing until one grants it (#261)."""
     shut, named = set(), []
     for comment in talk(said):
         if rules.kind_of(comment["body"]) == REQUEST:
-            named = LIMIT.findall(comment["body"])
+            named = asked_of(comment["body"])
         elif verdict(comment) in ("refuse", "owner"):
             shut.update(named)
     return shut
 
 
 def ask(number: int, text: str, said: list[dict], known: dict[str, dict]) -> str:
-    """Post a run's request, once it holds the three parts and names numbers limits.json holds, and only when the
-    talk leaves room for one more round."""
+    """Post a run's request, once it holds the three parts and names numbers limits.json holds, or holds the parts
+    of a change and names a commit the checkout holds, and only when the talk leaves room for one more round."""
     if len(answers(said)) >= ROUNDS:
         raise Refused(f"#{number} has had its {ROUNDS} rounds with the keeper, and stops for the owner")
     if waiting(said):
@@ -189,14 +298,25 @@ def ask(number: int, text: str, said: list[dict], known: dict[str, dict]) -> str
             f"#{number} was stopped after its talk with the keeper began, so a number moves on it only by the "
             "owner's word, and the count does not start again"
         )
-    for part in PARTS:
+    named, commit = LIMIT.findall(text), commit_of(text)
+    if named and commit:
+        raise Refused("a request asks for room under numbers or for a change to the keeper's own files, never both")
+    for part in CHANGE_PARTS if commit else PARTS:
         if not re.search(rf"^{re.escape(part)}\s*$", text, re.MULTILINE):
             raise Refused(f"a request holds `{part}`, and this one does not")
-    named = LIMIT.findall(text)
+    if commit:
+        try:
+            shell.git("rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}")
+        except shell.Failed:
+            raise Refused(f"this checkout holds no commit {commit}, so the keeper could not read it") from None
+        named = [OWN_FILES]
     if not named:
-        raise Refused("a request names each number it breaks on a line `Limit: <key>`, and this one names none")
+        raise Refused(
+            "a request names each number it breaks on a line `Limit: <key>`, or the change to the keeper's own files "
+            "on a line `Commit: <the commit's whole name>`, and this one names neither"
+        )
     for key in named:
-        if key not in known:
+        if key not in known and key != OWN_FILES:
             raise Refused(f"`{key}` is not a number limits.json holds, so the keeper cannot move it")
     over = sorted(set(named) & closed(said))
     if over:
@@ -213,6 +333,12 @@ def answer(number: int, text: str, said: list[dict], known: dict[str, dict]) -> 
         raise Refused(f"an answer has a line `Keeper: <verdict>`, one of {', '.join(VERDICTS)}")
     if said_verdict == "try" and not re.search(r"^## Try\s*$", text, re.MULTILINE):
         raise Refused("a `try` names each way to try under `## Try`")
+    if waiting_change(said):
+        if said_verdict == "fits":
+            raise Refused("a change to the keeper's own files is answered `grant`, `try`, `refuse`, or `owner`")
+        if GRANT.search(text):
+            raise Refused("a grant of a change to the keeper's own files moves no number, so it has no `Grant:` line")
+        return issue.post(number, ANSWER, text)
     if said_verdict == "grant":
         given = GRANT.findall(text)
         if not given:

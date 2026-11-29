@@ -11,7 +11,7 @@ from unittest import mock
 
 from test_sitework_ship import Shell, said
 
-from sitework import keeper, shell
+from sitework import keeper, rules, shell
 
 KNOWN = {
     "page_bytes": {"limit": 1000, "bound": "at most", "tier": "keeper"},
@@ -37,6 +37,23 @@ A reader sees at a glance which repositories rose two days running.
 
 POSTED = "gh issue comment 27 --body-file -"
 
+SHA = "0123456789abcdef0123456789abcdef01234567"
+
+CHANGE = f"""## What it changes
+
+The brief names the board the size tests make up as the one a page's weight is measured on.
+
+## Why it is worth it
+
+Two keepers measured a smaller board, and granted room the size tests then refused.
+
+Commit: {SHA}
+"""
+"""A feedback loop's request for a change to the keeper's own files (the owner, 28 November 2026)."""
+
+HELD = {"git rev-parse --verify": SHA + "\n"}
+"""What git answers when the checkout holds the commit a request names."""
+
 
 def asked(number: int) -> dict:
     return said("Site workflow: keeper request\n\n" + REQUEST, number=number)
@@ -44,6 +61,10 @@ def asked(number: int) -> dict:
 
 def answered(verdict: str, number: int, more: str = "") -> dict:
     return said(f"Site workflow: keeper\n\nKeeper: {verdict}\n{more}\nWhy, at length.", number=number)
+
+
+def asked_change(number: int, commit: str = SHA) -> dict:
+    return said("Site workflow: keeper request\n\n" + CHANGE.replace(SHA, commit), number=number)
 
 
 def rounds(count: int, verdict: str = "try") -> list[dict]:
@@ -96,6 +117,29 @@ class TheRequest(KeeperTest):
         stopped = said("Site workflow: stopped\n\nThe keeper refused, and why.", number=3)
         self.assertRefused(keeper.ask, REQUEST, [asked(1), answered("refuse", 2), stopped], KNOWN)
 
+    def test_a_request_for_a_change_to_the_keeper_s_own_files_names_its_commit_and_is_posted(self):
+        self.shell.answers.update(HELD)
+        keeper.ask(27, CHANGE, [], KNOWN)
+        self.assertTrue(self.shell.stdin[POSTED].startswith("Site workflow: keeper request\n\n## What it changes"))
+
+    def test_a_request_for_a_change_whose_commit_the_checkout_does_not_hold_is_refused(self):
+        self.shell.answers["git rev-parse --verify"] = shell.Failed("git rev-parse: exit 1")
+        self.assertRefused(keeper.ask, CHANGE, [], KNOWN)
+
+    def test_a_request_for_a_change_without_what_it_changes_is_refused(self):
+        self.shell.answers.update(HELD)
+        self.assertRefused(keeper.ask, CHANGE.replace("## What it changes", "## What it does"), [], KNOWN)
+
+    def test_a_request_for_a_number_and_a_change_at_once_is_refused(self):
+        self.shell.answers.update(HELD)
+        self.assertRefused(keeper.ask, REQUEST + "\n" + CHANGE, [], KNOWN)
+
+    def test_a_change_the_keeper_refused_or_gave_the_owner_is_not_asked_of_a_keeper_again(self):
+        self.shell.answers.update(HELD)
+        for verdict in ("refuse", "owner"):
+            with self.subTest(verdict=verdict):
+                self.assertRefused(keeper.ask, CHANGE, [asked_change(1), answered(verdict, 2)], KNOWN)
+
 
 class TheKeeperStarts(KeeperTest):
     def test_the_prompt_names_the_issue_the_checkout_the_brief_and_the_round_and_nothing_of_the_request(self):
@@ -104,6 +148,10 @@ class TheKeeperStarts(KeeperTest):
             with self.subTest(part=part):
                 self.assertIn(part, prompt)
         self.assertNotIn("two-day gain", prompt)
+
+    def test_the_prompt_for_a_change_names_its_commit_and_how_to_read_it(self):
+        prompt = keeper.prompt(27, [asked_change(1)])
+        self.assertIn(f"git diff origin/main...{SHA} -- {' '.join(rules.KEEPER_OWN)}", prompt)
 
     def test_no_prompt_is_given_when_no_request_waits(self):
         with self.assertRaises(keeper.Refused):
@@ -140,6 +188,16 @@ class TheAnswer(KeeperTest):
             with self.subTest(value=value):
                 self.assertRefused(keeper.answer, f"Keeper: grant\nGrant: page_bytes {value}", [asked(1)], KNOWN)
 
+    def test_a_grant_of_a_change_needs_no_grant_line_and_is_posted(self):
+        keeper.answer(27, "Keeper: grant\n\nThe brief is truer to the charter.", [asked_change(1)], KNOWN)
+        self.assertTrue(self.shell.stdin[POSTED].startswith("Site workflow: keeper\n\nKeeper: grant\n"))
+
+    def test_a_change_is_never_answered_fits(self):
+        self.assertRefused(keeper.answer, "Keeper: fits\n\nIt fits.", [asked_change(1)], KNOWN)
+
+    def test_a_grant_of_a_change_moves_no_number(self):
+        self.assertRefused(keeper.answer, "Keeper: grant\nGrant: page_bytes 1020\n\nWhy.", [asked_change(1)], KNOWN)
+
     def test_an_answer_when_no_request_waits_is_refused(self):
         self.assertRefused(keeper.answer, "Keeper: fits\n\nIt fits.", rounds(1), KNOWN)
 
@@ -162,6 +220,12 @@ class TheStatus(unittest.TestCase):
         talk = [asked(1), answered("grant", 2, "Grant: page_bytes 1100")]
         talk += [asked(3), answered("grant", 4, "Grant: page_bytes 1050")]
         self.assertEqual(keeper.status(talk)["grants"], {"page_bytes": 1050})
+
+    def test_a_grant_of_a_change_approves_the_commit_its_request_named_and_no_other(self):
+        talk = [asked_change(1, "f" * 40), answered("try", 2, "## Try\n\n- Name the board.")]
+        talk += [asked_change(3), answered("grant", 4)]
+        status = keeper.status(talk)
+        self.assertEqual((status["next"], status["approved"], status["grants"]), ("carry on", [SHA], {}))
 
     def test_keeper_and_grant_lines_in_a_comment_the_workflow_did_not_write_grant_nothing(self):
         by_hand = said("Keeper: grant\nGrant: page_bytes 999999", number=2)
