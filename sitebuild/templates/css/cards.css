@@ -11,25 +11,27 @@
    at most the width its column has (cqi), since a wide gain beside a wide count of stars leaves less than its
    64 px on a card of 280 px; its scale is up the card, where two rows compare, so a narrower one loses nothing. An opened card takes the whole
    width of the grid, so what it opens has the room it has in the list, and its edge is in the accent, as its chevron
-   is. These rules are only on a board with rows, which alone carries the switch. #}
+   is. The rules reach the board's own headings, body, and rows as the table's children, so that the table of the
+   boards it was on, which an opened card holds, is laid out as in the list (#266). These rules are only on a board
+   with rows, which alone carries the switch. #}
 {% if filtering and board.rows %}
 #layout { margin-left: auto; }
 :root[data-layout=cards] #layout [data-layout=""]:not(:hover) { background: transparent; color: var(--text-2); font-weight: 400; }
 :root[data-layout=cards] .chart { display: block; }
-:root[data-layout=cards] .chart thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-:root[data-layout=cards] .chart tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-:root[data-layout=cards] .chart tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "rank language language" "repository repository repository" "description description description" "growth own stars" "why why why"; column-gap: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-:root[data-layout=cards] .chart.plain tbody tr { grid-template-areas: "rank rank rank" "repository repository repository" "description description description" "language language stars"; }
-:root[data-layout=cards] .chart tbody tr::after { content: attr(data-l); grid-area: language; justify-self: end; margin-top: 0; margin-right: 32px; padding-left: 12px; min-width: 0; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 13px; line-height: 1.6; white-space: nowrap; }
-:root[data-layout=cards] .chart.plain tbody tr::after { content: none; }
-:root[data-layout=cards] .chart.clickable tbody tr:hover { background: var(--surface); box-shadow: none; border-color: var(--line-strong); }
-:root[data-layout=cards] .chart tbody tr:has(details[open]) { grid-column: 1 / -1; background: var(--surface); border-color: var(--accent); }
+:root[data-layout=cards] .chart > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+:root[data-layout=cards] .chart > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+:root[data-layout=cards] .chart > tbody > tr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "rank language language" "repository repository repository" "description description description" "growth own stars" "why why why"; column-gap: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+:root[data-layout=cards] .chart.plain > tbody > tr { grid-template-areas: "rank rank rank" "repository repository repository" "description description description" "language language stars"; }
+:root[data-layout=cards] .chart > tbody > tr::after { content: attr(data-l); grid-area: language; justify-self: end; margin-top: 0; margin-right: 32px; padding-left: 12px; min-width: 0; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 13px; line-height: 1.6; white-space: nowrap; }
+:root[data-layout=cards] .chart.plain > tbody > tr::after { content: none; }
+:root[data-layout=cards] .chart.clickable > tbody > tr:hover { background: var(--surface); box-shadow: none; border-color: var(--line-strong); }
+:root[data-layout=cards] .chart > tbody > tr:has(details[open]) { grid-column: 1 / -1; background: var(--surface); border-color: var(--accent); }
 :root[data-layout=cards] td.rk { justify-self: start; min-width: 0; padding: 1px 6px 0; border-radius: 6px; background: var(--raised); font-size: 13px; text-align: left; }
 :root[data-layout=cards] td.rk::before { content: "#"; content: "#" / ""; }
 :root[data-layout=cards] td.rk.podium { justify-self: start; background: var(--accent); }
 :root[data-layout=cards] th.re { margin-top: 10px; }
 :root[data-layout=cards] td.de { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; align-self: start; max-width: none; margin-top: 6px; overflow-wrap: anywhere; white-space: normal; }
-:root[data-layout=cards] .chart tbody tr:has(details[open]) td.de { display: block; -webkit-line-clamp: none; }
+:root[data-layout=cards] .chart > tbody > tr:has(details[open]) td.de { display: block; -webkit-line-clamp: none; }
 :root[data-layout=cards] td.gr, :root[data-layout=cards] td.pc, :root[data-layout=cards] td.st { align-self: stretch; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; white-space: nowrap; }
 :root[data-layout=cards] td.gr { padding-right: 12px; }
 :root[data-layout=cards] td.gr::after { content: " a day"; }

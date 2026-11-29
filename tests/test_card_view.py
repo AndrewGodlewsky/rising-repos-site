@@ -105,6 +105,45 @@ LAID = """() => ({
 })"""
 """The root's mark for the cards, and whether List and Cards are pressed."""
 
+BOX = """element => {
+  const look = getComputedStyle(element);
+  const sides = name => ['Top', 'Right', 'Bottom', 'Left'].map(side => look[name.replace('*', side)]);
+  return {
+    display: look.display, edge: sides('border*Width'), padding: sides('padding*'), background: look.backgroundColor,
+    corners: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => look[`border${corner}Radius`]),
+    after: getComputedStyle(element, '::after').content,
+    afterPlace: (after => [after.gridColumnStart, after.gridRowStart, after.justifySelf, after.marginRight,
+                           after.fontSize])(getComputedStyle(element, '::after')),
+  };
+}"""
+"""How an element's own box is drawn: its display, the width of its edge and its padding on each side, its
+background, its four corners, what its ::after draws, and where and at what size: its grid area's column and row,
+how it is set along the line, the room at its right, and the size of its type."""
+
+DAYS = f"""row => {{
+  const box = {BOX};
+  const table = row.querySelector('.more-days');
+  const head = table.tHead;
+  return {{
+    headings: head.checkVisibility() && head.getBoundingClientRect().height > 1,
+    body: box(table.tBodies[0]),
+    rows: [...table.tBodies[0].rows].map(box),
+  }};
+}}"""
+"""Run on an opened row: whether its table of the boards it was on draws its row of headings, and the box of the
+table's body and of each of its rows, one for each board day. The rows are the body's own, since a search for
+`tbody tr` inside the table also finds the row of headings, which is inside the board's own body."""
+
+CARDS_DRAWN = f"""() => {{
+  const box = {BOX};
+  return [...document.querySelectorAll('table.chart > tbody > tr')].map(row => ({{...box(row), l: row.dataset.l}}));
+}}"""
+"""The box of each of the board's own rows, with the language its data-l carries."""
+
+TWICE = 4
+"""The place of the newest board's fifth row, which the earlier board lists too, so that its table of the boards it
+was on has a row for each of the two."""
+
 
 def lines(rows: list[dict]) -> list[list[dict]]:
     """The rows in the lines the board lays them out in, by the height of each one's top."""
@@ -521,6 +560,73 @@ class TheChoice(CardTest):
             self.assertLessEqual(seen["sideways"], 0)
             self.assertEqual((seen["overflow"], seen["ellipsis"]), ("hidden", "ellipsis"))
             page.close()
+
+
+class TheOpenedCardsTable(CardTest):
+    """An opened card's table of the boards it was on is laid out as the same table in the list, at every width
+    (#266). The cards' rules reach the board's own rows, and not the rows of a table inside one of them, which the
+    script builds in an opened row's details."""
+
+    WIDTHS = ((DESKTOP, 900), (TABLET, 900), PHONES[0])
+
+    def opened(self, width: int, height: int, cards: bool) -> tuple[dict, list[dict]]:
+        """The newest board's fifth row, opened from its chevron on a screen `width` by `height` pixels, in the
+        cards or in the list, once its table of the boards it was on has arrived: how that table is drawn, and the
+        box of each of the board's own rows."""
+        page = self.open(width=width, height=height)
+        if cards:
+            self.as_cards(page)
+        row = page.locator("table.chart > tbody > tr").nth(TWICE)
+        row.locator("td.wy summary").click()
+        row.locator(".more-days").wait_for()
+        seen = row.evaluate(DAYS), page.evaluate(CARDS_DRAWN)
+        page.close()
+        return seen
+
+    def test_in_cards_an_opened_cards_table_of_the_boards_it_was_on_shows_its_headings_where_the_list_does(self):
+        for width, height in self.WIDTHS:
+            with self.subTest(width=width):
+                listed, _ = self.opened(width, height, cards=False)
+                carded, _ = self.opened(width, height, cards=True)
+                self.assertEqual(carded["headings"], listed["headings"])
+                if width in (DESKTOP, TABLET):
+                    self.assertTrue(carded["headings"], f"the headings are not shown at {width} px")
+
+    def test_in_cards_the_rows_of_an_opened_cards_table_have_the_lists_box_and_no_edge_or_corners_of_a_card(self):
+        drawn = ("display", "edge", "padding", "background", "corners")
+        for width, height in self.WIDTHS:
+            with self.subTest(width=width):
+                listed, _ = self.opened(width, height, cards=False)
+                carded, _ = self.opened(width, height, cards=True)
+                self.assertEqual(len(carded["rows"]), 2)
+                self.assertEqual({k: carded["body"][k] for k in drawn}, {k: listed["body"][k] for k in drawn})
+                for card, row in zip(carded["rows"], listed["rows"], strict=True):
+                    self.assertEqual({k: card[k] for k in drawn}, {k: row[k] for k in drawn})
+                    self.assertNotIn("12px", card["corners"])
+                    if width == DESKTOP:
+                        self.assertEqual(card["edge"], ["0px"] * 4)
+
+    def test_in_cards_no_row_of_an_opened_cards_table_draws_a_language_after_it(self):
+        for width, height in self.WIDTHS:
+            with self.subTest(width=width):
+                carded, _ = self.opened(width, height, cards=True)
+                self.assertEqual([row["after"] for row in carded["rows"]], ["none", "none"])
+
+    def test_with_a_card_opened_every_card_of_the_board_keeps_its_edge_corners_grid_and_language(self):
+        """Each card is a grid, with a 1 px edge and 12 px corners, and its language after it from its data-l, at
+        the right of its first line, clear of the chevron, as the design note's "The cards" has it, the opened one
+        too. The list's own rule gives a row with a language the same words after it, so the language's place and
+        size are held as well as its words (#266)."""
+        for width, height in self.WIDTHS:
+            with self.subTest(width=width):
+                _, cards = self.opened(width, height, cards=True)
+                self.assertEqual(len(cards), len(self.rows))
+                for card in cards:
+                    self.assertEqual(card["display"], "grid")
+                    self.assertEqual(card["edge"], ["1px"] * 4)
+                    self.assertEqual(card["corners"], ["12px"] * 4)
+                    self.assertEqual(card["after"], f'"{card.get("l") or ""}"')
+                    self.assertEqual(card["afterPlace"], ["language", "language", "end", "32px", "13px"])
 
 
 if __name__ == "__main__":

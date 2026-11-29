@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  508,953 bytes, 41,047 under the limit; the root is 359,893, History 90,749,
+  508,985 bytes, 41,015 under the limit; the root is 359,925, History 90,749,
   Baseline 139,715, Search 60,565, How it works 70,942, For agents 51,745, the
   heaviest month's page, September 2026's, 72,258 (#320), and the not-found
   page 47,627, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,537 bytes, 48,463 under the limit. Those rows are invented because no
+  is 501,569 bytes, 48,431 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,619 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,381 under the budget, and a size measured on Windows reads about
+  2026 it came to 146,632 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,368 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -579,9 +579,12 @@ the rank, the name, the description, the language, and the stars. The cards of
 a line are of one height, so their lines of figures line up. A click on a card,
 or on its chevron, opens it as a row opens, and the opened card takes the whole
 width of the grid, with its edge in the accent, so that what it opens has the
-room it has in the list. The cards before it keep their places, which can leave
-the end of the line above it empty, and those after it follow on below. The
-filters, the order, and the search act on the cards as they do on the list.
+room it has in the list. Its table of the boards it was on is laid out as in
+the list, at every width: the cards' rules reach the board's own headings,
+body, and rows, and not those of a table inside an opened card (#266). The
+cards before it keep their places, which can leave the end of the line above it
+empty, and those after it follow on below. The filters, the order, and the
+search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:
 the rows are already grids of named areas, and the stylesheet lays the same
