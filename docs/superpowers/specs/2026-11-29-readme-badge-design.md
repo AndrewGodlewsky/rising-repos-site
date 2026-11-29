@@ -5,6 +5,11 @@ what the card says, where its link goes for now, and its look in conversation on
 this date; the calls marked "the designer's call" are proposals the owner can
 overturn.
 
+Built and live the same evening: the query service's part in
+AndrewGodlewsky/rising-repos-api#5, and the site's in #342. What was found while
+building, or decided after the approval, is marked so where it stands, and "What
+the builder chose" closes the design.
+
 ## Why
 
 An owner whose repository has been on a Rising Repos board has nothing to show
@@ -146,7 +151,11 @@ to the Worker's deploy.
   (#238, `sitebuild/templates/js/opened-row.js`), and the page names its
   canonical address, so the parameter adds no page to a search engine's index. A
   repository on no board is redirected to the site's root. It is temporary
-  because its target will change when a page for each repository exists.
+  because its target will change when a page for each repository exists. While
+  the service holds no list, since the site could not be read, the link leads to
+  the site's root as well, with `Cache-Control: no-store` so that no browser
+  keeps it, and not to the "not loaded" status, whose words are for an agent.
+  (Decided by the owner after the approval, 29 November 2026.)
 
 The card's response carries `X-Content-Type-Options: nosniff`, as the service's
 answers already do, and a Content-Security-Policy that lets an SVG opened
@@ -154,6 +163,14 @@ directly at that address run nothing and fetch nothing. It carries a
 `Cache-Control` that keeps a new best rank from waiting more than a day to show
 in a README; how long, given what GitHub's image cache does with it, is the
 builder's to measure and choose.
+
+As built, the card and the link are kept for an hour, `public, max-age=3600`.
+In a test README on 29 November 2026, GitHub's image cache served each card as
+an SVG, kept that hour, and replaced the card's Content-Security-Policy with its
+own, `default-src 'none'; img-src data:; style-src 'unsafe-inline'`, which names
+no fonts. Chrome draws the card's faces through it all the same, alike to the
+card fetched straight from the site; Firefox and Safari were not checked. (Found
+while building, 29 November 2026.)
 
 ## The snippet an owner pastes
 
@@ -232,7 +249,10 @@ The site's faces are already cut to the site's characters, 5 to 8 KB a face
 - The README's "The pages" names the snippet in an opened row.
 - On an old board day, a repository renamed since shows its old name, and the
   snippet built from it would answer "not found", since the list knows each
-  repository by its newest name. This is accepted for now (see "Later").
+  repository by its newest name. Likewise the link leads a repository renamed
+  since its best board day to that day under its newest name, which the board
+  there does not show, so the day opens with no row opened. Both are accepted
+  for now (see "Later"; the second found in the final review, 29 November 2026).
 
 The page weight is measured before and after with `python -m sitework weigh`,
 since the board's script grows.
@@ -264,13 +284,25 @@ AndrewGodlewsky/rising-repos-api#4 for the query service. Neither carries
 - A dark card, and a card that follows GitHub's theme.
 - Cards that answer under a repository's earlier names, which needs the list to
   carry them.
+- **Telling a repository when it is new on a board**, in an issue in its own
+  repository, with its card's snippet (#343). About 71 repositories a board day
+  are new, so GitHub's rules on bulk activity and a cap come first.
+- Looking at the card in Firefox and Safari, through GitHub's image cache.
 
-## What is left to the builder
+## What the builder chose
 
-- Embedding the faces in the card or drawing its text as shapes, and the exact
-  geometry, so long as it matches the look above.
-- The `Cache-Control` values, after seeing how GitHub's cache treats them.
-- How the opened row's snippet part is laid out, and whether it has a copy
-  button.
-- The issues' wording, and the tests each change needs under the rules of
-  AGENTS.md, "A new test earns its place".
+- **The faces are inside the card**, as `data:` URIs of byte copies of the
+  site's Rising Sans 400 and 500 and Rising Mono 500, and its colours are the
+  light theme's tokens (README.md, "The design note", "The README card"). The
+  card is 250 by 82, and the words beside the rank move right as the rank takes
+  more figures, so that #475's date stays inside the border.
+- **An hour's `Cache-Control`** for the card and its link (see "The
+  addresses").
+- **The part** comes last in an opened row, under the boards it was on: a title,
+  a note, the snippet in Rising Mono, wrapping anywhere, and a Copy button,
+  which says "Copied", or "Select the text to copy" when the browser refuses.
+- **The tests.** The query service's own tests hold the best rank and its first
+  day, the card, the two addresses, and where the link leads, with no list among
+  them. Here, `tests/test_opened_row.py::TheReadmeCard` holds the snippet and
+  the Copy button. A test that the snippet wraps on a phone was not kept: with
+  its wrapping taken away, three phone tests already there fail.

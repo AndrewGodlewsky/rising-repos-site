@@ -230,7 +230,7 @@ _Avoid_: tiles, grid view, gallery
 
 **Opened row**:
 A row opened on what lies behind its line: first its reason, and with the
-script its sum, its facts, and the boards it was on.
+script its sum, its facts, the boards it was on, and its README card's snippet.
 _Avoid_: expanded row, detail panel, drawer, modal
 
 **Reason**:
@@ -259,9 +259,19 @@ _Avoid_: API, bot endpoint
 
 **Query service**:
 The program in its own repository that answers a visiting agent's search across
-every repository that has been on a board, from the list the site publishes. It
-is another program at another address, and no page depends on it.
+every repository that has been on a board, from the list the site publishes,
+and draws each repository's README card. It is another program at another
+address, and no page depends on it.
 _Avoid_: API, backend, search engine
+
+**README card**:
+The picture of a repository's best rank on any board, and the board day it
+first reached it, that its owner can show in the repository's README, with a
+link under it to that board day. The query service draws it and answers its
+link, and an opened row offers the snippet to paste, which an owner pastes once
+and never has to change.
+_Avoid_: badge (the word its address uses), shield, card on its own (a card is
+a row in the Cards layout)
 
 **Colophon**:
 The line at the foot of every page that says what the site is, and that it is

@@ -77,7 +77,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/latest.md` | The newest board day's `board.md`, at an address that does not change (#176) |
 | `/latest.json` | The newest board day's `board.json`, at an address that does not change (#176) |
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. `/llms.txt` names the newest month's (#320) |
-| `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, so its format is a contract |
+| `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | What `/llms.txt` says, as a page of the site like How it works, so that the bar's "For agents" leads to a page with the card, the one script, and the bar. Both are rendered from `agent_copy.guide`, so that they cannot drift, and the page links to `/llms.txt`, `/latest.md`, `/latest.json`, and `/days/`, and gives `/repos.tsv` and the query service's two examples as text, since a browser downloads a tab-separated file, the service answers from another repository, and the owner's tests follow every link to a page that opens (#180). It carries no `lastmod` in the sitemap (#178) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
@@ -190,9 +190,9 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  18,573 on a board with rows, with its filters and opened rows. What an opened
+  28,551 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 489,926 bytes, 74,788 gzipped, for the
+  and figure of it written by the build: 490,388 bytes, 74,818 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
   Jinja comments, which no page carries. Markup added to a board's row is added
@@ -271,7 +271,8 @@ text held back the same board measures 0.0003 in Chrome on this machine. What
 is left is the rows' own boxes: when the name that re-wraps is a board's
 first, the rows under it still move by a line as the text appears, which
 measured 0.011. Having the faces ready before the first layout would end
-that too.
+that too. Three of the faces are copied into the query service for the README
+card, so a change to them is copied there as well ("The README card", below).
 
 | Role | Family | Where |
 | --- | --- | --- |
@@ -309,6 +310,14 @@ in both themes. The lowest is `--text-3` on a row under the pointer, 4.66:1. A
 visited repository dims from the ink to `--text-3`, 3.09:1 apart, so a reader
 who comes back each day sees which ones they have opened. No colour but the
 three hues and the neutrals is set, and the test holds that too.
+
+**The README card.** The query service draws each repository's README card in
+copies of this look (AndrewGodlewsky/rising-repos-api, `src/card.rs` and
+`fonts/`, #333): Rising Sans 400 and 500 and Rising Mono 500, byte for byte, and
+the light theme's `--bg`, `--line-strong`, `--text`, `--text-2`, `--text-3`, and
+`--accent`, with the site's icon as the page's own icon draws it. A change to
+those faces, those tokens, or the icon is copied there too, or the card no
+longer looks like the site.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
@@ -558,6 +567,16 @@ grows, and it needs scripts, as the rest of the opened row's detail does. The
 page shows no picture of the card, since a page takes images from `data:` alone,
 and no link to it, since a board's links lead to each row's repository on GitHub
 or to a page the build wrote, and only the live site answers the card's address.
+
+The snippet names the live site whatever build makes the page, since only
+risingrepos.com answers `/api/`. An owner pastes it once and never has to change
+it, the design's first goal, so neither address is renamed or taken away: a
+change to either breaks every README that holds it. Where the link leads can
+change, to a page for each repository when there is one, with nothing for owners
+to do. The query service's README says what it answers, and how the card carries
+the site's faces and colours (AndrewGodlewsky/rising-repos-api). The design,
+with what was decided after it was approved, is
+`docs/superpowers/specs/2026-11-29-readme-badge-design.md`.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not
