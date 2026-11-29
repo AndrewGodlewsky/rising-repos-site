@@ -157,16 +157,19 @@ they share files.
    <request>`. Start one fresh agent, with `model` set to `opus`, with
    exactly what `sitework keeper <lead>` prints, and nothing added. Then
    `sitework keeper <lead> --status` says what is next:
+   - `answer`, when the keeper posted no answer. Start it again, as above.
    - `carry on`, after a grant. `sitework loop land` lets the keeper's files
-     through only while they are as they were in the commit it granted, so a
-     later mend of them asks again, as here.
+     through only while they are as they were in the commit it granted, and
+     main's are as they were when its diff began, so a later mend of them,
+     or a change of main's to them, asks again, as here.
    - `ask again`, after `try`. The group's agent mends as the answer's
      `## Try` names, in a new commit with the group's `Refs` line, and the
      run asks again, naming the new commit.
-   - `stop`, after `refuse` or `owner`, or a fifth round. Revert the group's
-     commits as step 6 reverts them, and in place of its `deferred` comments
-     ask the owner on the lead, as Plan says, with the keeper's answer
-     quoted.
+   - `stop`, after `refuse` or `owner`, or a fifth round, and the same when
+     `sitework keeper <lead> --ask` refuses the request because the keeper's
+     talk on the issue is over. Revert the group's commits as step 6 reverts
+     them, and in place of its `deferred` comments ask the owner on the
+     lead, as Plan says, with the keeper's answer quoted.
 5. When it reports a path the guard refused in place of a commit, ask the
    owner on the lead, as Plan says, and go on to the next group.
 6. When the last group is in, `sitework check --suite` in each worktree.
@@ -238,9 +241,9 @@ each pull request's body (the owner, 28 November 2026).
      review passed another change, main's new commits change what the
      branch changes: ask the reviewer to read what changed, and to post
      again on every lead.
-   - When the guard says a path asks the keeper, the keeper's own files
-     changed after its grant: ask it again, as Implement's step 4 says, and
-     run it again.
+   - When the guard says a path asks the keeper, no grant of the keeper's
+     holds its own files as the branch has them, or main changed them since
+     the grant: ask it, as Implement's step 4 says, and run it again.
    - A condition the run cannot make hold is a stop.
 4. On exit 2, read what it printed, and tell three cases apart:
    - **It measured nothing.** GitHub had not named the merge commit, the

@@ -110,7 +110,10 @@ names, and read round the lines a search finds, not whole files.
    `sitework/keeper.py`, `sitework/limits.py`, and
    `tests/test_sitework_keeper.py`) asks the keeper and not the owner, so
    `needs_owner` stays false for it: the run asks the keeper once the
-   group's commit is in. Everything else the loop may change alone, the
+   group's commit is in. Once the keeper's talk on the issue is over, since
+   it answered `refuse` or `owner` or five rounds passed, a fix that needs
+   those files needs the owner, and `needs_owner` is true, until an
+   `Allowed:` line of the owner's names them. Everything else the loop may change alone, the
    standards and the decision records among it.
 5. **The verdict**, one of five:
    - `fix`: worth it, and done in this run.

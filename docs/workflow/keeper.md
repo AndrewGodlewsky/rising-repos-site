@@ -156,8 +156,10 @@ reads before letting it stand.
 The feedback loop mends the workflow from what its runs taught, and asks you
 before it changes your own brief and scripts: this file,
 `sitework/keeper.py`, `sitework/limits.py`, and
-`tests/test_sitework_keeper.py` (`KEEPER_OWN` in `sitework/rules.py`). Its
-request says what the change does and why it is worth it, and names the one
+`tests/test_sitework_keeper.py` (`KEEPER_OWN` in `sitework/rules.py`).
+`sitework/keeper.py` holds how the merge checks a grant of a number too, so
+a change to it is a change to what your grants are held to. Its request
+says what the change does and why it is worth it, and names the one
 commit that holds it, and your prompt gives the diff to read. It moves no
 number, so the tiers do not apply: judge the change against the charter, and
 measure what it claims where you can.
