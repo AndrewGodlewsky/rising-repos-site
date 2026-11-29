@@ -945,7 +945,7 @@ class TheRevertsBranch(ARevert):
 
 class TheRevertOfAMerge(ARepository):
     """What the lane holds a pull request against, made by git itself: a feature that changed a page and whose
-    reviewer added to the owner's tests is merged into main, and a board day is published on top of it. The
+    builder added to the owner's tests is merged into main, and a board day is published on top of it. The
     merged pull requests are a stand-in that names the real merges, so that which of them stand is worked out as
     it is for a real issue, and `landed` holds them."""
 

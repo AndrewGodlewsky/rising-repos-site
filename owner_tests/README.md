@@ -18,9 +18,10 @@ has found something a reader would notice.
 
 - A feature's change may add to this folder, and changes nothing that is
   here. `python -m sitework guard` holds this.
-- When a feature adds something a reader can do, the reviewer adds a sentence
-  and its test for it, and changes none that is here. The agent that builds a
-  feature does not write here.
+- When a feature adds something a reader can do, the agent that builds it
+  adds a sentence and its test for it, and changes none that is here. The
+  owner chose this on 29 November 2026, in the place of the reviewer adding
+  them (#288).
 - The owner reads what was added.
 - A feature that fails one of these tests mends its code. A feature that is
   meant to change what a sentence says waits for the owner.

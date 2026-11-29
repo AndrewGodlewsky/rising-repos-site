@@ -123,9 +123,9 @@ BRANCH = "agent/{issue}-{slug}"
 """A feature's branch, made from origin/main."""
 
 OWNERS_TESTS = "owner_tests/"
-"""The owner's tests. A change may add to them, which is how the reviewer adds a test for something new, and may
-change nothing that is there. `sitework.guard` holds a file of Python there by what it means, since a line that is
-added can switch a test off, and any other file by its lines."""
+"""The owner's tests. A change may add to them, which is how the agent that builds adds a test for something new
+(#288), and may change nothing that is there. `sitework.guard` holds a file of Python there by what it means, since
+a line that is added can switch a test off, and any other file by its lines."""
 
 ALLOWED = "Allowed:"
 """A line of the owner's own comment on an issue that begins with this word names the guarded paths the owner

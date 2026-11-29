@@ -230,13 +230,15 @@ reviewer, and the reviewer does not (#165).
 One fresh agent that did not write the change, started once the check has
 passed.
 
-1. Write three files: the plan's text, the output of
-   `sitework altered-tests`, and the output of `sitework layout-report`.
+1. Write the plan's text and the output of `sitework altered-tests` to
+   files. When the change alters a page's markup or its CSS, write the
+   output of `sitework layout-report` too: the reviewer is handed no
+   pictures, and it is the reviewer's one view of the layout (#288).
 2. Start one fresh agent. Give it [its brief](reviewer.md), the issue's
-   number, the base and the head commit, the three files, and the check's
-   last lines. Give it none of your own reasoning.
-3. It posts its review on the issue. When it added a test, it waited for
-   the pull request's job on that commit before it wrote its verdict. On
+   number, the base and the head commit, the files, and the check's last
+   lines. Give it none of your own reasoning.
+3. It posts its review on the issue, and changes nothing in the
+   repository: the maker adds any test the change needs. On
    `Verdict: pass`, go on to Ship. A finding that does not block stands,
    and the run ships with it. Each one that a check could have found goes
    into the "Shipped" note, and the look back files it (#55).

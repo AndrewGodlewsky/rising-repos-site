@@ -10,11 +10,13 @@ you take a condition away for (#140).
 
 ## What you were handed
 
-The issue's number, the base and the head commit, and four things to read:
+The issue's number, the base and the head commit, and the things to read:
 the plan, the check's last lines, the list of existing tests the change
-altered or removed, and the layout report, which says in words how the pages
-the change altered are laid out. You were handed no pictures, and you take
-none.
+altered or removed, and, when the change alters a page, the layout report,
+which says in words how the pages it altered are laid out. You were handed
+no pictures, and you take none. You change nothing in the repository: the
+review is read-only, and the builder adds any test the change needs
+(#288).
 
 ## Read
 
@@ -54,35 +56,13 @@ tests are each long. A command says what it takes and what it prints with
   passes on the commit before, so no check has seen it fail. For each one,
   take away the lines of the change that keep the thing as it was, and see
   the test fail. One that still passes is a finding, and it blocks.
-
-## The owner's test for something new
-
-When the feature adds something a reader can do, or a criterion of the plan
-asks for one of the owner's tests, write the sentence and its test among the
-owner's tests, from the plan and the built site. The builder may not write
-in `owner_tests/`, so the plan proves such a criterion `looked at:` and names
-you as the one who adds the test (#138).
-[owner_tests/README.md](../../owner_tests/README.md) says how one is written.
-
-1. Add the sentence to that README and the test beside the others. Add
-   only: change, move, and remove nothing that is there, in the tests,
-   their helpers, and the made-up boards. That README, under "The rule",
-   says what the guard holds you to.
-2. Run the test you added by its own name, and see it pass. Lay out and lint
-   each file you added or changed, with `uv run --locked ruff format <file>`
-   and `uv run --locked ruff check <file>` (#125). Commit it on
-   the feature's branch, and run `uv run --locked python -m sitework guard`,
-   which takes a moment and names anything you changed that the rule does
-   not allow. Then push, and wait for the pull request's job on your
-   commit, in the foreground: `uv run --locked python -m sitework job`. The
-   job runs every test on that commit in four to twelve minutes, where the
-   check on the machine takes six to thirteen, and `sitework ship` asks the
-   guard, the new tests, and the criteria again before it merges.
-3. Write no verdict before the job has ended. A job that failed on your
-   commit is a finding: say which test failed, and whether the change
-   touches what it looks at.
-4. A feature for which no passing test can be written does not do what the
-   idea showed. That is a finding, and it blocks.
+- A sentence and its test that the change added to the owner's tests, which
+  do not read as [owner_tests/README.md](../../owner_tests/README.md) has
+  them: a test that names a class or an id, that cannot run against the
+  live site and is not marked for the made-up boards, or that still passes
+  with the feature taken away. When the feature adds something a reader can
+  do, or a criterion asks for one of the owner's tests, and the change adds
+  none, that is a finding, and it blocks.
 
 ## Write the review
 
@@ -91,7 +71,7 @@ One file, in this form, posted with
 
 ```markdown
 Verdict: pass
-Commit: <the full commit you read, after any test you added>
+Commit: <the full commit you read>
 
 1. blocks. A check could have found it. `path:line`. What is wrong, and the
    test that would catch it.

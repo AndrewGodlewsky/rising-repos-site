@@ -80,9 +80,15 @@ On the feature's branch, in the checkout you were handed.
   remove the agents' tests as the feature needs. Every one still has to pass.
   AGENTS.md, under "A new test earns its place", says what a test has to
   show before it is added.
-- **Leave the owner's tests as they are.** They are in `owner_tests/`. One
-  that fails means the change broke something a reader would notice: mend
-  the code, never the test.
+- **The owner's tests**, in `owner_tests/`. When the feature adds
+  something a reader can do, or a criterion asks for one of the owner's
+  tests, add its sentence to that folder's README and its test beside the
+  others, as [owner_tests/README.md](../../owner_tests/README.md), "Adding a
+  sentence", says. Add only: change, move, and remove nothing that is
+  there, in the tests, their helpers, and the made-up boards. The guard,
+  which the check runs, holds this, and the reviewer reads what you added
+  (#288). A test already there that fails means the change broke something
+  a reader would notice: mend the code, never the test.
 - **A browser test.** Playwright waits 30 seconds for an element by
   default, so a red run of tests that click a control the change has not
   made yet can outlast the shell: set `page.set_default_timeout(10_000)`
@@ -97,9 +103,12 @@ On the feature's branch, in the checkout you were handed.
 - **A long value cut short.** A failing test that prints a value cut short,
   as `[1121 chars]`, shows all of it when it is run with `maxDiff` set to
   None. From the top of the checkout, for one file and one test by part of
-  its name:
-  `uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"`.
-  Run it once, and read the whole of the value (#194).
+  its name, run this once, and read the whole of the value (#194):
+
+  ```sh
+  uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"
+  ```
+
 - **A new kind of built file** is named in both lists that hold every file
   the build writes: the one in `tests/test_build.py`, and the one in
   `tests/test_published_boards.py`. On #35 the plan named the first alone,
@@ -253,11 +262,11 @@ Four things hold for the rows of "How each is proven":
   `    def ` before the name and the `(` after it leave 111. On #148 a name
   of 127 characters with those was renamed in Build, and the plan edited
   again (#198).
-- A criterion that asks for one of the owner's tests is proven
-  `looked at:`, and the row names the reviewer as the one who adds that
-  test, since the builder may not write in `owner_tests/`
-  ([owner_tests/README.md](../../owner_tests/README.md), "The rule"), and
-  `sitework criteria` refuses a test that is not at HEAD (#138).
+- A criterion that asks for one of the owner's tests names that test, by
+  its file, its class, and its name, as any other proof does: you add it in
+  Build, and `sitework criteria` runs it at HEAD. Until 29 November 2026
+  the reviewer added such a test, and the row was written `looked at:`
+  (#138, #288).
 
 **The rules of Shape**
 

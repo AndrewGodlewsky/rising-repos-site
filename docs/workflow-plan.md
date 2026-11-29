@@ -440,7 +440,9 @@ check ran.
   not because what the page does has changed. The agent that builds may
   change those tests (D19), so this is where a loosened one is caught.
 
-**It writes the owner's test for something new** (D19). When the feature adds
+**It writes the owner's test for something new** (D19). Since 29 November
+2026 the agent that builds writes it, and the review is read-only (#288).
+What follows is the rule before that. When the feature adds
 something a reader can do, the reviewer writes the sentence and its test among
 the owner's tests, from the plan and the built site. It is already a separate
 agent with both in hand, so a third agent would read the same things again. A
@@ -1006,6 +1008,13 @@ stays the owner's to change:
     what was added afterwards: the owner was asked whether that reading was
     right, and answered that it made sense. It is the reviewer, once the check has
     passed (section 8), as the owner agreed on 23 November 2026.
+  - **Changed on 29 November 2026.** The owner let the agent that builds add
+    the sentence and its test, under the guard's rule that nothing already
+    in the folder changes, and made the review read-only (#288). From 24 to
+    28 November 12 commits added one of the owner's sentences, against 20
+    ideas closed, and each was a reviewer's commit that the pull request's
+    job then ran again. The reviewer reads what was added, and the owner
+    reads it after.
   - Sections 4, 5, 7, 9, and 14 say this now. Standard C10 and the glossary
     name the two kinds once the owner's tests exist (section 13, step 3),
     since a standard says only what is there. Section 9 stops a change

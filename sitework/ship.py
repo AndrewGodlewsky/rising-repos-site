@@ -165,7 +165,7 @@ def reverts(number: int, main: str, head: str) -> tuple[bool, str]:
 
     This stands where `guard` does for a feature, and `guard` is not run on a revert. Each merge that is undone
     passed `guard`, so undoing exactly those merges takes nothing from what judges a feature. And `guard` would
-    refuse the revert of a feature whose reviewer added one of the owner's tests, since the revert takes those
+    refuse the revert of a feature that added one of the owner's tests, since the revert takes those
     lines out again, and the broken page would stay live for it.
 
     The revert is made in a worktree of its own and is never committed: the tree git would commit is all that
