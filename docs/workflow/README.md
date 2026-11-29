@@ -182,9 +182,9 @@ checkout, and this document, of which it follows "What the run trusts", the
 five things that hold for every stage, and this section. It works through
 the steps below and posts the plan. It hands back three things and no more:
 the verdict, the address of the plan's comment, and the file of the
-workflow's faults it met. For a verdict that is not Go it hands back a file
-of the stop's words as well, and for Needs the keeper the file of its request
-to the keeper. Then read the plan from its comment, and carry
+workflow's faults it met. For Needs data or Needs the owner it hands back a
+file of the stop's words as well, and for Needs the keeper the file of its
+request to the keeper instead. Then read the plan from its comment, and carry
 out the verdict yourself, so that one agent holds where the issue stands.
 
 Shape writes no product code: what it builds to reproduce a problem or to
@@ -206,8 +206,9 @@ a file of why, and you carry each out, as you carry out the lead's verdict:
   and the rest go on.
 - A partner whose own verdict is Needs data or Needs the owner is stopped
   alone, with `sitework stop <n>` as below, and leaves the group.
-- When the lead's verdict is not Go, `sitework stop` on the lead sends each
-  partner back to wait by itself, since no code holds them to the lead yet.
+- When the lead's verdict is Needs data or Needs the owner, `sitework stop`
+  on the lead sends each partner back to wait by itself, since no code holds
+  them to the lead yet.
 
 A partner that leaves the group at Shape has no line and no criterion in the
 plan. It is named under "Out of scope", with what became of it.
@@ -310,7 +311,9 @@ What only the owner can answer, and what the agent would choose.
 - **Needs the keeper.** The plan does not fit a number of `limits.json`,
   though Shape tried at least once to make it fit and measured the try. The
   Shape agent hands back its request beside the plan, and the run asks the
-  keeper (below, "The keeper"). After `fits` or `grant`, Build starts. After
+  keeper (below, "The keeper"). After `fits` or `grant`, edit the plan's
+  Verdict to Go, with the keeper's answer named under Budget
+  (`sitework comment <issue> plan --file <file>`), and Build starts. After
   `try`, a fresh Shape agent measures each way the keeper named, revises the
   plan, and asks again.
 - **Needs the owner**, when any of these is so. Then
@@ -454,9 +457,9 @@ when every one holds.
    each partner first, with a note that names the lead and the merge.
 3. When the live site or the eval fails because of the change, mend it
    (below). The owner is not asked first. The mend is the run's try at
-   fitting: when the mend's own Confirm still fails on a number of the
-   eval, ask the keeper, where the site would otherwise be put back (Mend,
-   step 7).
+   fitting: when the mend's own Confirm still fails only on numbers of the
+   eval whose tier is `keeper`, ask the keeper, where the site would
+   otherwise be put back (Mend, step 8).
 4. A result that measured nothing is no failure of the change, and calls
    for no mend: a deploy that is `not uploaded` or `not finished`, or an
    eval that ended `cancelled` or `skipped`. Run the command again. When
@@ -495,8 +498,9 @@ live while it is mended.
    follows the mend's deploy. On exit 0 go on as Confirm's step 2 has it,
    and say in the "Shipped" note what was mended.
 7. Put the site back when the mend did not put the fault right: its own
-   Confirm failed, other than on a number of the eval alone (step 8), the
-   cause cannot be found, or the fix would leave the plan. `sitework revert <issue>` reverts every merge of the feature that
+   Confirm failed, other than only on numbers of the eval whose tier is
+   `keeper` (step 8), the cause cannot be found, or the fix would leave the
+   plan. `sitework revert <issue>` reverts every merge of the feature that
    stands, the mend's with it. Wait for that pull request's job, then
    `sitework ship <issue> --revert`, and
    `sitework confirm <issue> --revert`, which follows the revert's own
@@ -505,9 +509,11 @@ live while it is mended.
    branch and add nothing. `ship` removes that branch, on GitHub and in the
    checkout, once the pull request has merged. Then stop for the owner,
    with `--stage mend`, and say what was seen.
-8. When the mend's own Confirm failed only on a number of the eval, and a
-   reader can still read the board, ask the keeper in the place of step 7
-   (below, "The keeper"). The eval measures only the live site, so each way
+8. When the mend's own Confirm failed only on numbers of the eval whose tier
+   in `limits.json` is `keeper`, and a reader can still read the board, ask
+   the keeper in the place of step 7 (below, "The keeper"). A failure on a
+   floor, the eval's accessibility, or on the owner's `requests` goes to
+   step 7: the keeper can grant neither, and the fault would stay live. The eval measures only the live site, so each way
    the keeper names is one more mend, from step 3 on, deployed and counted
    as a round. A grant lands as a pull request that changes `limits.json`,
    which goes from step 4 on as a mend does: the eval runs on it, against
@@ -565,8 +571,11 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
   request. It is kept apart from you for the reason Shape is (#57). At
   Build, Check, and Confirm you ask, since you hold the code.
 - **What may be asked for.** A number of `limits.json` that the work cannot
-  fit. A rule of STANDARDS.md that is not in it is no request: work that
-  cannot keep one stops for the owner, as it always did.
+  fit. The keeper never lowers a floor, and answers `owner` for a number of
+  the tier `owner`, so before the merge either stops for the owner, and
+  after it either is put back (Mend, step 7). A rule of STANDARDS.md that is
+  not in the file is no request: work that cannot keep one stops for the
+  owner, as it always did.
 - **The request.** One file, with three headings in this order.
   `## What it tried`: each attempt to fit, how it was measured, and its
   figure, and from the second round the measured result of each way the
@@ -591,7 +600,7 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
   | `answer` | A request waits for its answer. Start the keeper |
   | `carry on` | After `fits`, carry on. After `grant`, copy each grant into `limits.json` first, as below |
   | `ask again` | After `try`. Measure each way under its `## Try`, and ask again with the results |
-  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands |
+  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands. `sitework keeper --ask` refuses another request for a number the keeper refused or gave to the owner |
 
 - **A grant.** Copy each value of the answer's `Grant:` lines into
   `limits.json`, in the feature's change, and add a ruling to the number's
@@ -599,8 +608,9 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
   and why, in a sentence from the answer. `sitework ship` merges a change to
   `limits.json` only when each number it moves holds the value a grant on
   the thread gives, is not one the owner decides, and is not a floor made
-  lower, and when no tier or bound changed and no number was added or taken
-  out. Once the feature is live, `sitework close` files the issue labelled
+  lower, when nothing else of its entry changed but that one ruling, added
+  after main's, and when no number was added or taken out. Once the feature
+  is live, `sitework close` files the issue labelled
   `keeper ruling` that tells the owner, who may revoke the grant there.
 - **Rounds.** A round is one request and its answer. An issue has five at
   the most, counted across every stage, and one or two should settle most.
@@ -620,7 +630,7 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 | Review | The verdict is still `changes needed` after the one second look |
 | Ship | A condition of the merge does not hold, and the run cannot make it hold inside the plan |
 | Confirm | A result that measured nothing does not settle. The live site or the eval failed twice on something the change did not cause |
-| Mend | The one mend did not put the fault right, or a reader cannot read the board. The site is put back first. A fault on a number of the eval alone is asked of the keeper instead, and its refusal, its `owner`, or a fifth round with no grant stops the run with the feature left live |
+| Mend | The one mend did not put the fault right, or a reader cannot read the board. The site is put back first. A fault only on numbers of the eval whose tier is `keeper` is asked of the keeper instead, and its refusal, its `owner`, or a fifth round with no grant stops the run with the feature left live |
 | Any | A security control refused an action. Look for no way round it. The harness stopped the same command three times in a row |
 
 To stop: push the work, so that nothing is lost. Write one file that says
