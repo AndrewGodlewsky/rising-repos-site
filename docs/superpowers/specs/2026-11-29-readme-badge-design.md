@@ -107,9 +107,11 @@ Both live under `/api/`, which the Worker already answers, so no route is added 
   "not loaded" status. (The name of the address is the designer's call; it carries no `.svg` suffix, so a
   repository named with a dot needs no rule.)
 - **`GET /api/go/<owner>/<name>`**: a temporary redirect (302) to the board day's page where the repository first
-  reached its best rank, naming the repository in the address's fragment, so that the board's script can open its
-  row. A repository on no board is redirected to the site's root. It is temporary because its target will change
-  when a page for each repository exists.
+  reached its best rank, as `/days/<board day>/?open=<owner>/<name>`. The board's script already opens and brings
+  into view the row that `?open=` names, matching it only against the rows' own names (#238,
+  `sitebuild/templates/js/opened-row.js`), and the page names its canonical address, so the parameter adds no page
+  to a search engine's index. A repository on no board is redirected to the site's root. It is temporary because
+  its target will change when a page for each repository exists.
 
 The card's response carries `X-Content-Type-Options: nosniff`, as the service's answers already do, and a
 Content-Security-Policy that lets an SVG opened directly at that address run nothing and fetch nothing. It carries
@@ -119,12 +121,13 @@ GitHub's image cache does with it, is the builder's to measure and choose.
 ## The snippet an owner pastes
 
 ```markdown
-[![Rising Repos: best rank #3, 28 Nov 2026](https://risingrepos.com/api/badge/<owner>/<name>)](https://risingrepos.com/api/go/<owner>/<name>)
+[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/<owner>/<name>)](https://risingrepos.com/api/go/<owner>/<name>)
 ```
 
-The alt text names the site, the rank, and the day, since it is what a crawler reading the README sees. It is
-fixed when the owner pastes it, and a best rank only ever improves, so a stale alt text can understate the card
-and never overstate it. (The designer's call.)
+The alt text names the site, since it is what a crawler reading the README sees, and holds no figure. A rank and
+day in it would have to come from what the opened row knows, and a board's `history.json` covers only the 30 board
+days to its own (`sitebuild/history.py`, `HISTORY_WINDOW`), so it cannot say the day of a best rank older than
+that; and an alt text with figures, fixed when it is pasted, would fall behind the card. (The designer's call.)
 
 ## The look: the small light card
 
@@ -159,17 +162,23 @@ builder's choice: either keeps it whole as an image. The site's faces are alread
 
 ## What the site does
 
-- **An opened row offers the snippet.** When a reader opens a row on a board, the script adds a short part that
-  shows the card and the snippet to copy, for that repository. The script builds it from the row's own repository
-  name, so no markup is added to any row, and it appears only with scripts on, as the rest of an opened row's
-  detail does.
-- **The board opens the row the card's link names.** When a board day's page is reached with a repository named in
-  its fragment, the script finds the row whose GitHub link is that repository's, opens it, and brings it into
-  view. A fragment that names no row on the board does nothing. The fragment is read as untrusted and only ever
-  compared with the rows' names (P21, P22).
+- **An opened row offers the snippet.** When a reader opens a row on a board, the script adds a short part with
+  the snippet to copy for that repository, and a link that opens its card at the card's own address. The script
+  builds both from the row's own repository name, so no markup is added to any row, and the part appears only with
+  scripts on, as the rest of an opened row's detail does.
+- **The row shows no picture of the card.** A page lets an image come only from `data:` (`img-src data:`,
+  `sitebuild/templates/page.html`, held by `tests/test_old_board.py::ThePolicy`), so an image from `/api/badge/`
+  would be refused. Letting it through would widen the policy and, for a reader who arrives by the card's link with
+  the row opened as the page loads, send an `/api/` request on load, which 0010 rules out. Drawing the card a second
+  time in the board's script would keep two drawings in step and spend the root's gzipped budget. The link to the
+  card shows it instead. (The designer's call.)
+- **The board already opens the row the card's link names**, through `?open=` (#238), so the redirect needs nothing
+  new from the site.
 - **Decision record 0010 is amended**, as #242 amended it, to say the query service also answers a README's card
   and its redirect.
-- The README's "The pages" names the snippet in an opened row and the row a fragment opens.
+- The README's "The pages" names the snippet in an opened row.
+- On an old board day, a repository renamed since shows its old name, and the snippet built from it would answer
+  "not found", since the list knows each repository by its newest name. This is accepted for now (see "Later").
 
 The page weight is measured before and after with `python -m sitework weigh`, since the board's script grows.
 
@@ -178,8 +187,7 @@ The page weight is measured before and after with `python -m sitework weigh`, si
 1. **The query service**, on a branch of `rising-repos-api`: the best rank and its first day from a repository's
    history, the card, and the redirect, each tested there, then deployed. Nothing links to the addresses yet, so
    this goes live alone.
-2. **The site**, on this repository's branch: the snippet in an opened row, the row the fragment opens, and the
-   amendment to 0010.
+2. **The site**, on this repository's branch: the snippet in an opened row, and the amendment to 0010.
 
 The work is directed by the owner and built by hand, as the query service was, not by the feature workflow. Each
 repository's commits cite an issue of their own, filed with the owner's agreement.
@@ -199,6 +207,5 @@ repository's commits cite an issue of their own, filed with the owner's agreemen
 - Embedding the faces in the card or drawing its text as shapes, and the exact geometry, so long as it matches the
   look above.
 - The `Cache-Control` values, after seeing how GitHub's cache treats them.
-- The form of the fragment the redirect names the repository in, and how the board's script reads it.
 - How the opened row's snippet part is laid out, and whether it has a copy button.
 - The issues' wording, and the tests each change needs under the rules of AGENTS.md, "A new test earns its place".
