@@ -45,6 +45,7 @@ a page that already does the nearest job, and build from it.
 | A choice of how to see the same things | The board's layout, List or Cards: the filter's buttons, at the right-hand end of its row, and on a phone of All and New's line (#270), whose pressed look also follows the root's mark, so that it is right from the first frame (#227) | `#layout` |
 | One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 280 px or wider, 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
+| Text for a reader to copy, such as a snippet to paste | The README card's part of an opened row: the text in Rising Mono in a box on the page's colour, wrapping anywhere so a phone never scrolls sideways, and a Copy button under it that says when it has copied, or asks the reader to select the text when the browser refuses (#333) | `.readme .snippet`, `.readme .copy` |
 | A choice among many | The filter's list of languages | `.toolbar select` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
 | A figure | Rising Mono with figures of one width | `.num` |
@@ -94,7 +95,7 @@ sentence of a note, and everything else is 400.
 | Size | What takes it |
 | --- | --- |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
-| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a stage of How it works' diagram |
+| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a stage of How it works' diagram, and the README card's snippet, in Rising Mono |
 | 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |
