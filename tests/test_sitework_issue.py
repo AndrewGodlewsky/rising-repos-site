@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sitework import issue, shell
+from sitework import issue, rules, shell
 
 OWNER = "the-owner"
 ADDRESS = "https://github.com/the-owner/the-site/issues/27"
@@ -199,6 +199,15 @@ class Comment(IssueTest):
         # Each of these goes with a change of labels that only `sort` and `release` make, so a comment of one
         # posted alone would say an idea is in a group, or out of one, when its labels say otherwise.
         for kind in ("sorted", "joined", "released"):
+            with self.subTest(kind=kind):
+                code, _ = self.run_command("comment", "27", kind)
+                self.assertEqual(code, 2)
+                self.assertEqual(self.shell.ran, [])
+
+    def test_a_keeper_request_or_answer_cannot_be_posted_with_comment(self):
+        # `sitework keeper` alone posts them, since it counts the rounds and checks each one before it posts (#261).
+        self.assertTrue(rules.KEEPER_KINDS)
+        for kind in rules.KEEPER_KINDS:
             with self.subTest(kind=kind):
                 code, _ = self.run_command("comment", "27", kind)
                 self.assertEqual(code, 2)
@@ -634,6 +643,15 @@ class TheLocalBranch(IssueTest):
 
 
 class Reading(IssueTest):
+    def test_a_keeper_request_or_answer_is_no_stage_and_how_far_an_issue_came_reads_past_it(self):
+        # A run talks to the keeper inside a stage, so the stage is still read from the comment before (#261).
+        plan = said("Site workflow: plan\n\n## Verdict\n\nNeeds the keeper", number=1)
+        talk = [
+            said(f"Site workflow: {kind}\n\nWhat was said.", number=2 + n) for n, kind in enumerate(rules.KEEPER_KINDS)
+        ]
+        self.assertTrue(talk)
+        self.assertEqual(issue.newest([plan, *talk]), plan)
+
     def test_only_a_comment_the_owners_account_wrote_counts(self):
         self.answers["gh api repos/{owner}/{repo}/issues/27/comments"] = [
             said("Site workflow: review\n\nVerdict: pass", by="a-stranger", number=1),

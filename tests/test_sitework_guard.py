@@ -29,6 +29,8 @@ GUARDED = {
     ".gitattributes": "how git reads and compares a file",
     "tests/fixtures/.gitattributes": "how git reads and compares a file",
     "tests/test_page_weight.py": "a size limit",
+    "limits.json": "the limits",
+    "tests/test_limits.py": "a check that holds the guards",
     "evals/site/limits.json": "the site eval and its limits",
     "evals/site/README.md": "the site eval and its limits",
     "tests/test_workflow.py": "a check that holds the guards",

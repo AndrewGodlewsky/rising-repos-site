@@ -38,6 +38,8 @@ KINDS = (
     "joined",
     "released",
     "note",
+    "keeper request",
+    "keeper",
 )
 """Every comment the workflow writes begins with `Site workflow: ` and one of these. Agents act under the owner's
 account, so the author of a comment does not tell the owner's words from an agent's: a comment by that account
@@ -46,7 +48,19 @@ without this first line is the owner's own.
 The last five came on 25 November 2026, when the owner asked that each idea be graded and that ideas which change
 the same part of the code be worked in one run. `graded` gives an idea's complexity and effort and why. `sorted`
 names, on the group's lead, the ideas that go with it, `joined` marks each of those, and `released` marks one sent
-back to wait for a run of its own. `note` is a finding of a run's look back, added to an open idea."""
+back to wait for a run of its own. `note` is a finding of a run's look back, added to an open idea.
+
+The last two came on 28 November 2026, with the keeper (#261). `keeper request` is a run's case for room under a
+number of limits.json, and `keeper` is the keeper's answer to it. A round is one of each."""
+
+KEEPER_KINDS = ("keeper request", "keeper")
+"""The kinds of the talk between a run and the keeper. `sitework keeper` alone posts them, since it counts the
+rounds and checks each before it posts. The talk happens inside a stage, so a script that asks how far an issue came
+reads past it, as it reads past a grade."""
+
+KEEPER_RULING = "keeper ruling"
+"""The label of the issue `sitework close` files for the owner when a number the keeper moved goes live, so that
+the owner is told after and can revoke it (#261). Like a feedback issue, it is never picked up as a feature."""
 
 POINTS = (1, 2, 3, 5, 8, 13)
 """The values a grade gives an idea's complexity and its effort: Fibonacci points, as estimates are made in
@@ -62,10 +76,10 @@ NOTE = "note"
 issue of its own (25 November 2026). Like a grade, a note is no work begun on the idea, and a script that asks how
 far an issue came reads past it. It carries the workflow's first line so that no run reads it as the owner's."""
 
-COMMENTED = tuple(kind for kind in KINDS if kind not in ("sorted", "joined", "released", NOTE))
+COMMENTED = tuple(kind for kind in KINDS if kind not in ("sorted", "joined", "released", NOTE, *KEEPER_KINDS))
 """The kinds `sitework comment` posts. Three others go with a change of labels, which `sort` and `release` make
-with them, so that a comment never says an idea is in a group when its labels say otherwise, and a note is added
-by `feedback add` alone."""
+with them, so that a comment never says an idea is in a group when its labels say otherwise, a note is added by
+`feedback add` alone, and the keeper's talk by `sitework keeper` alone."""
 
 LEAD, WITH = "Lead", "With"
 """The names of the lines that tie a group together: `With: #90, #91` on the group's lead, or `With: none`,
@@ -93,6 +107,7 @@ GUARDED = {
     "the settings of the lint and the format": ("ruff.toml", ".ruff.toml", "*/ruff.toml", "*/.ruff.toml"),
     "how git reads and compares a file": (".gitattributes", "*/.gitattributes"),
     "a size limit": ("tests/test_page_weight.py",),
+    "the limits": ("limits.json",),
     "the site eval and its limits": ("evals/**",),
     "a check that holds the guards": (
         "tests/test_workflow.py",
@@ -102,6 +117,7 @@ GUARDED = {
         "tests/test_tokens.py",
         "tests/test_context.py",
         "tests/test_runbook.py",
+        "tests/test_limits.py",
         "tests/test_sitework_*.py",
     ),
     "the type": ("sitebuild/fonts/**",),
@@ -125,7 +141,11 @@ no pattern can list, and `sitework.guard` names it.
 A `ruff.toml` or a `.ruff.toml` holds the lint's and the format's settings in place of `pyproject.toml`, and a
 `uv.toml` those that say how the dependencies are resolved. Ruff takes its settings for a file from the nearest
 folder that holds some, and git takes a folder's `.gitattributes` for what is under it, so those two are guarded
-in every folder and not at the top alone."""
+in every folder and not at the top alone.
+
+limits.json holds every number the keeper moves, and a feature's change to it passes only as the keeper granted it
+or as the owner allowed (#261). tests/test_limits.py holds each number to having its tier, its bound, its reason, and
+a newest ruling that ends at it."""
 
 OWN_TESTS = ("tests/test_sitework_*.py", "tests/test_stale_check.py")
 """The tests of what no feature changes: the workflow's own scripts, and the stale check. Each of these files
