@@ -293,6 +293,43 @@ class TheStart(unittest.TestCase):
         self.assertEqual(stand_in.given("gh issue create", "--label"), [rules.LOOP_FEEDBACK])
         self.assertIn("issues/280", printed)
 
+    def test_a_run_that_deferred_an_issue_starts_the_loop_s_automation_again_when_it_ends(self):
+        # The next run takes what this one deferred at once, and not a week later (the owner, 28 November 2026).
+        given = {
+            "orca automations list --json": AUTOMATIONS,
+            "orca automations run": {"ok": True},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "verdicts.json"
+            file.write_text(json.dumps(deferring()), encoding="utf-8")
+            code, _, stand_in, _ = run(["end", "--verdicts", str(file)], given)
+            self.assertEqual(code, 0)
+            self.assertIn("orca automations run the-loop --json", stand_in.ran)
+            file.write_text(json.dumps(sound()), encoding="utf-8")
+            code, _, stand_in, _ = run(["end", "--verdicts", str(file)], given)
+        self.assertEqual((code, stand_in.ran), (0, []))
+
+    def test_end_says_so_when_it_finds_no_automation_of_the_loop_s_to_start(self):
+        given = {"orca automations list --json": {"result": {"automations": AUTOMATIONS["result"]["automations"][:1]}}}
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "verdicts.json"
+            file.write_text(json.dumps(deferring()), encoding="utf-8")
+            code, printed, stand_in, _ = run(["end", "--verdicts", str(file)], given)
+        self.assertEqual(code, 1)
+        self.assertIn(loop.AUTOMATION, printed)
+        self.assertNotIn("orca automations run", " ".join(stand_in.ran))
+
+
+AUTOMATIONS = {
+    "result": {
+        "automations": [
+            {"id": "feature-run", "name": "Site feature run", "enabled": True},
+            {"id": "the-loop", "name": "Feedback loop", "enabled": False},
+        ]
+    }
+}
+"""What `orca automations list --json` prints: the feature workflow's automation and the loop's."""
+
 
 GATHERED = {
     "main": MAIN,
@@ -366,6 +403,15 @@ def changed(number: int, **fields) -> dict:
     return verdicts
 
 
+def deferring() -> dict:
+    """The sound file with its group of two deferred, #189 with #134."""
+    verdicts = sound()
+    for one in verdicts["issues"]:
+        if one["number"] in (134, 189):
+            one["verdict"] = "defer"
+    return verdicts
+
+
 class TheVerdicts(unittest.TestCase):
     """Nothing is posted from what Assess wrote until a script finds it whole and within the rules (the design,
     "Assess")."""
@@ -430,6 +476,17 @@ class TheVerdicts(unittest.TestCase):
 
     def test_an_issue_closed_or_asked_is_in_no_group(self):
         self.assertEqual(len(self.faults(changed(233, lead=189))), 1)
+
+    def test_an_issue_an_earlier_run_deferred_is_not_deferred_again(self):
+        # The run after one that deferred it fixes it or closes it, so that what a run leaves never piles up week
+        # after week (the owner, 28 November 2026).
+        self.assertEqual(self.faults(deferring()), [])
+        earlier = {"body": loop.body("graded", "loop/2026-11-28", "Verdict: defer\nLead: #189")}
+        gathered = GATHERED | {
+            "open": [one | {"comments": [earlier]} if one["number"] == 134 else one for one in GATHERED["open"]]
+        }
+        faults = loop.check_verdicts(deferring(), gathered)
+        self.assertEqual([fault.split(":")[0] for fault in faults], ["#134"])
 
     def test_the_loop_prints_a_letter_the_console_s_encoding_lacks(self):
         # An issue's words reach what the loop prints, and a console of cp1252 has no arrow (#101).

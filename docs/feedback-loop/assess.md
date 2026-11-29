@@ -117,15 +117,24 @@ names, and read round the lines a search finds, not whole files.
    standards and the decision records among it.
 5. **The verdict**, one of five:
    - `fix`: worth it, and done in this run.
-   - `defer`: worth it, and not in this run. The reason says why: most
-     often that the run's work would outgrow what one review reads well.
+   - `defer`: worth it, and left for the next run because this run is
+     full: its work would outgrow what one review reads well. The reason
+     says so. A run that defers an issue starts the next run as it ends, so
+     a deferred issue waits minutes, and not a week. An issue an earlier run
+     deferred is never deferred again: `sitework loop verdicts` refuses it,
+     and it is fixed or closed now (the owner, 28 November 2026). A fault
+     that waits on something only the owner can do is `ask the owner`, and
+     never `defer`, since nothing else brings it to the owner.
    - `close: already fixed`: the fault is no longer true. A fault still
      true, even in part, is never closed so, since the closing comment
      would tell the owner it was mended.
    - `close: not worth it`: what the fix would cost, in effort, in risk, or
      in what every later run has to read, is more than the fault costs.
-     It may close an issue that needs the owner: closing changes no path,
-     and so needs no one's leave.
+     A fault too small to be worth a run's work, of low `value` and not
+     likely to recur, is closed so, and not deferred: the reason notes what
+     the fix would be, so that a run that meets the fault again starts from
+     the note (the owner, 28 November 2026). It may close an issue that
+     needs the owner: closing changes no path, and so needs no one's leave.
    - `ask the owner`: only when `needs_owner` is true. Give `question`, what
      you ask, and `choice`, what the loop would choose. A question the loop
      could have decided is a failure of the loop.
@@ -139,7 +148,8 @@ names, and read round the lines a search finds, not whole files.
    to this issue's fix, so `needs_owner` is false for them and the issue
    may be fixed. It never opens a path the loop never changes, which the
    last sentences of step 4 name. An answer that says no makes the verdict
-   `close: not worth it` or `defer`, and the reason cites the answer.
+   `close: not worth it`, or `defer` for an issue no run has deferred yet,
+   and the reason cites the answer.
 
    Weigh, and say how you weighed: no grade decides alone. A fault of high
    `value` that recurs is worth a fix of high `effort`. A fault of low

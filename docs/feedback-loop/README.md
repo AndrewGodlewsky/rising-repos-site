@@ -9,7 +9,11 @@ and now and then a page.
 
 One agent runs the loop from Start to the end. It starts fresh agents on the
 way: one weighs every issue, one implements each group of issues that share
-a fix, and one reviews the change. A script decides whatever a script can,
+a fix, and one reviews the change. Each is of a type of the loop's own,
+defined in `.claude/agents/`, which is given only the tools its work uses:
+every turn of an agent reads the instructions of each tool it has, and on
+28 November 2026 an agent of the default type began at 48,061 tokens, where
+one of these began at 18,300. A script decides whatever a script can,
 and each is run as `uv run --locked python -m sitework <command>`, written
 below as `sitework <command>`. Each step of the loop's own, such as
 `sitework loop start`, says what it takes and prints with `--help`.
@@ -88,7 +92,7 @@ why each part is so. Read it only when a step here leaves a choice open.
 
 ## Assess
 
-1. Start one fresh agent, with the Agent tool's `model` set to `opus`. Give
+1. Start one fresh agent of the type `loop-grader`, on `opus`. Give
    it [its brief](assess.md), the gathered file's path, the path to write
    its verdicts to, outside the repository's folder, and this checkout,
    which stands on the `main` the gathered file names. Give it none of your
@@ -142,8 +146,9 @@ they share files.
    the run's branch with `-page` after it, in a worktree of its own, made
    and pushed as in Start's step 4. Every other group goes on the run's
    branch.
-2. For each group, start one fresh agent, with `model` set to `opus`, or to
-   `sonnet` for a group whose plan changes only the words of documents. Give
+2. For each group, start one fresh agent of the type `loop-implementer`,
+   with `model` set to `opus`, or to `sonnet` for a group whose plan changes
+   only the words of documents. Give
    it [its brief](implement.md), the lead's number, the members' numbers,
    the plan's text, and the branch's worktree, where it works.
 3. When it is done, read its commit: `git -C <folder> show --stat HEAD`. It
@@ -190,7 +195,7 @@ change. It gets no pull request: remove it, `git push origin --delete
 1. Write each group's plan to a file. The base of each branch is
    `git merge-base origin/main <branch>`, and its head is the commit pushed
    last.
-2. Start one fresh agent, with `model` set to `opus`. Give it
+2. Start one fresh agent of the type `loop-reviewer`, on `opus`. Give it
    [its brief](review.md), the run's branches with their base and head, and
    each group's lead, members, and plan file. Give it none of your own
    reasoning.
@@ -287,7 +292,8 @@ tells the owner, once. The note says what changed, in which commit,
 and anything still open. When it says the issue is closed already, a close
 run before this one went through, and it is done. An issue whose group was
 reverted, deferred, or asked of the owner stays open, and the next run meets
-it again.
+it again. For a deferred issue, that run starts as this one ends (The end,
+step 3).
 
 ## The end
 
@@ -298,9 +304,14 @@ it again.
 2. Remove each branch of the run that no open pull request waits on,
    `git push origin --delete <branch>`, and each worktree of the run,
    `git worktree remove <folder>`.
-3. `sitework loop end --run <branch> --feedback <file>`, or
-   `sitework loop end` when the file is empty. It lets go of the schedule,
-   and files the issue.
+3. `sitework loop end --run <branch> --feedback <file> --verdicts
+   <verdicts>`, leaving out `--run` and `--feedback` when the file of faults
+   is empty. It lets go of the schedule, and files the issue. When the
+   verdicts defer any issue, it then starts the loop's automation once more,
+   so that the next run takes up at once what this one left, and that run may
+   not defer it again (the owner, 28 November 2026). Give `--verdicts` only
+   when Record posted them and the run stopped short for none of the reasons
+   below, so that no next run starts over a fault the owner has to see.
 
 ## When the run stops short
 

@@ -17,6 +17,9 @@ from sitework.__main__ import COMMANDS
 
 LOOP_DOCS = ROOT / "docs" / "feedback-loop"
 
+AGENTS = ROOT / ".claude" / "agents"
+"""Where the types of agent a run of the loop starts are defined."""
+
 NAMED = re.compile(r"(?:python -m sitework|`sitework) ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 """A command as a document names it, with the word after it, which for `loop` is the step."""
 
@@ -33,6 +36,17 @@ class TheLoopsDocuments(unittest.TestCase):
         for step in ("start", "verdicts", "record", "post", "land", "follow", "close", "end"):
             with self.subTest(step=step):
                 self.assertIn(("loop", step), named)
+
+    def test_each_agent_a_run_starts_is_one_of_the_loop_s_own_types_with_its_tools_named(self):
+        # An agent of the default type reads every tool's instructions on every turn: on 28 November 2026 one began
+        # at 48,061 tokens, and one of the loop's own at 18,300. A type with no tools line is given every tool again.
+        named = set(re.findall(r"`(loop-[a-z]+)`", (LOOP_DOCS / "README.md").read_text(encoding="utf-8")))
+        self.assertEqual(named, {"loop-grader", "loop-implementer", "loop-reviewer"})
+        for name in sorted(named):
+            with self.subTest(agent=name):
+                text = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
+                self.assertRegex(text, rf"(?m)^name: {name}$")
+                self.assertRegex(text, r"(?m)^tools: \S")
 
     def test_the_review_brief_has_the_two_lines_land_reads(self):
         form = (LOOP_DOCS / "review.md").read_text(encoding="utf-8")
