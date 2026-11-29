@@ -4,6 +4,7 @@ No test builds the site. Two folders of made-up pages stand in for the site befo
 """
 
 import gzip
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -74,6 +75,26 @@ class TheWeights(unittest.TestCase):
             "deployment cap); total size 250 bytes (+100).",
             report,
         )
+
+    def test_the_made_up_boards_are_given_before_and_after_with_the_room_left_under_each_limit(self):
+        """#120: the size tests judge a change on boards they make up, and the real boards are far under the root's
+        budget, so a figure of the real boards alone can never show that budget broken (#261)."""
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        base, head = write(folder / "base", {"index.html": "r"}), write(folder / "head", {"index.html": "r"})
+        report = weigh.report(base, head, {"page": (480_000, 481_000), "root": (150_000, 150_500)})
+        table = report[report.index("## On the boards the size tests make up") :]
+        self.assertIn(f"| 480,000 | 481,000 | +1,000 | {weigh.PAGE_LIMIT - 481_000:,} |", table)
+        self.assertIn(f"| 150,000 | 150,500 | +500 | {weigh.WIRE_BUDGET - 150_500:,} |", table)
+
+    def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
+        """The build refuses an index whose count of rows differs from its board day's file (P19), so a made-up site
+        that left the count as the example has it would build nothing."""
+        rows = test_page_weight.made_up_rows(3)
+        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+        index = json.loads((data / "boards" / "index.json").read_text(encoding="utf-8"))
+        board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(board["rows"]), 3)
+        self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
 
 
 if __name__ == "__main__":
