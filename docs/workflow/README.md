@@ -140,8 +140,9 @@ Five things hold for every stage:
   page's bytes and spoils a weigh. Read and write a file of the checkout as
   bytes, or open it with `newline=""`, so that its endings are kept (#113).
   Git Bash's `sort` refuses a line that holds a character outside ASCII,
-  such as `the multiplication sign` in a test's output ("Invalid or incomplete multibyte
-  character"), unless it runs as `LC_ALL=C sort` (#130).
+  such as the multiplication sign in a test's output ("Invalid or
+  incomplete multibyte character"), unless it runs as `LC_ALL=C sort`
+  (#130).
 - Give each stage, and each agent it starts, a folder of its own inside the
   run's scratch folder, named for the stage, and have it write there. On
   #214 a file Shape handed back was overwritten by one of the run's own of
