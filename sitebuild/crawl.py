@@ -1,10 +1,22 @@
 """What the build writes for crawlers and feed readers: the sitemap, robots.txt (#170), and the Atom feed (#243)."""
 
 import re
+from collections.abc import Sequence
 from xml.sax.saxutils import escape
 
-from sitebuild.formatting import gained, long_date, per_day, repositories
-from sitebuild.paths import BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, SEARCH, SITE, address, day_address
+from sitebuild.formatting import gained, long_date, month_name, per_day, repositories
+from sitebuild.months import Month, opening
+from sitebuild.paths import (
+    BASELINE,
+    DAYS,
+    FOR_AGENTS,
+    HOW_IT_WORKS,
+    SEARCH,
+    SITE,
+    address,
+    day_address,
+    month_address,
+)
 
 SITEMAP_SCHEMA = "http://www.sitemaps.org/schemas/sitemap/0.9"
 ATOM_SCHEMA = "http://www.w3.org/2005/Atom"
@@ -12,6 +24,8 @@ FEED_DAYS = 30
 """How many newest board days `/feed.xml` lists (#243)."""
 FEED_TOP = 10
 """How many leading repositories each board day's Atom entry summarises."""
+FEED_MONTHS = 12
+"""How many newest months that are over `/feed.xml` lists, each by its own page (#320)."""
 XML_ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 """Characters disallowed by XML 1.0, stripped from owner-written text before XML escaping (P5, #243)."""
 
@@ -21,19 +35,21 @@ def xml_text(text: str) -> str:
     return escape(XML_ILLEGAL.sub("", text))
 
 
-def sitemap(boards: list[dict]) -> str:
+def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
     """The sitemap of sitemaps.org's schema 0.9, with one entry for each page that holds a board or tells of the
     site, by its whole address with the closing slash, since that is the address the site answers 200 at.
 
     A board day's entry carries the time its file was published, which is when its page last changed. The root,
     History, and Baseline show the newest board, so they carry its time. Search, How it works, and For agents carry
     none: their text changes only with the site, and a `lastmod` that the build made up would tell a crawler nothing
-    true (#170, #242). `boards` is newest first, as the data's index lists them.
+    true (#170, #242). A month's page carries the time its last board was published, after which it does not
+    change (#320). `boards` and `months` are newest first, as the data's index lists them.
     """
     newest = boards[0]["published_at"]
     entries = [(address(""), newest), (address(DAYS), newest), (address(BASELINE), newest)]
     entries += [(address(SEARCH), None), (address(HOW_IT_WORKS), None), (address(FOR_AGENTS), None)]
     entries += [(day_address(board["board_day"]), board["published_at"]) for board in boards]
+    entries += [(month_address(month.month), month.published_at) for month in months]
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<urlset xmlns="{SITEMAP_SCHEMA}">',
@@ -48,8 +64,9 @@ def sitemap(boards: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def atom_feed(boards: list[dict]) -> str:
-    """A static Atom 1.0 feed at `/feed.xml` of the newest `FEED_DAYS` board days (#243).
+def atom_feed(boards: list[dict], months: Sequence[Month] = ()) -> str:
+    """A static Atom 1.0 feed at `/feed.xml` of the newest `FEED_DAYS` board days (#243), and of the newest
+    `FEED_MONTHS` months that are over, each summarised by its page's opening (#320).
 
     Every figure is worded by `sitebuild.formatting` so the feed agrees with the boards (P20), and owner-written
     text is stripped of XML 1.0 illegal control characters and XML-escaped (P5). `boards` is newest first.
@@ -91,6 +108,18 @@ def atom_feed(boards: list[dict]) -> str:
             f'    <link href="{escape(url)}" rel="alternate" type="text/html"/>',
             f"    <updated>{escape(board['published_at'])}</updated>",
             f'    <summary type="text">{xml_text(summary)}</summary>',
+            "  </entry>",
+        ]
+    for month in months[:FEED_MONTHS]:
+        url = SITE + month_address(month.month)
+        title = f"Rising Repos: the repositories on the most boards in {month_name(month.month)}"
+        lines += [
+            "  <entry>",
+            f"    <id>{escape(url)}</id>",
+            f"    <title>{xml_text(title)}</title>",
+            f'    <link href="{escape(url)}" rel="alternate" type="text/html"/>',
+            f"    <updated>{escape(month.published_at)}</updated>",
+            f'    <summary type="text">{xml_text(opening(month))}</summary>',
             "  </entry>",
         ]
     lines.append("</feed>")

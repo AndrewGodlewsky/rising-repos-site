@@ -10,8 +10,9 @@ name: Build and deploy
 # - build runs the repository's code. It can only read the repository, holds
 #   no secret, and hands the pages on as an artifact.
 # - deploy never checks out the repository. It downloads the artifact and runs
-#   a wrangler whose version is pinned below, so all it runs is named in this
-#   file.
+#   a wrangler whose version is pinned below, and two short Python scripts
+#   written below, which write the IndexNow key and tell IndexNow of the newest
+#   board day's pages, so all it runs is named in this file.
 #
 # tests/test_workflow.py checks each of these. README.md explains them.
 
@@ -167,6 +168,18 @@ jobs:
     timeout-minutes: 10
     environment: deploy
     permissions: {}
+    env:
+      # IndexNow, which tells Bing, and the engines that share its pings, of the
+      # pages a new board day changes (#316). Cloudflare's Crawler Hints, tried
+      # first (#159), pings on a cache MISS and names no other trigger, and
+      # every page of the site answers DYNAMIC, so it most likely sent nothing.
+      # The key is public by design and is no credential (C6): IndexNow reads
+      # it back from /<key>.txt on the site, which shows that the ping comes
+      # from whoever serves the site.
+      INDEXNOW_KEY: 20918bebaa8952d82577e576c5b03200
+      # The site IndexNow is told of. RUNBOOK.md, "The lines the switch
+      # changes", lists this line.
+      INDEXNOW_SITE: https://risingrepos.com
     concurrency:
       # Uploads take turns here. GitHub's default lets one deploy job wait,
       # and cancels it when another arrives, so the newest push's could be the
@@ -219,6 +232,18 @@ jobs:
             Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
           EOF
 
+      - name: Write the IndexNow key
+        # Written by the deploy job itself, as the headers are, and never taken
+        # from the artifact, so that a data push cannot change the file IndexNow
+        # reads the key back from, at the site's root (#316).
+        shell: python3 {0}
+        run: |
+          import os
+
+          key = os.environ["INDEXNOW_KEY"]
+          with open(f"site/{key}.txt", "w", encoding="utf-8", newline="") as file:
+              file.write(key)
+
       - name: Upload only the newest push
         # Pushes close together build at once, and their builds can finish in
         # any order. Uploads take turns (the concurrency group above), every
@@ -256,3 +281,52 @@ jobs:
           wrangler pages deploy site
           --project-name=risingrepos --branch="$PAGES_BRANCH"
           --commit-hash="$GITHUB_SHA"
+
+      - name: Tell IndexNow of the newest board day's pages
+        # After each upload to production, as #316 asks. Most uploads are a
+        # board day's. A merge of code sends the same four addresses again, and
+        # changes those pages too: IndexNow asks only that an address is not
+        # sent many times a day without a change (its FAQ). IndexNow answers 200
+        # or 202 once it has the addresses, which says nothing of when Bing
+        # crawls them. A ping that fails is a warning and never fails the job:
+        # the pages are up whatever IndexNow says. python3 is the runner
+        # image's own.
+        if: steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          INDEXNOW_ENDPOINT: https://api.indexnow.org/indexnow
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          import re
+          import urllib.request
+
+          site, key = os.environ["INDEXNOW_SITE"], os.environ["INDEXNOW_KEY"]
+          try:
+              # The newest board day, from the pages just uploaded. A data push
+              # writes it, so it goes into an address only as a date.
+              with open("site/latest.json", encoding="utf-8") as file:
+                  day = json.load(file)["board_day"]
+              if not isinstance(day, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day):
+                  raise ValueError(f"the newest board day is not a date: {day!r}")
+              # The four pages a new board day changes, the four the sitemap
+              # stamps with the board day's publish time.
+              addresses = [site + path for path in ("/", "/days/", "/baseline/", f"/days/{day}/")]
+              ping = {
+                  "host": site.removeprefix("https://"),
+                  "key": key,
+                  "keyLocation": f"{site}/{key}.txt",
+                  "urlList": addresses,
+              }
+              request = urllib.request.Request(
+                  os.environ["INDEXNOW_ENDPOINT"],
+                  data=json.dumps(ping).encode("utf-8"),
+                  headers={"Content-Type": "application/json; charset=utf-8"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(request, timeout=30) as answer:
+                  print(f"IndexNow answered {answer.status} for {', '.join(addresses)}.")
+          except Exception as error:
+              print(f"::warning::IndexNow was not told of the newest board day's pages: {error}")
