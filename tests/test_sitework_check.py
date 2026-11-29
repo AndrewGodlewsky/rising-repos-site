@@ -215,7 +215,7 @@ class TheCheck(unittest.TestCase):
         ):
             code, _ = self.check("--loop", "232")
         self.assertEqual(code, 0)
-        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml"), self.ran)
+        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml", *rules.KEEPER_OWN), self.ran)
 
     def test_the_loop_s_check_lets_through_what_the_owner_allowed_for_its_group(self):
         self.touched = "sitework/pickup.py\ntests/test_sitework_pickup.py\n"
@@ -223,9 +223,22 @@ class TheCheck(unittest.TestCase):
             code, _ = self.check("--loop", "189")
         self.assertEqual(code, 0)
         allowed.assert_called_once_with(189)
-        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml"), self.ran)
+        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml", *rules.KEEPER_OWN), self.ran)
         self.assertIn((sys.executable, "-c", check.NAMED, "test_sitework_pickup"), self.ran)
         self.assertNotIn(CRITERIA, self.ran)
+
+    def test_the_loop_s_check_lets_the_keeper_s_own_files_wait_for_its_grant_and_names_them(self):
+        # The landing holds them to the keeper's grant, so a group's check names them for the run to ask the keeper,
+        # and runs their tests (the owner, 28 November 2026, on #261).
+        self.touched = "sitework/keeper.py\ntests/test_sitework_keeper.py\n"
+        with mock.patch.object(loop, "allowed_for", return_value=[]):
+            code, printed = self.check("--loop", "189")
+        self.assertEqual(code, 0)
+        self.assertIn((*GUARD, "--loop", "--allow", *rules.KEEPER_OWN), self.ran)
+        self.assertIn(
+            "the keeper's own files, which wait for its grant: sitework/keeper.py, tests/test_sitework_keeper.py",
+            printed,
+        )
 
     def test_the_suite_and_an_issue_are_not_given_together(self):
         with mock.patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:

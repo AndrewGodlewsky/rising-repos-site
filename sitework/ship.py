@@ -20,7 +20,7 @@ import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-from sitework import issue, rules, shell
+from sitework import issue, keeper, limits, rules, shell
 
 SCRIPTS = __package__
 """The folder of the workflow's scripts, which is also the name they are run by."""
@@ -115,12 +115,20 @@ def allowed(said: list[dict]) -> list[str]:
     return [pattern for pattern in patterns if pattern and not pattern.startswith("-")]
 
 
-def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
+def owner_allowed(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
     """The patterns the owner allowed for the change of this issue's run: on the lead and on each partner, whose
-    work is in the same change (25 November 2026). `check` asks it on the machine, and the merge asks it, so that
-    the two never differ on what the guard lets through."""
+    work is in the same change (25 November 2026)."""
     group = issue.partners(number, comments)
     return allowed([*comments(number), *(comment for partner in group for comment in comments(partner))])
+
+
+def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
+    """What the guard lets through for the change of this issue's run: what the owner allowed, and limits.json once
+    the keeper has granted a number on the lead's thread, where the keeper is asked. `keeper.granted` then holds
+    each number the change moves to what the keeper gave (#261). `check` asks it on the machine, and the merge asks
+    it, so that the two never differ on what the guard lets through."""
+    patterns = owner_allowed(number, comments)
+    return [*patterns, limits.FILE] if keeper.grants(comments(number)) else patterns
 
 
 def guarded(base: str, head: str, patterns: list[str], loop: bool = False) -> tuple[bool, str]:
@@ -261,6 +269,7 @@ def ship(number: int, reverting: bool) -> int:
             holds, what = approved(issue.read(partner))
             back = f": send it back with `sitework release {partner}` and take its part out of the branch"
             yield holds, what if holds else what + back
+        yield keeper.granted(base, head, number, said, owner_allowed(number, comments))
         yield guarded(base, head, allowed_for(number, comments))
         yield checkout(head)
         yield passes("new-tests", "--base", base, "--head", head, "--issue", str(number))

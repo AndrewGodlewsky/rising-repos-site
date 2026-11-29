@@ -72,8 +72,10 @@ def of_loop_kind(comments: list[dict], kind: str) -> list[dict]:
 def newest(said: list[dict]) -> dict | None:
     """The newest of the workflow's comments among the owner's account's, past any grade or note. Each run grades
     the ideas that wait, and a run's look back may add a note to one (25 November 2026). Neither is work begun on
-    an idea, so how far an issue came is read from the workflow's other comments."""
-    done = [comment for comment in said if rules.kind_of(comment["body"]) not in (None, rules.GRADED, rules.NOTE)]
+    an idea, so how far an issue came is read from the workflow's other comments. Nor is the talk with the keeper,
+    which happens inside a stage (#261)."""
+    skipped = (None, rules.GRADED, rules.NOTE, *rules.KEEPER_KINDS)
+    done = [comment for comment in said if rules.kind_of(comment["body"]) not in skipped]
     return done[-1] if done else None
 
 
@@ -495,6 +497,15 @@ def close(options: argparse.Namespace, text: str) -> int:
             continue
         shell.gh("issue", "close", str(partner))
         shell.gh("issue", "edit", str(partner), "--remove-label", rules.IN_PROGRESS)
+    # The owner is told of each number the keeper moved once the feature is live, and before `shipped` is posted,
+    # so that a close cut short files it when it is run again, and only once (#261). The keeper's module reads this
+    # one, so it is brought in here and not above.
+    from sitework import keeper
+
+    first = (stands[-1].get("mergeCommit") or {}).get("oid", "")
+    told = keeper.file_ruling(options.issue, said(options.issue), f"{first}^", merge)
+    if told:
+        print(told)
     print(post(options.issue, "shipped", text))
     shell.gh("issue", "close", number)
     shell.gh("issue", "edit", number, "--remove-label", rules.IN_PROGRESS)

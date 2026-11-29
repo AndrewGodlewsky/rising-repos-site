@@ -152,8 +152,10 @@ Held by
 for the theme switch, and the reviewer, for the filter's controls, for a new
 control, and for the look with scripts off. A check could hold the controls.
 
-**P4. A page stays within 550,000 bytes, and the root of a 713-row board
-within 155,000 gzipped.** The owner raised both on 27 November 2026, from
+**P4. A page stays within its limit, and the root of a 713-row board within
+its gzipped budget, as `limits.json` gives them.** They are `page_bytes` and
+`root_gzipped_bytes` there, which the keeper moves and the owner can always
+move (#261). The owner raised both on 27 November 2026, from
 500,000 and 150,000, to make room for the features then waiting, which use
 much of it (#184): README.md, "The pages", gives the last measurements.
 Markup added to a board's row is multiplied by every row, so it is measured
@@ -162,7 +164,7 @@ page carries a note written for whoever reads the stylesheet or the script,
 and no file a page ships or fetches carries a value that nothing reads. A
 field a page newly shows goes into the made-up rows the size tests measure,
 at its longest, so that their worst case stays the worst. Every page built from
-`site-data/` is also held to the 550,000-byte limit (#251).
+`site-data/` is also held to the page limit (#251).
 
 Held by
 `tests/test_page_weight.py::PageWeight::test_each_page_of_the_example_is_within_the_size_limit`,
@@ -208,7 +210,9 @@ Held by
 and the reviewer, for a figure the script would word and for the set of tags.
 
 **P7. Every text colour meets 4.5:1 against each background it is set on, in
-both themes.** A line or a ring that carries meaning meets 3:1. A new text
+both themes.** A line or a ring that carries meaning meets 3:1. The two are
+`contrast_text` and `contrast_lines` in `limits.json`, floors that the keeper
+may raise and never lower (#261). A new text
 colour comes with a background that gives it 4.5:1, and with a line in
 `tests/test_colour.py`.
 
@@ -465,11 +469,12 @@ Held by the reviewer.
 
 **C10. A feature leaves the guards as they are.** The guards are what judges
 a feature: a workflow, a pinned version, the policy that lets the script run,
-a limit of the site eval, a limit or an assertion of a test, the owner's
+the limits in `limits.json`, a limit or an assertion of a test, the owner's
 tests, these standards, and the feature workflow's own scripts and documents.
-`GUARDED` in `sitework/rules.py` lists their paths, and
-`python -m sitework guard` names each one a change touches. A change that has
-to move one says so, and waits for the owner, who allows it on the issue. A
+A number of `limits.json` moves only as C24 says. `GUARDED` in
+`sitework/rules.py` lists their paths, and `python -m sitework guard` names
+each one a change touches. A change that has to move one says so, and waits
+for the owner, who allows it on the issue. A
 test is never skipped or loosened so that a change passes, and one is removed
 only when another test holds what it held.
 
@@ -524,7 +529,7 @@ Held by the reviewer. A check could hold this.
 **C16. A document says only what the code and the built pages do.** A
 sentence in README.md, a docstring, or a limit's stated reason that says more
 than the code does is wrong. A measurement is taken again in every file that
-quotes it: README.md and `evals/site/limits.json` each give the root's size.
+quotes it: README.md and `limits.json` each give the root's size.
 
 Held by the reviewer. A check could hold the measurements.
 
@@ -584,6 +589,17 @@ tests.
 
 Held by
 `tests/test_sitework_check.py::TheCheck::test_it_runs_every_check_of_a_change_the_cheapest_first`.
+
+**C24. A number in `limits.json` moves only by the keeper's grant on its
+issue, or by the owner.** The keeper decides the size and speed numbers,
+advises on those the owner decides, and never lowers a floor, and each move
+is written in the number's rulings (#261).
+
+Held by
+`tests/test_sitework_ship.py::TheLimits::test_a_number_changed_to_a_value_no_grant_gave_merges_nothing`,
+`tests/test_sitework_ship.py::TheLimits::test_a_grant_cannot_lower_a_floor`,
+`tests/test_sitework_ship.py::TheLimits::test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing`,
+and `tests/test_limits.py::TheLimits::test_a_numbers_newest_ruling_ends_at_the_number_it_holds`.
 
 ## Changing them
 

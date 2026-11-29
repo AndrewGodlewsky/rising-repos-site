@@ -158,6 +158,18 @@ def main(command: str, arguments: list[str]) -> int:
     # request's job (26 November 2026).
     either = options.issue is not None or options.loop is not None
     touched = shell.git(*DIFF).splitlines() if either and not options.suite else None
+    if options.loop is not None:
+        # The keeper's own files wait for its grant, which the landing holds them to, so that a group's check
+        # passes them and names them for the run to ask the keeper (the owner, 28 November 2026, on #261).
+        waits = [
+            path
+            for path in touched
+            if any(fnmatch.fnmatchcase(path, pattern) for pattern in rules.KEEPER_OWN)
+            and not any(fnmatch.fnmatchcase(path, pattern) for pattern in allowed)
+        ]
+        if waits:
+            print(f"the keeper's own files, which wait for its grant: {', '.join(waits)}", flush=True)
+        allowed = [*allowed, *(path for path in rules.KEEPER_OWN if path not in allowed)]
     for name, step in steps(options.issue, options.suite, allowed, rest, touched, loop=options.loop is not None):
         print(f"{name}: started", flush=True)
         began = time.monotonic()

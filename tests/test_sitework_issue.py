@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sitework import issue, shell
+from sitework import issue, rules, shell
 
 OWNER = "the-owner"
 ADDRESS = "https://github.com/the-owner/the-site/issues/27"
@@ -34,6 +34,8 @@ BACKLOG = "gh api --method PATCH repos/{owner}/{repo}/issues/27 -f status=Backlo
 """The command that sets #27's status to Backlog, which GitHub shows under Open."""
 STATUS = "gh api --method PATCH repos/{owner}/{repo}/issues/%d -f status=Backlog"
 COMMENTS = "gh api repos/{owner}/{repo}/issues/%d/comments"
+LISTED = "gh issue list --label keeper ruling --state all --search Keeper ruling on #27"
+FILED = "gh issue create --title Keeper ruling on #27 --label keeper ruling --body-file -"
 
 
 class Shell:
@@ -199,6 +201,15 @@ class Comment(IssueTest):
         # Each of these goes with a change of labels that only `sort` and `release` make, so a comment of one
         # posted alone would say an idea is in a group, or out of one, when its labels say otherwise.
         for kind in ("sorted", "joined", "released"):
+            with self.subTest(kind=kind):
+                code, _ = self.run_command("comment", "27", kind)
+                self.assertEqual(code, 2)
+                self.assertEqual(self.shell.ran, [])
+
+    def test_a_keeper_request_or_answer_cannot_be_posted_with_comment(self):
+        # `sitework keeper` alone posts them, since it counts the rounds and checks each one before it posts (#261).
+        self.assertTrue(rules.KEEPER_KINDS)
+        for kind in rules.KEEPER_KINDS:
             with self.subTest(kind=kind):
                 code, _ = self.run_command("comment", "27", kind)
                 self.assertEqual(code, 2)
@@ -531,6 +542,61 @@ class Close(IssueTest):
         self.assertIn("HTTP 403", printed)
 
 
+class TheKeeperRuling(IssueTest):
+    """A number the keeper moved is told to the owner once the feature is live, in an issue of its own, where the
+    owner can revoke it (#261)."""
+
+    def setUp(self):
+        super().setUp()
+        self.answers[COMMENTS % 27] = [
+            said("Site workflow: keeper request\n\n## What it tried\n\nLimit: page_bytes", number=2),
+            said("Site workflow: keeper\n\nKeeper: grant\nGrant: page_bytes 1100\n\nThe chart is worth it.", number=3),
+        ]
+        merge = f"{1040:040x}"
+        page = {"bound": "at most", "tier": "keeper", "reason": "A page's size.", "rulings": []}
+        self.answers[f"git show {merge}^:limits.json"] = {"page_bytes": {**page, "limit": 1000}}
+        self.answers[f"git show {merge}:limits.json"] = {"page_bytes": {**page, "limit": 1100}}
+        self.answers[LISTED] = []
+        self.answers["gh issue create"] = "https://github.com/the-owner/the-site/issues/30"
+
+    def test_a_close_after_a_grant_files_one_keeper_ruling_naming_each_number_moved(self):
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0, printed)
+        self.assertEqual(self.shell.ran.count(FILED), 1)
+        self.assertIn("| page_bytes | 1000 | 1100 |", self.shell.stdin[FILED])
+
+    def test_a_ruling_after_a_mend_names_the_number_from_before_the_features_first_merge(self):
+        self.answers["gh pr list --state merged"] = [pull(40, BRANCH), pull(42, BRANCH)]
+        self.answers[f"git show {1042:040x}:limits.json"] = self.answers.pop(f"git show {1040:040x}:limits.json")
+        self.run_command("close", "27")
+        self.assertIn("| page_bytes | 1000 | 1100 |", self.shell.stdin[FILED])
+
+    def test_a_close_fetches_main_before_it_reads_limits_json_at_the_features_merges(self):
+        # GitHub makes the merge commit, so the checkout holds it only once main is fetched.
+        self.run_command("close", "27")
+        ran = self.shell.ran
+        shows = [at for at, line in enumerate(ran) if line.startswith("git show") and line.endswith(":limits.json")]
+        fetches = [at for at, line in enumerate(ran) if line == "git fetch origin main"]
+        self.assertTrue(shows and fetches and fetches[0] < shows[0], ran)
+
+    def test_a_keeper_ruling_tells_the_owner_how_to_revoke_it(self):
+        self.run_command("close", "27")
+        self.assertIn(
+            "To revoke it, say so here, and work the change through with an AI session.", self.shell.stdin[FILED]
+        )
+
+    def test_a_close_run_again_does_not_file_the_ruling_twice(self):
+        filed = "https://github.com/the-owner/the-site/issues/30"
+        self.answers[LISTED] = [
+            {"title": "Keeper ruling on #270", "url": "https://github.com/the-owner/the-site/issues/31"},
+            {"title": "Keeper ruling on #27", "url": filed},
+        ]
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0, printed)
+        self.assertNotIn(FILED, self.shell.ran)
+        self.assertIn(filed, printed)
+
+
 class TheLocalBranch(IssueTest):
     """A finished run leaves no branch behind, so `close` deletes the feature's branch in this repository as well
     as on GitHub, and throws no work away to do it. Here the repository has the branch, origin/main holds its
@@ -634,6 +700,15 @@ class TheLocalBranch(IssueTest):
 
 
 class Reading(IssueTest):
+    def test_a_keeper_request_or_answer_is_no_stage_and_how_far_an_issue_came_reads_past_it(self):
+        # A run talks to the keeper inside a stage, so the stage is still read from the comment before (#261).
+        plan = said("Site workflow: plan\n\n## Verdict\n\nNeeds the keeper", number=1)
+        talk = [
+            said(f"Site workflow: {kind}\n\nWhat was said.", number=2 + n) for n, kind in enumerate(rules.KEEPER_KINDS)
+        ]
+        self.assertTrue(talk)
+        self.assertEqual(issue.newest([plan, *talk]), plan)
+
     def test_only_a_comment_the_owners_account_wrote_counts(self):
         self.answers["gh api repos/{owner}/{repo}/issues/27/comments"] = [
             said("Site workflow: review\n\nVerdict: pass", by="a-stranger", number=1),

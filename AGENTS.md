@@ -175,6 +175,7 @@ work reaches `main` through a pull request.
 | Show text a repository's owner wrote, or read a value from the address or the browser's storage | [STANDARDS.md](STANDARDS.md), P5, P21, and P22: that text and those values are not trusted. P1 and P2 hold what a page may run and request |
 | Change how the data files are read or checked | README.md, "The data" |
 | Take an approved idea from its issue to the live site | [docs/workflow/README.md](docs/workflow/README.md), and nothing here replaces it |
+| Find that a change cannot fit a limit in limits.json | docs/workflow/README.md, "The keeper", and nothing here replaces it |
 | Edit a workflow | The comment at the top of that workflow, then README.md, "The workflow". A workflow is a guarded path, which a feature leaves alone, and [STANDARDS.md](STANDARDS.md), C7 and C8, hold what its jobs may run |
 | Add or change a line of a workflow or of the eval's code that names risingrepos.com or the preview, or sets the Pages branch | RUNBOOK.md, "The lines the switch changes". `tests/test_runbook.py` holds that table to the files |
 | Change the site eval or its limits | [evals/site/README.md](evals/site/README.md) |
@@ -186,13 +187,16 @@ work reaches `main` through a pull request.
 ## Where a change most often goes wrong
 
 - **A page has little room left.** `tests/test_page_weight.py` holds a page to
-  550,000 bytes and the root of a 713-row board to 155,000 gzipped. The owner
-  raised both on 27 November 2026 (#184) to make room for the features then
-  waiting, which use much of it. README.md, "The pages", under "Its size" and
-  "The root on the wire", gives the last measurements. Markup added
-  to a board's row is multiplied by every row, so measure before and after:
-  `python -m sitework weigh` prints both. A
+  its limit and the root of a 713-row board to its gzipped budget, both read
+  from `limits.json`. The owner raised both on 27 November 2026 (#184) to
+  make room for the features then waiting, which use much of it. README.md,
+  "The pages", under "Its size" and "The root on the wire", gives the last
+  measurements. Markup added to a board's row is multiplied by every row, so
+  measure before and after: `python -m sitework weigh` prints both, and its
+  table of the boards the size tests make up is the one that decides. A
   gzipped size measured on Windows reads about 2% lower than the workflow's.
+  A change that still cannot fit, once it has tried, asks the keeper, as
+  docs/workflow/README.md, "The keeper", says, and moves no number itself.
 - **The page requests nothing.** Its styles, its one script, its icon, and its
   type are inside it, and its Content-Security-Policy allows that script by
   the hash of its text. A second script, an inline event handler, or a request

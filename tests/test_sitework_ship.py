@@ -158,6 +158,27 @@ def plan(**more) -> dict:
     return said("Site workflow: plan\n\n## Verdict\n\nGo", **more)
 
 
+LIMITS = {
+    "page_bytes": {"limit": 1000, "bound": "at most", "tier": "keeper"},
+    "eval": {
+        "phone": {
+            "requests": {"limit": 1, "bound": "at most", "tier": "owner"},
+            "accessibility": {"limit": 100, "bound": "at least", "tier": "floor"},
+        }
+    },
+}
+"""A limits.json of a number the keeper decides, one the owner decides, and a floor, as main and the head hold it
+unless a test changes the head's."""
+
+
+def asked(number: int) -> dict:
+    return said("Site workflow: keeper request\n\n## What it tried\n\nLimit: page_bytes", number=number)
+
+
+def granted(grants: str, number: int) -> dict:
+    return said(f"Site workflow: keeper\n\nKeeper: grant\n{grants}\n\nWhy it is worth it.", number=number)
+
+
 class ShipTest(unittest.TestCase):
     def setUp(self):
         self.guard_saw_the_copy = None
@@ -190,6 +211,8 @@ class ShipTest(unittest.TestCase):
             MAIN_NOW: f"{MAIN}\trefs/heads/main",
             "gh pr merge 40": "",
             "gh pr view 40 --json mergeCommit": {"mergeCommit": {"oid": MERGED}},
+            f"git show {MAIN}:limits.json": LIMITS,
+            f"git show {HEAD}:limits.json": LIMITS,
         }
         self.shell = Shell(self.answers)
         self.enterContext(mock.patch.object(shell, "run", self.shell))
@@ -222,10 +245,10 @@ class TheMerge(ShipTest):
         self.assertEqual(code, 0, printed)
         self.assertEqual([line for line in self.shell.ran if line.startswith("gh pr merge")], [MERGE])
 
-    def test_it_prints_that_each_of_the_eight_conditions_holds_and_then_the_merge_commit(self):
+    def test_it_prints_that_each_of_the_nine_conditions_holds_and_then_the_merge_commit(self):
         _, printed = self.run_command("27")
         lines = printed.splitlines()
-        self.assertEqual([line.split(":")[0] for line in lines[:-1]], ["holds"] * 8, printed)
+        self.assertEqual([line.split(":")[0] for line in lines[:-1]], ["holds"] * 9, printed)
         self.assertEqual(lines[-1], MERGED)
 
     def test_every_condition_is_reported_when_several_fail(self):
@@ -234,7 +257,7 @@ class TheMerge(ShipTest):
         code, printed = self.run_command("27")
         self.assertEqual(code, 1)
         starts = [line.split(":")[0] for line in printed.splitlines() if line.startswith(("holds: ", "fails: "))]
-        self.assertEqual(starts, ["holds", "fails", "holds", "holds", "holds", "holds", "fails", "holds"])
+        self.assertEqual(starts, ["holds", "fails", "holds", "holds", "holds", "holds", "holds", "fails", "holds"])
 
     def test_a_merge_that_github_refuses_exits_1_with_what_it_printed(self):
         self.answers["gh pr merge 40"] = shell.Failed("gh pr merge 40: exit 1\nhead branch was modified")
@@ -253,6 +276,104 @@ class TheMerge(ShipTest):
         self.assertEqual(code, 0, printed)
         ran = self.shell.ran
         self.assertEqual(ran[ran.index(MERGE) + 1 :], ["gh pr view 40 --json mergeCommit"])
+
+
+class TheLimits(ShipTest):
+    """A change to limits.json merges only as the keeper granted it on the thread, or as the owner allowed (#261)."""
+
+    def head(self, key: str, ruled: bool = True, **entry) -> None:
+        """The head's limits.json, with one number changed, added, or taken out: `None` takes it out. A number whose
+        limit moves gains the ruling a run writes for a grant, unless `ruled` is false."""
+        phone = "eval.phone."
+        numbers = {"page_bytes": LIMITS["page_bytes"]}
+        numbers.update({phone + name: value for name, value in LIMITS["eval"]["phone"].items()})
+        was = numbers.get(key)
+        numbers[key] = {**(was or {"bound": "at most", "tier": "keeper"}), **entry} if entry else None
+        if ruled and was and numbers[key] and numbers[key]["limit"] != was["limit"]:
+            ruling = {"date": "2026-11-28", "issue": 27, "from": was["limit"], "to": numbers[key]["limit"]}
+            numbers[key]["rulings"] = [*was.get("rulings", []), {**ruling, "by": "keeper", "why": "It is worth it."}]
+        tree = {"eval": {"phone": {}}}
+        for name, value in numbers.items():
+            if value is not None and name.startswith(phone):
+                tree["eval"]["phone"][name.removeprefix(phone)] = value
+            elif value is not None:
+                tree[name] = value
+        self.answers[f"git show {HEAD}:limits.json"] = tree
+
+    def thread(self, *more: dict) -> None:
+        self.answers[COMMENTS] = [review("pass", HEAD, number=1), *more]
+
+    def test_a_change_to_limits_json_that_matches_the_keepers_grant_is_merged(self):
+        self.head("page_bytes", limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        code, printed = self.run_command("27")
+        self.assertEqual(code, 0, printed)
+        self.assertIn("holds: each number limits.json moves is the keeper's grant: page_bytes\n", printed)
+
+    def test_a_number_changed_to_a_value_no_grant_gave_merges_nothing(self):
+        self.head("page_bytes", limit=1200)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_number_changed_with_no_keeper_answer_on_the_thread_merges_nothing(self):
+        self.head("page_bytes", limit=1100)
+        self.thread(asked(2))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_grant_cannot_move_a_number_the_owner_decides(self):
+        self.head("eval.phone.requests", limit=2)
+        self.thread(asked(2), granted("Grant: eval.phone.requests 2", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_grant_cannot_lower_a_floor(self):
+        self.head("eval.phone.accessibility", limit=95)
+        self.thread(asked(2), granted("Grant: eval.phone.accessibility 95", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_branch_that_changes_a_numbers_tier_merges_nothing_without_the_owner(self):
+        self.head("page_bytes", tier="floor", limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing(self):
+        self.head("page_bytes", ruled=False, limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_granted_number_whose_reason_was_rewritten_merges_nothing_without_the_owner(self):
+        self.head("page_bytes", limit=1100, reason="Any size will do.")
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_reason_rewritten_on_a_number_that_does_not_move_merges_nothing_without_the_owner(self):
+        self.head("eval.phone.accessibility", reason="Any score will do.")
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_branch_that_takes_out_limits_json_merges_nothing_and_says_so(self):
+        self.answers[f"git show {HEAD}:limits.json"] = shell.Failed("fatal: path 'limits.json' does not exist")
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json cannot be read")
+
+    def test_a_number_added_or_removed_merges_nothing_without_the_owner(self):
+        for key, entry in (("eval.phone.cumulative_layout_shift", {"limit": 0.01}), ("eval.phone.requests", {})):
+            with self.subTest(key=key):
+                self.head(key, **entry)
+                self.thread(asked(2), granted(f"Grant: {key} 0.01", 3))
+                self.assertNotMerged(fails="limits.json")
+
+    def test_the_owners_allowed_line_lets_any_change_to_limits_json_through(self):
+        self.head("eval.phone.requests", limit=2)
+        self.thread(said("Yes, the page may make a second request.\nAllowed: limits.json", number=2))
+        code, printed = self.run_command("27")
+        self.assertEqual(code, 0, printed)
+        self.assertIn("holds: the owner allowed limits.json, which moves eval.phone.requests\n", printed)
+
+    def test_a_grant_on_the_thread_gives_the_guard_limits_json_to_let_through(self):
+        self.head("page_bytes", limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.run_command("27")
+        self.assertTrue(self.shell.first(GUARD).endswith(" --allow limits.json"), self.shell.first(GUARD))
 
 
 class ThePullRequest(ShipTest):
@@ -469,6 +590,7 @@ class ThePatchIdOfAChange(ARepository):
 class MainAndTheIssue(ShipTest):
     def test_a_head_that_does_not_contain_the_head_of_main_merges_nothing(self):
         self.answers[f"git merge-base origin/main {HEAD}"] = "9" * 40
+        self.answers[f"git show {'9' * 40}:limits.json"] = LIMITS
         self.assertNotMerged(fails="does not contain the head of main")
 
     def test_main_is_fetched_before_the_head_is_held_against_it(self):
@@ -528,6 +650,16 @@ class AGroup(ShipTest):
         self.answers["gh api repos/{owner}/{repo}/issues/28/comments"].append(said("Allowed: pyproject.toml", number=2))
         self.run_command("27")
         self.assertTrue(self.shell.first(GUARD).endswith(" --allow pyproject.toml"), self.shell.first(GUARD))
+
+    def test_an_allowed_line_for_limits_json_on_a_partner_lets_its_numbers_move(self):
+        self.answers[f"git show {HEAD}:limits.json"] = {
+            **LIMITS,
+            "page_bytes": {**LIMITS["page_bytes"], "limit": 2000},
+        }
+        self.answers["gh api repos/{owner}/{repo}/issues/28/comments"].append(said("Allowed: limits.json", number=2))
+        code, printed = self.run_command("27")
+        self.assertEqual(code, 0, printed)
+        self.assertIn("holds: the owner allowed limits.json, which moves page_bytes\n", printed)
 
 
 class TheGuard(ShipTest):

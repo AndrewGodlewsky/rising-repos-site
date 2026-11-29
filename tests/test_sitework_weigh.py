@@ -4,6 +4,7 @@ No test builds the site. Two folders of made-up pages stand in for the site befo
 """
 
 import gzip
+import json
 import tempfile
 import unittest
 import zlib
@@ -22,9 +23,9 @@ def write(folder: Path, files: dict[str, str]) -> Path:
 
 
 class TheWeights(unittest.TestCase):
-    def report(self, base: dict[str, str], head: dict[str, str], long_root: tuple[int, int] | None = None) -> str:
+    def report(self, base: dict[str, str], head: dict[str, str], made_up: dict | None = None) -> str:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        return weigh.report(write(folder / "base", base), write(folder / "head", head), long_root)
+        return weigh.report(write(folder / "base", base), write(folder / "head", head), made_up)
 
     def rows(self, report: str) -> list[list[str]]:
         table = [line for line in report.splitlines() if line.startswith("|")]
@@ -44,14 +45,14 @@ class TheWeights(unittest.TestCase):
         self.assertEqual(
             self.rows(self.report(base, head)),
             [
-                ["The root", "`/`", "100", "100", "the same", "549,900"],
-                ["A board day", "`/days/2026-11-22/`", "300", "340", "+40", "549,660"],
+                ["The root", "`/`", "100", "100", "the same", f"{weigh.PAGE_LIMIT - 100:,}"],
+                ["A board day", "`/days/2026-11-22/`", "300", "340", "+40", f"{weigh.PAGE_LIMIT - 340:,}"],
             ],
         )
 
     def test_a_page_the_base_does_not_have_is_said_to_be_new(self):
         rows = self.rows(self.report({"index.html": "r"}, {"index.html": "r", "baseline/index.html": "b" * 50}))
-        self.assertEqual(rows[1], ["Baseline", "`/baseline/`", "-", "50", "new", "549,950"])
+        self.assertEqual(rows[1], ["Baseline", "`/baseline/`", "-", "50", "new", f"{weigh.PAGE_LIMIT - 50:,}"])
 
     def test_the_root_is_given_gzipped_as_the_size_test_packs_it(self):
         before, after = "<p>row</p>" * 40, "<p>row</p>" * 40 + "<a>Latest</a>"
@@ -76,13 +77,31 @@ class TheWeights(unittest.TestCase):
             report,
         )
 
+    def test_the_largest_made_up_board_s_heaviest_page_is_given_before_and_after_with_the_room_it_leaves(self):
+        """#120: the size tests judge a page on a board they make up, its rows at their longest, so a figure of the
+        real boards alone can show a page under its limit that the test holds over it (#261)."""
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        base, head = write(folder / "base", {"index.html": "r"}), write(folder / "head", {"index.html": "r"})
+        report = weigh.report(base, head, {"page": (480_000, 481_000)})
+        table = report[report.index("## On the boards the size tests make up") :]
+        self.assertIn(f"| 480,000 | 481,000 | +1,000 | {weigh.PAGE_LIMIT - 481_000:,} |", table)
+
+    def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
+        """The build refuses an index whose count of rows differs from its board day's file (P19), so a made-up site
+        that left the count as the example has it would build nothing."""
+        rows = test_page_weight.made_up_rows(3)
+        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+        index = json.loads((data / "boards" / "index.json").read_text(encoding="utf-8"))
+        board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(board["rows"]), 3)
+        self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
+
     def test_the_report_gives_the_713_row_root_gzipped_before_and_after_against_the_wire_budget(self):
         """#120: the figure the wire budget binds is the root of the 713-row board the size test makes up."""
-        report = self.report({"index.html": "r"}, {"index.html": "r"}, (150_100, 150_400))
+        report = self.report({"index.html": "r"}, {"index.html": "r"}, {"root": (150_100, 150_400)})
         self.assertIn(
-            "The root of a 713-row board, its rows made up as `tests/test_page_weight.py` makes them, gzipped at "
-            f"level 6: 150,100 before, 150,400 after (+300), {weigh.WIRE_BUDGET - 150_400:,} under the "
-            f"{weigh.WIRE_BUDGET:,} budget.",
+            "| The root of the 713-row board, gzipped at level 6 | 150,100 | 150,400 | +300 | "
+            f"{weigh.WIRE_BUDGET - 150_400:,} |",
             report,
         )
 

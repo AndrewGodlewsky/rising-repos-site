@@ -788,6 +788,7 @@ class WhatItPrints(PickupTest):
                 "standing": 0,
                 "reverted": False,
                 "partners": [],
+                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
 
@@ -825,8 +826,20 @@ class WhatItPrints(PickupTest):
                 "standing": 1,
                 "reverted": False,
                 "partners": [],
+                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
+
+    def test_the_facts_say_how_far_the_talk_with_the_keeper_came(self):
+        self.only(29)
+        self.label(29, "site-idea", "approved", "in-progress")
+        self.answers[COMMENTS % 29] = [
+            said("Site workflow: picked up\n\nBranch: agent/29-baseline-chart", number=1),
+            said("Site workflow: keeper request\n\n## What it tried\n\nLimit: page_bytes", number=2),
+            said("Site workflow: keeper\n\nKeeper: try\n\n## Try\n\n- Less markup in each row.", number=3),
+        ]
+        talk = self.run_command()[1]["facts"]["keeper"]
+        self.assertEqual((talk["next"], talk["rounds"]), ("ask again", 1))
 
     def test_the_facts_tell_a_feature_from_a_feature_with_its_mend_and_from_one_that_was_reverted(self):
         # A run that takes an issue up again reads these to know whether a mend was tried, and whether the site

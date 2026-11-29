@@ -54,7 +54,7 @@ LIMITS = {
     }
     for profile in PROFILES
 }
-"""Limits for the tests, the same on both profiles: the ones in evals/site/limits.json move with the page."""
+"""Limits for the tests, the same on both profiles: the ones in limits.json move with the page."""
 
 
 def report(
@@ -822,7 +822,7 @@ class AfterADeploy(EvalTest):
 
 
 class TheCommand(EvalTest):
-    """`python -m evals.site.measure`, as the workflow runs it, with the limits in evals/site/limits.json."""
+    """`python -m evals.site.measure`, as the workflow runs it, with the limits in limits.json."""
 
     def run_command(self, *, address: str = "https://example.com/") -> subprocess.CompletedProcess:
         summary = self.folder / "summary.md"
@@ -897,11 +897,11 @@ class TheCommand(EvalTest):
 
 
 class TheEvalFolder(unittest.TestCase):
-    """evals/site/ holds the limits, each with its reason, and the accepted numbers with the run that measured
-    them."""
+    """limits.json holds the eval's limits under `eval`, each with its reason (#261), and evals/site/ the accepted
+    numbers with the run that measured them."""
 
     def test_every_number_on_each_profile_has_a_limit_and_a_reason(self):
-        limits = read_json(ROOT / "evals" / "site" / "limits.json")
+        limits = read_json(ROOT / "limits.json")["eval"]
         self.assertEqual(set(limits), set(PROFILES))
         for profile in PROFILES:
             self.assertEqual(set(limits[profile]), set(measure.MEASURES))

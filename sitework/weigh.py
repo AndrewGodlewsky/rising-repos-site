@@ -7,30 +7,40 @@ So a feature measures what it adds, for its plan's budget and for its pull reque
 again (#80). This is that script, once: it builds the site before the change and after it, with the same data, and
 prints the heaviest page of each kind and the root as it travels.
 
-It measures the boards the site has, and the root of the 713-row board that `tests/test_page_weight.py` makes up,
-since that root is the one the wire budget binds. In #33 the Build agent wrote a script and a second worktree of its
-own to weigh that board before and after, and Shape's plan could only work it out from README.md (#120). Each side's
-own size test makes its rows, so that a change to the made-up rows shows up here as it does in the test. It informs
-and judges nothing: the tests are what a change has to pass.
+It measures the boards the site has, and builds the site before the change and after it on the two boards
+`tests/test_page_weight.py` makes up, since those are what a change has to fit: a board as long as the largest
+published, its rows at their longest, for a page's limit, and the 713-row board, whose root is the one the wire
+budget binds. In #33 the Build agent wrote a script and a second worktree of its own to weigh that board before and
+after, and Shape's plan could only work it out from README.md (#120). Each side's own size test makes the 713-row
+root's rows, so that a change to the made-up rows shows up here as it does in the test. The keeper and the run that
+asks it measure with this command, so that they measure what the merge is held to (#261). It informs and judges
+nothing: the tests are what a change has to pass.
 """
 
 import argparse
 import contextlib
 import gzip
+import json
+import shutil
 import sys
 import tempfile
 import zlib
 from pathlib import Path
 
-from sitework import layout, shell
+from sitework import layout, limits, shell
 
-PAGE_LIMIT = 550_000
-WIRE_BUDGET = 155_000
-"""The two limits of `tests/test_page_weight.py`, which `tests/test_sitework_weigh.py` holds to that file's own:
-the most bytes a page may take, and the most the root of a long board may take gzipped."""
+PAGE_LIMIT = limits.limit("page_bytes")
+WIRE_BUDGET = limits.limit("root_gzipped_bytes")
+"""The two limits `tests/test_page_weight.py` holds the pages to, read from limits.json as that file reads them
+(#261): the most bytes a page may take, and the most the root of a long board may take gzipped."""
 
 FILE_LIMIT = 20_000
 """Cloudflare Pages's file count cap for a single deployment, tracked here as the archive grows (#246)."""
+
+EXAMPLE = shell.ROOT / "tests" / "fixtures" / "contract-example"
+NEWEST = "2026-11-09"
+"""The data contract's example, which the size tests copy, and its newest board day, which they fill with the boards
+they make up, so that it is the root."""
 
 ROOT_PAGE = "index.html"
 GZIP_LEVEL = 6
@@ -76,6 +86,34 @@ def packed(site: Path) -> int | None:
     return len(gzip.compress(root.read_bytes(), compresslevel=GZIP_LEVEL, mtime=0)) if root.is_file() else None
 
 
+def largest() -> list[dict]:
+    """The rows of a board as long as the largest published, each as long as a row can be, on which the size test
+    holds a page to its limit. They are imported from tests/test_page_weight.py, so that the tests stay the one place
+    that makes them."""
+    tests = str(shell.ROOT / "tests")
+    if tests not in sys.path:
+        sys.path.insert(0, tests)
+    import test_page_weight
+
+    return test_page_weight.made_up_rows(test_page_weight.LARGEST_BOARD)
+
+
+def write_json(path: Path, value) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def made_up_data(folder: Path, rows: list[dict]) -> Path:
+    """A copy of the example whose newest board holds `rows`, with their count in the index, as a publish writes it:
+    the build refuses an index whose count differs from its board day's file (P19)."""
+    shutil.copytree(EXAMPLE, folder)
+    board, index = folder / "boards" / "days" / NEWEST / "daily.json", folder / "boards" / "index.json"
+    write_json(board, {**json.loads(board.read_text(encoding="utf-8")), "rows": rows})
+    listed = json.loads(index.read_text(encoding="utf-8"))
+    days = [{**day, "row_count": len(rows)} if day["board_day"] == NEWEST else day for day in listed["board_days"]]
+    write_json(index, {**listed, "board_days": days})
+    return folder
+
+
 def long_root(which: str, commit: str | None, out: Path) -> int:
     """The root of the size test's 713-row board, built from `commit`, or from this checkout as it stands when no
     commit is named, and gzipped as the test packs it."""
@@ -87,15 +125,32 @@ def long_root(which: str, commit: str | None, out: Path) -> int:
     return packed(out)
 
 
+def made_up(base: str, head: str | None, folder: Path) -> dict[str, tuple[int | None, int]]:
+    """Each made-up board's figure before the change and after it: the heaviest page of the largest board, built by
+    each side's code from the same rows, and the root of the 713-row board gzipped, built by each side's own size
+    test (#120)."""
+    data = made_up_data(folder / "page-data", largest())
+    sizes = []
+    for side, commit in (("base", base), ("head", head)):
+        out = folder / f"page-{side}"
+        layout.build(f"{side} on the largest made-up board", commit, out, data)
+        sizes.append(max(size for _, size in heaviest(out).values()))
+    long = folder / "long"
+    long.mkdir()
+    was = long_root("base", base, long)
+    return {"page": (sizes[0], sizes[1]), "root": (was, long_root("head", head, long))}
+
+
 def change(before: int | None, after: int) -> str:
     """How a weight moved, with its sign, or that the page is new."""
     return "new" if before is None else "the same" if after == before else f"{after - before:+,}"
 
 
-def report(base: Path, head: Path, long: tuple[int, int] | None = None) -> str:
+def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | None = None) -> str:
     """What the change added to the pages, from the site built before it and the site built after it. Each kind's
-    page is the heaviest the head has, weighed in the base at the same address. `long` is the size test's 713-row
-    root gzipped, before and after."""
+    page is the heaviest the head has, weighed in the base at the same address. `made_up` gives the figures of the
+    boards the size tests make up, before and after: the heaviest page of the largest, and the 713-row root gzipped,
+    which have a table of their own."""
     after = heaviest(head)
     kinds = [*layout.ORDER, *sorted(kind for kind in after if kind not in layout.ORDER)]
     lines = [
@@ -122,14 +177,6 @@ def report(base: Path, head: Path, long: tuple[int, int] | None = None) -> str:
             "",
             f"The root gzipped at level {GZIP_LEVEL}: {before} before, {now:,} after ({change(was, now)}).",
         ]
-    if long is not None:
-        was, now = long
-        lines += [
-            "",
-            "The root of a 713-row board, its rows made up as `tests/test_page_weight.py` makes them, gzipped at "
-            f"level {GZIP_LEVEL}: {was:,} before, {now:,} after ({change(was, now)}), {WIRE_BUDGET - now:,} under the "
-            f"{WIRE_BUDGET:,} budget.",
-        ]
     base_files, base_bytes = inventory(base)
     head_files, head_bytes = inventory(head)
     lines += [
@@ -144,20 +191,41 @@ def report(base: Path, head: Path, long: tuple[int, int] | None = None) -> str:
         "1.3.1, and a figure from another zlib, such as the zlib-ng of Python 3.14 on Windows, reads about 2% low.",
         "",
         f"A page may take {PAGE_LIMIT:,} bytes, and the root of a 713-row board {WIRE_BUDGET:,} gzipped. "
-        "`tests/test_published_boards.py` holds every published page to the page limit, so the room left for a "
-        "page above is room the change has. `tests/test_page_weight.py` holds the 713-row root to the wire "
-        "budget, so that root's figure is the one the budget binds. Markup added to a row is added once for every "
-        "row.",
+        "`tests/test_published_boards.py` holds every published page to the page limit, and "
+        "`tests/test_page_weight.py` holds the pages of a board as long as the largest published, its rows at their "
+        "longest, to the same limit, and the 713-row root to the wire budget. The table below gives those two "
+        "figures, which are the ones the limits bind. Markup added to a row is added once for every row.",
     ]
+    if made_up:
+        lines += [
+            "",
+            "## On the boards the size tests make up",
+            "",
+            "What `tests/test_page_weight.py` judges a change by, before the change and after it: the heaviest page "
+            "of a site whose newest board holds the largest board's rows at their longest, and the root of the "
+            "713-row board, gzipped, its rows made by each side's own size test. The room left here is the room a "
+            "change has.",
+            "",
+            "| Board | Before | After | Change | Room left |",
+            "| --- | ---: | ---: | ---: | ---: |",
+        ]
+        for which, name, limit in (
+            ("page", "The heaviest page, on the largest board", PAGE_LIMIT),
+            ("root", f"The root of the 713-row board, gzipped at level {GZIP_LEVEL}", WIRE_BUDGET),
+        ):
+            if which in made_up:
+                was, now = made_up[which]
+                before = "-" if was is None else f"{was:,}"
+                lines.append(f"| {name} | {before} | {now:,} | {change(was, now)} | {limit - now:,} |")
     return "\n".join(lines)
 
 
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
-        description="Build the site before a change and after it, and print the heaviest page of each kind, "
-        "the root's gzipped weight, and the gzipped weight of the size test's 713-row root, in bytes. It informs: "
-        "it exits 1 only when a build fails.",
+        description="Build the site before a change and after it, and print the heaviest page of each kind and "
+        "the root's gzipped weight, and, on the boards the size tests make up, the heaviest page of the largest and "
+        "the 713-row root gzipped, in bytes. It informs: it exits 1 only when a build fails.",
     )
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"
@@ -170,13 +238,11 @@ def main(command: str, arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
     try:
         with tempfile.TemporaryDirectory() as folder:
-            base, head, long = Path(folder) / "base", Path(folder) / "head", Path(folder) / "long"
-            start = options.base or shell.git("merge-base", "origin/main", "HEAD")
-            layout.build("base", start, base)
+            base, head = Path(folder) / "base", Path(folder) / "head"
+            before = options.base or shell.git("merge-base", "origin/main", "HEAD")
+            layout.build("base", before, base)
             layout.build("head", options.head, head)
-            long.mkdir()
-            was = long_root("base", start, long)
-            said = report(base, head, (was, long_root("head", options.head, long)))
+            said = report(base, head, made_up(before, options.head, Path(folder)))
     except shell.Failed as error:
         print(f"{command}: {error}", file=sys.stderr)
         return 1

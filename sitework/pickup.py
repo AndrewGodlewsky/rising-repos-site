@@ -27,7 +27,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import NamedTuple
 
-from sitework import confirm, issue, rules, shell
+from sitework import confirm, issue, keeper, rules, shell
 
 NOTHING, UNHEALTHY = 3, 4
 """The exit codes when there is nothing to do, and when the site is not healthy."""
@@ -394,9 +394,12 @@ def facts(taken: Taken, pulls: list[dict], comments: Comments) -> dict:
 
     The newest pull request alone does not say whether a mend was tried, or whether the site was put back.
     `standing` is how many of the feature's merges are on main with no revert after them: one is the feature,
-    and two the feature and its mend, so that a run taken up again never mends a second time. `reverted` is
-    whether the feature was merged and nothing of it stands, which is a site that was put back. `partners` are
-    the ideas in the issue's group now, which go on with it (25 November 2026)."""
+    and two the feature and its mend. `reverted` is whether the feature was merged and nothing of it stands,
+    which is a site that was put back. `partners` are the ideas in the issue's group now, which go on with it
+    (25 November 2026). `keeper` is how far the talk with the keeper came: its rounds, the newest verdict, whether
+    a request waits, the numbers granted, and what the run does next. A run talking to the keeper may mend once
+    for each way the keeper names, bounded by the rounds, so the number of mends alone no longer says when a run
+    is done (#261)."""
     plans, reviews = issue.of_kind(taken.said, "plan"), issue.of_kind(taken.said, "review")
     ours = issue.feature(pulls, taken.issue["number"])
     newest = ours[-1] if ours else None
@@ -412,6 +415,7 @@ def facts(taken: Taken, pulls: list[dict], comments: Comments) -> dict:
         "standing": len(standing),
         "reverted": not standing and any(pull["state"] == "MERGED" for pull in ours),
         "partners": issue.partners(taken.issue["number"], comments),
+        "keeper": keeper.status(taken.said),
     }
 
 

@@ -26,7 +26,7 @@ STANDARDS = ROOT / "STANDARDS.md"
 RECORDS = ROOT / "docs" / "adr"
 GLOSSARY = ROOT / "GLOSSARY.md"
 MAP = ROOT / "AGENTS.md"
-LIMITS = ROOT / "evals" / "site" / "limits.json"
+LIMITS = ROOT / "limits.json"
 
 CODE = re.compile(r"`([^`]+)`")
 TEST_ID = re.compile(r"tests/[\w/]+\.py::\w+::\w+")
@@ -115,7 +115,7 @@ def holders(standard: Standard) -> list[str]:
 
 def limits() -> set[str]:
     """The numbers the site eval holds to a limit on both of its profiles."""
-    by_profile = json.loads(LIMITS.read_text(encoding="utf-8"))
+    by_profile = json.loads(LIMITS.read_text(encoding="utf-8"))["eval"]
     return set(by_profile["phone"]) & set(by_profile["desktop"])
 
 
@@ -229,7 +229,7 @@ class TheStandards(unittest.TestCase):
                                 name,
                                 limits(),
                                 f"{standard.number} names `{name}` after Held by, which is neither a test, written "
-                                "tests/<file>.py::<Class>::<test>, nor a limit in evals/site/limits.json.",
+                                "tests/<file>.py::<Class>::<test>, nor a limit of the eval in limits.json.",
                             )
 
     def test_no_number_is_used_twice_and_each_parts_numbers_rise(self):

@@ -42,7 +42,7 @@ against the pages."""
 MEASURED = ("success", "failure")
 """How a run of the eval ends when it may have written its numbers. One that failed did so on a number outside its
 limit, or before it measured any, and only the first of those leaves numbers to read."""
-ARTIFACT, RESULTS, LIMITS = "site-eval", "results.json", "evals/site/limits.json"
+ARTIFACT, RESULTS, LIMITS = "site-eval", "results.json", "limits.json"
 """The artifact the eval's workflow uploads, the file in it that holds each median, and the file of the limits."""
 RAN = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
 """The line in which the tests' runner says how many tests it ran."""
@@ -209,7 +209,7 @@ def numbers(run: int) -> dict:
             "numbers": {
                 page: {
                     profile: {
-                        measure: {"median": found["median"], "limit": limits[profile][measure]["limit"]}
+                        measure: {"median": found["median"], "limit": limits["eval"][profile][measure]["limit"]}
                         for measure, found in measures.items()
                     }
                     for profile, measures in profiles.items()

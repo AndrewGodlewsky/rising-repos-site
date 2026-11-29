@@ -65,3 +65,8 @@ take your commit out again, since it is not pushed:
 plan needs of it, and what you would choose. The run asks the owner on the
 lead. A security control's refusal is met the same way: report it with its
 exact words, and stop.
+
+The keeper's own brief and scripts are not refused. The check lets them
+through, and names them on a line that begins `the keeper's own files,
+which wait for its grant`. Keep the commit, and put the
+line in your report: the run asks the keeper.

@@ -473,10 +473,11 @@ def read_stylesheet(code: Path) -> str:
     return "\n".join([main_css, *(path.read_text(encoding="utf-8") for path in sorted(partials.glob("*.css")))])
 
 
-def build(which: str, commit: str | None, out: Path) -> str:
+def build(which: str, commit: str | None, out: Path, data: Path | None = None) -> str:
     """Build the pages of `commit` into `out`, from a temporary worktree of it, or of this checkout as it stands
-    when no commit is named. Either way the data is this checkout's, so that two builds differ only by their
-    code. It gives the stylesheet the pages were built with."""
+    when no commit is named. Either way the data is this checkout's, or the folder `data` names, so that two builds
+    differ only by their code. `weigh` names a folder of the boards the size tests make up (#120). It gives the
+    stylesheet the pages were built with."""
     with shell.worktree(commit) if commit else contextlib.nullcontext(shell.ROOT) as code:
         cli = code / "sitebuild" / "__main__.py"
         options = (
@@ -489,7 +490,7 @@ def build(which: str, commit: str | None, out: Path) -> str:
                 "sitebuild",
                 str(out),
                 "--data",
-                str(shell.ROOT / "site-data"),
+                str(data or shell.ROOT / "site-data"),
                 *options,
                 cwd=code,
             )

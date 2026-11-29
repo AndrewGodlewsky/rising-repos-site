@@ -166,7 +166,8 @@ What every page holds to, each checked by a test in `tests/`:
   on a board the reader's choice of the cards, under `layout`, which holds only
   the word `cards` (#227), and sends nothing anywhere.
 - **Its size.** A page, with its styles, its script, and its type, stays
-  within **550,000 bytes**. Measured on 2026-11-21, without `--noindex`:
+  within its limit, `page_bytes` in `limits.json`, which the keeper moves
+  (#261). Measured on 2026-11-21, without `--noindex`:
 
   | Board | A board's page | History | Baseline | How it works | The not-found page |
   | --- | --- | --- | --- | --- | --- |
@@ -275,14 +276,15 @@ What every page holds to, each checked by a test in `tests/`:
   is where the limits that a longer board meets are weighed.
 - **The root on the wire.** The site eval gives the root a budget of 100,000
   transferred bytes in each of its two profiles, phone and desktop
-  (see `evals/site/limits.json`), and the root of 21 November 2026, 264 rows,
+  (see `limits.json`, under `eval`), and the root of 21 November 2026, 264 rows,
   takes 80,871 bytes gzipped at level 6. A test in
   `tests/test_page_weight.py` fills the newest board with 713 invented rows,
-  gzips the built root at level 6, and checks the result against 155,000
-  bytes. `sitework weigh` builds that root from the code before a change and
-  after it, with the rows each side's own test makes, and prints both figures
-  with the zlib that packed them, so a change measures it there (#120). It
-  has been a budget of its own, 150,000, since
+  gzips the built root at level 6, and checks the result against its budget,
+  `root_gzipped_bytes` in `limits.json`. `sitework weigh` builds that root
+  from the code before a change and after it, with the rows each side's own
+  test makes, and prints both figures with the zlib that packed them, so a
+  change measures it there (#120). It has been a budget of its own, 150,000,
+  since
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199),
   and the owner raised it to 155,000 on 27 November 2026 (#184), so that the
   two-day gain #90 sets under each row fits: with it, the root came to
@@ -1132,7 +1134,7 @@ each number means, and how its limits were set.
 **Reading the numbers.** A run's summary has a table for each page on each
 profile. Each number is the median of the five runs, with the lowest and the
 highest of them beside it, then the accepted number from
-`evals/site/accepted.json` and the limit from `evals/site/limits.json`. A number
+`evals/site/accepted.json` and the limit from `limits.json`. A number
 outside its limit, or one that could not be measured, fails the job and is
 listed under the tables. A failed job holds nothing back: by the time it runs,
 the pages are already live.
@@ -1238,7 +1240,9 @@ A script holds what the loop may change. Alone it changes the workflow's
 scripts, documents, and tests, the standards, and the decision records. A
 change to a workflow, a dependency, a limit, or one of the owner's tests
 is asked of the owner, and its own guidelines, its calibration, and its
-guard it never changes. What a run would change about the loop itself is
+guard it never changes. A change to the keeper's own brief and scripts asks
+the keeper, as a feature that cannot fit a limit does, and the keeper's
+charter is the owner's alone. What a run would change about the loop itself is
 filed as one issue labelled `loop feedback`, which the owner reads and acts
 on. Before the loop runs alone, the owner marks a dry run's verdicts on a
 fixed set of issues (`evals/feedback-loop/`), and its brief learns from

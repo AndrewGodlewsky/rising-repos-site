@@ -1,7 +1,7 @@
 name: Site eval
 
 # Measures the site's pages with Lighthouse, on a phone and on a desktop, and fails when a number is outside
-# its limit in evals/site/limits.json or could not be measured. evals/site/README.md says what it measures.
+# its limit in limits.json, under eval, or could not be measured. evals/site/README.md says what it measures.
 #
 # - After each run of "Build and deploy" for a push to main that succeeded, it measures the live site, while
 #   that run's commit is still the head of main. A run whose commit is still the head uploaded its pages,
@@ -29,6 +29,7 @@ on:
     paths:
       - .github/workflows/site-eval.yml
       - evals/site/**
+      - limits.json
 
 permissions: {}
 
