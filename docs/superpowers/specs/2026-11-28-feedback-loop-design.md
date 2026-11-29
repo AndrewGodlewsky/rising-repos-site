@@ -119,7 +119,7 @@ is kept: each role gets its own model and effort, as the Agent tool allows.
 ### Start
 
 An Orca automation, "Feedback loop", for this repository: provider Claude,
-Opus 5.5 at high effort, a new workspace for each run, the prompt
+Opus 5.5 at medium effort, a new workspace for each run, the prompt
 `Follow docs/feedback-loop/README.md.`, and no schedule. It is started with
 Orca's Run now. A weekly schedule later is one setting, with
 `sitework loop start --check` as its precheck.
@@ -378,8 +378,11 @@ neither first line is the owner's own.
 
 ## Models
 
-The run's own agent is Opus 5.5 at high effort, set in the automation. Assess
-and the reviewer are fresh agents on Opus. An implementer is on Opus, and the
+The run's own agent is Opus 5.5 at medium effort, set in the automation. The
+owner lowered it from high on 28 November 2026, before the first run, so that
+a run costs less: the run's own agent mostly runs scripts, and the judgements
+are Assess's and the reviewer's. Assess and the reviewer are fresh agents on
+Opus. An implementer is on Opus, and the
 run may give a group whose plan changes only words to Sonnet. The look back
 already ran a trial of Sonnet for one stage (#64).
 
