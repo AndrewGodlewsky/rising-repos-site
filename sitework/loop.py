@@ -14,11 +14,15 @@ that a step a script can decide costs no tokens and is the same from one week to
 import argparse
 import io
 import json
+import re
 import sys
-from datetime import date, timedelta
+import tempfile
+import time
+from collections.abc import Iterator
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from sitework import feedback, issue, pickup, rules, shell
+from sitework import confirm, feedback, issue, pickup, rules, shell, ship
 
 RUN_RECORD = "The run on #"
 """How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
@@ -224,6 +228,326 @@ def verdicts(file: Path, gathered: Path) -> int:
     return 1 if found else 0
 
 
+CLOSES = {"close: already fixed": "completed", "close: not worth it": "not planned"}
+"""The reason GitHub is given when a verdict closes an issue with no change."""
+
+POSTED_BY_HAND = ("plan", "review", "deferred", "question")
+"""The kinds of comment the run's agent writes the words of, and `loop post` posts. The others `loop record` and
+`loop close` write from the verdicts and the pull request. A question is also `loop record`'s, from a verdict: the
+run asks one by hand when a group's change meets a path that asks the owner, or when its one mend failed."""
+
+COMMIT = re.compile(r"[0-9a-f]{40}")
+"""A commit by its whole name, as `sitework ship` asks a review to name it."""
+
+
+def body(kind: str, run: str, text: str) -> str:
+    """A comment of the loop's: its first line, the run it is of, and its words."""
+    return f"{rules.loop_first_line(kind)}\n\nRun: {run}\n\n{text.strip()}\n"
+
+
+def has(said: list[dict], kind: str, run: str) -> bool:
+    """Whether this run posted its comment of this kind already: a run whose record was cut off is taken up again,
+    and posts nothing twice (the plan's Review Focus)."""
+    return any(issue.value(comment["body"], "Run") == run for comment in issue.of_loop_kind(said, kind))
+
+
+def comment_on(number: int, kind: str, run: str, text: str) -> str:
+    posted = shell.gh("issue", "comment", str(number), "--body-file", "-", stdin=body(kind, run, text))
+    return f"#{number}: posted the {kind} comment: {posted}"
+
+
+def graded(verdict: dict, seen: int) -> str:
+    """The words of an issue's `graded` comment: each line a script or a later run reads back by its name, then
+    the reason."""
+    lines = [f"Verdict: {verdict['verdict']}"]
+    if verdict["verdict"] in GROUPED:
+        lines.append(f"Lead: #{verdict['lead']}")
+    lines.append(f"Still true: {verdict['still_true']}, {verdict['evidence']}")
+    marks = verdict.get("grades") or {}
+    names = {"value": "Value", "effort": "Effort", "recur": "Will recur", "risk": "Risk"}
+    lines += [f"{names[grade]}: {marks[grade]}" for grade in rules.GRADES if grade in marks]
+    lines += [f"Seen so far: {seen}", f"Needs the owner: {'yes' if verdict['needs_owner'] else 'no'}"]
+    return "\n".join(lines) + "\n\n" + verdict["reason"].strip()
+
+
+def link(lead: int, member: int) -> str:
+    """Make the member a sub-issue of its lead. GitHub's API takes the sub-issue by its `id`, not its number, and
+    `replace_parent` moves one that an earlier run put under another lead
+    (https://docs.github.com/en/rest/issues/sub-issues, read on 28 November 2026)."""
+    known = shell.gh("api", f"{issue.REPOSITORY}/issues/{member}", "--jq", ".id")
+    path = f"{issue.REPOSITORY}/issues/{lead}/sub_issues"
+    shell.gh("api", "--method", "POST", path, "-F", f"sub_issue_id={known}", "-F", "replace_parent=true")
+    return f"#{member}: made a sub-issue of #{lead}"
+
+
+def unlink(lead: int, member: int) -> str:
+    """Take a sub-issue out from under a lead whose group it is no longer in, by its `id`, as `link` puts it there
+    (the same page of GitHub's API)."""
+    known = shell.gh("api", f"{issue.REPOSITORY}/issues/{member}", "--jq", ".id")
+    shell.gh("api", "--method", "DELETE", f"{issue.REPOSITORY}/issues/{lead}/sub_issue", "-F", f"sub_issue_id={known}")
+    return f"#{member}: no longer a sub-issue of #{lead}"
+
+
+def members(lead: int) -> list[dict]:
+    """The sub-issues of a group's lead, each with its number and state, as GitHub lists them a page of a hundred
+    at a time."""
+    return shell.gh_json("api", f"{issue.REPOSITORY}/issues/{lead}/sub_issues?per_page=100", "--paginate")
+
+
+def allowed_for(lead: int) -> list[str]:
+    """The paths the owner let a group's change touch: each `Allowed:` line of the owner's own words on the lead
+    and on each of its members, as `sitework ship` reads them for a feature. The owner answers the loop's question
+    this way. It opens a path that asks the owner, and never one the loop never changes (`guard --loop`). A member
+    an earlier run closed is left out: its leave was given for that run's change."""
+    owner = issue.owner()
+    said = [*issue.comments(lead, owner)]
+    for member in members(lead):
+        if member["state"] == "open":
+            said += issue.comments(member["number"], owner)
+    return ship.allowed(said)
+
+
+def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
+    """Post each verdict on its issue, link each group under its lead, ask the owner, and close what needs no
+    change, and give a line for each thing done. The closes come here and not after the pull request, since they
+    need none: a run that ends early has still done them (the design, "Record and link")."""
+    owner = issue.owner()
+    seen = {one["number"]: one.get("seen_again", 0) for one in gathered["open"]}
+    marked = {one["number"]: one.get("labels", []) for one in gathered["open"]}
+    done = []
+    group = {}
+    for verdict in verdicts["issues"]:
+        if verdict["verdict"] in GROUPED and verdict["lead"] != verdict["number"]:
+            group.setdefault(verdict["lead"], set()).add(verdict["number"])
+    # Each issue's open sub-issues become the members of its group in this run, and no others. One an earlier run
+    # linked would hold its lead open and lend the lead's group the owner's leave given for it alone (the review of
+    # the second pull request, 28 November 2026). The links that go are taken out before any is made, so that a
+    # lead and a member that changed places are never linked both ways.
+    under = {}
+    for number in sorted(verdict["number"] for verdict in verdicts["issues"]):
+        for child in members(number):
+            if child["state"] != "open":
+                continue
+            if child["number"] in group.get(number, set()):
+                under.setdefault(number, set()).add(child["number"])
+            else:
+                done.append(unlink(number, child["number"]))
+    for verdict in sorted(verdicts["issues"], key=lambda one: one["number"]):
+        number, given = verdict["number"], verdict["verdict"]
+        said = issue.comments(number, owner)
+        # An issue that carries `needs-owner` holds an earlier run's question, unanswered or answered.
+        waiting = rules.NEEDS_OWNER in marked.get(number, [])
+        if not has(said, "graded", run):
+            done.append(comment_on(number, "graded", run, graded(verdict, seen.get(number, 0))))
+        if given in GROUPED and verdict["lead"] != number:
+            if number not in under.get(verdict["lead"], set()):
+                done.append(link(verdict["lead"], number))
+            if not has(said, "grouped", run):
+                text = f"{rules.LEAD}: #{verdict['lead']}\n\n{verdict['why_grouped'].strip()}"
+                done.append(comment_on(number, "grouped", run, text))
+        # The question is asked once, and asked again only by being left open: a run posts no new one while the
+        # issue waits for the owner (the review of the first pull request, 28 November 2026).
+        if given == "ask the owner" and not waiting and not has(said, "question", run):
+            shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
+            text = f"Question: {verdict['question'].strip()}\nChoice: {verdict['choice'].strip()}"
+            done.append(comment_on(number, "question", run, text))
+        # An answer that let the loop decide ends the wait, so that a later run may ask the issue a question of its
+        # own. The label is read again first, since a record taken up again has taken it off already.
+        if given != "ask the owner" and waiting and rules.NEEDS_OWNER in issue.labels(issue.read(number)):
+            shell.gh("issue", "edit", str(number), "--remove-label", rules.NEEDS_OWNER)
+            done.append(f"#{number}: waits for the owner no longer")
+        if given in CLOSES:
+            if not has(said, "closed", run):
+                text = f"Verdict: {given}\n\n{verdict['reason'].strip()}\n\nThe evidence: {verdict['evidence']}"
+                done.append(comment_on(number, "closed", run, text))
+            if issue.read(number)["state"] == "OPEN":
+                shell.gh("issue", "close", str(number), "--reason", CLOSES[given])
+                done.append(f"#{number}: closed as {CLOSES[given]}")
+    return done
+
+
+def recording(file: Path, gathered: Path, run: str) -> int:
+    held, weighed = read_json(file), read_json(gathered)
+    found = check_verdicts(held, weighed)
+    if found:
+        for fault in found:
+            print(fault)
+        print("Nothing was posted.")
+        return 1
+    for line in record(held, weighed, run):
+        print(line, flush=True)
+    return 0
+
+
+def post(number: int, kind: str, run: str, text: str) -> int:
+    """Post one of the comments the run's agent writes: a group's plan, a review, a deferral, or a question. A
+    review names its verdict and the whole commit it read, as `land` reads them, or it is refused before anything
+    is posted. A question puts `needs-owner` on the issue, as `loop record` does, so that the next run waits for
+    the answer."""
+    if kind == "review":
+        verdict, commit = issue.value(text, "Verdict"), issue.value(text, "Commit")
+        if verdict not in ("pass", "changes needed") or not COMMIT.fullmatch(commit or ""):
+            print("A review gives `Verdict: pass` or `Verdict: changes needed`, and `Commit: ` with all 40 digits.")
+            print("Nothing was posted.")
+            return 1
+    # A plan, a deferral, or a question is posted once in a run, so that a step cut short is run again whole; a
+    # plan posted again after its review would also fail the review. A review is posted for each head it read.
+    elif has(issue.comments(number, issue.owner()), kind, run):
+        print(f"#{number}: this run posted its {kind} comment already, so nothing was posted.")
+        return 0
+    if kind == "question":
+        shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
+    print(comment_on(number, kind, run, text))
+    return 0
+
+
+REFS = re.compile(r"^Refs #(\d+)", re.MULTILINE)
+REVERTS = re.compile(r"^This reverts commit ([0-9a-f]{40})", re.MULTILINE)
+
+sleep = time.sleep
+"""How the loop waits for GitHub to name a merge commit. A test waits for nothing."""
+
+
+def leads(base: str, head: str) -> list[int]:
+    """The leads of the groups a branch holds: the first issue of each commit's `Refs` line, lead first, as the
+    implementer's brief has it, each once and in the order of the commits. A group whose commit was reverted on the
+    branch, because its review still failed, is not in the pull request, so it needs no review to merge."""
+    printed = shell.git("log", "--reverse", "--format=%H%x00%B%x01", f"{base}..{head}")
+    found = [entry.split("\0", 1) for entry in printed.split("\x01") if "\0" in entry]
+    undone = {name for _, message in found for name in REVERTS.findall(message)}
+    named = []
+    for name, message in found:
+        if name.strip() in undone or REVERTS.search(message):
+            continue
+        for number in (int(first) for first in REFS.findall(message)):
+            if number not in named:
+                named.append(number)
+    return named
+
+
+def diff_id(start: str, end: str) -> str:
+    """What `git patch-id` names the change from one commit to another by, which is the same for two changes that
+    are the same whatever their commits. It reads the diff as `ship.patch_id` does, from a file and never as text,
+    so that two changes that differ only in a byte or a line's end do not share one id."""
+    with tempfile.TemporaryDirectory() as folder:
+        diff = Path(folder) / "change.diff"
+        shell.git("diff", "--full-index", "--binary", f"--output={diff}", start, end)
+        return shell.run("git", "patch-id", "--verbatim", stdin=diff).split(" ")[0]
+
+
+def allowed_on(head: str, lead: int | None = None) -> list[str]:
+    """The paths the owner let a branch's change touch: the `Allowed:` lines on the group of each lead its commits
+    name, and on the group of the lead a check is run for, whose commit may not be in yet. `sitework check --loop`
+    and `land` both read it, since each guards the whole branch, so that the two never differ on what the guard
+    lets through (the review of the second pull request, 28 November 2026)."""
+    named = leads(shell.git("merge-base", "origin/main", head), head)
+    every = dict.fromkeys([*named, *([lead] if lead is not None else [])])
+    return sorted({pattern for one in every for pattern in allowed_for(one)})
+
+
+def follow(merge: str) -> int:
+    """Follow a merge of the loop's that `land` could not follow to its end: 0 when its deploy, the owner's tests
+    on the live site, and the eval after it all held, and 2 when one did not."""
+    report = confirm.follow(merge)
+    print(json.dumps(report, indent=2))
+    return 2 if report["failed"] else 0
+
+
+def merge_commit(pull: int) -> str | None:
+    """The merge commit GitHub made, once it has named it."""
+    for _ in range(6):
+        merged = shell.gh_json("pr", "view", str(pull), "--json", "mergeCommit")["mergeCommit"]
+        if merged:
+            return merged["oid"]
+        sleep(10)
+    return None
+
+
+def land(pull: int, revert: str | None = None) -> int:
+    """Merge the run's pull request once every condition holds, and follow its deploy. 0 when it merged and the
+    live site and the eval passed, 1 when nothing was merged, and 2 when it merged and the follow failed, which the
+    run mends once and then reverts (the design, "Land").
+
+    It holds the loop to what `sitework ship` holds a feature to: the job passed for the head, a review passed the
+    head on each lead, the head holds main's head, and main's copy of the guard, which a branch cannot loosen,
+    finds nothing the loop may not change alone. A revert of one of the loop's merges needs no review, and has to
+    be that merge undone and nothing else."""
+    fields = "number,title,state,baseRefName,headRefName,headRefOid,isCrossRepository,statusCheckRollup"
+    read = shell.gh_json("pr", "view", str(pull), "--json", fields)
+    head = read["headRefOid"]
+    shell.git("fetch", "origin")
+    main = shell.git("rev-parse", "origin/main")
+    base = shell.git("merge-base", "origin/main", head)
+    found = [] if revert else leads(base, head)
+    prefix = rules.LOOP_BRANCH.partition("{")[0]
+
+    def conditions() -> Iterator[tuple[bool, str]]:
+        ours = (
+            read["state"] == "OPEN"
+            and read["baseRefName"] == "main"
+            and not read["isCrossRepository"]
+            and read["headRefName"].startswith(prefix)
+        )
+        where = f"#{pull} is {read['state'].lower()}, into {read['baseRefName']}, from {read['headRefName']}"
+        yield ours, where + ("" if ours else f", and the loop lands only its own open {prefix} branches into main")
+        # Every condition below is judged by the scripts of the checkout that runs this. Run from the branch, they
+        # would be the branch's own, which its change could have loosened (the review of the second pull request,
+        # 28 November 2026). So they have to be main's, as the guard's copy is.
+        drift = shell.git("diff", "--name-only", "origin/main", "--", "sitework").split()
+        yield (
+            not drift,
+            (
+                f"this checkout's scripts differ from main's in {', '.join(drift)}, so it may not judge a merge"
+                if drift
+                else "this checkout's scripts are main's"
+            ),
+        )
+        yield ship.checks(read["statusCheckRollup"], head)
+        contains = "contains" if base == main else "does not contain"
+        yield base == main, f"{head[:7]} {contains} the head of main, {main[:7]}"
+        if revert:
+            # A revert needs no review and meets no guard, so what it undoes has to be a merge of the loop's own.
+            ours_merged = COMMIT.fullmatch(revert) and any(
+                (one.get("mergeCommit") or {}).get("oid") == revert
+                and one["headRefName"].startswith(prefix)
+                and not one["isCrossRepository"]
+                for one in issue.pulls("merged")
+            )
+            yield bool(ours_merged), f"{revert[:7]} {'is' if ours_merged else 'is not'} a merge of the loop's own"
+            same = diff_id(base, head) == diff_id(revert, f"{revert}^1")
+            yield same, f"#{pull} {'is' if same else 'is not'} {revert[:7]} undone and nothing else"
+            return
+        yield bool(found), f"the branch's commits name {len(found)} lead in their Refs lines"
+        owner = issue.owner()
+        for lead in found:
+            holds, what = ship.reviewed(issue.comments(lead, owner), head, of=issue.of_loop_kind)
+            yield holds, f"#{lead}: {what}"
+        yield ship.guarded(base, head, allowed_on(head), loop=True)
+
+    every = True
+    for holds, what in conditions():
+        print(f"{'holds' if holds else 'fails'}: {what}", flush=True)
+        every = every and holds
+    if not every:
+        print("Nothing was merged.")
+        return 1
+    now = shell.git("ls-remote", "origin", "refs/heads/main").split("\t")[0]
+    if now != main:
+        print(f"fails: main moved from {main[:7]} to {now[:7] or 'no commit'} while the conditions were judged.")
+        print("Nothing was merged. Run it again.")
+        return 1
+    words = f"Reverts {revert}" if revert else "Refs " + ", ".join(f"#{lead}" for lead in found)
+    subject = f"Merge #{pull}: {read['title']}"
+    shell.gh("pr", "merge", str(pull), "--merge", "--match-head-commit", head, "--subject", subject, "--body", words)
+    merge = merge_commit(pull)
+    if merge is None:
+        print("It is merged, and GitHub has not named the merge commit, so its deploy was not followed.")
+        return 2
+    report = confirm.follow(merge)
+    print(json.dumps(report, indent=2))
+    return 2 if report["failed"] else 0
+
+
 MARKS = shell.ROOT / "evals" / "feedback-loop" / "marks.json"
 """The owner's own verdicts on the calibration set: added to by the owner, and never changed by an agent, as the
 owner's tests are (evals/feedback-loop/README.md)."""
@@ -285,6 +609,38 @@ def start(dry: bool, check: bool) -> int:
     return 0
 
 
+def close(number: int, pull: int, run: str, text: str) -> int:
+    """Close an issue the run changed, once the change is on main: a `closed` comment that says which pull request
+    changed it and when it merged, then the agent's words, and then the close. 0 when it is closed, and 1, with
+    nothing posted, when the pull request has not merged, the issue is no open feedback issue, or the issue leads a
+    group a member of which is still open: a lead closes last, so that the group's note is whole (the design,
+    "Close"). A close cut off after its note posts the note once."""
+    merged = shell.gh_json("pr", "view", str(pull), "--json", "number,state,mergedAt")
+    found = issue.read(number)
+    refused = []
+    if merged["state"] != "MERGED" or not merged.get("mergedAt"):
+        refused.append(f"#{pull} has not merged, so #{number} is not changed on main yet")
+    if found["state"] != "OPEN":
+        refused.append(f"#{number} is closed already")
+    if rules.FEEDBACK not in issue.labels(found):
+        refused.append(f"#{number} is no {rules.FEEDBACK} issue")
+    still = [f"#{one['number']}" for one in members(number) if one["state"] == "open"]
+    if still:
+        refused.append(f"#{number} leads {', '.join(still)}, still open, and closes after them")
+    if refused:
+        for why in refused:
+            print(why)
+        print("Nothing was posted.")
+        return 1
+    if not has(issue.comments(number, issue.owner()), "closed", run):
+        moment = datetime.fromisoformat(merged["mergedAt"])
+        words = f"Changed in #{pull}, which merged on {moment.day} {moment:%B %Y}.\n\n{text.strip()}"
+        print(comment_on(number, "closed", run, words))
+    shell.gh("issue", "close", str(number), "--reason", "completed")
+    print(f"#{number}: closed as completed")
+    return 0
+
+
 def end(run: str | None, words: Path | None) -> int:
     """End the run: let go of the schedule, and, when the run has something to change about the loop itself, file
     it as the one `loop feedback` issue for the owner (the owner, 28 November 2026)."""
@@ -326,6 +682,25 @@ def main(command: str, arguments: list[str]) -> int:
     held = steps.add_parser("calibrate", help="hold a dry run's verdicts to the owner's own on the calibration set")
     held.add_argument("--file", metavar="FILE", type=Path, required=True, help="the dry run's verdicts, as JSON")
     held.add_argument("--marks", metavar="FILE", type=Path, default=MARKS, help="the owner's verdicts")
+    writes = steps.add_parser("record", help="post the verdicts, link each group, ask the owner, and close the rest")
+    writes.add_argument("--file", metavar="FILE", type=Path, required=True, help="the verdicts, as JSON")
+    writes.add_argument("--gathered", metavar="FILE", type=Path, required=True, help="what `loop start` printed")
+    writes.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in each comment")
+    one = steps.add_parser("post", help="post a group's plan, a review, a deferral, or a question on an issue")
+    one.add_argument("issue", type=int, metavar="ISSUE", help="the issue, a group's lead for a plan or a review")
+    one.add_argument("--kind", choices=POSTED_BY_HAND, required=True, help="the kind of the comment")
+    one.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
+    one.add_argument("--file", metavar="FILE", type=Path, required=True, help="the comment's words")
+    lands = steps.add_parser("land", help="merge the run's pull request once every condition holds, and follow it")
+    lands.add_argument("pull", type=int, metavar="PULL", help="the number of the pull request")
+    lands.add_argument("--revert", metavar="MERGE", help="the merge commit this pull request undoes, all 40 digits")
+    after = steps.add_parser("follow", help="follow a merge of the loop's again: its deploy, the live site, the eval")
+    after.add_argument("merge", metavar="MERGE", help="the merge commit, all 40 digits")
+    shut = steps.add_parser("close", help="close an issue the run changed, once its pull request merged")
+    shut.add_argument("issue", type=int, metavar="ISSUE", help="the issue, closed after every member if it leads")
+    shut.add_argument("--pull", type=int, metavar="PULL", required=True, help="the pull request that changed it")
+    shut.add_argument("--run", metavar="BRANCH", required=True, help="the run's branch, written in the comment")
+    shut.add_argument("--file", metavar="FILE", type=Path, required=True, help="what changed, in the agent's words")
     options = parser.parse_args(arguments)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # an issue's words hold letters the console's own encoding lacks
@@ -338,6 +713,16 @@ def main(command: str, arguments: list[str]) -> int:
             return verdicts(options.file, options.gathered)
         if options.step == "calibrate":
             return calibrate(options.file, options.marks)
+        if options.step == "record":
+            return recording(options.file, options.gathered, options.run)
+        if options.step == "land":
+            return land(options.pull, options.revert)
+        if options.step == "post":
+            return post(options.issue, options.kind, options.run, feedback.read_text(options.file))
+        if options.step == "follow":
+            return follow(options.merge)
+        if options.step == "close":
+            return close(options.issue, options.pull, options.run, feedback.read_text(options.file))
         return end(options.run, options.feedback)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"loop: a file could not be read, so nothing was done: {error}", file=sys.stderr)

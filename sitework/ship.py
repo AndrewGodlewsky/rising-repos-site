@@ -46,21 +46,26 @@ def checks(rollup: list[dict], head: str) -> tuple[bool, str]:
     return True, f"every check of the pull request passed for {head[:7]}: {', '.join(passed)}"
 
 
-def reviewed(said: list[dict], head: str) -> tuple[bool, str]:
+def reviewed(
+    said: list[dict], head: str, of: Callable[[list[dict], str], list[dict]] = issue.of_kind
+) -> tuple[bool, str]:
     """The newest review passed the head, or a commit that carries the same change, so that a branch brought up
     to main does not need a second review.
 
     The review also has to be of the plan as it now is. The plan is one comment that is edited in place, and
     `criteria` holds the change to whatever it says today, so a plan edited after the review could turn a proof
     into something only looked at, and the review would still read as a pass. GitHub writes both moments as UTC
-    in one form, so they compare as text."""
-    reviews = issue.of_kind(said, "review")
+    in one form, so they compare as text.
+
+    `of` reads the comments of one kind: the feature workflow's by default, and the feedback loop's when the loop
+    lands its own pull request, so that both merges are held by the one reading of a review."""
+    reviews = of(said, "review")
     if not reviews:
         return False, "the issue has no review comment"
     verdict, commit = (issue.value(reviews[-1]["body"], name) for name in ("Verdict", "Commit"))
     if verdict != "pass":
         return False, f"the newest review's verdict is {verdict or 'not given'}, and not pass"
-    plans = issue.of_kind(said, "plan")
+    plans = of(said, "plan")
     if plans and plans[-1]["updated_at"] > reviews[-1]["created_at"]:
         return False, "the plan was edited after the newest review, which passed the plan as it was before"
     if not commit or not COMMIT.fullmatch(commit):
@@ -118,7 +123,7 @@ def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]
     return allowed([*comments(number), *(comment for partner in group for comment in comments(partner))])
 
 
-def guarded(base: str, head: str, patterns: list[str]) -> tuple[bool, str]:
+def guarded(base: str, head: str, patterns: list[str], loop: bool = False) -> tuple[bool, str]:
     """`guard` passes, as main's copy of it reads the change. The branch's own copy could have been loosened by
     the change it judges, so the scripts are taken out of main into a temporary folder and run from there. A main
     that holds no scripts has no guard to ask, and the condition fails there: the copy the head holds is never
@@ -133,9 +138,11 @@ def guarded(base: str, head: str, patterns: list[str]) -> tuple[bool, str]:
         change = ["--repository", str(shell.ROOT), "--base", base, "--head", head]
         allow = ["--allow", *patterns] if patterns else []
         try:
-            shell.run(sys.executable, "-m", SCRIPTS, "guard", *change, *allow, cwd=copy)
+            shell.run(sys.executable, "-m", SCRIPTS, "guard", *change, *(["--loop"] if loop else []), *allow, cwd=copy)
         except shell.Failed as error:
             return False, f"main's copy of guard does not pass the change:\n{error}"
+    if loop:
+        return True, "main's copy of guard finds nothing the feedback loop may not change alone"
     return True, "main's copy of guard finds no guarded path that the owner has not allowed"
 
 

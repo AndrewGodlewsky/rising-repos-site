@@ -19,7 +19,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
 
-from sitework import issue, loop, pickup, rules, shell
+from sitework import confirm, issue, loop, pickup, rules, shell, ship
 
 MAIN = "5d6b1b8" + "0" * 33
 """The head of main the tests read, by all of its 40 digits."""
@@ -38,18 +38,23 @@ class Shell:
         self.ran = []
         self.words = []
         self.stdin = {}
+        self.inputs = []
+        """What each command was handed to read, in the order the commands ran, for a command run twice."""
 
     def __call__(self, *command, cwd=None, check=True, stdin=None, **_):
         line = " ".join(command)
         self.ran.append(line)
         self.words.append(command)
         self.stdin[line] = stdin
+        self.inputs.append(stdin)
         starts = [start for start in self.answers if line.startswith(start)]
         if not starts:
             raise AssertionError(f"the test gave no answer for: {line}")
         answer = self.answers[max(starts, key=len)]
         if isinstance(answer, list) and answer and isinstance(answer[0], Turn):
             answer = (answer.pop(0) if len(answer) > 1 else answer[0]).value
+        if callable(answer):
+            answer = answer(stdin)
         if isinstance(answer, Exception):
             raise answer
         return answer if isinstance(answer, str) else json.dumps(answer)
@@ -288,7 +293,10 @@ class TheStart(unittest.TestCase):
         self.assertIn("issues/280", printed)
 
 
-GATHERED = {"main": MAIN, "open": [{"number": number} for number in (64, 134, 189, 233)]}
+GATHERED = {
+    "main": MAIN,
+    "open": [{"number": number, "seen_again": seen} for number, seen in ((64, 0), (134, 1), (189, 2), (233, 0))],
+}
 """What the verdicts are checked against: the head of main a run weighed, and its open issues."""
 
 
@@ -489,6 +497,468 @@ class TheCalibration(unittest.TestCase):
             differed = run(["calibrate", "--file", str(file), "--marks", str(marks)], {})
         self.assertEqual((agreed[0], agreed[1].splitlines()[0]), (0, "1 of 1 agree"))
         self.assertEqual((differed[0], differed[1].splitlines()[0]), (1, "0 of 1 agree"))
+
+
+RUN = "loop/2026-11-28"
+POSTED = "https://github.com/the-owner/the-site/issues/1#issuecomment-1"
+
+
+def recording(said=None, states=None) -> dict:
+    """What GitHub answers while a run records the sound verdicts: each issue's comments, its id, and its state."""
+    given = {
+        "gh repo view --json owner": OWNER,
+        "gh issue comment": POSTED,
+        "gh api --method POST": {},
+        "gh api --method DELETE": {},
+        "gh issue edit": "",
+        "gh issue close": "",
+    }
+    for number in (64, 134, 189, 233):
+        given[comments_of(number)] = (said or {}).get(number, [])
+        given[f"gh api repos/{{owner}}/{{repo}}/issues/{number} --jq .id"] = f"990{number}"
+        given[f"gh api repos/{{owner}}/{{repo}}/issues/{number}/sub_issues"] = []
+        given[f"gh issue view {number}"] = {"number": number, "state": (states or {}).get(number, "OPEN")}
+    return given
+
+
+def record(given: dict, verdicts: dict | None = None) -> tuple[int, str, Shell]:
+    with tempfile.TemporaryDirectory() as folder:
+        file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+        file.write_text(json.dumps(verdicts or sound()), encoding="utf-8")
+        gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+        code, printed, stand_in, _ = run(
+            ["record", "--file", str(file), "--gathered", str(gathered), "--run", RUN], given
+        )
+    return code, printed, stand_in
+
+
+def posted(stand_in: Shell, number: int) -> list[str]:
+    """Each comment posted on the issue, in order."""
+    return [
+        read
+        for line, read in zip(stand_in.ran, stand_in.inputs, strict=True)
+        if line.startswith(f"gh issue comment {number} ")
+    ]
+
+
+class TheRecord(unittest.TestCase):
+    """The run posts each verdict on its issue, links each group under its lead, asks the owner, and closes what
+    needs no change, once a script has found the verdicts sound (the design, "Record and link")."""
+
+    def test_each_issue_gets_its_grades_verdict_and_reason(self):
+        code, _, stand_in = record(recording())
+        self.assertEqual(code, 0)
+        (graded,) = posted(stand_in, 189)
+        self.assertTrue(graded.startswith("Feedback loop: graded\n\nRun: loop/2026-11-28\n\n"))
+        for line in ("Verdict: fix", "Lead: #189", "Still true: yes, README.md:300", "Value: 3", "Seen so far: 2"):
+            self.assertIn(f"\n{line}\n", graded)
+        self.assertTrue(graded.rstrip().endswith("Stopped a run."))
+
+    def test_record_posts_nothing_twice_for_one_run(self):
+        done = {
+            number: [comment(f"Feedback loop: {kind}\n\nRun: loop/2026-11-28\n\nVerdict: x") for kind in kinds]
+            for number, kinds in ((64, ("graded", "closed")), (134, ("graded", "grouped")), (189, ("graded",)))
+        }
+        done[233] = [comment(f"Feedback loop: {kind}\n\nRun: loop/2026-11-28\n\nx") for kind in ("graded", "question")]
+        code, _, stand_in = record(recording(said=done, states={64: "CLOSED"}))
+        self.assertEqual(code, 0)
+        self.assertEqual([line for line in stand_in.ran if line.startswith(("gh issue comment", "gh issue close"))], [])
+
+    def test_record_posts_nothing_when_the_verdicts_are_not_sound(self):
+        code, printed, stand_in = record(recording(), changed(189, needs_owner=True))
+        self.assertEqual(code, 1)
+        self.assertIn("#189", printed)
+        self.assertEqual(stand_in.changes(), [])
+
+    def test_a_member_is_made_a_sub_issue_of_its_lead_by_its_id(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(
+            stand_in.given("gh api --method POST repos/{owner}/{repo}/issues/189/sub_issues", "-F"),
+            ["sub_issue_id=990134", "replace_parent=true"],
+        )
+        (grouped,) = [body for body in posted(stand_in, 134) if body.startswith("Feedback loop: grouped")]
+        self.assertIn("Lead: #189", grouped)
+
+    def test_a_question_puts_needs_owner_on_the_issue(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(stand_in.given("gh issue edit 233", "--add-label"), [rules.NEEDS_OWNER])
+        (question,) = [body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")]
+        self.assertIn("Question: May the deploy wait for the upload?", question)
+        self.assertIn("Choice: Yes, with a retry.", question)
+
+    def test_a_question_is_not_asked_again_while_the_issue_waits_for_the_owner(self):
+        # A later run gives an unanswered question the same verdict, and posts nothing new on it (the review of the
+        # first pull request, 28 November 2026).
+        waiting = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 233 else one for one in GATHERED["open"]]
+        with mock.patch.dict(GATHERED, {"open": waiting}):
+            _, _, stand_in = record(recording())
+        self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+
+    def test_an_answered_question_takes_needs_owner_off_the_issue(self):
+        # The owner's answer let the loop decide, so the issue waits on them no longer, and a later run may ask it
+        # a question of its own.
+        answered = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 189 else one for one in GATHERED["open"]]
+        given = recording()
+        given["gh issue view 189"] = {"number": 189, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        with mock.patch.dict(GATHERED, {"open": answered}):
+            _, _, stand_in = record(given)
+        self.assertEqual(stand_in.given("gh issue edit 189", "--remove-label"), [rules.NEEDS_OWNER])
+
+    def test_a_fault_already_fixed_is_closed_as_completed(self):
+        _, _, stand_in = record(recording())
+        self.assertEqual(stand_in.given("gh issue close 64", "--reason"), ["completed"])
+
+    def test_an_issue_not_worth_it_is_closed_as_not_planned(self):
+        verdicts = changed(189, verdict="close: not worth it", lead=None)
+        verdicts = {**verdicts, "issues": [one for one in verdicts["issues"] if one["number"] != 134]}
+        gathered_without_134 = recording()
+        with mock.patch.dict(GATHERED, {"open": [one for one in GATHERED["open"] if one["number"] != 134]}):
+            _, _, stand_in = record(gathered_without_134, verdicts)
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["not planned"])
+
+    def test_record_takes_an_issue_out_of_a_group_it_is_no_longer_in(self):
+        # A sub-issue an earlier run linked would hold its lead open, and lend the lead's group the owner's leave
+        # given for it alone (the review of the second pull request, 28 November 2026).
+        given = recording()
+        given["gh api repos/{owner}/{repo}/issues/189/sub_issues"] = [{"number": 233, "state": "open"}]
+        _, _, stand_in = record(given)
+        self.assertEqual(
+            stand_in.given("gh api --method DELETE repos/{owner}/{repo}/issues/189/sub_issue", "-F"),
+            ["sub_issue_id=990233"],
+        )
+
+    def test_record_links_a_member_already_under_its_lead_no_more(self):
+        given = recording()
+        given["gh api repos/{owner}/{repo}/issues/189/sub_issues"] = [{"number": 134, "state": "open"}]
+        _, _, stand_in = record(given)
+        self.assertEqual([line for line in stand_in.ran if line.startswith("gh api --method")], [])
+
+    def test_a_plan_is_posted_once_for_one_run(self):
+        # A step cut short is run again whole, and a plan posted again after its review would fail the review.
+        said = [comment("Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan.")]
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "plan.md"
+            words.write_text("The plan.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "plan", "--run", RUN, "--file", str(words)],
+                {"gh repo view --json owner": OWNER, comments_of(189): said, "gh issue comment": POSTED},
+            )
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+
+    def test_a_question_posted_by_hand_waits_for_the_owner(self):
+        # A group whose change meets a path that asks the owner, or whose one mend failed, asks on its lead, and the
+        # next run waits for the answer as it does for a question Assess asked.
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "question.md"
+            words.write_text(
+                "Question: May the loop change the deploy?\nChoice: Yes, with a retry.\n", encoding="utf-8"
+            )
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "question", "--run", RUN, "--file", str(words)],
+                {
+                    "gh repo view --json owner": OWNER,
+                    comments_of(189): [],
+                    "gh issue comment": POSTED,
+                    "gh issue edit": "",
+                },
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh issue edit 189", "--add-label"), [rules.NEEDS_OWNER])
+        self.assertTrue(posted(stand_in, 189)[0].startswith("Feedback loop: question\n\nRun: loop/2026-11-28\n\n"))
+
+    def test_a_review_without_a_whole_commit_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "review.md"
+            words.write_text("Verdict: pass\nCommit: 1a2b3c4\n\nRead it all.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {})
+        self.assertEqual((code, stand_in.ran), (1, []))
+
+    def test_a_review_names_its_verdict_and_whole_commit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "review.md"
+            words.write_text(f"Verdict: pass\nCommit: {MAIN}\n\nRead it all.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {"gh issue comment": POSTED}
+            )
+        self.assertEqual(code, 0)
+        self.assertTrue(
+            posted(stand_in, 189)[0].startswith("Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict:")
+        )
+
+
+HEAD = "abc1234" + "0" * 33
+"""The head of the loop's pull request the tests land."""
+MERGED = "fed4321" + "0" * 33
+PULL = {
+    "number": 270,
+    "title": "Mend what the runs taught about the page limit",
+    "state": "OPEN",
+    "baseRefName": "main",
+    "headRefName": "loop/2026-11-28",
+    "headRefOid": HEAD,
+    "isCrossRepository": False,
+    "statusCheckRollup": [
+        {"__typename": "CheckRun", "name": "build", "conclusion": "SUCCESS"},
+        {"__typename": "CheckRun", "name": "deploy", "conclusion": "SKIPPED"},
+    ],
+}
+
+
+def commits(*bodies: tuple[str, str]) -> str:
+    """The commits of a branch as `leads` reads them: each one's name and its message, oldest first."""
+    return "".join(f"{name}\0{message}\x01" for name, message in bodies)
+
+
+def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner") -> dict:
+    return comment(f"Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict: {verdict}\nCommit: {commit}", login)
+
+
+def landing(pull=None, reviews=None, log=None, main_now=MAIN) -> dict:
+    """What GitHub and git answer while a run lands its pull request."""
+    given = {
+        "gh pr view 270 --json number": pull or PULL,
+        "gh pr view 270 --json mergeCommit": {"mergeCommit": {"oid": MERGED}},
+        "git fetch origin": "",
+        "git rev-parse origin/main": MAIN,
+        "git merge-base origin/main": MAIN,
+        "git log --reverse": log
+        if log is not None
+        else commits(("1" * 40, "Mend the page limit\n\nRefs #189, #134\n")),
+        "gh repo view --json owner": OWNER,
+        comments_of(189): reviews if reviews is not None else [review()],
+        "git ls-remote origin refs/heads/main": [Turn(f"{main_now}\trefs/heads/main")],
+        "gh pr merge": "",
+        "git diff --name-only origin/main -- sitework": "",
+        "gh pr list --state merged": [LOOP_MERGE],
+    }
+    return given
+
+
+LOOP_MERGE = {
+    "number": 268,
+    "state": "MERGED",
+    "headRefName": "loop/2026-11-21",
+    "headRefOid": "8" * 40,
+    "isCrossRepository": False,
+    "mergeCommit": {"oid": MERGED},
+    "mergedAt": "2026-11-21T12:00:00Z",
+}
+"""An earlier run's pull request, merged as MERGED, which a revert may undo."""
+
+
+def land(given: dict, *arguments: str, followed=None) -> tuple[int, str, Shell, mock.Mock]:
+    stand_in = Shell(given)
+    printed = io.StringIO()
+    report = followed or {"merge": MERGED, "failed": []}
+    with (
+        mock.patch.object(shell, "run", stand_in),
+        mock.patch.object(ship, "guarded", return_value=(True, "main's copy of guard passes")) as guarded,
+        mock.patch.object(loop, "allowed_for", return_value=[]),
+        mock.patch.object(confirm, "follow", return_value=report),
+        mock.patch.object(loop, "sleep"),
+        contextlib.redirect_stdout(printed),
+    ):
+        code = loop.main("loop", ["land", "270", *arguments])
+    return code, printed.getvalue(), stand_in, guarded
+
+
+class TheLanding(unittest.TestCase):
+    """A run's pull request merges only when its job passed, a review passed its head on each lead, it holds
+    main's head, and main's copy of the loop's guard finds nothing it may not change alone; then the deploy is
+    followed with the owner's tests on the live site (the design, "Land")."""
+
+    def merged(self, stand_in: Shell) -> list[str]:
+        return [line for line in stand_in.ran if line.startswith("gh pr merge")]
+
+    def test_land_merges_a_reviewed_loop_branch_whose_job_passed(self):
+        code, _, stand_in, _ = land(landing())
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--match-head-commit"), [HEAD])
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), ["Refs #189"])
+
+    def test_land_holds_the_change_to_main_s_copy_of_the_loop_s_guard(self):
+        _, _, _, guarded = land(landing())
+        guarded.assert_called_once_with(MAIN, HEAD, [], loop=True)
+
+    def test_a_failed_job_lets_nothing_merge(self):
+        failed = PULL | {"statusCheckRollup": [{"__typename": "CheckRun", "name": "build", "conclusion": "FAILURE"}]}
+        code, _, stand_in, _ = land(landing(pull=failed))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_branch_behind_main_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing() | {"git merge-base origin/main": "6" * 40})
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_branch_whose_commits_name_no_issue_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing(log=commits(("1" * 40, "Mend the page limit\n"))))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_review_by_another_account_lets_nothing_merge(self):
+        code, _, stand_in, _ = land(landing(reviews=[review(login="a-stranger")]))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_review_of_an_older_commit_lets_nothing_merge(self):
+        with mock.patch.object(ship, "patch_id", side_effect=lambda commit: f"the change of {commit}"):
+            code, _, stand_in, _ = land(landing(reviews=[review(commit="9" * 40)]))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_land_merges_nothing_when_main_moved(self):
+        code, printed, stand_in, _ = land(landing(main_now="2" * 40))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+        self.assertIn("main moved", printed)
+
+    def test_land_refuses_a_branch_that_is_not_the_loop_s(self):
+        code, _, stand_in, _ = land(landing(pull=PULL | {"headRefName": "agent/9-a-feature"}))
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_group_reverted_on_the_branch_needs_no_review(self):
+        log = commits(
+            ("1" * 40, "Mend the page limit\n\nRefs #189, #134\n"),
+            ("3" * 40, "Give the line room on the left\n\nRefs #232\n"),
+            ("4" * 40, f'Revert "Give the line room on the left"\n\nThis reverts commit {"3" * 40}.\n'),
+        )
+        code, _, stand_in, _ = land(landing(log=log))
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), ["Refs #189"])
+
+    def test_a_revert_lands_only_when_it_is_exactly_the_merge_undone(self):
+        undone = {(MERGED, f"{MERGED}^1"): "the merge undone", (MAIN, HEAD): "the merge undone"}
+        with mock.patch.object(loop, "diff_id", side_effect=lambda *ends: undone[ends]):
+            code, _, stand_in, _ = land(landing(log=""), "--revert", MERGED)
+        self.assertEqual(code, 0)
+        self.assertEqual(stand_in.given("gh pr merge", "--body"), [f"Reverts {MERGED}"])
+        undone[(MAIN, HEAD)] = "the merge undone, and a line more"
+        with mock.patch.object(loop, "diff_id", side_effect=lambda *ends: undone[ends]):
+            code, _, stand_in, _ = land(landing(log=""), "--revert", MERGED)
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_land_run_from_scripts_that_are_not_main_s_merges_nothing(self):
+        # Run from the branch, land would be judged by the branch's own copy of the checks, which the change could
+        # have loosened (the review of the second pull request, 28 November 2026).
+        code, _, stand_in, _ = land(landing() | {"git diff --name-only origin/main -- sitework": "sitework/ship.py"})
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_revert_of_a_merge_not_the_loop_s_merges_nothing(self):
+        # A revert needs no review and meets no guard, so it may undo only a merge of the loop's own.
+        feature = LOOP_MERGE | {"headRefName": "agent/150-share-a-board"}
+        with mock.patch.object(loop, "diff_id", return_value="the merge undone"):
+            code, _, stand_in, _ = land(landing(log="") | {"gh pr list --state merged": [feature]}, "--revert", MERGED)
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_follow_exits_2_when_the_live_site_or_the_eval_failed(self):
+        # A merge whose follow measured nothing is followed again, after land has ended.
+        with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": ["eval"]}):
+            failed = run(["follow", MERGED], {})
+        with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": []}):
+            passed = run(["follow", MERGED], {})
+        self.assertEqual((failed[0], passed[0]), (2, 0))
+
+    def test_a_merge_whose_live_check_failed_exits_2(self):
+        code, printed, _, _ = land(landing(), followed={"merge": MERGED, "failed": ["live"]})
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(printed[printed.index("{") :])["failed"], ["live"])
+
+    def test_leads_are_the_first_issue_of_each_refs_line(self):
+        log = commits(
+            ("1" * 40, "One\n\nRefs #189, #134\n"), ("2" * 40, "Two\n\nRefs #232\n"), ("5" * 40, "Refs #189\n")
+        )
+        with mock.patch.object(shell, "run", Shell({"git log --reverse": log})):
+            self.assertEqual(loop.leads(MAIN, HEAD), [189, 232])
+
+
+class TheAllowance(unittest.TestCase):
+    """The owner answers a question with an `Allowed:` line, as for a feature, and that opens the paths it names
+    for the group's change (the review of the first pull request, 28 November 2026)."""
+
+    def test_the_owner_s_allowed_line_on_a_member_opens_its_paths_for_the_group(self):
+        given = {
+            "gh repo view --json owner": OWNER,
+            comments_of(189): [comment("Feedback loop: question\n\nRun: x\n\nAllowed: tests/test_page_weight.py")],
+            "gh api repos/{owner}/{repo}/issues/189/sub_issues": [{"number": 134, "state": "open"}],
+            comments_of(134): [
+                comment("Yes, go ahead.\n\nAllowed: .github/workflows/deploy.yml"),
+                comment("Allowed: evals/**", login="a-stranger"),
+            ],
+        }
+        with mock.patch.object(shell, "run", Shell(given)):
+            self.assertEqual(loop.allowed_for(189), [".github/workflows/deploy.yml"])
+
+    def test_a_closed_member_s_allowed_line_opens_nothing_for_the_group(self):
+        # A member closed by an earlier run was given its leave for that run's change.
+        given = {
+            "gh repo view --json owner": OWNER,
+            comments_of(189): [],
+            "gh api repos/{owner}/{repo}/issues/189/sub_issues": [{"number": 134, "state": "closed"}],
+            comments_of(134): [comment("Allowed: .github/workflows/deploy.yml")],
+        }
+        with mock.patch.object(shell, "run", Shell(given)):
+            self.assertEqual(loop.allowed_for(189), [])
+
+
+MERGED_AT = "2026-11-28T15:04:05Z"
+
+
+def closing(pull=None, state="OPEN", labels=(rules.FEEDBACK,), members=(), said=()) -> dict:
+    """What GitHub answers while the run closes #189 after #270 merged."""
+    return {
+        "gh repo view --json owner": OWNER,
+        "gh pr view 270": pull or {"number": 270, "state": "MERGED", "mergedAt": MERGED_AT},
+        "gh issue view 189": {"number": 189, "state": state, "labels": [{"name": name} for name in labels]},
+        "gh api repos/{owner}/{repo}/issues/189/sub_issues": list(members),
+        comments_of(189): list(said),
+        "gh issue comment": POSTED,
+        "gh issue close": "",
+    }
+
+
+def close(given: dict) -> tuple[int, str, Shell]:
+    with tempfile.TemporaryDirectory() as folder:
+        words = Path(folder) / "closed.md"
+        words.write_text("The brief now names the step, and its test holds it.\n", encoding="utf-8")
+        code, printed, stand_in, _ = run(["close", "189", "--pull", "270", "--run", RUN, "--file", str(words)], given)
+    return code, printed, stand_in
+
+
+class TheClose(unittest.TestCase):
+    """Each issue the run changed is closed once the change is on main, with a note of what changed, and a lead
+    only after every member of its group (the design, "Close")."""
+
+    def test_close_says_which_pull_request_changed_it_and_when(self):
+        code, _, stand_in = close(closing())
+        self.assertEqual(code, 0)
+        (said,) = posted(stand_in, 189)
+        self.assertTrue(
+            said.startswith(
+                "Feedback loop: closed\n\nRun: loop/2026-11-28\n\nChanged in #270, which merged on 28 November 2026."
+            )
+        )
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["completed"])
+
+    def test_close_refuses_a_lead_while_a_member_is_open(self):
+        code, _, stand_in = close(closing(members=[{"number": 134, "state": "open"}]))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_before_the_pull_request_merged(self):
+        code, _, stand_in = close(closing(pull={"number": 270, "state": "OPEN", "mergedAt": None}))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_an_issue_already_closed(self):
+        # The owner may have closed it with words of their own, which a note of the loop's would contradict.
+        code, _, stand_in = close(closing(state="CLOSED"))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_refuses_an_issue_that_is_not_workflow_feedback(self):
+        # A wrong number closes no idea of the site's, or any other issue the loop does not weigh.
+        code, _, stand_in = close(closing(labels=(rules.IDEA, rules.APPROVED)))
+        self.assertEqual((code, stand_in.changes()), (1, []))
+
+    def test_close_taken_up_again_posts_its_note_once(self):
+        # A run cut off between the note and the close takes the close up again, and posts nothing twice (the
+        # plan's Review Focus).
+        said = [comment("Feedback loop: closed\n\nRun: loop/2026-11-28\n\nChanged in #270.")]
+        code, _, stand_in = close(closing(said=said))
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+        self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["completed"])
 
 
 if __name__ == "__main__":

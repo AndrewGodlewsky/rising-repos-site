@@ -541,6 +541,15 @@ class TheGuard(ShipTest):
         self.assertNotEqual(ran_in, shell.ROOT)
         self.assertFalse(ran_in.exists(), "the temporary folder was left behind")
 
+    def test_the_feedback_loop_s_landing_asks_mains_copy_of_guard_for_the_loop_s_rows(self):
+        allowed = ".github/workflows/deploy.yml"
+        holds, _ = ship.guarded(MAIN, HEAD, [allowed], loop=True)
+        self.assertTrue(holds)
+        self.assertEqual(
+            self.shell.first(GUARD),
+            f"{GUARD} --repository {shell.ROOT} --base {MAIN} --head {HEAD} --loop --allow {allowed}",
+        )
+
     def test_guard_is_given_this_repository_the_merge_base_and_the_head(self):
         self.run_command("27")
         self.assertEqual(self.shell.first(GUARD), f"{GUARD} --repository {shell.ROOT} --base {MAIN} --head {HEAD}")

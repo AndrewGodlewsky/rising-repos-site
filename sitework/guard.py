@@ -266,6 +266,24 @@ def touched(base: str, head: str, repository: Path | None = None) -> dict[str, s
     return found
 
 
+def loop_refused(base: str, head: str, allowed: list[str], repository: Path | None = None) -> dict[str, str]:
+    """Each path of the change that the feedback loop may not change alone, with why. A path the loop never
+    changes is read against every path the change touches, under both names of a rename, and nothing opens it. A
+    guarded path that `rules.LOOP_ALONE` does not name asks the owner, unless the owner allowed it with an
+    `Allowed:` line on the issue, as for a feature. A path that is not guarded at all is let through
+    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "What the loop may change")."""
+    refused = {}
+    for path in changed(base, head, repository=repository):
+        for why, patterns in rules.LOOP_NEVER.items():
+            if any(fnmatchcase(path, pattern) for pattern in patterns):
+                refused.setdefault(path, f"never: {why}")
+    for path, why in touched(base, head, repository).items():
+        if path in refused or any(fnmatchcase(path, pattern) for pattern in (*rules.LOOP_ALONE, *allowed)):
+            continue
+        refused[path] = f"asks the owner: {why}"
+    return refused
+
+
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
@@ -281,7 +299,17 @@ def main(command: str, arguments: list[str]) -> int:
         help="a pattern of the paths the owner let this change touch, matched as fnmatch matches",
     )
     parser.add_argument("--repository", metavar="PATH", type=Path, help="where git runs (default: this repository)")
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="name what the feedback loop may not change alone: what asks the owner, and what it never changes",
+    )
     options = parser.parse_args(arguments)
+    if options.loop:
+        refused = loop_refused(base_of(options, options.repository), options.head, options.allow, options.repository)
+        for path, why in sorted(refused.items()):
+            print(f"{path}: {why}")
+        return 1 if refused else 0
     found = touched(base_of(options, options.repository), options.head, options.repository)
     named = {
         path: why for path, why in found.items() if not any(fnmatchcase(path, allowed) for allowed in options.allow)

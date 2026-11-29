@@ -40,6 +40,12 @@ This repository runs its own feature work, and its own issues are the tracker.
   documents. That document lists them under "The guarded paths". A change to
   one of them is not a feature. The owner directs it, and no run of the
   feature workflow carries it.
+- What a feature run taught about the workflow is an issue labelled
+  `workflow feedback`. The feedback loop, which the owner starts, weighs
+  them and mends the workflow on branches named `loop/<date>`:
+  [docs/feedback-loop/README.md](docs/feedback-loop/README.md) is a run of
+  it, step by step. What a run would change about the loop itself is an
+  issue labelled `loop feedback`, which the owner alone acts on.
 
 ## RisingRepos, which owns the data
 
