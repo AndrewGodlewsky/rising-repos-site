@@ -78,6 +78,8 @@ of it.
 uv sync --locked                                      # the pinned dependencies, into .venv
 uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first
 uv run --locked python -m unittest discover -s tests  # the agents' tests alone. They need Node on the PATH, and Chrome
+uv run --locked python -m unittest discover -s tests -p test_page_weight.py  # one file of the agents' tests
+uv run --locked python -m unittest discover -s tests -p test_sitework_job.py -k Job  # one class, or one test by part of its name
 uv run --locked python -m unittest discover -s owner_tests -t .  # the owner's tests alone, in the machine's Chrome
 uv run --locked ruff format .                         # lay the Python out as the format check asks
 uv run --locked coverage run -m unittest discover -s tests  # the agents' tests, noting each line and branch they ran
@@ -86,6 +88,11 @@ uv run --locked coverage report                       # which lines and branches
 uv run --locked python -m sitebuild dist              # the pages; it refuses a dist/ that already holds files
 python -m http.server 8000 --bind 127.0.0.1 --directory dist  # then open http://127.0.0.1:8000/
 ```
+
+To run one file or one class of the agents' tests, keep `discover -s tests`
+and narrow it with `-p` and `-k`. The tests import `helpers` from their own
+folder, which `-s tests` puts on the path, so a test named by its module from
+the top of the checkout fails to import (#128).
 
 The build job runs `python -m sitework check --suite`: the lint, the format,
 and both kinds of tests. So the check command is what a PR has to pass. Run
