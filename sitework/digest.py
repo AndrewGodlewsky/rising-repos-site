@@ -116,6 +116,8 @@ class Call:
     """The step a failed run of `sitework check` stopped at, when the record holds what the run printed."""
     size: int = 0
     """How many characters the call's result held, which every message after it read again."""
+    record: int = 0
+    """Which record made the call: 0 for the run's own, which waits on the run's behalf."""
 
     @property
     def command(self) -> str:
@@ -142,6 +144,14 @@ class Run:
     """Each pair of a model and an effort that a record's messages ran at: what the digest calls the record, the
     model, the effort, and how many messages. A record that changed either part way has a pair for each, in the
     order it met them."""
+    minutes: dict[str, list[float]] = field(default_factory=dict)
+    """Each stage's clock time in the run's own record, from its mark to the next, and the part of it spent in
+    calls of the run's own that took longer than `WAITED`, in minutes (#294)."""
+
+
+WAITED = 60
+"""The seconds a call of the run's own takes before its time is counted as a wait: a pull request's job, a check
+run in the background, or a deploy being followed."""
 
 
 class NoRecord(Exception):
@@ -240,6 +250,9 @@ def read_run(records: list[Path]) -> Run:
     counted: dict[str, tuple[str, list[int], int, str, str]] = {}
     calls: dict[str, Call] = {}
     began = {}
+    marks: list[tuple[str, datetime]] = []
+    last_line = None
+    """Where the run's own record moved from one stage to another, and its last line, for the minutes."""
     for number, record in enumerate(records):
         with record.open(encoding="utf-8") as text:
             lines = [json.loads(line) for line in text if line.strip()]
@@ -250,12 +263,16 @@ def read_run(records: list[Path]) -> Run:
             run.roots.append(plain(started_in))
         for line in lines:
             kind = line.get("type")
+            if number == 0 and isinstance(line.get("timestamp"), str):
+                last_line = when(line["timestamp"])
             if kind == "assistant":
                 at = when(line["timestamp"])
                 run.times.append(at)
                 for block in tool_calls(line):
                     stage = stage_begun(block) or stage
-                    calls[block["id"]] = Call(stage, block["name"], block.get("input", {}), at)
+                    calls[block["id"]] = Call(stage, block["name"], block.get("input", {}), at, record=number)
+                if number == 0 and (not marks or marks[-1][0] != stage):
+                    marks.append((stage, at))
                 # One message is written as several lines, each with the whole message's tokens, so it is
                 # counted once, and in the stage its last line was in: the line with a stage call may not be
                 # its first. Each of its lines names the model that wrote it and the effort it ran at.
@@ -301,6 +318,14 @@ def read_run(records: list[Path]) -> Run:
     ]
     run.messages = len(counted)
     run.calls = list(calls.values())
+    if marks:
+        for (stage, began_at), (_, next_at) in zip(marks, [*marks[1:], ("", last_line)], strict=True):
+            spent = run.minutes.setdefault(stage, [0.0, 0.0])
+            spent[0] += (next_at - began_at).total_seconds() / 60
+        for call in run.calls:
+            seconds = (call.ended - call.at).total_seconds() if call.ended and not call.background else 0
+            if call.record == 0 and seconds > WAITED and call.stage in run.minutes:
+                run.minutes[call.stage][1] += seconds / 60
     return run
 
 
@@ -494,6 +519,26 @@ def render(run: Run, issue: int | None = None, hours: float | None = None, group
         "",
         "Read by each is the context a message of the stage read, on average: its input and what it wrote "
         "to the cache and read from it. A stage costs about its messages times that.",
+        "",
+        "## Minutes by stage",
+        "",
+        *(
+            table(
+                ["Stage", "Minutes", "In calls over a minute"],
+                [
+                    [stage, f"{spent:.1f}", f"{waited:.1f}"]
+                    for stage, (spent, waited) in [
+                        *run.minutes.items(),
+                        ("Total", [sum(column) for column in zip(*run.minutes.values(), strict=True)]),
+                    ]
+                ],
+            )
+            if run.minutes
+            else ["The run's own record holds no message."]
+        ),
+        "",
+        "A stage's minutes run from its mark in the run's own record to the next. The calls over a minute are the "
+        "run's own waits in it: a pull request's job, a check left to run in the background, a deploy followed.",
         "",
         "## Fresh agents",
         "",

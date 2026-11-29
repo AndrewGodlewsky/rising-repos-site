@@ -280,6 +280,49 @@ class TheTokens(RecordTest):
         self.assertEqual(rows, {"build": "10", "review": "3", "agent-helper": "4", "Total": "17"})
 
 
+class TheMinutes(RecordTest):
+    """The simplification of the workflow is judged by how much sooner a run ends, and the digest gave no stage's
+    clock time (#294)."""
+
+    def test_each_stage_runs_from_its_mark_to_the_next_and_its_waits_are_its_calls_over_a_minute(self):
+        text = self.digest(
+            said("a", at="2026-11-02T10:00:00.000Z"),
+            stage("shape", at="2026-11-02T10:02:00.000Z"),
+            said("b", shell_call("1", "uv run --locked python -m sitework job"), at="2026-11-02T10:05:00.000Z"),
+            result("1", at="2026-11-02T10:08:00.000Z"),
+            stage("build", at="2026-11-02T10:12:00.000Z"),
+            said("c", shell_call("2", "git status"), at="2026-11-02T10:15:00.000Z"),
+            result("2", at="2026-11-02T10:15:30.000Z"),
+            said("d", at="2026-11-02T10:20:00.000Z"),
+        )
+        self.assertEqual(
+            self.rows(text, "Minutes by stage"),
+            [
+                ["pick up", "2.0", "0.0"],
+                ["shape", "10.0", "3.0"],
+                ["build", "8.0", "0.0"],
+                ["Total", "20.0", "3.0"],
+            ],
+        )
+
+    def test_a_fresh_agents_long_call_is_not_a_wait_of_the_run(self):
+        first = self.record(
+            "first",
+            stage("review", at="2026-11-02T10:00:00.000Z"),
+            said("a", call("start-1", "Agent", prompt="Review the change."), at="2026-11-02T10:00:30.000Z"),
+            said("b", at="2026-11-02T10:10:00.000Z"),
+        )
+        reviewer = self.record(
+            "agent-reviewer",
+            said("r1", shell_call("9", "uv run --locked python -m sitework job"), at="2026-11-02T10:01:00.000Z"),
+            result("9", at="2026-11-02T10:06:00.000Z"),
+        )
+        about = {"agentType": "general-purpose", "toolUseId": "start-1"}
+        reviewer.with_suffix(".meta.json").write_text(json.dumps(about), encoding="utf-8")
+        text = digest.digest([first, reviewer])
+        self.assertEqual(self.rows(text, "Minutes by stage")[0], ["review", "10.0", "0.0"])
+
+
 class TheModels(RecordTest):
     """Which model and which effort each agent of a run ran at, so that the look back can say where a cheaper
     model or a lower effort would have done."""
