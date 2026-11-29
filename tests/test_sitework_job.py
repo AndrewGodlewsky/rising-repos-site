@@ -14,6 +14,7 @@ from sitework import job, shell
 
 HEAD = "a" * 40
 OLDER = "c" * 40
+BRANCH = "agent/77-the-thing"
 VIEW = "gh pr view"
 RUN = "https://github.com/the-owner/the-site/actions/runs/45489207264/job/138811544305"
 
@@ -31,7 +32,7 @@ class InTurn:
 class Shell:
     """Stands in for `sitework.shell.run`. A command is answered by the answer whose words it begins with, the
     longest of them when several do, and a command with no answer fails the test. An answer that is not text is
-    given as the JSON `gh` would print."""
+    given as the JSON `gh` would print, and one that is an error is raised, as a command that failed is."""
 
     def __init__(self, answers: dict):
         self.answers = answers
@@ -46,6 +47,8 @@ class Shell:
         answer = self.answers[max(starts, key=len)]
         if isinstance(answer, InTurn):
             answer = answer.next()
+        if isinstance(answer, Exception):
+            raise answer
         return answer if isinstance(answer, str) else json.dumps(answer)
 
 
@@ -62,7 +65,7 @@ def check(name: str, conclusion: str) -> dict:
 
 
 def pull(*checks: dict, head: str = HEAD) -> dict:
-    return {"number": 77, "headRefOid": head, "statusCheckRollup": list(checks)}
+    return {"number": 77, "headRefName": BRANCH, "headRefOid": head, "statusCheckRollup": list(checks)}
 
 
 class Job(unittest.TestCase):
@@ -73,6 +76,7 @@ class Job(unittest.TestCase):
         self.answers = {
             VIEW: pull(check("build", "SUCCESS"), check("deploy", "SKIPPED")),
             "git rev-parse HEAD": HEAD,
+            "git branch --show-current": BRANCH,
         }
         self.shell = Shell(self.answers)
         self.enterContext(mock.patch.object(shell, "run", self.shell))
@@ -116,16 +120,42 @@ class Job(unittest.TestCase):
 
     def test_a_checkout_whose_commit_was_not_pushed_is_told_to_push_and_no_job_is_waited_for(self):
         # The pull request's head is the commit before, whose job passed, and that says nothing of this commit.
+        # The head is waited for only within its own limit, and the job of the commit before is never judged.
         self.answers[VIEW] = pull(check("build", "SUCCESS"), head=OLDER)
         code, report, printed = self.run_command()
         self.assertEqual((code, report), (1, None))
         self.assertIn("Push first", printed)
-        self.assertEqual(self.slept, [])
+        self.assertLessEqual(sum(self.slept), 2 * 60)
 
     def test_a_pull_request_named_by_its_number_is_judged_by_its_own_head_whatever_the_checkout_is_on(self):
+        # A checkout on another branch has no commit of this pull request to wait for (#111).
+        self.answers["git branch --show-current"] = "main"
         self.answers[f"{VIEW} 77"] = pull(check("build", "SUCCESS"), head=OLDER)
         code, report, _ = self.run_command("77")
         self.assertEqual((code, report["commit"]), (0, OLDER))
+
+    def test_a_head_that_github_shows_late_is_waited_for_and_the_job_of_the_pushed_commit_is_judged(self):
+        # Asked just after a push, GitHub can still show the commit before as the pull request's head (#111).
+        old = pull(check("build", "SUCCESS"), head=OLDER)
+        self.answers[VIEW] = InTurn(old, old, pull(check("build", "SUCCESS")))
+        code, report, _ = self.run_command()
+        self.assertEqual((code, report["commit"], report["result"]), (0, HEAD, "passed"))
+        self.assertEqual(self.slept, [20, 20])
+
+    def test_a_transient_error_from_gh_pr_view_is_looked_at_again_and_does_not_end_the_wait(self):
+        # GitHub can answer one look with an error and the next with the pull request (#110).
+        self.answers[VIEW] = InTurn(shell.Failed("gh pr view: a GraphQL error"), pull(check("build", "SUCCESS")))
+        code, report, _ = self.run_command()
+        self.assertEqual((code, report["result"]), (0, "passed"))
+        self.assertEqual(self.slept, [20])
+
+    def test_a_pull_request_named_by_its_number_whose_branch_is_the_checkouts_waits_for_the_checkouts_head(self):
+        # On #214, `sitework job 220` was run straight after the push and judged the commit before (#111).
+        self.answers[f"{VIEW} 77"] = InTurn(
+            pull(check("build", "SUCCESS"), head=OLDER), pull(check("build", "SUCCESS"))
+        )
+        code, report, _ = self.run_command("77")
+        self.assertEqual((code, report["commit"]), (0, HEAD))
 
 
 if __name__ == "__main__":

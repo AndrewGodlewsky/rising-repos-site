@@ -10,6 +10,12 @@ no check yet is one whose checks have not been listed.
 It judges by the rule `ship` merges by, which is `ship.checks`, so that a job this calls passed is one `ship`
 takes. It prints one JSON object, and its progress goes to the error stream.
 
+Run straight after a push, GitHub can still show the commit before as the pull request's head (#111). So when the
+pull request is the one of the branch the checkout is on, by its number or with none, this waits for GitHub to show
+the checkout's own commit, for about two minutes, and only then refuses: a commit that was never pushed has no job.
+And `gh pr view` can fail once on an error of GitHub's that the next look does not meet (#110), so a failed look
+is said and made again, and only three failures in a row end the command.
+
 The job runs every test, the workflow's own among them, in about four minutes, where the machine's check takes
 seven to thirteen (#74). So a commit that adds only a test is better waited for here than checked again on the
 machine (#61).
@@ -26,6 +32,13 @@ from sitework import shell, ship
 WAIT = 20
 LOOKS = 60
 """The job is looked at every 20 seconds, 60 times, which is 20 minutes. The build job gives up after 10."""
+
+PUSHED = 7
+"""GitHub is looked at 7 times for the checkout's commit as the pull request's head, which is two minutes of waits
+(#111). A push shows there in seconds, so a head still not shown after that is one that was never pushed."""
+
+FAILURES = 3
+"""A failed `gh pr view` is looked at again, and the third failure in a row ends the command (#110)."""
 
 RUN = re.compile(r"/actions/runs/(\d+)")
 """The number of a workflow's run in the address of one of its jobs, which is what `gh run rerun` takes."""
@@ -75,20 +88,39 @@ def report(pull: dict) -> dict:
 def job(number: int | None) -> int:
     """Wait for the checks of the pull request's head, and exit 0 when every one passed.
 
-    With no number the pull request is the one of the branch the checkout is on, and its head on GitHub has to be
-    the checkout's own commit: a commit that was not pushed has no job, and the job of the commit before it says
-    nothing of this one."""
+    With no number the pull request is the one of the branch the checkout is on, and so is one named by its number
+    whose head branch is the checkout's. Its head on GitHub has to be the checkout's own commit: a commit that was
+    not pushed has no job, and the job of the commit before it says nothing of this one. So that head is waited for,
+    within `PUSHED` looks, and a failed look is made again, up to `FAILURES` in a row."""
     which = [str(number)] if number else []
     pull = None
+    mine = None
+    failed = unpushed = 0
     for _ in range(LOOKS):
-        pull = shell.gh_json("pr", "view", *which, "--json", "number,headRefOid,statusCheckRollup")
+        try:
+            pull = shell.gh_json("pr", "view", *which, "--json", "number,headRefName,headRefOid,statusCheckRollup")
+        except shell.Failed as error:
+            failed += 1
+            if failed == FAILURES:
+                raise
+            say(f"gh pr view failed, and is looked at again: {error}")
+            sleep(WAIT)
+            continue
+        failed = 0
         head = pull["headRefOid"]
-        if not number and shell.git("rev-parse", "HEAD") != head:
-            print(
-                f"The head of pull request #{pull['number']} on GitHub is {head[:7]}, and the checkout is on "
-                "another commit. Push first: the job of another commit says nothing of this one."
-            )
-            return 1
+        if mine is None:
+            mine = not number or pull["headRefName"] == shell.git("branch", "--show-current")
+        if mine and shell.git("rev-parse", "HEAD") != head:
+            unpushed += 1
+            if unpushed == PUSHED:
+                print(
+                    f"The head of pull request #{pull['number']} on GitHub is {head[:7]}, and the checkout is on "
+                    "another commit. Push first: the job of another commit says nothing of this one."
+                )
+                return 1
+            say(f"GitHub shows {head[:7]} as the head of pull request #{pull['number']}, and not the checkout's.")
+            sleep(WAIT)
+            continue
         if ended(pull["statusCheckRollup"]):
             said = report(pull)
             print(json.dumps(said, indent=2))
@@ -103,8 +135,10 @@ def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
         description="Wait for a pull request's own job, for up to 20 minutes, and print how each check ended as "
-        "one JSON object. Exit 0 when every check passed, and 1 when one failed or none has ended. Run it in the "
-        "foreground, once, after the push.",
+        "one JSON object. Exit 0 when every check passed, and 1 when one failed or none has ended. When the pull "
+        "request is the one of the checkout's branch, wait first, for up to two minutes, for GitHub to show the "
+        "checkout's commit as its head, and refuse after that. Look again after a failed gh pr view, and end on the "
+        "third failure in a row. Run it in the foreground, once, after the push.",
     )
     parser.add_argument(
         "pull",
