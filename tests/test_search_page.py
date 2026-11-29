@@ -5,6 +5,7 @@ import unittest
 from datetime import date, timedelta
 
 from helpers import BuildTest, read_json, write_json
+from test_the_language_and_order_menus import LONG
 
 from sitebuild import SEARCH
 from sitework.layout import chrome, published, served
@@ -154,6 +155,201 @@ class TheSearchPage(BuildTest):
             self.assertEqual(row.locator(".earlier-list a").all_text_contents(), ["2026-10-07"])
             self.assertEqual(row.locator(".earlier-list a").first.get_attribute("href"), "/days/2026-10-07/")
             page.close()
+
+
+LOOK = (
+    "height",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "borderTopStyle",
+    "borderRightStyle",
+    "borderBottomStyle",
+    "borderLeftStyle",
+    "borderTopColor",
+    "borderRightColor",
+    "borderBottomColor",
+    "borderLeftColor",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "borderBottomRightRadius",
+    "borderBottomLeftRadius",
+    "backgroundColor",
+    "color",
+    "fontFamily",
+    "fontSize",
+    "fontWeight",
+)
+"""What a menu's look is made of, as the browser computes it: its height, padding, edge, corners, fill, ink, and
+type. Not its line height, which Chrome draws a menu at as its own whatever a rule sets."""
+
+LOOK_OF = """([selector, names]) => {
+  const look = getComputedStyle(document.querySelector(selector));
+  return Object.fromEntries(names.map(name => [name, look[name]]));
+}"""
+"""The look of the element `selector` finds, by the names in `LOOK`."""
+
+TOKENS = """() => {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'border: 1px solid var(--line); background: var(--surface); color: var(--text);'
+    + ' font-family: var(--sans); outline: 2px solid var(--accent)';
+  document.body.append(probe);
+  const look = getComputedStyle(probe);
+  const tokens = {line: look.borderTopColor, surface: look.backgroundColor, text: look.color,
+                  sans: look.fontFamily, accent: look.outlineColor};
+  probe.remove();
+  return tokens;
+}"""
+"""The colours and the face that the page's tokens `--line`, `--surface`, `--text`, `--accent`, and `--sans` hold in
+the theme the page is drawn in, as the browser computes them."""
+
+BOXES_OF = """(selectors) => Object.fromEntries(selectors.map(selector => {
+  const drawn = document.querySelector(selector).getBoundingClientRect();
+  return [selector, {left: drawn.left, right: drawn.right, top: drawn.top, bottom: drawn.bottom, width: drawn.width}];
+}))"""
+"""The box each selector's element is drawn in."""
+
+RING = """() => {
+  const look = getComputedStyle(document.activeElement);
+  return {id: document.activeElement.id, visible: document.activeElement.matches(':focus-visible'),
+          style: look.outlineStyle, width: look.outlineWidth, color: look.outlineColor, offset: look.outlineOffset};
+}"""
+"""Which element the keyboard is on, whether it shows its ring, and the ring's outline."""
+
+SEARCH_FORM = ("#archive-search", "#archive-q", "#archive-lang", "#archive-since", ".search-go")
+"""The Search page's form, its search box, its two menus, and its button."""
+
+
+class TheSearchPagesMenus(BuildTest):
+    """The Search page's language and board-window menus take the look of a board's language and order menus, and
+    on a phone share one row with the Search button under them (#307)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test. Its newest board gives its
+        first row the long language, so that the Search page's language menu is as wide as a published one has been
+        and a board's root has a filter to compare with."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        newest = read_json(shared.board_file())
+        shared.write_board({**newest, "rows": [{**newest["rows"][0], "language": LONG}, *newest["rows"][1:]]})
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, address: str, width: int, height: int, scheme: str = "light"):
+        """The page at `address` on a screen `width` by `height` pixels, in the theme `scheme`, once its type is in."""
+        page = self.browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.goto(f"{self.site}/{address}", wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def search_page(self, width: int, height: int, scheme: str = "light"):
+        return self.open(SEARCH.removesuffix("index.html"), width, height, scheme)
+
+    def reach(self, page, selector: str) -> dict:
+        """Bring the keyboard to the element `selector` finds, by a Tab from the control before it, and give its
+        ring."""
+        page.focus(selector)
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        return page.evaluate(RING)
+
+    def test_both_menus_are_38_px_tall_with_a_board_menus_edge_corner_fill_ink_type_and_padding(self):
+        for width, height in ((1440, 900), (390, 844)):
+            for scheme in ("light", "dark"):
+                with self.subTest(width=width, scheme=scheme):
+                    board = self.open("", width, height, scheme).evaluate(LOOK_OF, ["#language", list(LOOK)])
+                    page = self.search_page(width, height, scheme)
+                    for menu in ("#archive-lang", "#archive-since"):
+                        look = page.evaluate(LOOK_OF, [menu, list(LOOK)])
+                        self.assertEqual(look["height"], "38px", menu)
+                        self.assertEqual(look, board, menu)
+
+    def test_on_a_phone_the_two_menus_share_one_row_and_the_search_button_is_full_width_under_them(self):
+        for width, height in ((360, 780), (390, 844), (430, 932)):
+            with self.subTest(width=width):
+                page = self.search_page(width, height)
+                self.assertIn(LONG, page.locator("#archive-lang option").all_text_contents())
+                drawn = page.evaluate(BOXES_OF, list(SEARCH_FORM))
+                form, words, language, since, go = (drawn[selector] for selector in SEARCH_FORM)
+                self.assertEqual(round(language["top"]), round(since["top"]), drawn)
+                self.assertLessEqual(language["right"], since["left"], drawn)
+                self.assertGreaterEqual(language["top"], words["bottom"], drawn)
+                self.assertGreaterEqual(go["top"], language["bottom"], drawn)
+                self.assertEqual((round(go["left"]), round(go["width"])), (round(form["left"]), round(form["width"])))
+
+    def test_a_menu_the_keyboard_reaches_shows_a_2_px_accent_ring_2_px_off_its_edge(self):
+        for scheme in ("light", "dark"):
+            page = self.search_page(1440, 900, scheme)
+            accent = page.evaluate(TOKENS)["accent"]
+            for menu in ("#archive-lang", "#archive-since"):
+                with self.subTest(scheme=scheme, menu=menu):
+                    ring = self.reach(page, menu)
+                    self.assertEqual(ring["id"], menu.removeprefix("#"))
+                    self.assertTrue(ring["visible"], ring)
+                    self.assertEqual(
+                        (ring["style"], ring["width"], ring["color"], ring["offset"]), ("solid", "2px", accent, "2px")
+                    )
+
+    def test_a_boards_menus_keep_their_look_when_drawn_and_when_the_keyboard_reaches_them(self):
+        for width, height in ((1440, 900), (390, 844)):
+            for scheme in ("light", "dark"):
+                page = self.open("", width, height, scheme)
+                tokens = page.evaluate(TOKENS)
+                expected = {
+                    "height": "38px",
+                    **dict.fromkeys(("paddingTop", "paddingBottom"), "0px"),
+                    "paddingRight": "8px",
+                    "paddingLeft": "10px",
+                    **{f"border{side}Width": "1px" for side in ("Top", "Right", "Bottom", "Left")},
+                    **{f"border{side}Style": "solid" for side in ("Top", "Right", "Bottom", "Left")},
+                    **{f"border{side}Color": tokens["line"] for side in ("Top", "Right", "Bottom", "Left")},
+                    **{
+                        f"border{corner}Radius": "10px"
+                        for corner in ("TopLeft", "TopRight", "BottomRight", "BottomLeft")
+                    },
+                    "backgroundColor": tokens["surface"],
+                    "color": tokens["text"],
+                    "fontFamily": tokens["sans"],
+                    "fontSize": "13px",
+                    "fontWeight": "400",
+                }
+                for menu in ("#language", "#sort"):
+                    with self.subTest(width=width, scheme=scheme, menu=menu):
+                        self.assertEqual(page.evaluate(LOOK_OF, [menu, list(LOOK)]), expected)
+                        self.assertTrue(self.reach(page, menu)["visible"])
+                        self.assertEqual(page.evaluate(LOOK_OF, [menu, list(LOOK)]), expected)
+
+    def assertOneRow(self, page):
+        """The search box, the two menus, and the button lie in that order on one row: each control's box reaches
+        into the height of the search box's, and starts after the one before it ends."""
+        drawn = page.evaluate(BOXES_OF, list(SEARCH_FORM))
+        _, words, language, since, go = (drawn[selector] for selector in SEARCH_FORM)
+        for control in (language, since, go):
+            self.assertLess(control["top"], words["bottom"], drawn)
+            self.assertGreater(control["bottom"], words["top"], drawn)
+        self.assertLessEqual(words["right"], language["left"])
+        self.assertLessEqual(language["right"], since["left"])
+        self.assertLessEqual(since["right"], go["left"])
+
+    def test_at_1024_and_1440_px_the_search_box_both_menus_and_the_search_button_lie_on_one_row(self):
+        for width, height in ((1024, 768), (1440, 900)):
+            with self.subTest(width=width):
+                self.assertOneRow(self.search_page(width, height))
+
+    def test_at_768_px_the_search_box_both_menus_and_the_search_button_lie_on_one_row(self):
+        self.assertOneRow(self.search_page(768, 1024))
 
 
 TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own."

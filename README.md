@@ -760,6 +760,17 @@ For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
 
+**Search.** At `/search/`, once the script runs, a form over the results: a
+search box, a menu of every language any board has listed, a menu of board
+windows, and the Search button. The two menus look as a board's do, from the
+one rule a board's filter shares with them: 38 px tall, with a field's edge
+and corner, the `--surface` fill, and the filter's 13 px type. Under the
+pointer their edge darkens, as the search box's beside them does and a board's
+menus' does not (#307). On a phone the box has a line of its own, the two
+menus share the next in equal halves, and the button is as wide as the form,
+under them. From 768 px up the four lie on one row, each menu as wide as its
+longest option and the box taking the rest.
+
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
 large image at, on the light theme's page, `--bg`. "Rising Repos" is at its
