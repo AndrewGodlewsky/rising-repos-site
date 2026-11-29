@@ -41,13 +41,13 @@ The owner does this step. The agent checks it and stops if it is missing.
 - [ ] **Step 1: The owner posts this line in a comment on #261**
 
 ```
-Allowed: limits.json, sitework/**, tests/test_page_weight.py, tests/test_sitework_*.py, tests/test_site_eval.py, tests/test_site_eval_workflow.py, tests/test_context.py, evals/**, .github/workflows/site-eval.yml, STANDARDS.md, docs/adr/**, docs/workflow/**, AGENTS.md, owner_tests/README.md, owner_tests/test_what_the_site_promises.py, docs/workflow-plan.md
+Allowed: limits.json, sitework/**, tests/test_page_weight.py, tests/test_sitework_*.py, tests/test_site_eval.py, tests/test_site_eval_workflow.py, tests/test_context.py, evals/**, .github/workflows/site-eval.yml, STANDARDS.md, docs/adr/**, docs/workflow/**, AGENTS.md, owner_tests/README.md, owner_tests/test_what_the_site_promises.py, docs/workflow-plan.md, tests/test_limits.py
 ```
 
 - [ ] **Step 2: Check that the scripts read it**
 
 Run: `uv run --locked python -c "from sitework import issue, ship; print(ship.allowed(issue.comments(261, issue.owner())))"`
-Expected: a list holding the sixteen patterns above. With fewer, stop and ask the owner.
+Expected: a list holding the seventeen patterns above. With fewer, stop and ask the owner.
 
 ---
 
@@ -673,7 +673,7 @@ Run: `uv run --locked ruff format .` and then `git status --short`. Commit any f
 
 Run each of these, in the background where it is long:
 - `git diff --check origin/main...HEAD`, which prints nothing
-- `uv run --locked python -m sitework guard --allow <the sixteen patterns of Task 0>`, which exits 0
+- `uv run --locked python -m sitework guard --allow <the seventeen patterns of Task 0>`, which exits 0
 - `uv run --locked python -m sitework check --suite`, which passes every step, in about 12 minutes
 - `uv run --locked python -m sitework new-tests`, which exits 0
 
