@@ -350,18 +350,18 @@ headings under it on a desktop.
 
 **The opening line.** Under the day bar, before anything else, a board's page
 says what the board is in one sentence: "GitHub repositories gaining stars
-faster than their own pace predicts, ranked for 28 November 2026." It is
-24 px below the day bar, as the notes are. From 768 px up it is a page's
-opening line as STYLE.md sets one, `.lede` at 18 px, in two lines. On a phone
-18 px took three lines above the rows, so there it is the body's 15 px, in
-two. A board's title and description are in the `<head>`, which
-search engines read and no visiting agent is documented to keep (#153), so the
-words people search for are said in the page's text too, where a crawler's
-snippet and an agent's first passage find them (#314). The root's title names
-no board day, "Rising Repos: the daily board of rising GitHub repositories",
-so that the address links from outside point at keeps one title; a board
-day's page keeps its day in its title, and every page but the not-found page
-names GitHub repositories in its own.
+faster than their own pace predicts, ranked for 28 November 2026." It is 24 px
+below the day bar, as the notes are. From 768 px up it is a page's opening
+line as STYLE.md sets one, `.lede` at 18 px, in two lines. On a phone 18 px
+took three lines above the rows, so there it is the body's 15 px, in two. A
+board's title and description are in the `<head>`, which search engines read
+and no visiting agent is documented to keep (#153), so the words people search
+for are said in the page's text too, where a crawler's snippet and an agent's
+first passage find them (#314). The root's title names no board day, "Rising
+Repos: the daily board of rising GitHub repositories", so that the address
+links from outside point at keeps one title; a board day's page keeps its day
+in its title, and every page but the not-found page names GitHub repositories
+in its own.
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
@@ -719,9 +719,10 @@ not on a board, and how to follow the boards (#315). Within a site, the page
 whose title and paragraphs match the question asked is the one an AI answer
 cites (arXiv 2610.15033). Their figures are the formula's, as the diagram's
 are, so a redraw for a new formula redraws them too, and they say nothing of
-how GitHub ranks its own list, which GitHub has not published. `/llms.txt`
-and For agents link the first answer by its id, `#what-it-is`. Under "The
-type", it names the fonts and links to their licence. The diagram's rules are in this page's stylesheet alone.
+how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
+For agents link the first answer by its id, `#what-it-is`. Under "The type",
+it names the fonts and links to their licence. The diagram's rules are in this
+page's stylesheet alone.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
