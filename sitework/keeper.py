@@ -111,6 +111,49 @@ def status(said: list[dict]) -> dict:
     return {"rounds": len(done), "verdict": last, "waiting": waiting(said), "grants": grants(said), "next": step}
 
 
+REVOKE = (
+    "To revoke it, say so here, and work the change through with an AI session. The old number goes back into "
+    "limits.json in the same pull request as whatever brings the site back under it, since every push to main runs "
+    "the whole suite before it deploys."
+)
+"""The last paragraph of a keeper ruling, in the words the owner chose (#261)."""
+
+
+def file_ruling(number: int, said: list[dict], before: str, after: str) -> str | None:
+    """Tell the owner, in an issue of its own, of each number the keeper granted for an issue whose feature is
+    live, and say what was done: the owner is told after, and revokes a ruling there (#261). `before` is main
+    before the feature's first merge, and `after` its newest merge, so that the table says what the site was held
+    to and what it is held to now, whether or not the run wrote a ruling into limits.json. A ruling that a close
+    cut short has filed already is named and not filed twice. None when the keeper granted nothing."""
+    given = grants(said)
+    if not given:
+        return None
+    title = f"Keeper ruling on #{number}"
+    there = shell.gh_json(
+        "issue", "list", "--label", rules.KEEPER_RULING, "--state", "all", "--search", title, "--json", "title,url"
+    )
+    filed = [one["url"] for one in there if one["title"] == title]
+    if filed:
+        return f"the keeper ruling was filed before: {filed[0]}"
+    was, now = limits.at(before), limits.at(after)
+    rows = [f"| {key} | {(was.get(key) or {}).get('limit')} | {(now.get(key) or {}).get('limit')} |" for key in given]
+    grant = [comment for comment in answers(said) if verdict(comment) == "grant"][-1]
+    words = grant["body"].split("\n", 1)[-1].strip()
+    body = "\n\n".join(
+        [
+            f"The keeper moved these numbers for #{number}, which is live.",
+            "| Number | From | To |\n| --- | --- | --- |\n" + "\n".join(rows),
+            f"The keeper's grant, at {grant['html_url']}:",
+            "\n".join(f"> {line}".rstrip() for line in words.splitlines()),
+            REVOKE,
+        ]
+    )
+    address = shell.gh(
+        "issue", "create", "--title", title, "--label", rules.KEEPER_RULING, "--body-file", "-", stdin=body + "\n"
+    )
+    return f"filed the keeper ruling: {address}"
+
+
 def prompt(number: int, said: list[dict]) -> str:
     """The keeper's prompt for the request that waits."""
     if not waiting(said):

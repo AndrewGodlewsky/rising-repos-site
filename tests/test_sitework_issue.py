@@ -34,6 +34,8 @@ BACKLOG = "gh api --method PATCH repos/{owner}/{repo}/issues/27 -f status=Backlo
 """The command that sets #27's status to Backlog, which GitHub shows under Open."""
 STATUS = "gh api --method PATCH repos/{owner}/{repo}/issues/%d -f status=Backlog"
 COMMENTS = "gh api repos/{owner}/{repo}/issues/%d/comments"
+LISTED = "gh issue list --label keeper ruling --state all --search Keeper ruling on #27"
+FILED = "gh issue create --title Keeper ruling on #27 --label keeper ruling --body-file -"
 
 
 class Shell:
@@ -538,6 +540,53 @@ class Close(IssueTest):
         code, printed = self.run_command("close", "27")
         self.assertEqual(code, 1)
         self.assertIn("HTTP 403", printed)
+
+
+class TheKeeperRuling(IssueTest):
+    """A number the keeper moved is told to the owner once the feature is live, in an issue of its own, where the
+    owner can revoke it (#261)."""
+
+    def setUp(self):
+        super().setUp()
+        self.answers[COMMENTS % 27] = [
+            said("Site workflow: keeper request\n\n## What it tried\n\nLimit: page_bytes", number=2),
+            said("Site workflow: keeper\n\nKeeper: grant\nGrant: page_bytes 1100\n\nThe chart is worth it.", number=3),
+        ]
+        merge = f"{1040:040x}"
+        page = {"bound": "at most", "tier": "keeper", "reason": "A page's size.", "rulings": []}
+        self.answers[f"git show {merge}^:limits.json"] = {"page_bytes": {**page, "limit": 1000}}
+        self.answers[f"git show {merge}:limits.json"] = {"page_bytes": {**page, "limit": 1100}}
+        self.answers[LISTED] = []
+        self.answers["gh issue create"] = "https://github.com/the-owner/the-site/issues/30"
+
+    def test_a_close_after_a_grant_files_one_keeper_ruling_naming_each_number_moved(self):
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0, printed)
+        self.assertEqual(self.shell.ran.count(FILED), 1)
+        self.assertIn("| page_bytes | 1000 | 1100 |", self.shell.stdin[FILED])
+
+    def test_a_ruling_after_a_mend_names_the_number_from_before_the_features_first_merge(self):
+        self.answers["gh pr list --state merged"] = [pull(40, BRANCH), pull(42, BRANCH)]
+        self.answers[f"git show {1042:040x}:limits.json"] = self.answers.pop(f"git show {1040:040x}:limits.json")
+        self.run_command("close", "27")
+        self.assertIn("| page_bytes | 1000 | 1100 |", self.shell.stdin[FILED])
+
+    def test_a_keeper_ruling_tells_the_owner_how_to_revoke_it(self):
+        self.run_command("close", "27")
+        self.assertIn(
+            "To revoke it, say so here, and work the change through with an AI session.", self.shell.stdin[FILED]
+        )
+
+    def test_a_close_run_again_does_not_file_the_ruling_twice(self):
+        filed = "https://github.com/the-owner/the-site/issues/30"
+        self.answers[LISTED] = [
+            {"title": "Keeper ruling on #270", "url": "https://github.com/the-owner/the-site/issues/31"},
+            {"title": "Keeper ruling on #27", "url": filed},
+        ]
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0, printed)
+        self.assertNotIn(FILED, self.shell.ran)
+        self.assertIn(filed, printed)
 
 
 class TheLocalBranch(IssueTest):

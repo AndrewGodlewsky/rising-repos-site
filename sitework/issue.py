@@ -488,6 +488,15 @@ def close(options: argparse.Namespace, text: str) -> int:
             continue
         shell.gh("issue", "close", str(partner))
         shell.gh("issue", "edit", str(partner), "--remove-label", rules.IN_PROGRESS)
+    # The owner is told of each number the keeper moved once the feature is live, and before `shipped` is posted,
+    # so that a close cut short files it when it is run again, and only once (#261). The keeper's module reads this
+    # one, so it is brought in here and not above.
+    from sitework import keeper
+
+    first = (stands[-1].get("mergeCommit") or {}).get("oid", "")
+    told = keeper.file_ruling(options.issue, said(options.issue), f"{first}^", merge)
+    if told:
+        print(told)
     print(post(options.issue, "shipped", text))
     shell.gh("issue", "close", number)
     shell.gh("issue", "edit", number, "--remove-label", rules.IN_PROGRESS)
