@@ -171,13 +171,13 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  508,573 bytes, 41,427 under the limit; the root is 359,547, History 90,295,
-  Baseline 139,405, Search 60,545, How it works 68,898, For agents 51,282, and
+  508,713 bytes, 41,287 under the limit; the root is 359,687, History 90,303,
+  Baseline 139,562, Search 60,545, How it works 68,991, For agents 51,282, and
   the not-found page 47,627, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,190 bytes, 48,810 under the limit. Those rows are invented because no
+  is 501,330 bytes, 48,670 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -206,8 +206,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,508 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,492 under the budget, and a size measured on Windows reads about
+  2026 it came to 146,536 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,464 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
