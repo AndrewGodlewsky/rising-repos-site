@@ -48,15 +48,24 @@ only where the digest points at waste, and read only that part.
 Tie every finding to something in the digest or the record, with its figure.
 Leave out one you cannot tie to either.
 
+File only a fault that cost the run time or broke a step: a command that
+failed or misled, an instruction that was wrong or missing, or a check that
+held back right work. A wish that a document were clearer is not filed. What
+the runs filed became the rules that made the workflow three times as long in
+six days, so the owner capped what a run files (#298).
+
 ## File it
 
 Write each file outside the repository's folder. Each command below is run
 as `uv run --locked python -m sitework feedback ...`.
 
-File as few issues as the findings allow, so that an agent that later works
-them works one issue and not many (the owner, 25 November 2026). Four runs on
-that day filed 22 open issues between them, and one of them filed as an issue
-of its own the question its idea, #35, already put to the owner.
+File one new issue at most, besides the run's own record (#298).
+`feedback file` refuses a second, and files nothing. So add each finding you
+can to an open issue close to it, and put the rest, the finding that cost the
+run most first, in the one new issue. A finding that fits neither is left
+out. On 25 November 2026 four runs filed 22 open issues between them, and one
+of them filed as an issue of its own the question its idea, #35, already put
+to the owner.
 
 1. `feedback list` shows the open feedback issues, and then the open
    approved ideas, marked `[idea]`. Read it before you file anything.
@@ -66,18 +75,15 @@ of its own the question its idea, #35, already put to the owner.
    script or document, or, for an idea, the same idea or the part of the
    site it changes. On an idea, `feedback add` posts the finding as the
    workflow's `note`, which the idea's own run reads as a hint.
-3. Findings of this run that concern the same part of the workflow go into
-   one issue together, each under its own heading, and not one issue each.
-   Only what no open issue holds and no other finding of this run shares a
-   part with is filed alone.
-4. What is left is new, and gets an issue:
+3. What is left is new, and goes into the run's one new issue, each
+   finding under its own heading, the one that cost the run most first:
    `feedback file --run <issue> --title "<title>" --file <file>`. Its title
    names the part of the workflow and what is wrong with it, in one plain
    line. Its body gives each finding under its own heading, beginning with
    the word Fault or the word Saving, and then says what was seen, with its
    figure, what it cost, and what to change: in the workflow's scripts, in
    its documents, or in how its agents are started.
-5. Last, one issue for the run as a whole:
+4. Last, one issue for the run as a whole:
    `feedback file --run <issue> --title "The run on #<issue>" --file <file> --digest <the digest>`.
    Its words are a few lines: how the run ended, what it cost, and the
    number of each issue you filed or added to. The digest follows them.

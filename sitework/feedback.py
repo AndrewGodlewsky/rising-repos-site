@@ -34,6 +34,13 @@ links the two and a reader of either finds the other."""
 SEEN_AGAIN = "Seen again in the run on #{run}."
 """The first line of the comment that adds a finding to an issue, for the same reason."""
 
+AT_MOST = 1
+"""How many new issues a run's look back files, besides the run's own record. From 24 to 29 November 2026 the runs
+filed 129 issues, a look back up to four of them, and most became new rules: the workflow's document grew from 283
+lines when it was written on 23 November to 913 at its longest, and its scripts from 2,875 lines of Python to 6,430.
+So the owner capped what a run files (#298). A finding beyond it is added to an open issue close to it, or left
+out."""
+
 
 def read_text(path: Path) -> str:
     """A file's words, whichever of the encodings a shell on Windows writes with `>` it is in, and with the ends
@@ -69,6 +76,22 @@ def ideas() -> list[dict]:
     return sorted(found, key=lambda there: there["number"])
 
 
+def filed_by(run: int) -> list[dict]:
+    """The open issues with the label that this run filed already: each whose body ends with the run's line, and
+    that was opened since the run's issue was last picked up, which is when this run began. An earlier run of the
+    same issue, before it was stopped and taken up again, filed its own. The run's record is closed as soon as it
+    is filed, so it is never among them. GitHub writes each moment as UTC in one form, so they compare as text."""
+    picked = issue.of_kind(issue.comments(run, issue.owner()), "picked up")
+    began = picked[-1]["created_at"] if picked else ""
+    asked = ("--label", rules.FEEDBACK, "--state", "open", "--limit", "1000", "--json", "number,body,createdAt")
+    line = FROM.format(run=run)
+    return [
+        there
+        for there in shell.gh_json("issue", "list", *asked)
+        if there["body"].rstrip().endswith(line) and there["createdAt"] >= began
+    ]
+
+
 def show(options: argparse.Namespace) -> int:
     """Print what is already filed, and then the open approved ideas, so that the look back adds a finding to an
     issue or an idea it is close to, and files as few issues as it can."""
@@ -85,10 +108,24 @@ def show(options: argparse.Namespace) -> int:
 def file(options: argparse.Namespace) -> int:
     """Open a new issue with the label, and print its address. Its body is the file's words, then the digest when
     one is given, as `sitework digest` printed it, then the line that names the run. Both files are read before
-    GitHub is asked anything, so that a file which cannot be read opens no issue."""
+    GitHub is asked anything, so that a file which cannot be read opens no issue.
+
+    A finding is refused once the run has filed `AT_MOST` of them, and nothing is opened (#298). The run's record
+    is never refused: it holds the digest, and filing it is how a run ends."""
     parts = [read_text(options.file).strip()]
     if options.digest:
         parts.append(read_text(options.digest).strip())
+    else:
+        already = filed_by(options.run)
+        if len(already) >= AT_MOST:
+            numbers = ", ".join(f"#{there['number']}" for there in already)
+            print(
+                f"feedback: the run on #{options.run} has filed {numbers} already, and a run files {AT_MOST} new issue "
+                "at most (#298), so nothing was filed. Add the finding to an open issue it is close to with "
+                "`feedback add`, or leave it out.",
+                file=sys.stderr,
+            )
+            return 1
     body = "\n\n".join([*parts, FROM.format(run=options.run)]) + "\n"
     labelled = ("--title", options.title, "--label", rules.FEEDBACK)
     address = shell.gh("issue", "create", *labelled, "--body-file", "-", stdin=body)
