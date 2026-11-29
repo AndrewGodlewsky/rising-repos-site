@@ -37,7 +37,7 @@ NAMES = """() => {
   return [...document.querySelectorAll('.numbers tbody th')].map(cell => {
     cell.scrollIntoView({block: 'center'});
     const link = cell.querySelector('a');
-    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
     const chars = [];
     for (let node; (node = walker.nextNode());) {
       for (let i = 0; i < node.length; i++) {
@@ -87,7 +87,10 @@ NAMES = """() => {
 }"""
 """For each of the table's names: its text, the characters of each line it is drawn on, the width of its column, and
 each line that begins inside a word, with that word measured alone in its own type; the lines its owner's slash and
-its name's first character are on, and the ink and size of each; and its link."""
+its name's first character are on, and the ink and size of each; and its link.
+
+The characters are read from the whole row header and not only from its link, so that an owner set outside the link
+is still measured, and fails the test of the whole name being one link on that assertion, not by a crash (#164)."""
 
 BACKGROUND = "() => getComputedStyle(document.body).backgroundColor"
 
