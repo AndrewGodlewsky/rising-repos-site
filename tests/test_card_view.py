@@ -112,10 +112,13 @@ BOX = """element => {
     display: look.display, edge: sides('border*Width'), padding: sides('padding*'), background: look.backgroundColor,
     corners: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => look[`border${corner}Radius`]),
     after: getComputedStyle(element, '::after').content,
+    afterPlace: (after => [after.gridColumnStart, after.gridRowStart, after.justifySelf, after.marginRight,
+                           after.fontSize])(getComputedStyle(element, '::after')),
   };
 }"""
 """How an element's own box is drawn: its display, the width of its edge and its padding on each side, its
-background, its four corners, and what its ::after draws."""
+background, its four corners, what its ::after draws, and where and at what size: its grid area's column and row,
+how it is set along the line, the room at its right, and the size of its type."""
 
 DAYS = f"""row => {{
   const box = {BOX};
@@ -586,8 +589,8 @@ class TheOpenedCardsTable(CardTest):
                 listed, _ = self.opened(width, height, cards=False)
                 carded, _ = self.opened(width, height, cards=True)
                 self.assertEqual(carded["headings"], listed["headings"])
-                if width == DESKTOP:
-                    self.assertTrue(carded["headings"], "the headings are not shown at 1440 px")
+                if width in (DESKTOP, TABLET):
+                    self.assertTrue(carded["headings"], f"the headings are not shown at {width} px")
 
     def test_in_cards_the_rows_of_an_opened_cards_table_have_the_lists_box_and_no_edge_or_corners_of_a_card(self):
         drawn = ("display", "edge", "padding", "background", "corners")
@@ -610,8 +613,10 @@ class TheOpenedCardsTable(CardTest):
                 self.assertEqual([row["after"] for row in carded["rows"]], ["none", "none"])
 
     def test_with_a_card_opened_every_card_of_the_board_keeps_its_edge_corners_grid_and_language(self):
-        """Each card is a grid, with a 1 px edge and 12 px corners, and its language after it from its data-l, as
-        the design note's "The cards" has it, the opened one too."""
+        """Each card is a grid, with a 1 px edge and 12 px corners, and its language after it from its data-l, at
+        the right of its first line, clear of the chevron, as the design note's "The cards" has it, the opened one
+        too. The list's own rule gives a row with a language the same words after it, so the language's place and
+        size are held as well as its words (#266)."""
         for width, height in self.WIDTHS:
             with self.subTest(width=width):
                 _, cards = self.opened(width, height, cards=True)
@@ -621,6 +626,7 @@ class TheOpenedCardsTable(CardTest):
                     self.assertEqual(card["edge"], ["1px"] * 4)
                     self.assertEqual(card["corners"], ["12px"] * 4)
                     self.assertEqual(card["after"], f'"{card.get("l") or ""}"')
+                    self.assertEqual(card["afterPlace"], ["language", "language", "end", "32px", "13px"])
 
 
 if __name__ == "__main__":
