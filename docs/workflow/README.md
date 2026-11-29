@@ -50,12 +50,17 @@ step here leaves a choice open.
    issue is not open, does not carry both labels, is in progress already,
    or is not an idea the schedule would take: one the owner's account wrote
    and labelled, with no branch or pull request yet. So the two routes
-   never differ on which ideas a run may claim. Its `picked up` comment says it was named by the owner. Without
-   `--claim`, it prints what it would claim and claims nothing (#218).
+   never differ on which ideas a run may claim. Its `picked up` comment
+   says it was named by the owner, and `take_up` is `named by the owner`.
+   A named idea is sorted as a new one is, and it always leads its group:
+   the sort never hands the owner's idea's claim to another (below,
+   "Sort"). Without `--claim`, it prints what it would claim and claims
+   nothing (#218).
 
-3. For a new idea, and for one taken up again that has no `sorted` comment,
-   sort first (below, "Sort"): the sort may hand the claim to another idea,
-   and the branch is the lead's, which `sitework sort` prints last as
+3. For a new idea, one the owner named among them, and for one taken up
+   again that has no `sorted` comment, sort first (below, "Sort"): the sort
+   may hand the claim to another idea, unless the owner named the claimed
+   one, and the branch is the lead's, which `sitework sort` prints last as
    `Branch:`. For an issue taken up again that was sorted, the branch is the
    one the script named. A branch that is not on GitHub yet is made as for a
    new idea.
@@ -172,9 +177,12 @@ idea is the lead, and an idea worked with it is a partner. The lead's branch,
 plan, pull request, and review are the group's, and every command after this
 stage is given the lead's number.
 
-Sort only a new idea, one `pickup` printed with `take_up` as `new`, and
-before its branch is made. An issue taken up again keeps the group it had,
-which its `facts` name as `partners`. One taken up again with no `sorted`
+Sort only a new idea, one `pickup` printed with `take_up` as `new` or as
+`named by the owner`, and before its branch is made. An idea the owner
+named leads its group, alone or with partners close to it in the code, and
+is never sent back to wait: the owner chose it for this run (#218). An
+issue taken up again keeps the group it had, which its `facts` name as
+`partners`. One taken up again with no `sorted`
 comment had its sort cut short: sort it now, before the stage its `facts`
 point to. When `sitework sort` fails partway, run it again with the same
 arguments: it does what it had not.
@@ -182,7 +190,10 @@ arguments: it does what it had not.
 1. `sitework stage sort`.
 2. Start one fresh agent, with the Agent tool's `model` set to `sonnet`. Give
    it [its brief](sort.md), the claimed idea's number, the folder of the
-   checkout, and this document's "What the run trusts". It lists the ideas
+   checkout, and this document's "What the run trusts". For an idea the
+   owner named, whose `picked up` comment says so, tell it that the claimed
+   idea leads, so that it chooses by the brief's first rule or its third,
+   and never records the group with `--lead`. It lists the ideas
    with `sitework queue`, grades each that has no grade in points with
    `sitework comment <n> graded`, chooses the group, and records it with
    `sitework sort`, which claims every idea of it. It hands back the `With:`

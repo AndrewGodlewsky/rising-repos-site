@@ -922,7 +922,7 @@ class ANamedIdea(PickupTest):
         self.label(29, "site-idea")
         code, printed = self.run_command("--claim", "--issue", "29")
         self.assertEqual((code, list(printed)), (1, ["why"]))
-        self.assertIn("approved", printed["why"])
+        self.assertIn("does not carry approved", printed["why"])
         self.assertEqual(self.shell.changes(), [])
 
     def test_a_named_issue_with_both_labels_that_another_account_wrote_is_refused_and_nothing_is_posted(self):
