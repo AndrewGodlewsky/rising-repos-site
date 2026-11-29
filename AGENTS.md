@@ -74,7 +74,8 @@ of it.
 
 ```sh
 uv sync --locked                                      # the pinned dependencies, into .venv
-uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first
+uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first, the tests side by side
+uv run --locked python -m sitework check --jobs 1     # the same, one step after another, for a machine short of memory
 uv run --locked python -m unittest discover -s tests  # the agents' tests alone. They need Node on the PATH, and Chrome
 uv run --locked python -m unittest discover -s tests -p test_page_weight.py  # one file of the agents' tests
 uv run --locked python -m unittest discover -s tests -p test_sitework_job.py -k Job  # one class, or one test by part of its name

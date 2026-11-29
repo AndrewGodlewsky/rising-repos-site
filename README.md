@@ -978,9 +978,13 @@ A pull request builds and does not deploy.
 
 **The checks.** `python -m sitework check --suite` runs the lint, the format,
 the agents' tests, and the owner's tests, the cheapest first, and stops at the
-first that fails. The owner's tests, and the agents' tests of an opened row,
-drive the Chrome that the runner's image already holds, so the job downloads
-no browser.
+first that fails. The two sets of tests run side by side, four commands at a
+time on GitHub's runner: the owner's tests as one, since they share one
+made-up site and one Chrome, and each file of the agents' tests as its own,
+the slowest first (#289). `--jobs 1`, or `SITEWORK_JOBS=1`, runs each step
+after the one before, as a machine short of memory may need. The owner's
+tests, and the agents' tests of an opened row, drive the Chrome that the
+runner's image already holds, so the job downloads no browser.
 
 A push to `main` runs them only when its tree has not been checked already
 (#293). `sitework ship` merges a pull request only when it holds the head of
