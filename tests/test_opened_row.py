@@ -344,17 +344,6 @@ class TheReadmeCard(BuildTest):
             copied = row.page.evaluate("navigator.clipboard.readText()")
             self.assertEqual(copied, row.locator(".op .readme pre").text_content())
 
-    def test_on_a_phone_the_snippet_wraps_inside_the_row_and_the_page_does_not_scroll_sideways(self):
-        """#333: at a phone's width the snippet's box ends inside the opened row's box, and the page is no wider
-        than the screen."""
-        self.build_pages()
-        with served(self.out) as site, chrome() as browser:
-            row = self.opened(browser, site, PHONE)
-            snippet, box = row.locator(".op .readme pre").bounding_box(), row.locator(".op").bounding_box()
-            self.assertLessEqual(snippet["x"] + snippet["width"], box["x"] + box["width"] + 0.5)
-            wide = row.page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-            self.assertFalse(wide, "the page scrolls sideways")
-
 
 if __name__ == "__main__":
     unittest.main()

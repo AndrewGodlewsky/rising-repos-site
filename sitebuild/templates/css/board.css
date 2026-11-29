@@ -188,7 +188,6 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
 .more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
 {# The README card's part of an opened row: its snippet wraps inside the row, in the figures' face (#333). #}
-.readme { min-width: 0; }
 .readme .snippet { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 400 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .more-days { display: block; border-collapse: collapse; font-size: 13px; }
 .more-days tbody { display: block; }
