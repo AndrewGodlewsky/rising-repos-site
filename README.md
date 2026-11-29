@@ -165,155 +165,55 @@ What every page holds to, each checked by a test in `tests/`:
   browser, the reader's choice of theme, under `theme` in `localStorage`, and
   on a board the reader's choice of the cards, under `layout`, which holds only
   the word `cards` (#227), and sends nothing anywhere.
-- **Its size.** A page, with its styles, its script, and its type, stays
-  within its limit, `page_bytes` in `limits.json`, which the keeper moves
-  (#261). Measured on 2026-11-21, without `--noindex`:
-
-  | Board | A board's page | History | Baseline | How it works | The not-found page |
-  | --- | --- | --- | --- | --- | --- |
-  | The data contract's example, 5 rows | 95,658 bytes | 73,639 bytes | 78,655 bytes | 74,574 bytes | 69,538 bytes |
-  | 316 made-up rows, each description the longest the contract allows (350 characters) and holding characters that escaping lengthens, and each row's reason the longest the site has written, 200 bytes | 479,955 bytes | | | | |
-  | `site-data/` on 2026-11-21: the root, 264 rows, and the longest board, 12 August 2026, 475 rows | 307,030 and 476,623 bytes | 105,363 bytes | 137,974 bytes | | |
-
-  The four faces are 34,964 bytes of every page. The script is 1,264 bytes
-  where it is the theme alone, 2,948 with the notice of an old board, and
-  18,573 on a board with rows, with its filters and opened rows. How it works,
-  with its flow diagram, is 91,798 bytes on `site-data/` of 27 November 2026,
-  13,457 more than its prose and drawing were, and its script, the theme and
-  its examples, is 2,623 bytes. The diagram's rules are in that page alone, so
-  every other page came out 1,114 bytes lighter, as the drawing's rules went
-  (#214). A made-up row
-  above is 1,226 bytes of markup, and a row of `typical_rows` in the test
-  about 800. What an opened row shows beyond its line is in `history.json`,
-  not in the page, every word and figure of it written by the build: 489,926
-  bytes, 74,788 gzipped, for the longest history in `site-data/`, 20 August
-  2026, which a reader's first opening of a row fetches. The notes on the stylesheet and the
-  scripts are Jinja comments, which no page carries: as CSS and JS comments
-  they took 9,531 bytes of a board's page. Three fixes of 23 November 2026
-  have since added 29 bytes to every page, and 2 more to a board with rows.
-  Stacking an opened row's board days on a phone (#27) added 264 to every
-  page, in the stylesheet, and 306 more to a board with rows, in the script.
-  Latest in a phone's day bar (#28) added 358 to every page, in the
-  stylesheet, and 54 more to an earlier board's page, in its link. Choosing
-  a dot of Baseline's chart by a tap, a key, or its name (#29) added 279 to
-  every page, in the stylesheet, and 2,574 more to Baseline, in its script and
-  its field. So the example's root is now 96,896 bytes, its Baseline 82,159,
-  and the page of the 316 made-up rows 481,193. The mark that a row's name
-  leaves the site (#30) added 125 bytes to every page, in the stylesheet, and
-  38 to each row, in its link's new tab and title: the example's root is now
-  97,211 bytes, and the page of the 316 made-up rows 493,326. The star
-  bands as a grid on a phone (#32) added 324 bytes to every page, in the
-  stylesheet: the heaviest board day of `site-data/`, 12 August 2026, came
-  to 496,414 bytes on 25 November 2026, 3,586 under the limit. The line that
-  names what matches nothing, and its button that clears the view (#33),
-  added 227 bytes to every page, in the stylesheet, and 980 more to a board
-  with rows, in its script and its markup: the page of the 316 made-up rows
-  is now 494,857 bytes, and the heaviest board day 497,621, 2,379 under the
-  limit. Setting "own pace" beside its line on a phone (#34) added 194 bytes
-  to every page, in the stylesheet, and 16 more to Baseline, in its markup:
-  the heaviest board day is now 497,815 bytes, 2,185 under the limit.
-  Shading an opened row's gain through its daily counts, and naming it above
-  its line (#89), added 72 bytes to every page, in the stylesheet, and 430
-  more to a board with rows, in its script: the heaviest board day is now
-  498,317 bytes, 1,683 under the limit. Drawing History's empty boards as
-  quiet cells with a dashed edge, and naming them and a day with no board in
-  the legend (#91), added 419 bytes to every page, in the stylesheet, and 3
-  more to History: the heaviest board day is now 498,736 bytes, 1,264 under
-  the limit. Setting each owner in Baseline's table on a line of its own on a
-  phone (#147) added 190 bytes to every page, in the stylesheet, and 4,277
-  more to Baseline, in its markup, 13 bytes a line: the heaviest board day is
-  now 498,926 bytes, 1,074 under the limit. The card tags, the canonical
-  address, and each page's own description (#35) added about 690 bytes to
-  every page, in its head, by `sitework weigh` on 26 November 2026: the
-  heaviest board day is now 499,614 bytes, 386 under the limit, and the root
-  gzipped at level 6 is 140 bytes more. The "For agents" link in the site's bar
-  (#178) added 38 bytes to every page, by `sitework weigh` on 26 November 2026,
-  and 13 to the root gzipped: the heaviest board day is now 499,652 bytes, 348
-  under the limit. Its page, `/for-agents/`, is 75,358 bytes. Keeping the
-  filters and the order in the links to other board days (#148) added 263
-  bytes to a board with rows, in its script, by `sitework weigh` on 27
-  November 2026, and 99 to the root gzipped: the heaviest board day is now
-  499,915 bytes, 85 under the limit, so the next change that adds to every
-  board with rows needs a saving first.
+- **Its size.** A page, with its styles, its script, and its type, stays within
+  its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
-  raised the limit from 410,000, which the 316 made-up rows had reached at
-  381,378 bytes, to 500,000. The owner raised it to 550,000 on 27 November 2026
-  (#184), so that the features waiting on it fit: by `sitework weigh` that
-  day, the heaviest board day, 499,915 bytes, has 50,085 left, and the 316
-  made-up rows of the owner's sentence 29 come to 494,213. The count of the
-  "Most often" order (#186) added 819 bytes to a board with rows, in its
-  script and its stylesheet, and 266 to every other page, by `sitework weigh`
-  on 27 November 2026, and 202 to the root gzipped: the heaviest board day is
-  now 500,734 bytes, 49,266 under the limit. Setting Baseline's rank marks
-  at the size its chart is drawn (#187) added 62 bytes to every page, in the
-  stylesheet, and 3,429 more to Baseline, in its script, by `sitework weigh`
-  on 27 November 2026, and 16 to the root gzipped: the heaviest board day is
-  now 500,796 bytes, 49,204 under the limit. Moving the board's search into
-  the day bar from 768 px up (#213) added 658 bytes to every board, in its
-  markup, its script, and its stylesheet, and 234 to every other page, in the
-  stylesheet, by `sitework weigh` on 27 November 2026, and 173 to the root
-  gzipped: the heaviest board day is now 501,454 bytes, 48,546 under the
-  limit. The cards (#227) added 4,493 bytes to a board with rows, in its
-  switch, its script, and its stylesheet, and nothing to any other page, by
-  `sitework weigh` on 28 November 2026, and 761 to the root gzipped: the
-  heaviest board day is now 504,833 bytes, 45,167 under the limit. They add
-  nothing to a row. The line of an opened row's older boards (#221) added 376
-  bytes to a board with rows, in its script, and nothing to any other page, by
-  `sitework weigh` on 28 November 2026, and 99 to the root gzipped: the
-  heaviest board day is now 505,209 bytes, 44,791 under the limit. It adds
-  nothing to a row: its words are in the board day's `history.json`. Page-scoping
-  the stylesheet to the rules each kind of page uses (#245) cut 8,011 bytes from
-  every board (1,451 gzipped on the root), 21,418 from History, 19,895 from
-  Baseline, 23,202 from How it works, 24,554 from For agents, and 24,679 from
-  the not-found page: the heaviest board day is now 497,198 bytes, 52,802 under
-  the limit. Showing each row's language in list view, clamping long language
-  names in cards (#235), surfacing the score multiple on closed pace cells
-  (#236), and adding a visible loading state while `history.json` is in flight
-  (#237) added 6,019 bytes to the heaviest board day (now 503,462 bytes, 46,538
-  under the limit) and 859 to the root gzipped (now 87,834). Past about 500 real
-  rows, a long board's later rows in a second file is the next step.
-  [RisingRepos#64](https://github.com/AndrewGodlewsky/RisingRepos/issues/64)
-  is where the limits that a longer board meets are weighed.
+  raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
+  2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
+  `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
+  508,573 bytes, 41,427 under the limit; the root is 359,547, History 90,295,
+  Baseline 139,405, Search 60,545, How it works 68,898, For agents 51,282, and
+  the not-found page 47,627, each far under it. On the board the size tests
+  make up, 316 made-up rows, each description the longest the contract allows
+  (350 characters) and holding characters that escaping lengthens, and each
+  row's reason the longest the site has written, 200 bytes, the heaviest page
+  is 501,190 bytes, 48,810 under the limit. Those rows are invented because no
+  published board is as long as the contract lets one be, and the test errs
+  heavy so that a change is judged by more than the boards there are. A gzipped
+  size measured on Windows reads about 2% lower than the workflow's.
+
+  The four faces are about 35,000 bytes of every page. The script is 1,264
+  bytes where it is the theme alone, 2,948 with the notice of an old board, and
+  18,573 on a board with rows, with its filters and opened rows. What an opened
+  row shows beyond its line is in `history.json`, not in the page, every word
+  and figure of it written by the build: 489,926 bytes, 74,788 gzipped, for the
+  longest history in `site-data/`, 20 August 2026, which a reader's first
+  opening of a row fetches. The notes on the stylesheet and the scripts are
+  Jinja comments, which no page carries. Markup added to a board's row is added
+  once for every row, so measure before and after with `sitework weigh`. Past
+  about 500 real rows, a long board's later rows in a second file is the next
+  step.
+  [RisingRepos#64](https://github.com/AndrewGodlewsky/RisingRepos/issues/64) is
+  where the limits that a longer board meets are weighed.
 - **The root on the wire.** The site eval gives the root a budget of 100,000
-  transferred bytes in each of its two profiles, phone and desktop
-  (see `limits.json`, under `eval`), and the root of 21 November 2026, 264 rows,
-  takes 80,871 bytes gzipped at level 6. A test in
-  `tests/test_page_weight.py` fills the newest board with 713 invented rows,
-  gzips the built root at level 6, and checks the result against its budget,
-  `root_gzipped_bytes` in `limits.json`. `sitework weigh` builds that root
-  from the code before a change and after it, with the rows each side's own
-  test makes, and prints both figures with the zlib that packed them, so a
-  change measures it there (#120). It has been a budget of its own, 150,000,
-  since
-  [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199),
-  and the owner raised it to 155,000 on 27 November 2026 (#184), so that the
-  two-day gain #90 sets under each row fits: with it, the root came to
-  150,368 bytes with zlib 1.3.1, by the measure on #90.
-  On 2026-11-22 it came to 144,789 bytes with zlib 1.3.1, which the workflow's
-  Python uses, and 141,600 with the zlib-ng that Python 3.14 uses on Windows,
-  so a size measured on Windows reads about 2% low. With an opened row's
-  board days stacked on a phone (#27) it came to 141,793 on Windows on
-  2026-11-24, 183 more than without them, and with Latest in a phone's day
-  bar (#28) to 141,841, 48 more, and with the choosing of a dot of Baseline's
-  chart (#29) to 141,927, 86 more, and with the mark that a row's name leaves
-  the site (#30) to 142,441, 514 more, and with the star bands as a grid on
-  a phone (#32) to 142,508 on 2026-11-25, 67 more, and with the line and
-  the button for a view that matches nothing (#33) to 142,806, 298 more. With
-  the count of the "Most often" order (#186) it came to 143,579 on Windows on
-  2026-11-27, 190 more than the same day's 143,389 without it. With the
-  search in the day bar (#213) it came to 143,769 on Windows on 2026-11-27,
-  174 more than the same day's 143,595 without it. With the cards (#227) it
-  came to 144,325 on Windows on 2026-11-28, 750 more than the same day's
-  143,575 without them. With the line of an opened row's older boards (#221)
-  it came to 144,417 on Windows on 2026-11-28, 92 more. The
-  type takes about
-  28,000 of those bytes. Before the notes on the stylesheet and the scripts
-  became Jinja comments the root came to 149,615. Each invented row carries
-  105 characters of description in random letters, which pack worse than a
-  real description's words, so the test errs on the heavy side. Its numbers
-  are drawn to the spread of formula 2's rows to 14 November 2026, which
-  `typical_numbers` in the test gives. The count is formula 2's longest board
-  so far, 475 rows, raised by half for boards still to come
+  transferred bytes in each of its two profiles, phone and desktop (see
+  `limits.json`, under `eval`). A test in `tests/test_page_weight.py` fills the
+  newest board with 713 invented rows, gzips the built root at level 6, and
+  checks the result against its budget, `root_gzipped_bytes` in `limits.json`,
+  which is 155,000:
+  [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
+  set it at 150,000, and the owner raised it on 27 November 2026 (#184).
+  `sitework weigh` builds that root from the code before a change and after it,
+  with the rows each side's own test makes, and prints both figures with the
+  zlib that packed them, so a change measures it there (#120). On 29 November
+  2026 it came to 146,508 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,492 under the budget, and a size measured on Windows reads about
+  2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
+  carries 105 characters of description in random letters, which pack worse
+  than a real description's words, so the test errs on the heavy side. Its
+  numbers are drawn to the spread of formula 2's rows to 14 November 2026,
+  which `typical_numbers` in the test gives. The count is formula 2's longest
+  board so far, 475 rows, raised by half for boards still to come
   ([AndrewGodlewsky/RisingRepos#122](https://github.com/AndrewGodlewsky/RisingRepos/issues/122)).
 
 ### The design note

@@ -290,6 +290,10 @@ that builds, and the agent does not (#165).
 - **The docs in the same change**: what README.md says about the part that
   changed, the design note when the look changes, and STYLE.md when the
   change adds a value or a kind of part the guide does not have.
+  A change to a page's weight replaces the measurement under README.md's "Its
+  size" and "The root on the wire" with what `sitework weigh` prints for the
+  change, and its date, and adds no line of its own about the feature, since
+  the pull request and its plan hold what each feature added (#121).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>` for every idea of
   the group. Read each before it is pushed.
 - **Stay in the plan.** A change of scope edits the plan's comment first, and
