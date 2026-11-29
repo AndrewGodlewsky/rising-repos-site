@@ -50,9 +50,10 @@ the same from one week to the next."""
 STAGES = ("shape", "build", "check", "review", "ship", "confirm", "mend")
 """The stages of a run that an issue can stop at, in the order a run meets them (docs/workflow-plan.md, section
 14). `stop` takes one of them, and the digest tells a run's stages apart by them. A run meets `mend` only when
-`confirm` failed because of the change, since the fault is mended once before the site is put back. It is a stage
-of its own so that an issue whose mend failed stops at `mend`, and so that the digest shows what a mend cost
-apart from what the feature cost."""
+`confirm` failed on numbers of the eval that the keeper weighs, and on nothing else: any other failure the change
+caused is put back at once, and a fresh run tries the fix (#297). It is a stage of its own so that an issue the
+keeper's talk stops after the merge stops at `mend`, and so that the digest shows what a mend cost apart from
+what the feature cost."""
 
 FIRST_LINE = "Site workflow: "
 KINDS = (

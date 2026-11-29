@@ -369,17 +369,20 @@ def facts(taken: Taken, pulls: list[dict]) -> dict:
     """What the issue, its comments, and its pull requests show of how far the feature came, for the agent to
     find the stage to carry on from.
 
-    The newest pull request alone does not say whether a mend was tried, or whether the site was put back.
-    `standing` is how many of the feature's merges are on main with no revert after them: one is the feature,
-    and two the feature and its mend. `reverted` is whether the feature was merged and nothing of it stands,
-    which is a site that was put back. `keeper` is how far the talk with the keeper came: its rounds, the newest
-    verdict, whether a request waits, the numbers granted, and what the run does next. A run talking to the
-    keeper may mend once for each way the keeper names, bounded by the rounds, so the number of mends alone no
-    longer says when a run is done (#261)."""
+    The newest pull request alone does not say whether the site was put back, or how often. `standing` is how
+    many of the feature's merges are on main with no revert after them. `reverted` is whether the feature was
+    merged and nothing of it stands, which is a site that was put back. `reverts` names the merge commit of each
+    revert that put it back, oldest first. A Confirm that failed because of the change is put back at once, and
+    a fresh run then tries the fix once, so one revert leaves a retry to make, which undoes the newest of these
+    merges on the feature's branch, and a second stops for the owner (#297). `keeper` is how far the talk with
+    the keeper came: its rounds, the newest verdict, whether a request waits, the numbers granted, and what the
+    run does next. A run talking to the keeper may mend once for each way the keeper names, bounded by the
+    rounds, so the number of merges alone does not say when a run is done (#261)."""
     plans, reviews = issue.of_kind(taken.said, "plan"), issue.of_kind(taken.said, "review")
     ours = issue.feature(pulls, taken.issue["number"])
     newest = ours[-1] if ours else None
     standing = issue.standing_among(pulls, taken.issue["number"])
+    put_back = [pull for pull in issue.revert(pulls, taken.issue["number"]) if pull["state"] == "MERGED"]
     return {
         "labels": issue.labels(taken.issue),
         "plan": {"exists": bool(plans), "verdict": plan_verdict(plans[-1]["body"]) if plans else None},
@@ -390,6 +393,7 @@ def facts(taken: Taken, pulls: list[dict]) -> dict:
         "merged": bool(newest and newest["state"] == "MERGED"),
         "standing": len(standing),
         "reverted": not standing and any(pull["state"] == "MERGED" for pull in ours),
+        "reverts": [pull["mergeCommit"]["oid"] for pull in put_back],
         "keeper": keeper.status(taken.said),
     }
 
@@ -445,8 +449,9 @@ def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
 
     Whether the site is healthy is asked before anything new is started, and before an issue in flight that
     is not yet on the site is carried on. A feature that is live is taken up again whatever the site's health:
-    the fault may be its own, and the run that mends it or puts the site back is this one. Asked first of all,
-    a feature that broke the site eval and lost its run would have kept every later run from starting.
+    the fault may be its own, and the run that puts the site back, or mends it for the keeper, is this one.
+    Asked first of all, a feature that broke the site eval and lost its run would have kept every later run from
+    starting.
 
     Before any of that, nothing starts while a run is still at work: features go one at a time, and the next
     waits until the one before has wholly ended, its look back with it.

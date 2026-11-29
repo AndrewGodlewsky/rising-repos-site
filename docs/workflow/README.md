@@ -10,10 +10,10 @@ decides whatever a script can, and each is run as
 `uv run --locked python -m sitework <command>`, written below as
 `sitework <command>`.
 
-A run works one idea. It ends when the issue is closed or stopped and its
-look back is done, and a schedule starts the next issue, with a fresh agent,
-once no run is at work. The owner dropped the grouping of ideas on 29
-November 2026, since no run had formed a group (#296).
+A run works one idea. It ends when the issue is closed, stopped, or put back
+for a retry, and its look back is done, and a schedule starts the next issue,
+with a fresh agent, once no run is at work. The owner dropped the grouping of
+ideas on 29 November 2026, since no run had formed a group (#296).
 
 [The plan](../workflow-plan.md) says why each part is so. Read it only when a
 step here leaves a choice open.
@@ -332,82 +332,104 @@ when every one holds.
    the test that would catch it. The look back files both. Then
    `sitework close <issue> --file <file>`, which posts it, closes the issue,
    and removes the feature's branch on GitHub and in the checkout.
-3. When the live site or the eval fails because of the change, mend it
-   (below). The owner is not asked first. The mend is the run's try at
-   fitting: when the mend's own Confirm still fails only on numbers of the
-   eval whose tier is `keeper`, ask the keeper, where the site would
-   otherwise be put back (Mend, step 8).
-4. A result that measured nothing is no failure of the change, and calls
-   for no mend: a deploy that is `not uploaded` or `not finished`, or an
-   eval that ended `cancelled` or `skipped`. Run the command again. When
-   it still does not settle, stop for the owner.
-5. A failure on something the change cannot have caused calls for no mend
-   either: a number the change does not touch, measured on a slow runner,
-   or a fault in a part of a page the change left alone. Measure once
-   more: `gh run rerun <the eval's run>` for the eval, and then
-   `sitework confirm <issue>` again. When it fails the same way twice,
-   leave the feature live, and stop for the owner with what was measured.
-
-## Mend
-
-Only after a Confirm that failed because of the change. The feature is live
-with a fault in it, and one mend is tried, or, for a run talking to the
-keeper, one for each way the keeper names. It has fewer steps than the
-feature had: the plan stands, and nothing is shaped again. The fault stays
-live while it is mended.
-
-1. `sitework stage mend`. Find the fault from what `confirm` printed: the
-   owner's test that failed on the live site, or the eval's number that is
-   over its limit, which `gh run view <the eval's run> --log` gives.
-2. When a reader cannot read the board at all, because the root does not
-   load or shows no row of a board that has rows, put the site back at
-   once (step 7).
-3. On the feature's own branch, with `origin/main` merged into it, write a
-   test that fails for the fault, where a test can show it, and then the
-   fix. Stay in the plan.
-4. `sitework check --issue <issue>`, push, and open a second pull request
-   from that branch, named for what was wrong, with `Refs #<issue>`. Wait
-   for its job.
-5. Ask the reviewer that read the feature, or a fresh one when that one is
-   gone, to read the mend alone ([its brief](reviewer.md), under "A mend").
-   The ship script wants a review that names the mend's own commit.
-6. `sitework ship <issue>`, and then `sitework confirm <issue>`, which
-   follows the mend's deploy. On exit 0 go on as Confirm's step 2 has it,
-   and say in the "Shipped" note what was mended.
-7. Put the site back when the mend did not put the fault right: its own
-   Confirm failed, other than only on numbers of the eval whose tier is
-   `keeper` (step 8), the cause cannot be found, or the fix would leave the
-   plan. `sitework revert <issue>` reverts every merge of the feature that
-   stands, the mend's with it. Wait for that pull request's job, then
+3. When the live site or the eval fails because of the change, put the site
+   back at once. The owner is not asked first, and the fault is not mended
+   while it is live: readers have the working site back first, and a fresh
+   run tries the fix (the owner, 29 November 2026, #297).
+   `sitework revert <issue>` reverts every merge of the feature that
+   stands. Wait for that pull request's job, then
    `sitework ship <issue> --revert`, and
    `sitework confirm <issue> --revert`, which follows the revert's own
    deploy. The revert's pull request has to hold the revert and nothing
    else: when `main` moves before it merges, merge `origin/main` into its
    branch and add nothing. `ship` removes that branch, on GitHub and in the
-   checkout, once the pull request has merged. Then stop for the owner,
-   with `--stage mend`, and say what was seen.
-8. When the mend's own Confirm failed only on numbers of the eval whose tier
-   in `limits.json` is `keeper`, and a reader can still read the board, ask
-   the keeper in the place of step 7 (below, "The keeper"). A failure on a
-   floor, the eval's accessibility, or on the owner's `requests` goes to
-   step 7: the keeper can grant neither, and the fault would stay live. The eval measures only the live site, so each way
-   the keeper names is one more mend, from step 3 on, deployed and counted
-   as a round. A grant lands as a pull request that changes `limits.json`,
-   which goes from step 4 on as a mend does: the eval runs on it, against
-   the live site, and `sitework confirm` follows its deploy. A `refuse`, an
-   `owner`, or a fifth round with no grant stops for the owner, with
-   `--stage mend`, and reverts nothing: the feature stays live.
+   checkout, once the pull request has merged.
+4. After the issue's first revert, write what failed in a file, with what
+   `confirm` printed of it and where the fault seems to lie, and post it:
+   `sitework comment <issue> reverted --file <file>`. The issue keeps
+   `in-progress`, so the next run takes it up first, and tries the fix
+   (below, "A retry"). Go on to the look back, and end the run there. After
+   a second revert, which is a retry's, stop for the owner with
+   `--stage confirm`, and say what was seen.
+5. A failure only on numbers of the eval whose tier in `limits.json` is
+   `keeper`, while a reader can still read the board, is not put back: the
+   change does not fit, and that is the keeper's to weigh. Mend it (below).
+   A failure on a floor, on the eval's accessibility, or on the owner's
+   `requests` is put back as step 3 has it: the keeper can grant none of
+   them, and the fault would stay live.
+6. A result that measured nothing is no failure of the change, and calls
+   for no revert: a deploy that is `not uploaded` or `not finished`, or an
+   eval that ended `cancelled` or `skipped`. Run the command again. When
+   it still does not settle, stop for the owner.
+7. A failure on something the change cannot have caused calls for no
+   revert either: a number the change does not touch, measured on a slow
+   runner, or a fault in a part of a page the change left alone. Measure
+   once more: `gh run rerun <the eval's run>` for the eval, and then
+   `sitework confirm <issue>` again. When it fails the same way twice,
+   leave the feature live, and stop for the owner with what was measured.
+
+## Mend
+
+Only after a Confirm that failed only on numbers of the eval whose tier is
+`keeper`, while a reader can still read the board (Confirm, step 5). The
+feature is live, and the mend is the run's try at fitting before it asks the
+keeper, as "The keeper" below has it: ask only after a measured attempt. The
+plan stands, and nothing is shaped again. The fault stays live while it is
+mended.
+
+1. `sitework stage mend`. Find the number that is over its limit, which
+   `gh run view <the eval's run> --log` gives.
+2. On the feature's own branch, with `origin/main` merged into it, write a
+   test that fails for the fault, where a test can show it, and then the
+   fix. Stay in the plan.
+3. `sitework check --issue <issue>`, push, and open a second pull request
+   from that branch, named for what was wrong, with `Refs #<issue>`. Wait
+   for its job.
+4. Ask the reviewer that read the feature, or a fresh one when that one is
+   gone, to read the mend alone ([its brief](reviewer.md), under "A mend").
+   The ship script wants a review that names the mend's own commit.
+5. `sitework ship <issue>`, and then `sitework confirm <issue>`, which
+   follows the mend's deploy. On exit 0 go on as Confirm's step 2 has it,
+   and say in the "Shipped" note what was mended.
+6. When the mend's own Confirm fails on anything else, put the site back,
+   as Confirm's steps 3 and 4 have it. `sitework revert` reverts the mend's
+   merge with the feature's.
+7. When it still fails only on numbers of the eval whose tier is `keeper`,
+   ask the keeper (below, "The keeper"). The eval measures only the live
+   site, so each way the keeper names is one more mend, from step 2 on,
+   deployed and counted as a round. A grant lands as a pull request that
+   changes `limits.json`, which goes from step 3 on as a mend does: the
+   eval runs on it, against the live site, and `sitework confirm` follows
+   its deploy. A `refuse`, an `owner`, or a fifth round with no grant stops
+   for the owner, with `--stage mend`, and reverts nothing: the feature
+   stays live.
+
+## A retry
+
+A fresh run's try at the fix, after the site was put back once (#297). The
+plan stands, and nothing is shaped again. The run marks it as Build, and
+goes on from there as for the feature.
+
+1. `sitework stage build`. On the feature's branch, with `origin/main`
+   merged into it, undo the revert, which brings the change back:
+   `git revert -m 1 --no-edit <the newest commit that reverts names>`.
+2. Read the issue's `reverted` comment for what failed. Write a test that
+   fails for the fault, where a test can show it, and then the fix. Stay in
+   the plan: a fix that would leave it stops for the owner, as Build has
+   it.
+3. Go on from Check. The pull request is a new one from the same branch,
+   and the reviewer reads the whole change, since `main` holds none of it.
 
 A run that takes the issue up again reads the `facts` that
 `sitework pickup` printed. `standing` is how many of the feature's merges
-are on `main` with no revert after them: one is the feature, and two the
-feature and its mend. With two the mend is in, and what is left is step 6's
-Confirm, or step 7 when that fails. A second mend is never tried, except by a
-run talking to the keeper, whose mends are bounded by the five rounds:
-`keeper` says how far that talk came, and its `next` what is left. With
-`reverted` true the site was put back, and what is left is to stop for the
-owner. A feature that is live is taken up again whatever the site's health,
-since the fault may be its own.
+are on `main` with no revert after them. With one or more the feature is
+live, and what is left is the newest merge's Confirm, or the keeper's next
+round: `keeper` says how far that talk came, and its `next` what is left. A
+feature that is live is taken up again whatever the site's health, since
+the fault may be its own. With `reverted` true the site was put back, and
+`reverts` names the merge of each revert, oldest first. With one, what is
+left is the retry. With two, the retry failed too: stop for the owner,
+unless the owner's answer to a stop says to try again.
 
 ## Look back
 
@@ -450,7 +472,7 @@ follows [its brief](keeper.md). It costs nothing until a limit is met.
 - **What may be asked for.** A number of `limits.json` that the work cannot
   fit. The keeper never lowers a floor, and answers `owner` for a number of
   the tier `owner`, so before the merge either stops for the owner, and
-  after it either is put back (Mend, step 7). A rule of STANDARDS.md that is
+  after it either is put back (Confirm, step 3). A rule of STANDARDS.md that is
   not in the file is no request: work that cannot keep one stops for the
   owner, as it always did.
 - **The request.** One file, with three headings in this order.
@@ -512,8 +534,8 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 | Check | The only way past a failing check is to loosen it: a size test is asked of the keeper first, and stops when it refuses or answers `owner`, or when a fifth round ends with no grant. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time |
 | Review | The verdict is still `changes needed` after the one second look |
 | Ship | A condition of the merge does not hold, and the run cannot make it hold inside the plan |
-| Confirm | A result that measured nothing does not settle. The live site or the eval failed twice on something the change did not cause |
-| Mend | The one mend did not put the fault right, or a reader cannot read the board. The site is put back first. A fault only on numbers of the eval whose tier is `keeper` is asked of the keeper instead, and its refusal, its `owner`, or a fifth round with no grant stops the run with the feature left live |
+| Confirm | A result that measured nothing does not settle. The live site or the eval failed twice on something the change did not cause. A retry failed because of the change, and the site was put back a second time |
+| Mend | The keeper refused room or answered `owner`, or a fifth round ended with no grant. The feature stays live |
 | Any | A security control refused an action. Look for no way round it. The harness stopped the same command three times in a row |
 
 To stop: push the work, so that nothing is lost. Write one file that says

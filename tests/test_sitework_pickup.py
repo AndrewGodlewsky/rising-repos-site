@@ -718,6 +718,7 @@ class WhatItPrints(PickupTest):
                 "merged": False,
                 "standing": 0,
                 "reverted": False,
+                "reverts": [],
                 "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
@@ -744,6 +745,7 @@ class WhatItPrints(PickupTest):
                 "merged": True,
                 "standing": 1,
                 "reverted": False,
+                "reverts": [],
                 "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
@@ -783,6 +785,31 @@ class WhatItPrints(PickupTest):
                 self.answers["gh pr list"] = pulls
                 facts = self.run_command()[1]["facts"]
                 self.assertEqual((facts["merged"], facts["standing"], facts["reverted"]), expected)
+
+    def test_the_facts_name_each_merge_that_put_the_site_back_so_that_only_the_first_is_tried_again(self):
+        # After a Confirm that failed because of the change, the site is put back at once and a fresh run tries
+        # the fix once, and a second failure stops for the owner (#297). The retry undoes the newest of these
+        # merges on the feature's branch, which brings the change back.
+        self.only(29)
+        self.label(29, "site-idea", "approved", "in-progress")
+        self.answers[COMMENTS % 29] = [said("Site workflow: picked up\n\nBranch: agent/29-baseline-chart")]
+        feature, retry = (
+            merged(41, "agent/29-baseline-chart", "20:00:00"),
+            merged(44, "agent/29-baseline-chart", "22:00:00"),
+        )
+        first, second = merged(42, "agent/29-revert", "21:00:00"), merged(45, "agent/29-revert", "23:00:00")
+        cases = {
+            "never put back": ([feature], []),
+            "put back once": ([feature, first], [first["mergeCommit"]["oid"]]),
+            "put back after the retry as well": (
+                [feature, first, retry, second],
+                [first["mergeCommit"]["oid"], second["mergeCommit"]["oid"]],
+            ),
+        }
+        for case, (pulls, expected) in cases.items():
+            with self.subTest(case):
+                self.answers["gh pr list"] = pulls
+                self.assertEqual(self.run_command()[1]["facts"]["reverts"], expected)
 
 
 class Claim(PickupTest):

@@ -317,10 +317,11 @@ format, the guarded paths, and both kinds of tests.
 _Avoid_: CI, pipeline
 
 **Mend**:
-A try a run makes at putting right a feature that failed on the live site: a
-pull request of the same idea after the feature's own, with the fix. A run
-makes one, or, while it talks to the keeper, one for each way the keeper
-names.
+A try a run makes at fitting a live feature under a number of the eval that
+the keeper weighs: a pull request of the same idea after the feature's own.
+A run makes one before it asks the keeper, and one for each way the keeper
+names. Any other failure on the live site is put back, and a fresh run
+retries the change with its fix (#297).
 _Avoid_: hotfix, patch
 
 **Guarded path**:

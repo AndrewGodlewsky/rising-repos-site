@@ -546,6 +546,12 @@ words alone.
 
 ## 10. Confirm
 
+**Since.** On 29 November 2026 the owner had a failure the change caused put
+back at once, and the fix tried by a fresh run, once, with a second failure
+stopping for the owner (#297). No feature had been mended or reverted by
+then. A change that does not fit a number the keeper weighs is still mended
+live, as the keeper's talk has it. What follows is the rule before that.
+
 1. **The deploy.** Wait for the run of "Build and deploy" for the merge, and
    see that its upload ran and was not left to a newer push.
 2. **The feature, live.** Run the feature's own scenarios, and a short pass of

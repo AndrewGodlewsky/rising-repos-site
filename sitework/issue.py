@@ -223,11 +223,12 @@ def standing(number: int) -> list[dict]:
     """The feature's merged pull requests that no merged revert has undone, newest first: those that merged after
     the newest merged pull request that reverts the feature, or every one of them when no revert has merged.
 
-    A feature can have more than one merge on main. A fault seen on the live site is mended once before the site
-    is put back, and the mend is a second pull request of the same issue, so a mend that failed too leaves two
-    merges to undo. A feature that was reverted can also be landed again later, and the merge its revert undid is
-    not undone a second time. `ship --revert` merges a revert only when it holds the revert of every merge that
-    stood, so a merged revert left none of the merges before it standing.
+    A feature can have more than one merge on main. A change that does not fit a number the keeper weighs is
+    mended live, and the mend is a second pull request of the same issue, so a mend that then failed on something
+    else leaves two merges to undo. A feature that was reverted is landed again by the fresh run that retries it
+    (#297), and the merge its revert undid is not undone a second time. `ship --revert` merges a revert only
+    when it holds the revert of every merge that stood, so a merged revert left none of the merges before it
+    standing.
 
     The merged pull requests are asked for once, so that the feature's merges and its reverts are read from one
     answer."""

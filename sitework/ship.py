@@ -216,7 +216,7 @@ def delete_branch(branch: str) -> list[str]:
 
     The owner asked on 24 November 2026 that a finished run leave no branch lying about, and nothing else removes
     this one: `close` deletes a feature's branch, and it is not run for a feature that was put back. A feature's
-    own branch is not deleted here, because a mend is made on it.
+    own branch is not deleted here, because the fresh run that retries it works on it (#297).
 
     The merge is made by the time this runs, and it is not undone for a branch. So a branch that is already gone
     is no error, and a delete that is refused is a line to print and no failure. The branch in this repository

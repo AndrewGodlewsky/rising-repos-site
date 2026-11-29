@@ -4,10 +4,10 @@ the two workflows' runs, which `pickup` shares to judge whether the site is heal
 Every merge is a deploy (docs/adr/0006), so a merge is not the end of a feature: its pages have to be uploaded,
 the owner's tests have to pass on the live site, and the site eval that follows the deploy has to pass
 (docs/workflow-plan.md, section 10). This script reads each of the three and judges none of them. When one fails
-because of the change, the agent mends the fault once, and the mend's merge is followed here as the feature's
-was. When the mend fails too, or cannot be made, the agent puts the site back with `revert` before it asks the
-owner anything. The revert's merge is a deploy as well, so `--revert` reads the same three for it: the feature's
-own deploy and eval say nothing of whether the site was put back.
+because of the change, the agent puts the site back with `revert` at once, and a fresh run then tries the fix
+(#297). Only a change that does not fit a number the keeper weighs is mended live, and a mend's merge is followed
+here as the feature's was. The revert's merge is a deploy as well, so `--revert` reads the same three for it: the
+feature's own deploy and eval say nothing of whether the site was put back.
 
 The "Shipped" note gives the eval's numbers beside their limits, so what is printed holds them, and how many
 of the owner's tests ran on the live site: a run that had only "success" to go on found, downloaded, and read

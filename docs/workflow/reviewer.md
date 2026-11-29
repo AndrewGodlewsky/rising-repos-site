@@ -121,3 +121,10 @@ head, and the check's last lines. Read only the mend:
 stays inside the plan, and that a test added with it fails with the fix
 taken out. Post a review in the same form, with the mend's head as its
 commit.
+
+## A retry
+
+When the change comes back after the site was put back, read it whole, as a
+feature, since `main` holds none of it. Read the issue's `reverted` comment
+as well, and see that the fix answers what failed there, and that a test
+added with it fails with the fix taken out (#297).
