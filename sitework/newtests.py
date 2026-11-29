@@ -102,7 +102,9 @@ def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
         description="Run each test a change adds on the code before the change. Exit 0 when each fails there, or "
-        "when the change adds none, and 1 when one passes there.",
+        "when the change adds none, and 1 when one passes there. It reads the agents' tests and the owner's. A test "
+        "is added when its file, class, or name is new, so a test whose name stays and whose body changes is not "
+        "run, and is not reported (#192).",
     )
     guard.add_change(parser)
     plan = parser.add_mutually_exclusive_group()

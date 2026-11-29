@@ -215,21 +215,68 @@ plan. It is named under "Out of scope", with what became of it.
 
 1. Read the sections of README.md that AGENTS.md names for this kind of
    change.
-2. Build the site and reproduce the problem at the size of screen the issue
-   names.
+2. Build the site and reproduce the problem where the issue sees it: at the
+   size of screen it names; in the built page's head, for a change to the
+   head or to what a crawler or a link's card reads, where no screen is
+   named; on the live address, for a fault that only the live site shows;
+   and, for an idea that adds a view, by measuring the board as it is today.
+   On #35 the step had nothing to do for a change to the head, and Shape
+   read the built head in its place (#135). Then find, among the made-up
+   boards the tests build from, the one that shows the fault, or say what a
+   made-up board needs to hold to show it, and name it under "For Build",
+   since Build's tests need one. On #34 the example board in
+   `tests/fixtures/contract-example` did not show the fault, and Shape had
+   to find a row that, added to it, did (#129).
 3. Check the idea's hints against the code.
 4. Hold the idea against each standard it touches in
    [STANDARDS.md](../../STANDARDS.md), and against each record in
    [docs/adr/](../adr/README.md).
-5. Measure what the change would add to a page, against the room left:
-   `sitework weigh` builds the site before the change and after it, and
-   prints the heaviest page of each kind and the root gzipped. Build and
-   the reviewer measure with the same command, so that the plan's figures
-   and the pull request's are the same figures.
-6. Check that every figure it would show is in the data the site receives.
-7. Write the plan in the form below, and post it:
-   `sitework comment <issue> plan --file <file>`. The same command edits the
-   plan's comment when the plan changes.
+5. Make the change as a throwaway prototype. Shape writes no code in the
+   checkout, and `sitework weigh` measures by default the checkout with what
+   is not yet committed, so there is nothing there to weigh (#112). Make a
+   detached worktree in a folder outside the repository's own,
+   `git worktree add --detach <folder> HEAD`, make the change there, and
+   commit it there. The worktree shares the checkout's commits, so the
+   checkout's commands can name the prototype's commit.
+6. Find the owner's tests that read the part the idea changes, by searching
+   `owner_tests/` for it, and run them on the prototype. A test the idea
+   would make fail is the Needs the owner reason "It would change what one
+   of the owner's tests says". On #90 that reason was found only by a search
+   of `owner_tests/` that no step asked for (#143).
+7. Search the guarded paths (below) for each line the change would make
+   untrue: the standards, the decision records,
+   [owner_tests/README.md](../../owner_tests/README.md), and the rest that
+   "The guarded paths" lists. List each by its path and its lines under
+   "Guarded lines it makes untrue" in the plan, so that the owner's
+   `Allowed:` question names every one of them. On #146 the plan named two
+   files, the owner answered a narrower question than the change, and the
+   review found a fourth line (#192). Try each criterion that rests on what
+   a browser reads in a browser, on the prototype, before the plan is
+   posted: on #146 a criterion that a page not found logs no console error
+   could not hold, since Chrome logs one for every page that rightly answers
+   404 (#192).
+8. Measure what the change would add to a page, against the room left.
+   From the checkout, `sitework weigh --base <the commit before>
+   --head <the prototype's commit>` builds the site before the change and
+   after it, and prints the heaviest page of each kind and the root
+   gzipped. Build and the reviewer measure with the same command, so that
+   the plan's figures and the pull request's are the same figures. When the
+   change alters what is drawn for each row, measure what it draws over
+   every board day `site-data/` holds, and not over the newest alone: on
+   #89 the measure of the newest board printed 0 for every count, and the
+   review found six rows that overlapped on two older board days (#139). To
+   build with an earlier board day as the newest, copy `site-data/` to a
+   folder outside the checkout, and in the copy's `boards/index.json` take
+   out of `board_days` every entry before that board day's. The list is
+   newest first, and the build reads only the board days it names, so the
+   folders under `boards/days/` can stay. Then
+   `python -m sitebuild <out> --data <the copy>` builds the site as it was
+   on that board day.
+9. Check that every figure it would show is in the data the site receives.
+10. Write the plan in the form below, and post it:
+    `sitework comment <issue> plan --file <file>`. The same command edits
+    the plan's comment when the plan changes. Then remove the prototype,
+    `git worktree remove <folder>`, whatever the verdict.
 
 **The plan.** These headings, in this order. `sitework criteria` reads the
 third and the fourth, so keep their form.
@@ -261,15 +308,23 @@ The bytes it adds to a board's page and to the root, and the room left.
 ## Files
 What changes, and which section of README.md or of the design note.
 
+## Guarded lines it makes untrue
+Each line of a guarded path that the change would make untrue, by its path
+and its lines, or the word None.
+
 ## Data
 The fields it reads, and whether each is in the data contract.
 
 ## For Build
 What Build needs and Shape would otherwise only remember, so that Build
 starts from it and reads none of it again: each file the change touches,
-with the range of lines Shape read in it and what is there; how the problem
-was reproduced, as the command or the script's path; and the weights
-`sitework weigh` printed, as it printed them. On #30, Build's first ten
+with the range of lines Shape read in it and what is there; the made-up
+board that shows the fault, or what one needs to hold to show it (#129);
+how the problem was reproduced, as the command, or as the script described
+in words; and the weights `sitework weigh` printed, as it printed them.
+The plan is a public comment, and AGENTS.md bars a path on anyone's
+machine there, so a script is never given by a path outside the
+repository (#123). On #30, Build's first ten
 messages read again the lines Shape had read, and measured the weights
 again (#57). When the change adds a new kind of built file, name both lists
 that hold every file the build writes: the one in `tests/test_build.py`, and

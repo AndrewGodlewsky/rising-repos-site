@@ -91,7 +91,9 @@ def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
         description="Show that each criterion of a feature's plan has a proof that passed. Exit 0 when every one "
-        "is proven, and 1 otherwise.",
+        "is proven, and 1 otherwise. Every test a row of the table names in backticks, anywhere in the row, is a "
+        'proof, and has to pass, also in a row that says "looked at:". The words after "looked at:" prove a '
+        "criterion only when its row names no test (#192).",
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--plan", metavar="FILE", type=Path, help="a file that holds the plan")
