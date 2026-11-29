@@ -41,7 +41,40 @@ you need and no more.
    (`sitebuild/templates/site.css`), the script
    (`sitebuild/templates/filters.js`), and the owner's tests are each long.
 
-You build nothing, run no test, and change no file.
+You build nothing, run no test, and change no file, except for the one
+build that `sitework weigh` makes in "Before you grade".
+
+## Before you grade
+
+Do these for each idea you grade, and for each you would put in a group, so
+that what would stop it at Shape is found here, before a run is spent on it
+(#229, #114, #201).
+
+1. Name what the idea changes that a standard or a record rules on: what the
+   script stores in the browser, what a page requests, what a page runs, a
+   figure the data gives, or the type. Search `STANDARDS.md` and
+   `docs/adr/` for each, with words such as `stores`, `request`, and
+   `script`, and read round each line found. An idea that goes against a
+   standard or a record, or touches a guarded path, needs the owner: its
+   grade names the line, and the idea stays out of any group. On #227,
+   STANDARDS.md, B8, and its record, 0004, both said the script stores one
+   thing, and nothing before Shape found them.
+2. Check each hint the idea gives about the code against the code before
+   the grade leans on it. Two are often wrong. The stylesheet is written for
+   a phone first and widens at `@media (min-width: 768px)`, in
+   `sitebuild/templates/css/responsive.css`, and only a few parts narrow
+   with a `max-width` query of their own, so search for the query a hint
+   names before you repeat it. The stylesheet and the script are inside
+   every page, so a line added to either grows every page of its kind. Say
+   in the grade's why each hint the code does not bear out, so that Shape
+   starts from what is so.
+3. For an idea that adds to a page, run `sitework weigh --base origin/main
+   --head origin/main` once in the sort, and not once an idea. It builds the
+   site and changes no file. Read the room left under each limit of
+   `limits.json` from its second table, "On the boards the size tests make
+   up". An idea that would add more to a page than that room holds, by its
+   own measure or by the grade's, says so in its grade, and stays out of
+   any group. On #185 a whole Shape went to finding 85 bytes of room.
 
 ## Grade
 
@@ -108,8 +141,9 @@ A group holds to these, and `sort` refuses one that does not:
 - Every idea in it has a grade in points.
 
 Leave out of any group an idea that looks likely to stop for the owner: a
-new dependency, a guarded path, or a figure the data may not hold. A stop
-holds up the whole group.
+new dependency, a guarded path, a figure the data may not hold, a standard
+or a record it goes against, or too little room left on its page, as
+"Before you grade" finds. A stop holds up the whole group.
 
 Choose in this order:
 

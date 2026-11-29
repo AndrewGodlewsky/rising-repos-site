@@ -378,6 +378,13 @@ passed.
 prints each condition of the merge as `holds:` or `fails:`, and merges only
 when every one holds.
 
+The pull request's job pictures each page as it first opens, so a change
+that adds a view reached by an address's query, such as `?view=cards`,
+shows that view before it ships: take its pictures with `sitework pictures
+--query <query> --out <folder>`, with the folder outside the checkout,
+commit them to a prototype branch, and link them from the pull request by
+the commit's whole name (#229).
+
 - When a condition fails that the run can make hold inside the plan, such as
   a branch that is behind `main`, make it hold and run the command again.
 - When it says `main` moved while it judged, run it again.
