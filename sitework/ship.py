@@ -18,9 +18,10 @@ import sys
 import tarfile
 import tempfile
 from collections.abc import Callable, Iterator
+from fnmatch import fnmatchcase
 from pathlib import Path
 
-from sitework import issue, rules, shell
+from sitework import issue, keeper, limits, rules, shell
 
 SCRIPTS = __package__
 """The folder of the workflow's scripts, which is also the name they are run by."""
@@ -110,12 +111,58 @@ def allowed(said: list[dict]) -> list[str]:
     return [pattern for pattern in patterns if pattern and not pattern.startswith("-")]
 
 
-def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
+def owner_allowed(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
     """The patterns the owner allowed for the change of this issue's run: on the lead and on each partner, whose
-    work is in the same change (25 November 2026). `check` asks it on the machine, and the merge asks it, so that
-    the two never differ on what the guard lets through."""
+    work is in the same change (25 November 2026)."""
     group = issue.partners(number, comments)
     return allowed([*comments(number), *(comment for partner in group for comment in comments(partner))])
+
+
+def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
+    """What the guard lets through for the change of this issue's run: what the owner allowed, and limits.json once
+    the keeper has granted a number on the lead's thread, where the keeper is asked. `granted` then holds each
+    number the change moves to what the keeper gave (#261). `check` asks it on the machine, and the merge asks it,
+    so that the two never differ on what the guard lets through."""
+    patterns = owner_allowed(number, comments)
+    return [*patterns, limits.FILE] if keeper.grants(comments(number)) else patterns
+
+
+def granted(base: str, head: str, said: list[dict], patterns: list[str]) -> tuple[bool, str]:
+    """Each number of limits.json that the change moves is one the keeper granted on the lead's thread, `said`, or
+    the owner allowed the file, among the `patterns` of `owner_allowed` (#261). A number's tier is read from the
+    base's copy, which is main's, and a change to a tier or a bound, or a number added or taken out, needs the
+    owner's word, so that a branch cannot change what judges it. The keeper may move a number of tier `keeper`, may
+    make a floor stricter, and moves none of the owner's."""
+    try:
+        before, after = limits.at(base), limits.at(head)
+    except shell.Failed as error:
+        return False, f"limits.json cannot be read at {base[:7]} and at {head[:7]}: {issue.one_line(error)}"
+    fields = ("limit", "tier", "bound")
+    moved = sorted(
+        key
+        for key in before.keys() | after.keys()
+        if [(before.get(key) or {}).get(field) for field in fields]
+        != [(after.get(key) or {}).get(field) for field in fields]
+    )
+    if not moved:
+        return True, "limits.json moves no number"
+    if any(fnmatchcase(limits.FILE, pattern) for pattern in patterns):
+        return True, f"the owner allowed limits.json, which moves {', '.join(moved)}"
+    given = keeper.grants(said)
+    for key in moved:
+        was, now = before.get(key), after.get(key)
+        if was is None or now is None:
+            done = "adds" if was is None else "takes out"
+            return False, f"limits.json {done} `{key}`, which only the owner's Allowed line lets through"
+        if (was["tier"], was["bound"]) != (now["tier"], now["bound"]):
+            return False, f"limits.json changes the tier or the bound of `{key}`, which only the owner can"
+        if was["tier"] == "owner":
+            return False, f"limits.json moves `{key}`, which is the owner's to move"
+        if was["tier"] == "floor" and limits.looser(was, now["limit"]):
+            return False, f"limits.json lowers the floor `{key}`, which the keeper may raise and never lower"
+        if given.get(key) != now["limit"]:
+            return False, f"limits.json gives `{key}` {now['limit']}, and no grant of the keeper's on the thread does"
+    return True, f"each number limits.json moves is the keeper's grant: {', '.join(moved)}"
 
 
 def guarded(base: str, head: str, patterns: list[str]) -> tuple[bool, str]:
@@ -254,6 +301,7 @@ def ship(number: int, reverting: bool) -> int:
             holds, what = approved(issue.read(partner))
             back = f": send it back with `sitework release {partner}` and take its part out of the branch"
             yield holds, what if holds else what + back
+        yield granted(base, head, said, owner_allowed(number, comments))
         yield guarded(base, head, allowed_for(number, comments))
         yield checkout(head)
         yield passes("new-tests", "--base", base, "--head", head, "--issue", str(number))
