@@ -2,20 +2,18 @@
 
 How an approved idea goes from its issue here to a feature live on
 risingrepos.com, with nobody driving each step. One agent runs a feature from
-Pick up to Confirm. It starts four fresh agents on the way: one grades the
-ideas that wait and chooses which go with this one, one shapes the ideas into
-a plan, one reviews the change, and one looks back over the run. When the
-change cannot fit a limit, it starts a fifth, the keeper, once for each round
-of a talk on the issue's thread (below, "The keeper"). A script
+Pick up to Confirm. It starts three fresh agents on the way: one shapes and
+grades the idea, one reviews the change, and one looks back over the run.
+When the change cannot fit a limit, it starts a fourth, the keeper, once for
+each round of a talk on the issue's thread (below, "The keeper"). A script
 decides whatever a script can, and each is run as
 `uv run --locked python -m sitework <command>`, written below as
 `sitework <command>`.
 
-A run works one idea, the lead, or a small group of ideas that change the
-same part of the site, which the lead's run works together (25 November
-2026). It ends when the lead is closed or stopped and its look back is done,
-and a schedule starts the next issue, with a fresh agent, once no run is at
-work.
+A run works one idea. It ends when the issue is closed or stopped and its
+look back is done, and a schedule starts the next issue, with a fresh agent,
+once no run is at work. The owner dropped the grouping of ideas on 29
+November 2026, since no run had formed a group (#296).
 
 [The plan](../workflow-plan.md) says why each part is so. Read it only when a
 step here leaves a choice open.
@@ -54,27 +52,16 @@ step here leaves a choice open.
    and labelled, with no branch or pull request yet. So the two routes
    never differ on which ideas a run may claim. Its `picked up` comment
    says it was named by the owner, and `take_up` is `named by the owner`.
-   A named idea is sorted as a new one is, and it always leads its group:
-   the sort never hands the owner's idea's claim to another (below,
-   "Sort"). Without `--claim`, it prints what it would claim and claims
-   nothing (#218).
+   Without `--claim`, it prints what it would claim and claims nothing
+   (#218).
 
-3. For a new idea, one the owner named among them, and for one taken up
-   again that has no `sorted` comment, sort first (below, "Sort"): the sort
-   may hand the claim to another idea, unless the owner named the claimed
-   one, and the branch is the lead's, which `sitework sort` prints last as
-   `Branch:`. For an issue taken up again that was sorted, the branch is the
-   one the script named. A branch that is not on GitHub yet is made as for a
-   new idea.
-
-   Work on that branch, in a worktree of its own. For a new idea, make it
-   from the newest `main`, and push it at once, so that the claim is on
-   GitHub as a branch too:
+3. The branch is the one the JSON names as `branch`. Work on it, in a
+   worktree of its own. For a new idea, or one whose branch is not on
+   GitHub yet, make it from the newest `main`, and push it at once, so that
+   the claim is on GitHub as a branch too:
    `git switch -c <branch> origin/main`, then
    `git push --set-upstream origin <branch>`. For an issue taken up again,
-   switch to its branch, pull it, and merge `origin/main` into it. An idea
-   that was a partner and was stopped alone at Shape has no branch of its own
-   yet: make one as for a new idea. The
+   switch to its branch, pull it, and merge `origin/main` into it. The
    JSON's `facts` say how far the issue got: carry on from the first stage
    below whose work is not there.
 
@@ -87,8 +74,8 @@ step here leaves a choice open.
    does not throw away (#96).
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
-lower case: `sort`, `shape`, `build`, `check`, `review`, `ship`, `confirm`,
-`mend`, or `look back`. The digest tells the stages apart by it. The run
+lower case: `shape`, `build`, `check`, `review`, `ship`, `confirm`, `mend`,
+or `look back`. The digest tells the stages apart by it. The run
 marks every stage, also one that a fresh agent carries out, and marks it
 before it starts that agent: the agent does not mark its own stage (#161,
 #165).
@@ -178,49 +165,6 @@ and with `--json comments` for its comments, of which only the owner's own
 count, as above. `gh issue view <issue> --comments` prints the comments and
 leaves out the body (#100).
 
-## Sort
-
-The owner asked on 25 November 2026 that each idea be graded in Fibonacci
-points, and that ideas which change the same part of the code be worked in
-one run, chosen from anywhere in the queue, so that what a run does to the
-code it changes is done once for them and not once each. The group's first
-idea is the lead, and an idea worked with it is a partner. The lead's branch,
-plan, pull request, and review are the group's, and every command after this
-stage is given the lead's number.
-
-Sort only a new idea, one `pickup` printed with `take_up` as `new` or as
-`named by the owner`, and before its branch is made. An idea the owner
-named leads its group, alone or with partners close to it in the code, and
-is never sent back to wait: the owner chose it for this run (#218). An
-issue taken up again keeps the group it had, which its `facts` name as
-`partners`. One taken up again with no `sorted`
-comment had its sort cut short: sort it now, before the stage its `facts`
-point to. When `sitework sort` fails partway, run it again with the same
-arguments: it does what it had not.
-
-1. `sitework stage sort`.
-2. Start one fresh agent, with the Agent tool's `model` set to `sonnet`. Give
-   it [its brief](sort.md), the claimed idea's number, the folder of the
-   checkout, and this document's "What the run trusts". For an idea the
-   owner named, whose `picked up` comment says so, tell it that the claimed
-   idea leads, so that it chooses by the brief's first rule or its third,
-   and never records the group with `--lead`. It lists the ideas
-   with `sitework queue`, grades each that has no grade in points with
-   `sitework comment <n> graded`, chooses the group, and records it with
-   `sitework sort`, which claims every idea of it. It hands back the `With:`
-   line, the `Lead:` and `Branch:` lines `sort` printed last, and the file of
-   the workflow's faults it met. The sort is on the cheaper model for the
-   reason the look back is (#64): what it writes reaches no page, and Shape
-   weighs the group again before any code.
-3. The lead is the issue of this run from here on. When it is not the idea
-   `pickup` claimed, the sort has sent that idea back to wait for the next
-   run. Make the branch `Branch:` names, as "Start a run" says. Every stage
-   after this one works each idea the `With:` line names with the lead.
-
-A partner carries `in-progress`, is assigned to the owner, and is In
-progress on GitHub, as the lead is. A group is at most three ideas, and
-their effort adds up to 13 points at most.
-
 ## Shape
 
 Find out whether the idea is true, whether it fits, and what done means,
@@ -231,7 +175,8 @@ later message of the first three runs, a fifth to a half of each (#57).
 Start one fresh agent. Give it the issue's number, the folder of the
 checkout, and [its brief](shape.md), with this document's "What the run
 trusts" and the five things that hold for every stage. It works through the
-steps of its brief and posts the plan. It hands back three things and no more:
+steps of its brief, grades the idea, and posts the plan. It hands back three
+things and no more:
 the verdict, the address of the plan's comment, and the file of the
 workflow's faults it met. The run marks the stage first, with
 `sitework stage shape`, and the agent does not. For a verdict that is not Go
@@ -245,30 +190,6 @@ Verdict is edited to Go with `sitework comment` after the keeper's answer.
 Shape writes no product code: what it builds to reproduce a problem or to
 measure a size is thrown away, and Build writes the change from the plan
 (#58).
-
-**A group.** Give the Shape agent the partners' numbers with the lead's. It
-weighs each idea of the group by the steps of [its brief](shape.md), and
-shapes those that go on in one plan, posted on the lead. "What changes for a
-reader" has a line for each idea, and the criteria are numbered across the
-group, each beginning with its idea: `1. (#89) Given ...`. The plan's one
-Verdict is the lead's, and so the group's. Shape is where the group can be
-split, before any code is written. For each partner that does not go on, the
-Shape agent hands back, beside its three things, the partner's number, what
-becomes of it, and a file of why, and you carry each out, as you carry out the
-lead's verdict:
-
-- A partner that does not fit the group after all is sent back to wait for
-  a run of its own: `sitework release <n> --file <file>`. That is no stop,
-  and the rest go on.
-- A partner whose own verdict is Needs data or Needs the owner is stopped
-  alone, with `sitework stop <n>` as shape.md's "The verdict" has it for
-  each, and leaves the group.
-- When the lead's verdict is Needs data or Needs the owner, `sitework stop`
-  on the lead sends each partner back to wait by itself, since no code holds
-  them to the lead yet.
-
-A partner that leaves the group at Shape has no line and no criterion in the
-plan. It is named under "Out of scope", with what became of it.
 
 ## Build
 
@@ -303,22 +224,12 @@ that builds, and the agent does not (#165).
   size" and "The root on the wire" with what `sitework weigh` prints for the
   change, and its date, and adds no line of its own about the feature, since
   the pull request and its plan hold what each feature added (#121).
-- **Commits** as AGENTS.md has them, with `Refs #<issue>` for every idea of
-  the group. Read each before it is pushed.
+- **Commits** as AGENTS.md has them, with `Refs #<issue>`. Read each before
+  it is pushed.
 - **Stay in the plan.** A change of scope edits the plan's comment first, and
   says what changed. One that meets a reason under "Needs the owner" in
   [shape.md](shape.md) stops there. Code that needs more room than the plan measured asks the keeper,
   once it has tried to fit (below, "The keeper").
-- **A partner that holds the group up.** Before Ship, send back a partner
-  that alone keeps the group from going on: a criterion of its own cannot be
-  met as the plan has it, a check fails only for its part, twice, it lost
-  `approved` or was closed, or the owner's answer to a stop says to go on
-  without it. Edit the plan first, taking out its line and its criteria,
-  take its code and its tests out of the branch, run
-  `sitework release <n> --file <file>`, run the check again, and ask the
-  reviewer to read the plan as it now is. The idea waits again, whole, for a
-  run of its own, so none of its criteria is dropped. That is no stop. After
-  the merge, no partner leaves.
 
 Build is done when `sitework check --issue <issue>` passes on the machine.
 
@@ -343,8 +254,7 @@ job is mended as any failing check is.
    change has been made to fit at least once, and measured, ask the keeper
    before it is a stop (below, "The keeper").
 2. Push the branch, and open the pull request against `main`, with
-   `Refs #<issue>` for every idea of the group and a link to the plan's
-   comment in its body.
+   `Refs #<issue>` and a link to the plan's comment in its body.
 
    The pull request's job pictures each page as it first opens, so a
    change that adds a view reached by an address's query, such as
@@ -397,8 +307,6 @@ when every one holds.
 - When a condition fails that the run can make hold inside the plan, such as
   a branch that is behind `main`, make it hold and run the command again.
 - When it says `main` moved while it judged, run it again.
-- When it says a partner is closed or no longer carries `approved`, send it
-  back as Build says, and run it again.
 - When it says the plan was edited after the newest review, the review
   passed another plan. Ask the same reviewer to read the plan as it now is,
   and to post its review again.
@@ -423,8 +331,7 @@ when every one holds.
    block and that a check could have found, with its file, its line, and
    the test that would catch it. The look back files both. Then
    `sitework close <issue> --file <file>`, which posts it, closes the issue,
-   and removes the feature's branch on GitHub and in the checkout. It closes
-   each partner first, with a note that names the lead and the merge.
+   and removes the feature's branch on GitHub and in the checkout.
 3. When the live site or the eval fails because of the change, mend it
    (below). The owner is not asked first. The mend is the run's try at
    fitting: when the mend's own Confirm still fails only on numbers of the
@@ -600,9 +507,9 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 
 | Stage | A reason to stop |
 | --- | --- |
-| Shape | A reason under "Needs the owner" in shape.md, the keeper's refusal among them. A partner that does not fit is sent back, which is no stop |
-| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way Shape would have stopped for. The keeper refused room or answered `owner`, or a fifth round ended with no grant. A partner's own criterion is no stop: the partner is sent back, as Build says |
-| Check | The only way past a failing check is to loosen it: a size test is asked of the keeper first, and stops when it refuses or answers `owner`, or when a fifth round ends with no grant. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time. A check that fails only for a partner's part is no stop: the partner is sent back |
+| Shape | A reason under "Needs the owner" in shape.md, the keeper's refusal among them |
+| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way Shape would have stopped for. The keeper refused room or answered `owner`, or a fifth round ended with no grant |
+| Check | The only way past a failing check is to loosen it: a size test is asked of the keeper first, and stops when it refuses or answers `owner`, or when a fifth round ends with no grant. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time |
 | Review | The verdict is still `changes needed` after the one second look |
 | Ship | A condition of the merge does not hold, and the run cannot make it hold inside the plan |
 | Confirm | A result that measured nothing does not settle. The live site or the eval failed twice on something the change did not cause |
@@ -629,11 +536,6 @@ plan with `sitework comment <issue> plan --file <file>`, which edits the
 plan's comment. The branch and the worktree that a stopped run leaves stay as
 they are, and the next run that takes the issue up meets them in
 "Start a run" above, which says what to do with them (#161, #194).
-
-A stop of the lead stops each partner with it, with a comment that says the
-question is on the lead: the owner answers there, and the run that takes the
-lead up again takes the partners back. A stop at Shape, or for data, sends
-each partner back to wait instead, since no code holds it to the lead yet.
 
 A stop and a close send the owner no message (#53). The issue's own comment
 and label are the notice, so the stop's file says in its first lines what is
@@ -678,7 +580,7 @@ merge.
 | --- | --- | --- | --- |
 | `site-idea` | Proposed by the daily site review | The idea agent | Nobody |
 | `approved` | The owner approved the idea | The owner | The owner, to withdraw it |
-| `in-progress` | A run holds it | `sitework pickup --claim`, or `sitework sort` for each idea of the group it claims | `sitework close`, a stop, `sitework release`, or `sitework sort` for an idea another group went before |
+| `in-progress` | A run holds it | `sitework pickup --claim` | `sitework close`, or a stop |
 | `needs-owner` | A question is waiting | `sitework stop`, and on a feedback issue `sitework loop record` or `sitework loop post` | The owner, by answering and removing it. On a feedback issue, also `sitework loop record`, once the answer let the loop decide |
 | `blocked-on-data` | Waiting on a RisingRepos issue | `sitework stop --data` | A run that finds the field has arrived |
 | `workflow feedback` | One thing a run taught about the workflow itself. It is no idea, and no run takes it up | The look back, with `sitework feedback` | The owner or the feedback loop, by closing the issue |
@@ -691,8 +593,8 @@ Active tab (25 November 2026). The scripts set two statuses:
 
 | Status | Tab | Set by |
 | --- | --- | --- |
-| `In progress` | Active | `sitework pickup --claim`, and `sitework sort` for each idea of the group it claims |
-| `Backlog` | Open | `sitework stop`, `sitework release`, and `sitework sort` for an idea another group went before |
+| `In progress` | Active | `sitework pickup --claim` |
+| `Backlog` | Open | `sitework stop` |
 
 Assigning an issue moves it from Backlog to Todo by itself, and taking the
 owner off it moves nothing back, so the scripts set the status themselves.
@@ -704,10 +606,8 @@ owner sees it on GitHub without asking:
 
 - **Being worked on**: open, labelled `in-progress`, assigned to the owner,
   and In progress. `sitework pickup --claim` does all three for the idea it
-  claims, and `sitework sort` for each idea of the group, so the issues under
-  Active are the ones a run is at work on.
+  claims, so the issues under Active are the ones a run is at work on.
 - **Waiting**: open, with `needs-owner` or `blocked-on-data` in the place of
   `in-progress`, assigned to nobody, and in the backlog. `sitework stop` does
-  that. An idea sent back from a group waits as a new idea does, with its
-  grade.
+  that.
 - **Done**: closed, by `sitework close`, with the owner's name left on it.

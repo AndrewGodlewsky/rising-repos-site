@@ -147,8 +147,8 @@ def main(command: str, arguments: list[str]) -> int:
         "and to what the owner allowed for the group, and there are no criteria",
     )
     options = parser.parse_args(arguments)
-    # The owner's comments are read once, before the first step, and only when there is an issue to read. They are
-    # read on the lead and on each partner of its group, as the merge reads them (25 November 2026).
+    # The owner's comments are read once, before the first step, and only when there is an issue to read, as the
+    # merge reads them.
     allowed = []
     if options.issue is not None:
         owner = issue.owner()

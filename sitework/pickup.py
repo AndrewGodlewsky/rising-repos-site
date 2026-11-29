@@ -222,25 +222,10 @@ def same(path: str) -> str:
     return os.path.normcase(os.path.normpath(path))
 
 
-def follows_a_lead(said: list[dict]) -> bool:
-    """Whether the issue is another's partner: its newest comment of the workflow's, past any grade, names a lead.
-    A partner's work is on its lead's branch, and it goes on, stops, and ships with its lead, so it is never taken
-    up as a run of its own (25 November 2026)."""
-    return bool(issue.lead_of(issue.newest(said)))
-
-
 def in_flight(opened: list[dict], comments: Comments) -> Taken | None:
     """The issue that carries `in-progress`, which a run began and did not end. No agent is at work on it, or
-    `pickup` would have ended before it asked, so the run that asks takes it up again. A partner in progress is
-    its lead's, and the run takes up the lead."""
-    held = sorted(
-        (
-            one
-            for one in opened
-            if rules.IN_PROGRESS in issue.labels(one) and not follows_a_lead(comments(one["number"]))
-        ),
-        key=lambda one: one["number"],
-    )
+    `pickup` would have ended before it asked, so the run that asks takes it up again."""
+    held = sorted((one for one in opened if rules.IN_PROGRESS in issue.labels(one)), key=lambda one: one["number"])
     if not held:
         return None
     said = comments(held[0]["number"])
@@ -249,15 +234,12 @@ def in_flight(opened: list[dict], comments: Comments) -> Taken | None:
 
 def answered(opened: list[dict], comments: Comments) -> Taken | None:
     """An approved issue that stopped and can go on: the owner removed `needs-owner` from it, or the field it
-    waited for has arrived (docs/workflow-plan.md, sections 12 and 14). A partner stopped with its lead is
-    answered on the lead, and goes on with it."""
+    waited for has arrived (docs/workflow-plan.md, sections 12 and 14)."""
     for one in sorted(opened, key=lambda one: one["number"]):
         marks = issue.labels(one)
         if rules.APPROVED not in marks:
             continue
         said = comments(one["number"])
-        if follows_a_lead(said):
-            continue
         if rules.BLOCKED_ON_DATA in marks:
             waits = issue.of_kind(said, "waiting on data")
             field = issue.value(waits[-1]["body"], "Field") if waits else None
@@ -273,10 +255,8 @@ def answered(opened: list[dict], comments: Comments) -> Taken | None:
 
 
 def waiting(said: list[dict]) -> bool:
-    """Whether nothing a run did to the idea stands: it has no comment of the workflow's but a grade, or the
-    newest is the one that sent it back from a group to wait for a run of its own (25 November 2026)."""
-    last = issue.newest(said)
-    return last is None or rules.kind_of(last["body"]) == "released"
+    """Whether nothing a run did to the idea stands: it has no comment of the workflow's but a grade or a note."""
+    return issue.newest(said) is None
 
 
 def ideas_waiting(
@@ -284,8 +264,8 @@ def ideas_waiting(
 ) -> list[tuple[str, int, dict, list[dict]]]:
     """The approved ideas nothing has been done on, each as when it was approved, its number, the issue, and the
     comments the owner's account wrote on it, the one approved earliest first. The owner's account wrote each and
-    put both labels on it, which keeps a stranger's issue out. `pickup` takes the first, and `queue` lists them all
-    for the sort, so that the two never differ on which ideas wait."""
+    put both labels on it, which keeps a stranger's issue out. `pickup` takes the first, and `queue` lists them all,
+    so that the two never differ on which ideas wait."""
     branches = [
         line.split("refs/heads/")[1] for line in shell.git("ls-remote", "--heads", "origin", "agent/*").splitlines()
     ]
@@ -344,21 +324,18 @@ def open_issues() -> list[dict]:
     return shell.gh_json("issue", "list", "--state", "open", "--limit", "1000", "--json", "number,title,labels,author")
 
 
-def queue(lead: int | None) -> dict:
-    """The lead, when one is given and is open, and the ideas that wait, each with its grade, for the sort's agent
-    to grade those that have none and to choose the lead's partners from. It changes nothing on GitHub."""
+def queue() -> dict:
+    """The ideas that wait, the one approved earliest first, each with its grade, which the agent that shapes an
+    idea writes when the idea is taken up (#296). It changes nothing on GitHub."""
     owner = issue.owner()
     opened = open_issues()
     comments = functools.cache(lambda number: issue.comments(number, owner))
-
-    def entry(number: int, title: str, when: str | None) -> dict:
-        return {"number": number, "title": title, "approved": when, "grade": issue.grade(comments(number))}
-
     ideas = ideas_waiting(opened, owner, comments, issue.pulls())
-    led = next((one for one in opened if one["number"] == lead), None)
     return {
-        "lead": entry(lead, led["title"], approved(lead, owner)) if led else None,
-        "waiting": [entry(number, one["title"], when) for when, number, one, _ in ideas],
+        "waiting": [
+            {"number": number, "title": one["title"], "approved": when, "grade": issue.grade(comments(number))}
+            for when, number, one, _ in ideas
+        ]
     }
 
 
@@ -388,18 +365,17 @@ def branch(taken: Taken) -> str:
     return named or rules.BRANCH.format(issue=taken.issue["number"], slug=slug)
 
 
-def facts(taken: Taken, pulls: list[dict], comments: Comments) -> dict:
+def facts(taken: Taken, pulls: list[dict]) -> dict:
     """What the issue, its comments, and its pull requests show of how far the feature came, for the agent to
     find the stage to carry on from.
 
     The newest pull request alone does not say whether a mend was tried, or whether the site was put back.
     `standing` is how many of the feature's merges are on main with no revert after them: one is the feature,
     and two the feature and its mend. `reverted` is whether the feature was merged and nothing of it stands,
-    which is a site that was put back. `partners` are the ideas in the issue's group now, which go on with it
-    (25 November 2026). `keeper` is how far the talk with the keeper came: its rounds, the newest verdict, whether
-    a request waits, the numbers granted, and what the run does next. A run talking to the keeper may mend once
-    for each way the keeper names, bounded by the rounds, so the number of mends alone no longer says when a run
-    is done (#261)."""
+    which is a site that was put back. `keeper` is how far the talk with the keeper came: its rounds, the newest
+    verdict, whether a request waits, the numbers granted, and what the run does next. A run talking to the
+    keeper may mend once for each way the keeper names, bounded by the rounds, so the number of mends alone no
+    longer says when a run is done (#261)."""
     plans, reviews = issue.of_kind(taken.said, "plan"), issue.of_kind(taken.said, "review")
     ours = issue.feature(pulls, taken.issue["number"])
     newest = ours[-1] if ours else None
@@ -414,7 +390,6 @@ def facts(taken: Taken, pulls: list[dict], comments: Comments) -> dict:
         "merged": bool(newest and newest["state"] == "MERGED"),
         "standing": len(standing),
         "reverted": not standing and any(pull["state"] == "MERGED" for pull in ours),
-        "partners": issue.partners(taken.issue["number"], comments),
         "keeper": keeper.status(taken.said),
     }
 
@@ -426,7 +401,7 @@ def plan_verdict(body: str) -> str | None:
     return next((line for line in after if line), None)
 
 
-def claim(taken: Taken, branch: str, owner: str, comments: Comments) -> None:
+def claim(taken: Taken, branch: str, owner: str) -> None:
     """Claim the issue: it carries `in-progress`, it is assigned to the owner, it no longer waits on data, and a
     `picked up` comment names its branch.
 
@@ -436,10 +411,7 @@ def claim(taken: Taken, branch: str, owner: str, comments: Comments) -> None:
 
     The issue is set to In progress after the owner is assigned, since assigning moves an issue from Backlog to
     Todo by itself, and GitHub shows either under its Active tab (25 November 2026). A status GitHub refuses is
-    told on standard error, since standard output holds the JSON the run reads.
-
-    A lead taken up again takes back each partner that was stopped with it: the owner answered on the lead, and
-    the partner's work is on the lead's branch."""
+    told on standard error, since standard output holds the JSON the run reads."""
     number = taken.issue["number"]
     labels = [] if rules.IN_PROGRESS in issue.labels(taken.issue) else ["--add-label", rules.IN_PROGRESS]
     if taken.take_up == "data arrived":
@@ -447,13 +419,6 @@ def claim(taken: Taken, branch: str, owner: str, comments: Comments) -> None:
     shell.gh("issue", "edit", str(number), *labels, "--add-assignee", owner)
     told(issue.set_status(number, rules.WORKING))
     issue.post(number, "picked up", f"Branch: {branch}\nTaken up: {taken.take_up}. {taken.why}")
-    for partner in issue.partners(number, comments):
-        if rules.kind_of(issue.newest(comments(partner))["body"]) != "stopped":
-            continue
-        edit = ["--remove-label", rules.NEEDS_OWNER, "--add-label", rules.IN_PROGRESS, "--add-assignee", owner]
-        shell.gh("issue", "edit", str(partner), *edit)
-        told(issue.set_status(partner, rules.WORKING))
-        issue.post(partner, "joined", f"{rules.LEAD}: #{number}\n\nIt goes on with #{number}, whose stop was answered.")
     hold()
 
 
@@ -515,10 +480,10 @@ def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
         "branch": branch(taken),
         "take_up": taken.take_up,
         "why": taken.why,
-        "facts": facts(taken, pulls, comments),
+        "facts": facts(taken, pulls),
     }
     if claiming:
-        claim(taken, answer["branch"], owner, comments)
+        claim(taken, answer["branch"], owner)
     return 0, answer
 
 
@@ -554,10 +519,9 @@ def main_queue(command: str, arguments: list[str]) -> int:
         description="List the approved ideas that wait for a run, the one approved earliest first, each with its "
         "grade or null, as JSON. It changes nothing on GitHub.",
     )
-    parser.add_argument("--lead", type=int, metavar="N", help="the idea this run claimed, given apart with its grade")
-    options = parser.parse_args(arguments)
+    parser.parse_args(arguments)
     try:
-        listed = queue(options.lead)
+        listed = queue()
     except shell.Failed as error:
         print(error, file=sys.stderr)
         return 1

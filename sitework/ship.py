@@ -116,10 +116,8 @@ def allowed(said: list[dict]) -> list[str]:
 
 
 def owner_allowed(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
-    """The patterns the owner allowed for the change of this issue's run: on the lead and on each partner, whose
-    work is in the same change (25 November 2026)."""
-    group = issue.partners(number, comments)
-    return allowed([*comments(number), *(comment for partner in group for comment in comments(partner))])
+    """The patterns the owner allowed for the change of this issue's run, on its issue."""
+    return allowed(comments(number))
 
 
 def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
@@ -246,12 +244,10 @@ def ship(number: int, reverting: bool) -> int:
     main = shell.git("rev-parse", "origin/main")
     base = shell.git("merge-base", "origin/main", head)
     the_issue = issue.read(number)
-    # A revert turns on no comment: it needs no review, and nothing the owner allowed is asked about. It undoes the
-    # lead's merges, which hold its partners' work, so it asks nothing of the partners either.
+    # A revert turns on no comment: it needs no review, and nothing the owner allowed is asked about.
     owner = None if reverting else issue.owner()
     comments = functools.cache(lambda one: issue.comments(one, owner))
     said = [] if reverting else comments(number)
-    group = [] if reverting else issue.partners(number, comments)
 
     def conditions() -> Iterator[tuple[bool, str]]:
         yield checks(read["statusCheckRollup"], head)
@@ -263,12 +259,6 @@ def ship(number: int, reverting: bool) -> int:
         if reverting:
             yield reverts(number, main, head)
             return
-        # A partner's work is in this pull request, so the merge holds each partner to what holds the lead
-        # (25 November 2026). One the owner closed or withdrew is sent back, and its part taken out, before a merge.
-        for partner in group:
-            holds, what = approved(issue.read(partner))
-            back = f": send it back with `sitework release {partner}` and take its part out of the branch"
-            yield holds, what if holds else what + back
         yield keeper.granted(base, head, number, said, owner_allowed(number, comments))
         yield guarded(base, head, allowed_for(number, comments))
         yield checkout(head)

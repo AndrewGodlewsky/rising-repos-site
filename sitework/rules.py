@@ -76,9 +76,10 @@ account, so the author of a comment does not tell the owner's words from an agen
 without this first line is the owner's own.
 
 The last five came on 25 November 2026, when the owner asked that each idea be graded and that ideas which change
-the same part of the code be worked in one run. `graded` gives an idea's complexity and effort and why. `sorted`
-names, on the group's lead, the ideas that go with it, `joined` marks each of those, and `released` marks one sent
-back to wait for a run of its own. `note` is a finding of a run's look back, added to an open idea.
+the same part of the code be worked in one run. `graded` gives an idea's complexity and effort and why. `note` is
+a finding of a run's look back, added to an open idea. `sorted`, `joined`, and `released` tied ideas into a group,
+which the owner dropped on 29 November 2026, since no group had ever been formed (#296). No script posts them now,
+and they stay here so that one already on an issue is still read as the workflow's and not as the owner's.
 
 The last two came on 28 November 2026, with the keeper (#261). `keeper request` is a run's case for room under a
 number of limits.json, and `keeper` is the keeper's answer to it. A round is one of each."""
@@ -107,13 +108,11 @@ issue of its own (25 November 2026). Like a grade, a note is no work begun on th
 far an issue came reads past it. It carries the workflow's first line so that no run reads it as the owner's."""
 
 COMMENTED = tuple(kind for kind in KINDS if kind not in ("sorted", "joined", "released", NOTE, *KEEPER_KINDS))
-"""The kinds `sitework comment` posts. Three others go with a change of labels, which `sort` and `release` make
-with them, so that a comment never says an idea is in a group when its labels say otherwise, a note is added by
+"""The kinds `sitework comment` posts. The three of the groups are posted no more, a note is added by
 `feedback add` alone, and the keeper's talk by `sitework keeper` alone."""
 
-LEAD, WITH = "Lead", "With"
-"""The names of the lines that tie a group together: `With: #90, #91` on the group's lead, or `With: none`,
-and `Lead: #89` on each idea that joined it, was sent back from it, or was stopped with it."""
+LEAD = "Lead"
+"""The name of the line by which a feedback loop's `grouped` comment names the lead of its group."""
 
 BACKLOG, WORKING = "Backlog", "In progress"
 """The statuses the scripts set on an issue, by the names GitHub gives them. GitHub shows an issue in progress

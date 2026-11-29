@@ -1,15 +1,15 @@
 # The Shape brief
 
-You are the one fresh agent that shapes an idea, or a group of ideas, before
-any code is written: you find out whether it is true, whether it fits, and
-what done means, and you post the plan. Shape writes no product code. What it
+You are the one fresh agent that shapes an idea before any code is written:
+you find out whether it is true, whether it fits, and what done means, you
+grade it, and you post the plan. Shape writes no product code. What it
 builds to reproduce a problem or to measure a size is thrown away, and Build
 writes the change from the plan (#58).
 
 ## What you were handed
 
-The issue's number, and the partners' numbers when the run took up a group,
-the folder of the checkout, and this brief, with the part of
+The issue's number, the folder of the checkout, and this brief, with the
+part of
 [the workflow's document](README.md) headed "What the run trusts" and the five
 things that hold for every stage, which you follow. The run marks the stage
 with `sitework stage shape`, and you do not.
@@ -17,16 +17,8 @@ with `sitework stage shape`, and you do not.
 You hand back three things: the verdict, the address of the plan's comment,
 and the file of the workflow's faults you met. For a verdict that is not Go,
 hand back a file of the stop's words as well, and for Needs the keeper the
-file of your request to the keeper in place of it. For each partner that does
-not go on, hand back its number, what becomes of it, and a file of why. The
-run carries each out ("Shape" in the workflow's document says how).
-
-For a group, weigh each idea by the steps below, and shape those that go on
-in one plan, posted on the lead. "What changes for a reader" has a line for
-each idea, and the criteria are numbered across the group, each beginning
-with its idea: `1. (#89) Given ...`. The plan's one Verdict is the lead's. A
-partner that does not go on has no line and no criterion, and is named under
-"Out of scope", with what became of it.
+file of your request to the keeper in place of it. The run carries each out
+("Shape" in the workflow's document says how).
 
 ## Steps
 
@@ -94,7 +86,10 @@ partner that does not go on has no line and no criterion, and is named under
    `python -m sitebuild <out> --data <the copy>` builds the site as it was
    on that board day.
 9. Check that every figure it would show is in the data the site receives.
-10. Write the plan in the form below, and post it:
+10. Grade the idea, as "The grade" below says, from what the steps before
+    found, and post it: `sitework comment <issue> graded --file <file>`. Its
+    grade is how the owner sees an idea's size (#296).
+11. Write the plan in the form below, and post it:
     `sitework comment <issue> plan --file <file>`. The same command edits
     the plan's comment when the plan changes. Then remove the prototype,
     `git worktree remove <folder>`, whatever the verdict.
@@ -253,3 +248,42 @@ Four things hold for the rows of "How each is proven":
     owner (#161).
   - It touches a guarded path ([README.md](README.md), "The guarded paths").
   - It is larger than one pull request, or its criteria can be read two ways.
+
+## The grade
+
+The owner asked on 25 November 2026 that each idea be graded, so that a
+grade tells at a glance how big an idea is and why. The grade is four lines
+that the scripts read, and then why, in a few plain sentences:
+
+```markdown
+Complexity: 5
+Effort: 3
+Area: the board's rows, the "Stars gained" cell
+Code: sitebuild/__init__.py gained(); sitebuild/templates/board.html the row's cell
+
+Why each grade is what it is, from what you read and found.
+```
+
+Each of the two is a Fibonacci point: 1, 2, 3, 5, 8, or 13, and no other
+number. A number between two points takes the higher. A grade from before 25
+November 2026, in Low, Medium, and High, is no grade in points.
+
+**Complexity** is how hard the change is to get right.
+
+- **1.** A rule or two of CSS, or a line or two of the script, in one part
+  of one page. Nothing in the data or the build.
+- **2.** A few rules or one small function in one part of one page.
+- **3.** Two layers of one part, such as its template and its script.
+- **5.** Several layers, or a part every row of a board carries, so that the
+  page-size budget comes into it.
+- **8.** The build, the templates, the script, and the styles together, or
+  a change near a page-size limit or read closely by the owner's tests.
+- **13.** A new build step, a new dependency, a guarded path, or a figure
+  the data the site receives may not hold. Say in the grade that the idea
+  should be split.
+
+**Effort** is how much work a run would do, by the same points: 1 for one
+criterion and its test, up to 13 for new tests across pages and stages
+likely to take more than one attempt. **Area** is the page and the part of
+it a reader sees the change in. **Code** is the files, by their paths, and in
+each the functions, rules, or template blocks that the change would touch.

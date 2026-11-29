@@ -1312,6 +1312,11 @@ rewritten and never only added to, so that it stays short.
 
 The owner directed this on 25 November 2026, after four runs.
 
+**Since.** On 29 November 2026 the owner dropped the groups and the sort's
+agent, and kept the grade, which the Shape agent now writes (#296). In 17
+sorts no group had been formed: each named `With: none`. What follows is why
+the groups were tried.
+
 **Why.** A run spends its tokens rereading its own conversation: about 97% of
 the run on #30's 19.6 million were read from the cache (#105). Each run
 starts a fresh agent, which learns the part of the code it changes: Shape
