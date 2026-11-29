@@ -6,6 +6,7 @@ No test builds the site. Two folders of made-up pages stand in for the site befo
 import gzip
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import test_page_weight
@@ -21,9 +22,9 @@ def write(folder: Path, files: dict[str, str]) -> Path:
 
 
 class TheWeights(unittest.TestCase):
-    def report(self, base: dict[str, str], head: dict[str, str]) -> str:
+    def report(self, base: dict[str, str], head: dict[str, str], long_root: tuple[int, int] | None = None) -> str:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        return weigh.report(write(folder / "base", base), write(folder / "head", head))
+        return weigh.report(write(folder / "base", base), write(folder / "head", head), long_root)
 
     def rows(self, report: str) -> list[list[str]]:
         table = [line for line in report.splitlines() if line.startswith("|")]
@@ -74,6 +75,21 @@ class TheWeights(unittest.TestCase):
             "deployment cap); total size 250 bytes (+100).",
             report,
         )
+
+    def test_the_report_gives_the_713_row_root_gzipped_before_and_after_against_the_wire_budget(self):
+        """#120: the figure the wire budget binds is the root of the 713-row board the size test makes up."""
+        report = self.report({"index.html": "r"}, {"index.html": "r"}, (150_100, 150_400))
+        self.assertIn(
+            "The root of a 713-row board, its rows made up as `tests/test_page_weight.py` makes them, gzipped at "
+            f"level 6: 150,100 before, 150,400 after (+300), {weigh.WIRE_BUDGET - 150_400:,} under the "
+            f"{weigh.WIRE_BUDGET:,} budget.",
+            report,
+        )
+
+    def test_the_report_names_the_zlib_that_packed_its_figures(self):
+        """#120: a figure from a zlib other than the workflow's 1.3.1 reads about 2% low."""
+        report = self.report({"index.html": "r"}, {"index.html": "r"})
+        self.assertIn(f"zlib {zlib.ZLIB_RUNTIME_VERSION}", report)
 
 
 if __name__ == "__main__":

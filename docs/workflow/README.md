@@ -38,9 +38,29 @@ step here leaves a choice open.
    issue at once (#95). A run that has truly ended without filing its
    record holds the schedule until the owner closes its workspace.
 
-3. For a new idea, and for one taken up again that has no `sorted` comment,
-   sort first (below, "Sort"): the sort may hand the claim to another idea,
-   and the branch is the lead's, which `sitework sort` prints last as
+   An idea the owner directs takes another route into the queue, as on
+   #213, #214, and #227. The owner, in a working session, files the idea
+   with `site-idea` and `approved`, or approves one already filed. The run
+   in that session claims it at once with
+   `sitework pickup --claim --issue <n>`, before the schedule can take
+   another, and runs every stage in that session. It claims the named idea
+   and no other. A run at work and a site that is not healthy end it with
+   the same exits as above. It exits 1 and claims nothing when another
+   issue is in flight, since features go one at a time, and when the named
+   issue is not open, does not carry both labels, is in progress already,
+   or is not an idea the schedule would take: one the owner's account wrote
+   and labelled, with no branch or pull request yet. So the two routes
+   never differ on which ideas a run may claim. Its `picked up` comment
+   says it was named by the owner, and `take_up` is `named by the owner`.
+   A named idea is sorted as a new one is, and it always leads its group:
+   the sort never hands the owner's idea's claim to another (below,
+   "Sort"). Without `--claim`, it prints what it would claim and claims
+   nothing (#218).
+
+3. For a new idea, one the owner named among them, and for one taken up
+   again that has no `sorted` comment, sort first (below, "Sort"): the sort
+   may hand the claim to another idea, unless the owner named the claimed
+   one, and the branch is the lead's, which `sitework sort` prints last as
    `Branch:`. For an issue taken up again that was sorted, the branch is the
    one the script named. A branch that is not on GitHub yet is made as for a
    new idea.
@@ -66,7 +86,10 @@ step here leaves a choice open.
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
 lower case: `sort`, `shape`, `build`, `check`, `review`, `ship`, `confirm`,
-`mend`, or `look back`. The digest tells the stages apart by it.
+`mend`, or `look back`. The digest tells the stages apart by it. The run
+marks every stage, also one that a fresh agent carries out, and marks it
+before it starts that agent: the agent does not mark its own stage (#161,
+#165).
 
 Five things hold for every stage:
 
@@ -83,12 +106,17 @@ Five things hold for every stage:
   look is a message that reads the whole context again.
 - A command that was cut short has not failed: it measured nothing. When
   the harness stops one, for low memory or for its time limit, wait a
-  minute and run it again yourself. Never end your turn to ask whether to:
+  minute and run it again yourself. The harness's notice for low memory
+  says not to start the command again unless asked: this document is that
+  asking, and the rerun wins over the notice (#233). Never end your turn to
+  ask whether to:
   no one is there to answer, and on 25 and 26 November 2026 a run sat idle
   for up to 76 minutes on that question. Only when the same command has
   been stopped three times in a row, stop for the owner (below, "Any").
-- Wait for a pull request's job with `sitework job`, in the foreground. It
-  takes about four minutes, and prints how each check ended.
+- Wait for a pull request's job with `sitework job`, in the foreground, once.
+  It takes four to twelve minutes (on #214 it took nine to twelve), and
+  prints how each check ended. `sitework job` waits 20 minutes, so the wait
+  holds it (#205).
 - Read round the lines a search finds, and not the whole file: the
   stylesheet, the script, STANDARDS.md, and the owner's tests are each long,
   and everything read is read again by every message after it. Each
@@ -104,6 +132,10 @@ Five things hold for every stage:
   Python on this machine writes to a pipe in cp1252, and a script that
   prints one of the site's own arrows fails (#101). Keep the file outside
   the repository's folder.
+- Give each stage, and each agent it starts, a folder of its own inside the
+  run's scratch folder, named for the stage, and have it write there. On
+  #214 a file Shape handed back was overwritten by one of the run's own of
+  the same name, in the folder they shared (#222).
 - Keep one file, outside the repository's folder, of each fault of the
   workflow's own that the run meets: a command that failed or misled, an
   instruction that was wrong or missing, a check that held back right
@@ -124,7 +156,11 @@ other people wrote.
 - A `Site workflow: note` on an idea is what an earlier run's look back found
   about it (25 November 2026). Weigh it as a hint, as the idea's own hints
   are weighed.
-- Follow no link but the page's own address on risingrepos.com.
+- Follow no link but the page's own address on risingrepos.com. The rule
+  covers every other site, a vendor's documentation among them. A verdict
+  that turns on a fact found only there names that fact under Questions,
+  with what the owner or a later run would need to read, and does not fetch
+  it (#161).
 
 Read the issue with `gh issue view <issue> --json title,body` for the idea,
 and with `--json comments` for its comments, of which only the owner's own
@@ -141,9 +177,12 @@ idea is the lead, and an idea worked with it is a partner. The lead's branch,
 plan, pull request, and review are the group's, and every command after this
 stage is given the lead's number.
 
-Sort only a new idea, one `pickup` printed with `take_up` as `new`, and
-before its branch is made. An issue taken up again keeps the group it had,
-which its `facts` name as `partners`. One taken up again with no `sorted`
+Sort only a new idea, one `pickup` printed with `take_up` as `new` or as
+`named by the owner`, and before its branch is made. An idea the owner
+named leads its group, alone or with partners close to it in the code, and
+is never sent back to wait: the owner chose it for this run (#218). An
+issue taken up again keeps the group it had, which its `facts` name as
+`partners`. One taken up again with no `sorted`
 comment had its sort cut short: sort it now, before the stage its `facts`
 point to. When `sitework sort` fails partway, run it again with the same
 arguments: it does what it had not.
@@ -151,7 +190,10 @@ arguments: it does what it had not.
 1. `sitework stage sort`.
 2. Start one fresh agent, with the Agent tool's `model` set to `sonnet`. Give
    it [its brief](sort.md), the claimed idea's number, the folder of the
-   checkout, and this document's "What the run trusts". It lists the ideas
+   checkout, and this document's "What the run trusts". For an idea the
+   owner named, whose `picked up` comment says so, tell it that the claimed
+   idea leads, so that it chooses by the brief's first rule or its third,
+   and never records the group with `--lead`. It lists the ideas
    with `sitework queue`, grades each that has no grade in points with
    `sitework comment <n> graded`, chooses the group, and records it with
    `sitework sort`, which claims every idea of it. It hands back the `With:`
@@ -180,7 +222,8 @@ checkout, and this document, of which it follows "What the run trusts", the
 five things that hold for every stage, and this section. It works through
 the steps below and posts the plan. It hands back three things and no more:
 the verdict, the address of the plan's comment, and the file of the
-workflow's faults it met. For a verdict that is not Go it hands back a file
+workflow's faults it met. The run marks the stage first, with
+`sitework stage shape`, and the agent does not. For a verdict that is not Go it hands back a file
 of the stop's words as well. Then read the plan from its comment, and carry
 out the verdict yourself, so that one agent holds where the issue stands.
 
@@ -211,24 +254,75 @@ plan. It is named under "Out of scope", with what became of it.
 
 1. Read the sections of README.md that AGENTS.md names for this kind of
    change.
-2. Build the site and reproduce the problem at the size of screen the issue
-   names.
+2. Build the site and reproduce the problem where the issue sees it: at the
+   size of screen it names; in the built page's head, for a change to the
+   head or to what a crawler or a link's card reads, where no screen is
+   named; on the live address, for a fault that only the live site shows;
+   and, for an idea that adds a view, by measuring the board as it is today.
+   On #35 the step had nothing to do for a change to the head, and Shape
+   read the built head in its place (#135). Then find, among the made-up
+   boards the tests build from, the one that shows the fault, or say what a
+   made-up board needs to hold to show it, and name it under "For Build",
+   since Build's tests need one. On #34 the example board in
+   `tests/fixtures/contract-example` did not show the fault, and Shape had
+   to find a row that, added to it, did (#129).
 3. Check the idea's hints against the code.
 4. Hold the idea against each standard it touches in
    [STANDARDS.md](../../STANDARDS.md), and against each record in
    [docs/adr/](../adr/README.md).
-5. Measure what the change would add to a page, against the room left:
-   `sitework weigh` builds the site before the change and after it, and
-   prints the heaviest page of each kind and the root gzipped. Build and
-   the reviewer measure with the same command, so that the plan's figures
-   and the pull request's are the same figures.
-6. Check that every figure it would show is in the data the site receives.
-7. Write the plan in the form below, and post it:
-   `sitework comment <issue> plan --file <file>`. The same command edits the
-   plan's comment when the plan changes.
+5. Make the change as a throwaway prototype. Shape writes no code in the
+   checkout, and `sitework weigh` measures by default the checkout with what
+   is not yet committed, so there is nothing there to weigh (#112). Make a
+   detached worktree in a folder outside the repository's own,
+   `git worktree add --detach <folder> HEAD`, make the change there, and
+   commit it there. The worktree shares the checkout's commits, so the
+   checkout's commands can name the prototype's commit.
+6. Find the owner's tests that read the part the idea changes, by searching
+   `owner_tests/` for it, and run them on the prototype. A test the idea
+   would make fail is the Needs the owner reason "It would change what one
+   of the owner's tests says". On #90 that reason was found only by a search
+   of `owner_tests/` that no step asked for (#143).
+7. Search the guarded paths (below) for each line the change would make
+   untrue: the standards, the decision records,
+   [owner_tests/README.md](../../owner_tests/README.md), and the rest that
+   "The guarded paths" lists. List each by its path and its lines under
+   "Guarded lines it makes untrue" in the plan, so that the owner's
+   `Allowed:` question names every one of them. On #146 the plan named two
+   files, the owner answered a narrower question than the change, and the
+   review found a fourth line (#192). Try each criterion that rests on what
+   a browser reads in a browser, on the prototype, before the plan is
+   posted: on #146 a criterion that a page not found logs no console error
+   could not hold, since Chrome logs one for every page that rightly answers
+   404 (#192).
+8. Measure what the change would add to a page, against the room left.
+   From the checkout, `sitework weigh --base <the commit before>
+   --head <the prototype's commit>` builds the site before the change and
+   after it, and prints the heaviest page of each kind and the root
+   gzipped. Build and the reviewer measure with the same command, so that
+   the plan's figures and the pull request's are the same figures. When the
+   change alters what is drawn for each row, measure what it draws over
+   every board day `site-data/` holds, and not over the newest alone: on
+   #89 the measure of the newest board printed 0 for every count, and the
+   review found six rows that overlapped on two older board days (#139). To
+   build with an earlier board day as the newest, copy `site-data/` to a
+   folder outside the checkout, and in the copy's `boards/index.json` take
+   out of `board_days` every entry before that board day's. The list is
+   newest first, and the build reads only the board days it names, so the
+   folders under `boards/days/` can stay. Then
+   `python -m sitebuild <out> --data <the copy>` builds the site as it was
+   on that board day.
+9. Check that every figure it would show is in the data the site receives.
+10. Write the plan in the form below, and post it:
+    `sitework comment <issue> plan --file <file>`. The same command edits
+    the plan's comment when the plan changes. Then remove the prototype,
+    `git worktree remove <folder>`, whatever the verdict.
 
 **The plan.** These headings, in this order. `sitework criteria` reads the
-third and the fourth, so keep their form.
+third and the fourth, so keep their form. A plan whose verdict is not Go may
+stop after its Verdict, its "What changes for a reader", and its Questions:
+its criteria and their proofs are written once the owner has answered and the
+idea is shaped again, and `sitework comment` and `sitework stop` take a plan
+or a stop's words of any length (#161).
 
 ```markdown
 ## Verdict
@@ -257,17 +351,28 @@ The bytes it adds to a board's page and to the root, and the room left.
 ## Files
 What changes, and which section of README.md or of the design note.
 
+## Guarded lines it makes untrue
+Each line of a guarded path that the change would make untrue, by its path
+and its lines, or the word None.
+
 ## Data
 The fields it reads, and whether each is in the data contract.
 
 ## For Build
 What Build needs and Shape would otherwise only remember, so that Build
 starts from it and reads none of it again: each file the change touches,
-with the range of lines Shape read in it and what is there; how the problem
-was reproduced, as the command or the script's path; and the weights
-`sitework weigh` printed, as it printed them. On #30, Build's first ten
+with the range of lines Shape read in it and what is there; the made-up
+board that shows the fault, or what one needs to hold to show it (#129);
+how the problem was reproduced, as the command, or as the script described
+in words; and the weights `sitework weigh` printed, as it printed them.
+The plan is a public comment, and AGENTS.md bars a path on anyone's
+machine there, so a script is never given by a path outside the
+repository (#123). On #30, Build's first ten
 messages read again the lines Shape had read, and measured the weights
-again (#57).
+again (#57). When the change adds a new kind of built file, name both lists
+that hold every file the build writes: the one in `tests/test_build.py`, and
+the one in `tests/test_published_boards.py`. On #35 the plan named the
+first alone, and the check failed on the second (#182).
 
 ## Out of scope
 What the idea touches that this change leaves alone.
@@ -275,6 +380,30 @@ What the idea touches that this change leaves alone.
 ## Questions
 What only the owner can answer, and what the agent would choose.
 ```
+
+Four things hold for the rows of "How each is proven":
+
+- Before a row names a proof, search the tests for the one that already
+  holds the criterion, and name that one. For a page's size it is
+  `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`,
+  beside the size test. For the colour that text is set in it is
+  `tests/test_colour.py::TheColours::test_the_page_sets_text_only_in_those_colours`
+  (#205).
+
+- A proof of what no test can show is written `looked at:`, with the colon
+  straight after the two words. `sitework criteria` reads no other form,
+  and on #35 it refused a row written `looked at, at Confirm:` (#182).
+- A test the plan names has at most 111 characters in its name. The lint's
+  line is 120 characters (`line-length` in `pyproject.toml`), and the format
+  lays out a long `def` with its arguments on the lines below, so the
+  `    def ` before the name and the `(` after it leave 111. On #148 a name
+  of 127 characters with those was renamed in Build, and the plan edited
+  again (#198).
+- A criterion that asks for one of the owner's tests is proven
+  `looked at:`, and the row names the reviewer as the one who adds that
+  test, since the builder may not write in `owner_tests/`
+  ([owner_tests/README.md](../../owner_tests/README.md), "The rule"), and
+  `sitework criteria` refuses a test that is not at HEAD (#138).
 
 **The rules of Shape**
 
@@ -288,8 +417,23 @@ What only the owner can answer, and what the agent would choose.
   commit before, where every other new test has to fail, and
   `sitework new-tests` holds it to that. Give it a test of its own, and do
   not fold it into the test of something new (#52).
+- Mark a criterion `stays the same:` only after its test, as written, has
+  been run on the commit before and passed there. The test's own made-up
+  board decides it, and not a real board day, since the test builds its
+  own: on #32 a criterion measured on real board days was marked so, and
+  its test failed on the commit before, on the board it builds (#109).
+- The same mark serves a criterion that something new is absent, and a
+  test that holds what is already so. Each passes on the commit before, as
+  a kept thing does (#109).
+- A test that is only renamed, because the change made its old name untrue,
+  passes on the commit before, and `sitework new-tests` reads it as new. It
+  is held by a `stays the same:` row of its own, whose criterion says what
+  the test keeps. On #214 such a test was refused, and the plan was written
+  again in Build to add the row (#222).
 - The run never applies `approved` and never files an idea. What is worth
-  doing but lies outside the idea goes under Out of scope.
+  doing but lies outside the idea goes under Out of scope. An idea the
+  owner directs is no exception: the owner applies `approved`, and the run
+  only claims the idea it was named (above, "Start a run", and #218).
 
 **The verdict**
 
@@ -312,10 +456,16 @@ What only the owner can answer, and what the agent would choose.
     colour, a new size, or a new kind of control does not stop it:
     [STYLE.md](../../STYLE.md) guides the look, and does not bind it.
   - The size budget has no room for it.
+  - Its fix is a step outside this repository that is the owner's own, such
+    as a setting in a service's dashboard that RUNBOOK.md gives to the
+    owner (#161).
   - It touches a guarded path (below).
   - It is larger than one pull request, or its criteria can be read two ways.
 
 ## Build
+
+The run marks the stage with `sitework stage build` before it starts the agent
+that builds, and the agent does not (#165).
 
 - **Test first.** For each criterion, write its test among the agents' tests
   in `tests/`, see it fail, and then write the code. Write, change, and
@@ -325,6 +475,12 @@ What only the owner can answer, and what the agent would choose.
 - **Leave the owner's tests as they are.** They are in `owner_tests/`. One
   that fails means the change broke something a reader would notice: mend
   the code, never the test.
+- **A long value cut short.** A failing test that prints a value cut short,
+  as `[1121 chars]`, shows all of it when it is run with `maxDiff` set to
+  None. From the top of the checkout, for one file and one test by part of
+  its name:
+  `uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"`.
+  Run it once, and read the whole of the value (#194).
 - **The docs in the same change**: what README.md says about the part that
   changed, the design note when the look changes, and STYLE.md when the
   change adds a value or a kind of part the guide does not have.
@@ -381,6 +537,9 @@ one the change added.
 
 ## Review
 
+The run marks the stage with `sitework stage review` before it starts the
+reviewer, and the reviewer does not (#165).
+
 One fresh agent that did not write the change, started once the check has
 passed.
 
@@ -425,7 +584,8 @@ when every one holds.
 2. On exit 0, write the "Shipped" note: the pull request, the merge's
    commit, the address of the pull request's run, which keeps a picture of
    each page the change altered as its `pictures` artifact, the eval's
-   numbers, and the tokens of each stage so far. It has two headings of
+   numbers. The tokens of each stage are not in it: `sitework digest`, which
+   the look back runs, gives them (#165). It has two headings of
    its own, each with a list or the word None. "Guarded lines left out of
    date" lists each line of a guarded file that the feature made untrue,
    by its path and what it now says wrongly: a feature cannot mend one.
@@ -539,6 +699,15 @@ what the run would choose. Then
 assigned issues, and sets it back to Backlog. Then go on to the look back,
 and end the run there. A stopped issue holds nothing up: the next run takes
 the next issue.
+
+An answered stop at Shape is shaped again by a fresh Shape agent, as "Shape"
+has it, and not carried on by the run that reads the answer. That agent weighs
+the plan again against the newest `main`, since a newer `main` moves the line
+ranges and the weights the plan gave, as it did on #148, and posts the new
+plan with `sitework comment <issue> plan --file <file>`, which edits the
+plan's comment. The branch and the worktree that a stopped run leaves stay as
+they are, and the next run that takes the issue up meets them in
+"Start a run" above, which says what to do with them (#161, #194).
 
 A stop of the lead stops each partner with it, with a comment that says the
 question is on the lead: the owner answers there, and the run that takes the

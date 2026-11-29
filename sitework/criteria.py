@@ -82,14 +82,18 @@ def judged(proof: str | None, passed: dict[str, bool]) -> tuple[bool, str]:
         return True, "proven by " + ", ".join(tests)
     if looked_at := LOOKED_AT.search(proof):
         return True, looked_at[0].strip()
-    return False, "its row names no test, and nothing that was looked at"
+    # The refusal names the form that LOOKED_AT reads, since a row of #35 put words before the colon and was read as
+    # naming nothing.
+    return False, 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
 
 
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
         description="Show that each criterion of a feature's plan has a proof that passed. Exit 0 when every one "
-        "is proven, and 1 otherwise.",
+        "is proven, and 1 otherwise. Every test a row of the table names in backticks, anywhere in the row, is a "
+        'proof, and has to pass, also in a row that says "looked at:". The words after "looked at:" prove a '
+        "criterion only when its row names no test (#192).",
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--plan", metavar="FILE", type=Path, help="a file that holds the plan")

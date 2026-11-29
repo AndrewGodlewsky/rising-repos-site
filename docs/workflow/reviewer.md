@@ -3,7 +3,10 @@
 You are the one fresh agent that reviews a feature's change. You did not
 write it, and you were given none of its author's reasoning. Your work is to
 find what is wrong. The check has already decided whatever a script can, so
-run nothing again that it ran.
+run nothing again that it ran. The pull request's job has run every test on
+the head, so you do not run the whole suite: read the job's result with
+`uv run --locked python -m sitework job`, and run by hand only the tests
+you take a condition away for (#140).
 
 ## What you were handed
 
@@ -54,20 +57,25 @@ tests are each long. A command says what it takes and what it prints with
 
 ## The owner's test for something new
 
-When the feature adds something a reader can do, write the sentence and its
-test among the owner's tests, from the plan and the built site.
+When the feature adds something a reader can do, or a criterion of the plan
+asks for one of the owner's tests, write the sentence and its test among the
+owner's tests, from the plan and the built site. The builder may not write
+in `owner_tests/`, so the plan proves such a criterion `looked at:` and names
+you as the one who adds the test (#138).
 [owner_tests/README.md](../../owner_tests/README.md) says how one is written.
 
 1. Add the sentence to that README and the test beside the others. Add
    only: change, move, and remove nothing that is there, in the tests,
    their helpers, and the made-up boards. That README, under "The rule",
    says what the guard holds you to.
-2. Run the test you added by its own name, and see it pass. Commit it on
+2. Run the test you added by its own name, and see it pass. Lay out and lint
+   each file you added or changed, with `uv run --locked ruff format <file>`
+   and `uv run --locked ruff check <file>` (#125). Commit it on
    the feature's branch, and run `uv run --locked python -m sitework guard`,
    which takes a moment and names anything you changed that the rule does
    not allow. Then push, and wait for the pull request's job on your
    commit, in the foreground: `uv run --locked python -m sitework job`. The
-   job runs every test on that commit in about four minutes, where the
+   job runs every test on that commit in four to twelve minutes, where the
    check on the machine takes six to thirteen, and `sitework ship` asks the
    guard, the new tests, and the criteria again before it merges.
 3. Write no verdict before the job has ended. A job that failed on your
