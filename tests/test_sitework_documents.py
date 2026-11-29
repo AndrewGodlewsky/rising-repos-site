@@ -36,7 +36,8 @@ class TheDocuments(unittest.TestCase):
         for command in ("pickup", "stage", "comment", "stop", "check", "ship", "confirm", "revert", "close"):
             with self.subTest(command=command):
                 self.assertIn(command, named)
-        # A run takes no pictures: the pull request's job does, and keeps them.
+        # A run takes no pictures of a page as it first opens: the pull request's job does, and keeps them. A run
+        # pictures only a view reached by a query, which Check names (#229).
         for command in ("altered-tests", "layout-report", "digest", "feedback", "guard"):
             with self.subTest(command=command):
                 self.assertIn(command, named)
@@ -65,7 +66,7 @@ class TheDocuments(unittest.TestCase):
         self.assertRegex(form, r"(?m)^Commit: ")
 
     def test_the_plan_s_form_has_the_two_sections_the_criteria_check_reads(self):
-        form = (WORKFLOW / "README.md").read_text(encoding="utf-8")
+        form = (WORKFLOW / "shape.md").read_text(encoding="utf-8")
         self.assertLess(form.index("\n## Criteria\n"), form.index("\n## How each is proven\n"))
         self.assertIn("| # | Proof |", form)
 

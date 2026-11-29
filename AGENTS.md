@@ -61,7 +61,7 @@ of it.
   both repositories, in an order that keeps each one working (RisingRepos:
   `docs/adr/0004-the-site-stays-in-its-own-repository.md`).
 - A feature that needs a figure the site does not receive files an issue
-  there, and waits for the data (docs/workflow/README.md, under "Shape").
+  there, and waits for the data (docs/workflow/shape.md).
 - Because RisingRepos is private and this repository is public, what is
   written here, in a file, a commit, a PR, a review, or a comment, names a
   RisingRepos issue by its number and says what it decided in other words. It
@@ -141,7 +141,7 @@ tests, show three things (#48, #51):
 
 A test that is only renamed, because the change made its old name untrue, is
 not new, and a feature run holds it with a `stays the same:` row of its own
-(docs/workflow/README.md, "The rules of Shape", #222).
+(docs/workflow/shape.md, "The rules of Shape", #222).
 
 No number is set on the tests. A test that restates the code, by expecting
 whatever the code gave or by checking that a call was made as it is

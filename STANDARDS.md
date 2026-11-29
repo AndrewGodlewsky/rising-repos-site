@@ -601,6 +601,22 @@ Held by
 `tests/test_sitework_ship.py::TheLimits::test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing`,
 and `tests/test_limits.py::TheLimits::test_a_numbers_newest_ruling_ends_at_the_number_it_holds`.
 
+**C25. A line of prose a change adds keeps its paragraph's wrap, and writes a
+size as `N px`.** A line is held to the width of its paragraph's older lines,
+and to 80 characters where they are narrower or the change wrote the whole
+paragraph. A size is written with a space before its unit, as the design note
+writes `768 px`, and CSS in inline code keeps its own `768px`. The review of
+#34 found both, and that of #30 the first before it (#103, #131).
+`python -m sitework check` runs `sitework prose` on a branch's change, after
+the white space, and it reads only the lines the change added.
+
+Held by
+`tests/test_sitework_prose.py::TheProse::test_an_added_line_longer_than_its_paragraph_s_unchanged_lines_is_named`,
+`tests/test_sitework_prose.py::TheProse::test_an_added_line_is_named_past_80_characters_and_not_at_80_though_its_older_lines_are_shorter`,
+`tests/test_sitework_prose.py::TheProse::test_a_table_row_a_heading_a_fenced_block_s_line_and_a_line_with_a_word_past_80_are_not_named`,
+`tests/test_sitework_prose.py::TheProse::test_12px_in_an_added_line_of_prose_is_named_and_12px_in_inline_code_and_12_px_are_not`,
+and `tests/test_sitework_prose.py::TheProse::test_a_line_the_change_did_not_add_is_never_named_though_it_breaks_both`.
+
 ## Changing them
 
 - **Add a standard** when a review finds what these did not say, or when a
