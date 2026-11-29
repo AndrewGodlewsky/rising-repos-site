@@ -49,8 +49,8 @@ those same `/api/` endpoints.
   reads another.
 - The query service draws a README's card from the same list it searches, and
   leads the card's link to the board day of the repository's best rank. An
-  opened row offers the snippet and a link to the card, built by the script
-  from the row's own name, and requests neither (#333).
+  opened row offers the snippet, built by the script from the row's own name,
+  and neither requests nor links to either address (#333).
 
 ## Confirmed by
 
@@ -60,7 +60,7 @@ those same `/api/` endpoints.
 - tests/test_agent_copy.py::TheAgentCopy::test_latest_is_the_newest_boards_copy
 - tests/test_published_boards.py::EveryPublishedBoard::test_the_build_writes_the_sites_pages_a_page_for_each_board_day_and_the_history_of_each_that_has_rows
 - tests/test_llms.py::TheLlmsTxt::test_llms_txt_names_both_addresses_of_the_query_service_with_a_worked_example_of_each
-- tests/test_opened_row.py::TheReadmeCard::test_an_opened_row_offers_the_snippet_of_its_readme_card_and_a_link_to_the_card
+- tests/test_opened_row.py::TheReadmeCard::test_an_opened_row_offers_the_snippet_of_its_readme_card
 - tests/test_search_page.py::TheSearchPage::test_search_page_makes_no_api_request_on_load_and_renders_results_safely_on_submit
 
 No test holds that the query service lives in its own repository. No test

@@ -317,7 +317,7 @@ class TheReadmeCard(BuildTest):
         row.locator(".op table").wait_for()
         return row
 
-    def test_an_opened_row_offers_the_snippet_of_its_readme_card_and_a_link_to_the_card(self):
+    def test_an_opened_row_offers_the_snippet_of_its_readme_card(self):
         """#333: the snippet names the row's own repository in the card's address and in its link's."""
         name = read_json(self.board_file())["rows"][0]["full_name"]
         self.build_pages()
@@ -328,8 +328,8 @@ class TheReadmeCard(BuildTest):
                 f"[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/{name})]"
                 f"(https://risingrepos.com/api/go/{name})",
             )
-            link = row.locator(".op .readme a", has_text="See the card")
-            self.assertEqual(link.get_attribute("href"), f"https://risingrepos.com/api/badge/{name}")
+            # A board's links lead to GitHub or to a page the build wrote, and the card's address is neither.
+            self.assertEqual(row.locator(".op .readme a").count(), 0)
 
     def test_the_copy_button_puts_the_snippet_on_the_clipboard(self):
         """#333: one press copies the snippet as the row shows it, and the button says so."""

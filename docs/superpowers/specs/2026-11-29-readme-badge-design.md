@@ -208,10 +208,10 @@ The site's faces are already cut to the site's characters, 5 to 8 KB a face
 ## What the site does
 
 - **An opened row offers the snippet.** When a reader opens a row on a board,
-  the script adds a short part with the snippet to copy for that repository, and
-  a link that opens its card at the card's own address. The script builds both
-  from the row's own repository name, so no markup is added to any row, and the
-  part appears only with scripts on, as the rest of an opened row's detail does.
+  the script adds a short part with the snippet to copy for that repository.
+  The script builds it from the row's own repository name, so no markup is added
+  to any row, and the part appears only with scripts on, as the rest of an
+  opened row's detail does.
 - **The row shows no picture of the card.** A page lets an image come only from
   `data:` (`img-src data:`, `sitebuild/templates/page.html`, held by
   `tests/test_old_board.py::ThePolicy`), so an image from `/api/badge/` would be
@@ -219,7 +219,12 @@ The site's faces are already cut to the site's characters, 5 to 8 KB a face
   arrives by the card's link with the row opened as the page loads, send an
   `/api/` request on load, which 0010 rules out. Drawing the card a second time
   in the board's script would keep two drawings in step and spend the root's
-  gzipped budget. The link to the card shows it instead. (The designer's call.)
+  gzipped budget. (The designer's call.)
+- **Nor does it link to the card.** The owner's tests hold every link on a board
+  to a row's repository on GitHub or to a page the build wrote (sentences 10 and
+  28), and the card's address, which only the live site's query service answers,
+  is neither. The snippet shows the address as text. (Found while building, 29
+  November 2026.)
 - **The board already opens the row the card's link names**, through `?open=`
   (#238), so the redirect needs nothing new from the site.
 - **Decision record 0010 is amended**, as #242 amended it, to say the query

@@ -547,16 +547,16 @@ script places them and writes no figure of its own. A fact the file does not giv
 out, never guessed.
 
 Under them, an opened row ends with a part for the repository's owner: "A card
-for its README", a link to see the card, the snippet to paste, and a button
-that copies it (#333). The snippet names the card that the query service draws
+for its README", the snippet to paste, and a button that copies it (#333). The snippet names the card that the query service draws
 at `/api/badge/<owner>/<name>`, the repository's best rank on any board and
 the board day it first reached it, and its link, `/api/go/<owner>/<name>`,
 which the service redirects to that board day with the row opened by
 `?open=`. The script builds the part from the row's own name, held to
 owner/name, so no row's markup grows, and it needs scripts, as the rest of
 the opened row's detail does. The page shows no picture of the card, since a
-page takes images from `data:` alone, and its link names the card by the live
-site's whole address, since only the live site answers it.
+page takes images from `data:` alone, and no link to it, since a board's links
+lead to each row's repository on GitHub or to a page the build wrote, and only
+the live site answers the card's address.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not
