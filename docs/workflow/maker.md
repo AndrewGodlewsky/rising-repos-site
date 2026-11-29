@@ -18,9 +18,10 @@ with `sitework stage build`, and you do not.
 
 You hand back, and no more: the verdict, the address of the plan's comment,
 the pull request's number, the branch's head, the last lines
-`sitework check` printed, and the file of the workflow's faults you met. For Needs data or Needs the owner, hand back a file of the
-stop's words in place of the pull request, and the run stops the issue
-("Build" in the workflow's document says how). For Needs the keeper, ask the
+`sitework check` printed, and the file of the workflow's faults you met.
+For Needs data or Needs the owner, hand back a file of the stop's words in
+place of the pull request, and the run stops the issue ("Build" in the
+workflow's document says how). For Needs the keeper, ask the
 keeper first, as "The verdict" below says.
 
 The run may come back to you, with a pull request's job that failed, a

@@ -251,9 +251,10 @@ request is open.
 3. It reads the job's result last, just before its verdict, and posts its
    review on the issue. It changes nothing in the repository: the maker
    adds any test the change needs. On `Verdict: pass`, with the job passed
-   on the head the review names, go on to Ship. A finding that does not block stands,
-   and the run ships with it. Each one that a check could have found goes
-   into the "Shipped" note, and the look back files it (#55).
+   on the head the review names, go on to Ship. A finding that does not
+   block stands, and the run ships with it. Each one that a check could
+   have found goes into the "Shipped" note, and the look back files it
+   (#55).
 4. On `Verdict: changes needed`, send the review to the maker, which mends
    what blocks. A finding that a check could have found becomes a test in
    the same pull request. It runs the check again and pushes. Then ask the
