@@ -568,14 +568,13 @@ and no link to it, since a board's links lead to each row's repository on GitHub
 or to a page the build wrote, and only the live site answers the card's address.
 
 The snippet names the live site whatever build makes the page, since only
-risingrepos.com answers `/api/`. An owner pastes it once and never has to
-change it, the design's first goal, so neither address is renamed or taken
-away: a change to either breaks every README that holds it. Where the link
-leads can change, to a page for each repository when there is one, with nothing
-for owners to do. The query service's
-README says what it answers, and how the card carries the site's faces and
-colours (AndrewGodlewsky/rising-repos-api). The design, with what was decided
-after it was approved, is
+risingrepos.com answers `/api/`. An owner pastes it once and never has to change
+it, the design's first goal, so neither address is renamed or taken away: a
+change to either breaks every README that holds it. Where the link leads can
+change, to a page for each repository when there is one, with nothing for owners
+to do. The query service's README says what it answers, and how the card carries
+the site's faces and colours (AndrewGodlewsky/rising-repos-api). The design,
+with what was decided after it was approved, is
 `docs/superpowers/specs/2026-11-29-readme-badge-design.md`.
 
 The table of the boards it was on has five columns: the board day, and its

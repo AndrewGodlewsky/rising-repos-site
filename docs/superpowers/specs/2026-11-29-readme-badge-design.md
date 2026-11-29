@@ -299,10 +299,10 @@ AndrewGodlewsky/rising-repos-api#4 for the query service. Neither carries
 - **An hour's `Cache-Control`** for the card and its link (see "The
   addresses").
 - **The part** comes last in an opened row, under the boards it was on: a title,
-  a note, the snippet in Rising Mono, wrapping anywhere, and a Copy button, which
-  says "Copied", or "Select the text to copy" when the browser refuses.
+  a note, the snippet in Rising Mono, wrapping anywhere, and a Copy button,
+  which says "Copied", or "Select the text to copy" when the browser refuses.
 - **The tests.** The query service's own tests hold the best rank and its first
   day, the card, the two addresses, and where the link leads, with no list among
-  them. Here, `tests/test_opened_row.py::TheReadmeCard` holds the snippet and the
-  Copy button. A test that the snippet wraps on a phone was not kept: with its
-  wrapping taken away, three phone tests already there fail.
+  them. Here, `tests/test_opened_row.py::TheReadmeCard` holds the snippet and
+  the Copy button. A test that the snippet wraps on a phone was not kept: with
+  its wrapping taken away, three phone tests already there fail.
