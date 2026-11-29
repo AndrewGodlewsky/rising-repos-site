@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  508,985 bytes, 41,015 under the limit; the root is 359,925, History 90,749,
+  509,156 bytes, 40,844 under the limit; the root is 360,096, History 90,749,
   Baseline 139,715, Search 60,565, How it works 70,942, For agents 51,745, the
   heaviest month's page, September 2026's, 72,258 (#320), and the not-found
   page 47,627, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,569 bytes, 48,431 under the limit. Those rows are invented because no
+  is 501,740 bytes, 48,260 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,632 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,368 under the budget, and a size measured on Windows reads about
+  2026 it came to 146,718 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,282 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -528,6 +528,12 @@ it, and above the tag of its usual pace where the two would meet; its stars over
 last 30 board days, each a link to that board, carrying its rank there; and a
 table of the boards it was on among those, which its caption says: "The
 boards it was on, of the last 30", or fewer on the site's first board days.
+Where the ranking set aside the day before the board day, for a loss too
+large to be believed, and kept the board day, the drawing starts on the board
+day: the line and the dashed line run flat across the day set aside, at the
+count before it, so the kept gain rises from the dashed line, and the note
+under the drawing names the loss. The build tells that day from the counts,
+since the kept day's step is the gain and the other is not (#267).
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
 board up to this one, and that every board day is in History, with a link to

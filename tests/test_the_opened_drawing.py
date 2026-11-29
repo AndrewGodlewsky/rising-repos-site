@@ -265,5 +265,151 @@ class TheGainsTag(OpenedDrawing):
                     self.assertLessEqual(seen["got"]["right"], seen["figure"]["right"] + 0.5)
 
 
+SET_ASIDE = {
+    "stars": [None] * 16 + [6094 + round(1.42 * day) for day in range(12)] + [6111, 5548, 5764],
+    "pace": [1.42, 216, 1],
+    "said": [
+        "+216 in 1 day",
+        "At its own pace: +1.4",
+        "Usual pace, 1.42 a day",
+        "Over the 12 days before, its usual pace was 1.42 stars a day. Over the day kept it gained 216, where its own "
+        "pace would have given 1.4.",
+        "The loss of 563 the day before was set aside as bad data, so the line runs flat across it.",
+    ],
+}
+"""#2 deeplethe/sandstorm on the board of 27 November 2026, as #267 found it: it lost 563 stars the day before the
+board day, which the ranking set aside, and gained 216 on the board day, which it kept."""
+
+LOSS_ON_THE_BOARD_DAY = {
+    "stars": [None] * 16 + [4567 + round(7.5 * day) for day in range(12)] + [4657, 4807, 4207],
+    "pace": [7.5, 150, 1],
+    "said": [
+        "+150 in 1 day",
+        "At its own pace: +7.5",
+        "Usual pace, 7.5 a day",
+        "Over the 12 days before, its usual pace was 7.5 stars a day. Over the day kept it gained 150, where its own "
+        "pace would have given 7.5.",
+    ],
+}
+"""The example's third row: it gained 150 stars the day before the board day, which the ranking kept, and lost 600
+on the board day, which it set aside."""
+
+NOTE = (
+    "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its "
+    "count before the recent days."
+)
+"""The note under a drawing drawn from daily counts."""
+
+KEPT = """(row) => {
+  const figure = row.querySelector("figure.drawing");
+  const path = (name) => figure.querySelector("path." + name).getAttribute("d");
+  return {
+    mark: path("mark-days"),
+    ends: path("ends"),
+    above: path("above"),
+    gained: path("gained"),
+    own: path("own"),
+    note: figure.querySelector(".drawing-note").textContent,
+  };
+}"""
+"""Run on a board's row once its drawing is drawn: the paths of the mark of the recent days, the dot that ends the
+line of what it gained, the shaded gain, that line, and the dashed line of its own pace, and the note under it."""
+
+DOT = re.compile(r"M(-?[\d.e-]+) (-?[\d.e-]+)h0")
+"""The dot that ends the line of what it gained: how far across it is and how far down."""
+
+
+def day(number: int) -> float:
+    """How far across the drawing a day of its 14 stands, in hundredths of the plot."""
+    return number / 14 * 100
+
+
+class TheDayKept(BuildTest):
+    """#267: where the ranking set aside the first of a row's two recent days, its drawing starts the comparison on the
+    day it kept, the board day, and runs flat across the day set aside."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test, as tests/test_card_view.py
+        does (#213)."""
+        shared = cls()
+        BuildTest.setUp(shared)
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.out = shared.out
+        cls.site = cls.enterClassContext(served(cls.out))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def setUp(self):
+        """Every test reads the one build that `setUpClass` made."""
+
+    def drawn(self, case: dict) -> dict:
+        """The newest board's first row, given `case` as its pace, its words, and its daily counts, opened on a
+        desktop's screen, and the paths and the note of its drawing."""
+
+        def hand_over(route) -> None:
+            response = route.fetch()
+            history = response.json()
+            history["rows"][0] = {**history["rows"][0], **case}
+            route.fulfill(response=response, json=history)
+
+        page = self.browser.new_page(viewport={"width": DESKTOP, "height": 900})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.out))
+        page.route(HISTORY, hand_over)
+        page.goto(self.site, wait_until="load")
+        row = page.locator("table.chart > tbody > tr").first
+        row.locator("summary").first.click()
+        row.locator("figure.drawing").wait_for()
+        return row.evaluate(KEPT)
+
+    def assert_across(self, points: list[tuple[float, float]], at: float) -> None:
+        for point in points:
+            self.assertAlmostEqual(point[0], at, delta=CLOSE, msg=points)
+
+    def test_a_row_whose_first_recent_day_was_set_aside_ends_its_dot_and_its_shading_on_the_board_day(self):
+        seen = self.drawn(SET_ASIDE)
+        (dot,) = DOT.findall(seen["ends"])
+        self.assertAlmostEqual(float(dot[0]), 100, delta=CLOSE, msg=seen["ends"])
+        (mark,) = runs(seen["mark"])
+        self.assert_across(mark, day(13))
+        (shaded,) = runs(seen["above"])
+        across = [x for x, _ in shaded]
+        self.assertAlmostEqual(min(across), day(13), delta=CLOSE, msg=seen["above"])
+        self.assertAlmostEqual(max(across), 100, delta=CLOSE, msg=seen["above"])
+
+    def test_the_line_runs_flat_across_the_day_set_aside_and_rises_by_the_gain_from_the_dashed_lines_start(self):
+        seen = self.drawn(SET_ASIDE)
+        (gained,), (own,) = runs(seen["gained"]), runs(seen["own"])
+        before, set_aside, board_day = gained[12:]
+        self.assertAlmostEqual(set_aside[1], before[1], delta=CLOSE, msg=seen["gained"])
+        for point in (before, set_aside):
+            self.assertTrue(any(same(point, dashed) for dashed in own), (seen["own"], seen["gained"]))
+        end = own[-1]
+        self.assertAlmostEqual(end[0], 100, delta=CLOSE, msg=seen["own"])
+        self.assertAlmostEqual((set_aside[1] - board_day[1]) / (set_aside[1] - end[1]), 216 / 1.42, places=6)
+
+    def test_the_note_under_the_drawing_names_the_loss_that_was_set_aside(self):
+        self.assertEqual(self.drawn(SET_ASIDE)["note"], NOTE + " " + SET_ASIDE["said"][4])
+
+    def test_a_one_day_row_whose_loss_was_on_the_board_day_ends_its_dot_on_the_day_kept_with_the_plain_note(self):
+        seen = self.drawn(LOSS_ON_THE_BOARD_DAY)
+        (gained,) = runs(seen["gained"])
+        (dot,) = DOT.findall(seen["ends"])
+        self.assertTrue(same((float(dot[0]), float(dot[1])), gained[13]), (seen["ends"], seen["gained"]))
+        self.assert_across(runs(seen["mark"])[0], day(12))
+        self.assertEqual(seen["note"], NOTE)
+
+    def test_a_two_day_row_ends_its_dot_on_the_board_day_under_one_straight_dashed_line(self):
+        seen = self.drawn(UNEVEN)
+        (gained,), (own,) = runs(seen["gained"]), runs(seen["own"])
+        (dot,) = DOT.findall(seen["ends"])
+        self.assertTrue(same((float(dot[0]), float(dot[1])), gained[14]), (seen["ends"], seen["gained"]))
+        self.assert_across(runs(seen["mark"])[0], day(12))
+        self.assertEqual([x for x, _ in own], [0, 100], seen["own"])
+        self.assertEqual(seen["note"], NOTE)
+
+
 if __name__ == "__main__":
     unittest.main()

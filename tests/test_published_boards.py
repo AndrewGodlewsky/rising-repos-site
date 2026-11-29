@@ -69,6 +69,11 @@ decimal places. "None", "nan", "1e+16", and "12.50" are not figures."""
 GAIN = re.compile(rf"[+{MINUS}]{FIGURE}|0")
 """A gain as the site writes one: a figure with its plus or its true minus, or 0."""
 
+SET_ASIDE = re.compile(
+    rf"The loss of ({FIGURE}) the day before was set aside as bad data, so the line runs flat across it\."
+)
+"""The clause the note under an opened row's drawing adds where the ranking set aside the day before the board day."""
+
 NO_COUNT = "\N{EN DASH}"
 """What a board's growth column shows where its file has no count for the day before."""
 
@@ -473,6 +478,31 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not agree:
                         faults.append((row.name, usual, recent, opened["said"], opened["sum"], opened["on"][-1]))
                 self.assertEqual(faults, [])
+
+    def test_a_one_day_row_names_the_loss_set_aside_the_day_before_exactly_when_its_counts_show_one(self):
+        """#267: a row whose ranking kept one recent day, the board day, whose step is its gain where the step of
+        the day before is not, had that day before set aside, and the note under its drawing names the loss its
+        counts show then. No other row names one. The published boards hold such rows, among them
+        deeplethe/sandstorm on 27 November 2026."""
+        faults, named = [], 0
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                if "said" not in entry:
+                    continue
+                counts = row.get("star_history")
+                kept = row["recent_days"] == 1 and counts and counts[30] - counts[29] == row["recent_stars"]
+                lost = counts[28] - counts[29] if kept and counts[29] - counts[28] != row["recent_stars"] else None
+                said = [
+                    int(found.group(1).replace(",", "")) if (found := SET_ASIDE.fullmatch(clause)) else clause
+                    for clause in entry["said"][4:]
+                ]
+                if said != ([] if lost is None else [lost]):
+                    faults.append((board["board_day"], row["full_name"], counts and counts[28:], entry["said"][4:]))
+                named += lost is not None
+        self.assertEqual(faults, [])
+        self.assertGreater(named, 0)
 
     def test_the_baseline_page_lists_the_newest_boards_rows_with_the_rank_usual_pace_and_multiple_of_each(self):
         """As the row on the board gives them. Its table's columns are the rank, the repository, the baseline a day,

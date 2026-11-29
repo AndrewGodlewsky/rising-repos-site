@@ -216,7 +216,12 @@ def drawing_words(row: dict) -> tuple[list, list[str]]:
     the end of what it gained, the label at the end of its own pace, the label of its usual pace, and the whole of it
     in a sentence for a screen reader]. Its first label is the first half of the row's line, from `why`: a row whose
     recent pace kept one day, or that had been losing stars, is not above its own trend, so it gives what it gained.
-    Every figure takes its sign as `figure` and `signed` give it."""
+    Every figure takes its sign as `figure` and `signed` give it.
+
+    A row whose recent pace kept one day, the board day, adds a fifth word: the clause the note under the drawing
+    adds, which names the loss of the day before that the ranking set aside, and tells the script to draw from the
+    board day (#267). The file does not say which day was kept, but its counts do: one of the two recent steps is
+    the gain, so where the day before's step is not, that day was set aside. Where it is, the drawing is as it was."""
     baseline = float(rounded(row["baseline"], 2))
     gained_stars, days = row["recent_stars"], row["recent_days"]
     reason = why(row)
@@ -226,12 +231,12 @@ def drawing_words(row: dict) -> tuple[list, list[str]]:
         f"{'the day kept' if days == 1 else 'the last 2 days'} it gained {figure(gained_stars, 0)}, where its own pace "
         f"would have given {own}" + (f": {reason['above']} above its own trend." if reason["above"] else ".")
     )
-    return [baseline, gained_stars, days], [
-        reason["gained"],
-        f"At its own pace: {signed(own)}",
-        f"Usual pace, {usual} a day",
-        sentence,
-    ]
+    words = [reason["gained"], f"At its own pace: {signed(own)}", f"Usual pace, {usual} a day", sentence]
+    counts = row.get("star_history")
+    if days == 1 and counts and counts[29] - counts[28] != gained_stars:
+        loss = figure(counts[28] - counts[29], 0)
+        words.append(f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it.")
+    return [baseline, gained_stars, days], words
 
 
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
