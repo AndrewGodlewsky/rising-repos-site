@@ -216,7 +216,8 @@ _Avoid_: toolbar, facets
 How a board lays out its rows: the list, one row to a line under the column
 headings, which is the first view and the board with scripts off, or the
 cards. A reader chooses it with the switch at the end of the filter's row,
-"List" and "Cards", and the choice of the cards is kept in the address, as
+or on a phone of All and New's line, "List" and "Cards", and the choice of
+the cards is kept in the address, as
 `view=cards`, and in this browser (#227).
 _Avoid_: view (the filters and the order chosen, which the address also
 holds), mode, display

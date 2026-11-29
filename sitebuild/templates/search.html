@@ -1,9 +1,11 @@
 {% extends "page.html" %}
 {# Archive search across every repository ever on a board, powered progressively by the same-origin /api/search
    service on explicit user interaction (#242). Zero /api/ requests are sent on initial load without a query, and with
-   scripts off the page explains what is available and points to History and For agents. #}
+   scripts off the page explains what is available and points to History and For agents. The query service runs a
+   search only on words, so the lede, the description, and the status line say that a language or a board window
+   narrows the words and runs no search alone (#306). #}
 {% block title %}Rising Repos: search rising GitHub repositories{% endblock %}
-{% block description %}Search every GitHub repository that has appeared on a Rising Repos daily board, by name, description, language, or recent board days.{% endblock %}
+{% block description %}Search every GitHub repository that has appeared on a Rising Repos daily board by the words in its name or description, narrowed by language or recent board days.{% endblock %}
 {% block strip %}
 <nav class="strip" aria-label="Board days">
 <div class="wrap">
@@ -16,7 +18,7 @@
 <div class="head">
 <p class="kind">Every board day</p>
 <h1 id="search">Search the archive</h1>
-<p class="lede">Find any repository that has been on a daily board, by name, description, language, or recent board days.</p>
+<p class="lede">Find any repository that has been on a daily board by the words in its name or description, narrowed by language or recent board days.</p>
 </div>
 {% endblock %}
 {% block main %}
@@ -49,7 +51,7 @@
 </div>
 <button type="submit" class="search-go">Search</button>
 </form>
-<p class="search-status js-only" id="archive-status" aria-live="polite">Enter words or choose a language, then press Search.</p>
+<p class="search-status js-only" id="archive-status" aria-live="polite">Enter words, then press Search. A language or a board window narrows them.</p>
 <ol class="search-results js-only" id="archive-results"></ol>
 <nav class="search-pager js-only" id="archive-pager" aria-label="Search result pages" hidden></nav>
 <footer class="foot" style="margin-top:40px">
