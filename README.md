@@ -271,7 +271,8 @@ text held back the same board measures 0.0003 in Chrome on this machine. What
 is left is the rows' own boxes: when the name that re-wraps is a board's
 first, the rows under it still move by a line as the text appears, which
 measured 0.011. Having the faces ready before the first layout would end
-that too.
+that too. Three of the faces are copied into the query service for the README
+card, so a change to them is copied there as well ("The README card", below).
 
 | Role | Family | Where |
 | --- | --- | --- |
