@@ -419,7 +419,8 @@ and the script only places them (#186). A band the board holds back has no
 row, so its button is
 hidden. A file from before `star_bands` gives no bands, and its board no band
 filter: the contract has the site keep no limits of its own. On a phone the
-band buttons are a grid as wide as the toolbar, under All and New: three
+band buttons are a grid as wide as the toolbar, under All and New and the
+switch between the list and the cards: three
 columns, so that six buttons lie in two lines of three of one width, or two
 when two or four bands are held back, so that no button lies alone on a line,
 as "30k+" did (#32). From 768 px up they are one row, each as wide as its
@@ -561,7 +562,12 @@ the table and each of its parts names its role, as the board's do. From
 
 **The cards.** A switch at the right-hand end of the filter's row, "List" and
 "Cards", the filter's own segmented control in a group named "View", turns a
-board with rows between the list and the cards (#227): the same rows, each
+board with rows between the list and the cards (#227). On a phone it is at the
+right-hand end of All and New's line, above the star bands, rather than on a
+line of its own under the menus, which pushed the board down by a line: the
+stylesheet draws the bands and the menus after it there, and the keyboard and
+a screen reader still meet it after the menus, in the markup's order (#270).
+The cards are the same rows, each
 drawn as a box in a grid. The owner chose this design, design A, from three
 prototypes, kept in `docs/research/2026-11-28-card-view-prototype/` on the
 branch `prototype/card-view`, for two reasons: a grid is easier to look across

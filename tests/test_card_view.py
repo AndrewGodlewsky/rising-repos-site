@@ -61,6 +61,25 @@ SWITCH = """() => {
 edge and the filter's, its role and name, whether it takes the filter's segmented style, and each button's words and
 whether it is pressed."""
 
+CONTROLS = """() => {
+  const toolbar = document.querySelector('.toolbar');
+  return {
+    right: toolbar.getBoundingClientRect().right,
+    controls: [...toolbar.children].filter(c => c.checkVisibility() && !c.classList.contains('sr')).map(c => {
+      const r = c.getBoundingClientRect();
+      return {id: c.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
+    }),
+  };
+}"""
+"""Where the filter draws its controls: its right edge, and each control it draws, by its id, with its box and the
+height of its middle."""
+
+FOCUSED = """() => {
+  const at = document.activeElement;
+  return (at.closest('.toolbar > [id]') || at).id;
+}"""
+"""The id of the filter's control the keyboard is on: of the group, for a button of one."""
+
 ROWS = """() => {
   const table = document.querySelector('table.chart');
   const head = table.querySelector('thead');
@@ -153,6 +172,13 @@ def lines(rows: list[dict]) -> list[list[dict]]:
     return [found[top] for top in sorted(found)]
 
 
+def laid_out(controls: list[dict]) -> list[list[str]]:
+    """The ids of the filter's drawn controls, by the line each lies on from the top, and each line from the left."""
+    return [
+        [control["id"] for control in sorted(line, key=lambda control: control["left"])] for line in lines(controls)
+    ]
+
+
 class CardTest(BuildTest):
     @classmethod
     def setUpClass(cls):
@@ -232,6 +258,72 @@ class TheSwitch(CardTest):
         self.assertEqual(seen["ids"], ["kinds", "bands", "language", "sort", "layout"])
         self.assertEqual(len({round(top) for top in seen["tops"]}), 1, seen)
         self.assertAlmostEqual(seen["right"], seen["toolbarRight"], delta=1)
+        page.close()
+
+    def test_on_a_phone_list_and_cards_end_all_and_new_s_line_above_the_bands_in_the_list_and_cards(self):
+        """On a phone the switch had a line of its own under the menus, which pushed the board down by a line. It
+        lies beside All and New instead, at the filter's right-hand end, over the star bands (#270)."""
+        for path in ("index.html", board_day_page(EARLIER)):
+            for width, height in PHONES:
+                for query in ("", "?view=cards"):
+                    with self.subTest(path, width=width, query=query):
+                        page = self.open(path, width, height, query)
+                        self.assertEqual(page.evaluate(LAID)["layout"], "cards" if query else None)
+                        seen = page.evaluate(CONTROLS)
+                        drawn = {control["id"]: control for control in seen["controls"]}
+                        switch, kinds, bands = drawn["layout"], drawn["kinds"], drawn["bands"]
+                        self.assertAlmostEqual(switch["middle"], kinds["middle"], delta=1, msg=seen)
+                        self.assertAlmostEqual(switch["right"], seen["right"], delta=1, msg=seen)
+                        self.assertLessEqual(switch["bottom"], bands["top"], seen)
+                        page.close()
+
+    def test_at_390_px_the_filter_lies_on_four_lines_with_list_and_cards_beside_all_and_new(self):
+        """One line fewer than the five it took before (#270): the search; All and New with the switch; the star
+        bands; and the two menus."""
+        page = self.open(width=PHONES[0][0], height=PHONES[0][1])
+        laid = laid_out(page.evaluate(CONTROLS)["controls"])
+        self.assertEqual(laid, [["q"], ["kinds", "layout"], ["bands"], ["language", "sort"]])
+        page.close()
+
+    def test_from_768_px_the_filter_lies_on_the_lines_it_did_with_the_switch_ending_the_last(self):
+        """The change to the switch's place is for a phone alone (#270): from 768 px up the filter lies as before,
+        in the list and in the cards."""
+        for width, before in (
+            (TABLET, [["kinds", "bands"], ["language", "sort", "layout"]]),
+            (LAPTOP, [["kinds", "bands", "language", "sort"], ["layout"]]),
+            (DESKTOP, [["kinds", "bands", "language", "sort", "layout"]]),
+        ):
+            for query in ("", "?view=cards"):
+                with self.subTest(width=width, query=query):
+                    page = self.open(width=width, query=query)
+                    seen = page.evaluate(CONTROLS)
+                    self.assertEqual(laid_out(seen["controls"]), before)
+                    switch = next(control for control in seen["controls"] if control["id"] == "layout")
+                    self.assertAlmostEqual(switch["right"], seen["right"], delta=1, msg=seen)
+                    page.close()
+
+    def test_at_390_px_tab_meets_the_filter_in_its_order_and_space_and_enter_press_cards_and_list(self):
+        """The switch is drawn beside All and New on a phone, and the keyboard still meets the controls in the
+        markup's order, what to show and then how to lay it out, as it did (#270)."""
+        page = self.open(width=PHONES[0][0], height=PHONES[0][1])
+        page.focus('#kinds button[data-kind=""]')
+        met = ["kinds"]
+        for _ in range(16):
+            page.keyboard.press("Tab")
+            at = page.evaluate(FOCUSED)
+            if at != met[-1]:
+                met.append(at)
+            if at == "q":
+                break
+        self.assertEqual(met, ["kinds", "bands", "language", "sort", "layout", "q"])
+        page.focus(LIST)
+        page.keyboard.press("Tab")
+        self.assertTrue(page.evaluate(f"() => document.activeElement.matches('{CARDS}')"))
+        page.keyboard.press("Space")
+        self.assertEqual(page.evaluate(LAID), {"layout": "cards", "pressed": ["false", "true"]})
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.evaluate(LAID), {"layout": None, "pressed": ["true", "false"]})
         page.close()
 
 

@@ -42,7 +42,7 @@ a page that already does the nearest job, and build from it.
 | A box that holds a chart or a row's detail | The card that holds Baseline's chart, or an opened row | `.card`, `.op` |
 | A flow of steps, each with a way out | How it works' diagram: a spine in the third ink, a diamond for a check, a square for a step, an oval for the start and the end, a dashed edge for a way off, and a key along its foot (#214) | `.flow`, `.spine`, `.step`, `.box`, `.way`, `.off`, `.finish`, `.key` |
 | A choice among a few | The filter's buttons, each with `aria-pressed` | `.segments button` |
-| A choice of how to see the same things | The board's layout, List or Cards: the filter's buttons, at the right-hand end of its row, whose pressed look also follows the root's mark, so that it is right from the first frame (#227) | `#layout` |
+| A choice of how to see the same things | The board's layout, List or Cards: the filter's buttons, at the right-hand end of its row, and on a phone of All and New's line (#270), whose pressed look also follows the root's mark, so that it is right from the first frame (#227) | `#layout` |
 | One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 280 px or wider, 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
 | A choice among many | The filter's list of languages | `.toolbar select` |
