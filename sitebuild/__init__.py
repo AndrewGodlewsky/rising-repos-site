@@ -391,7 +391,11 @@ def _pages(boards: list[dict], history: History) -> Iterator[tuple[str, str, dic
             "ramp": RAMP,
         },
     )
-    yield HOW_IT_WORKS, HOW_IT_WORKS, {"described": DESCRIBED_FORMULA, "bands": bands_of(boards[0])}
+    # Breaks out, How it works' worked example, has 4,200 stars, and its readout names the newest board's band for
+    # them as a row's facts do, by `band_name` (C17, #223). A file from before the star bands gives none to name.
+    bands = bands_of(boards[0])
+    breakout_band = band_name(bands, 4200) if bands else None
+    yield HOW_IT_WORKS, HOW_IT_WORKS, {"described": DESCRIBED_FORMULA, "bands": bands, "breakout_band": breakout_band}
     yield FOR_AGENTS, FOR_AGENTS, {}
     yield BASELINE, BASELINE, {"board": boards[0], "chart": pace_chart(boards[0]["rows"])}
     yield (

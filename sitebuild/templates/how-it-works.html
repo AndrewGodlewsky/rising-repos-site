@@ -30,10 +30,10 @@
 {# Four made-up repositories, each a button that lights the path it takes: the boxes it passes through, and where it
    stops. Breaks out, the page's worked example before the diagram, is lit in the markup, so that a reader with scripts
    off sees it whole, and the four readouts are all here, three hidden, so that the script writes no text (P6). The
-   star band 4,200 stars falls in is the newest board's own. Each example assumes a complete snapshot, which holds
-   nothing, so its band is never held. #}
-{% set breakout = namespace(band=none) %}{% for band in bands if band.below is none or 4200 < band.below %}{% if loop.first %}{% set breakout.band = band.label %}{% endif %}{% endfor %}
-<div class="how">
+   star band 4,200 stars falls in is the newest board's own, named by the build as a row's facts name it (#223). Each
+   example assumes a complete snapshot, which holds nothing, so its band is never held. The wrapper's class is one no
+   other part of a page carries, so that its rules reach nothing else, as `how` once reached the bar's link (#223). #}
+<div class="diagram">
 <div class="examples">
 <h2 class="examples-title js-only">Follow an example</h2>
 <div class="segments js-only" role="group" aria-label="Examples">
@@ -42,7 +42,7 @@
 <button type="button" aria-pressed="false" data-example="quiet" data-path="followed today twoback history losses enough score three above" data-stop="above">Quiet</button>
 <button type="button" aria-pressed="false" data-example="new" data-path="followed today twoback history" data-stop="history">Too new</button>
 </div>
-<p class="assume">Each assumes a count every day, no large loss, and a complete snapshot.</p>
+<p class="assume js-only">Each assumes a count every day, no large loss, and a complete snapshot.</p>
 <div aria-live="polite">
 <div class="trace" data-example="breakout">
 <p class="trace-name">Breaks out</p>
@@ -52,7 +52,7 @@
 <dt>Recent pace</dt><dd>520 ÷ 2 = 260 a day</dd>
 <dt>Score</dt><dd>260 ÷ 30 = 8.67, 3 or more</dd>
 <dt>Above its own trend</dt><dd>(260 − 30) × 2 = 460, needs 20</dd>
-{% if breakout.band %}<dt>Star band</dt><dd>{{ breakout.band }}, not held</dd>{% endif %}
+{% if breakout_band %}<dt>Star band</dt><dd>{{ breakout_band }}, not held</dd>{% endif %}
 </dl>
 <p class="verdict"><span class="outcome made">On the board</span> <span>Ranked among the day's other rising repositories by its score of 8.67.</span></p>
 </div>
