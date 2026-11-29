@@ -293,10 +293,10 @@ class EveryPublishedBoard(unittest.TestCase):
                 parts = self.parts(path)
                 assert_policy_is_otherwise_as_it_was(self, page, fetches="filters.js" in parts or "search.js" in parts)
 
-    def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_a_page_it_wrote(self):
-        """So does the address a board's table gives its script for the history that an opened row fetches. A place
-        is an id: on the link's own page, or on another page the build wrote, as For agents links the answer on How
-        it works to what Rising Repos is (#315)."""
+    def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_its_own_page(self):
+        """So does the address a board's table gives its script for the history that an opened row fetches. A link to
+        a place on another page, as For agents links the answer on How it works to what Rising Repos is (#315), leads
+        to that page's file, and the place has to be an id on that page."""
         written = {address(path.relative_to(self.out).as_posix()) for path in self.out.rglob("*") if path.is_file()}
 
         def places(page) -> set[str]:
