@@ -24,8 +24,10 @@ from sitework.layout import chrome, published, served
 LONG = "DIGITAL Command Language"
 """The longest language a published board has listed, on 25 and 26 November 2026."""
 
-PHONES = ((360, 780), (375, 812), (390, 844), (414, 896), (430, 932))
-"""The widths of phone a reader holds, from the narrowest the site is drawn for to the widest, each with its height."""
+PHONES = ((360, 780), (375, 812), (390, 844), (414, 896), (430, 932), (744, 1133))
+"""The widths of phone a reader holds, from the narrowest the site is drawn for to the widest, and a small tablet's,
+the widest window still laid out as for a phone, each with its height. Below about 706 px a basis of 40% left the
+view's switch no room on the menus' row, and above it the switch joined them, so a width there is needed too."""
 
 DESKTOPS = ((768, 1024), (1024, 768), (1440, 900))
 """The width at which the page first lays itself out as for a desktop, a smaller laptop's, and a desktop's."""
