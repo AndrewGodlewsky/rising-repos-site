@@ -176,8 +176,8 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  510,663 bytes, 39,337 under the limit; the root is 361,603, History 90,750,
-  Baseline 139,716, Search 61,389, How it works 70,943, For agents 51,746, the
+  510,663 bytes, 39,337 under the limit; the root is 350,338, History 91,008,
+  Baseline 136,402, Search 61,808, How it works 70,943, For agents 51,746, the
   heaviest month's page, September 2026's, 72,259 (#320), and the not-found
   page 47,628, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -801,6 +801,16 @@ menus' does not (#307). On a phone the box has a line of its own, the two
 menus share the next in equal halves, and the button is as wide as the form,
 under them. From 768 px up the four lie on one row, each menu as wide as its
 longest option and the box taking the rest.
+
+Each result ends with the board day the repository was last on and its rank
+there. The day is in the site's short form, "28 Nov 2026", as the day bar and
+an opened row write a day, inside a `<time>` that holds the day itself, and
+the script words it from the months the build writes into the page from
+`SHORT_MONTHS`. It links to that board day with the repository's row named by
+`?open=`, so the board opens the row and scrolls it into view, as it does for
+a shared address. Only a name held to owner/name is put into the address, and
+a board that does not list the name, as for one renamed since, opens no row
+and loads at its top (#308).
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a

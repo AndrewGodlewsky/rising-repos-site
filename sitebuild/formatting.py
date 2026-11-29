@@ -18,6 +18,9 @@ MONTHS = (
     "November",
     "December",
 )
+SHORT_MONTHS = tuple(month[:3] for month in MONTHS)
+"""Each month as a short date writes it, 'Nov'. The Search page's script is given them, to word the board day the
+query service names in the same form (#308)."""
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 NEW_UNTOLD = (
@@ -69,7 +72,7 @@ def long_dates(days: list[str]) -> str:
 def short_date(day: str) -> str:
     """'2026-11-09' as '9 Nov'."""
     value = date.fromisoformat(day)
-    return f"{value.day} {MONTHS[value.month - 1][:3]}"
+    return f"{value.day} {SHORT_MONTHS[value.month - 1]}"
 
 
 def day_name(day: str) -> str:

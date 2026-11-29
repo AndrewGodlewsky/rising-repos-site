@@ -3,7 +3,7 @@
    The query service answers a search with no words with nothing, so a search without words sends no request and says
    to type a word, in place of saying that the archive holds nothing, and drops the answer to a search still on its
    way (#306). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). #}
+   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -14,7 +14,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var pager = document.getElementById("archive-pager");
   if (!form || !q || !lang || !since || !status || !results || !pager) return;
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
+  var ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
+  {# The months as the site's short date writes them, which the build writes into the page from the one list every
+     date on the site is worded from (C17, #308). #}
+  var MONTHS = (results.getAttribute("data-months") || "").split(" ");
   var token = 0;
   var firstStatus = status.textContent;
   var TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own.";
@@ -76,10 +80,17 @@ document.addEventListener("DOMContentLoaded", function () {
       if (typeof repo.stars === "number") {
         meta.appendChild(make("span", "num", repo.stars.toLocaleString("en-US") + " stars"));
       }
+      {# The board day the repository was last on, as "28 Nov 2026" in a <time> that holds the day itself, linked to
+         that board day with the repository's row opened by ?open=, as a shared address opens it. Only a name held
+         to owner/name is put into the address; a board that does not list it opens no row (P5, P22, #308). #}
       if (typeof repo.last_board_day === "string" && ISO_DAY.test(repo.last_board_day)) {
+        var day = repo.last_board_day;
         var seen = make("span", "search-seen", "Last on ");
-        var dayLink = make("a", "", repo.last_board_day);
-        dayLink.href = "/days/" + repo.last_board_day + "/";
+        var dayLink = make("a", "");
+        dayLink.href = "/days/" + day + "/" + (REPO_NAME.test(fullName) ? "?open=" + fullName : "");
+        var when = make("time", "", Number(day.slice(8)) + " " + MONTHS[day.slice(5, 7) - 1] + " " + day.slice(0, 4));
+        when.setAttribute("datetime", day);
+        dayLink.appendChild(when);
         seen.appendChild(dayLink);
         if (typeof repo.last_rank === "number") {
           seen.appendChild(document.createTextNode(", rank " + repo.last_rank));
