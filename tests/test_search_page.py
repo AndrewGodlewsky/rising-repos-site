@@ -156,5 +156,114 @@ class TheSearchPage(BuildTest):
             page.close()
 
 
+TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own."
+"""What the status line says when the search has no words: the query service runs a search only on words (#306)."""
+
+FIRST_STATUS = "Enter words, then press Search. A language or a board window narrows them."
+"""What the status line says before any search (#306)."""
+
+WHAT_IT_FINDS = "by the words in its name or description, narrowed by language or recent board days."
+"""How the lede and the description in the head end, so that neither promises a search by language alone (#306)."""
+
+
+class ASearchWithNoWords(BuildTest):
+    """The query service answers a search with no words with nothing, so the page sends none and says to type a word
+    in place of saying that the archive holds nothing (#306)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test (#213). The example's board
+        lists a Rust repository, so the language menu offers Rust."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, query: str = ""):
+        """The Search page with `query` as its address's query, with every request to `/api/search` noted in
+        `self.asked` and answered with one repository of a match that runs to two pages."""
+        self.asked: list[str] = []
+
+        def answer(route):
+            self.asked.append(route.request.url)
+            payload = {
+                "format": 1,
+                "matches": 25,
+                "page": 1,
+                "pages": 2,
+                "repositories": [{"full_name": "octocat/Hello-World", "language": "Rust", "stars": 12345}],
+            }
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+
+        page = self.browser.new_page(viewport={"width": 1440, "height": 900})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.route("**/api/search*", answer)
+        page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}{query}", wait_until="load")
+        return page
+
+    def assertSaysToTypeAWord(self, page, asked: int = 0):
+        """The status line says to type a word, `asked` requests were sent and no other, and nothing is listed. The
+        page writes its answer to a search with no words at once, so a short wait is time enough for a request it
+        should not have sent to have been answered."""
+        page.wait_for_timeout(250)
+        self.assertEqual(page.locator("#archive-status").inner_text(), TYPE_A_WORD)
+        self.assertEqual(len(self.asked), asked)
+        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertTrue(page.locator("#archive-pager").is_hidden())
+
+    def test_a_language_alone_sends_no_request_lists_nothing_and_says_to_type_a_word(self):
+        page = self.open()
+        page.locator("#archive-lang").select_option("Rust")
+        page.locator(".search-go").click()
+        self.assertSaysToTypeAWord(page)
+
+    def test_a_board_window_alone_sends_no_request_lists_nothing_and_says_to_type_a_word(self):
+        page = self.open()
+        page.locator("#archive-since").select_option("7")
+        page.locator(".search-go").click()
+        self.assertSaysToTypeAWord(page)
+
+    def test_a_shared_address_with_a_language_and_no_words_sends_no_request_and_says_to_type_a_word(self):
+        page = self.open("?lang=rust")
+        self.assertEqual(page.locator("#archive-lang").input_value(), "Rust")
+        self.assertSaysToTypeAWord(page)
+
+    def test_emptying_the_words_of_a_search_that_listed_results_clears_them_and_says_to_type_a_word(self):
+        page = self.open()
+        page.locator("#archive-q").fill("agent")
+        page.locator("#archive-lang").select_option("Rust")
+        page.locator(".search-go").click()
+        page.locator("#archive-pager").wait_for()
+        page.locator("#archive-q").fill("")
+        page.locator(".search-go").click()
+        self.assertSaysToTypeAWord(page, asked=1)
+
+    def test_the_lede_description_and_first_status_say_words_run_a_search_and_the_menus_narrow_it(self):
+        page = self.open()
+        self.assertEqual(
+            page.locator(".lede").inner_text(), f"Find any repository that has been on a daily board {WHAT_IT_FINDS}"
+        )
+        described = "Search every GitHub repository that has appeared on a Rising Repos daily board " + WHAT_IT_FINDS
+        for head in ('meta[name="description"]', 'meta[property="og:description"]'):
+            with self.subTest(head):
+                self.assertEqual(page.locator(head).get_attribute("content"), described)
+        self.assertEqual(page.locator("#archive-status").inner_text(), FIRST_STATUS)
+
+    def test_words_with_a_language_still_send_one_request_and_list_its_results(self):
+        page = self.open()
+        page.locator("#archive-q").fill("agent")
+        page.locator("#archive-lang").select_option("Rust")
+        page.locator(".search-go").click()
+        page.locator(".search-item").first.wait_for()
+        self.assertEqual(len(self.asked), 1)
+        self.assertIn("/api/search?q=agent&lang=Rust&format=json", self.asked[0])
+        self.assertEqual(page.locator(".search-name").all_text_contents(), ["octocat/Hello-World"])
+
+
 if __name__ == "__main__":
     unittest.main()
