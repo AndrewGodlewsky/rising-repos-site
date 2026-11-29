@@ -204,6 +204,19 @@ class TheCheck(unittest.TestCase):
         self.assertNotIn("the criteria", steps)
         self.assertEqual(tuple(steps["the new tests"])[-1], "new-tests")
 
+    def test_the_loop_s_check_lets_through_what_the_owner_allowed_for_any_group_on_the_branch(self):
+        # Each group's check guards the whole branch, as the landing does, so it reads the same allowances: a later
+        # group's check would otherwise stop for a path the owner let an earlier group change (the review of the
+        # second pull request, 28 November 2026).
+        allowances = {189: [".github/workflows/deploy.yml"], 232: []}
+        with (
+            mock.patch.object(loop, "leads", return_value=[189]),
+            mock.patch.object(loop, "allowed_for", side_effect=allowances.__getitem__),
+        ):
+            code, _ = self.check("--loop", "232")
+        self.assertEqual(code, 0)
+        self.assertIn((*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml"), self.ran)
+
     def test_the_loop_s_check_lets_through_what_the_owner_allowed_for_its_group(self):
         self.touched = "sitework/pickup.py\ntests/test_sitework_pickup.py\n"
         with mock.patch.object(loop, "allowed_for", return_value=[".github/workflows/deploy.yml"]) as allowed:

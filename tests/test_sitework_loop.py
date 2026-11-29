@@ -509,12 +509,14 @@ def recording(said=None, states=None) -> dict:
         "gh repo view --json owner": OWNER,
         "gh issue comment": POSTED,
         "gh api --method POST": {},
+        "gh api --method DELETE": {},
         "gh issue edit": "",
         "gh issue close": "",
     }
     for number in (64, 134, 189, 233):
         given[comments_of(number)] = (said or {}).get(number, [])
         given[f"gh api repos/{{owner}}/{{repo}}/issues/{number} --jq .id"] = f"990{number}"
+        given[f"gh api repos/{{owner}}/{{repo}}/issues/{number}/sub_issues"] = []
         given[f"gh issue view {number}"] = {"number": number, "state": (states or {}).get(number, "OPEN")}
     return given
 
@@ -614,6 +616,35 @@ class TheRecord(unittest.TestCase):
             _, _, stand_in = record(gathered_without_134, verdicts)
         self.assertEqual(stand_in.given("gh issue close 189", "--reason"), ["not planned"])
 
+    def test_record_takes_an_issue_out_of_a_group_it_is_no_longer_in(self):
+        # A sub-issue an earlier run linked would hold its lead open, and lend the lead's group the owner's leave
+        # given for it alone (the review of the second pull request, 28 November 2026).
+        given = recording()
+        given["gh api repos/{owner}/{repo}/issues/189/sub_issues"] = [{"number": 233, "state": "open"}]
+        _, _, stand_in = record(given)
+        self.assertEqual(
+            stand_in.given("gh api --method DELETE repos/{owner}/{repo}/issues/189/sub_issue", "-F"),
+            ["sub_issue_id=990233"],
+        )
+
+    def test_record_links_a_member_already_under_its_lead_no_more(self):
+        given = recording()
+        given["gh api repos/{owner}/{repo}/issues/189/sub_issues"] = [{"number": 134, "state": "open"}]
+        _, _, stand_in = record(given)
+        self.assertEqual([line for line in stand_in.ran if line.startswith("gh api --method")], [])
+
+    def test_a_plan_is_posted_once_for_one_run(self):
+        # A step cut short is run again whole, and a plan posted again after its review would fail the review.
+        said = [comment("Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan.")]
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "plan.md"
+            words.write_text("The plan.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "plan", "--run", RUN, "--file", str(words)],
+                {"gh repo view --json owner": OWNER, comments_of(189): said, "gh issue comment": POSTED},
+            )
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+
     def test_a_question_posted_by_hand_waits_for_the_owner(self):
         # A group whose change meets a path that asks the owner, or whose one mend failed, asks on its lead, and the
         # next run waits for the answer as it does for a question Assess asked.
@@ -624,7 +655,12 @@ class TheRecord(unittest.TestCase):
             )
             code, _, stand_in, _ = run(
                 ["post", "189", "--kind", "question", "--run", RUN, "--file", str(words)],
-                {"gh issue comment": POSTED, "gh issue edit": ""},
+                {
+                    "gh repo view --json owner": OWNER,
+                    comments_of(189): [],
+                    "gh issue comment": POSTED,
+                    "gh issue edit": "",
+                },
             )
         self.assertEqual(code, 0)
         self.assertEqual(stand_in.given("gh issue edit 189", "--add-label"), [rules.NEEDS_OWNER])
@@ -692,8 +728,22 @@ def landing(pull=None, reviews=None, log=None, main_now=MAIN) -> dict:
         comments_of(189): reviews if reviews is not None else [review()],
         "git ls-remote origin refs/heads/main": [Turn(f"{main_now}\trefs/heads/main")],
         "gh pr merge": "",
+        "git diff --name-only origin/main -- sitework": "",
+        "gh pr list --state merged": [LOOP_MERGE],
     }
     return given
+
+
+LOOP_MERGE = {
+    "number": 268,
+    "state": "MERGED",
+    "headRefName": "loop/2026-11-21",
+    "headRefOid": "8" * 40,
+    "isCrossRepository": False,
+    "mergeCommit": {"oid": MERGED},
+    "mergedAt": "2026-11-21T12:00:00Z",
+}
+"""An earlier run's pull request, merged as MERGED, which a revert may undo."""
 
 
 def land(given: dict, *arguments: str, followed=None) -> tuple[int, str, Shell, mock.Mock]:
@@ -782,6 +832,27 @@ class TheLanding(unittest.TestCase):
             code, _, stand_in, _ = land(landing(log=""), "--revert", MERGED)
         self.assertEqual((code, self.merged(stand_in)), (1, []))
 
+    def test_land_run_from_scripts_that_are_not_main_s_merges_nothing(self):
+        # Run from the branch, land would be judged by the branch's own copy of the checks, which the change could
+        # have loosened (the review of the second pull request, 28 November 2026).
+        code, _, stand_in, _ = land(landing() | {"git diff --name-only origin/main -- sitework": "sitework/ship.py"})
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_a_revert_of_a_merge_not_the_loop_s_merges_nothing(self):
+        # A revert needs no review and meets no guard, so it may undo only a merge of the loop's own.
+        feature = LOOP_MERGE | {"headRefName": "agent/150-share-a-board"}
+        with mock.patch.object(loop, "diff_id", return_value="the merge undone"):
+            code, _, stand_in, _ = land(landing(log="") | {"gh pr list --state merged": [feature]}, "--revert", MERGED)
+        self.assertEqual((code, self.merged(stand_in)), (1, []))
+
+    def test_follow_exits_2_when_the_live_site_or_the_eval_failed(self):
+        # A merge whose follow measured nothing is followed again, after land has ended.
+        with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": ["eval"]}):
+            failed = run(["follow", MERGED], {})
+        with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": []}):
+            passed = run(["follow", MERGED], {})
+        self.assertEqual((failed[0], passed[0]), (2, 0))
+
     def test_a_merge_whose_live_check_failed_exits_2(self):
         code, printed, _, _ = land(landing(), followed={"merge": MERGED, "failed": ["live"]})
         self.assertEqual(code, 2)
@@ -811,6 +882,17 @@ class TheAllowance(unittest.TestCase):
         }
         with mock.patch.object(shell, "run", Shell(given)):
             self.assertEqual(loop.allowed_for(189), [".github/workflows/deploy.yml"])
+
+    def test_a_closed_member_s_allowed_line_opens_nothing_for_the_group(self):
+        # A member closed by an earlier run was given its leave for that run's change.
+        given = {
+            "gh repo view --json owner": OWNER,
+            comments_of(189): [],
+            "gh api repos/{owner}/{repo}/issues/189/sub_issues": [{"number": 134, "state": "closed"}],
+            comments_of(134): [comment("Allowed: .github/workflows/deploy.yml")],
+        }
+        with mock.patch.object(shell, "run", Shell(given)):
+            self.assertEqual(loop.allowed_for(189), [])
 
 
 MERGED_AT = "2026-11-28T15:04:05Z"

@@ -148,7 +148,9 @@ def main(command: str, arguments: list[str]) -> int:
         owner = issue.owner()
         allowed = ship.allowed_for(options.issue, functools.cache(lambda number: issue.comments(number, owner)))
     elif options.loop is not None:
-        allowed = loop.allowed_for(options.loop)
+        # The guard reads the whole branch, so it lets through what the owner allowed for every group on it, as
+        # the landing does (the review of the second pull request, 28 November 2026).
+        allowed = loop.allowed_on("HEAD", options.loop)
     # With nothing allowed, the guard's step, which comes before the tests, fails a change that touches a guarded
     # path. So the tests are reached only by a change that cannot alter the ones that are left out.
     rest = None if options.suite or allowed or options.loop is not None else the_rest()
