@@ -61,14 +61,16 @@ GROUP = """group => {
   const kinds = document.getElementById('kinds').getBoundingClientRect();
   return {
     width: box.width,
+    room: box.width - sides.reduce((sum, side) => sum + parseFloat(style[side]), 0) - parseFloat(style.columnGap),
     contents: shown.at(-1).getBoundingClientRect().right - shown[0].getBoundingClientRect().left
       + sides.reduce((sum, side) => sum + parseFloat(style[side]), 0),
     middle: (box.top + box.bottom) / 2,
     kinds: (kinds.top + kinds.bottom) / 2,
   };
 }"""
-"""The band group's width, the width its buttons on one line ask for, which is from the first's left side to the
-last's right side and the group's padding and border, and the height of its middle and of All and New's."""
+"""The band group's width; the room inside it that its columns share, which is its width less its padding, its
+border, and the gap between two columns; the width its buttons on one line ask for, which is from the first's left
+side to the last's right side and the group's padding and border; and the height of its middle and of All and New's."""
 
 
 class TheBandsOnAPhone(BuildTest):
@@ -134,6 +136,21 @@ class TheBandsOnAPhone(BuildTest):
                             lines = self.lines(browser, site, width)
                             self.assertEqual(sum(len(line) for line in lines), shown, lines)
                             self.assertGreaterEqual(min(len(line) for line in lines), 2, lines)
+
+    def test_on_a_phone_two_band_buttons_shown_each_take_half_the_group_s_width(self):
+        """When four of the five bands are held back, All stars and the one band left lie on one line, in two columns
+        that share the group's room between them, and not in two of three columns beside an empty one (#116)."""
+        self.holding(1, 4, 3, 2)
+        self.build_pages()
+        with served(self.out) as site, chrome() as browser:
+            for width in PHONES:
+                with self.subTest(width=width):
+                    lines, group = self.seen(browser, site, width)
+                    self.assertEqual(
+                        [[button["words"] for button in line] for line in lines], [["All stars", "200–1k"]]
+                    )
+                    for button in lines[0]:
+                        self.assertAlmostEqual(button["width"], group["room"] / 2, delta=0.5, msg=(button, group))
 
     def test_from_768_px_the_band_buttons_lie_on_one_line_each_as_wide_as_its_label(self):
         """As they do today: and so the group is only as wide as its buttons, and lies beside All and New, on their
