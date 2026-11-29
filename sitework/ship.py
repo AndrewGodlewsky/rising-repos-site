@@ -18,7 +18,6 @@ import sys
 import tarfile
 import tempfile
 from collections.abc import Callable, Iterator
-from fnmatch import fnmatchcase
 from pathlib import Path
 
 from sitework import issue, keeper, limits, rules, shell
@@ -125,56 +124,11 @@ def owner_allowed(number: int, comments: Callable[[int], list[dict]]) -> list[st
 
 def allowed_for(number: int, comments: Callable[[int], list[dict]]) -> list[str]:
     """What the guard lets through for the change of this issue's run: what the owner allowed, and limits.json once
-    the keeper has granted a number on the lead's thread, where the keeper is asked. `granted` then holds each
-    number the change moves to what the keeper gave (#261). `check` asks it on the machine, and the merge asks it,
-    so that the two never differ on what the guard lets through."""
+    the keeper has granted a number on the lead's thread, where the keeper is asked. `keeper.granted` then holds
+    each number the change moves to what the keeper gave (#261). `check` asks it on the machine, and the merge asks
+    it, so that the two never differ on what the guard lets through."""
     patterns = owner_allowed(number, comments)
     return [*patterns, limits.FILE] if keeper.grants(comments(number)) else patterns
-
-
-def granted(base: str, head: str, number: int, said: list[dict], patterns: list[str]) -> tuple[bool, str]:
-    """Each entry of limits.json that the change touches is a number the keeper granted on the lead's thread,
-    `said`, or the owner allowed the file, among the `patterns` of `owner_allowed` (#261). A number's tier is read
-    from the base's copy, which is main's, so that a branch cannot change what judges it. The keeper may move a
-    number of tier `keeper`, may make a floor stricter, and moves none of the owner's. A move changes the number's
-    limit to the value granted and adds one ruling after main's, by the keeper, for this issue, from the old value
-    to the new, and nothing else: its tier, its bound, its reason, and the rulings before are what later keepers
-    weigh, and only the owner's word changes them."""
-    try:
-        before, after = limits.at(base), limits.at(head)
-    except shell.Failed as error:
-        return False, f"limits.json cannot be read at {base[:7]} and at {head[:7]}: {issue.one_line(error)}"
-    changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
-    if not changed:
-        return True, "limits.json moves no number"
-    if any(fnmatchcase(limits.FILE, pattern) for pattern in patterns):
-        return True, f"the owner allowed limits.json, which moves {', '.join(changed)}"
-    given = keeper.grants(said)
-
-    def rest(entry: dict) -> dict:
-        return {field: value for field, value in entry.items() if field not in ("limit", "rulings")}
-
-    for key in changed:
-        was, now = before.get(key), after.get(key)
-        if was is None or now is None:
-            done = "adds" if was is None else "takes out"
-            return False, f"limits.json {done} `{key}`, which only the owner's Allowed line lets through"
-        if was["tier"] == "owner":
-            return False, f"limits.json moves `{key}`, which is the owner's to move"
-        if was["tier"] == "floor" and limits.looser(was, now["limit"]):
-            return False, f"limits.json lowers the floor `{key}`, which the keeper may raise and never lower"
-        if given.get(key) != now["limit"]:
-            return False, f"limits.json gives `{key}` {now['limit']}, and no grant of the keeper's on the thread does"
-        if rest(was) != rest(now):
-            return False, f"limits.json changes the tier, the bound, or the reason of `{key}`, which only the owner can"
-        ruling = {"issue": number, "from": was["limit"], "to": now["limit"], "by": "keeper"}
-        old, new = was.get("rulings", []), now.get("rulings", [])
-        if new[:-1] != old or not new or {field: new[-1].get(field) for field in ruling} != ruling:
-            return False, (
-                f"limits.json moves `{key}` without one new ruling after main's, by the keeper, for #{number}, from "
-                f"{was['limit']} to {now['limit']}"
-            )
-    return True, f"each number limits.json moves is the keeper's grant: {', '.join(changed)}"
 
 
 def guarded(base: str, head: str, patterns: list[str], loop: bool = False) -> tuple[bool, str]:
@@ -315,7 +269,7 @@ def ship(number: int, reverting: bool) -> int:
             holds, what = approved(issue.read(partner))
             back = f": send it back with `sitework release {partner}` and take its part out of the branch"
             yield holds, what if holds else what + back
-        yield granted(base, head, number, said, owner_allowed(number, comments))
+        yield keeper.granted(base, head, number, said, owner_allowed(number, comments))
         yield guarded(base, head, allowed_for(number, comments))
         yield checkout(head)
         yield passes("new-tests", "--base", base, "--head", head, "--issue", str(number))

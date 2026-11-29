@@ -223,9 +223,9 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
-        description="Build the site before a change and after it, and print the heaviest page of each kind, "
-        "the root's gzipped weight, and the gzipped weight of the size test's 713-row root, in bytes. It informs: "
-        "it exits 1 only when a build fails.",
+        description="Build the site before a change and after it, and print the heaviest page of each kind and "
+        "the root's gzipped weight, and, on the boards the size tests make up, the heaviest page of the largest and "
+        "the 713-row root gzipped, in bytes. It informs: it exits 1 only when a build fails.",
     )
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"

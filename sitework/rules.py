@@ -210,12 +210,23 @@ as one `loop feedback` issue for the owner (28 November 2026). The data is Risin
 charter is the owner's alone, though the keeper may grant a change to the rest of its own files (the owner, 28
 November 2026, on #261)."""
 
-KEEPER_OWN = ("docs/workflow/keeper.md", "sitework/keeper.py", "sitework/limits.py", "tests/test_sitework_keeper.py")
+KEEPER_OWN = (
+    "docs/workflow/keeper.md",
+    "sitework/keeper.*",
+    "sitework/keeper/**",
+    "sitework/limits.*",
+    "sitework/limits/**",
+    "tests/test_sitework_keeper.py",
+)
 """The keeper's own brief and scripts, which the feedback loop changes only with the keeper's grant on the
 group's lead: a feedback issue in the keeper's domain asks the keeper as a feature run does, and one the keeper
 does not grant waits for the owner (the owner, 28 November 2026, on #261). Each is under a pattern of
 `LOOP_ALONE`, so `sitework guard --loop` reads this list before that one, and after `LOOP_NEVER`. A number of
-limits.json, and `tests/test_limits.py`, which holds each number's entry, still ask the owner."""
+limits.json, and `tests/test_limits.py`, which holds each number's entry, still ask the owner.
+
+The scripts are named with what Python would import in their place: a package of the same name, or a compiled
+module beside them, either of which replaces `sitework/keeper.py` or `sitework/limits.py` (the review of #265, 29
+November 2026). Git reads each as a pathspec the same way, so the lists of what changed match `fnmatch`'s."""
 
 OWN_TESTS = ("tests/test_sitework_*.py", "tests/test_stale_check.py")
 """The tests of what no feature changes: the workflow's own scripts, and the stale check. Each of these files

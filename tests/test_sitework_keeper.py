@@ -151,7 +151,8 @@ class TheKeeperStarts(KeeperTest):
 
     def test_the_prompt_for_a_change_names_its_commit_and_how_to_read_it(self):
         prompt = keeper.prompt(27, [asked_change(1)])
-        self.assertIn(f"git diff origin/main...{SHA} -- {' '.join(rules.KEEPER_OWN)}", prompt)
+        paths = " ".join(f"'{path}'" for path in rules.KEEPER_OWN)
+        self.assertIn(f"git diff origin/main...{SHA} -- {paths}", prompt)
 
     def test_no_prompt_is_given_when_no_request_waits(self):
         with self.assertRaises(keeper.Refused):

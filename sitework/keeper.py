@@ -21,6 +21,7 @@ import argparse
 import json
 import re
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from sitework import issue, limits, rules, shell
@@ -165,6 +166,55 @@ def status(said: list[dict]) -> dict:
     }
 
 
+def granted(base: str, head: str, number: int, said: list[dict], patterns: list[str]) -> tuple[bool, str]:
+    """Each entry of limits.json that the change touches is a number the keeper granted on the lead's thread,
+    `said`, or the owner allowed the file, among the `patterns` of `owner_allowed` (#261). A number's tier is read
+    from the base's copy, which is main's, so that a branch cannot change what judges it. The keeper may move a
+    number of tier `keeper`, may make a floor stricter, and moves none of the owner's. A move changes the number's
+    limit to the value granted and adds one ruling after main's, by the keeper, for this issue, from the old value
+    to the new, and nothing else: its tier, its bound, its reason, and the rulings before are what later keepers
+    weigh, and only the owner's word changes them.
+
+    `sitework ship` asks it. It is here, among the keeper's own files, so that the feedback loop changes how the
+    merge holds a grant only with the keeper's grant, as it changes the rest of the keeper's rules (the review of
+    #265, 29 November 2026)."""
+    try:
+        before, after = limits.at(base), limits.at(head)
+    except shell.Failed as error:
+        return False, f"limits.json cannot be read at {base[:7]} and at {head[:7]}: {issue.one_line(error)}"
+    changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+    if not changed:
+        return True, "limits.json moves no number"
+    if any(fnmatchcase(limits.FILE, pattern) for pattern in patterns):
+        return True, f"the owner allowed limits.json, which moves {', '.join(changed)}"
+    given = grants(said)
+
+    def rest(entry: dict) -> dict:
+        return {field: value for field, value in entry.items() if field not in ("limit", "rulings")}
+
+    for key in changed:
+        was, now = before.get(key), after.get(key)
+        if was is None or now is None:
+            done = "adds" if was is None else "takes out"
+            return False, f"limits.json {done} `{key}`, which only the owner's Allowed line lets through"
+        if was["tier"] == "owner":
+            return False, f"limits.json moves `{key}`, which is the owner's to move"
+        if was["tier"] == "floor" and limits.looser(was, now["limit"]):
+            return False, f"limits.json lowers the floor `{key}`, which the keeper may raise and never lower"
+        if given.get(key) != now["limit"]:
+            return False, f"limits.json gives `{key}` {now['limit']}, and no grant of the keeper's on the thread does"
+        if rest(was) != rest(now):
+            return False, f"limits.json changes the tier, the bound, or the reason of `{key}`, which only the owner can"
+        ruling = {"issue": number, "from": was["limit"], "to": now["limit"], "by": "keeper"}
+        old, new = was.get("rulings", []), now.get("rulings", [])
+        if new[:-1] != old or not new or {field: new[-1].get(field) for field in ruling} != ruling:
+            return False, (
+                f"limits.json moves `{key}` without one new ruling after main's, by the keeper, for #{number}, from "
+                f"{was['limit']} to {now['limit']}"
+            )
+    return True, f"each number limits.json moves is the keeper's grant: {', '.join(changed)}"
+
+
 REVOKE = (
     "To revoke it, say so here, and work the change through with an AI session. The old number goes back into "
     "limits.json in the same pull request as whatever brings the site back under it, since every push to main runs "
@@ -269,7 +319,8 @@ def prompt(number: int, said: list[dict]) -> str:
         raise Refused(f"no request on #{number} waits for the keeper's answer")
     text = PROMPT.format(issue=number, root=shell.ROOT, round=len(answers(said)) + 1, rounds=ROUNDS)
     commit = waiting_change(said)
-    return text + CHANGE_PROMPT.format(commit=commit, paths=" ".join(rules.KEEPER_OWN)) if commit else text
+    paths = " ".join(f"'{path}'" for path in rules.KEEPER_OWN)
+    return text + CHANGE_PROMPT.format(commit=commit, paths=paths) if commit else text
 
 
 def closed(said: list[dict]) -> set[str]:

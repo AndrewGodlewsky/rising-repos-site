@@ -908,14 +908,17 @@ class TheAllowance(unittest.TestCase):
         with mock.patch.object(shell, "run", Shell(given)):
             self.assertEqual(loop.allowed_for(189), [])
 
-    def on_branch(self, differs: str) -> list[str]:
+    def on_branch(self, differs: str, moved: str = "") -> list[str]:
         """What `allowed_on` lets through on a branch whose lead #189 holds the keeper's grant, when the keeper's own
-        files at the head differ from the commit it read by `differs`."""
+        files at the head differ from the commit it read by `differs`, and main's have moved by `moved` since the
+        commit the keeper's diff began from."""
         given = {
             "gh repo view --json owner": OWNER,
             "git merge-base origin/main HEAD": "base\n",
+            f"git merge-base {SHA} origin/main": "start",
             comments_of(189): GRANTED,
             f"git diff --name-only {SHA} HEAD --": differs,
+            "git diff --name-only start origin/main --": moved,
         }
         with (
             mock.patch.object(shell, "run", Shell(given)),
@@ -929,6 +932,11 @@ class TheAllowance(unittest.TestCase):
 
     def test_the_keeper_s_grant_opens_nothing_once_its_files_differ_from_the_commit_it_read(self):
         self.assertEqual(self.on_branch("sitework/keeper.py\n"), [])
+
+    def test_the_keeper_s_grant_opens_nothing_once_main_changed_its_files_after_the_diff_it_read(self):
+        # A branch that merged main and kept its own side of the keeper's files would still hold them as the keeper
+        # read them, and so undo main's change unread (the review of #265, 29 November 2026).
+        self.assertEqual(self.on_branch("", moved="sitework/keeper.py\n"), [])
 
 
 MERGED_AT = "2026-11-28T15:04:05Z"

@@ -279,7 +279,8 @@ def loop_refused(base: str, head: str, allowed: list[str], repository: Path | No
         for why, patterns in rules.LOOP_NEVER.items():
             if any(fnmatchcase(path, pattern) for pattern in patterns):
                 refused.setdefault(path, f"never: {why}")
-        if path in rules.KEEPER_OWN and not any(fnmatchcase(path, pattern) for pattern in allowed):
+        own = any(fnmatchcase(path, pattern) for pattern in rules.KEEPER_OWN)
+        if own and not any(fnmatchcase(path, pattern) for pattern in allowed):
             refused.setdefault(path, "asks the keeper: the keeper's own brief and scripts")
     for path, why in touched(base, head, repository).items():
         if path in refused or any(fnmatchcase(path, pattern) for pattern in (*rules.LOOP_ALONE, *allowed)):

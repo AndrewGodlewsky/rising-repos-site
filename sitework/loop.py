@@ -450,13 +450,18 @@ def allowed_on(head: str, lead: int | None = None) -> list[str]:
 
 def granted_on(head: str, numbers) -> bool:
     """Whether the keeper granted, on one of these leads, a change to its own files that they still hold at the
-    head: each file of `rules.KEEPER_OWN` as it is in the commit the keeper read. A change made to them after the
-    grant asks the keeper again, and a commit this checkout does not hold grants nothing (#261)."""
+    head: each file of `rules.KEEPER_OWN` as it is in the commit the keeper read, while main's copy of them is still
+    the one the keeper's diff began from. A change made to them after the grant asks the keeper again, and so does
+    one of main's since, which a branch that kept its own side would otherwise undo unread (the review of #265, 29
+    November 2026). A commit this checkout does not hold grants nothing (#261)."""
     owner = issue.owner()
     for number in numbers:
         for commit in keeper.granted_commits(issue.comments(number, owner)):
             try:
-                if not shell.git("diff", "--name-only", commit, head, "--", *rules.KEEPER_OWN).strip():
+                if shell.git("diff", "--name-only", commit, head, "--", *rules.KEEPER_OWN):
+                    continue
+                start = shell.git("merge-base", commit, "origin/main")
+                if not shell.git("diff", "--name-only", start, "origin/main", "--", *rules.KEEPER_OWN):
                     return True
             except shell.Failed:
                 continue

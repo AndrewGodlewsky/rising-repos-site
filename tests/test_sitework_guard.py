@@ -669,6 +669,21 @@ class TheLoopsGuard(RepositoryTest):
             ),
         )
 
+    def test_a_module_that_would_be_imported_in_place_of_a_keeper_script_asks_the_keeper(self):
+        # Python imports a package `sitework/keeper/`, or a compiled `sitework/limits.pyd`, before the script of the
+        # same name, so either would replace the keeper's code with no grant (the review of #265, 29 November 2026).
+        self.commit({"sitework/keeper/__init__.py": "after\n", "sitework/limits.pyd": "after\n"})
+        self.assertEqual(
+            self.guard("--loop"),
+            (
+                1,
+                [
+                    "sitework/keeper/__init__.py: asks the keeper: the keeper's own brief and scripts",
+                    "sitework/limits.pyd: asks the keeper: the keeper's own brief and scripts",
+                ],
+            ),
+        )
+
     def test_the_keeper_s_grant_opens_its_own_files_and_never_its_charter(self):
         # The charter is the owner's alone (the owner, 28 November 2026).
         self.commit({"sitework/keeper.py": "after\n", "docs/workflow/keeper-charter.md": "after\n"})
