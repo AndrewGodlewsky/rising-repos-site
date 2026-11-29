@@ -9,6 +9,7 @@ board, by a parameter that `/llms.txt` documents (#180).
 """
 
 PACE_FIGURES = "agent copy: pace"
+MONTH_COPY = "llms.txt: Boards as text"
 
 REGISTER: dict[str, dict[str, str]] = {
     "column": {
@@ -28,6 +29,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Growth": (
             "none: the multiple is the score that orders the board, and the agent copy gives the two paces it divides"
         ),
+        # A month's page (#320), whose own agent copy, month.md and month.json, gives each as its `boards`, `best`
+        # and `best_day`, and `stars`.
+        "Boards": MONTH_COPY,
+        "Best rank": MONTH_COPY,
+        "Stars": MONTH_COPY,
     },
     "filter": {
         "kinds": "agent copy: new",
@@ -52,6 +58,7 @@ REGISTER: dict[str, dict[str, str]] = {
         "index.html": "llms.txt: Boards as text",
         "days/index.html": "llms.txt: Boards as text",
         "days/{board_day}/index.html": "llms.txt: Boards as text",
+        "months/{month}/index.html": "llms.txt: Boards as text",
         "search/index.html": "llms.txt: Search every repository",
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",

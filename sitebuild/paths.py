@@ -15,6 +15,7 @@ HOW_IT_WORKS = "how-it-works/index.html"
 FOR_AGENTS = "for-agents/index.html"
 BASELINE = "baseline/index.html"
 SEARCH = "search/index.html"
+MONTH = "months/{month}/index.html"
 BASELINE_NAME = "Baseline"
 """The Baseline page's name, as the site's bar and the page's own strip show it: change it here to rename the page."""
 NOT_FOUND = "404.html"
@@ -32,6 +33,7 @@ PAGES = {
     FOR_AGENTS: "for-agents.html",
     BASELINE: "baseline.html",
     SEARCH: "search.html",
+    MONTH: "month.html",
     NOT_FOUND: "not-found.html",
 }
 """Each page the build writes, by its path in the site, and the template in templates/ that renders it.
@@ -44,6 +46,8 @@ PAGES = {
 - `HOW_IT_WORKS` draws how the boards are ranked as one flow diagram of the checks a repository goes through, for
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
 - `BASELINE` draws each repository on the newest board by its baseline against its recent pace, and lists them.
+- `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
+  and the five languages with the most repositories that month (#320). History links each one.
 - Every page links to the list, to Baseline, and to How it works from the site's bar.
 - Cloudflare Pages answers an address that holds no page with `NOT_FOUND` and the status 404. A site with no
   404.html at its root is taken for a single-page app, and every such address gets the root page and the
@@ -75,3 +79,13 @@ def address(path: str) -> str:
 def day_address(day: str) -> str:
     """The address of a board day's page: '2026-11-09' as '/days/2026-11-09/'."""
     return address(board_day_page(day))
+
+
+def month_page(month: str) -> str:
+    """The path of a month's own page: '2026-10' as 'months/2026-10/index.html'."""
+    return MONTH.format(month=month)
+
+
+def month_address(month: str) -> str:
+    """The address of a month's page: '2026-10' as '/months/2026-10/'."""
+    return address(month_page(month))

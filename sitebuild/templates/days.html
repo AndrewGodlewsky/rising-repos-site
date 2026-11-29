@@ -43,6 +43,9 @@
 {% for month in calendar %}
 <section class="month"{% if loop.first or month.month[:4] != calendar[loop.index0 - 1].month[:4] %} id="year-{{ month.month[:4] }}"{% endif %} aria-labelledby="month-{{ month.month }}">
 <h2 id="month-{{ month.month }}">{{ month.month|month_name }}</h2>
+{% if month.month in month_pages %}
+<p class="month-page"><a href="{{ month.month|month_address }}">On the most boards in {{ month.month|month_name }}</a></p>
+{% endif %}
 <table class="cal" role="presentation">
 <thead aria-hidden="true"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
 <tbody>
