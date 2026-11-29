@@ -571,6 +571,14 @@ class TheKeeperRuling(IssueTest):
         self.run_command("close", "27")
         self.assertIn("| page_bytes | 1000 | 1100 |", self.shell.stdin[FILED])
 
+    def test_a_close_fetches_main_before_it_reads_limits_json_at_the_features_merges(self):
+        # GitHub makes the merge commit, so the checkout holds it only once main is fetched.
+        self.run_command("close", "27")
+        ran = self.shell.ran
+        shows = [at for at, line in enumerate(ran) if line.startswith("git show") and line.endswith(":limits.json")]
+        fetches = [at for at, line in enumerate(ran) if line == "git fetch origin main"]
+        self.assertTrue(shows and fetches and fetches[0] < shows[0], ran)
+
     def test_a_keeper_ruling_tells_the_owner_how_to_revoke_it(self):
         self.run_command("close", "27")
         self.assertIn(

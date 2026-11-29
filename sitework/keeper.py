@@ -135,6 +135,8 @@ def file_ruling(number: int, said: list[dict], before: str, after: str) -> str |
     filed = [one["url"] for one in there if one["title"] == title]
     if filed:
         return f"the keeper ruling was filed before: {filed[0]}"
+    # GitHub made the merges, so the checkout holds them only once main is fetched.
+    shell.git("fetch", "origin", "main")
     was, now = limits.at(before), limits.at(after)
     rows = [f"| {key} | {(was.get(key) or {}).get('limit')} | {(now.get(key) or {}).get('limit')} |" for key in given]
     grant = [comment for comment in answers(said) if verdict(comment) == "grant"][-1]
@@ -161,6 +163,19 @@ def prompt(number: int, said: list[dict]) -> str:
     return PROMPT.format(issue=number, root=shell.ROOT, round=len(answers(said)) + 1, rounds=ROUNDS)
 
 
+def closed(said: list[dict]) -> set[str]:
+    """The numbers of each request that the keeper answered `refuse` or `owner`. A run asks again of none of them,
+    since its talk with the keeper on them is over and a fresh keeper is not asked the same thing until one grants
+    it (#261)."""
+    shut, named = set(), []
+    for comment in talk(said):
+        if rules.kind_of(comment["body"]) == REQUEST:
+            named = LIMIT.findall(comment["body"])
+        elif verdict(comment) in ("refuse", "owner"):
+            shut.update(named)
+    return shut
+
+
 def ask(number: int, text: str, said: list[dict], known: dict[str, dict]) -> str:
     """Post a run's request, once it holds the three parts and names numbers limits.json holds, and only when the
     talk leaves room for one more round."""
@@ -183,6 +198,9 @@ def ask(number: int, text: str, said: list[dict], known: dict[str, dict]) -> str
     for key in named:
         if key not in known:
             raise Refused(f"`{key}` is not a number limits.json holds, so the keeper cannot move it")
+    over = sorted(set(named) & closed(said))
+    if over:
+        raise Refused(f"the keeper answered for {', '.join(over)} on #{number} already: the run stops for the owner")
     return issue.post(number, REQUEST, text)
 
 

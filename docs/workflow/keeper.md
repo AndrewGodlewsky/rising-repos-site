@@ -147,8 +147,10 @@ Why: ...
 ```
 
 The run copies each value into `limits.json`, with a ruling by `keeper`, and
-the merge refuses a value that no grant on the thread gives. A later grant of
-a number replaces an earlier one. Once the feature is live, an issue quotes
+the merge refuses a value that no grant on the thread gives, a move with no
+ruling of its own, and any other change to the number's entry. A later grant
+of a number replaces an earlier one. A number you refused, or gave to the
+owner, is not asked of a keeper again on the issue. Once the feature is live, an issue quotes
 your grant to the owner, so let its reasons say what was tried, with the
 figures, and why the feature is worth what it costs: that is what the owner
 reads before letting it stand.

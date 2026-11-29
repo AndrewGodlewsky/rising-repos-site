@@ -87,6 +87,11 @@ class TheRequest(KeeperTest):
         self.shell.ran.clear()
         self.assertRefused(keeper.ask, REQUEST, rounds(5), KNOWN)
 
+    def test_a_request_for_a_number_the_keeper_refused_or_gave_the_owner_is_refused(self):
+        for verdict in ("refuse", "owner"):
+            with self.subTest(verdict=verdict):
+                self.assertRefused(keeper.ask, REQUEST, [asked(1), answered(verdict, 2)], KNOWN)
+
     def test_a_request_after_the_issue_was_stopped_is_refused_so_the_count_never_starts_again(self):
         stopped = said("Site workflow: stopped\n\nThe keeper refused, and why.", number=3)
         self.assertRefused(keeper.ask, REQUEST, [asked(1), answered("refuse", 2), stopped], KNOWN)
