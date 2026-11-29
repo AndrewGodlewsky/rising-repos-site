@@ -27,6 +27,10 @@ COMMANDS = {
     "ship": ("sitework.ship", "Merge a pull request once every condition of the merge holds"),
     "confirm": ("sitework.confirm", "See that a merged feature is live, works, and left the site within its limits"),
     "revert": ("sitework.revert", "Put the site back by reverting every merge of a feature that stands"),
+    "keeper": (
+        "sitework.keeper",
+        "Ask the keeper for room under a limit, start it, post its answer, or say where the talk stands",
+    ),
     "stage": ("sitework.digest", "Mark in the run's record that a stage begins"),
     "digest": ("sitework.digest", "Make a one-page digest of a run from its record"),
     "feedback": ("sitework.feedback", "File what a run taught as issues, or add to one that is already open"),
