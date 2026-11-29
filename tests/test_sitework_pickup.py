@@ -788,7 +788,7 @@ class WhatItPrints(PickupTest):
                 "standing": 0,
                 "reverted": False,
                 "partners": [],
-                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "next": None},
+                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
 
@@ -826,7 +826,7 @@ class WhatItPrints(PickupTest):
                 "standing": 1,
                 "reverted": False,
                 "partners": [],
-                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "next": None},
+                "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
 
