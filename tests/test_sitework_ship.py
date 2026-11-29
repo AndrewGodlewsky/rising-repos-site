@@ -281,12 +281,17 @@ class TheMerge(ShipTest):
 class TheLimits(ShipTest):
     """A change to limits.json merges only as the keeper granted it on the thread, or as the owner allowed (#261)."""
 
-    def head(self, key: str, **entry) -> None:
-        """The head's limits.json, with one number changed, added, or taken out: `None` takes it out."""
+    def head(self, key: str, ruled: bool = True, **entry) -> None:
+        """The head's limits.json, with one number changed, added, or taken out: `None` takes it out. A number whose
+        limit moves gains the ruling a run writes for a grant, unless `ruled` is false."""
         phone = "eval.phone."
         numbers = {"page_bytes": LIMITS["page_bytes"]}
         numbers.update({phone + name: value for name, value in LIMITS["eval"]["phone"].items()})
-        numbers[key] = {**numbers.get(key, {"bound": "at most", "tier": "keeper"}), **entry} if entry else None
+        was = numbers.get(key)
+        numbers[key] = {**(was or {"bound": "at most", "tier": "keeper"}), **entry} if entry else None
+        if ruled and was and numbers[key] and numbers[key]["limit"] != was["limit"]:
+            ruling = {"date": "2026-11-28", "issue": 27, "from": was["limit"], "to": numbers[key]["limit"]}
+            numbers[key]["rulings"] = [*was.get("rulings", []), {**ruling, "by": "keeper", "why": "It is worth it."}]
         tree = {"eval": {"phone": {}}}
         for name, value in numbers.items():
             if value is not None and name.startswith(phone):
@@ -326,8 +331,23 @@ class TheLimits(ShipTest):
         self.assertNotMerged(fails="limits.json")
 
     def test_a_branch_that_changes_a_numbers_tier_merges_nothing_without_the_owner(self):
-        self.head("eval.phone.accessibility", tier="keeper")
-        self.thread(asked(2), granted("Grant: eval.phone.accessibility 100", 3))
+        self.head("page_bytes", tier="floor", limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing(self):
+        self.head("page_bytes", ruled=False, limit=1100)
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_granted_number_whose_reason_was_rewritten_merges_nothing_without_the_owner(self):
+        self.head("page_bytes", limit=1100, reason="Any size will do.")
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
+        self.assertNotMerged(fails="limits.json")
+
+    def test_a_reason_rewritten_on_a_number_that_does_not_move_merges_nothing_without_the_owner(self):
+        self.head("eval.phone.accessibility", reason="Any score will do.")
+        self.thread(asked(2), granted("Grant: page_bytes 1100", 3))
         self.assertNotMerged(fails="limits.json")
 
     def test_a_branch_that_takes_out_limits_json_merges_nothing_and_says_so(self):

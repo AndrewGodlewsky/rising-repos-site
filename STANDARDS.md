@@ -598,6 +598,7 @@ is written in the number's rulings (#261).
 Held by
 `tests/test_sitework_ship.py::TheLimits::test_a_number_changed_to_a_value_no_grant_gave_merges_nothing`,
 `tests/test_sitework_ship.py::TheLimits::test_a_grant_cannot_lower_a_floor`,
+`tests/test_sitework_ship.py::TheLimits::test_a_granted_number_whose_move_is_not_written_in_its_rulings_merges_nothing`,
 and `tests/test_limits.py::TheLimits::test_a_numbers_newest_ruling_ends_at_the_number_it_holds`.
 
 ## Changing them
