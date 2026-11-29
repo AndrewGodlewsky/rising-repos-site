@@ -67,23 +67,19 @@ step here leaves a choice open.
    Without `--claim`, it prints what it would claim and claims nothing
    (#218).
 
-3. The branch is the one the JSON names as `branch`. Work on it, in a
-   worktree of its own. For a new idea, or one whose branch is not on
-   GitHub yet, make it from the newest `main`, and push it at once, so that
-   the claim is on GitHub as a branch too:
-   `git switch -c <branch> origin/main`, then
-   `git push --set-upstream origin <branch>`. For an issue taken up again,
-   switch to its branch, pull it, and merge `origin/main` into it. The
-   JSON's `facts` say how far the issue got: carry on from the first stage
-   below whose work is not there.
-
-   Git refuses to switch to a branch that another worktree has checked out,
-   and a run that stopped leaves its worktree on the feature's branch. Find
-   it with `git worktree list`. When `git -C <its folder> status --porcelain`
-   prints nothing, it holds no work, so move it off the branch with
-   `git -C <its folder> switch --detach`, and switch here. When it prints
-   anything, leave it as it is and stop for the owner: that is work a run
-   does not throw away (#96).
+3. `sitework branch <issue>` makes the branch the JSON names as `branch`
+   ready in this checkout, and pushes it, so that the claim is on GitHub as
+   a branch too (#301). For a new idea it makes the branch from the newest
+   `main`. For an issue taken up again it switches to the branch, takes
+   what GitHub holds of it, and merges `origin/main` into it. Git refuses
+   to switch to a branch another worktree has checked out, and a run that
+   stopped leaves its worktree on the feature's branch: the command moves
+   that worktree off the branch when it holds no work, and fails, saying
+   so, when it holds work. Then stop for the owner, since that is work a
+   run does not throw away (#96). A merge of `main` that conflicts fails it
+   too: settle the merge on the branch, and run it again. The JSON's
+   `facts` say how far the issue got: carry on from the first stage below
+   whose work is not there.
 
 As each stage begins, run `sitework stage <name>`, with the stage's name in
 lower case: `build`, `review`, `ship`, `confirm`, `mend`, or `look back`.

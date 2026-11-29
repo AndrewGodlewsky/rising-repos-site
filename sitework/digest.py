@@ -69,7 +69,7 @@ SITEWORK = r"-m\s+sitework\s+"
 """How every command of the workflow is run. A command is read as a call only in this form, so that a sentence
 which names one is not taken for it."""
 STAGE_CALL = re.compile(SITEWORK + r"stage\s+[\"']?(" + "|".join(name.replace(" ", r"\s+") for name in STAGES) + r")\b")
-SITEWORK_CHECK = re.compile(SITEWORK + r"(check|guard|new-tests|criteria|ship|confirm)\b")
+SITEWORK_CHECK = re.compile(SITEWORK + r"(check|submit|guard|new-tests|criteria|ship|confirm)\b")
 STOP = re.compile(SITEWORK + r"stop\b([^&|;\n]*)")
 STEP = re.compile(r"^([A-Za-z' ]+): failed after [\d.]+ s\s*$", re.MULTILINE)
 """The line `sitework check` prints for the step it stopped at. A step's name is plain words, so a line that
@@ -359,7 +359,8 @@ def check_names(command: str) -> list[str]:
     """Each check a shell command runs. A check is named by the words that choose its tests and by nothing else
     of the command: a run of unittest by `discover`, the options in `CHOOSES` with their values, and the tests it
     names, up to the first word that is none of those. So the name holds no folder, and no words of the agent's."""
-    names = [f"sitework {name}" for name in SITEWORK_CHECK.findall(command)]
+    # `submit` runs the check first and prints its lines, so it is read as one (#301).
+    names = [f"sitework {'check' if name == 'submit' else name}" for name in SITEWORK_CHECK.findall(command)]
     for arguments in UNITTEST.findall(command):
         words = [word.strip("\"'") for word in REDIRECT.sub(" ", arguments).split()]
         name, value_of = ["unittest"], None

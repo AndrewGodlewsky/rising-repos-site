@@ -26,8 +26,8 @@ keeper first, as "The verdict" below says.
 
 The run may come back to you, with a pull request's job that failed, a
 review that asks for changes, a branch that is behind `main`, or the
-keeper's answer. Carry it out on the branch, run the check again, push, and
-hand back the same things.
+keeper's answer. Carry it out on the branch, run `sitework submit <issue>`
+again, and hand back the same things.
 
 ## Before any code
 
@@ -164,15 +164,19 @@ pull request's job runs every test, once (the owner, 26 November 2026).
    that fails, in `tests/test_page_weight.py`, is a limit met: once the
    change has been made to fit at least once, and measured, ask the keeper
    before it is a stop ("Needs the keeper", below).
-2. Push the branch, and open the pull request against `main`, with
-   `Refs #<issue>` and a link to the plan's comment in its body.
+2. `sitework submit <issue> --title "<the change, as one sentence>"` runs
+   the check once more, pushes the branch, and opens the pull request
+   against `main`, with `Refs #<issue>` and the plan's address in its body
+   (#301). Its last line is the pull request's number. Run again, it pushes
+   and opens no second pull request.
 
    The pull request's job pictures each page as it first opens, so a
    change that adds a view reached by an address's query, such as
    `?view=cards`, shows that view in the body too: take its pictures with
    `sitework pictures --query <query> --out <folder>`, with the folder
-   outside the checkout, commit them to a prototype branch, and link them
-   from the body by the commit's whole name (#229).
+   outside the checkout, commit them to a prototype branch, and write their
+   links, by the commit's whole name, in a file that `submit` is given with
+   `--body-file` (#229).
 3. Hand back. The run starts the reviewer and waits for the pull
    request's job beside it.
 
@@ -181,8 +185,9 @@ pull request's job runs every test, once (the owner, 26 November 2026).
 The run may send you a mend: the change is live, and fails only on a number
 of the eval whose tier is `keeper`. On the feature's branch, with
 `origin/main` merged into it, make it fit, with a test that fails for the
-fault where a test can show it. Run the check, push, and open a second pull
-request from that branch, named for what was wrong, with `Refs #<issue>`.
+fault where a test can show it. Then
+`sitework submit <issue> --title "<what was wrong>"` opens a second pull
+request from that branch.
 
 Or a retry: the site was put back after the change failed on it, and you
 are the fresh run's maker (#297). On the feature's branch, with
@@ -190,7 +195,7 @@ are the fresh run's maker (#297). On the feature's branch, with
 `git revert -m 1 --no-edit <the commit the run gave you>`. Read the issue's
 `reverted` comment for what failed, write a test that fails for the fault
 where a test can show it, and then the fix. Stay in the plan, and go on from
-Check. The pull request is a new one from the same branch.
+Check: `submit` opens a new pull request from the same branch.
 
 ## The plan
 

@@ -9,6 +9,8 @@ import sys
 
 COMMANDS = {
     "pickup": ("sitework.pickup", "Choose the issue this run works on, and claim it"),
+    "branch": ("sitework.branch", "Make the issue's branch ready in this checkout, and push it"),
+    "submit": ("sitework.branch", "Check the change, push it, and open its pull request"),
     "queue": ("sitework.pickup", "List the approved ideas that wait for a run, with their grades"),
     "comment": ("sitework.issue", "Post one of the workflow's comments on an issue, or edit the one that is there"),
     "stop": ("sitework.issue", "Stop an issue for the owner, or for data it waits on"),

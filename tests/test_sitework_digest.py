@@ -570,6 +570,22 @@ class TheChecks(RecordTest):
         )
         self.assertNotIn("page.py", text)
 
+    def test_a_check_that_submit_ran_is_read_as_the_check_with_the_step_it_stopped_at(self):
+        # `submit` runs the check first and prints its lines, so a run that submits still shows its checks (#301).
+        submit = "uv run --locked python -m sitework submit 7 --title Show the cards"
+        tests = "the lint: passed in 0.4 s\nthe agents' tests the change touches: failed after 12.0 s\nFAIL: test_x"
+        text = self.digest(
+            stage("build"),
+            said("a", shell_call("1", submit), at="2026-11-02T10:00:00.000Z"),
+            result("1", at="2026-11-02T10:00:15.000Z", failed=True, printed=tests),
+            said("b", shell_call("2", submit)),
+            result("2", printed="the lint: passed in 0.4 s"),
+        )
+        self.assertEqual(
+            self.section(text, "Checks that failed"),
+            "- `sitework check`, in build: failed at the agents' tests the change touches, and passed on try 2.",
+        )
+
     def test_a_check_that_was_piped_and_so_exited_0_failed_when_it_printed_the_step_it_stopped_at(self):
         # On #29 two failed checks ended in `| tail`, and the digest gave both as passed (#56).
         check = "uv run --locked python -m sitework check --issue 29 2>&1 | tail -30"
