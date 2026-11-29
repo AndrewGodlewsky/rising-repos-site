@@ -311,5 +311,114 @@ class TheChecksOnAPushToMain(unittest.TestCase):
         self.assertEqual(checks["if"], f"steps.{self.step['id']}.outputs.tested != 'true'")
 
 
+KEY_FILE = "Write the IndexNow key"
+PING = "Tell IndexNow of the newest board day's pages"
+
+
+class TheIndexNowEndpoint(http.server.BaseHTTPRequestHandler):
+    """A stand-in for IndexNow's endpoint, which keeps the type and the body of each ping in `received` and answers
+    with `status`."""
+
+    received: list = []
+    status = 200
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        self.received.append((self.headers["Content-Type"], json.loads(body)))
+        self.send_response(self.status)
+        self.end_headers()
+
+    def log_message(self, *arguments):
+        pass
+
+
+class TheIndexNowPing(unittest.TestCase):
+    """Crawler Hints pings on a cache MISS and names no other trigger, and every page of the site answers DYNAMIC, so
+    it most likely told Bing of no board day; the deploy job tells IndexNow itself (#316). Each test runs a step's own
+    script in a folder that stands for the job's, the ping against a stand-in for IndexNow's endpoint."""
+
+    def setUp(self):
+        self.deploy = load_workflow("deploy.yml")["jobs"]["deploy"]
+        self.key = self.deploy["env"]["INDEXNOW_KEY"]
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (self.root / "site").mkdir()
+        self.received = []
+        self.handler = type("Pings", (TheIndexNowEndpoint,), {"received": self.received})
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), self.handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.endpoint = f"http://127.0.0.1:{server.server_address[1]}/indexnow"
+
+    def newest(self, day: object) -> None:
+        """The artifact's latest.json, with `day` as its board day."""
+        text = json.dumps({"format": 1, "board_day": day, "rows": []})
+        (self.root / "site" / "latest.json").write_text(text, encoding="utf-8")
+
+    def run_step(self, name: str, endpoint: str | None = None) -> subprocess.CompletedProcess:
+        step = step_named(self.deploy, name)
+        script = self.root / "step.py"
+        script.write_text(step["run"], encoding="utf-8", newline="\n")
+        given = self.deploy["env"] | {"INDEXNOW_ENDPOINT": endpoint or self.endpoint, "NO_PROXY": "127.0.0.1"}
+        command = [{"python3": sys.executable, "{0}": str(script)}.get(word, word) for word in step["shell"].split()]
+        return subprocess.run(
+            command, cwd=self.root, env=os.environ | given, capture_output=True, text=True, timeout=60
+        )
+
+    def test_the_key_file_holds_the_key_at_the_sites_root_written_after_the_artifact_is_checked_before_the_upload(self):
+        """IndexNow's key is 8 to 128 letters, digits, and hyphens, and IndexNow reads it back from /<key>.txt."""
+        self.assertRegex(self.key, r"^[A-Za-z0-9-]{8,128}$")
+        done = self.run_step(KEY_FILE)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.root / "site" / f"{self.key}.txt").read_text(encoding="utf-8"), self.key)
+        steps = [step.get("name") for step in self.deploy["steps"]]
+        self.assertLess(steps.index("Refuse code that would run on Cloudflare"), steps.index(KEY_FILE))
+        self.assertLess(steps.index(KEY_FILE), steps.index("Upload to Cloudflare Pages"))
+
+    def test_after_an_upload_to_production_it_tells_indexnow_of_the_four_pages_a_new_board_day_changes(self):
+        self.newest("2026-11-28")
+        done = self.run_step(PING)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        site = "https://risingrepos.com"
+        self.assertEqual(
+            self.received,
+            [
+                (
+                    "application/json; charset=utf-8",
+                    {
+                        "host": "risingrepos.com",
+                        "key": self.key,
+                        "keyLocation": f"{site}/{self.key}.txt",
+                        "urlList": [f"{site}/", f"{site}/days/", f"{site}/baseline/", f"{site}/days/2026-11-28/"],
+                    },
+                )
+            ],
+        )
+        ping = step_named(self.deploy, PING)
+        self.assertEqual(ping["if"], "steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'")
+        steps = [step.get("name") for step in self.deploy["steps"]]
+        self.assertLess(steps.index("Upload to Cloudflare Pages"), steps.index(PING))
+
+    def test_a_ping_that_indexnow_refuses_or_that_cannot_be_sent_is_a_warning_and_never_fails_the_deploy(self):
+        self.newest("2026-11-28")
+        self.handler.status = 429
+        for endpoint in (None, "http://127.0.0.1:9/indexnow"):
+            with self.subTest(endpoint or "refused"):
+                done = self.run_step(PING, endpoint)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn("::warning::IndexNow was not told of the newest board day's pages", done.stdout)
+        self.assertIs(step_named(self.deploy, PING)["continue-on-error"], True)
+
+    def test_a_newest_board_day_that_is_not_a_date_goes_into_no_address(self):
+        """A data push writes latest.json, so what it says is a board day reaches IndexNow only as a date."""
+        for day in ("../../somewhere", "2026-11-28/../..", 20261128):
+            with self.subTest(day):
+                self.newest(day)
+                done = self.run_step(PING)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn("is not a date", done.stdout)
+        self.assertEqual(self.received, [])
+
+
 if __name__ == "__main__":
     unittest.main()
