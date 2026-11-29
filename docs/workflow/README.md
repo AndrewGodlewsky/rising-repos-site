@@ -104,6 +104,10 @@ Five things hold for every stage:
   Python on this machine writes to a pipe in cp1252, and a script that
   prints one of the site's own arrows fails (#101). Keep the file outside
   the repository's folder.
+- Give each stage, and each agent it starts, a folder of its own inside the
+  run's scratch folder, named for the stage, and have it write there. On
+  #214 a file Shape handed back was overwritten by one of the run's own of
+  the same name, in the folder they shared (#222).
 - Keep one file, outside the repository's folder, of each fault of the
   workflow's own that the run meets: a command that failed or misled, an
   instruction that was wrong or missing, a check that held back right
@@ -267,7 +271,10 @@ with the range of lines Shape read in it and what is there; how the problem
 was reproduced, as the command or the script's path; and the weights
 `sitework weigh` printed, as it printed them. On #30, Build's first ten
 messages read again the lines Shape had read, and measured the weights
-again (#57).
+again (#57). When the change adds a new kind of built file, name both lists
+that hold every file the build writes: the one in `tests/test_build.py`, and
+the one in `tests/test_published_boards.py`. On #35 the plan named the
+first alone, and the check failed on the second (#182).
 
 ## Out of scope
 What the idea touches that this change leaves alone.
@@ -275,6 +282,23 @@ What the idea touches that this change leaves alone.
 ## Questions
 What only the owner can answer, and what the agent would choose.
 ```
+
+Three things hold for the rows of "How each is proven":
+
+- A proof of what no test can show is written `looked at:`, with the colon
+  straight after the two words. `sitework criteria` reads no other form,
+  and on #35 it refused a row written `looked at, at Confirm:` (#182).
+- A test the plan names has at most 111 characters in its name. The lint's
+  line is 120 characters (`line-length` in `pyproject.toml`), and the format
+  lays out a long `def` with its arguments on the lines below, so the
+  `    def ` before the name and the `(` after it leave 111. On #148 a name
+  of 127 characters with those was renamed in Build, and the plan edited
+  again (#198).
+- A criterion that asks for one of the owner's tests is proven
+  `looked at:`, and the row names the reviewer as the one who adds that
+  test, since the builder may not write in `owner_tests/`
+  ([owner_tests/README.md](../../owner_tests/README.md), "The rule"), and
+  `sitework criteria` refuses a test that is not at HEAD (#138).
 
 **The rules of Shape**
 
@@ -288,6 +312,19 @@ What only the owner can answer, and what the agent would choose.
   commit before, where every other new test has to fail, and
   `sitework new-tests` holds it to that. Give it a test of its own, and do
   not fold it into the test of something new (#52).
+- Mark a criterion `stays the same:` only after its test, as written, has
+  been run on the commit before and passed there. The test's own made-up
+  board decides it, and not a real board day, since the test builds its
+  own: on #32 a criterion measured on real board days was marked so, and
+  its test failed on the commit before, on the board it builds (#109).
+- The same mark serves a criterion that something new is absent, and a
+  test that holds what is already so. Each passes on the commit before, as
+  a kept thing does (#109).
+- A test that is only renamed, because the change made its old name untrue,
+  passes on the commit before, and `sitework new-tests` reads it as new. It
+  is held by a `stays the same:` row of its own, whose criterion says what
+  the test keeps. On #214 such a test was refused, and the plan was written
+  again in Build to add the row (#222).
 - The run never applies `approved` and never files an idea. What is worth
   doing but lies outside the idea goes under Out of scope.
 

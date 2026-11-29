@@ -82,7 +82,9 @@ def judged(proof: str | None, passed: dict[str, bool]) -> tuple[bool, str]:
         return True, "proven by " + ", ".join(tests)
     if looked_at := LOOKED_AT.search(proof):
         return True, looked_at[0].strip()
-    return False, "its row names no test, and nothing that was looked at"
+    # The refusal names the form that LOOKED_AT reads, since a row of #35 put words before the colon and was read as
+    # naming nothing.
+    return False, 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
 
 
 def main(command: str, arguments: list[str]) -> int:

@@ -195,9 +195,12 @@ class TheCriteria(RepositoryTest):
         )
 
     def test_a_row_that_names_no_test_and_nothing_that_was_looked_at_is_not_proven(self):
-        unproven = "its row names no test, and nothing that was looked at"
+        # The row of #35 put words between "looked at" and its colon, and the refusal did not say the form it reads.
+        unproven = 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
         code, lines = self.criteria({1: "The tests pass.", 2: "looked at:", 3: f"`{SUMS}`"})
         self.assertEqual((code, lines), (1, [f"{number}: not proven: {unproven}" for number in (1, 2, 3)]))
+        code, lines = self.criteria({**PROVEN, 2: "looked at, at Confirm: the sum on a screen 360 pixels wide"})
+        self.assertEqual((code, lines[1]), (1, f"2: not proven: {unproven}"))
 
     def test_a_plan_with_no_criteria_is_not_proven(self):
         unlisted = "Site workflow: plan\n\n## How each is proven\n| 1 | looked at: it |\n\n## Out of scope\n1. A sum.\n"

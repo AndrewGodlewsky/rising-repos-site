@@ -54,8 +54,11 @@ tests are each long. A command says what it takes and what it prints with
 
 ## The owner's test for something new
 
-When the feature adds something a reader can do, write the sentence and its
-test among the owner's tests, from the plan and the built site.
+When the feature adds something a reader can do, or a criterion of the plan
+asks for one of the owner's tests, write the sentence and its test among the
+owner's tests, from the plan and the built site. The builder may not write
+in `owner_tests/`, so the plan proves such a criterion `looked at:` and names
+you as the one who adds the test (#138).
 [owner_tests/README.md](../../owner_tests/README.md) says how one is written.
 
 1. Add the sentence to that README and the test beside the others. Add

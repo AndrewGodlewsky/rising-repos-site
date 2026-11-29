@@ -128,6 +128,10 @@ tests, show three things (#48, #51):
   the tests the file had. If one of them fails too, the fault is held
   already: add nothing, or give that test the name that says so.
 
+A test that is only renamed, because the change made its old name untrue, is
+not new, and a feature run holds it with a `stays the same:` row of its own
+(docs/workflow/README.md, "The rules of Shape", #222).
+
 No number is set on the tests. A test that restates the code, by expecting
 whatever the code gave or by checking that a call was made as it is
 written, catches nothing and is not added.
