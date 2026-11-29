@@ -16,6 +16,7 @@ from sitework import keeper, rules
 from sitework.__main__ import COMMANDS, main
 
 WORKFLOW = ROOT / "docs" / "workflow"
+AGENT_TYPES = ROOT / ".claude" / "agents"
 DOCUMENTS = [*sorted(WORKFLOW.glob("*.md")), ROOT / "AGENTS.md", ROOT / "README.md"]
 """Every document that tells a reader to run one of the workflow's commands."""
 
@@ -99,6 +100,18 @@ class TheDocuments(unittest.TestCase):
         for status in (rules.BACKLOG, rules.WORKING):
             with self.subTest(status=status):
                 self.assertIn(f"`{status}`", labels)
+
+    def test_each_agent_a_run_starts_but_the_keeper_is_one_of_the_workflow_s_own_types_with_its_tools_named(self):
+        # An agent of the default type reads every tool's instructions on every turn: on 28 November 2026 one began
+        # at 48,061 tokens, and one of the feedback loop's own types at 18,300 (#300). The keeper keeps how it is
+        # started, which the owner will review apart. A type with no tools line is given every tool again.
+        named = set(re.findall(r"`(feature-[a-z-]+)`", (WORKFLOW / "README.md").read_text(encoding="utf-8")))
+        self.assertEqual(named, {"feature-maker", "feature-reviewer", "feature-look-back"})
+        for name in sorted(named):
+            with self.subTest(agent=name):
+                text = (AGENT_TYPES / f"{name}.md").read_text(encoding="utf-8")
+                self.assertRegex(text, rf"(?m)^name: {name}$")
+                self.assertRegex(text, r"(?m)^tools: \S")
 
     def test_a_run_is_told_the_first_line_that_marks_its_own_comments(self):
         self.assertIn(f"`{rules.FIRST_LINE.strip()}`", (WORKFLOW / "README.md").read_text(encoding="utf-8"))

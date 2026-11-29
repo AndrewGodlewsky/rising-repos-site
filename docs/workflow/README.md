@@ -11,6 +11,17 @@ decides whatever a script can, and each is run as
 `uv run --locked python -m sitework <command>`, written below as
 `sitework <command>`.
 
+Each fresh agent but the keeper is of a type of the workflow's own, defined
+in `.claude/agents/`, which is given only the tools its work uses: every turn
+of an agent reads the instructions of each tool it has, and on 28 November
+2026 an agent of the default type began at 48,061 tokens, where one of the
+feedback loop's own began at 18,300 (#300). The maker and the reviewer run
+on the run's model at `high`, named with the Agent tool's `effort` as each is
+started, and the look back on `sonnet`. The run itself runs at `high`, which
+the owner sets in the schedule's automation, so that Ship and Confirm, which
+the run does, keep the model and effort of the agent that builds (the owner,
+29 November 2026, on #64). The keeper is started as "The keeper" below says.
+
 A run works one idea. It ends when the issue is closed, stopped, or put back
 for a retry, and its look back is done, and a schedule starts the next issue,
 with a fresh agent, once no run is at work. The owner dropped the grouping of
@@ -170,7 +181,8 @@ leaves out the body (#100).
 
 ## Build
 
-Start one fresh agent, the maker. It finds out whether the idea is true,
+Start one fresh agent of the type `feature-maker`, with the Agent tool's
+`effort` set to `high`: the maker. It finds out whether the idea is true,
 whether it fits, and what done means, grades it, and posts the plan, all
 before any code. Then it builds the change on the feature's branch, runs
 `sitework check --issue` until it passes, pushes, and opens the pull
@@ -245,9 +257,10 @@ request is open.
    files. When the change alters a page's markup or its CSS, write the
    output of `sitework layout-report` too: the reviewer is handed no
    pictures, and it is the reviewer's one view of the layout (#288).
-2. Start one fresh agent. Give it [its brief](reviewer.md), the issue's
-   number, the base and the head commit, the files, and the check's last
-   lines. Give it none of your own reasoning.
+2. Start one fresh agent of the type `feature-reviewer`, with the Agent
+   tool's `effort` set to `high`. Give it [its brief](reviewer.md), the
+   issue's number, the base and the head commit, the files, and the check's
+   last lines. Give it none of your own reasoning.
 3. It reads the job's result last, just before its verdict, and posts its
    review on the issue. It changes nothing in the repository: the maker
    adds any test the change needs. On `Verdict: pass`, with the job passed
@@ -403,8 +416,8 @@ works through. Nothing of it is written into the repository by the run.
 1. `sitework digest --issue <issue> --this-run` makes the run's digest from
    the record of this run and of each fresh agent it started. Save what it
    prints to a file.
-2. Start one fresh agent, with the Agent tool's `model` set to `sonnet`,
-   which is Claude Sonnet 5.5. Give it [its brief](look-back.md), the
+2. Start one fresh agent of the type `feature-look-back`, which runs on
+   `sonnet`, Claude Sonnet 5.5. Give it [its brief](look-back.md), the
    issue's number, the digest, the plan, the review, the "Shipped" note or
    the stop's comment, and the two files of the workflow's own faults: the
    one the run kept, and the one its maker kept. The look back is the
