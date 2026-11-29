@@ -329,7 +329,7 @@ class TheReadmeCard(BuildTest):
                 f"(https://risingrepos.com/api/go/{name})",
             )
             link = row.locator(".op .readme a", has_text="See the card")
-            self.assertEqual(link.get_attribute("href"), f"/api/badge/{name}")
+            self.assertEqual(link.get_attribute("href"), f"https://risingrepos.com/api/badge/{name}")
 
     def test_the_copy_button_puts_the_snippet_on_the_clipboard(self):
         """#333: one press copies the snippet as the row shows it, and the button says so."""

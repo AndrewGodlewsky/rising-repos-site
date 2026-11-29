@@ -35,13 +35,14 @@
   var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
   {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
      the query service draws and the link it leads to the board day of the best rank, and the card to look at. The
-     page shows no picture of it, since a page takes images from data: alone (#333). #}
+     page shows no picture of it, since a page takes images from data: alone, and names the card by the live site's
+     whole address, since only the live site answers it: a build anywhere else writes no such page (#333). #}
   function readmeCard(name) {
     var part = make("div", "readme");
     part.appendChild(make("p", "part-title", "A card for its README"));
     var said = make("p", "drawing-note", "Its best rank on any board, for its owner to show. ");
     var see = make("a", "", "See the card");
-    see.href = "/api/badge/" + name;
+    see.href = "https://risingrepos.com/api/badge/" + name;
     said.appendChild(see);
     part.appendChild(said);
     var snippet = "[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/" + name +

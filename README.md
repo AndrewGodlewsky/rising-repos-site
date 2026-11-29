@@ -555,7 +555,8 @@ which the service redirects to that board day with the row opened by
 `?open=`. The script builds the part from the row's own name, held to
 owner/name, so no row's markup grows, and it needs scripts, as the rest of
 the opened row's detail does. The page shows no picture of the card, since a
-page takes images from `data:` alone.
+page takes images from `data:` alone, and its link names the card by the live
+site's whole address, since only the live site answers it.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not
