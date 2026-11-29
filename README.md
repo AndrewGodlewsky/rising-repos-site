@@ -190,9 +190,9 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  18,573 on a board with rows, with its filters and opened rows. What an opened
+  28,551 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 489,926 bytes, 74,788 gzipped, for the
+  and figure of it written by the build: 490,388 bytes, 74,818 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
   Jinja comments, which no page carries. Markup added to a board's row is added
