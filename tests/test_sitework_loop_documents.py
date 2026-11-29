@@ -30,7 +30,7 @@ class TheLoopsDocuments(unittest.TestCase):
 
     def test_the_loop_s_readme_names_every_step_s_command(self):
         named = set(NAMED.findall((LOOP_DOCS / "README.md").read_text(encoding="utf-8")))
-        for step in ("start", "verdicts", "record", "post", "land", "close", "end"):
+        for step in ("start", "verdicts", "record", "post", "land", "follow", "close", "end"):
             with self.subTest(step=step):
                 self.assertIn(("loop", step), named)
 

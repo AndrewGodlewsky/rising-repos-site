@@ -36,26 +36,32 @@ of a long file. A command says what it takes and what it prints with
    out of the code and passes with it put back, and no test already there
    fails with it. Words in a document are plain, complete sentences that
    say why, in British spelling, matching the file they are in.
-2. For a change to a page, measure it as a feature's is measured:
-   `sitework weigh` before and after, and `sitework new-tests`, whose every
-   new test fails on the commit before.
-3. `uv run --locked ruff format .`, then `sitework check --loop <lead>`,
-   until it passes. It runs the lint, the format, the guard as the loop's
-   landing reads it, and the tests of the files you changed. Mend the code
-   until it passes, and leave the check as it is.
-4. Commit once. The subject is one plain sentence in the imperative, with no
-   type prefix. The body says why, and its last line cites the group, lead
-   first: `Refs #<lead>, #<member>, ...`. `sitework loop land` reads the
-   first number of that line as the group's lead, and merges only when that
-   lead's review passed. Leave the push to the run.
+2. For a change to a page, `sitework weigh` before you change it and after,
+   and put both in your report.
+3. `uv run --locked ruff format .`, then commit. The subject is one plain
+   sentence in the imperative, with no type prefix. The body says why, and
+   its last line cites the group, lead first: `Refs #<lead>, #<member>, ...`.
+   `sitework loop land` reads the first number of that line as the group's
+   lead, and merges only when that lead's review passed.
+4. `sitework check --loop <lead>`. It reads the change from what is
+   committed, and runs the lint, the format, white space, the guard as the
+   loop's landing reads it, the tests of the files you changed, and that
+   each new test fails on the commit before. Mend the code, fold the mend
+   into the one commit with `git commit --amend --no-edit`, and check again,
+   until it passes. Leave the check as it is, and the push to the run.
 5. Report the commit, what changed for each member, each test you added and
    what taking its condition away showed, and anything the plan had wrong.
+
+A mend the run asks for later, after the suite or the review, comes after
+the commit was pushed: make it a new commit with the same `Refs` line, and
+check it as step 4 has it.
 
 ## When the guard refuses a path
 
 `sitework check --loop` names each path the loop may not change alone, or
 never changes. Each refusal is a decision the owner keeps. Stop there, and
-commit nothing for the group: report the path, the guard's words, what the
+take your commit out again, since it is not pushed:
+`git reset --hard HEAD~1`. Then report the path, the guard's words, what the
 plan needs of it, and what you would choose. The run asks the owner on the
 lead. A security control's refusal is met the same way: report it with its
 exact words, and stop.

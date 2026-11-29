@@ -587,7 +587,7 @@ merge.
 | `site-idea` | Proposed by the daily site review | The idea agent | Nobody |
 | `approved` | The owner approved the idea | The owner | The owner, to withdraw it |
 | `in-progress` | A run holds it | `sitework pickup --claim`, or `sitework sort` for each idea of the group it claims | `sitework close`, a stop, `sitework release`, or `sitework sort` for an idea another group went before |
-| `needs-owner` | A question is waiting | `sitework stop` | The owner, by answering and removing it |
+| `needs-owner` | A question is waiting | `sitework stop`, and on a feedback issue `sitework loop record` or `sitework loop post` | The owner, by answering and removing it. On a feedback issue, also `sitework loop record`, once the answer let the loop decide |
 | `blocked-on-data` | Waiting on a RisingRepos issue | `sitework stop --data` | A run that finds the field has arrived |
 | `workflow feedback` | One thing a run taught about the workflow itself. It is no idea, and no run takes it up | The look back, with `sitework feedback` | The owner or the feedback loop, by closing the issue |
 | `loop feedback` | What a run of the feedback loop would change about the loop itself, for the owner alone. No run of either workflow reads it | The feedback loop's end, with `sitework loop end` | The owner, by closing the issue |
