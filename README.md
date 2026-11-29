@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  509,362 bytes, 40,638 under the limit; the root is 360,302, History 90,750,
+  510,663 bytes, 39,337 under the limit; the root is 361,603, History 90,750,
   Baseline 139,716, Search 61,389, How it works 70,943, For agents 51,746, the
   heaviest month's page, September 2026's, 72,259 (#320), and the not-found
   page 47,628, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,946 bytes, 48,054 under the limit. Those rows are invented because no
+  is 503,247 bytes, 46,753 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,732 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,268 under the budget, and a size measured on Windows reads about
+  2026 it came to 147,086 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,914 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -546,6 +546,18 @@ caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
 script places them and writes no figure of its own. A fact the file does not give is left
 out, never guessed.
+
+Under them, an opened row ends with a part for the repository's owner: "A card
+for its README", the snippet to paste, and a button that copies it (#333). The
+snippet names the card that the query service draws at
+`/api/badge/<owner>/<name>`, the repository's best rank on any board and the
+board day it first reached it, and its link, `/api/go/<owner>/<name>`, which the
+service redirects to that board day with the row opened by `?open=`. The script
+builds the part from the row's own name, held to owner/name, so no row's markup
+grows, and it needs scripts, as the rest of the opened row's detail does. The
+page shows no picture of the card, since a page takes images from `data:` alone,
+and no link to it, since a board's links lead to each row's repository on GitHub
+or to a page the build wrote, and only the live site answers the card's address.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not

@@ -148,6 +148,7 @@ class TheHistoryFile(BuildTest):
                 "figure",
                 "li",
                 "p",
+                "pre",
                 "span",
                 "table",
                 "td",
