@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  509,214 bytes, 40,786 under the limit; the root is 360,154, History 90,749,
-  Baseline 139,715, Search 60,748, How it works 70,942, For agents 51,745, the
-  heaviest month's page, September 2026's, 72,258 (#320), and the not-found
-  page 47,627, each far under it. On the board the size tests
+  509,362 bytes, 40,638 under the limit; the root is 360,302, History 90,750,
+  Baseline 139,716, Search 61,389, How it works 70,943, For agents 51,746, the
+  heaviest month's page, September 2026's, 72,259 (#320), and the not-found
+  page 47,628, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 501,798 bytes, 48,202 under the limit. Those rows are invented because no
+  is 501,946 bytes, 48,054 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 146,723 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 8,277 under the budget, and a size measured on Windows reads about
+  2026 it came to 146,732 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 8,268 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -759,6 +759,17 @@ how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
 For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
+
+**Search.** At `/search/`, once the script runs, a form over the results: a
+search box, a menu of every language any board has listed, a menu of board
+windows, and the Search button. The two menus look as a board's do, from the
+one rule a board's filter shares with them: 38 px tall, with a field's edge
+and corner, the `--surface` fill, and the filter's 13 px type. Under the
+pointer their edge darkens, as the search box's beside them does and a board's
+menus' does not (#307). On a phone the box has a line of its own, the two
+menus share the next in equal halves, and the button is as wide as the form,
+under them. From 768 px up the four lie on one row, each menu as wide as its
+longest option and the box taking the rest.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
