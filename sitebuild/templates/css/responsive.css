@@ -22,8 +22,9 @@
   .toolbar [for=q], .toolbar input[type="search"] { display: none; }
   .strip [role=search] { display: block; flex: 0 1 280px; min-width: 160px; }
   .strip input { width: 100%; }
-  #bands { display: flex; flex: initial; }
-  .toolbar select { flex: none; }
+  {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
+  #bands { display: flex; flex: initial; order: 0; }
+  .toolbar select { flex: none; order: 0; }
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# The board's opening line is a page's opening line here, as STYLE.md sets it (#314). #}
   .opening { font-size: 18px; }

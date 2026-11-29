@@ -35,13 +35,18 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {# A menu is as wide as its longest option unless it is given a width, and the language menu's options are the board's
    languages, so the filter lay differently on a day that listed a long one (#185). So the layout sizes the two menus.
    Below 768 px each takes half the row less half the gap, so the two fill it in equal halves, as wide as the search box
-   over them, and leave the view's switch no room after them at any width, so it keeps a line of its own. From 768 px up
-   the language menu is 150 px wide and the order menu, whose options are the same on every board, as wide as its
-   longest. A name too long for its menu ends in an ellipsis, which needs the line kept whole, and the open list shows
-   it in full. #}
+   over them. From 768 px up the language menu is 150 px wide and the order menu, whose options are the same on every
+   board, as wide as its longest. A name too long for its menu ends in an ellipsis, which needs the line kept whole, and
+   the open list shows it in full. #}
 .toolbar select { padding-right: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); height: 38px; flex: 1 1 calc(50% - 8px); min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 #language { width: 150px; }
 .toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
+{# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).
+   So below 768 px the star bands and the two menus come later in the toolbar's order, and All and New and the switch
+   share a line, the switch at its right-hand end by its margin in cards.css. The order is the stylesheet's alone, so
+   the keyboard and a screen reader still meet the controls in the markup's: what to show, and then how to lay it out.
+   From 768 px up responsive.css puts the order back, and the filter lies as it did. #}
+#bands, .toolbar select { order: 1; }
 .filtered-none { padding: 24px 0; color: var(--text-2); border-top: 1px solid var(--line); }
 {# Its one button, which clears the view (#33): the filter's own control, with the edge of a field that can be pressed. #}
 .filtered-none button { margin-top: 12px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
