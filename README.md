@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  510,663 bytes, 39,337 under the limit; the root is 350,338, History 91,008,
+  510,701 bytes, 39,299 under the limit; the root is 350,376, History 91,008,
   Baseline 136,402, Search 61,808, How it works 70,943, For agents 51,746, the
   heaviest month's page, September 2026's, 72,259 (#320), and the not-found
   page 47,628, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 503,247 bytes, 46,753 under the limit. Those rows are invented because no
+  is 503,285 bytes, 46,715 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -192,7 +192,7 @@ What every page holds to, each checked by a test in `tests/`:
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
   28,551 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 490,388 bytes, 74,818 gzipped, for the
+  and figure of it written by the build: 505,891 bytes, 77,673 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
   Jinja comments, which no page carries. Markup added to a board's row is added
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 147,086 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,914 under the budget, and a size measured on Windows reads about
+  2026 it came to 147,088 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,912 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
