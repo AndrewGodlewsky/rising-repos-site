@@ -506,12 +506,18 @@ class TheCards(CardTest):
                 page.close()
 
     def test_a_card_opens_across_the_whole_grid_on_what_a_row_opens_on_and_closes_back_into_its_place(self):
+        """A card's place is read on the page, its top with the page's scroll added, in the same frame: the page
+        brings an opened card into view, and the browser keeps a closing one where it was on the screen
+        (#357)."""
+        on_the_page = (
+            f"() => {{ const laid = ({ROWS})(); laid.rows.forEach(row => {{ row.top += scrollY; }}); return laid; }}"
+        )
         page = self.as_cards(self.open())
-        before = page.evaluate(ROWS)
+        before = page.evaluate(on_the_page)
         fifth = page.locator("table.chart > tbody > tr").nth(4)
         fifth.locator("td.de").click()
         page.wait_for_selector("table.chart > tbody > tr:nth-child(5) details[data-drawn]")
-        opened = page.evaluate(ROWS)
+        opened = page.evaluate(on_the_page)
         self.assertAlmostEqual(opened["rows"][4]["width"], opened["bodyWidth"], delta=1)
         for was, now in zip(before["rows"][:4], opened["rows"][:4], strict=True):
             self.assertAlmostEqual(was["left"], now["left"], delta=1)
@@ -521,7 +527,7 @@ class TheCards(CardTest):
         self.assertTrue(fifth.locator(".op .fa").is_visible())
         fifth.locator("td.de").click()
         self.assertFalse(fifth.locator("details").evaluate("details => details.open"))
-        closed = page.evaluate(ROWS)
+        closed = page.evaluate(on_the_page)
         for key in ("left", "top", "width", "height"):
             self.assertAlmostEqual(closed["rows"][4][key], before["rows"][4][key], delta=1, msg=key)
         page.close()
