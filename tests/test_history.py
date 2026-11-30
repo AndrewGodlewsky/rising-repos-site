@@ -401,14 +401,18 @@ class New(Boards):
 OLDEST = "2026-11-07"
 
 
-def made_up_moves(test: BuildTest, **older) -> list[dict]:
+def made_up_moves(test: BuildTest, newest: dict | None = None, **older) -> list[dict]:
     """Write the made-up boards of a move (#309) into `test`'s copy of the example, and give the newest board's rows,
     which keep their ranks: on the oldest board, 7 November, Spoon-Knife is first and Hello-World second; on the board
     before the newest, 8 November, text-beyond-ascii is first, Spoon-Knife second, and markup-in-description third,
     with `older` for any other field of that board. So on the newest board markup-in-description climbed from #3 to
     #1, Spoon-Knife kept #2, text-beyond-ascii fell from #1 to #3, Hello-World is back after a gap, and
-    no-description is New; and on 8 November Spoon-Knife fell from #1 to #2."""
-    rows = read_json(test.board_file())["rows"]
+    no-description is New; and on 8 November Spoon-Knife fell from #1 to #2. The example's newest board holds a band
+    back, and a move is told only between two boards that ranked every band, so the newest here holds none, unless
+    `newest` gives it other fields."""
+    board = read_json(test.board_file())
+    rows = board["rows"]
+    test.write_board({**board, "state": "rows", "holds": [], "missed_stars": [], **(newest or {})})
     template = read_json(test.board_file(OLDER))
     for day, published, listed, fields in (
         (OLDEST, "2026-11-08T00:38:52Z", [rows[1], rows[3]], {"state": "rows"}),
@@ -481,6 +485,23 @@ class Moves(Boards):
         made_up_moves(self, state="held", holds=board["holds"], missed_stars=board["missed_stars"])
         self.build_pages()
         self.assertIsNone(moved(self.history()["rows"][3]))
+
+    def test_a_row_on_both_boards_tells_no_climb_or_fall_when_the_board_before_held_a_band_back(self):
+        """A held board ranked only the rows of the bands it kept, so its ranks run over fewer rows than the board
+        after it ranks, and a rank on one set against a rank on the other would read the hold as a rise or a fall
+        (B3). Spoon-Knife, on both, says no move, and neither do the rows that would have climbed or fallen."""
+        board = read_json(self.board_file())
+        made_up_moves(self, state="held", holds=board["holds"], missed_stars=board["missed_stars"])
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history()["rows"][:3]], [None, None, None])
+
+    def test_a_board_that_holds_a_band_back_tells_no_climb_fall_or_kept_place(self):
+        """The same, the other way round: the newest board holds a band back, so its ranks run over fewer rows than
+        those of the board before, which held none."""
+        board = read_json(self.board_file())
+        made_up_moves(self, {"state": "held", "holds": board["holds"], "missed_stars": board["missed_stars"]})
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history()["rows"][:3]], [None, None, None])
 
 
 if __name__ == "__main__":

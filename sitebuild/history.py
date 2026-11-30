@@ -270,7 +270,7 @@ def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:
     return f"{said} Its best rank on any board: {best}."
 
 
-def move_words(mark: dict, rank: int, before: dict | None, day: str) -> list | None:
+def move_words(mark: dict, rank: int, before: dict | None, day: str, ranked: bool) -> list | None:
     """A row's move since the board day before, `day`, as the first of its opened row's facts (#309): [the term,
     which names that day, the move in words, and "gain" or "loss" for the class that colours a climb or a fall], or
     the two words alone for a row that kept its place or is back after a gap. `mark` is the row's mark from
@@ -278,11 +278,13 @@ def move_words(mark: dict, rank: int, before: dict | None, day: str) -> list | N
     by its GitHub id, when that board listed it. A New row says no move, since its New mark says what it is, and so
     does a row whose status cannot be told, after a board that held a band back or listed nothing, or on the first
     board day: the site does not guess where a row it cannot see was. The move compares the two ranks the files
-    give, and makes none."""
+    give, and makes none, and only when `ranked` says both boards ranked every band: a held board ranks only the
+    rows of the bands it kept, so a rank on it set against a rank on a whole board would read the hold as a rise or
+    a fall, which B3 asks a board never to do."""
     term = f"Since {day_name(day)}"
     if mark["status"] == "back":
         return [term, f"Back after a gap, last listed {day_name(mark['last'])}"]
-    if mark["status"] != "still":
+    if mark["status"] != "still" or not ranked:
         return None
     places = before["rank"] - rank
     if places == 0:
@@ -318,6 +320,7 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
     bands = bands_of(boards[number])
     marks = history.rows(number)["marks"]
     before = boards[number + 1]["board_day"] if number + 1 < len(boards) else None
+    ranked = before is not None and comparable(boards[number]) and comparable(boards[number + 1])
     rows = []
     for row, mark in zip(boards[number]["rows"], marks, strict=True):
         on = []
@@ -340,7 +343,8 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
                 on.append([place, seen["rank"], f"{seen['stars']:,}", "—", "nil", "—"])
         first = boards[history.first[row["github_id"]]]["board_day"]
         told = facts(row, on, days, first, history.was(number, row), about, bands)
-        move = before and move_words(mark, row["rank"], history.by_id[number + 1].get(row["github_id"]), before)
+        listed = history.by_id[number + 1].get(row["github_id"]) if before else None
+        move = before and move_words(mark, row["rank"], listed, before, ranked)
         entry = {"on": on, "facts": [move, *told] if move else told}
         older = history.listed_before(span[0], row["github_id"])
         if older:
