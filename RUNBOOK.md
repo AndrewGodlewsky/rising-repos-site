@@ -280,21 +280,29 @@ deploys or changes it.
 
 ### The query service's rate limit
 
-Made on 27 November 2026, through Cloudflare's API at the owner's request, so
-that one visitor cannot spend the Free plan's 100,000 Worker requests a day,
-or the CPU each request has, on its own (Task 7 of the plan for
-AndrewGodlewsky/rising-repos-api#1).
+Made on 27 November 2026, through Cloudflare's API at the owner's request
+(Task 7 of the plan for AndrewGodlewsky/rising-repos-api#1), so that one
+visitor could not spend the Workers Free plan's 100,000 requests a day on its
+own. The account is on Workers Paid (the owner, 30 November 2026), which has
+no daily cap: requests past the 10 million a month it includes cost $0.30 a
+million, and CPU time past the 30 million milliseconds it includes costs $0.02
+a million milliseconds
+([Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)).
+So the rule now keeps one visitor from running up that bill. A request it
+refuses is answered 429 by Cloudflare and never reaches the Worker, which
+answers no 429 of its own, and Cloudflare bills only the requests that reach a
+Worker.
 
 - **Where:** Security, Security rules, Rate limiting rules (the zone's
   `http_ratelimit` phase), as its one rule, named "Query service: one
-  visitor's requests to /api/". The Free plan allows one rate limiting rule, so
-  another would need this one changed or a paid plan.
+  visitor's requests to /api/". The zone's Free plan allows one rate limiting
+  rule, so another would need this one changed or a paid plan for the zone.
 - **When it applies:** `(starts_with(http.request.uri.path, "/api/"))`. The
   site's pages are never counted.
 - **What it does:** counts each visitor by IP address, within each of
   Cloudflare's data centres, and when one sends more than 50 requests in
   10 seconds, answers its further requests 429 for 10 seconds. Ten seconds is
-  the only period and the only block the Free plan offers.
+  the only period and the only block the zone's Free plan offers.
 - **Why 50:** a visiting agent that reads every page of a search for "pdf"
   makes 7 requests, and the companies whose agents read for many people fetch
   from shared addresses, so the number is set well above what one agent
@@ -306,7 +314,7 @@ AndrewGodlewsky/rising-repos-api#1).
   Blocks of real agents there are the sign to raise the number.
 - **How it is changed:** edit the rule under Rate limiting rules, and change
   "Requests" (50), then Deploy; the period and the block stay at 10 seconds on
-  the Free plan. Through the API, it is the one rule of
+  the zone's Free plan. Through the API, it is the one rule of
   `GET /zones/<zone>/rulesets/phases/http_ratelimit/entrypoint`, and its
   `ratelimit.requests_per_period`.
 - **How it is undone:** delete the rule, which leaves `/api/` to Cloudflare's
