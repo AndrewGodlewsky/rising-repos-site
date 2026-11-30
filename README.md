@@ -179,7 +179,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   510,737 bytes, 39,263 under the limit; the root is 350,412, History 91,275,
-  Baseline 136,438, Languages 61,498, Search 61,844, How it works 70,979, For
+  Baseline 136,438, Languages 61,547, Search 61,844, How it works 70,979, For
   agents 51,782, the heaviest month's page, September 2026's, 72,295 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -913,9 +913,10 @@ pushed here, so when the publishing stops, no build runs to say so, and the
 newest board goes on looking current
 ([AndrewGodlewsky/RisingRepos#56](https://github.com/AndrewGodlewsky/RisingRepos/issues/56)).
 So every board day's page, the root among them, History, Baseline, and
-Languages carry the notice's part of the page's script, `sitebuild/templates/old-board.js`,
-which works out each time the page is opened how long ago the newest board
-was published, by the reader's own clock. Every one of those pages measures
+Languages carry the notice's part of the page's script,
+`sitebuild/templates/old-board.js`, which works out each time the page is
+opened how long ago the newest board was published, by the reader's own
+clock. Every one of those pages measures
 from the newest board, so an earlier board day's page says the same as the
 root.
 
