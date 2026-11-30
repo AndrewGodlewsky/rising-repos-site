@@ -4,7 +4,8 @@
    The order is a sort by how many of the month's boards a repository was on, then by its best rank there, then by its
    name, and not a rank the site makes (B1), so no row carries a place number. The page is whole with scripts off, and
    it uses Baseline's table (#147), with a repository's language and description in a line under its name, so that
-   on a phone the name keeps the width of three short columns of figures. #}
+   on a phone the name keeps the width of three short columns of figures. A name opens GitHub in a new tab and is
+   marked so, as a board's names are, and a best rank opens its row on its board day (#376). #}
 {% block title %}Rising Repos: rising GitHub repositories of {{ month.month|month_name }}{% endblock %}
 {% block description %}{{ description }}{% endblock %}
 {% block strip %}
@@ -21,7 +22,7 @@
 <tbody>
 {% for kept in kept_all %}
 {% set owner, _, name = kept.full_name.partition("/") %}
-<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}"><span>{{ owner }}/</span>{{ name }}</a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.best_day|day_address }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name }}</a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
 {% endfor %}
 </tbody>
 </table>
