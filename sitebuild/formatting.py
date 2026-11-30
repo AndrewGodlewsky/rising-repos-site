@@ -76,7 +76,9 @@ def short_date(day: str) -> str:
 
 
 def day_name(day: str) -> str:
-    """A day as an opened row names it: '2026-11-09' as '9 Nov 2026'."""
+    """A day as an opened row names it: '2026-11-09' as '9 Nov 2026'. The Search page's script words a result's
+    board day in this form too, from `SHORT_MONTHS`, since the query service names the day only once the page is
+    open (sitebuild/templates/search.js, #308)."""
     return f"{short_date(day)} {day[:4]}"
 
 

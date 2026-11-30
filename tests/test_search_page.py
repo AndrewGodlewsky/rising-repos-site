@@ -10,6 +10,7 @@ from test_page_weight import typical_rows
 from test_the_language_and_order_menus import LONG
 
 from sitebuild import SEARCH
+from sitebuild.formatting import day_name
 from sitework.layout import chrome, published, served
 
 
@@ -72,9 +73,6 @@ class TheSearchPage(BuildTest):
             self.assertIn("<img src=x onerror=alert(1)>", page.locator(".search-desc").first.inner_text())
             self.assertEqual(
                 page.locator(".search-name").first.get_attribute("href"), "https://github.com/octocat/Hello-World"
-            )
-            self.assertEqual(
-                page.locator(".search-seen a").first.get_attribute("href"), "/days/2026-11-09/?open=octocat/Hello-World"
             )
 
             # Pagination fetches page 2.
@@ -526,11 +524,15 @@ class TheBoardDayLinkOfAResult(BuildTest):
 
     def follow(self, page) -> dict:
         """Follow the first result's board-day link, and say where the board day's page landed once it loaded and
-        no row waits for its board day's `history.json`, which a row the address opens is drawn from first."""
+        no row waits for its board day's `history.json`, which a row the address opens is drawn from first, and
+        under `errors` what the board day's script threw. The script's last step on load opens the row the address
+        names, so an error there shows nothing on the page."""
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
         page.locator(".search-seen a").first.click()
         page.wait_for_url(FOLLOWED, wait_until="load")
         page.wait_for_function("() => !document.querySelector('td.wy details[aria-busy]')")
-        return page.evaluate(WHERE_IT_LANDED)
+        return {**page.evaluate(WHERE_IT_LANDED), "errors": errors}
 
     def test_a_results_board_day_link_leads_to_that_day_with_the_repositorys_row_named_by_open(self):
         name = self.rows[29]["full_name"]
@@ -554,6 +556,7 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(page.locator(".search-seen").inner_text(), "Last on 9 Nov 2026, rank 30")
         when = page.locator(".search-seen a > time")
         self.assertEqual(when.inner_text(), "9 Nov 2026")
+        self.assertEqual(when.inner_text(), day_name(NEWEST))
         self.assertEqual(when.get_attribute("datetime"), "2026-11-09")
 
     def test_a_result_whose_name_is_not_owner_and_name_links_to_its_board_days_plain_address(self):
@@ -569,6 +572,7 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(landed["opened"], [])
         self.assertEqual(landed["shown"], 40)
         self.assertEqual(landed["scrollY"], 0)
+        self.assertEqual(landed["errors"], [])
 
 
 if __name__ == "__main__":
