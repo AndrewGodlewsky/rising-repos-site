@@ -81,7 +81,10 @@ def _untold(newest: dict, measured: dict | None, day: str) -> str | None:
     did not rank every band, or there is no board a week before it."""
     end = ", so no change in a week is told."
     if newest.get("state") == "held":
-        return "The newest board holds some star bands back" + end
+        return (
+            "The newest board holds some star bands back: its counts leave out their repositories, and no change"
+            " in a week is told."
+        )
     if not comparable(newest):
         return "The newest board listed no repository" + end
     if measured is None:

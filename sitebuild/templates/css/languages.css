@@ -4,8 +4,9 @@
    keeps a measure, so that a line is a small drawing beside its figures and not a band across a wide screen. The line is in the second ink and the newest
    board's point in the ink: a count of a language is no repository's gain, so it takes no hue (P8). Its SVG
    stretches to its cell, and its stroke keeps its width, as Baseline's chart does. A gap in a line is a day with no
-   board, or a board that ranked fewer than every band. In forced colours the line takes the text's colour, since a
-   stroke keeps the colour it was given (P16). #}
+   board, or a board that ranked fewer than every band. In forced colours the line and both kinds of dot take the
+   text's colour, since a stroke keeps the colour it was given, each by its own selector, so that none is outranked
+   by the rule that gives it its ink (P16). #}
 {% if template == "languages.html" %}
 .langs { max-width: 680px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -20,6 +21,6 @@
   .langs thead th { white-space: nowrap; }
 }
 @media (forced-colors: active) {
-  .langs .line path { stroke: CanvasText; }
+  .langs .line path, .langs .line path.alone, .langs .line path.last { stroke: CanvasText; }
 }
 {% endif %}

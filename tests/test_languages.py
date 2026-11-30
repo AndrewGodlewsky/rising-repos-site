@@ -203,8 +203,14 @@ class TheChange(LanguagesTest):
                 newest, {**HELD, "rows": other}
             ),
             "The board of 23 November listed no repository, so no change in a week is told.": week(newest, EMPTY),
-            "The newest board holds some star bands back, so no change in a week is told.": {
+            "The newest board holds some star bands back: its counts leave out their repositories, and no change in a"
+            " week is told.": {
                 NEWEST: {**HELD, "rows": newest},
+                before(7): other,
+            },
+            "The newest board listed no repository, so no change in a week is told.": {
+                NEWEST: EMPTY,
+                before(6): newest,
                 before(7): other,
             },
         }
@@ -291,6 +297,25 @@ class TheLine(LanguagesTest):
             "Rust on the boards of the last 30 days: 1 on the newest, at most 4 on 3 November 2026, and at least 1 on"
             " 2 November 2026.",
         )
+
+    def test_in_forced_colours_the_line_and_each_of_its_dots_take_the_texts_colour(self):
+        """P16: a stroke keeps the colour it was given in forced colours, so each rule that gives a mark of a line its
+        ink, the line's or a dot's, has its own selector in the forced colours rule that gives it `CanvasText`. A rule
+        for the line alone is outranked there by the rule that gives the newest board's dot its ink."""
+        (style,) = self.languages().all("style")
+        css = style.text()
+        forced = css.split("@media (forced-colors: active) {", 1)[1].split("}", 1)[0]
+        inked = {
+            selector.strip()
+            for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css.replace(forced, ""))
+            if "stroke:" in body
+            for selector in selectors.split(",")
+            if selector.strip().startswith(".langs .line path")
+        }
+        given = {selector.strip() for selector in forced.split("{", 1)[0].split(",")}
+        self.assertIn(".langs .line path", inked)
+        self.assertIn("stroke: CanvasText", forced)
+        self.assertLessEqual(inked, given)
 
 
 class TheBoardsOfNovember(LanguagesTest):

@@ -70,7 +70,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
-| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, and `/baseline/` carry a `lastmod`, the time a board day's file was published, the newest's for the three that show the newest board. `/how-it-works/` carries none, since its text changes only with the site (#170) |
+| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
@@ -855,8 +855,10 @@ named in words: the language, its count on the newest board, and its highest
 and lowest counts with the first board day of each (P13). Under the table,
 notes in the quiet aside's type say what the scale and a gap are, which board
 a change is measured from or why none is told, and how many of the newest
-board's repositories had no language GitHub named, which are left out. In
-forced colours the line takes the text's colour. Below 768 px a column's
+board's repositories had no language GitHub named, which are left out. When
+the newest board holds a band back, the note says that its counts leave out
+that band's repositories. In forced colours the line and its dots take the
+text's colour. Below 768 px a column's
 heading may take two lines, so that the table fits a 390 px phone.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
@@ -910,8 +912,8 @@ clear sides to ink (#214). With reduced motion, nothing transitions.
 pushed here, so when the publishing stops, no build runs to say so, and the
 newest board goes on looking current
 ([AndrewGodlewsky/RisingRepos#56](https://github.com/AndrewGodlewsky/RisingRepos/issues/56)).
-So every board day's page, the root among them, History, and Baseline carry
-the notice's part of the page's script, `sitebuild/templates/old-board.js`,
+So every board day's page, the root among them, History, Baseline, and
+Languages carry the notice's part of the page's script, `sitebuild/templates/old-board.js`,
 which works out each time the page is opened how long ago the newest board
 was published, by the reader's own clock. Every one of those pages measures
 from the newest board, so an earlier board day's page says the same as the
@@ -1131,10 +1133,12 @@ so it most likely told IndexNow of nothing. Before the upload, the job writes
 the key into `/<key>.txt` at the site's root, where IndexNow reads it back. The
 key is public by design and is no credential (C6), and the job writes the file
 itself so that a data push cannot change it. After each upload to production,
-it sends IndexNow the four pages a new board day changes, the ones the sitemap
+it sends IndexNow four of the pages a new board day changes, which the sitemap
 stamps with its publish time: `/`, `/days/`, `/baseline/`, and the newest
 `/days/<board day>/`, whose date it reads from the artifact's `latest.json` and
-uses only once it is a date. IndexNow's answer says that it has the addresses,
+uses only once it is a date. The sitemap stamps `/languages/` too (#310), and
+the step does not send it: the workflow is a guarded path, which a feature
+leaves alone. IndexNow's answer says that it has the addresses,
 and nothing of when Bing crawls them. A refusal, or a ping that cannot be sent,
 is a warning in the log and never fails the job. Both steps are short Python
 scripts written in the workflow and run by the runner's own `python3`, so the
