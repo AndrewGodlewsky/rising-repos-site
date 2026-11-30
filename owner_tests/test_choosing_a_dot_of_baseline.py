@@ -76,10 +76,10 @@ class ChoosingADotOfBaseline(Scenario):
 
     def test_on_a_phone_a_tap_on_a_dot_of_baselines_chart_names_its_repository_as_the_table_does_until_a_tap_away(self):
         """Sentence 36. On a touch screen 390 pixels wide, the chart marks the dots of the board's first rows with
-        their ranks, each mark a little to the right of its dot. A tap on such a dot names the repository of that
-        rank, with its rank and each figure the table gives on its line, and the name is still shown once the finger
-        has lifted. A tap on another marked dot names that one instead, and a tap where no dot is near names none.
-        A mark that two dots share names either repository."""
+        their ranks, each mark a little to the right of its dot, or to its left where the right is crowded. A tap on
+        such a dot names the repository of that rank, with its rank and each figure the table gives on its line, and
+        the name is still shown once the finger has lifted. A tap on another marked dot names that one instead, and a
+        tap where no dot is near names none. A mark that two dots share names either repository."""
         page, listed = self.baseline(PHONE, touch=True)
         plot = chart(page).bounding_box()
         marks = []
@@ -88,14 +88,20 @@ class ChoosingADotOfBaseline(Scenario):
             across, down = at["x"] + at["width"] / 2, at["y"] + at["height"] / 2
             # A figure of the axes stands outside the plot, and a rank's mark within it.
             if plot["x"] < across < plot["x"] + plot["width"] and plot["y"] < down < plot["y"] + plot["height"]:
-                marks.append(([listed[int(rank) - 1] for rank in mark.inner_text().split(", ")], at["x"] - 10, down))
+                marks.append(([listed[int(rank) - 1] for rank in mark.inner_text().split(", ")], at, down))
         self.given(len(marks) >= 2, "the chart marks fewer than two dots with their ranks")
         before = None
-        for repositories, across, down in marks[:2]:
+        for repositories, at, down in marks[:2]:
             with self.subTest(repositories):
-                page.touchscreen.tap(across, down)
                 either = "|".join(re.escape(name).replace("/", r"\/") for name in repositories)
                 readout = figure(page).get_by_text(re.compile(either))
+                # A mark stands to the right of its dot, or to its left where the right is crowded (#187), so the
+                # tap goes a little past the mark on the left, where its dot most often is, and then on the right,
+                # as sentence 19's pointer does (#308).
+                for across in (at["x"] - 10, at["x"] + at["width"] + 10):
+                    page.touchscreen.tap(across, down)
+                    if readout.is_visible():
+                        break
                 expect(readout).to_be_visible()
                 said = " ".join(readout.inner_text().split())
                 name = next(name for name in repositories if name in said)
