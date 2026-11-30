@@ -10,16 +10,18 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, read_json, write_json
 
 from sitebuild import DAYS, SITE
+from sitework.layout import chrome, published, served
 
 NEWEST = "2026-11-09"
 OCTOBER = "months/2026-10/index.html"
 
 
-class TheMonthPages(BuildTest):
+class MonthTest(BuildTest):
     def add_board(self, day: str, rows: list[dict]) -> None:
         """Write a board day `day`, in the index, with `rows` for its rows in their order, ranked from 1, made from the
         newest board's file, and published the day after it."""
@@ -61,6 +63,18 @@ class TheMonthPages(BuildTest):
         """The full names of a section's table, in order."""
         return [row.all("a")[0].text() for row in section.all("tbody")[0].all("tr")]
 
+    @staticmethod
+    def rows(page) -> list:
+        """Every row of every table of a month's page, in order: the leading repositories', then each language's."""
+        return [row for body in page.all("tbody") for row in body.all("tr")]
+
+    @staticmethod
+    def best_rank(row):
+        """A row's "Best rank", the link in its second cell of figures."""
+        return row.all("td")[1].all("a")[0]
+
+
+class TheMonthPages(MonthTest):
     def test_a_month_has_no_page_until_it_is_over(self):
         self.october()
         pages = self.build_pages()
@@ -86,9 +100,62 @@ class TheMonthPages(BuildTest):
         boards, best, stars = (cell.text() for cell in first.all("td"))
         self.assertEqual(boards, "2")
         self.assertEqual(best, "#1 on 31 October 2026")
-        self.assertEqual(first.all("td")[1].all("a")[0].attrs["href"], "/days/2026-10-31/")
+        self.assertEqual(urlsplit(self.best_rank(first).attrs["href"]).path, "/days/2026-10-31/")
         self.assertEqual(stars, "1,200")
         self.assertEqual(first.all("a")[0].attrs["href"], "https://github.com/example/c")
+
+    def test_each_best_rank_leads_to_its_board_day_with_the_repositorys_row_named_by_open(self):
+        """A best rank invites a look at that board day, and the board opens the row `?open=` names and brings it into
+        view, as it does for a search result's board day (#308, #376). The leading table of the made-up October holds
+        each of its five repositories, and example/c's best is its second board."""
+        self.october()
+        page = self.build_pages()[OCTOBER]
+        self.assertEqual(
+            [self.best_rank(row).attrs["href"] for row in page.all("tbody")[0].all("tr")],
+            [
+                "/days/2026-10-31/?open=example/c",
+                "/days/2026-10-30/?open=example/a",
+                "/days/2026-10-31/?open=example/b",
+                "/days/2026-10-30/?open=example/e",
+                "/days/2026-10-31/?open=example/d",
+            ],
+        )
+
+    def test_a_repository_renamed_since_its_best_board_day_is_named_in_open_as_that_board_day_lists_it(self):
+        """A repository is followed by its GitHub id and named as the last of the month's boards names it, and the
+        board day of its best rank lists it by the name it had then, which is the one its row there answers to."""
+        self.add_board("2026-10-30", [self.row(7, "example/before")])
+        self.add_board("2026-10-31", [self.row(8, "example/other"), self.row(7, "example/after")])
+        page = self.build_pages()[OCTOBER]
+        (renamed,) = [row for row in page.all("tbody")[0].all("tr") if row.all("a")[0].text() == "example/after"]
+        self.assertEqual(self.best_rank(renamed).attrs["href"], "/days/2026-10-30/?open=example/before")
+
+    def test_a_name_is_percent_encoded_in_open_and_reads_back_as_written(self):
+        """The data contract holds a name to the characters of a GitHub name, and the schema comes with the data, so
+        the page does not lean on it: a name with a character an address sets apart stays the one value of `open`,
+        and keeps its "/" (P5, P22)."""
+        schema = read_json(self.daily_schema)
+        del schema["properties"]["rows"]["items"]["properties"]["full_name"]["pattern"]
+        write_json(self.daily_schema, schema)
+        name = "example/a&open=b#c d?e%f+g"
+        self.add_board("2026-10-31", [self.row(7, name)])
+        page = self.build_pages()[OCTOBER]
+        address = urlsplit(self.best_rank(page.all("tbody")[0].all("tr")[0]).attrs["href"])
+        self.assertEqual((address.path, address.fragment), ("/days/2026-10-31/", ""))
+        self.assertEqual(parse_qs(address.query), {"open": [name]})
+        self.assertTrue(address.query.startswith("open=example/"), address.query)
+
+    def test_each_name_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
+        """As a row's name does on the board, so that a reader who follows it leaves the month's page where it was
+        (#30, #376)."""
+        self.october()
+        page = self.build_pages()[OCTOBER]
+        names = [row.all("th")[0].all("a")[0] for row in self.rows(page)]
+        self.assertEqual(len(names), 9)
+        self.assertEqual(
+            [(name.attrs.get("target"), name.attrs.get("title")) for name in names],
+            [("_blank", "Opens on GitHub")] * 9,
+        )
 
     def test_the_opening_says_its_board_days_its_repositories_how_many_were_new_to_the_boards_and_its_languages(self):
         self.october()
@@ -185,3 +252,99 @@ class TheMonthPages(BuildTest):
         self.assertIn('<script>alert("x")</script>', page.all("tbody")[0].text())
         text = (self.out / "months" / "2026-10" / "month.md").read_text(encoding="utf-8")
         self.assertFalse(re.search(r"^- example/forged", text, re.MULTILINE))
+
+
+TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
+"""A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
+
+
+class TheLinksInABrowser(MonthTest):
+    """A month's page in the Chrome the machine already has, through Playwright, as tests/test_repository_link.py
+    opens a board. GitHub answers with a stand-in, so that nothing leaves the machine."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome by every test. October has one board, the last of its
+        days, with 30 rows, so that the 25th, the last its leading table lists, lies far below the top of its board
+        day's page."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        cls.names = [f"example/r-{rank}" for rank in range(1, 31)]
+        shared.add_board("2026-10-31", [shared.row(rank, name) for rank, name in enumerate(cls.names, 1)])
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def month(self, width: int = 1440, scripts: bool = True):
+        """October's page on a screen `width` pixels wide, with its scripts on or off and its type in place, in a
+        browser of its own that closes when the test ends."""
+        context = self.browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=scripts)
+        self.addCleanup(context.close)
+        context.route("https://github.com/**", lambda route: route.fulfill(content_type="text/html", body="stand-in"))
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        if scripts:
+            page.clock.set_fixed_time(published(self.built))
+        page.goto(f"{self.site}/{OCTOBER.removesuffix('index.html')}", wait_until="load")
+        if scripts:
+            page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def test_following_a_best_rank_opens_that_repositorys_row_on_its_board_day_and_brings_it_into_view(self):
+        """The leading table's last row, example/r-25, was 25th on October's one board."""
+        page = self.month()
+        page.locator("table.standings").first.locator("tbody tr").nth(24).locator("td a").click()
+        page.wait_for_url("**/days/2026-10-31/?open=example/r-25")
+        row = page.locator("table.chart > tbody > tr").filter(has=page.get_by_role("link", name="example/r-25"))
+        page.wait_for_function("(row) => row.querySelector('td.wy details').open", arg=row.element_handle())
+        opened = page.evaluate(
+            "() => [...document.querySelectorAll('table.chart > tbody > tr td.wy details')].filter((d) => d.open)"
+            ".map((d) => d.closest('tr').querySelector('th a').textContent)"
+        )
+        self.assertEqual(opened, ["example/r-25"])
+        self.assertTrue(row.evaluate("(row) => row.getBoundingClientRect().top > 0"))
+        self.assertTrue(row.evaluate("(row) => row.getBoundingClientRect().top < innerHeight"))
+        self.assertGreater(page.evaluate("() => scrollY"), 0)
+
+    def test_each_name_is_followed_by_the_mark_that_it_leaves_the_site_with_scripts_on_or_off(self):
+        """The board's own mark (#30): drawn after the name, inside the link, in the link's colour, and no part of the
+        link's text."""
+        for width in (390, 1440):
+            for scripts in (True, False):
+                with self.subTest(width=width, scripts=scripts):
+                    page = self.month(width, scripts)
+                    links = page.locator("table.standings tbody th > a")
+                    seen = links.evaluate_all(
+                        """(links) => links.map((link) => {
+                          const after = getComputedStyle(link, "::after");
+                          const same = after.color === getComputedStyle(link).color;
+                          return [after.content, after.display, after.transform, same, link.textContent];
+                        })"""
+                    )
+                    self.assertEqual(len(seen), 30)
+                    for content, display, transform, same_colour, text in seen:
+                        self.assertEqual(content.split('"')[1] if content.count('"') >= 2 else "", "\N{UPWARDS ARROW}")
+                        self.assertEqual((display, transform, same_colour), ("inline-block", TURNED, True), text)
+                        self.assertIn(text, self.names)
+
+    def test_a_screen_reader_hears_a_best_rank_and_a_name_as_it_did(self):
+        """A best rank is heard with its board day, from the text the page keeps for a screen reader, and a name as
+        owner/name alone, with nothing of the mark after it. Chrome's own tree is asked, through its DevTools."""
+        page = self.month()
+        tree = page.context.new_cdp_session(page)
+        document = tree.send("DOM.getDocument")["root"]["nodeId"]
+        heard = []
+        for selector in ("table.standings tbody th > a", "table.standings tbody td a"):
+            found = tree.send("DOM.querySelectorAll", {"nodeId": document, "selector": selector})["nodeIds"]
+            heard.append(
+                [
+                    tree.send("Accessibility.getPartialAXTree", {"nodeId": node, "fetchRelatives": False})["nodes"][0][
+                        "name"
+                    ]["value"]
+                    for node in found[:25]
+                ]
+            )
+        self.assertEqual(heard[0], self.names[:25])
+        self.assertEqual(heard[1], [f"#{rank} on 31 October 2026" for rank in range(1, 26)])

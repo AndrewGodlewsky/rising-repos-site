@@ -180,7 +180,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   511,381 bytes, 38,619 under the limit; the root is 351,054, History 91,275,
   Baseline 136,438, Languages 64,989, Search 61,844, How it works 70,979, For
-  agents 51,782, the heaviest month's page, September 2026's, 72,295 (#320),
+  agents 51,782, the heaviest month's page, September 2026's, 75,625 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
@@ -738,8 +738,13 @@ description sit under the name, not in columns of their own, so that on a
 phone the name keeps the width of three short columns; a column of language
 beside the figures ran into the stars at every width. The headings of the
 figures do not wrap. No row carries a place number, since the order is a sort
-and not a rank (#320). The page has no control and no script beyond the
-theme, so it is whole with scripts off.
+and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
+GitHub", with the board's mark after it, as a board's names do. A best rank
+names the repository in `?open=` as that board day lists it, since one renamed
+later in the month is listed there by its earlier name, so that the board
+opens its row and brings it into view, as it does for a search result's board
+day (#376). The page has no control and no script beyond the theme, so it is
+whole with scripts off, and a best rank then leads to the board at its top.
 
 **Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
 placed by its baseline, the stars a day it gained over the twelve days before,
@@ -917,7 +922,9 @@ the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
 its own, and a line may break before one, so where a name ends at the edge of
-its column on a phone the mark begins the next line. A browser lets a
+its column on a phone the mark begins the next line. A month's page marks
+each name it links to GitHub, in a new tab, with the same rule (#376), and
+Baseline's table does not (#104). A browser lets a
 visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
@@ -1005,8 +1012,9 @@ root.
   loss, the neutrals for the rest. A new text colour comes with a background
   that gives it 4.5:1, in both themes, and a line in `tests/test_colour.py`.
 - An underline means a link, and a visited repository dims. A repository's
-  name on a board, which leaves the site, carries the turned arrow after it.
-  Baseline's table links each name to GitHub without it, in the same tab.
+  name on a board or a month's page, which leaves the site, carries the turned
+  arrow after it. Baseline's table links each name to GitHub without it, in the
+  same tab.
 - Tabular figures for any number in a column.
 - A drawing comes with its figures in words, for a screen reader.
 - A page that reads at a phone's width (390 px) and a desktop's (1440 px), in

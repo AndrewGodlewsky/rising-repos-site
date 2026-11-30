@@ -23,6 +23,7 @@ import unittest
 from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import parse_qs, urlsplit
 
 from helpers import Element, Page, build, read_json
 from test_build import LICENCE, history_file, strings, wrong_signs
@@ -365,6 +366,39 @@ class EveryPublishedBoard(unittest.TestCase):
                         (link.attrs.get("target"), link.attrs.get("title")),
                         ("_blank", "Opens on GitHub"),
                         row.filed["full_name"],
+                    )
+
+    def months(self) -> Iterator[tuple[str, list[Element]]]:
+        """Each month's page, by its path, with the rows of all its tables."""
+        for path, page in self.pages.items():
+            if MONTH_PAGE.fullmatch(path):
+                yield path, [row for body in page.all("tbody") for row in body.all("tr")]
+
+    def test_each_best_rank_on_a_months_page_opens_a_row_its_board_day_lists_at_that_rank(self):
+        """A best rank leads to its board day with `?open=` naming a repository, and that board day lists it at the
+        rank the link shows, as "#31", so that the board opens the row that had it, under the name it had there
+        (#376)."""
+        ranked = {board["board_day"]: {row["full_name"]: row["rank"] for row in board["rows"]} for board in self.boards}
+        for path, rows in self.months():
+            with self.subTest(path):
+                self.assertTrue(rows)
+                for row in rows:
+                    link = row.all("td")[1].all("a")[0]
+                    address = urlsplit(link.attrs["href"])
+                    day = address.path.removeprefix("/days/").removesuffix("/")
+                    (opened,) = parse_qs(address.query).get("open", [None])
+                    shown = link.text().split()[0]
+                    self.assertEqual(f"#{ranked.get(day, {}).get(opened)}", shown, link.attrs["href"])
+
+    def test_each_name_on_a_months_page_opens_github_in_a_new_tab_and_is_titled_so(self):
+        """As a board's names do, so that a reader who follows one leaves the month's page where it was (#30, #376)."""
+        for path, rows in self.months():
+            with self.subTest(path):
+                self.assertTrue(rows)
+                for row in rows:
+                    (link,) = [a for a in row.all("th")[0].all("a") if a.attrs.get("href", "").startswith(GITHUB)]
+                    self.assertEqual(
+                        (link.attrs.get("target"), link.attrs.get("title")), ("_blank", "Opens on GitHub"), link.text()
                     )
 
     def test_the_root_shows_the_newest_board_as_that_board_days_own_page_does(self):

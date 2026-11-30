@@ -478,3 +478,16 @@ Sentence 50 came with #310, and reads a live site as it reads the made-up one.
     not list, or the page on a phone, which the agents' tests hold.
 
 Sentence 51 came with #375, and reads a live site as it reads the made-up one.
+
+### A month's best rank (`test_a_months_best_rank.py`)
+
+52. On a month's page, reached from History, a repository's best rank leads
+    to the board day it names, with the row that had that rank there opened
+    and in view.
+    `test_a_months_best_rank_leads_to_its_board_day_with_that_repositorys_row_opened`
+
+    It does not claim where a name leads, the mark after it, or a best rank
+    followed with scripts off, which leads to the board day at its top. The
+    agents' tests hold those.
+
+Sentence 52 came with #376, and reads a live site as it reads the made-up one.

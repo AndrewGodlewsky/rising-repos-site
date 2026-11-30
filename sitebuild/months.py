@@ -16,10 +16,11 @@ import json
 from collections import Counter
 from datetime import date, timedelta
 from typing import NamedTuple
+from urllib.parse import quote
 
 from sitebuild.agent_copy import OWNER_LINE, one_line
 from sitebuild.formatting import listed, long_date, month_name, repositories
-from sitebuild.paths import SITE, month_address, month_page
+from sitebuild.paths import SITE, day_address, month_address, month_page
 
 LEADING = 25
 """How many repositories a month's page lists first, those on the most of its boards."""
@@ -35,8 +36,8 @@ MONTH_TEXT, MONTH_JSON = "month.md", "month.json"
 
 class Standing(NamedTuple):
     """One repository over a month: its name, language, and description as the last of the month's boards it was on
-    gives them, how many of the month's boards it was on, its best rank on them and the first board day it had it,
-    and its stars on that last board."""
+    gives them, how many of the month's boards it was on, its best rank on them, the first board day it had it and
+    its name on that board day, and its stars on that last board."""
 
     github_id: int
     full_name: str
@@ -45,7 +46,17 @@ class Standing(NamedTuple):
     boards: int
     best: int
     best_day: str
+    best_name: str
     stars: int
+
+    @property
+    def opens(self) -> str:
+        """Where its best rank leads: the board day of it, with its row opened by `?open=`, as a search result's
+        board day opens a row (#308, #376). The row is named as that board day names it, since a repository renamed
+        later in the month is listed there by its earlier name. A name is held by the data contract to owner/name,
+        and the schema comes with the data, so it is percent-encoded but for its '/', as Languages writes a
+        leader's, and cannot end the address or reach past its value (P5)."""
+        return day_address(self.best_day) + "?open=" + quote(self.best_name, safe="/")
 
 
 class Month(NamedTuple):
@@ -94,6 +105,7 @@ def months(boards: list[dict]) -> list[Month]:
                     1 if was is None else was.boards + 1,
                     row["rank"] if better else was.best,
                     day if better else was.best_day,
+                    row["full_name"] if better else was.best_name,
                     row["stars"],
                 )
         standings = sorted(seen.values(), key=lambda kept: (-kept.boards, kept.best, kept.full_name.casefold()))
