@@ -154,8 +154,9 @@ What every page holds to, each checked by a test in `tests/`:
 - **One script, the site's own.** Every page carries one script,
   `sitebuild/templates/site.js`, written in the page, made of the parts it
   uses: the theme, on every page; the notice of an old board, on every board
-  day's page, the root among them, History, Baseline, and Languages; a board's filters
-  and opened rows, on a board with rows; and the chart's readout, on Baseline.
+  day's page, the root among them, History, Baseline, and Languages; a
+  board's filters and opened rows, on a board with rows; and the chart's
+  readout, on Baseline.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   forbids every request but the page itself, and on a board with rows, a
@@ -178,9 +179,9 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   510,737 bytes, 39,263 under the limit; the root is 350,412, History 91,275,
-  Baseline 136,438, Languages 61,498, Search 61,844, How it works 70,979, For agents 51,782, the
-  heaviest month's page, September 2026's, 72,295 (#320), and the not-found
-  page 47,664, each far under it. On the board the size tests
+  Baseline 136,438, Languages 61,498, Search 61,844, How it works 70,979, For
+  agents 51,782, the heaviest month's page, September 2026's, 72,295 (#320),
+  and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
