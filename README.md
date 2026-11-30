@@ -558,6 +558,21 @@ caption, for a screen reader. The build words every figure and word of it in
 script places them and writes no figure of its own. A fact the file does not give is left
 out, never guessed.
 
+Once a row the reader opened has opened, by its chevron or by a click on its
+line, the script brings it into view, in the list and the cards alike (#357).
+Before, the page did not move: a row opened near the foot of the window ran
+its detail on out of sight, and an opened card, which takes the whole width
+of the grid, dropped onto a line of its own below the window. Its top comes
+to rest 16 px under what stays stuck at the top of the window, the day bar,
+and in the list from 768 px up the column headings under it, and its detail
+runs down from there. A row that fits in the window as opened leaves the page
+where it is. The scroll is smooth, and one step for a reader who asks for
+less motion. It waits for the opening, which waits for `history.json`, and it
+measures the row in the next frame, once for all the rows opened before it,
+so that opening many rows from the keyboard does not lay the board out again
+for each. A row that a shared `?open=` address opens keeps the scroll it had,
+its line centred in the window, and closing a row scrolls nothing.
+
 The move comes first among the facts, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
 GitHub id, had there with its rank now (#309): "Up 62 places, from #63" in
@@ -902,7 +917,8 @@ no board keeps its hatch in that grey, so that the three are told apart
 without the shades, and the legend shows the two swatches for them (#91). How
 it works' arrowheads, the marks in its boxes, and its key's path keep their
 drawing in system colours, since forced colours would turn an arrowhead's
-clear sides to ink (#214). With reduced motion, nothing transitions.
+clear sides to ink (#214). With reduced motion, nothing transitions, and the
+page brings an opened row into view in one step (#357).
 
 **The notice of an old board.** A page is built only when something is
 pushed here, so when the publishing stops, no build runs to say so, and the

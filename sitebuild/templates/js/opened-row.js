@@ -310,10 +310,32 @@
     opened.appendChild(wrap);
     if (NAME.test(row.name)) opened.appendChild(readmeCard(row.name));
   }
+  {# A row the reader opened is brought into view once it has opened, in the list and the cards alike (#357): its top
+     comes to rest 16 px under what stays stuck at the top of the window, the day bar and, in the list from 768 px up,
+     the column headings under it, and its detail runs down from there. A row that fits in the window as opened leaves
+     the page where it is. The scroll is smooth, and one step for a reader who asks for less motion (P16). The row is
+     measured in the next frame, once for every row opened before it, so that a reader who opens many rows from the
+     keyboard does not have the board laid out again for each. #}
+  var dayBar = document.querySelector(".strip");
+  var revealing = null;
+  function reveal(details) {
+    if (!revealing) requestAnimationFrame(function () {
+      var shown = revealing, head = table.tHead, look = head && getComputedStyle(head);
+      revealing = null;
+      if (!shown.open) return;
+      var box = shown.closest("tr").getBoundingClientRect();
+      var top = Math.max(dayBar ? dayBar.offsetHeight : 0,
+        look && look.position === "sticky" ? parseFloat(look.top) + head.offsetHeight : 0);
+      if (box.top >= top && box.bottom <= innerHeight) return;
+      var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scrollBy({ top: box.top - top - 16, behavior: still ? "auto" : "smooth" });
+    });
+    revealing = details;
+  }
   {# A row opens once its detail is drawn, or once the file has failed, never before: the browser's own opening is
-     held back, and the row is opened here. #}
-  function open(details) {
-    if (details.getAttribute("data-drawn")) { details.open = true; return; }
+     held back, and the row is opened here, and brought into view when the reader's own press opened it. #}
+  function open(details, shown) {
+    if (details.getAttribute("data-drawn")) { details.open = true; if (shown) reveal(details); return; }
     if (details.getAttribute("aria-busy")) return;
     details.setAttribute("aria-busy", "true");
     var row = rows.filter(function (r) { return r.element.contains(details); })[0];
@@ -330,6 +352,7 @@
     }).then(function () {
       details.removeAttribute("aria-busy");
       details.open = true;
+      if (shown) reveal(details);
     });
   }
   body.addEventListener("click", function (event) {
@@ -338,7 +361,7 @@
     var details = summary.parentNode;
     if (details.open) return;
     event.preventDefault();
-    open(details);
+    open(details, true);
   });
 
   {# A click anywhere on a row's own line opens or closes it, as its chevron does; a link, a control, or a click in
@@ -350,7 +373,7 @@
     if (selected) return;
     var tr = target.closest("tr");
     var details = tr && tr.querySelector("td.wy details");
-    if (details) { if (details.open) details.open = false; else open(details); }
+    if (details) { if (details.open) details.open = false; else open(details, true); }
   });
   {# Keep ?open= synced with whichever visible row is open via replaceState, using only the built row's own name
      so no untrusted query string is ever written back (P22, #238). #}
