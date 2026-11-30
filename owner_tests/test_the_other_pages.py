@@ -38,8 +38,9 @@ class TheOtherPages(Scenario):
 
     def test_moving_over_baselines_chart_names_the_nearest_repository(self):
         """Sentence 19. The chart marks the dots of the board's first rows with their ranks, each mark a little to
-        the right of its dot. With the pointer on such a dot, the chart names the repository of that rank, as the
-        table lists it. On another, it names that one instead. Off the chart, it names none."""
+        the right of its dot, or to its left where the right is crowded. With the pointer on such a dot, the chart
+        names the repository of that rank, as the table lists it. On another, it names that one instead. Off the
+        chart, it names none."""
         page, listed = self.baseline()
         figure = page.get_by_role("figure").filter(has=page.get_by_role("img"))
         chart(page).scroll_into_view_if_needed()
@@ -50,15 +51,21 @@ class TheOtherPages(Scenario):
             across, down = at["x"] + at["width"] / 2, at["y"] + at["height"] / 2
             # A figure of the axes stands outside the plot, and a rank's mark within it.
             if plot["x"] < across < plot["x"] + plot["width"] and plot["y"] < down < plot["y"] + plot["height"]:
-                marks.append(([listed[int(rank) - 1] for rank in mark.inner_text().split(", ")], at["x"] - 10, down))
+                marks.append(([listed[int(rank) - 1] for rank in mark.inner_text().split(", ")], at, down))
         self.given(marks, "the chart marks no dot with its rank")
         named = None
-        for repositories, across, down in marks[:2]:
+        for repositories, at, down in marks[:2]:
             with self.subTest(repositories):
-                page.mouse.move(across, down)
                 # A stroke in a pattern would end it where the browser reads it, so each is written as escaped.
                 either = "|".join(re.escape(name).replace("/", r"\/") for name in repositories)
                 readout = figure.get_by_text(re.compile(either))
+                # A mark stands to the right of its dot, or to its left where the right is crowded (#187), so the
+                # pointer goes a little past the mark on the left, where its dot most often is, and then on the
+                # right, where the 29 November board set rank 2's (#308).
+                for across in (at["x"] - 10, at["x"] + at["width"] + 10):
+                    page.mouse.move(across, down)
+                    if readout.is_visible():
+                        break
                 expect(readout).to_be_visible()
                 if named:
                     expect(figure.get_by_text(named)).to_be_hidden()

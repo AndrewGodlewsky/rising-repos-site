@@ -272,12 +272,17 @@ class ForEveryReader(Scenario):
                     self.visit(page)
                     self.assert_no_faint_text(page)
                     if rows(page).count():
-                        open_row(rows(page).first)
-                        expect(boards_it_was_on(rows(page).first)).to_be_visible()
-                        buttons = page.get_by_role("main").get_by_role("button")
-                        for at in range(buttons.count()):
-                            buttons.nth(at).click()
-                            self.assert_no_faint_text(page)
+                        opened = rows(page).first
+                        open_row(opened)
+                        expect(boards_it_was_on(opened)).to_be_visible()
+                        # A press can take a button away: "Show all earlier boards" goes once it has shown them, and
+                        # New hides an opened row that is not new, with its buttons. So the opened row's own buttons
+                        # are pressed first, and each button found is pressed only while it is still shown (#308).
+                        for buttons in (opened.get_by_role("button"), page.get_by_role("main").get_by_role("button")):
+                            for button in buttons.element_handles():
+                                if button.evaluate("button => button.isConnected") and button.is_visible():
+                                    button.click()
+                                    self.assert_no_faint_text(page)
                         page.get_by_role("searchbox").fill("qzxjv-held-by-no-row")
                         self.assert_no_faint_text(page)
 
