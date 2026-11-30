@@ -8,11 +8,12 @@ writes at /languages/: its rows, the change each gives from the board a week bef
 import json
 import re
 import shutil
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from helpers import EXAMPLE, ROOT, BuildTest, read_json, write_json
 
 from sitebuild import DAYS, LANGUAGES, MINUS, address
+from sitework.layout import chrome, published, served
 
 NEWEST = "2026-11-30"
 """The newest board day of the boards these tests write."""
@@ -87,7 +88,7 @@ class LanguagesTest(BuildTest):
 
     def shown(self, page) -> list[tuple[str, str]]:
         """Each row's language and its count on the newest board, in order."""
-        return [(line["Language"].text(), line["Newest board"].text()) for line in self.lines(page)]
+        return [(named(line["Language"]), line["Newest board"].text()) for line in self.lines(page)]
 
     def note(self, page) -> str:
         """What the page says round its table, in its opening and its notes."""
@@ -106,6 +107,14 @@ def seen(element) -> str:
             parts.append(child)
         elif "sr" not in child.classes():
             parts.append(seen(child))
+    return " ".join("".join(parts).split())
+
+
+def named(cell) -> str:
+    """The language a row's header names: its text, without the leader that a phone shows under it (#375)."""
+    parts = [
+        child if isinstance(child, str) else child.text() for child in cell.children if getattr(child, "tag", "") != "p"
+    ]
     return " ".join("".join(parts).split())
 
 
@@ -165,11 +174,80 @@ class TheLanguages(LanguagesTest):
         )
 
 
+LED = {NEWEST: ["Go", "Rust", "C++", "Rust", "C#", "Jupyter Notebook", "C++"], before(1): ["Java", "Java", "Java"]}
+"""Boards for the links (#375): a newest board whose rows are r1 to r7, ranked 1 to 7, with Rust first at rank 2 and
+again at 4, and C++ first at 3 and again at 7, and the board before it, of Java alone, which the newest does not
+list."""
+
+
+class TheLinks(LanguagesTest):
+    """Each language's name and its count on the newest board lead to the newest board filtered to it, and its leader
+    to the newest board on that language with the leader's row opened (#375)."""
+
+    def leading(self, line) -> list[tuple[str, str]]:
+        """A row's leader, as each link of the column says it and where it leads."""
+        return [(a.text(), a.attrs.get("href")) for a in line["Leading on the newest board"].all("a")]
+
+    def test_a_languages_name_and_newest_count_link_to_the_board_filtered_to_it_percent_encoded(self):
+        """C++ is `/?lang=C%2B%2B`, C# is `/?lang=C%23`, and Jupyter Notebook is `/?lang=Jupyter%20Notebook`."""
+        self.write_boards(LED)
+        found = {
+            named(line["Language"]): (
+                [a.attrs.get("href") for a in line["Language"].all("a") if a.parent is line["Language"]],
+                [a.attrs.get("href") for a in line["Newest board"].all("a")],
+            )
+            for line in self.lines(self.languages())
+        }
+        expected = {
+            "Go": "/?lang=Go",
+            "Rust": "/?lang=Rust",
+            "C++": "/?lang=C%2B%2B",
+            "C#": "/?lang=C%23",
+            "Jupyter Notebook": "/?lang=Jupyter%20Notebook",
+        }
+        self.assertEqual(
+            {language: found[language] for language in expected},
+            {language: ([href], [href]) for language, href in expected.items()},
+        )
+
+    def test_the_leader_is_the_languages_lowest_rank_on_the_newest_board_linked_to_open_its_row(self):
+        self.write_boards(LED)
+        page = self.languages()
+        self.assertEqual(
+            {named(line["Language"]): self.leading(line) for line in self.lines(page) if line["Language"].all("a")},
+            {
+                "Go": [("#1 example/r1", "/?lang=Go&open=example/r1")],
+                "Rust": [("#2 example/r2", "/?lang=Rust&open=example/r2")],
+                "C++": [("#3 example/r3", "/?lang=C%2B%2B&open=example/r3")],
+                "C#": [("#5 example/r5", "/?lang=C%23&open=example/r5")],
+                "Jupyter Notebook": [("#6 example/r6", "/?lang=Jupyter%20Notebook&open=example/r6")],
+            },
+        )
+
+    def test_a_language_with_no_row_on_the_newest_board_shows_a_dash_and_links_nowhere(self):
+        self.write_boards(LED)
+        (java,) = [line for line in self.lines(self.languages()) if named(line["Language"]) == "Java"]
+        self.assertEqual([named(java["Language"]), java["Newest board"].text()], ["Java", "0"])
+        self.assertEqual([a for cell in java.values() for a in cell.all("a")], [])
+        leader = java["Leading on the newest board"]
+        self.assertEqual((seen(leader), leader.heard()), ("—", "None on the newest board"))
+
+    def test_the_note_says_each_language_opens_the_board_filtered_to_it_only_when_one_does(self):
+        said = "Each language opens the newest board filtered to it."
+        self.write_boards(LED)
+        self.assertIn(said, self.note(self.languages()))
+        shutil.rmtree(self.out)
+        self.write_boards({NEWEST: EMPTY, before(1): ["Rust"]})
+        page = self.languages()
+        self.assertEqual(self.shown(page), [("Rust", "0")])
+        self.assertNotIn(said, self.note(page))
+
+
 class TheChange(LanguagesTest):
     def change(self, page) -> list[tuple[str, str, str]]:
         """Each row's language, the change it shows in a week, and what a screen reader hears of it."""
         return [
-            (line["Language"].text(), seen(line["In a week"]), line["In a week"].heard()) for line in self.lines(page)
+            (named(line["Language"]), seen(line["In a week"]), line["In a week"].heard()) for line in self.lines(page)
         ]
 
     def test_the_change_is_the_newest_count_less_the_count_7_days_before_signed_as_the_site_signs(self):
@@ -238,7 +316,7 @@ def drawn(path: str) -> list[list[tuple[float, float]]]:
 
 class TheLine(LanguagesTest):
     def line_of(self, page, language: str):
-        (line,) = [line for line in self.lines(page) if line["Language"].text() == language]
+        (line,) = [line for line in self.lines(page) if named(line["Language"]) == language]
         return line
 
     def test_each_line_runs_by_date_from_0_to_its_highest_with_a_gap_where_no_whole_board_is(self):
@@ -334,7 +412,7 @@ class TheBoardsOfNovember(LanguagesTest):
         write_json(self.index, index)
         page = self.languages()
         shown = {
-            line["Language"].text(): (line["Newest board"].text(), seen(line["In a week"])) for line in self.lines(page)
+            named(line["Language"]): (line["Newest board"].text(), seen(line["In a week"])) for line in self.lines(page)
         }
         self.assertEqual(
             {language: shown[language] for language in ("Python", "TypeScript", "Rust", "JavaScript", "Go")},
@@ -346,3 +424,183 @@ class TheBoardsOfNovember(LanguagesTest):
                 "Go": ("15", "+5"),
             },
         )
+
+    def test_built_to_29_november_each_language_is_led_by_the_repository_the_issue_names(self):
+        """The leaders #375 names, from the board of 29 November 2026 in site-data/, built with the boards of the 30
+        days that end on it, so that the ten languages are the page's of that day."""
+        published = ROOT / "site-data"
+        days = [before(back, "2026-11-29") for back in range(30)]
+        shutil.rmtree(self.data)
+        shutil.copytree(published / "contract", self.data / "contract")
+        index = json.loads((published / "boards" / "index.json").read_text(encoding="utf-8"))
+        index["board_days"] = [entry for entry in index["board_days"] if entry["board_day"] in days]
+        for entry in index["board_days"]:
+            day = entry["board_day"]
+            shutil.copytree(published / "boards" / "days" / day, self.data / "boards" / "days" / day)
+        write_json(self.index, index)
+        page = self.languages()
+        self.assertEqual(
+            {named(line["Language"]): line["Leading on the newest board"].text() for line in self.lines(page)},
+            {
+                "Python": "#4 xuliang2024/minitv",
+                "TypeScript": "#24 vuejs/vue",
+                "Rust": "#6 iterative-computer/powermove",
+                "JavaScript": "#10 n0de-sudo/Perfect-Rules",
+                "Go": "#1 zzet/gortex",
+                "C++": "#64 wici-ai/inferssd",
+                "HTML": "#3 dwmkerr/hacker-laws",
+                "Swift": "#112 tang1693/KIKUmap",
+                "C": "#29 r3xmax/PhantomCtx",
+                "Kotlin": "#27 jedzqer/manga-translator-android",
+            },
+        )
+
+
+LONG_OWNER = "an-owner-of-thirty-nine-characters-long"
+"""A GitHub owner's name as long as GitHub allows, 39 characters, for the widest leader a phone has to fit."""
+
+
+class InABrowser(LanguagesTest):
+    """Where a link of Languages leads, and how its table lies, are things only a browser can say, so these open the
+    built pages in the Chrome the machine already has, as `tests/test_card_view.py` does, with the browser's clock at
+    the newest board's publish time, so that no page hides its board."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of `LED`, served once and opened in one Chrome by every test of the class (#213). The newest
+        board's first row, Go's leader, and its second, Rust's, have an owner's name as long as GitHub allows, and a
+        long repository's name after it."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.write_boards(LED)
+        newest = read_json(shared.board_file(NEWEST))
+        for row in newest["rows"][:2]:
+            row["full_name"] = f"{LONG_OWNER}/a-repository-of-a-long-name-{row['rank']}"
+        write_json(shared.board_file(NEWEST), newest)
+        cls.rows = newest["rows"]
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, address: str = "/languages/", width: int = 1440, height: int = 900):
+        """The page at `address`, on a screen `width` by `height` pixels, once its type is in."""
+        page = self.browser.new_page(viewport={"width": width, "height": height})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(datetime.fromisoformat(published(self.built)) + timedelta(minutes=5))
+        page.goto(self.site + address, wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def board_shows(self, page) -> dict:
+        """The board a link led to, once it has loaded and its script has read the address: the language its filter
+        has chosen, the names of the rows it shows, and the names of those it has opened."""
+        page.wait_for_load_state("load")
+        return page.evaluate(
+            """() => {
+                const shown = [...document.querySelectorAll("table.chart > tbody > tr")].filter(row => !row.hidden);
+                const name = row => row.querySelector("th a").textContent.trim();
+                return {
+                    language: document.getElementById("language").value,
+                    shown: shown.map(name),
+                    opened: shown.filter(row => row.querySelector("details[open]")).map(name),
+                };
+            }"""
+        )
+
+    def by_language(self, language: str) -> list[str]:
+        """The names of the newest board's rows of `language`, in their order."""
+        return [row["full_name"] for row in self.rows if row["language"] == language]
+
+    def row_of(self, page, language: str):
+        """The row of Languages' table whose header is `language`."""
+        return page.locator("table.langs tbody tr").filter(
+            has=page.locator("th").get_by_role("link", name=language, exact=True)
+        )
+
+
+LINKED = ("Go", "Rust", "C++", "C#", "Jupyter Notebook")
+"""The languages that `LED`'s newest board lists, and so link."""
+
+
+class FollowingALink(InABrowser):
+    def test_following_a_language_chooses_it_on_the_newest_board_and_shows_as_many_rows(self):
+        """C++, C#, and Jupyter Notebook among them, the link of a language's name, and that of its count on the
+        newest board, each lead to the board with that language chosen, showing its rows alone."""
+        for language in LINKED:
+            for cell in ("th", "td.count"):
+                with self.subTest(language=language, cell=cell):
+                    page = self.open()
+                    self.row_of(page, language).locator(cell).get_by_role("link").first.click()
+                    page.wait_for_url(lambda url: "?lang=" in url)
+                    shows = self.board_shows(page)
+                    self.assertEqual((shows["language"], shows["shown"]), (language, self.by_language(language)))
+
+    def test_following_a_leader_shows_the_newest_board_on_its_language_with_its_row_opened(self):
+        for language in LINKED:
+            with self.subTest(language=language):
+                page = self.open()
+                leader = self.by_language(language)[0]
+                self.row_of(page, language).locator("td.leader").get_by_role("link").click()
+                page.wait_for_url(lambda url: "open=" in url)
+                page.wait_for_selector("table.chart details[open]")
+                shows = self.board_shows(page)
+                self.assertEqual(
+                    (shows["language"], shows["shown"], shows["opened"]),
+                    (language, self.by_language(language), [leader]),
+                )
+
+
+PLACES = """() => {
+    const box = element => element && element.getClientRects().length ? element.getBoundingClientRect() : null;
+    const table = document.querySelector("table.langs");
+    const headings = [...table.querySelectorAll("thead th")];
+    const heading = headings.find(th => th.textContent === "Leading on the newest board");
+    return {
+        wide: document.documentElement.scrollWidth,
+        screen: document.documentElement.clientWidth,
+        table: table.getBoundingClientRect().width,
+        heading: !!box(heading),
+        rows: [...table.querySelectorAll("tbody tr")].map(row => {
+            const th = row.querySelector("th");
+            const name = th.querySelector(":scope > a, :scope > bdi");
+            const folded = [...th.querySelectorAll("p a")].find(a => box(a));
+            const column = [...row.querySelectorAll("td a")].find(a => a.textContent.startsWith("#") && box(a));
+            return {
+                language: name.textContent,
+                folded: folded ? {top: box(folded).top, below: box(name).bottom, left: box(folded).left,
+                                  from: box(th).left, right: box(folded).right, to: box(th).right} : null,
+                column: !!column,
+            };
+        }),
+    };
+}"""
+"""Where the parts of Languages' table lie: how wide the page is against the screen, how wide the table is, whether
+the leader's heading shows, and for each row where the leader folded under the language lies, when it shows, and
+whether the leader in a column of its own shows."""
+
+
+class OnAScreen(InABrowser):
+    def test_on_a_phone_the_leader_folds_under_its_language_and_nothing_passes_the_edge(self):
+        places = self.open(width=390, height=844).evaluate(PLACES)
+        self.assertLessEqual(places["wide"], places["screen"])
+        self.assertFalse(places["heading"])
+        self.assertEqual([row["column"] for row in places["rows"]], [False] * 6)
+        folded = [row["folded"] for row in places["rows"] if row["folded"]]
+        self.assertEqual(len(folded), len(LINKED), "a leader under each language the newest board lists")
+        for leader in folded:
+            self.assertGreaterEqual(leader["top"], leader["below"])
+            self.assertGreaterEqual(leader["left"], leader["from"])
+            self.assertLessEqual(leader["right"], leader["to"])
+
+    def test_on_a_desktop_the_leader_is_a_column_of_its_own_and_the_table_is_at_most_880_px(self):
+        places = self.open(width=1440, height=900).evaluate(PLACES)
+        self.assertLessEqual(places["wide"], places["screen"])
+        self.assertLessEqual(places["table"], 880)
+        self.assertTrue(places["heading"])
+        self.assertEqual(
+            {row["language"]: row["column"] for row in places["rows"]}, {**dict.fromkeys(LINKED, True), "Java": False}
+        )
+        self.assertEqual([row["folded"] for row in places["rows"]], [None] * (len(LINKED) + 1))

@@ -5,10 +5,11 @@ link."""
 import re
 import shutil
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, Element, Page, read_json, shipped, write_json
 
-from sitebuild import BASELINE, BOARD, TEMPLATES, board_day_page, licence_label
+from sitebuild import BASELINE, BOARD, LANGUAGES, TEMPLATES, board_day_page, licence_label
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
 SCRIPT_PARTS = ("theme.js", "old-board.js", "filters.js")
@@ -16,6 +17,14 @@ SCRIPT_PARTS = ("theme.js", "old-board.js", "filters.js")
 
 GITHUB = "https://github.com/"
 """Where a row's name leads, with the name after it: the one address off the site that a page links to."""
+
+FILTERED = "/?lang="
+"""Where a language on Languages leads, the newest board filtered to it, with the language after it, percent-encoded,
+and, from its leader, the leader's name after that, as `&open=` (#375)."""
+
+AN_ADDRESS = re.compile(r"/\?[A-Za-z0-9%._~/=&-]*")
+"""An address of the site's own with a query of nothing but what an address leaves as it is, or a percent-encoded
+character: no quote, angle bracket, space, or '#' of a text can stand in it as written."""
 
 OWNER = "rising-repos-example"
 """The owner of every made-up repository below. A name's first "/" parts its owner from the rest, and this has none."""
@@ -50,11 +59,12 @@ def exact_text(element: Element) -> str:
 
 
 def tree(page: Page) -> list[tuple[str, dict]]:
-    """Every element of the page, in order, as its tag and its attributes, but for the values of the two attributes
-    that carry what an owner wrote: a row's language, in its data-l, and where its name leads on GitHub."""
+    """Every element of the page, in order, as its tag and its attributes, but for the values of the attributes that
+    carry what an owner wrote: a row's language, in its data-l, where its name leads on GitHub, and where a language
+    and its leader lead on Languages, which carry the language and the leader's name in their query (#375)."""
 
     def owners(name: str, value: str | None) -> bool:
-        return name == "data-l" or (name == "href" and value.startswith(GITHUB))
+        return name == "data-l" or (name == "href" and value.startswith((GITHUB, FILTERED)))
 
     return [
         (element.tag, {name: "an owner's" if owners(name, value) else value for name, value in element.attrs.items()})
@@ -212,7 +222,9 @@ class HostileText(BuildTest):
         no element; as the text of the row's one link, which leads to GitHub and nowhere else, and of the disclosure
         that names the row; as the value of its data-l; and as one language in the filter's list. On the Baseline
         page, as the text of its row's link. In the board day's history, as the strings an opened row shows for its
-        language and its licence, which the script writes as text (`TheHistoryFile`)."""
+        language and its licence, which the script writes as text (`TheHistoryFile`). On Languages, as the text of a
+        language's link, which leads to the newest board with the language, and its leader's name, in its query and
+        nowhere else, each character that an address would read as more than a letter percent-encoded (#375)."""
         day = board_day_page("2026-11-09")
         pages = self.built(list(HOSTILE.values()))
         history = read_json(self.out / day.replace("index.html", "history.json"))
@@ -239,6 +251,25 @@ class HostileText(BuildTest):
                 name = f"{OWNER}/{text}"
                 (link,) = row.all("a")
                 self.assertEqual((link.attrs["href"], exact_text(link)), (GITHUB + name, name))
+        listed = pages[LANGUAGES].one("main").all("table")[0].all("tbody")[0].all("tr")
+        self.assertTrue(listed)
+        for row in listed:
+            (language, folded, count, leader) = [a for a in row.all("a")]
+            text = exact_text(language)
+            with self.subTest(LANGUAGES, text=text):
+                self.assertIn(text, HOSTILE.values())
+                name = f"{OWNER}/{text}"
+                leads = {
+                    "the language": (language.attrs["href"], {"lang": [text]}),
+                    "its count": (count.attrs["href"], {"lang": [text]}),
+                    "its leader": (leader.attrs["href"], {"lang": [text], "open": [name]}),
+                    "its leader under its name": (folded.attrs["href"], {"lang": [text], "open": [name]}),
+                }
+                for what, (href, query) in leads.items():
+                    self.assertTrue(href.startswith(FILTERED) and AN_ADDRESS.fullmatch(href), (what, href))
+                    self.assertEqual(parse_qs(urlsplit(href).query, keep_blank_values=True), query, what)
+                rank = list(HOSTILE.values()).index(text) + 1
+                self.assertEqual(exact_text(leader), f"#{rank} {name}")
 
     def test_no_hostile_text_becomes_an_element_an_attribute_or_a_link_and_each_row_keeps_every_cell(self):
         """Each page built with the hostile texts has, element for element, the tags and the attributes of the page

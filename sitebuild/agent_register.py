@@ -43,6 +43,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Highest": LANGUAGE_COUNTS,
         "Newest board": LANGUAGE_COUNTS,
         "In a week": LANGUAGE_COUNTS,
+        # Its leader (#375): the newest board's agent copy lists its rows by rank, each with its language.
+        "Leading on the newest board": (
+            "none: it is the first row of that language in the newest board's agent copy, which lists its rows by rank"
+            " with each one's language"
+        ),
     },
     "filter": {
         "kinds": "agent copy: new",

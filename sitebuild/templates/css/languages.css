@@ -6,9 +6,12 @@
    stretches to its cell, and its stroke keeps its width, as Baseline's chart does. A gap in a line is a day with no
    board, or a board that ranked fewer than every band. In forced colours the line and both kinds of dot take the
    text's colour, since a stroke keeps the colour it was given, each by its own selector, so that none is outranked
-   by the rule that gives it its ink (P16). #}
+   by the rule that gives it its ink (P16). The leader of each language (#375) is a column of its own from 768 px, which
+   the table widens to 880 px to make room for, and below, where a sixth column would not fit a 390 px phone, a
+   second line under the language's name, in the quiet type of a month's line under a name. Each is hidden where the
+   other shows, so that a screen reader hears one. #}
 {% if template == "languages.html" %}
-.langs { max-width: 680px; }
+.langs { max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
 .langs .line { width: 100%; min-width: 80px; }
 .langs .line svg { display: block; width: 100%; height: 36px; overflow: visible; }
@@ -16,6 +19,13 @@
 .langs .line path.alone { stroke-width: 4px; }
 .langs .line path.last { stroke: var(--text); stroke-width: 5px; }
 .langs tbody th { min-width: 6em; font-weight: 500; }
+.langs .leader { min-width: 19em; padding-left: 16px; overflow-wrap: anywhere; }
+.langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: 13px; font-weight: 400; line-height: 1.45; }
+@media (max-width: 767.98px) {
+  .langs .leader { display: none; }
+  .langs .folded { display: block; }
+  .langs tbody th { min-width: 7em; }
+}
 {# A heading keeps one line where there is room for it, and on a phone takes two. #}
 @media (min-width: 768px) {
   .langs thead th { white-space: nowrap; }

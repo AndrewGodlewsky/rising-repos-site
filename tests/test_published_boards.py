@@ -318,7 +318,9 @@ class EveryPublishedBoard(unittest.TestCase):
     def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_its_own_page(self):
         """So does the address a board's table gives its script for the history that an opened row fetches. A link to
         a place on another page, as For agents links the answer on How it works to what Rising Repos is (#315), leads
-        to that page's file, and the place has to be an id on that page."""
+        to that page's file, and the place has to be an id on that page. A link with a query, as Languages links a
+        language to the newest board filtered to it (#375), leads to the file of its address without the query, which
+        the server does not read: it sends the same page whatever the query says, and the page's script reads it."""
         written = {address(path.relative_to(self.out).as_posix()) for path in self.out.rglob("*") if path.is_file()}
 
         def places(page) -> set[str]:
@@ -327,7 +329,7 @@ class EveryPublishedBoard(unittest.TestCase):
         elsewhere = {address(path) + place for path, page in self.pages.items() for place in places(page)}
         for path, page in self.pages.items():
             with self.subTest(path):
-                asked = [href for href, _ in page.links() if not href.startswith(GITHUB)]
+                asked = [href.split("?", 1)[0] for href, _ in page.links() if not href.startswith(GITHUB)]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
                 self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
