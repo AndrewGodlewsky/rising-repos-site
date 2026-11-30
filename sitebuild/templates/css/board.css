@@ -27,10 +27,6 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 
 {# The board: a toolbar of filters, then the ranked list #}
 {% if filtering %}
-{# The board's opening line clears the day bar as the notes below it do. On a phone, a page's opening line's 18 px took
-   three lines above the rows, so there it is the body's 15 px, in two; from 768 px up, responsive.css gives it the
-   18 px STYLE.md sets, in two lines (#314). #}
-.opening { margin-top: 24px; font-size: 15px; }
 .board { margin-top: 24px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
