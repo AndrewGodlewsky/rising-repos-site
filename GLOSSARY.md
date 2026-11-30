@@ -194,6 +194,12 @@ _Avoid_: home page, index, landing page
 The page that lists every board day, as month calendars.
 _Avoid_: archive, calendar
 
+**Languages**:
+The page that draws how many repositories of each of the main languages were
+on each board of the last 30 days, with each one's count on the newest board
+and its change from the board a week before (#310).
+_Avoid_: trends, language chart
+
 **How it works**:
 The page that shows how a board is ranked, as one flow diagram of the checks
 a repository goes through on a board day.
@@ -201,7 +207,7 @@ _Avoid_: about, FAQ, methodology
 
 **Site's bar**:
 The bar at the top of every page: the mark and the name, the links to History,
-Baseline, and How it works, and the theme switch.
+Baseline, Languages, Search, How it works, and For agents, and the theme switch.
 _Avoid_: header, navbar
 
 **Day bar**:

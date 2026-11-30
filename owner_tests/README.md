@@ -452,3 +452,16 @@ Sentence 48 came with #227, and reads a live site as it reads the made-up one.
 Sentence 49 came with #221. It needs a board with more than 30 boards before
 it, which the made-up boards of sentence 1 do not give, and so it is left out
 of a run against a live site.
+
+### Languages (`test_the_languages.py`)
+
+50. Languages, reached from the site's bar, gives each language it lists a
+    count on the newest board, and choosing that language in the newest
+    board's Language filter shows that many rows.
+    `test_each_count_languages_gives_for_the_newest_board_is_the_rows_its_filter_shows`
+
+    It does not claim the lines, the highest counts, the change in a week, or
+    the page on a phone, which the agents' tests hold. A language with no
+    repository on the newest board is one the filter does not offer.
+
+Sentence 50 came with #310, and reads a live site as it reads the made-up one.

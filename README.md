@@ -67,9 +67,10 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its baseline against its recent pace, with every one in a table |
+| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
-| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, and `/baseline/` carry a `lastmod`, the time a board day's file was published, the newest's for the three that show the newest board. `/how-it-works/` carries none, since its text changes only with the site (#170) |
+| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
@@ -84,7 +85,7 @@ design note). The build writes these pages, which `PAGES` in
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day |
 
 Each board's page links to the board day before it and the board day after
-it, and the site's bar on every page links to History, Baseline, How it works, and
+it, and the site's bar on every page links to History, Baseline, Languages, Search, How it works, and
 "For agents", which is `/for-agents/`. The addresses of the pages are the earlier site's, so a link to one of its
 board days still leads to that board day on the live site. The addresses that came with the agent route are not the
 earlier site's: `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/repos.tsv`, each board's `board.md` and `board.json`, and
@@ -153,8 +154,9 @@ What every page holds to, each checked by a test in `tests/`:
 - **One script, the site's own.** Every page carries one script,
   `sitebuild/templates/site.js`, written in the page, made of the parts it
   uses: the theme, on every page; the notice of an old board, on every board
-  day's page, the root among them, History, and Baseline; a board's filters
-  and opened rows, on a board with rows; and the chart's readout, on Baseline.
+  day's page, the root among them, History, Baseline, and Languages; a
+  board's filters and opened rows, on a board with rows; and the chart's
+  readout, on Baseline.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   forbids every request but the page itself, and on a board with rows, a
@@ -176,14 +178,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  510,701 bytes, 39,299 under the limit; the root is 350,376, History 91,008,
-  Baseline 136,402, Search 61,808, How it works 70,943, For agents 51,746, the
-  heaviest month's page, September 2026's, 72,259 (#320), and the not-found
-  page 47,628, each far under it. On the board the size tests
+  510,737 bytes, 39,263 under the limit; the root is 350,412, History 91,275,
+  Baseline 136,438, Languages 61,547, Search 61,844, How it works 70,979, For
+  agents 51,782, the heaviest month's page, September 2026's, 72,295 (#320),
+  and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 503,285 bytes, 46,715 under the limit. Those rows are invented because no
+  is 503,321 bytes, 46,679 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -212,8 +214,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 147,088 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,912 under the budget, and a size measured on Windows reads about
+  2026 it came to 147,098 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,902 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -328,10 +330,13 @@ in the `<head>`, so a kept choice applies before the page is first drawn.
 Without the script the switch is not shown and the site follows the browser.
 
 **The site's bar.** On every page: the mark and "Rising Repos", which links to
-the newest board; History, Baseline, and How it works, the one the page is
+the newest board; History, Baseline, Languages, Search, and How it works, the one the page is
 marked `aria-current`; "For agents", the page that says what `/llms.txt` says; and the theme switch.
 On a phone the links take a line of their own under the name. The links are
-12 px apart, so that four of them fit within a 320 px phone (#178). Baseline's name is `BASELINE_NAME` in
+12 px apart, so that four of them fit within a 320 px phone (#178). With
+Languages, the sixth (#310), they are 357 px wide before the gaps between them,
+and a 390 px phone has 358 px for them, so there, as already at 360 px and
+below, they take two lines. Baseline's name is `BASELINE_NAME` in
 `sitebuild/__init__.py`, so that renaming the page is one change.
 
 **The day bar.** Under the site's bar, a bar that stays at the top of the
@@ -829,6 +834,33 @@ a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name, as for one renamed since, opens no row
 and loads at its top (#308).
 
+**Languages.** At `/languages/` (#310), under a day bar that leads back to the
+newest board, as History's does: a title block, whose opening line names the 30
+days it covers and says that a repository's language is the one GitHub named
+for it on that board day, then Baseline's table, 680 px at most, of the ten
+languages with the most repositories on the boards of those days, the most
+first. A row gives the language, at 500; its line; its highest count; its
+count on the newest board; and its change from the board 7 days before, "+5",
+"−2", or "0", which a screen reader hears with the count and the board day it
+is measured from. The line is an SVG the build draws, 36 px tall, stretched to
+its column as Baseline's chart is, with a stroke that keeps its width: 1.5 px
+in `--text-2`, and the newest board's count a dot in `--text`, so that a
+count of a language takes no hue (P8). Each language's line has its own scale,
+from 0 at its foot to its highest count at its top, which its row gives, so
+that a language of 15 shows its moves as plainly as one of 90. A day with no
+board, and a board that held a star band back or listed no repository, are a
+gap in the line, a board alone between two gaps a dot, and no change is told
+across one, so that a hold never reads as a fall (B3). Each line is an image
+named in words: the language, its count on the newest board, and its highest
+and lowest counts with the first board day of each (P13). Under the table,
+notes in the quiet aside's type say what the scale and a gap are, which board
+a change is measured from or why none is told, and how many of the newest
+board's repositories had no language GitHub named, which are left out. When
+the newest board holds a band back, the note says that its counts leave out
+that band's repositories. In forced colours the line and its dots take the
+text's colour. Below 768 px a column's
+heading may take two lines, so that the table fits a 390 px phone.
+
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
 large image at, on the light theme's page, `--bg`. "Rising Repos" is at its
@@ -880,10 +912,11 @@ clear sides to ink (#214). With reduced motion, nothing transitions.
 pushed here, so when the publishing stops, no build runs to say so, and the
 newest board goes on looking current
 ([AndrewGodlewsky/RisingRepos#56](https://github.com/AndrewGodlewsky/RisingRepos/issues/56)).
-So every board day's page, the root among them, History, and Baseline carry
-the notice's part of the page's script, `sitebuild/templates/old-board.js`,
-which works out each time the page is opened how long ago the newest board
-was published, by the reader's own clock. Every one of those pages measures
+So every board day's page, the root among them, History, Baseline, and
+Languages carry the notice's part of the page's script,
+`sitebuild/templates/old-board.js`, which works out each time the page is
+opened how long ago the newest board was published, by the reader's own
+clock. Every one of those pages measures
 from the newest board, so an earlier board day's page says the same as the
 root.
 
@@ -1101,10 +1134,12 @@ so it most likely told IndexNow of nothing. Before the upload, the job writes
 the key into `/<key>.txt` at the site's root, where IndexNow reads it back. The
 key is public by design and is no credential (C6), and the job writes the file
 itself so that a data push cannot change it. After each upload to production,
-it sends IndexNow the four pages a new board day changes, the ones the sitemap
+it sends IndexNow four of the pages a new board day changes, which the sitemap
 stamps with its publish time: `/`, `/days/`, `/baseline/`, and the newest
 `/days/<board day>/`, whose date it reads from the artifact's `latest.json` and
-uses only once it is a date. IndexNow's answer says that it has the addresses,
+uses only once it is a date. The sitemap stamps `/languages/` too (#310), and
+the step does not send it: the workflow is a guarded path, which a feature
+leaves alone. IndexNow's answer says that it has the addresses,
 and nothing of when Bing crawls them. A refusal, or a ping that cannot be sent,
 is a warning in the log and never fails the job. Both steps are short Python
 scripts written in the workflow and run by the runner's own `python3`, so the

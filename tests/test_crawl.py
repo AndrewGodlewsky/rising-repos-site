@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 from helpers import BuildTest, read_json
 
-from sitebuild import BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, SEARCH, SITE, address, day_address
+from sitebuild import BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, LANGUAGES, SEARCH, SITE, address, day_address
 from sitebuild.crawl import ATOM_SCHEMA, FEED_DAYS
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -36,6 +36,7 @@ class TheCrawlerFiles(BuildTest):
                     SITE + "/",
                     SITE + address(DAYS),
                     SITE + address(BASELINE),
+                    SITE + address(LANGUAGES),
                     SITE + address(SEARCH),
                     SITE + address(HOW_IT_WORKS),
                     SITE + address(FOR_AGENTS),
@@ -51,7 +52,7 @@ class TheCrawlerFiles(BuildTest):
         published = {day: read_json(self.board_file(day))["published_at"] for day in (NEWEST, OLDER)}
         for day, moment in published.items():
             self.assertEqual(entries[SITE + day_address(day)], moment)
-        for page in ("/", address(DAYS), address(BASELINE)):
+        for page in ("/", address(DAYS), address(BASELINE), address(LANGUAGES)):
             self.assertEqual(entries[SITE + page], published[NEWEST], page)
         for page in (SEARCH, HOW_IT_WORKS, FOR_AGENTS):
             self.assertIsNone(entries[SITE + address(page)], page)

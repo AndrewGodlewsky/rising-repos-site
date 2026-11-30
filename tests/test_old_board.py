@@ -22,7 +22,18 @@ from datetime import UTC, datetime, timedelta
 
 from helpers import ROOT, BuildTest, Page, read_json, shipped
 
-from sitebuild import BASELINE, BOARD, DAYS, FOR_AGENTS, HOW_IT_WORKS, NOT_FOUND, SEARCH, board_day_page, long_date
+from sitebuild import (
+    BASELINE,
+    BOARD,
+    DAYS,
+    FOR_AGENTS,
+    HOW_IT_WORKS,
+    LANGUAGES,
+    NOT_FOUND,
+    SEARCH,
+    board_day_page,
+    long_date,
+)
 
 NODE = shutil.which("node")
 RUNNER = ROOT / "tests" / "run_page_script.js"
@@ -33,9 +44,10 @@ NEWEST, OLDER = "2026-11-09", "2026-11-08"
 PUBLISHED = datetime(2026, 11, 10, 0, 41, 7, tzinfo=UTC)
 """When the example's newest board was published: the moment every page's script measures from."""
 
-CARRIERS = (BOARD, board_day_page(NEWEST), board_day_page(OLDER), DAYS, BASELINE)
+CARRIERS = (BOARD, board_day_page(NEWEST), board_day_page(OLDER), DAYS, BASELINE, LANGUAGES)
 """The pages that carry the notice, as the example builds them: the root, the newest and the earlier board day's
-pages, the list, and the Baseline page, which shows the newest board's chart."""
+pages, the list, the Baseline page, which shows the newest board's chart, and Languages, which gives the newest
+board's counts (#310)."""
 
 PARTS = {
     BOARD: ("theme.js", "old-board.js", "filters.js"),
@@ -43,6 +55,7 @@ PARTS = {
     board_day_page(OLDER): ("theme.js", "old-board.js"),
     DAYS: ("theme.js", "old-board.js"),
     BASELINE: ("theme.js", "old-board.js", "baseline.js"),
+    LANGUAGES: ("theme.js", "old-board.js"),
     HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
