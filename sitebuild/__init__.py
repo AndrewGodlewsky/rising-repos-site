@@ -26,6 +26,7 @@ from sitebuild.formatting import (
     MONTHS,
     NEW_UNTOLD,
     PACE_SCALE,
+    SHORT_MONTHS,
     WEEKDAYS,
     clock,
     daily_job,
@@ -435,6 +436,7 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,
             ),
+            "short_months": " ".join(SHORT_MONTHS),
         },
     )
     yield NOT_FOUND, NOT_FOUND, {}

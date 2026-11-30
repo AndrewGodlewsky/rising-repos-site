@@ -1,13 +1,16 @@
 """The archive search page (`/search/`) and on-demand earlier-boards expansion in opened rows (#242)."""
 
 import json
+import re
 import unittest
 from datetime import date, timedelta
 
 from helpers import BuildTest, read_json, write_json
+from test_page_weight import typical_rows
 from test_the_language_and_order_menus import LONG
 
 from sitebuild import SEARCH
+from sitebuild.formatting import day_name
 from sitework.layout import chrome, published, served
 
 
@@ -71,7 +74,6 @@ class TheSearchPage(BuildTest):
             self.assertEqual(
                 page.locator(".search-name").first.get_attribute("href"), "https://github.com/octocat/Hello-World"
             )
-            self.assertEqual(page.locator(".search-seen a").first.get_attribute("href"), "/days/2026-11-09/")
 
             # Pagination fetches page 2.
             page.get_by_role("button", name="Next").click()
@@ -459,6 +461,118 @@ class ASearchWithNoWords(BuildTest):
         self.assertEqual(len(self.asked), 1)
         self.assertIn("/api/search?q=agent&lang=Rust&format=json", self.asked[0])
         self.assertEqual(page.locator(".search-name").all_text_contents(), ["octocat/Hello-World"])
+
+
+NEWEST = "2026-11-09"
+"""The example's newest board day, which every result below was last on."""
+
+FOLLOWED = re.compile(rf"/days/{NEWEST}/(\?.*)?$")
+"""The address of the newest board day's own page, with or without a query."""
+
+WHERE_IT_LANDED = """() => {
+  const rows = [...document.querySelectorAll("table.chart > tbody > tr")];
+  const opened = rows.filter(row => row.querySelector("td.wy details[open]"));
+  const box = opened.length ? opened[0].getBoundingClientRect() : null;
+  return {opened: opened.map(row => rows.indexOf(row)), shown: rows.filter(row => !row.hidden).length,
+          inView: !!box && box.bottom > 0 && box.top < innerHeight, scrollY: scrollY,
+          cards: document.documentElement.getAttribute("data-layout") === "cards"};
+}"""
+"""Which rows of a board are open, by their place on it, how many are shown, whether the first one open is in view,
+how far the page is scrolled, and whether the board is laid out as the cards."""
+
+
+class TheBoardDayLinkOfAResult(BuildTest):
+    """A search result's board day reads as the site's short date, and its link opens the repository's row on that
+    board day, as a shared `?open=` address does (#308)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome by every test (#213). The newest board has 40 rows, so
+        that its 30th is below the first screen of a desktop and of a phone."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        cls.rows = typical_rows(40)
+        shared.write_board({**read_json(shared.board_file()), "rows": cls.rows})
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def results(self, *repositories: dict, width: int = 1440, height: int = 900, cards: bool = False):
+        """The Search page on a screen `width` by `height` pixels, once it lists `repositories`, the query service's
+        answer to a search. With `cards`, the reader chose the cards on a board before, which the browser keeps."""
+        context = self.browser.new_context(viewport={"width": width, "height": height})
+        self.addCleanup(context.close)
+        if cards:
+            context.add_init_script("localStorage.setItem('layout', 'cards')")
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        answer = {"format": 1, "matches": len(repositories), "page": 1, "pages": 1, "repositories": [*repositories]}
+        page.route(
+            "**/api/search*",
+            lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(answer)),
+        )
+        page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}?q=word", wait_until="load")
+        page.locator(".search-item").first.wait_for()
+        return page
+
+    def result(self, name: str, day: str = NEWEST) -> dict:
+        """A repository as the query service answers a search with it, last on the board day `day` at rank 30."""
+        return {"full_name": name, "language": "Rust", "stars": 1234, "last_board_day": day, "last_rank": 30}
+
+    def follow(self, page) -> dict:
+        """Follow the first result's board-day link, and say where the board day's page landed once it loaded and
+        no row waits for its board day's `history.json`, which a row the address opens is drawn from first, and
+        under `errors` what the board day's script threw. The script's last step on load opens the row the address
+        names, so an error there shows nothing on the page."""
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.locator(".search-seen a").first.click()
+        page.wait_for_url(FOLLOWED, wait_until="load")
+        page.wait_for_function("() => !document.querySelector('td.wy details[aria-busy]')")
+        return {**page.evaluate(WHERE_IT_LANDED), "errors": errors}
+
+    def test_a_results_board_day_link_leads_to_that_day_with_the_repositorys_row_named_by_open(self):
+        name = self.rows[29]["full_name"]
+        page = self.results(self.result(name))
+        self.assertEqual(page.locator(".search-seen a").get_attribute("href"), f"/days/{NEWEST}/?open={name}")
+
+    def test_following_a_results_board_day_link_opens_its_row_in_view_on_a_desktop_and_a_phone_as_list_and_cards(self):
+        for width, height in ((1440, 900), (390, 844)):
+            for cards in (False, True):
+                with self.subTest(width=width, cards=cards):
+                    page = self.results(
+                        self.result(self.rows[29]["full_name"]), width=width, height=height, cards=cards
+                    )
+                    landed = self.follow(page)
+                    self.assertEqual(landed["cards"], cards)
+                    self.assertEqual(landed["opened"], [29])
+                    self.assertTrue(landed["inView"])
+
+    def test_a_results_board_day_reads_as_the_sites_short_date_inside_a_time_that_holds_the_iso_date(self):
+        page = self.results(self.result(self.rows[29]["full_name"]))
+        self.assertEqual(page.locator(".search-seen").inner_text(), "Last on 9 Nov 2026, rank 30")
+        when = page.locator(".search-seen a > time")
+        self.assertEqual(when.inner_text(), "9 Nov 2026")
+        self.assertEqual(when.inner_text(), day_name(NEWEST))
+        self.assertEqual(when.get_attribute("datetime"), "2026-11-09")
+
+    def test_a_result_whose_name_is_not_owner_and_name_links_to_its_board_days_plain_address(self):
+        page = self.results(self.result("<b>owner</b>/name?open=x"))
+        self.assertEqual(page.locator(".search-seen a").get_attribute("href"), f"/days/{NEWEST}/")
+
+    def test_a_result_whose_board_day_names_no_month_shows_no_board_day_link(self):
+        page = self.results(self.result(self.rows[29]["full_name"], day="2026-13-09"))
+        self.assertEqual(page.locator(".search-seen").count(), 0)
+
+    def test_following_a_link_to_a_board_that_does_not_list_the_repository_opens_no_row_and_stays_at_its_top(self):
+        landed = self.follow(self.results(self.result("renamed-owner/renamed-repository")))
+        self.assertEqual(landed["opened"], [])
+        self.assertEqual(landed["shown"], 40)
+        self.assertEqual(landed["scrollY"], 0)
+        self.assertEqual(landed["errors"], [])
 
 
 if __name__ == "__main__":
