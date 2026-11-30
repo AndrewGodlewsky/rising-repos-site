@@ -562,16 +562,17 @@ Once a row the reader opened has opened, by its chevron or by a click on its
 line, the script brings it into view, in the list and the cards alike (#357).
 Before, the page did not move: a row opened near the foot of the window ran
 its detail on out of sight, and an opened card, which takes the whole width
-of the grid, dropped onto a line of its own below the window. Its top comes
+of the grid, dropped onto a line of its own below the others. Its top comes
 to rest 16 px under what stays stuck at the top of the window, the day bar,
 and in the list from 768 px up the column headings under it, and its detail
 runs down from there. A row that fits in the window as opened leaves the page
 where it is. The scroll is smooth, and one step for a reader who asks for
 less motion. It waits for the opening, which waits for `history.json`, and it
-measures the row in the next frame, once for all the rows opened before it,
+measures in the next frame only the last row opened before it,
 so that opening many rows from the keyboard does not lay the board out again
 for each. A row that a shared `?open=` address opens keeps the scroll it had,
-its line centred in the window, and closing a row scrolls nothing.
+its line centred in the window, and the script scrolls nothing when a row
+is closed.
 
 The move comes first among the facts, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its

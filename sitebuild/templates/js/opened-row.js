@@ -314,7 +314,7 @@
      comes to rest 16 px under what stays stuck at the top of the window, the day bar and, in the list from 768 px up,
      the column headings under it, and its detail runs down from there. A row that fits in the window as opened leaves
      the page where it is. The scroll is smooth, and one step for a reader who asks for less motion (P16). The row is
-     measured in the next frame, once for every row opened before it, so that a reader who opens many rows from the
+     measured in the next frame, and only the last row opened before it, so that a reader who opens many rows from the
      keyboard does not have the board laid out again for each. #}
   var dayBar = document.querySelector(".strip");
   var revealing = null;
