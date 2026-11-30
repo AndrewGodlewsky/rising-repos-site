@@ -270,6 +270,28 @@ def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:
     return f"{said} Its best rank on any board: {best}."
 
 
+def move_words(mark: dict, rank: int, before: dict | None, day: str) -> list | None:
+    """A row's move since the board day before, `day`, as the first of its opened row's facts (#309): [the term,
+    which names that day, the move in words, and "gain" or "loss" for the class that colours a climb or a fall], or
+    the two words alone for a row that kept its place or is back after a gap. `mark` is the row's mark from
+    `History.rows`, `rank` its rank on this board, and `before` the same repository's row on the board day before,
+    by its GitHub id, when that board listed it. A New row says no move, since its New mark says what it is, and so
+    does a row whose status cannot be told, after a board that held a band back or listed nothing, or on the first
+    board day: the site does not guess where a row it cannot see was. The move compares the two ranks the files
+    give, and makes none."""
+    term = f"Since {day_name(day)}"
+    if mark["status"] == "back":
+        return [term, f"Back after a gap, last listed {day_name(mark['last'])}"]
+    if mark["status"] != "still":
+        return None
+    places = before["rank"] - rank
+    if places == 0:
+        return [term, "Kept its place"]
+    count = abs(places)
+    said = f"{count} {'place' if count == 1 else 'places'}, from #{before['rank']}"
+    return [term, f"Up {said}", "gain"] if places > 0 else [term, f"Down {said}", "loss"]
+
+
 def history_file(boards: list[dict], history: History, number: int) -> dict:
     """What a board's opened rows show beyond their line, as the file `days/<board day>/history.json`, which the
     board's script fetches from the site's own address when a reader first opens a row. Every word and figure the row
@@ -287,14 +309,17 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
     `before`, the line under its table that says how many, the first, and its best rank on any board, from
     `before_words`, since the table lists those board days alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, and `month` the words of its line, from `month_words`."""
+    none, and `month` the words of its line, from `month_words`. A row's facts open with its move since the board
+    day before, from `move_words`, where that can be told (#309)."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
     about = any(name in row for row in boards[number]["rows"] for name in ABOUT)
     bands = bands_of(boards[number])
+    marks = history.rows(number)["marks"]
+    before = boards[number + 1]["board_day"] if number + 1 < len(boards) else None
     rows = []
-    for row in boards[number]["rows"]:
+    for row, mark in zip(boards[number]["rows"], marks, strict=True):
         on = []
         for place, listed in enumerate(by_id):
             seen = listed.get(row["github_id"])
@@ -314,7 +339,9 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
             else:
                 on.append([place, seen["rank"], f"{seen['stars']:,}", "—", "nil", "—"])
         first = boards[history.first[row["github_id"]]]["board_day"]
-        entry = {"on": on, "facts": facts(row, on, days, first, history.was(number, row), about, bands)}
+        told = facts(row, on, days, first, history.was(number, row), about, bands)
+        move = before and move_words(mark, row["rank"], history.by_id[number + 1].get(row["github_id"]), before)
+        entry = {"on": on, "facts": [move, *told] if move else told}
         older = history.listed_before(span[0], row["github_id"])
         if older:
             best = min([rank for _, rank in older] + [seen[1] for seen in on])
