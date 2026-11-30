@@ -11,13 +11,20 @@ A board that held a star band back lists only the rows of the bands it kept, and
 either set against a whole board's would read the hold as a fall, which B3 asks a page never to do. So such a board,
 and a day with no board, is a gap in a line, and no change is told across one. The held board's rows still count
 towards which languages are listed, since each was on the board.
+
+A reader who follows one language was given a trend and nothing to follow it to (#375). So a language the newest board
+lists leads to that board filtered to it, by the `?lang=` the board's script already reads, and its leader, the row of
+it that the file ranks first, leads there with that row opened, by `?open=`. A language the newest board does not list
+leads nowhere, since the board's filter does not offer it, and its address would show the whole board.
 """
 
 from datetime import date, timedelta
 from typing import NamedTuple
+from urllib.parse import quote
 
 from sitebuild.formatting import figure, long_date, signed
 from sitebuild.history import comparable
+from sitebuild.paths import BOARD, address
 
 DAYS = 30
 """How many days the page covers, the newest board day's included."""
@@ -31,8 +38,10 @@ class Line(NamedTuple):
     """One language over the page's days: its name, its count on the newest board, its highest and lowest counts on a
     board that ranked every band, each with the first board day it had it, its change since the board a week before,
     when one is told, with the count it is measured from, its drawing as two paths, its runs of boards on days one
-    after another and its boards alone between two gaps, with the newest board's point, and the drawing in words, for
-    a screen reader (P13)."""
+    after another and its boards alone between two gaps, with the newest board's point, the drawing in words, for
+    a screen reader (P13), and, when the newest board lists the language, the address of that board filtered to it,
+    and its leader there: the rank and the name of the language's first row, with the address that opens that row
+    (#375)."""
 
     language: str
     newest: int
@@ -44,6 +53,9 @@ class Line(NamedTuple):
     alone: str
     last: str
     words: str
+    board: str | None
+    leader: tuple[int, str] | None
+    opens: str | None
 
 
 class Languages(NamedTuple):
@@ -69,6 +81,17 @@ def _point(at: int, count: int, highest: int) -> str:
     across = round(at * 100 / (DAYS - 1), 2)
     up = round(100 - count * 100 / highest, 2) if highest else 100
     return f"{across:g} {up:g}"
+
+
+def filtered(language: str, opened: str | None = None) -> str:
+    """The address of the newest board filtered to `language`, with the row of the repository `opened` opened when one
+    is given: '/?lang=C%2B%2B'. The language is its owner's to word, so every character of it is percent-encoded, a
+    '#' or a '&' among them, and it cannot end the address or reach past its own value (P5). The name is held by the
+    data contract to owner/name, and keeps its '/'."""
+    query = "lang=" + quote(language, safe="")
+    if opened:
+        query += "&open=" + quote(opened, safe="/")
+    return f"{address(BOARD)}?{query}"
 
 
 def in_month(day: str) -> str:
@@ -139,6 +162,9 @@ def languages(boards: list[dict]) -> Languages:
             told += f"and at least {lowest[1]:,} on {long_date(lowest[0])}."
         else:
             told += "and no board among them that ranked every band, to draw."
+        # The language's first row on the newest board by the rank its file gives, which the site does not make (B1).
+        ranked = [row for row in newest["rows"] if row.get("language") == language]
+        leading = min(ranked, key=lambda row: row["rank"], default=None)
         lines.append(
             Line(
                 language,
@@ -151,6 +177,9 @@ def languages(boards: list[dict]) -> Languages:
                 alone,
                 last,
                 told,
+                leading and filtered(language),
+                leading and (leading["rank"], leading["full_name"]),
+                leading and filtered(language, leading["full_name"]),
             )
         )
     unnamed = sum(1 for row in newest["rows"] if not row.get("language"))

@@ -1,11 +1,11 @@
-"""Languages: each language's count on the newest board, which the board's own filter shows. Sentence 50 of the owner's
-tests."""
+"""Languages: each language's count on the newest board, which the board's own filter shows, and where a language and
+the repository that leads it lead. Sentences 50 and 51 of the owner's tests."""
 
 import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import Scenario, heading, number, rows
+from owner_tests.scenario import Scenario, heading, names, number, reason, rows
 
 
 class TheLanguages(Scenario):
@@ -36,6 +36,38 @@ class TheLanguages(Scenario):
                 if count:
                     languages.select_option(label=language)
                     expect(rows(page)).to_have_count(count)
+
+    def test_following_a_language_or_the_repository_leading_it_opens_the_newest_board_on_it(self):
+        """Sentence 51. On Languages, the name of each language the newest board lists leads to the newest board
+        with that language chosen in its Language filter, showing as many rows as Languages counts for it. The
+        repository Languages names for it under "Leading on the newest board" leads to the same board, with that
+        repository's row first among those shown, and opened."""
+        page = self.reader()
+        self.visit(page, "/languages/")
+        table = page.get_by_role("main").get_by_role("table").first
+        headings = [" ".join(words.split()) for words in table.get_by_role("columnheader").all_inner_texts()]
+        # The language is each row's header, and no cell, so a cell's place is its heading's less one.
+        counted, leading = headings.index("Newest board") - 1, headings.index("Leading on the newest board") - 1
+        led = []
+        for row in table.get_by_role("row").all()[1:]:
+            language = row.get_by_role("rowheader").get_by_role("link")
+            if language.count():
+                cells = row.get_by_role("cell")
+                leader = cells.nth(leading).get_by_role("link").inner_text().strip()
+                led.append((language.inner_text().strip(), number(cells.nth(counted).inner_text()), leader))
+        self.given(led, "the newest board lists no language that Languages lists")
+        for language, count, leader in led:
+            with self.subTest(language):
+                for link in (language, leader):
+                    self.visit(page, "/languages/")
+                    table = page.get_by_role("main").get_by_role("table").first
+                    table.get_by_role("link", name=link, exact=True).first.click()
+                    expect(page.get_by_role("combobox", name="Language")).to_have_value(language)
+                    expect(rows(page)).to_have_count(count)
+                # The leader is written "#<rank> <owner/name>", and its row is headed by the name alone.
+                name = leader.split(" ", 1)[1]
+                self.assertEqual(names(page)[0], name)
+                expect(reason(rows(page).first)).to_be_visible()
 
 
 if __name__ == "__main__":

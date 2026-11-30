@@ -465,3 +465,16 @@ of a run against a live site.
     repository on the newest board is one the filter does not offer.
 
 Sentence 50 came with #310, and reads a live site as it reads the made-up one.
+
+51. On Languages, the name of each language the newest board lists leads to
+    the newest board with that language chosen in its Language filter,
+    showing as many rows as Languages counts for it, and the repository
+    Languages names as leading it leads to the same board, with that
+    repository's row first among those shown, and opened.
+    `test_following_a_language_or_the_repository_leading_it_opens_the_newest_board_on_it`
+
+    It does not claim the link of a language's count, how a language is
+    written into the address, the leader of a language the newest board does
+    not list, or the page on a phone, which the agents' tests hold.
+
+Sentence 51 came with #375, and reads a live site as it reads the made-up one.
