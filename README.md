@@ -67,6 +67,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its baseline against its recent pace, with every one in a table |
+| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, and `/baseline/` carry a `lastmod`, the time a board day's file was published, the newest's for the three that show the newest board. `/how-it-works/` carries none, since its text changes only with the site (#170) |
@@ -84,7 +85,7 @@ design note). The build writes these pages, which `PAGES` in
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day |
 
 Each board's page links to the board day before it and the board day after
-it, and the site's bar on every page links to History, Baseline, How it works, and
+it, and the site's bar on every page links to History, Baseline, Languages, Search, How it works, and
 "For agents", which is `/for-agents/`. The addresses of the pages are the earlier site's, so a link to one of its
 board days still leads to that board day on the live site. The addresses that came with the agent route are not the
 earlier site's: `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/repos.tsv`, each board's `board.md` and `board.json`, and
@@ -153,7 +154,7 @@ What every page holds to, each checked by a test in `tests/`:
 - **One script, the site's own.** Every page carries one script,
   `sitebuild/templates/site.js`, written in the page, made of the parts it
   uses: the theme, on every page; the notice of an old board, on every board
-  day's page, the root among them, History, and Baseline; a board's filters
+  day's page, the root among them, History, Baseline, and Languages; a board's filters
   and opened rows, on a board with rows; and the chart's readout, on Baseline.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
@@ -328,10 +329,13 @@ in the `<head>`, so a kept choice applies before the page is first drawn.
 Without the script the switch is not shown and the site follows the browser.
 
 **The site's bar.** On every page: the mark and "Rising Repos", which links to
-the newest board; History, Baseline, and How it works, the one the page is
+the newest board; History, Baseline, Languages, Search, and How it works, the one the page is
 marked `aria-current`; "For agents", the page that says what `/llms.txt` says; and the theme switch.
 On a phone the links take a line of their own under the name. The links are
-12 px apart, so that four of them fit within a 320 px phone (#178). Baseline's name is `BASELINE_NAME` in
+12 px apart, so that four of them fit within a 320 px phone (#178). With
+Languages, the sixth (#310), they are 357 px wide before the gaps between them,
+and a 390 px phone has 358 px for them, so there, as already at 360 px and
+below, they take two lines. Baseline's name is `BASELINE_NAME` in
 `sitebuild/__init__.py`, so that renaming the page is one change.
 
 **The day bar.** Under the site's bar, a bar that stays at the top of the
@@ -828,6 +832,31 @@ the script words it from the months the build writes into the page from
 a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name, as for one renamed since, opens no row
 and loads at its top (#308).
+
+**Languages.** At `/languages/` (#310), under a day bar that leads back to the
+newest board, as History's does: a title block, whose opening line names the 30
+days it covers and says that a repository's language is the one GitHub named
+for it on that board day, then Baseline's table, 680 px at most, of the ten
+languages with the most repositories on the boards of those days, the most
+first. A row gives the language, at 500; its line; its highest count; its
+count on the newest board; and its change from the board 7 days before, "+5",
+"−2", or "0", which a screen reader hears with the count and the board day it
+is measured from. The line is an SVG the build draws, 36 px tall, stretched to
+its column as Baseline's chart is, with a stroke that keeps its width: 1.5 px
+in `--text-2`, and the newest board's count a dot in `--text`, so that a
+count of a language takes no hue (P8). Each language's line has its own scale,
+from 0 at its foot to its highest count at its top, which its row gives, so
+that a language of 15 shows its moves as plainly as one of 90. A day with no
+board, and a board that held a star band back or listed no repository, are a
+gap in the line, a board alone between two gaps a dot, and no change is told
+across one, so that a hold never reads as a fall (B3). Each line is an image
+named in words: the language, its count on the newest board, and its highest
+and lowest counts with the first board day of each (P13). Under the table,
+notes in the quiet aside's type say what the scale and a gap are, which board
+a change is measured from or why none is told, and how many of the newest
+board's repositories had no language GitHub named, which are left out. In
+forced colours the line takes the text's colour. Below 768 px a column's
+heading may take two lines, so that the table fits a 390 px phone.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a

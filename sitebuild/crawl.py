@@ -11,6 +11,7 @@ from sitebuild.paths import (
     DAYS,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    LANGUAGES,
     SEARCH,
     SITE,
     address,
@@ -40,13 +41,18 @@ def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
     site, by its whole address with the closing slash, since that is the address the site answers 200 at.
 
     A board day's entry carries the time its file was published, which is when its page last changed. The root,
-    History, and Baseline show the newest board, so they carry its time. Search, How it works, and For agents carry
-    none: their text changes only with the site, and a `lastmod` that the build made up would tell a crawler nothing
-    true (#170, #242). A month's page carries the time its last board was published, after which it does not
-    change (#320). `boards` and `months` are newest first, as the data's index lists them.
+    History, Baseline, and Languages (#310) show the newest board, so they carry its time. Search, How it works,
+    and For agents carry none: their text changes only with the site, and a `lastmod` that the build made up would
+    tell a crawler nothing true (#170, #242). A month's page carries the time its last board was published, after
+    which it does not change (#320). `boards` and `months` are newest first, as the data's index lists them.
     """
     newest = boards[0]["published_at"]
-    entries = [(address(""), newest), (address(DAYS), newest), (address(BASELINE), newest)]
+    entries = [
+        (address(""), newest),
+        (address(DAYS), newest),
+        (address(BASELINE), newest),
+        (address(LANGUAGES), newest),
+    ]
     entries += [(address(SEARCH), None), (address(HOW_IT_WORKS), None), (address(FOR_AGENTS), None)]
     entries += [(day_address(board["board_day"]), board["published_at"]) for board in boards]
     entries += [(month_address(month.month), month.published_at) for month in months]

@@ -1,6 +1,7 @@
 {# The Baseline page: the chart, and every repository in it as a table. A month's page lists its repositories in the
-   same table, each with its description under its name (#320). #}
-{% if template in ("baseline.html", "month.html") %}
+   same table, each with its description under its name (#320), and Languages its languages, each with its line
+   (#310). #}
+{% if template in ("baseline.html", "month.html", "languages.html") %}
 .figures { margin-top: 40px; }
 .figures h2 { padding-bottom: 12px; font-size: 20px; font-weight: 500; }
 .numbers { width: 100%; border-collapse: collapse; font-size: 14px; }

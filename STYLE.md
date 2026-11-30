@@ -50,6 +50,7 @@ a page that already does the nearest job, and build from it.
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |
+| A count over many days, beside its figures | A language's line on Languages: an SVG in a column of Baseline's table, 36 px tall, stretched to the column, a stroke of 1.5 px in `--text-2` that keeps its width, the newest point a dot in `--text`, its own scale from 0 to its highest, which a figure in its row gives, and a gap where a day has nothing to count (#310) | `.langs .line` |
 | A table of figures with more columns than a phone has room for | An opened row's table of the boards it was on: below 768 px each of its rows is stacked, and each figure is under its column's heading | `.more-days` |
 | A quiet aside | A note under a chart or a table | `.note` |
 | Words for a screen reader alone | | `.sr` |

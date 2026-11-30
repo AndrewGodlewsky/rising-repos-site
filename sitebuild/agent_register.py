@@ -10,6 +10,10 @@ board, by a parameter that `/llms.txt` documents (#180).
 
 PACE_FIGURES = "agent copy: pace"
 MONTH_COPY = "llms.txt: Boards as text"
+LANGUAGE_COUNTS = (
+    "none: its figures are counts of each board's rows by their language, which each row of the agent copy gives, so"
+    " an agent counts them itself"
+)
 
 REGISTER: dict[str, dict[str, str]] = {
     "column": {
@@ -34,6 +38,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Boards": MONTH_COPY,
         "Best rank": MONTH_COPY,
         "Stars": MONTH_COPY,
+        # Languages (#310), whose figures are counts of the rows of the boards of the last 30 days by their language.
+        "Last 30 days": LANGUAGE_COUNTS,
+        "Highest": LANGUAGE_COUNTS,
+        "Newest board": LANGUAGE_COUNTS,
+        "In a week": LANGUAGE_COUNTS,
     },
     "filter": {
         "kinds": "agent copy: new",
@@ -63,6 +72,7 @@ REGISTER: dict[str, dict[str, str]] = {
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",
         "baseline/index.html": "none: its figures are the pace that each row of the agent copy gives",
+        "languages/index.html": LANGUAGE_COUNTS,
         "404.html": "none: it answers an address that holds no page, and holds nothing to read",
     },
 }

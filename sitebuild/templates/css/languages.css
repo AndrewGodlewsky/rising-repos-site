@@ -1,0 +1,25 @@
+{# Languages (/languages/, #310): scoped to languages.html, so that no other page carries its bytes. It uses Baseline's
+   table, with each language's line in a column of its own. A language's name is at least 6em wide, so that
+   "TypeScript" keeps one line on a phone, and a longer one breaks anywhere, as Baseline's names do, to fit. The table
+   keeps a measure, so that a line is a small drawing beside its figures and not a band across a wide screen. The line is in the second ink and the newest
+   board's point in the ink: a count of a language is no repository's gain, so it takes no hue (P8). Its SVG
+   stretches to its cell, and its stroke keeps its width, as Baseline's chart does. A gap in a line is a day with no
+   board, or a board that ranked fewer than every band. In forced colours the line takes the text's colour, since a
+   stroke keeps the colour it was given (P16). #}
+{% if template == "languages.html" %}
+.langs { max-width: 680px; }
+.langs th, .langs td { vertical-align: middle; }
+.langs .line { width: 100%; min-width: 80px; }
+.langs .line svg { display: block; width: 100%; height: 36px; overflow: visible; }
+.langs .line path { fill: none; stroke: var(--text-2); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.langs .line path.alone { stroke-width: 4px; }
+.langs .line path.last { stroke: var(--text); stroke-width: 5px; }
+.langs tbody th { min-width: 6em; font-weight: 500; }
+{# A heading keeps one line where there is room for it, and on a phone takes two. #}
+@media (min-width: 768px) {
+  .langs thead th { white-space: nowrap; }
+}
+@media (forced-colors: active) {
+  .langs .line path { stroke: CanvasText; }
+}
+{% endif %}

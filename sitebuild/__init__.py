@@ -17,7 +17,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from sitebuild import agent_copy, crawl, months, repo_list, share
+from sitebuild import agent_copy, crawl, languages, months, repo_list, share
 from sitebuild.charts import LABELLED, TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.formatting import (
@@ -88,6 +88,7 @@ from sitebuild.paths import (
     DESCRIBED_FORMULA,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    LANGUAGES,
     MONTH,
     NOT_FOUND,
     PAGES,
@@ -118,6 +119,7 @@ __all__ = [
     "HISTORY_WINDOW",
     "HOW_IT_WORKS",
     "LABELLED",
+    "LANGUAGES",
     "MADE_LATE",
     "MINUS",
     "MONTH",
@@ -282,6 +284,7 @@ def _render_environment() -> Environment:
         repositories=repositories,
         day_address=day_address,
         month_address=month_address,
+        in_month=languages.in_month,
         why=why,
         growth=growth,
         per_day=per_day,
@@ -312,6 +315,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "newest": boards[0],
         "days_address": address(DAYS),
         "search_address": address(SEARCH),
+        "languages_address": address(LANGUAGES),
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
         "new_untold": NEW_UNTOLD,
@@ -428,6 +432,8 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
     yield HOW_IT_WORKS, HOW_IT_WORKS, {"described": DESCRIBED_FORMULA, "bands": bands, "breakout_band": breakout_band}
     yield FOR_AGENTS, FOR_AGENTS, {}
     yield BASELINE, BASELINE, {"board": boards[0], "chart": pace_chart(boards[0]["rows"])}
+    # How many repositories of each of the main languages were on each board of the last 30 days (#310).
+    yield LANGUAGES, LANGUAGES, {"counted": languages.languages(boards), "days": languages.DAYS}
     yield (
         SEARCH,
         SEARCH,

@@ -20,6 +20,7 @@ from sitebuild import (
     DAYS,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    LANGUAGES,
     MONTH,
     NOT_FOUND,
     PAGES,
@@ -85,6 +86,7 @@ class TheBuild(BuildTest):
                     HOW_IT_WORKS,
                     FOR_AGENTS,
                     BASELINE,
+                    LANGUAGES,
                     SEARCH,
                     NOT_FOUND,
                     board_day_page(NEWEST),
@@ -108,7 +110,8 @@ class TheBuild(BuildTest):
             ),
         )
         self.assertEqual(
-            set(PAGES), {BOARD, DAYS, HOW_IT_WORKS, FOR_AGENTS, BASELINE, SEARCH, NOT_FOUND, BOARD_DAY, MONTH}
+            set(PAGES),
+            {BOARD, DAYS, HOW_IT_WORKS, FOR_AGENTS, BASELINE, LANGUAGES, SEARCH, NOT_FOUND, BOARD_DAY, MONTH},
         )
 
     def test_the_board_shows_the_latest_board_day_which_is_the_first_in_the_index(self):
@@ -188,6 +191,7 @@ class TheBuild(BuildTest):
         current = {
             DAYS: "/days/",
             BASELINE: "/baseline/",
+            LANGUAGES: "/languages/",
             SEARCH: "/search/",
             HOW_IT_WORKS: "/how-it-works/",
             FOR_AGENTS: "/for-agents/",
@@ -201,6 +205,7 @@ class TheBuild(BuildTest):
                         ("/", "Rising Repos"),
                         ("/days/", "History"),
                         ("/baseline/", "Baseline"),
+                        ("/languages/", "Languages"),
                         ("/search/", "Search"),
                         ("/how-it-works/", "How it works"),
                         ("/for-agents/", "For agents"),

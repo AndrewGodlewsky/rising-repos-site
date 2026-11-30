@@ -1,0 +1,323 @@
+"""Languages: how many repositories of each language were on each board of the last 30 days (#310).
+
+The board's Language filter shows one board's rows of a language, and no page said whether a language was having a
+moment. These build boards of their own, a board a day with the languages each test needs, and read the page the build
+writes at /languages/: its rows, the change each gives from the board a week before, and each language's line.
+"""
+
+import json
+import re
+import shutil
+from datetime import date, timedelta
+
+from helpers import EXAMPLE, ROOT, BuildTest, read_json, write_json
+
+from sitebuild import DAYS, LANGUAGES, MINUS, address
+
+NEWEST = "2026-11-30"
+"""The newest board day of the boards these tests write."""
+
+HELD = {
+    "state": "held",
+    "holds": [{"least_stars": 1000, "most_stars": 2999}],
+    "missed_stars": [{"least_stars": 2006, "most_stars": 2051}],
+}
+"""What a board's file says when it holds a star band back, as the example's newest board says it."""
+
+EMPTY = {"state": "empty", "rows": []}
+"""What a board's file says when no repository rose."""
+
+
+def before(days: int, newest: str = NEWEST) -> str:
+    """The board day `days` days before `newest`."""
+    return (date.fromisoformat(newest) - timedelta(days=days)).isoformat()
+
+
+class LanguagesTest(BuildTest):
+    def write_boards(self, boards: dict[str, list[str | None] | dict]) -> None:
+        """Write one board for each board day of `boards`, in place of the example's, each made from the example's
+        newest board, ranked from 1 and published the day after it. A board's value is the language of each of its
+        rows, in order, or what its file says beyond them, such as `HELD` with `rows` among them."""
+        template = read_json(EXAMPLE / "boards" / "days" / "2026-11-09" / "daily.json")
+        row = next(row for row in template["rows"] if row.get("language"))
+        shutil.rmtree(self.data / "boards" / "days")
+        entries = []
+        github_id = 1
+        for day, said in sorted(boards.items(), reverse=True):
+            said = {"rows": said} if isinstance(said, list) else said
+            rows = []
+            for rank, language in enumerate(said.get("rows", []), 1):
+                rows.append({**row, "rank": rank, "github_id": github_id, "full_name": f"example/r{github_id}"})
+                rows[-1]["language"] = language
+                github_id += 1
+            following = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+            board = {
+                **template,
+                "state": "rows",
+                "holds": [],
+                "missed_stars": [],
+                **said,
+                "board_day": day,
+                "rows": rows,
+                "daily_job_started_at": f"{following}T00:28:44Z",
+                "published_at": f"{following}T00:41:07Z",
+            }
+            write_json(self.board_file(day), board)
+            entries.append({"board_day": day, "row_count": len(rows)})
+        write_json(self.index, {**read_json(self.index), "board_days": entries})
+
+    def languages(self):
+        """The built Languages page."""
+        return self.build_pages()[LANGUAGES]
+
+    def table(self, page):
+        """The table of the languages: the first in the page's main part."""
+        return page.one("main").all("table")[0]
+
+    def lines(self, page) -> list[dict[str, str]]:
+        """Each row of the table, in order, as what each column gives, by its heading, with the line's drawing under
+        "Last 30 days" and the language under "Language"."""
+        table = self.table(page)
+        headings = [th.text() for th in table.all("thead")[0].all("th")]
+        found = []
+        for tr in table.all("tbody")[0].all("tr"):
+            cells = [cell for cell in tr.children if not isinstance(cell, str) and cell.tag in ("th", "td")]
+            found.append(dict(zip(headings, cells, strict=True)))
+        return found
+
+    def shown(self, page) -> list[tuple[str, str]]:
+        """Each row's language and its count on the newest board, in order."""
+        return [(line["Language"].text(), line["Newest board"].text()) for line in self.lines(page)]
+
+    def note(self, page) -> str:
+        """What the page says round its table, in its opening and its notes."""
+        return " ".join(
+            element.text()
+            for element in page.one("main").all()
+            if element.tag == "p" and ({"lede", "note"} & set(element.classes()))
+        )
+
+
+def seen(element) -> str:
+    """What a reader sees of an element: its text without what is there for a screen reader alone."""
+    parts = []
+    for child in element.children:
+        if isinstance(child, str):
+            parts.append(child)
+        elif "sr" not in child.classes():
+            parts.append(seen(child))
+    return " ".join("".join(parts).split())
+
+
+def week(newest: list[str | None], week_before: list[str | None] | dict) -> dict:
+    """Boards for a test of the change in a week: the newest and the board 7 days before it."""
+    return {NEWEST: newest, before(7): week_before}
+
+
+class TheWayThere(LanguagesTest):
+    def test_history_links_to_languages_from_its_opening(self):
+        history = self.build_pages()[DAYS]
+        (head,) = [element for element in history.one("main").all("div") if "head" in element.classes()]
+        self.assertIn(address(LANGUAGES), [a.attrs.get("href") for a in head.all("a")])
+
+
+class TheLanguages(LanguagesTest):
+    def test_it_names_its_30_days_and_says_a_language_is_as_github_named_it_that_board_day(self):
+        """The 30 days end on the newest board day, 30 November, and so begin on 1 November. A board from before them
+        is not counted: Java, on 31 October alone, is not listed."""
+        self.write_boards({NEWEST: ["Rust"], "2026-11-01": ["Rust"], "2026-10-31": ["Java"]})
+        page = self.languages()
+        self.assertEqual(page.one("h1").text(), "Languages")
+        self.assertIn("of the last 30 days, from 1 November 2026 to 30 November 2026", self.note(page))
+        self.assertIn("as GitHub named each repository's language on its board day", self.note(page))
+        self.assertEqual([language for language, _ in self.shown(page)], ["Rust"])
+
+    def test_it_lists_the_ten_languages_with_the_most_repositories_most_first_with_the_newest_count(self):
+        """Over the boards of the 30 days, twelve languages: A has 6, B 5, C to J 4 each, and K and L 1 each. C to J
+        tie, and go by name; K and L are the eleventh and the twelfth, and are not listed. B has 0 on the newest board
+        and is still listed, with its 0, as is the held board's G, which the held board counts."""
+        newest = ["A", "A", "C", "D", "E", "F", "H", "I", "J", "K", "L"]
+        older = ["A", "A", "A", "B", "B", "B", "B", "B", "C", "C", "C", "D", "D", "D", "E", "E", "E", "F", "F", "F"]
+        held = {**HELD, "rows": ["A", "G", "G", "G", "G", "H", "H", "H", "I", "I", "I", "J", "J", "J"]}
+        self.write_boards({NEWEST: newest, before(1): older, before(2): held})
+        self.assertEqual(
+            self.shown(self.languages()),
+            [
+                ("A", "2"),
+                ("B", "0"),
+                ("C", "1"),
+                ("D", "1"),
+                ("E", "1"),
+                ("F", "1"),
+                ("G", "0"),
+                ("H", "1"),
+                ("I", "1"),
+                ("J", "1"),
+            ],
+        )
+
+    def test_a_repository_with_no_language_is_no_line_and_the_page_says_how_many_the_newest_had(self):
+        self.write_boards({NEWEST: ["Go", None, None, None], before(1): [None, "Go"]})
+        page = self.languages()
+        self.assertEqual(self.shown(page), [("Go", "1")])
+        self.assertIn(
+            "3 repositories on the newest board had no language that GitHub named, and are left out.", self.note(page)
+        )
+
+
+class TheChange(LanguagesTest):
+    def change(self, page) -> list[tuple[str, str, str]]:
+        """Each row's language, the change it shows in a week, and what a screen reader hears of it."""
+        return [
+            (line["Language"].text(), seen(line["In a week"]), line["In a week"].heard()) for line in self.lines(page)
+        ]
+
+    def test_the_change_is_the_newest_count_less_the_count_7_days_before_signed_as_the_site_signs(self):
+        """Python rose from 1 to 3, Go fell from 3 to 1, and Rust stayed at 1. The board of the day after the week
+        before, with 9 of Python, is not the one measured from."""
+        newest = ["Python", "Python", "Python", "Go", "Rust"]
+        week_before = ["Python", "Go", "Go", "Go", "Rust"]
+        self.write_boards({**week(newest, week_before), before(6): ["Python"] * 9})
+        page = self.languages()
+        self.assertEqual(
+            self.change(page),
+            [
+                ("Python", "+2", "+2 from 1 on 23 November 2026"),
+                ("Go", f"{MINUS}2", f"{MINUS}2 from 3 on 23 November 2026"),
+                ("Rust", "0", "0 from 1 on 23 November 2026"),
+            ],
+        )
+        self.assertIn(
+            "In a week is the newest board's count less the count on the board of 23 November.", self.note(page)
+        )
+
+    def test_with_no_whole_board_7_days_before_or_on_the_newest_no_change_is_told_and_it_says_why(self):
+        newest, other = ["Python", "Python", "Go"], ["Python", "Python", "Go"]
+        cases = {
+            "No board was published for 23 November, so no change in a week is told.": {
+                NEWEST: newest,
+                before(6): other,
+                before(8): other,
+            },
+            "The board of 23 November held some star bands back, so no change in a week is told.": week(
+                newest, {**HELD, "rows": other}
+            ),
+            "The board of 23 November listed no repository, so no change in a week is told.": week(newest, EMPTY),
+            "The newest board holds some star bands back, so no change in a week is told.": {
+                NEWEST: {**HELD, "rows": newest},
+                before(7): other,
+            },
+        }
+        for said, boards in cases.items():
+            with self.subTest(said):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.write_boards(boards)
+                page = self.languages()
+                self.assertIn(said, self.note(page))
+                self.assertEqual(self.change(page), [("Python", "—", "No change told"), ("Go", "—", "No change told")])
+
+
+POINT = re.compile(r"([ML])(-?[\d.]+) (-?[\d.]+)")
+
+
+def drawn(path: str) -> list[list[tuple[float, float]]]:
+    """A line's path as its runs: each run a list of the points it joins, a run of one point a dot."""
+    runs: list[list[tuple[float, float]]] = []
+    for move, x, y in POINT.findall(path.replace("h0", "")):
+        if move == "M":
+            runs.append([])
+        runs[-1].append((float(x), float(y)))
+    return runs
+
+
+class TheLine(LanguagesTest):
+    def line_of(self, page, language: str):
+        (line,) = [line for line in self.lines(page) if line["Language"].text() == language]
+        return line
+
+    def test_each_line_runs_by_date_from_0_to_its_highest_with_a_gap_where_no_whole_board_is(self):
+        """Over the 30 days, 1 to 30 November, a day is 100 / 29 of the line across. Rust has 4 on its highest board,
+        so 4 is the line's top, at 0, and 0 its foot, at 100. The board of 2 November held a band back, 4 November
+        listed nothing, and 7 November had no board: each leaves a gap, and the board of 3 November, alone between
+        two of them, is a dot."""
+        boards = {
+            "2026-11-01": ["Rust", "Rust"],
+            "2026-11-02": {**HELD, "rows": ["Rust"]},
+            "2026-11-03": ["Rust", "Rust", "Rust", "Rust"],
+            "2026-11-04": EMPTY,
+            "2026-11-05": ["Rust", "Rust", "Rust"],
+            "2026-11-06": ["Go"],
+            "2026-11-08": ["Rust"],
+            NEWEST: ["Rust", "Rust"],
+        }
+        self.write_boards(boards)
+        page = self.languages()
+        line = self.line_of(page, "Rust")
+        self.assertEqual(seen(line["Highest"]), "4")
+        paths = [path.attrs["d"] for path in line["Last 30 days"].all("path") if "last" not in path.classes()]
+
+        def at(day: int, count: int) -> tuple[float, float]:
+            return (round((day - 1) * 100 / 29, 2), round(100 - count * 100 / 4, 2))
+
+        self.assertEqual(
+            sorted(run for path in paths for run in drawn(path)),
+            [[at(1, 2)], [at(3, 4)], [at(5, 3), at(6, 0)], [at(8, 1)], [at(30, 2)]],
+        )
+        self.assertIn(
+            "A day with no board, and a board that held a star band back or listed no repository, leave a gap.",
+            self.note(page),
+        )
+        self.assertIn(
+            "Each line runs from 0, at its foot, to the language's highest count, at its top.", self.note(page)
+        )
+
+    def test_a_screen_reader_hears_each_lines_newest_highest_and_lowest_counts_with_their_days(self):
+        """Rust's highest, 4, was first on 3 November and again on 5 November, and its lowest, 1, on 2 November and
+        on 30 November: each is told on its first day."""
+        self.write_boards(
+            {
+                "2026-11-02": ["Rust"],
+                "2026-11-03": ["Rust"] * 4,
+                "2026-11-05": ["Rust"] * 4,
+                NEWEST: ["Rust"],
+            }
+        )
+        cell = self.line_of(self.languages(), "Rust")["Last 30 days"]
+        (svg,) = cell.all("svg")
+        self.assertEqual(svg.attrs["role"], "img")
+        (name,) = [element for element in cell.all() if element.attrs.get("id") == svg.attrs["aria-labelledby"]]
+        self.assertEqual(
+            name.text(),
+            "Rust on the boards of the last 30 days: 1 on the newest, at most 4 on 3 November 2026, and at least 1 on"
+            " 2 November 2026.",
+        )
+
+
+class TheBoardsOfNovember(LanguagesTest):
+    def test_built_to_28_november_it_gives_the_counts_and_changes_since_21_november(self):
+        """The issue's counts, from the boards of 21 and 28 November 2026 in site-data/: Python 75 and then 80,
+        TypeScript 38 and 50, Rust 21 and 27, JavaScript 24 and 22, and Go 10 and 15. The build is given those
+        boards and the six between them, so that 28 November is the newest."""
+        published = ROOT / "site-data"
+        days = [before(back, "2026-11-28") for back in range(8)]
+        shutil.rmtree(self.data)
+        shutil.copytree(published / "contract", self.data / "contract")
+        for day in days:
+            shutil.copytree(published / "boards" / "days" / day, self.data / "boards" / "days" / day)
+        index = json.loads((published / "boards" / "index.json").read_text(encoding="utf-8"))
+        index["board_days"] = [entry for entry in index["board_days"] if entry["board_day"] in days]
+        write_json(self.index, index)
+        page = self.languages()
+        shown = {
+            line["Language"].text(): (line["Newest board"].text(), seen(line["In a week"])) for line in self.lines(page)
+        }
+        self.assertEqual(
+            {language: shown[language] for language in ("Python", "TypeScript", "Rust", "JavaScript", "Go")},
+            {
+                "Python": ("80", "+5"),
+                "TypeScript": ("50", "+12"),
+                "Rust": ("27", "+6"),
+                "JavaScript": ("22", f"{MINUS}2"),
+                "Go": ("15", "+5"),
+            },
+        )

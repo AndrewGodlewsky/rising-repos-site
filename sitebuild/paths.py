@@ -15,6 +15,7 @@ HOW_IT_WORKS = "how-it-works/index.html"
 FOR_AGENTS = "for-agents/index.html"
 BASELINE = "baseline/index.html"
 SEARCH = "search/index.html"
+LANGUAGES = "languages/index.html"
 MONTH = "months/{month}/index.html"
 BASELINE_NAME = "Baseline"
 """The Baseline page's name, as the site's bar and the page's own strip show it: change it here to rename the page."""
@@ -33,6 +34,7 @@ PAGES = {
     FOR_AGENTS: "for-agents.html",
     BASELINE: "baseline.html",
     SEARCH: "search.html",
+    LANGUAGES: "languages.html",
     MONTH: "month.html",
     NOT_FOUND: "not-found.html",
 }
@@ -46,9 +48,11 @@ PAGES = {
 - `HOW_IT_WORKS` draws how the boards are ranked as one flow diagram of the checks a repository goes through, for
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
 - `BASELINE` draws each repository on the newest board by its baseline against its recent pace, and lists them.
+- `LANGUAGES` draws how many repositories of each of the main languages were on each board of the last 30 days,
+  with each one's count on the newest board and its change from the board a week before (#310).
 - `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
   and the five languages with the most repositories that month (#320). History links each one.
-- Every page links to the list, to Baseline, and to How it works from the site's bar.
+- Every page links to the list, to Baseline, to Languages, and to How it works from the site's bar.
 - Cloudflare Pages answers an address that holds no page with `NOT_FOUND` and the status 404. A site with no
   404.html at its root is taken for a single-page app, and every such address gets the root page and the
   status 200.

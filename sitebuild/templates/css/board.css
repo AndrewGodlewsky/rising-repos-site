@@ -222,7 +222,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .about .lines strong { color: var(--text); font-weight: 500; }
 {% endif %}
 
-{% if filtering or template in ("baseline.html", "not-found.html") %}
+{% if filtering or template in ("baseline.html", "not-found.html", "languages.html") %}
 .message { max-width: 640px; padding: 32px 0; border-top: 1px solid var(--line); }
 .message-title { font-size: 20px; font-weight: 500; }
 .message p + p { margin-top: 8px; color: var(--text-2); }

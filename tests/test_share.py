@@ -9,7 +9,18 @@ from io import BytesIO
 from helpers import BuildTest, read_json
 from PIL import Image
 
-from sitebuild import BASELINE, BOARD, DAYS, FOR_AGENTS, HOW_IT_WORKS, NOT_FOUND, SEARCH, board_day_page, share_lines
+from sitebuild import (
+    BASELINE,
+    BOARD,
+    DAYS,
+    FOR_AGENTS,
+    HOW_IT_WORKS,
+    LANGUAGES,
+    NOT_FOUND,
+    SEARCH,
+    board_day_page,
+    share_lines,
+)
 from sitebuild.share import HEIGHT, WIDTH
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -56,6 +67,7 @@ class TheCard(BuildTest):
                 HOW_IT_WORKS,
                 FOR_AGENTS,
                 BASELINE,
+                LANGUAGES,
                 SEARCH,
                 NOT_FOUND,
                 board_day_page(NEWEST),
