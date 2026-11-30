@@ -8,7 +8,7 @@ words each figure as the page's own cells word it."""
 
 import unittest
 
-from helpers import BuildTest, read_json
+from helpers import BuildTest, read_json, write_json
 
 from sitebuild import (
     BOARD,
@@ -396,6 +396,112 @@ class New(Boards):
         self.earlier([{**rows[1], "full_name": "octocat/Spork-Knife"}, rows[2]])
         page = self.build_pages()[BOARD]
         self.assertEqual([row.attrs["data-o"] for row in page.rows()], ["1", "2", "2", "1", "1"])
+
+
+OLDEST = "2026-11-07"
+
+
+def made_up_moves(test: BuildTest, newest: dict | None = None, **older) -> list[dict]:
+    """Write the made-up boards of a move (#309) into `test`'s copy of the example, and give the newest board's rows,
+    which keep their ranks: on the oldest board, 7 November, Spoon-Knife is first and Hello-World second; on the board
+    before the newest, 8 November, text-beyond-ascii is first, Spoon-Knife second, and markup-in-description third,
+    with `older` for any other field of that board. So on the newest board markup-in-description climbed from #3 to
+    #1, Spoon-Knife kept #2, text-beyond-ascii fell from #1 to #3, Hello-World is back after a gap, and
+    no-description is New; and on 8 November Spoon-Knife fell from #1 to #2. The example's newest board holds a band
+    back, and a move is told only between two boards that ranked every band, so the newest here holds none, unless
+    `newest` gives it other fields."""
+    board = read_json(test.board_file())
+    rows = board["rows"]
+    test.write_board({**board, "state": "rows", "holds": [], "missed_stars": [], **(newest or {})})
+    template = read_json(test.board_file(OLDER))
+    for day, published, listed, fields in (
+        (OLDEST, "2026-11-08T00:38:52Z", [rows[1], rows[3]], {"state": "rows"}),
+        (OLDER, template["published_at"], [rows[2], rows[1], rows[0]], {"state": "rows", **older}),
+    ):
+        ranked = [{**row, "rank": rank} for rank, row in enumerate(listed, start=1)]
+        write_json(
+            test.board_file(day),
+            {**template, "board_day": day, "published_at": published, **fields, "rows": ranked},
+        )
+    entries = [{"board_day": NEWEST, "row_count": 5}, {"board_day": OLDER, "row_count": 3}]
+    entries.append({"board_day": OLDEST, "row_count": 2})
+    write_json(test.index, {**read_json(test.index), "board_days": entries})
+    return rows
+
+
+def moved(entry: dict) -> list | None:
+    """An opened row's move since the board day before, as its fact gives it, or None when it gives none."""
+    return next((fact for fact in entry["facts"] if fact[0].startswith("Since ")), None)
+
+
+class Moves(Boards):
+    """How each row moved since the board day before, which an opened row says first among its facts (#309)."""
+
+    def test_each_move_is_told_from_the_ranks_of_this_board_and_the_board_day_before(self):
+        """A climb and a fall give the places and the rank before, a row on the same rank says it kept its place,
+        and one that was off the board before but on an earlier one is back, with the last board day that listed it.
+        The move is the first fact, and its term names the board day before."""
+        made_up_moves(self)
+        self.build_pages()
+        entries = self.history()["rows"]
+        self.assertEqual(
+            [entry["facts"][0] for entry in entries[:4]],
+            [
+                ["Since 8 Nov 2026", "Up 2 places, from #3", "gain"],
+                ["Since 8 Nov 2026", "Kept its place"],
+                ["Since 8 Nov 2026", "Down 2 places, from #1", "loss"],
+                ["Since 8 Nov 2026", "Back after a gap, last listed 7 Nov 2026"],
+            ],
+        )
+
+    def test_a_new_row_says_nothing_of_a_move_once_opened(self):
+        """no-description is New on the newest board, and markup-in-description and text-beyond-ascii were New on
+        8 November: the New mark says what they are, and their facts add no move."""
+        made_up_moves(self)
+        self.build_pages()
+        self.assertIsNone(moved(self.history()["rows"][4]))
+        earlier = self.history(OLDER)["rows"]
+        self.assertEqual([moved(earlier[0]), moved(earlier[2])], [None, None])
+
+    def test_an_earlier_board_tells_its_moves_against_its_own_board_day_before(self):
+        made_up_moves(self)
+        self.build_pages()
+        self.assertEqual(moved(self.history(OLDER)["rows"][1]), ["Since 7 Nov 2026", "Down 1 place, from #1", "loss"])
+
+    def test_the_first_board_and_a_board_after_one_that_listed_nothing_tell_no_move(self):
+        """The example's board before the newest lists nothing, so no row of the newest was on it; and the first
+        board day has no board before it at all."""
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history()["rows"]], [None] * 5)
+        self.out.rename(self.out.with_name("dist-empty"))
+        made_up_moves(self)
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history(OLDEST)["rows"]], [None, None])
+
+    def test_a_row_missing_from_a_board_before_that_held_a_band_back_tells_no_move(self):
+        """A held board left whole bands off, so Hello-World, missing from it, may have been kept off rather than
+        off the board, and is not told back, as New is not told there."""
+        board = read_json(self.board_file())
+        made_up_moves(self, state="held", holds=board["holds"], missed_stars=board["missed_stars"])
+        self.build_pages()
+        self.assertIsNone(moved(self.history()["rows"][3]))
+
+    def test_a_row_on_both_boards_tells_no_climb_or_fall_when_the_board_before_held_a_band_back(self):
+        """A held board ranked only the rows of the bands it kept, so its ranks run over fewer rows than the board
+        after it ranks, and a rank on one set against a rank on the other would read the hold as a rise or a fall
+        (B3). Spoon-Knife, on both, says no move, and neither do the rows that would have climbed or fallen."""
+        board = read_json(self.board_file())
+        made_up_moves(self, state="held", holds=board["holds"], missed_stars=board["missed_stars"])
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history()["rows"][:3]], [None, None, None])
+
+    def test_a_board_that_holds_a_band_back_tells_no_climb_fall_or_kept_place(self):
+        """The same, the other way round: the newest board holds a band back, so its ranks run over fewer rows than
+        those of the board before, which held none."""
+        board = read_json(self.board_file())
+        made_up_moves(self, {"state": "held", "holds": board["holds"], "missed_stars": board["missed_stars"]})
+        self.build_pages()
+        self.assertEqual([moved(entry) for entry in self.history()["rows"][:3]], [None, None, None])
 
 
 if __name__ == "__main__":

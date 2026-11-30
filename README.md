@@ -176,14 +176,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  510,663 bytes, 39,337 under the limit; the root is 350,338, History 91,008,
+  510,701 bytes, 39,299 under the limit; the root is 350,376, History 91,008,
   Baseline 136,402, Search 61,808, How it works 70,943, For agents 51,746, the
   heaviest month's page, September 2026's, 72,259 (#320), and the not-found
   page 47,628, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 503,247 bytes, 46,753 under the limit. Those rows are invented because no
+  is 503,285 bytes, 46,715 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -192,7 +192,7 @@ What every page holds to, each checked by a test in `tests/`:
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
   28,551 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 490,388 bytes, 74,818 gzipped, for the
+  and figure of it written by the build: 505,891 bytes, 77,673 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
   Jinja comments, which no page carries. Markup added to a board's row is added
@@ -212,8 +212,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 147,086 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,914 under the budget, and a size measured on Windows reads about
+  2026 it came to 147,088 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,912 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -295,10 +295,10 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, and the spine, arrows, and branches of How it works' diagram: 5.22:1, 5.84:1 |
-| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, an opened card's edge, and on How it works "On the board" and the path a chosen example takes: 5.64:1, 9.01:1 |
+| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, an opened card's edge, and on How it works "On the board" and the path a chosen example takes, and an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
-| `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, and nothing else, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days: 6.73:1, 6.84:1 |
+| `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
 | `--shade-1` to `--shade-4` | `#eef2ee` to `#9fcbb0` | `#1b221d` to `#285e42` | History's ramp, by a board's count of repositories |
 
 The tints, `--accent-soft`, `--gain-soft`, and `--new-soft`, are the accent and
@@ -526,10 +526,11 @@ its thousands with commas.
 
 With the script, the first opening of a row fetches the board day's
 `history.json` once, and every row of the board then opens on the rest: the
-sum; its facts (its multiple, its gains over 7 and 30 days, its language, its
-licence, its star band, when it was created and last pushed to, its first
-board, a name it was listed under before, how many of the last boards it was
-on, and its best rank on them); a drawing of its stars day by day over the
+sum; its facts (its move since the board day before, its multiple, its gains
+over 7 and 30 days, its language, its licence, its star band, when it was
+created and last pushed to, its first board, a name it was listed under
+before, how many of the last boards it was on, and its best rank on them); a
+drawing of its stars day by day over the
 last 14 days against the dashed line of its usual pace, with the part of the
 two recent days above its own trend shaded, the shading's edge through the
 same daily counts as the line (#89), and what it gained named above the
@@ -555,6 +556,22 @@ caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
 script places them and writes no figure of its own. A fact the file does not give is left
 out, never guessed.
+
+The move comes first among the facts, under a term that names the board day
+before, "Since 27 Nov 2026", and compares the rank the same repository, by its
+GitHub id, had there with its rank now (#309): "Up 62 places, from #63" in
+the accent, "Down 1 place, from #7" in the red, "Kept its place", or, for a
+repository off that board and on an earlier one, "Back after a gap, last listed
+10 Nov 2026", both in the ink. It is in words, since the type holds an up
+arrow and no down one. A New row has its New mark and no move, and no row
+has one on the first board day, or when it is missing from a board before
+that held a band back or listed nothing, since it may have been kept off. A
+held board ranks only the rows of the bands it kept, so a climb, a fall, or a
+kept place is told only between two boards that ranked every band: across a
+hold, a rank on one set against a rank on the other would read the hold as a
+rise or a fall. A return makes no such comparison, so a held board still
+tells it. The owner chose that a closed row and a closed card show none of
+it, so it is in `history.json` alone, and adds nothing to a row's markup.
 
 Under them, an opened row ends with a part for the repository's owner: "A card
 for its README", the snippet to paste, and a button that copies it (#333). The

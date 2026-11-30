@@ -39,9 +39,10 @@ TEXT_ON_BACKGROUND = [
 ]
 """Each text colour the page sets, and each background it sets that text on:
 
-- the inks, and the accent (a gain, a rank of the top ten, a link under the pointer), on every surface;
+- the inks, and the accent (a gain, an opened row's move up, a rank of the top ten, a link under the pointer), on
+  every surface;
 - the red, for a loss: in the growth column on the page and on a row under the pointer, and in an opened row's
-  facts and table of days on its card;
+  facts, its move down among them, and table of days on its card;
 - the accent on its own tint over a control: a filter that is pressed;
 - amber, for New: the New button's count, and the New mark and a pressed New button on amber's tint;
 - the ink on the accent: a top-three rank, and a top-ten day of the 30-day strip;

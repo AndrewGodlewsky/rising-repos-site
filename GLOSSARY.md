@@ -142,6 +142,14 @@ Said of a repository whose name was on none of the boards before this one. It
 cannot be told on a board that follows one with a hold or with no rows.
 _Avoid_: first-time, fresh, debut
 
+**Move**:
+How a row's rank changed since the board day before, which its opened row
+says: up or down so many places, kept its place, or back after a gap. A New
+row has none, and so has a row missing from a board before that held a band
+back or listed nothing, which may have been kept off. A climb, a fall, or a
+kept place is told only between two boards that ranked every band.
+_Avoid_: movement badge, delta, change
+
 ### Getting a board onto the site
 
 **Publish**:

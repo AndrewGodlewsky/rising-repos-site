@@ -154,6 +154,9 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .fa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; align-content: start; }
 .fa dt { color: var(--text-3); font-size: 12px; }
 .fa dd { margin: 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+{# A row's move since the board day before, its first fact: a climb in the green, as a gain is, and a fall in the
+   red, by the rule for a loss above (#309). #}
+.fa dd.gain { color: var(--accent); }
 .more-wait { color: var(--text-3); }
 
 {# The opened row's drawings: its own pace against what it gained, and its stars over 30 days. #}
