@@ -18,6 +18,7 @@ from sitebuild import (
     BOARD,
     BOARD_DAY,
     DAYS,
+    DESCRIBED_FORMULA,
     FOR_AGENTS,
     HOW_IT_WORKS,
     LANGUAGES,
@@ -667,21 +668,46 @@ class TheBoardDays(BuildTest):
         self.assertIn("First board", older.text())
         self.assertIn("The board after, 9 Nov ›", older.text())
 
-    def test_a_boards_page_opens_with_one_sentence_that_says_what_the_board_is_and_its_board_day(self):
-        """A crawler's snippet and a visiting agent's first passage read the page's text, not its head (#153), so the
-        board says what it is before its notes and its rows, an empty board too (#314)."""
-        pages = self.build_pages()
-        for path, day in (
-            (BOARD, "9 November 2026"),
-            (board_day_page(NEWEST), "9 November 2026"),
-            (board_day_page(OLDER), "8 November 2026"),
-        ):
+    def test_no_pages_stylesheet_keeps_a_rule_for_the_boards_opening_sentence(self):
+        """The board's opening sentence, `.opening`, left its page (#331), and the rules that set it alone went with
+        it, in the board's styles and in the wider screen's."""
+        for path, page in self.build_pages().items():
             with self.subTest(path):
-                first = pages[path].one("main").all("p")[0]
-                self.assertEqual(
-                    first.text(),
-                    f"GitHub repositories gaining stars faster than their own pace predicts, ranked for {day}.",
-                )
+                styles = "".join(style.text() for style in page.all("style"))
+                self.assertEqual(re.findall(r"[^{}]*\.opening\b[^{}]*\{[^{}]*\}", styles), [])
+
+    def test_every_page_but_a_boards_opens_with_the_line_it_had_with_the_boards_opening_sentence(self):
+        """Only a board's opening sentence went (#331): each other page that opens with a line keeps it as it was, and
+        a month's page, which the example has none of, is held by `tests/test_months.py`."""
+        opening = {
+            path: [p.text() for p in page.one("main").all("p") if "lede" in p.classes()]
+            for path, page in self.build_pages().items()
+            if path not in (BOARD, board_day_page(NEWEST), board_day_page(OLDER))
+        }
+        self.assertEqual(
+            {path: lines for path, lines in opening.items() if lines},
+            {
+                NOT_FOUND: ["It may be a board day that was never published, or a link that was mistyped."],
+                BASELINE: [
+                    "Each of the 5 repositories on the board, placed by the pace it usually keeps, its baseline, "
+                    "against the pace of its last two days"
+                ],
+                DAYS: ["2 board days, newest first, from 8 November 2026 to 9 November 2026."],
+                FOR_AGENTS: [
+                    "GitHub repositories gaining stars faster than their own usual pace, ranked on a new board "
+                    "each day."
+                ],
+                HOW_IT_WORKS: [f"How formula version {DESCRIBED_FORMULA} ranks a board."],
+                LANGUAGES: [
+                    "How many repositories of each language were on each board of the last 30 days, from 11 October "
+                    "2026 to 9 November 2026, as GitHub named each repository's language on its board day."
+                ],
+                SEARCH: [
+                    "Find any repository that has been on a daily board by the words in its name or description, "
+                    "narrowed by language or recent board days."
+                ],
+            },
+        )
 
     def test_an_earlier_boards_page_says_so_and_links_to_the_newest(self):
         pages = self.build_pages()

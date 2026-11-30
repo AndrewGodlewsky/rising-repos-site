@@ -22,10 +22,6 @@
 </div>
 {% endblock %}
 {% block band %}
-{# What the board is, in one sentence before anything else in the page's main part. The title and the description are
-   in the head, which search engines read and no visiting agent is documented to keep (#153), so the words people
-   search for are said here too, where a crawler's snippet and an agent's first passage find them (#314). #}
-<p class="lede opening">GitHub repositories gaining stars faster than their own pace predicts, ranked for {{ board.board_day|long_date }}.</p>
 {# The notes that change how the board reads: an earlier board, a provisional ranking, bands held back, and
    repositories that could not be ranked. Each board that has one shows it here, in the open, above the rows. #}
 {% set notes %}

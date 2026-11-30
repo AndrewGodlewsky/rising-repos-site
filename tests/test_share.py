@@ -104,6 +104,32 @@ class TheTitles(BuildTest):
                 with self.subTest(path):
                     self.assertIn("GitHub repositories", page.one("title").text())
 
+    def test_each_boards_title_and_description_are_as_they_were_with_its_opening_sentence(self):
+        """The opening sentence left the board's main part, and its words stay in the head, where search engines
+        read them (#331)."""
+        what = "GitHub repositories gaining stars faster than their own pace predicts."
+        pages = self.build_pages()
+        for path, title, description in (
+            (
+                BOARD,
+                "Rising Repos: the daily board of rising GitHub repositories",
+                f"The newest daily board, 9 November 2026: {what}",
+            ),
+            (
+                board_day_page(NEWEST),
+                "Rising Repos: rising GitHub repositories for 9 November 2026",
+                f"The daily board for 9 November 2026: {what}",
+            ),
+            (
+                board_day_page(OLDER),
+                "Rising Repos: rising GitHub repositories for 8 November 2026",
+                f"The daily board for 8 November 2026: {what}",
+            ),
+        ):
+            with self.subTest(path):
+                self.assertEqual(pages[path].one("title").text(), title)
+                self.assertEqual(pages[path].meta("description"), [description])
+
 
 class TheCanonical(BuildTest):
     def test_the_root_declares_its_own_address_and_the_newest_board_days_page_its_own(self):

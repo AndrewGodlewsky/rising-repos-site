@@ -176,16 +176,16 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 29 November 2026, without
+  2026 (#184). Measured by `sitework weigh` on 30 November 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  510,737 bytes, 39,263 under the limit; the root is 350,412, History 91,275,
+  510,531 bytes, 39,469 under the limit; the root is 350,204, History 91,275,
   Baseline 136,438, Languages 61,547, Search 61,844, How it works 70,979, For
   agents 51,782, the heaviest month's page, September 2026's, 72,295 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 503,321 bytes, 46,679 under the limit. Those rows are invented because no
+  is 503,114 bytes, 46,886 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -213,9 +213,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 29 November
-  2026 it came to 147,098 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,902 under the budget, and a size measured on Windows reads about
+  zlib that packed them, so a change measures it there (#120). On 30 November
+  2026 it came to 147,030 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,970 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -365,20 +365,16 @@ it works' bars lead back to the newest board instead. The bar is 52 px tall,
 and 64 px from 768 px up, and `scroll-padding-top` clears it, and the column
 headings under it on a desktop.
 
-**The opening line.** Under the day bar, before anything else, a board's page
-says what the board is in one sentence: "GitHub repositories gaining stars
-faster than their own pace predicts, ranked for 28 November 2026." It is 24 px
-below the day bar, as the notes are. From 768 px up it is a page's opening
-line as STYLE.md sets one, `.lede` at 18 px, in two lines. On a phone 18 px
-took three lines above the rows, so there it is the body's 15 px, in two. A
-board's title and description are in the `<head>`, which search engines read
-and no visiting agent is documented to keep (#153), so the words people search
-for are said in the page's text too, where a crawler's snippet and an agent's
-first passage find them (#314). The root's title names no board day, "Rising
-Repos: the daily board of rising GitHub repositories", so that the address
-links from outside point at keeps one title; a board day's page keeps its day
-in its title, and every page but the not-found page names GitHub repositories
-in its own.
+**What a board says it is.** A board's page goes from the day bar straight on
+to its notes and its rows. A reader on a board knows what it lists from the
+site's name, the heading with the board day, and the columns, so a sentence
+under the bar that said what the board is only pushed the board down the page,
+and it was taken off (#331). Its words are in the page's title and
+description, which search engines read, in the feed's subtitle, and in the
+agent copy. The root's title names no board day, "Rising Repos: the daily
+board of rising GitHub repositories", so that the address links from outside
+point at keeps one title; a board day's page keeps its day in its title, and
+every page but the not-found page names GitHub repositories in its own (#314).
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
