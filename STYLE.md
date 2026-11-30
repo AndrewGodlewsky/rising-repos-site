@@ -171,7 +171,9 @@ Movement answers the reader's own pointer or key, and is short: 120 to 160 ms
 on `--ease`, for a colour, a background, or the turn of a row's chevron. The
 one longer change is the wash on the row that a press on Baseline's chart
 leads to, which fades over 400 ms. One rule at the end of the stylesheet turns
-all of it off for a reader who asked for less motion.
+all of it off for a reader who asked for less motion. The scroll that brings
+a row the reader opened into view is the browser's smooth scroll, and the
+script makes it one step for that reader (#357).
 
 ## What a part still has to do
 

@@ -253,7 +253,11 @@ class TheBoardsItWasOn(BuildTest):
             self.assertEqual(line.text_content(), BEFORE + " Every board day is in History.")
             link = line.get_by_role("link")
             self.assertEqual((link.text_content(), link.get_attribute("href")), ("History", "/days/"))
-            table, said = row.locator(".op table").bounding_box(), line.bounding_box()
+            # Both boxes are read in one frame, since the page may still be scrolling to the row it opened (#357).
+            table, said = line.evaluate(
+                "line => [line.closest('.op').querySelector('table'), line].map(part => part.getBoundingClientRect())"
+                ".map(box => ({y: box.top, height: box.height}))"
+            )
             self.assertGreaterEqual(said["y"], table["y"] + table["height"] - 0.5)
             page = row.page
             second = page.locator("table.chart > tbody > tr").nth(1)
