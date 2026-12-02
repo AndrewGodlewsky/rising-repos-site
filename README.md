@@ -661,8 +661,11 @@ predates the rows' numbers has no chevron, gain, or pace, and its card holds
 the rank, the name, the description, the language, and the stars. The cards of
 a line are of one height, so their lines of figures line up. A click on a card,
 or on its chevron, opens it as a row opens, and the opened card takes the whole
-width of the grid, with its edge in the accent, so that what it opens has the
-room it has in the list. Its table of the boards it was on is laid out as in
+width of the grid, with its edge in the accent. What it opens fills the card's
+inside, as its line of figures does, where an opened row's detail in the list
+stops at 960 px, under the Repository column: its facts keep their 280 px, and
+its drawings take the rest, about 140 px more than in the list at a 1440 px
+window (#386). Its table of the boards it was on is laid out as in
 the list, at every width: the cards' rules reach the board's own headings,
 body, and rows, and not those of a table inside an opened card (#266). The
 cards before it keep their places, which can leave the end of the line above it

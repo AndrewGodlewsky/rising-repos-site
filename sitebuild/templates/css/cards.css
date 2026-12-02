@@ -10,10 +10,13 @@
    rule its line of figures, which say again in words what the list's headings say. The drawing of its pace takes
    at most the width its column has (cqi), since a wide gain beside a wide count of stars leaves less than its
    64 px on a card of 280 px; its scale is up the card, where two rows compare, so a narrower one loses nothing. An opened card takes the whole
-   width of the grid, so what it opens has the room it has in the list, and its edge is in the accent, as its chevron
-   is. The rules reach the board's own headings, body, and rows as the table's children, so that the table of the
-   boards it was on, which an opened card holds, is laid out as in the list (#266). These rules are only on a board
-   with rows, which alone carries the switch. #}
+   width of the grid, and its edge is in the accent, as its chevron is. What it opens fills the card's inside, as its
+   line of figures and the rule above them do, and drops the cap of 960 px that an opened row's detail keeps in the
+   list, where it lies under the Repository column: at a 1440 px window the cap left it 159 px short of the card's
+   right edge. Its facts keep their 280 px, so its drawings take the room it gains (#386). The rules reach the
+   board's own headings, body, and rows as the table's children, so that the table of the boards it was on, which
+   an opened card holds, is laid out as in the list (#266). These rules are only on a board with rows, which alone
+   carries the switch. #}
 {% if filtering and board.rows %}
 #layout { margin-left: auto; }
 :root[data-layout=cards] #layout [data-layout=""]:not(:hover) { background: transparent; color: var(--text-2); font-weight: 400; }
@@ -26,6 +29,7 @@
 :root[data-layout=cards] .chart.plain > tbody > tr::after { content: none; }
 :root[data-layout=cards] .chart.clickable > tbody > tr:hover { background: var(--surface); box-shadow: none; border-color: var(--line-strong); }
 :root[data-layout=cards] .chart > tbody > tr:has(details[open]) { grid-column: 1 / -1; background: var(--surface); border-color: var(--accent); }
+:root[data-layout=cards] .op { max-width: none; }
 :root[data-layout=cards] td.rk { justify-self: start; min-width: 0; padding: 1px 6px 0; border-radius: 6px; background: var(--raised); font-size: 13px; text-align: left; }
 :root[data-layout=cards] td.rk::before { content: "#"; content: "#" / ""; }
 :root[data-layout=cards] td.rk.podium { justify-self: start; background: var(--accent); }

@@ -159,6 +159,22 @@ CARDS_DRAWN = f"""() => {{
 }}"""
 """The box of each of the board's own rows, with the language its data-l carries."""
 
+DETAIL = """row => {
+  const across = part => { const box = part.getBoundingClientRect(); return { left: box.left, right: box.right }; };
+  const opened = row.querySelector('.op');
+  return {
+    row: across(row),
+    opened: across(opened),
+    facts: across(opened.querySelector('.fa')),
+    drawing: across(opened.querySelector('.drawing')),
+  };
+}"""
+"""Run on an opened row: the left and right edges of the row, of what it opened, of its facts, and of its drawing."""
+
+WIDE = (LAPTOP, 1180, DESKTOP, 1920)
+"""The widths of the screens an opened card's detail is held at: the laptop's, which the list's cap of 960 px on an
+opened row's detail never reached in a card, and three at which that cap cut the card's detail short (#386)."""
+
 TWICE = 4
 """The place of the newest board's fifth row, which the earlier board lists too, so that its table of the boards it
 was on has a row for each of the two."""
@@ -235,6 +251,19 @@ class CardTest(BuildTest):
         """Press Cards, and give the page."""
         page.click(CARDS)
         return page
+
+    def detail(self, width: int, cards: bool) -> dict:
+        """The newest board's first row, opened by a click on its line on a screen `width` pixels wide, in the
+        cards or in the list, once its drawing is drawn: what `DETAIL` gives of it."""
+        page = self.open(width=width)
+        if cards:
+            self.as_cards(page)
+        row = page.locator("table.chart > tbody > tr").first
+        row.locator("td.de").click()
+        page.wait_for_selector("table.chart > tbody > tr:first-child details[data-drawn]")
+        seen = row.evaluate(DETAIL)
+        page.close()
+        return seen
 
 
 class TheSwitch(CardTest):
@@ -361,6 +390,14 @@ class TheList(CardTest):
                     self.assertTheList(page.evaluate(ROWS), headings=width >= TABLET)
                     page.close()
             context.close()
+
+    def test_in_the_list_an_opened_rows_detail_stays_960_px_wide_at_1440_and_1920_px(self):
+        """In the list an opened row's detail lies under the Repository column, and keeps the cap of 960 px that
+        only the cards drop (#386)."""
+        for width in (DESKTOP, 1920):
+            with self.subTest(width=width):
+                seen = self.detail(width, cards=False)
+                self.assertAlmostEqual(seen["opened"]["right"] - seen["opened"]["left"], 960, delta=1)
 
     def test_a_board_with_no_rows_shows_no_switch_even_with_view_cards_in_the_address(self):
         for query in ("", "?view=cards"):
@@ -531,6 +568,27 @@ class TheCards(CardTest):
         for key in ("left", "top", "width", "height"):
             self.assertAlmostEqual(closed["rows"][4][key], before["rows"][4][key], delta=1, msg=key)
         page.close()
+
+    def test_an_opened_cards_detail_lies_as_far_from_the_cards_right_edge_as_from_its_left_at_every_width(self):
+        """The detail fills the card's inside, as the line of figures and the rule above it do, rather than
+        stopping 960 px from its left, which left 159 px empty at its right at 1440 px (#386)."""
+        for width in WIDE:
+            with self.subTest(width=width):
+                seen = self.detail(width, cards=True)
+                left = seen["opened"]["left"] - seen["row"]["left"]
+                right = seen["row"]["right"] - seen["opened"]["right"]
+                self.assertAlmostEqual(left, right, delta=1)
+
+    def test_at_1440_px_an_opened_cards_facts_stay_280_px_wide_and_its_drawing_is_at_least_140_px_wider_than_the_lists(
+        self,
+    ):
+        """The facts keep their column of 280 px, and the drawing, the part a card is opened for, takes the room the
+        detail gains: about 140 px more than an opened row has in the list, whose detail stays at 960 px (#386)."""
+        carded = self.detail(DESKTOP, cards=True)
+        listed = self.detail(DESKTOP, cards=False)
+        width = {name: part["right"] - part["left"] for name, part in carded.items()}
+        self.assertAlmostEqual(width["facts"], 280, delta=1)
+        self.assertGreaterEqual(width["drawing"] - (listed["drawing"]["right"] - listed["drawing"]["left"]), 140)
 
     def test_the_keyboard_opens_a_card_from_its_chevron_which_shows_its_ring(self):
         page = self.as_cards(self.open())
