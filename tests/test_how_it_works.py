@@ -394,9 +394,10 @@ class TheDiagramOnScreen(unittest.TestCase):
 
 
 class TheFigures(unittest.TestCase):
-    """The figures of each example, which sat in a column about 130 px wide beside their labels, so that almost every
-    sum broke across lines on a desktop and on a phone (#382). Each label now has a line of its own, its sum the card's
-    width under it, and the words after a sum's comma, the rule it is held to, stand at that line's right end."""
+    """The figures of each example, which sat in a column about 130 px wide beside their labels, so that most of them
+    broke across lines on a desktop and on a phone, many in the middle of a sum (#382). Each label now has a line of
+    its own, its sum the card's width under it, and the words after a sum's comma, the rule it is held to, stand at
+    that line's right end."""
 
     @classmethod
     def setUpClass(cls):
