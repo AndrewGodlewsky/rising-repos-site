@@ -806,7 +806,13 @@ are in `--text-3`, and the accent marks "On the board" and the path the chosen
 example takes. Four made-up repositories, Breaks out, Fast but steady, Quiet,
 and Too new, are buttons like the filter's: pressing one lights the boxes it
 passes through, marks where it stops, and shows its figures above the diagram,
-or beside it from 1,100 px. Breaks out, the page's worked example before the
+or beside it from 1,100 px. Each figure's label, in `--text-3`, has a line of
+its own, and its sum the card's width under it, so that no sum breaks across
+lines, as many did in a column beside the labels. The rule a sum is held to,
+the words after its comma such as "3 or more", stands at the right end of the
+sum's line in `--text-2`, or of the line under it where the two do not fit,
+and the comma is left for a screen reader alone (#382). Breaks out, the page's
+worked example before the
 diagram, is lit in the markup with its figures, so the page is whole with
 scripts off, and the buttons show only with them on. The star bands under "Is
 its star band held today?" are the newest board's own, worded as its filter
