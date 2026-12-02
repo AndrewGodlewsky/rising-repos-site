@@ -7,12 +7,16 @@
   var kinds = document.getElementById("kinds");
   var bands = document.getElementById("bands");
   var language = document.getElementById("language");
+  {# The Age menu (#387), which a board whose rows do not say when they were created does not offer. Each row's age is
+     a character of the table's data-a, in the rows' built order, and each option's data-a holds the ages it shows. #}
+  var age = document.getElementById("age");
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
+  var ages = table.getAttribute("data-a") || "";
   {# The star bands, from their buttons: where each stops (data-below, none for the top band), and its word in the
      address (data-word, "30k-plus"), which the build makes from the band's limits. #}
   var bandButtonsByNumber = [].slice.call(bands.querySelectorAll("button[data-below]"));
@@ -39,6 +43,7 @@
       name: name,
       band: String(bandOf(stars)),
       language: written,
+      age: ages.charAt(i),
       text: (name + " " +
         (description.classList.contains("none") ? "" : description.textContent)).toLowerCase(),
       stars: stars,
@@ -76,8 +81,10 @@
   function apply() {
     var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var count = 0, all = 0, fresh = 0;
+    var kept = age && age.value ? age.options[age.selectedIndex].getAttribute("data-a") : "";
     rows.forEach(function (row) {
       var others = (band === "" || row.band === band) && (language.value === "" || row.language === language.value) &&
+        (!kept || (row.age !== "" && kept.indexOf(row.age) >= 0)) &&
         words.every(function (word) { return row.text.indexOf(word) >= 0; });
       var fits = others && (kind === "" || row.fresh);
       row.element.hidden = !fits;
@@ -124,15 +131,20 @@
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
-    var kept = String(view());
-    steps.forEach(function (a) { a.href = a.pathname + (kept && "?" + kept); });
+    var carried = String(view());
+    steps.forEach(function (a) { a.href = a.pathname + (carried && "?" + carried); });
   }
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
-     a band's label, a language (#33). A search is named "the search" and not by its words, which come from the address
-     and so are not written into the page (P22): they stay in view in the search field. #}
+     an age (#387), a band's label, a language (#33). A search is named "the search" and not by its words, which come
+     from the address and so are not written into the page (P22): they stay in view in the search field. #}
   function nothing(searched) {
     var chosen = [];
     if (kind) chosen.push("New");
+    {# An age by its words in the menu, without its count, as "under 3 months old". #}
+    if (age && age.value) {
+      var named = age.options[age.selectedIndex].text.replace(/ \(\d+\)$/, "");
+      chosen.push(named.charAt(0).toLowerCase() + named.slice(1));
+    }
     if (band !== "") chosen.push(bandButtonsByNumber[band].textContent + " stars");
     if (language.value) chosen.push(language.value);
     var last = chosen.pop();
@@ -150,7 +162,7 @@
     press(layoutButtons, "data-layout", cards ? "cards" : "");
   }
   {# The view is kept in the address's query, so that it can be shared, bookmarked, and walked with Back and
-     Forward: show=new, band=1k-3k, lang=Rust, sort=gained, and q=the search, each left out at its default. The
+     Forward: show=new, age=90d, band=1k-3k, lang=Rust, sort=gained, and q=the search, each left out at its default. The
      server sends the same page whatever the query says, and a value the page does not know is ignored, as is a
      band the board holds back. The links to other board days carry the view without the search: its words come
      from the address or the reader's typing, and stay in the search field alone (P22; the owner's answer on #148,
@@ -164,6 +176,11 @@
     var wanted = (query.get("lang") || "").toLowerCase();
     language.value = "";
     [].forEach.call(language.options, function (option) { if (option.value && option.value.toLowerCase() === wanted) language.value = option.value; });
+    if (age) {
+      var chosenAge = query.get("age");
+      age.value = "";
+      [].forEach.call(age.options, function (option) { if (option.value && option.value === chosenAge) age.value = option.value; });
+    }
     sort.value = orders.hasOwnProperty(query.get("sort")) ? query.get("sort") : "rank";
     say(query.get("q") || "");
     press(kindButtons, "data-kind", kind);
@@ -175,6 +192,7 @@
   function view() {
     var query = new URLSearchParams();
     if (kind) query.set("show", kind);
+    if (age && age.value) query.set("age", age.value);
     if (band !== "") query.set("band", bandWords[band]);
     if (language.value) query.set("lang", language.value);
     if (sort.value !== "rank") query.set("sort", sort.value);
@@ -206,6 +224,7 @@
     if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); apply(); write(started); });
   });
   language.addEventListener("change", function () { apply(); write(true); });
+  if (age) age.addEventListener("change", function () { apply(); write(true); });
   {# A press of the switch keeps the choice in this browser, or clears it for the list, as a press back to the
      browser's own theme does, so that a browser keeps nothing for a reader on the first view. It replaces the address's
      entry in the history and adds none: with a new entry, Back to the plain address would read the kept cards again,
@@ -258,6 +277,7 @@
      than to the search, which would open a phone's keyboard (#33). #}
   if (none) none.lastElementChild.addEventListener("click", function () {
     kind = band = language.value = "";
+    if (age) age.value = "";
     say("");
     press(kindButtons, "data-kind", kind);
     press(bandButtons, "data-band", band);

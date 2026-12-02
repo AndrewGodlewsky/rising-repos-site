@@ -44,6 +44,19 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    the open list shows it in full. #}
 .toolbar select { flex: 1 1 calc(50% - 8px); min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 #language { width: 150px; }
+{# The Age menu (#387) is the last segment of All and New's group, a chevron and no words, so that it takes 30 px of a
+   filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
+   they are cut off. Its holder draws the chevron in borders, which forced colours keep, in the ink the menu takes from
+   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. #}
+{% if ages %}
+.age { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
+.age:hover { color: var(--text); }
+.age:has(:checked:not([value=""])) { color: var(--accent); }
+.age::after { content: ""; position: absolute; top: 11px; left: 12px; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); pointer-events: none; }
+#age { flex: none; box-sizing: border-box; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
+#age:has(:checked:not([value=""])) { background: var(--gain-soft); }
+#age option { background: var(--surface); color: var(--text); }
+{% endif %}
 .toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
 {# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).
    So below 768 px the star bands and the two menus come later in the toolbar's order, and All and New and the switch

@@ -178,21 +178,21 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  517,776 bytes, 32,224 under the limit; the root is 414,778, History 92,638,
+  520,135 bytes, 29,865 under the limit; the root is 417,019, History 92,638,
   Baseline 153,168, Languages 65,138, Search 62,516, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 47,768, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 508,295 bytes, 41,705 under the limit. Those rows are invented because no
+  is 510,491 bytes, 39,509 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  29,401 on a board with rows, with its filters and opened rows. What an opened
+  30,256 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build: 505,891 bytes, 77,673 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
@@ -214,8 +214,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 2 December
-  2026 it came to 150,771 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 4,229 under the budget, and a size measured on Windows reads about
+  2026 it came to 151,202 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 3,798 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -422,7 +422,8 @@ state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
 
 **The filter.** Over the rows, where the page's script runs: All or New, each
-with its count; the star bands, from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387); the star bands,
+from the file's `star_bands`; the language; the
 order (by rank, most stars gained, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the names and the
 descriptions, which on a phone is the filter's first line, full width, and
@@ -446,7 +447,20 @@ options, so that a board that lists a long language lies as any other does
 box over them. From 768 px up the language menu is 150 px wide, and the order
 menu, whose options are the same on every board, is as wide as its longest. A
 name too long for its menu ends in an ellipsis there, and the open list shows
-it whole. The filter says
+it whole. The Age menu narrows the board by when each repository was created,
+the file's `created_at`, counted in whole days to the board day, so that an
+earlier board's ages never change: Any age; Under 3 months old, 90 days or
+less; Under a year old, 365 days or less; and 5 years old or more, made on or
+before the same date five years before. Each age gives its count of the whole
+board, which the build writes. The owner asked on #387 that it take no room
+the filter does not have, so it is the last segment of All and New's group, a
+chevron 30 px wide and no words, which takes the pressed look of the filter's
+buttons once an age is chosen, and the open list names each age. Its name,
+"Age", is for a screen reader and the pointer's tip. The build writes each
+row's age once, on the table, as one character a row in the rows' order
+(`data-a`), and each option the characters it shows, so that no row carries
+an attribute for it. A board on which no row says when it was created offers
+no menu. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched), and under it one
@@ -456,7 +470,7 @@ matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
 button hides with its line. Its
-state is in the address (`?show=new&band=1k-3k&lang=Rust&sort=gained&q=…`),
+state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
 so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and

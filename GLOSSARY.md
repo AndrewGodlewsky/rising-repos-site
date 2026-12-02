@@ -142,6 +142,12 @@ Said of a repository whose name was on none of the boards before this one. It
 cannot be told on a board that follows one with a hold or with no rows.
 _Avoid_: first-time, fresh, debut
 
+**Age**:
+How long before a board day a repository was created, in whole days, from the
+data file's `created_at`. A board's Age menu narrows it to the repositories
+under 3 months old, under a year old, or 5 years old or more (#387).
+_Avoid_: freshness, maturity, launch date
+
 **Move**:
 How a row's rank changed since the board day before, which its opened row
 says: up or down so many places, kept its place, or back after a gap. A New
@@ -223,7 +229,7 @@ _Avoid_: banner, alert, warning
 
 **Filter**:
 The controls over the rows, which show only once the script runs: All or New,
-the star bands, the language, the order, and a search.
+the age, the star bands, the language, the order, and a search.
 _Avoid_: toolbar, facets
 
 **Layout**:

@@ -48,6 +48,7 @@ a page that already does the nearest job, and build from it.
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
 | Text for a reader to copy, such as a snippet to paste | The README card's part of an opened row: the text in Rising Mono in a box on the page's colour, wrapping anywhere so a phone never scrolls sideways, and a Copy button under it that says when it has copied, or asks the reader to select the text when the browser refuses (#333) | `.readme .snippet`, `.readme .copy` |
 | A choice among many | The filter's list of languages | `.toolbar select` |
+| A choice among a few that has no room of its own | The Age menu: the last segment of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387) | `.age`, `#age` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |
