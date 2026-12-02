@@ -83,6 +83,48 @@ def band_name(bands: list[Band], stars: int) -> str:
     return next(band.name for band in bands if band.below is None or stars < band.below)
 
 
+class Age(NamedTuple):
+    """An age the board's Age menu offers (#387): the `word` that names it in the board's address, which a reader may
+    have shared, its `label` in the menu, the `marks` of the rows it shows, in the form `ages` writes them, and its
+    `count` of the board's rows."""
+
+    word: str
+    label: str
+    marks: str
+    count: int
+
+
+def _mark(created: str | None, day: date) -> str:
+    """One row's age, as `ages` writes it: "n" for a repository created 90 days or less before the board day, "y" for
+    one of 91 to 365 days, "o" for one created on or before the same date five years before the board day, and "-"
+    for any other, or one whose file does not say when it was created. Each is counted to the board day, so that an
+    earlier board's ages never change, and in whole days of UTC, as the file gives the time. A 29 February five years
+    before falls on the 28th."""
+    if not created:
+        return "-"
+    made = date.fromisoformat(created[:10])
+    days = (day - made).days
+    if days <= 90:
+        return "n"
+    if days <= 365:
+        return "y"
+    five = day.replace(year=day.year - 5, day=28) if (day.month, day.day) == (2, 29) else day.replace(year=day.year - 5)
+    return "o" if made <= five else "-"
+
+
+def ages(board: dict) -> tuple[str, list[Age]]:
+    """Each row's age on the board, one character a row in its order, and the ages the Age menu offers, each with its
+    count (#387). The characters go on the board's table as one attribute, since an attribute on every row would
+    cost bytes the root's budget cannot spare (P4, P21), and the script reads a row's from its place. A board on
+    which no row says when it was created gives no ages, and its page offers no menu that would show nothing (P3)."""
+    if not any(row.get("created_at") for row in board["rows"]):
+        return "", []
+    day = date.fromisoformat(board["board_day"])
+    marks = "".join(_mark(row.get("created_at"), day) for row in board["rows"])
+    offered = (("90d", "Under 3 months old", "n"), ("1y", "Under a year old", "ny"), ("5y", "5 years old or more", "o"))
+    return marks, [Age(word, label, kept, sum(marks.count(mark) for mark in kept)) for word, label, kept in offered]
+
+
 def comparable(board: dict) -> bool:
     """Whether a board can stand as the board before when telling what is new: it listed its rows as usual. A held
     board left whole star bands off and an empty one listed nothing, so a repository missing from either may have been

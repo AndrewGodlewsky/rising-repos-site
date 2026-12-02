@@ -422,7 +422,8 @@ state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
 
 **The filter.** Over the rows, where the page's script runs: All or New, each
-with its count; the star bands, from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387); the star bands,
+from the file's `star_bands`; the language; the
 order (by rank, most stars gained, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the names and the
 descriptions, which on a phone is the filter's first line, full width, and
@@ -446,7 +447,20 @@ options, so that a board that lists a long language lies as any other does
 box over them. From 768 px up the language menu is 150 px wide, and the order
 menu, whose options are the same on every board, is as wide as its longest. A
 name too long for its menu ends in an ellipsis there, and the open list shows
-it whole. The filter says
+it whole. The Age menu narrows the board by when each repository was created,
+the file's `created_at`, counted in whole days to the board day, so that an
+earlier board's ages never change: Any age; Under 3 months old, 90 days or
+less; Under a year old, 365 days or less; and 5 years old or more, made on or
+before the same date five years before. Each age gives its count of the whole
+board, which the build writes. The owner asked on #387 that it take no room
+the filter does not have, so it is the last segment of All and New's group, a
+chevron 30 px wide and no words, which takes the pressed look of the filter's
+buttons once an age is chosen, and the open list names each age. Its name,
+"Age", is for a screen reader and the pointer's tip. The build writes each
+row's age once, on the table, as one character a row in the rows' order
+(`data-a`), and each option the characters it shows, so that no row carries
+an attribute for it. A board on which no row says when it was created offers
+no menu. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched), and under it one
@@ -456,7 +470,7 @@ matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
 button hides with its line. Its
-state is in the address (`?show=new&band=1k-3k&lang=Rust&sort=gained&q=…`),
+state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
 so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and

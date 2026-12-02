@@ -491,3 +491,18 @@ Sentence 51 came with #375, and reads a live site as it reads the made-up one.
     agents' tests hold those.
 
 Sentence 52 came with #376, and reads a live site as it reads the made-up one.
+
+### The Age menu (`test_the_age_menu.py`)
+
+53. Choosing an age in the newest board's Age menu shows only the
+    repositories of that age, as many as the menu says.
+    `test_choosing_an_age_shows_only_the_repositories_of_that_age_as_many_as_the_menu_says`
+
+    An age is counted to the board's own day: under 3 months old is 90 days
+    or less, under a year old 365 days or less, and 5 years old or more is
+    made on or before the same date five years before. It does not claim the
+    menu's place at the end of All and New, an age kept in the address or
+    carried to another board day, or an age chosen with the other filters,
+    which the agents' tests hold.
+
+Sentence 53 came with #387, and reads a live site as it reads the made-up one.

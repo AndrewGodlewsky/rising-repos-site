@@ -53,6 +53,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "kinds": "agent copy: new",
         "bands": "agent copy: stars",
         "language": "query service: lang",
+        # The Age menu (#387), which narrows a board by when each repository was created.
+        "age": (
+            "none: a repository's age is the time since GitHub created it, which GitHub's own API gives an agent for"
+            " each full_name the agent copy lists"
+        ),
         "sort": (
             "none: the agent copy lists the rows in rank order with each row's gain, stars, and earlier boards, which"
             " an agent orders by itself"

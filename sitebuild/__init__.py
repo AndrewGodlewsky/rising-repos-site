@@ -67,6 +67,7 @@ from sitebuild.history import (
     WINDOW,
     Band,
     History,
+    ages,
     band_name,
     bands_of,
     before_words,
@@ -451,10 +452,11 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
 def _beside(boards: list[dict], number: int, history: History) -> dict:
     """What a board's page is given: the board, what it says about the bands it holds back, the days its ranking
     lacked, why it lists no row when it lists none, its partial days, the day's update, whether it was made after its
-    day, and the board days before it and after it, when there are."""
+    day, the board days before it and after it, when there are, and its rows' ages for the Age menu (#387)."""
     board = boards[number]
     lacked = lacked_days(board)
     bands = bands_of(board)
+    marks, offered = ages(board)
     return {
         "board": board,
         "held": holds(board),
@@ -470,4 +472,6 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "history": history.rows(number),
         "bands": bands,
         "held_bands": held_bands(board, bands),
+        "age_marks": marks,
+        "ages": offered,
     }
