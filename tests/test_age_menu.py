@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from helpers import BuildTest, Page, read_json, write_json
+from test_colour import contrast, rgb
 from test_page_weight import typical_rows
 
 from sitebuild import board_day_page
@@ -106,6 +107,19 @@ LOOK = """() => {
   };
 }"""
 """The background and the ink of the Age menu, of the pressed button of All and New, and of the other."""
+
+
+LISTED = """() => [...document.querySelectorAll("#age option")].map((option) => {
+  const style = getComputedStyle(option);
+  return [option.textContent, style.color, style.backgroundColor];
+})"""
+"""Each option of the Age menu, as its open list draws it: its words, its ink, and its background."""
+
+
+def written(colour: str) -> str:
+    """A colour as the browser gives it, rgb(r, g, b) or rgba(r, g, b, a), in the form `rgb` of the colour tests
+    reads."""
+    return "rgba(" + colour.split("(", 1)[1].removesuffix(")") + (", 1)" if colour.startswith("rgb(") else ")")
 
 
 def write_boards(test: BuildTest) -> list[dict]:
@@ -305,6 +319,22 @@ class InABrowser(BuildTest):
                 self.assertEqual(seen["age"], seen["pressed"])
                 page.select_option("#age", "")
                 self.assertEqual(page.evaluate(LOOK)["age"], seen["plain"])
+
+    def test_the_open_list_sets_each_age_at_4_5_to_1_on_a_background_of_its_own_in_both_themes(self):
+        """The open list is the one place the menu shows its words, since closed they lie past its inside edge. The
+        browser draws it apart from the page, over nothing of the page's, so each option has to set a background of
+        its own, opaque, and its words have to meet 4.5:1 against it (P7), with any age and with one chosen, whose
+        pressed look the closed menu takes."""
+        for dark in (False, True):
+            for chosen in ("", "90d"):
+                with self.subTest(dark=dark, chosen=chosen):
+                    page = self.open(query=f"?age={chosen}" if chosen else "", dark=dark)
+                    listed = page.evaluate(LISTED)
+                    self.assertEqual(len(listed), 4)
+                    for words, ink, background in listed:
+                        with self.subTest(words):
+                            self.assertEqual(rgb(written(background))[1], 1.0, background)
+                            self.assertGreaterEqual(contrast(written(ink), written(background)), 4.5, (ink, background))
 
 
 if __name__ == "__main__":
