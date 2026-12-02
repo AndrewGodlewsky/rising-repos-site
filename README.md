@@ -301,7 +301,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
-| `--shade-1` to `--shade-4` | `#eef2ee` to `#9fcbb0` | `#1b221d` to `#285e42` | History's ramp, by a board's count of repositories |
+| `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories, and an opened row's days on a board, in the third: each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
 
 The tints, `--accent-soft`, `--gain-soft`, and `--new-soft`, are the accent and
 amber at 8% to 20%, and `--line`, `--line-strong`, and `--dot` the ink at 10%
