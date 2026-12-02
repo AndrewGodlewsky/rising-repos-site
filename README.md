@@ -936,11 +936,16 @@ the type holds no arrow that points that way. The stylesheet draws it after
 the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
-its own, and a line may break before one, so where a name ends at the edge of
-its column on a phone the mark begins the next line. A month's page marks
-each name it links to GitHub, in a new tab, with the same rule (#376), and so
-does Search each result's name, which takes a board's own rules for the owner
-and the name as well (#383). Baseline's table does not (#104). A browser lets a
+its own, and a line may break before one, so on a board and a month's page
+the mark is drawn after the name's last three letters, which the build wraps
+in a span that does not break: the mark always shares its line with them, and
+a long name still wraps before them. On a board that span is inside the name,
+so the mark sets the link's own type, 15 px and regular, as it did when the
+link drew it (#384). A month's page marks each name it links to GitHub, in a
+new tab, with the same rule (#376), and so does Search each result's name,
+which takes a board's own rules for the owner and the name as well (#383).
+Search still draws the mark after the link itself, so there it can begin a
+line of its own. Baseline's table does not (#104). A browser lets a
 visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
