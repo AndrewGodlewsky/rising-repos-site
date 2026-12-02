@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 from helpers import BuildTest, read_json, write_json
 from test_page_weight import typical_rows
-from test_repository_link import TURNED, drawn
+from test_repository_link import NAME_PARTS, TURNED, drawn
 from test_the_language_and_order_menus import LONG
 
 from sitebuild import SEARCH
@@ -576,22 +576,6 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(landed["errors"], [])
 
 
-NAME_PARTS = """(link) => {
-  const probe = document.createElement('span');
-  probe.style.cssText = 'color: var(--text-2); text-decoration-color: var(--line-strong)';
-  document.body.append(probe);
-  const tokens = getComputedStyle(probe);
-  const muted = tokens.color, line = tokens.textDecorationColor;
-  probe.remove();
-  return [...link.children].map(part => {
-    const look = getComputedStyle(part);
-    return {text: part.textContent, colour: look.color, underline: look.textDecorationLine,
-            underlineColour: look.textDecorationColor, muted, line};
-  });
-}"""
-"""Run on a result's link: each part inside it, with its text, its colour, and its underline, and beside them the
-colours the page's tokens `--text-2` and `--line-strong` hold in the theme the page is drawn in."""
-
 NAME_MARK = """(name) => {
   const after = getComputedStyle(name, '::after');
   const box = (part) => { const drawn = part.getBoundingClientRect(); return {right: drawn.right}; };
@@ -651,6 +635,11 @@ class TheNameOfAResult(BuildTest):
         self.assertEqual([part["text"] for part in parts], ["zzet/", "gortex"])
         owner, name = parts
         self.assertEqual(owner["colour"], owner["muted"])
+        # An underline is drawn by the box that sets it, under all its text, and is not inherited, so the owner's
+        # own value cannot show a line the link draws under it. The link draws none, as a board's row's does not.
+        self.assertEqual(
+            page.locator(".search-name").first.evaluate("(a) => getComputedStyle(a).textDecorationLine"), "none"
+        )
         self.assertEqual(owner["underline"], "none")
         self.assertEqual(name["underline"], "underline")
         self.assertEqual(name["underlineColour"], name["line"])
