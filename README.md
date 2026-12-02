@@ -176,11 +176,11 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 30 November 2026, without
+  2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  511,381 bytes, 38,619 under the limit; the root is 351,054, History 91,275,
-  Baseline 136,438, Languages 64,989, Search 61,844, How it works 70,979, For
-  agents 51,782, the heaviest month's page, September 2026's, 75,625 (#320),
+  511,378 bytes, 38,622 under the limit; the root is 409,914, History 92,534,
+  Baseline 153,044, Languages 65,014, Search 61,862, How it works 71,549, For
+  agents 51,781, the heaviest month's page, November 2026's, 77,305 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
@@ -213,9 +213,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 30 November
-  2026 it came to 147,327 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,673 under the budget, and a size measured on Windows reads about
+  zlib that packed them, so a change measures it there (#120). On 2 December
+  2026 it came to 147,325 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 7,675 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
