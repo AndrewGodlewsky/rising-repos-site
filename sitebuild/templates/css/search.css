@@ -19,8 +19,11 @@
 .search-results { display: grid; gap: 12px; margin-top: 16px; }
 .search-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .search-item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-.search-name { color: var(--text); font-size: 16px; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
-.search-name:hover { color: var(--accent); text-decoration: underline 1px currentColor; }
+{# A result's name that links to GitHub takes a board's `.ow` and `.nm` from board.css, and the mark after it, so it
+   reads as the link it is (#383). A name not held to owner/name is no link, and is drawn whole in the name's type. #}
+.search-name { color: var(--text); overflow-wrap: anywhere; }
+a.search-name { text-decoration: none; }
+span.search-name { font-size: 16px; font-weight: 500; }
 .search-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-3); font-size: 13px; }
 .search-desc { margin-top: 6px; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
 .search-desc.none { color: var(--text-3); }

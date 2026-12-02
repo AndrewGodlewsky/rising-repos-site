@@ -50,6 +50,24 @@ MARK = """(link) => {
 the link and of the name inside it, and the link's text as a reader sees it."""
 
 
+NAME_PARTS = """(link) => {
+  const probe = document.createElement('span');
+  probe.style.cssText = 'color: var(--text-2); text-decoration-color: var(--line-strong)';
+  document.body.append(probe);
+  const tokens = getComputedStyle(probe);
+  const muted = tokens.color, line = tokens.textDecorationColor;
+  probe.remove();
+  return [...link.children].map(part => {
+    const look = getComputedStyle(part);
+    return {text: part.textContent, colour: look.color, underline: look.textDecorationLine,
+            underlineColour: look.textDecorationColor, muted, line};
+  });
+}"""
+"""Run on a repository's link, a board's row's or a search result's: each part inside it, with its text, its colour,
+and its underline, and beside them the colours the page's tokens `--text-2` and `--line-strong` hold in the theme the
+page is drawn in."""
+
+
 def held() -> set[int]:
     """Each character the site's type holds, from the list `sitebuild/fonts/subset.py` cuts the faces to, which is
     kept in a file of its own so that a test can import it (#102)."""
@@ -179,6 +197,28 @@ class TheRow(LinkTest):
             row.locator("td.de").click()
             page.wait_for_function("(details) => !details.open", arg=details.element_handle())
             self.assertEqual(len(page.context.pages), 1)
+
+
+class TheLook(LinkTest):
+    def test_a_rows_owner_is_muted_and_its_name_underlined_in_the_strong_line_and_in_the_links_colour_under_the_pointer(
+        self,
+    ):
+        """The look a Search result's name now takes from the same rules (#383). With reduced motion the underline's
+        colour does not transition, so it is read at once under the pointer."""
+        with self.board(DESKTOP) as page:
+            page.emulate_media(reduced_motion="reduce")
+            link = self.links(page).first
+            self.assertEqual(link.evaluate("(a) => getComputedStyle(a).textDecorationLine"), "none")
+            owner, name = link.evaluate(NAME_PARTS)
+            self.assertEqual(owner["text"] + name["text"], self.names[0])
+            self.assertEqual(owner["colour"], owner["muted"])
+            self.assertEqual(owner["underline"], "none")
+            self.assertEqual(name["underline"], "underline")
+            self.assertEqual(name["underlineColour"], name["line"])
+            link.hover()
+            owner, name = link.evaluate(NAME_PARTS)
+            self.assertEqual(name["underlineColour"], link.evaluate("(a) => getComputedStyle(a).color"))
+            self.assertNotEqual(name["underlineColour"], name["line"])
 
 
 class TheName(LinkTest):

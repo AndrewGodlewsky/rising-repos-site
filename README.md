@@ -179,7 +179,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   511,378 bytes, 38,622 under the limit; the root is 409,914, History 92,534,
-  Baseline 153,044, Languages 65,014, Search 61,862, How it works 71,549, For
+  Baseline 153,044, Languages 65,014, Search 62,412, How it works 71,549, For
   agents 51,781, the heaviest month's page, November 2026's, 77,305 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -847,6 +847,15 @@ menus share the next in equal halves, and the button is as wide as the form,
 under them. From 768 px up the four lie on one row, each menu as wide as its
 longest option and the box taking the rest.
 
+Each result opens with the repository's name, drawn from the rules a board's
+row draws its name with, so that the two read alike: the owner and its slash in
+`--text-2` at 14 px, and the name at 16 px and 500, underlined in
+`--line-strong`, which takes the link's colour under the pointer, with the
+turned arrow after it. It opens the repository on GitHub in a new tab, titled
+"Opens on GitHub". The name stays 16 px from 768 px up, where a board's grows
+to 17 px, and a visited one does not dim. A name not held to owner/name is no
+link, and is shown whole as plain text (#383).
+
 Each result ends with the board day the repository was last on and its rank
 there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and
@@ -929,8 +938,9 @@ it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
 its own, and a line may break before one, so where a name ends at the edge of
 its column on a phone the mark begins the next line. A month's page marks
-each name it links to GitHub, in a new tab, with the same rule (#376), and
-Baseline's table does not (#104). A browser lets a
+each name it links to GitHub, in a new tab, with the same rule (#376), and so
+does Search each result's name, which takes a board's own rules for the owner
+and the name as well (#383). Baseline's table does not (#104). A browser lets a
 visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
@@ -1018,9 +1028,9 @@ root.
   loss, the neutrals for the rest. A new text colour comes with a background
   that gives it 4.5:1, in both themes, and a line in `tests/test_colour.py`.
 - An underline means a link, and a visited repository dims. A repository's
-  name on a board or a month's page, which leaves the site, carries the turned
-  arrow after it. Baseline's table links each name to GitHub without it, in the
-  same tab.
+  name on a board, a month's page, or Search, which leaves the site, carries
+  the turned arrow after it. Baseline's table links each name to GitHub without
+  it, in the same tab.
 - Tabular figures for any number in a column.
 - A drawing comes with its figures in words, for a screen reader.
 - A page that reads at a phone's width (390 px) and a desktop's (1440 px), in

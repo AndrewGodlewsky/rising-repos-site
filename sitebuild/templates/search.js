@@ -64,8 +64,13 @@ document.addEventListener("DOMContentLoaded", function () {
       var li = make("li", "search-item");
       var top = make("div", "search-item-head");
       var fullName = typeof repo.full_name === "string" ? repo.full_name : "";
+      {# A name held to owner/name is drawn as a board's row draws it, from the same rules: the owner and its slash
+         muted, the name underlined, and the mark after it that it opens on GitHub in a new tab (#383). #}
       if (REPO_NAME.test(fullName)) {
-        var link = make("a", "search-name", fullName);
+        var slash = fullName.indexOf("/") + 1;
+        var link = make("a", "search-name");
+        link.appendChild(make("span", "ow", fullName.slice(0, slash)));
+        link.appendChild(make("span", "nm", fullName.slice(slash)));
         link.href = "https://github.com/" + fullName;
         link.target = "_blank";
         link.title = "Opens on GitHub";
