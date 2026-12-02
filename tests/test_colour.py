@@ -6,6 +6,7 @@ README.md's design note gives each colour's job and each pair below. A tint is a
 what is under it, so a pair with a tint is measured against the colour the browser paints."""
 
 import colorsys
+import itertools
 import re
 import unittest
 
@@ -66,6 +67,18 @@ VISITED_APART = 1.5
 """The least contrast between a visited repository's name and one not yet visited. A visited repository dims from
 the ink to the third ink. The design before RisingRepos#71 changed only the underline, at 1.09:1, and a visited row
 could not be told from one that was not."""
+
+SHADES = [f"--shade-{step}" for step in range(1, 5)]
+"""History's ramp, lightest first: a board day's cell takes one of them by its count of repositories."""
+
+SHADES_APART = 1.23
+"""The least contrast between a shade of History's ramp and the next. The four steps were 1.13 to 1.21:1 apart in
+the light theme, and a reader could not tell a day of 350 or more from one of 275 to 349 without reading every
+count (#381)."""
+
+SHADES_SPAN = 2.3
+"""The least contrast between the lightest shade of History's ramp and the darkest, which was 1.59:1 in the light
+theme and 2.14:1 in the dark, so that the calendar read as one flat colour (#381)."""
 
 
 def rgb(colour: str) -> tuple[tuple[float, float, float], float]:
@@ -176,6 +189,20 @@ class TheColours(BuildTest):
                 self.assertIn(".re a:visited, .re a:visited .ow { color: var(--text-3); }", style)
                 for theme, tokens in self.themes(style).items():
                     self.assertGreaterEqual(contrast(tokens["--text"], tokens["--text-3"]), VISITED_APART, theme)
+
+    def test_each_shade_of_historys_ramp_is_at_least_1_23_to_1_from_the_next_in_both_themes(self):
+        """A reader picks out the busy days from the quiet ones at a glance, and the legend's four swatches, which
+        take the same shades, can be told apart (#381)."""
+        for theme, tokens in self.themes(self.styles["days/index.html"]).items():
+            for lighter, darker in itertools.pairwise(SHADES):
+                with self.subTest(theme=theme, lighter=lighter, darker=darker):
+                    self.assertGreaterEqual(contrast(tokens[lighter], tokens[darker]), SHADES_APART)
+
+    def test_historys_darkest_shade_is_at_least_2_3_to_1_from_its_lightest_in_both_themes(self):
+        """The ramp spans enough that the calendar does not read as one flat colour (#381)."""
+        for theme, tokens in self.themes(self.styles["days/index.html"]).items():
+            with self.subTest(theme=theme):
+                self.assertGreaterEqual(contrast(tokens[SHADES[0]], tokens[SHADES[-1]]), SHADES_SPAN)
 
     def test_the_three_hues_each_have_one_job_and_no_other_hue_is_set(self):
         """Evergreen for what a repository gained and the board's top, with History's ramp in its steps; amber for

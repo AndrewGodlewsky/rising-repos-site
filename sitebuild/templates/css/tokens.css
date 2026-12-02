@@ -31,10 +31,10 @@
   --new-soft: rgba(214, 140, 40, 0.18);
   --loss: #a8201a;
   --dot: rgba(27, 26, 22, 0.3);
-  --shade-1: #eef2ee;
-  --shade-2: #d8e8dd;
-  --shade-3: #bddbc8;
-  --shade-4: #9fcbb0;
+  --shade-1: #e3ede6;
+  --shade-2: #bcdcc6;
+  --shade-3: #8fc4a2;
+  --shade-4: #5ea87b;
   --sans: "Rising Sans", "Rising Sans fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Rising Mono", ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -60,10 +60,10 @@
 {{ indent }}--new-soft: rgba(240, 180, 94, 0.16);
 {{ indent }}--loss: #f07a6e;
 {{ indent }}--dot: rgba(236, 235, 229, 0.32);
-{{ indent }}--shade-1: #1b221d;
-{{ indent }}--shade-2: #1e3326;
-{{ indent }}--shade-3: #22492f;
-{{ indent }}--shade-4: #285e42;
+{{ indent }}--shade-1: #1d2a21;
+{{ indent }}--shade-2: #21432f;
+{{ indent }}--shade-3: #255e3f;
+{{ indent }}--shade-4: #287450;
 {%- endmacro %}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
