@@ -135,8 +135,8 @@
     steps.forEach(function (a) { a.href = a.pathname + (carried && "?" + carried); });
   }
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
-     a band's label, a language (#33). A search is named "the search" and not by its words, which come from the address
-     and so are not written into the page (P22): they stay in view in the search field. #}
+     an age (#387), a band's label, a language (#33). A search is named "the search" and not by its words, which come
+     from the address and so are not written into the page (P22): they stay in view in the search field. #}
   function nothing(searched) {
     var chosen = [];
     if (kind) chosen.push("New");
