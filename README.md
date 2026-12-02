@@ -178,21 +178,21 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  517,776 bytes, 32,224 under the limit; the root is 414,778, History 92,638,
+  520,135 bytes, 29,865 under the limit; the root is 417,019, History 92,638,
   Baseline 153,168, Languages 65,138, Search 62,516, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 47,768, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 508,295 bytes, 41,705 under the limit. Those rows are invented because no
+  is 510,491 bytes, 39,509 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  29,401 on a board with rows, with its filters and opened rows. What an opened
+  30,256 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build: 505,891 bytes, 77,673 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
@@ -214,8 +214,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 2 December
-  2026 it came to 150,771 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 4,229 under the budget, and a size measured on Windows reads about
+  2026 it came to 151,202 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 3,798 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
