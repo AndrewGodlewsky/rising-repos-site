@@ -119,6 +119,60 @@ LIT = """flow => ({
 """Which boxes are lit, which is marked as where the chosen example stops, and on which box's way off the words
 "Stops here" are shown."""
 
+FIGURES = """trace => {
+  const ink = token => {
+    const probe = trace.appendChild(document.createElement('span'));
+    probe.style.color = `var(${token})`;
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  };
+  const edges = boxes => boxes.length ? {
+    left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)),
+    top: Math.min(...boxes.map(box => box.top)), bottom: Math.max(...boxes.map(box => box.bottom)),
+    lines: new Set(boxes.map(box => Math.round(box.top))).size,
+  } : null;
+  const card = trace.getBoundingClientRect();
+  return {
+    card: {left: card.left, right: card.right},
+    list: trace.querySelector('dl').getBoundingClientRect().toJSON(),
+    ink: ink('--text'),
+    second: ink('--text-2'),
+    figures: [...trace.querySelectorAll('dd')].map(dd => {
+      const words = dd.textContent;
+      const cut = words.lastIndexOf(', ');
+      const characters = [];
+      const walker = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let at = 0; at < node.length; at++) {
+          const range = document.createRange();
+          range.setStart(node, at);
+          range.setEnd(node, at + 1);
+          characters.push({box: range.getBoundingClientRect(), drawn: node.data[at].trim() !== '',
+                           colour: getComputedStyle(node.parentElement).color});
+        }
+      }
+      const sum = characters.slice(0, cut < 0 ? undefined : cut).filter(each => each.drawn);
+      const rule = cut < 0 ? [] : characters.slice(cut + 2).filter(each => each.drawn);
+      return {
+        words,
+        label: dd.previousElementSibling.getBoundingClientRect().toJSON(),
+        figure: dd.getBoundingClientRect().toJSON(),
+        overflow: dd.scrollWidth - dd.clientWidth,
+        sum: edges(sum.map(each => each.box)),
+        rule: edges(rule.map(each => each.box)),
+        sumColours: [...new Set(sum.map(each => each.colour))],
+        ruleColours: [...new Set(rule.map(each => each.colour))],
+      };
+    }),
+  };
+}"""
+"""Where each figure of an example's readout sits, read from its characters and not from how its markup is split, so
+that the commit before is measured as this one is. A figure's sum is its text before its last ", ", and its rule the
+words after it, as the issue splits them: for each, the box its drawn characters cover and on how many lines they lie,
+and their colours. With them, where the figure's label and the figure sit, how far the figure's text reaches past its
+own box, the card's edges and its list's box, and the colours the page's ink and its second ink resolve to."""
+
 
 def setUpModule():
     """One build of the example, served once and opened in one Chrome by every test that opens a page."""
@@ -339,6 +393,77 @@ class TheDiagramOnScreen(unittest.TestCase):
             context.close()
 
 
+class TheFigures(unittest.TestCase):
+    """The figures of each example, which sat in a column about 130 px wide beside their labels, so that most of them
+    broke across lines on a desktop and on a phone, many in the middle of a sum (#382). Each label now has a line of
+    its own, its sum the card's width under it, and the words after a sum's comma, the rule it is held to, stand at
+    that line's right end."""
+
+    @classmethod
+    def setUpClass(cls):
+        """Every example's figures, measured on the desktop and the phone the issue names, once for the class."""
+        cls.seen = {}
+        for screen in (DESKTOP, PHONE):
+            context, page = open_page(screen)
+            try:
+                page.set_default_timeout(10_000)
+                for name in PATHS:
+                    page.get_by_role("button", name=name, exact=True).click()
+                    cls.seen[screen, name] = page.locator(".trace").filter(visible=True).evaluate(FIGURES)
+            finally:
+                context.close()
+
+    def each_figure(self):
+        """Each figure of each example on each screen: where it was seen, for a subtest, what was measured of its
+        readout, and what was measured of it."""
+        figures = []
+        for (screen, name), seen in self.seen.items():
+            self.assertTrue(seen["figures"], f"{name} shows no figures")
+            for figure in seen["figures"]:
+                figures.append(({"screen": screen, "example": name, "figure": figure["words"]}, seen, figure))
+        return figures
+
+    def test_on_a_desktop_and_a_phone_no_sum_in_an_examples_figures_breaks_across_lines_or_reaches_past_its_card(self):
+        for where, seen, figure in self.each_figure():
+            with self.subTest(**where):
+                self.assertEqual(figure["sum"]["lines"], 1, "the sum breaks across lines")
+                self.assertLessEqual(figure["overflow"], 0, "the figure reaches past its own box")
+                self.assertLessEqual(figure["figure"]["right"], seen["card"]["right"], "the figure is past its card")
+
+    def test_each_figures_label_has_a_line_of_its_own_and_its_sum_starts_under_it_across_the_cards_width(self):
+        for where, seen, figure in self.each_figure():
+            with self.subTest(**where):
+                label, box, whole = figure["label"], figure["figure"], seen["list"]
+                self.assertGreaterEqual(box["top"], label["bottom"] - 1, "the figure is not under its label")
+                self.assertAlmostEqual(figure["sum"]["left"], label["left"], delta=1, msg="the sum is not under it")
+                self.assertAlmostEqual(box["left"], whole["left"], delta=1, msg="the figure is not the card's width")
+                self.assertAlmostEqual(box["right"], whole["right"], delta=1, msg="the figure is not the card's width")
+
+    def test_the_words_after_a_sums_comma_stand_at_the_right_end_of_its_line_in_the_second_ink(self):
+        """The rule a sum is held to, "3 or more", "needs 20", "not held", or "so the floor of 1", stands at the right
+        end of the sum's line, or of the line under it where the two do not fit side by side, apart from the sum and
+        in `--text-2`, while the sum stays in the ink."""
+        rules = 0
+        for where, seen, figure in self.each_figure():
+            with self.subTest(**where):
+                sum_, rule, box = figure["sum"], figure["rule"], figure["figure"]
+                self.assertEqual(figure["sumColours"], [seen["ink"]], "the sum is not in the ink")
+                if rule is None:
+                    continue
+                rules += 1
+                self.assertAlmostEqual(rule["right"], box["right"], delta=1, msg="the rule is not at the line's end")
+                self.assertEqual(figure["ruleColours"], [seen["second"]], "the rule is not in the second ink")
+                self.assertEqual(rule["lines"], 1, "the rule breaks across lines")
+                # 16 px is the widest gap the readout had between two of its parts, between a label and its figure.
+                widths = (sum_["right"] - sum_["left"]) + 16 + (rule["right"] - rule["left"])
+                if widths <= box["width"]:
+                    self.assertAlmostEqual(rule["top"], sum_["top"], delta=1, msg="the rule is not on the sum's line")
+                    self.assertGreater(rule["left"], sum_["right"], "the rule is not apart from the sum")
+                else:
+                    self.assertGreaterEqual(rule["top"], sum_["bottom"] - 1, "the rule is not under the sum")
+        self.assertGreater(rules, 0, "no figure has a rule after a comma")
+
+
 class TheExamples(unittest.TestCase):
     def setUp(self):
         self.context, self.page = open_page(DESKTOP)
@@ -349,7 +474,9 @@ class TheExamples(unittest.TestCase):
 
     def assert_chosen(self, name, figures, stop):
         """Only `name` is pressed, its path is lit, `stop` is marked as where it stops (None for "On the board"),
-        and of the four readouts only its own shows, with `figures` in it."""
+        and of the four readouts only its own shows, with `figures` in its text. The text is read as a screen
+        reader is given it, since a sum and the rule after its comma stand apart, and the comma between them is
+        for a screen reader alone (#382)."""
         buttons = self.page.locator(".examples").get_by_role("button")
         self.assertEqual(
             {button.inner_text(): button.get_attribute("aria-pressed") for button in buttons.all()},
@@ -362,7 +489,7 @@ class TheExamples(unittest.TestCase):
         self.assertEqual(seen["marked"], [] if stop is None else [stop])
         shown = self.page.locator(".trace").filter(visible=True)
         self.assertEqual(shown.count(), 1)
-        text = " ".join(shown.inner_text().split())
+        text = " ".join(shown.text_content().split())
         for words in figures:
             with self.subTest(name, words=words):
                 self.assertIn(words, text)
