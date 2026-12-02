@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from helpers import BuildTest, read_json, write_json
 from test_page_weight import typical_rows
+from test_repository_link import TURNED, drawn
 from test_the_language_and_order_menus import LONG
 
 from sitebuild import SEARCH
@@ -573,6 +574,140 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(landed["shown"], 40)
         self.assertEqual(landed["scrollY"], 0)
         self.assertEqual(landed["errors"], [])
+
+
+NAME_PARTS = """(link) => {
+  const probe = document.createElement('span');
+  probe.style.cssText = 'color: var(--text-2); text-decoration-color: var(--line-strong)';
+  document.body.append(probe);
+  const tokens = getComputedStyle(probe);
+  const muted = tokens.color, line = tokens.textDecorationColor;
+  probe.remove();
+  return [...link.children].map(part => {
+    const look = getComputedStyle(part);
+    return {text: part.textContent, colour: look.color, underline: look.textDecorationLine,
+            underlineColour: look.textDecorationColor, muted, line};
+  });
+}"""
+"""Run on a result's link: each part inside it, with its text, its colour, and its underline, and beside them the
+colours the page's tokens `--text-2` and `--line-strong` hold in the theme the page is drawn in."""
+
+NAME_MARK = """(name) => {
+  const after = getComputedStyle(name, '::after');
+  const box = (part) => { const drawn = part.getBoundingClientRect(); return {right: drawn.right}; };
+  const last = name.lastElementChild || name;
+  return {tag: name.tagName, content: after.content, display: after.display, transform: after.transform,
+          colour: after.color, linkColour: getComputedStyle(name).color, link: box(name),
+          name: [...last.getClientRects()].map(line => ({right: line.right})), result: box(name.closest('li'))};
+}"""
+"""Run on a result's name: what the stylesheet draws after it and how, the name's own colour, the right edge of the
+name's box, of each line of its last part, and of its result."""
+
+
+class TheNameOfAResult(BuildTest):
+    """A search result's name is drawn as a board's row draws a repository's name: the owner muted, the name
+    underlined in the quiet line, and the turned arrow after it that says it opens on GitHub (#383)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def results(self, *names: str, width: int = 1440, height: int = 900):
+        """The Search page on a screen `width` by `height` pixels, once it lists a repository of each of `names`, the
+        query service's answer to a search, with its type in place. GitHub answers with a stand-in."""
+        context = self.browser.new_context(viewport={"width": width, "height": height})
+        self.addCleanup(context.close)
+        context.route(
+            "https://github.com/**",
+            lambda route: route.fulfill(content_type="text/html", body="<title>GitHub stand-in</title>"),
+        )
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        repositories = [
+            {"full_name": name, "language": "Go", "stars": 1234, "last_board_day": NEWEST, "last_rank": 3}
+            for name in names
+        ]
+        answer = {"format": 1, "matches": len(names), "page": 1, "pages": 1, "repositories": repositories}
+        page.route(
+            "**/api/search*",
+            lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(answer)),
+        )
+        page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}?q=agent", wait_until="load")
+        page.locator(".search-item").first.wait_for()
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def test_a_results_owner_is_in_the_muted_ink_and_its_name_is_underlined_in_the_strong_line_as_a_boards_are(self):
+        page = self.results("zzet/gortex")
+        parts = page.locator(".search-name").first.evaluate(NAME_PARTS)
+        self.assertEqual([part["text"] for part in parts], ["zzet/", "gortex"])
+        owner, name = parts
+        self.assertEqual(owner["colour"], owner["muted"])
+        self.assertEqual(owner["underline"], "none")
+        self.assertEqual(name["underline"], "underline")
+        self.assertEqual(name["underlineColour"], name["line"])
+
+    def test_under_the_pointer_a_results_name_is_underlined_in_the_links_own_colour(self):
+        """With reduced motion the underline's colour does not transition, so it is read at once."""
+        page = self.results("zzet/gortex")
+        page.emulate_media(reduced_motion="reduce")
+        link = page.locator(".search-name").first
+        link.hover()
+        owner, name = link.evaluate(NAME_PARTS)
+        hovered = link.evaluate("(link) => getComputedStyle(link).color")
+        self.assertEqual(name["underline"], "underline")
+        self.assertEqual(name["underlineColour"], hovered)
+        self.assertNotEqual(name["underlineColour"], name["line"])
+
+    def test_a_results_name_is_followed_by_the_turned_arrow_in_the_links_colour_on_a_desktop_and_a_phone(self):
+        long = "a-long-owner-name-for-a-phone/" + "a-repository-name-long-enough-to-wrap-on-a-phone" * 2
+        for width, height in ((1440, 900), (390, 844)):
+            with self.subTest(width=width):
+                page = self.results("zzet/gortex", long, width=width, height=height)
+                marks = page.locator(".search-name").evaluate_all(f"names => names.map({NAME_MARK})")
+                for full_name, mark in zip(("zzet/gortex", long), marks, strict=True):
+                    self.assertEqual(mark["tag"], "A", full_name)
+                    self.assertEqual(drawn(mark["content"]), "\N{UPWARDS ARROW}", full_name)
+                    self.assertEqual(mark["display"], "inline-block", full_name)
+                    self.assertEqual(mark["transform"], TURNED, full_name)
+                    self.assertEqual(mark["colour"], mark["linkColour"], full_name)
+                    # The link is a box of its own in the result's head, as wide as its text and the mark after it,
+                    # so a name on one line ends short of the box's right edge by the mark. A name too long for one
+                    # line wraps inside its result, and neither it nor its mark reaches past the result's edge.
+                    if full_name == "zzet/gortex":
+                        self.assertGreater(mark["link"]["right"] - mark["name"][-1]["right"], 6, full_name)
+                    self.assertLessEqual(mark["link"]["right"], mark["result"]["right"], full_name)
+
+    def test_a_results_link_text_and_accessible_name_are_owner_slash_name_and_it_opens_github_in_a_new_tab(self):
+        page = self.results("zzet/gortex")
+        link = page.locator("#archive-results").get_by_role("link", name="zzet/gortex", exact=True)
+        self.assertEqual(link.count(), 1)
+        self.assertEqual(link.inner_text(), "zzet/gortex")
+        self.assertEqual(link.get_attribute("title"), "Opens on GitHub")
+        search = page.url
+        with page.context.expect_page() as opening:
+            link.click()
+        tab = opening.value
+        tab.wait_for_load_state()
+        self.assertEqual(tab.url, "https://github.com/zzet/gortex")
+        self.assertEqual(page.url, search)
+
+    def test_a_result_whose_name_is_not_owner_and_name_is_plain_text_with_no_link_and_no_mark(self):
+        odd = "<b>owner</b>/name?open=x"
+        page = self.results(odd)
+        name = page.locator(".search-name").first
+        self.assertEqual(name.evaluate("(name) => name.tagName"), "SPAN")
+        self.assertEqual(name.inner_text(), odd)
+        self.assertEqual(name.evaluate("(name) => getComputedStyle(name, '::after').content"), "none")
+        self.assertEqual(page.locator('#archive-results a[href^="https://github.com/"]').count(), 0)
 
 
 if __name__ == "__main__":
