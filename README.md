@@ -178,14 +178,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  511,378 bytes, 38,622 under the limit; the root is 409,914, History 92,534,
-  Baseline 153,044, Languages 65,014, Search 62,412, How it works 71,549, For
-  agents 51,781, the heaviest month's page, November 2026's, 77,305 (#320),
+  517,622 bytes, 32,378 under the limit; the root is 414,624, History 92,534,
+  Baseline 153,064, Languages 65,034, Search 62,412, How it works 71,549, For
+  agents 51,781, the heaviest month's page, November 2026's, 78,522 (#320),
   and the not-found page 47,664, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 503,964 bytes, 46,036 under the limit. Those rows are invented because no
+  is 508,141 bytes, 41,859 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -214,8 +214,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 2 December
-  2026 it came to 147,325 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 7,675 under the budget, and a size measured on Windows reads about
+  2026 it came to 150,754 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 4,246 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -936,11 +936,16 @@ the type holds no arrow that points that way. The stylesheet draws it after
 the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
-its own, and a line may break before one, so where a name ends at the edge of
-its column on a phone the mark begins the next line. A month's page marks
-each name it links to GitHub, in a new tab, with the same rule (#376), and so
-does Search each result's name, which takes a board's own rules for the owner
-and the name as well (#383). Baseline's table does not (#104). A browser lets a
+its own, and a line may break before one, so on a board and a month's page
+the mark is drawn after the name's last three letters, which the build wraps
+in a span that does not break: the mark always shares its line with them, and
+a long name still wraps before them. On a board that span is inside the name,
+so the mark sets the link's own type, 15 px and regular, as it did when the
+link drew it (#384). A month's page marks each name it links to GitHub, in a
+new tab, with the same rule (#376), and so does Search each result's name,
+which takes a board's own rules for the owner and the name as well (#383).
+Search still draws the mark after the link itself, so there it can begin a
+line of its own. Baseline's table does not (#104). A browser lets a
 visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools

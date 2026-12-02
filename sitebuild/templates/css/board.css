@@ -97,9 +97,17 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    since the type holds no arrow that points that way. It takes the link's colour, so it dims with a visited name. The
    empty text after the slash keeps a screen reader from reading "upwards arrow" into the name; the first declaration
    is for a browser that does not know that form. A month's page marks each of its names, which open GitHub in a new
-   tab too, with the same rule (#376), and so does Search each result's name that links to GitHub (#383). #}
+   tab too, with the same rule (#376), and so does Search each result's name that links to GitHub (#383).
+   A line may break before a part that is turned, so on a board and a month's page the mark is drawn after the name's
+   last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
+   its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
+   mark sets the link's own type again, as it had when the link drew it. #}
 {% if filtering or template in ("month.html", "search.html") %}
-{{ ".re a" if filtering else ".standings th a" if template == "month.html" else "a.search-name" }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg); }
+{% set end = ".nm span" if filtering else ".standings th .end" if template == "month.html" else "a.search-name" %}
+{% if template != "search.html" %}
+{{ end }} { white-space: nowrap; }
+{% endif %}
+{{ end }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if filtering %} font: 400 15px/1.4 var(--sans);{% endif %} }
 {% endif %}
 {% if filtering %}
 .re .new { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--new-soft); color: var(--new); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }

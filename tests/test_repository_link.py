@@ -32,22 +32,44 @@ TITLE = "Opens on GitHub"
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
 
-MARK = """(link) => {
-  const after = getComputedStyle(link, "::after");
-  const rects = (part) => [...part.getClientRects()].map((box) => ({ top: box.top, right: box.right }));
-  return {
+MARKED = (
+    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
+)
+"""Run on a repository's link: the part of it that the stylesheet draws the mark after, which follows the name's last
+letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
+
+MARK = f"""(link) => {{
+  const after = getComputedStyle(({MARKED})(link), "::after");
+  const own = getComputedStyle(link);
+  return {{
     content: after.content,
     display: after.display,
     transform: after.transform,
     colour: after.color,
-    linkColour: getComputedStyle(link).color,
-    link: rects(link),
-    name: rects(link.querySelector(".nm")),
+    linkColour: own.color,
+    type: [after.fontFamily, after.fontSize, after.fontWeight, after.lineHeight],
+    linkType: [own.fontFamily, own.fontSize, own.fontWeight, own.lineHeight],
     text: link.innerText,
-  };
+  }};
+}}"""
+"""Run on a row's link: what the stylesheet draws after the name and how, in what type, the link's own colour and
+type, and the link's text as a reader sees it."""
+
+UNDER = """(link) => {
+  const lines = [...link.getClientRects()].filter((box) => box.width > 0);
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
+  return lines.at(-1).top - letters.at(-1).top;
 }"""
-"""Run on a row's link: what the stylesheet draws after it and how, the link's own colour, the boxes of each line of
-the link and of the name inside it, and the link's text as a reader sees it."""
+"""Run on a repository's link: how far the link's last line lies below the line of its last letters, in pixels. The
+link's own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters
+alone, so a mark that begins a line of its own leaves the first a line below the second, and a mark on the line of
+the last letters leaves them level."""
+
+EVERY_WIDTH = range(320, 1441, 2)
+"""Every second pixel from a narrow phone's 320 px to a desktop's 1440 px: where a name's last line ends against the
+edge of its column, and so whether the mark fits after it, changes with the width, so the mark is read at each."""
 
 
 NAME_PARTS = """(link) => {
@@ -91,9 +113,10 @@ class LinkTest(BuildTest):
         self.names = [row["full_name"] for row in read_json(self.board_file())["rows"]]
 
     @contextlib.contextmanager
-    def board(self, width: int, scripts: bool = True):
+    def board(self, width: int, scripts: bool = True, query: str = ""):
         """The root, the newest board, loaded in a browser of its own on a screen `width` pixels wide, with its
-        scripts on or off and its type in place. GitHub answers with a stand-in that says which page was asked."""
+        scripts on or off, its type in place, and `query` after its address, `?view=cards` for the cards. GitHub
+        answers with a stand-in that says which page was asked."""
         with served(self.out) as site, chrome() as browser:
             context = browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=scripts)
             context.route(
@@ -103,7 +126,7 @@ class LinkTest(BuildTest):
             page = context.new_page()
             if scripts:
                 page.clock.set_fixed_time(published(self.out))
-            page.goto(f"{site}/{BOARD.removesuffix('index.html')}", wait_until="load")
+            page.goto(f"{site}/{BOARD.removesuffix('index.html')}{query}", wait_until="load")
             if scripts:
                 page.evaluate("document.fonts.ready.then(() => true)")
             try:
@@ -117,8 +140,9 @@ class LinkTest(BuildTest):
 
 class TheMark(LinkTest):
     def test_every_rows_name_is_followed_by_the_mark_that_it_leaves_the_site_with_scripts_on_or_off(self):
-        """The mark is drawn after the name, on the name's own line, inside the link and in the link's colour, so it
-        dims with the name once the repository is visited, and it is no part of the link's text."""
+        """The mark is drawn after the name, inside the link and in the link's colour, so it dims with the name once
+        the repository is visited, and it is no part of the link's text. Where on its line it falls is the next
+        test's."""
         for width in (PHONE, DESKTOP):
             for scripts in (True, False):
                 with self.subTest(width=width, scripts=scripts), self.board(width, scripts) as page:
@@ -130,21 +154,77 @@ class TheMark(LinkTest):
                         self.assertEqual(mark["transform"], TURNED, name)
                         self.assertEqual(mark["colour"], mark["linkColour"], name)
                         self.assertEqual(mark["text"], name)
-                        # The mark comes after the name: the link's last line runs on past the name's by it, or, where
-                        # the name ends at the edge of its column, the mark begins the line under the name's, since a
-                        # line may break before a part that is turned.
-                        last, name_last = mark["link"][-1], mark["name"][-1]
-                        if abs(last["top"] - name_last["top"]) <= 4:
-                            self.assertGreater(last["right"] - name_last["right"], 6, name)
-                        else:
-                            self.assertGreater(last["top"], name_last["top"], name)
+
+    def test_no_rows_mark_begins_a_line_without_its_names_last_letters_in_the_list_or_the_cards_at_any_width(self):
+        """A line may break before a part that is turned, so where a name ended at the edge of its column the mark
+        dropped onto a line of its own (#384). The list is read with scripts on and off, and the cards, which only
+        the script lays out, with them on."""
+        for query, scripts in (("", True), ("", False), ("?view=cards", True)):
+            with self.subTest(query=query, scripts=scripts), self.board(DESKTOP, scripts, query) as page:
+                alone = []
+                for width in EVERY_WIDTH:
+                    page.set_viewport_size({"width": width, "height": 900})
+                    below = self.links(page).evaluate_all(f"(links) => links.map({UNDER})")
+                    alone += [(width, name) for name, by in zip(self.names, below, strict=True) if by > 4]
+                self.assertEqual(alone, [])
+
+    def test_the_mark_is_set_in_the_links_own_type_and_not_in_the_names(self):
+        """The link's own type is 15 px Rising Sans at its regular weight, and the name inside it is larger and
+        heavier. The mark was drawn after the link, in the link's type, and the look keeps it so wherever it is
+        drawn from (#384)."""
+        for width in (PHONE, DESKTOP):
+            with self.subTest(width=width), self.board(width) as page:
+                for name, link in zip(self.names, self.links(page).all(), strict=True):
+                    mark = link.evaluate(MARK)
+                    self.assertEqual(mark["type"], mark["linkType"], name)
+                    self.assertEqual(mark["type"][1:3], ["15px", "400"], name)
 
     def test_the_mark_is_a_character_the_type_holds(self):
         with self.board(DESKTOP) as page:
-            content = self.links(page).first.evaluate("(link) => getComputedStyle(link, '::after').content")
+            content = self.links(page).first.evaluate(
+                f"(link) => getComputedStyle(({MARKED})(link), '::after').content"
+            )
         mark = drawn(content)
         self.assertTrue(mark, content)
         self.assertEqual([character for character in mark if ord(character) not in held()], [])
+
+
+LONG = "rising-repos-example/AnameMadeOfOneWordWithNoPlaceToBreakFarWiderThanAPhonesColumn"
+"""A name the data contract allows, with no hyphen or dot to break at, too wide for one line of a phone's column."""
+
+LINES = """(link) => {
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
+  const column = link.closest("th").getBoundingClientRect();
+  return {
+    lines: new Set(letters.map((box) => Math.round(box.top))).size,
+    past: Math.max(...[...link.getClientRects()].map((box) => box.right)) - column.right,
+  };
+}"""
+"""Run on a row's link: on how many lines its letters lie, and how far its widest line reaches past its column's
+right edge, in pixels, which is below 0 for a link inside its column."""
+
+
+class TheWrap(LinkTest):
+    def setUp(self):
+        """The newest board, with its first row's name made too wide for one line of a phone's column."""
+        BuildTest.setUp(self)
+        board = read_json(self.board_file())
+        board["rows"][0]["full_name"] = LONG
+        self.write_board(board)
+        self.build_pages()
+        self.names = [row["full_name"] for row in read_json(self.board_file())["rows"]]
+
+    def test_a_name_too_long_for_its_line_on_a_phone_still_wraps_inside_its_column(self):
+        """A name breaks where it has to, inside a word if it holds no other place, and keeps the mark with its
+        last letters without holding the rest of it on one line (#384)."""
+        with self.board(PHONE) as page:
+            link = self.links(page).first
+            self.assertEqual(link.inner_text(), LONG)
+            seen = link.evaluate(LINES)
+            self.assertGreater(seen["lines"], 1)
+            self.assertLessEqual(seen["past"], 0)
 
 
 class TheLink(LinkTest):

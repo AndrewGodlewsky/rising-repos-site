@@ -22,7 +22,7 @@
 <tbody>
 {% for kept in kept_all %}
 {% set owner, _, name = kept.full_name.partition("/") %}
-<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name }}</a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

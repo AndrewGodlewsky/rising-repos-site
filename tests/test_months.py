@@ -257,6 +257,38 @@ class TheMonthPages(MonthTest):
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
 
+MARKED = (
+    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
+)
+"""Run on a name's link: the part of it that the stylesheet draws the mark after, which follows the name's last
+letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
+
+UNDER = """(link) => {
+  const lines = [...link.getClientRects()].filter((box) => box.width > 0);
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
+  return lines.at(-1).top - letters.at(-1).top;
+}"""
+"""Run on a name's link: how far the link's last line lies below the line of its last letters, in pixels. The link's
+own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters alone, so a
+mark that begins a line of its own leaves the first a line below the second."""
+
+WRAPPING = [
+    "antigravity-cn-community/Antigravity-Chinese-Localization",
+    "Agenta-AI/awesome-ai-agent-platforms",
+    "spiritLHLS/Oracle-server-keep-alive-script",
+    "exacity/deeplearningbook-chinese",
+    "wideeyededi/uncensored-nsfw-ai-video-api",
+    "DresdenGman/EPSILON-trading-simulator",
+    "ZeKaiNie/universal-examprep-skill",
+    "Lawyer-ray/FachuanHybridSystem",
+    "heygen-com/hyperframes-launches",
+    "SagarBiswas-MultiHAT/The-BlackHAT-roadmap",
+    "Rhine-Music-Database/Rhine-Music-Database",
+]
+"""Names of real boards whose mark began a line of its own at some width, on a board or a month's page (#384)."""
+
 
 class TheLinksInABrowser(MonthTest):
     """A month's page in the Chrome the machine already has, through Playwright, as tests/test_repository_link.py
@@ -317,11 +349,11 @@ class TheLinksInABrowser(MonthTest):
                     page = self.month(width, scripts)
                     links = page.locator("table.standings tbody th > a")
                     seen = links.evaluate_all(
-                        """(links) => links.map((link) => {
-                          const after = getComputedStyle(link, "::after");
+                        f"""(links) => links.map((link) => {{
+                          const after = getComputedStyle(({MARKED})(link), "::after");
                           const same = after.color === getComputedStyle(link).color;
                           return [after.content, after.display, after.transform, same, link.textContent];
-                        })"""
+                        }})"""
                     )
                     self.assertEqual(len(seen), 30)
                     for content, display, transform, same_colour, text in seen:
@@ -348,3 +380,26 @@ class TheLinksInABrowser(MonthTest):
             )
         self.assertEqual(heard[0], self.names[:25])
         self.assertEqual(heard[1], [f"#{rank} on 31 October 2026" for rank in range(1, 26)])
+
+
+class TheMarkAtEveryWidth(MonthTest):
+    def test_no_names_mark_begins_a_line_without_its_last_letters_at_any_width(self):
+        """October's one board lists names of real boards whose mark dropped onto a line of its own, since a line may
+        break before a part that is turned (#384). The page is read at every second pixel from 320 to 1440 px, since
+        where a name ends against the edge of its column changes with the width."""
+        self.add_board("2026-10-31", [self.row(rank, name) for rank, name in enumerate(WRAPPING, 1)])
+        self.build_pages()
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.set_default_timeout(10_000)
+            page.clock.set_fixed_time(published(self.out))
+            page.goto(f"{site}/{OCTOBER.removesuffix('index.html')}", wait_until="load")
+            page.evaluate("document.fonts.ready.then(() => true)")
+            links = page.locator("table.standings tbody th > a")
+            alone = []
+            for width in range(320, 1441, 2):
+                page.set_viewport_size({"width": width, "height": 900})
+                below = links.evaluate_all(f"(links) => links.map({UNDER})")
+                texts = links.all_text_contents()
+                alone += [(width, name) for name, by in zip(texts, below, strict=True) if by > 4]
+        self.assertEqual(alone, [])

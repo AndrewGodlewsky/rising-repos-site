@@ -883,8 +883,11 @@ class TheRow(BuildTest):
         for row in read_json(self.board_file())["rows"]:
             with self.subTest(row["full_name"]):
                 owner, _, name = row["full_name"].partition("/")
-                self.assertIn(f"<span class=ow>{owner}/</span><span class=nm>{name}</span>", self.page.html)
-        for selector in (".ow", ".nm", ".re a"):
+                self.assertIn(
+                    f"<span class=ow>{owner}/</span><span class=nm>{name[:-3]}<span>{name[-3:]}</span></span>",
+                    self.page.html,
+                )
+        for selector in (".ow", ".nm", ".nm span", ".re a"):
             for rule in re.findall(rf"(?<![\w-]){re.escape(selector)}\s*\{{([^}}]*)\}}", self.style):
                 with self.subTest(selector, rule=rule):
                     self.assertNotRegex(rule, r"float|display:\s*(block|flex|grid|table)|position:\s*absolute")
