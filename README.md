@@ -178,14 +178,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  517,622 bytes, 32,378 under the limit; the root is 414,624, History 92,534,
-  Baseline 153,064, Languages 65,034, Search 62,412, How it works 71,549, For
-  agents 51,781, the heaviest month's page, November 2026's, 78,522 (#320),
-  and the not-found page 47,664, each far under it. On the board the size tests
+  517,726 bytes, 32,274 under the limit; the root is 414,728, History 92,638,
+  Baseline 153,168, Languages 65,138, Search 62,516, How it works 71,653, For
+  agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
+  and the not-found page 47,768, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 508,141 bytes, 41,859 under the limit. Those rows are invented because no
+  is 508,245 bytes, 41,755 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
@@ -214,8 +214,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 2 December
-  2026 it came to 150,754 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 4,246 under the budget, and a size measured on Windows reads about
+  2026 it came to 150,769 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 4,231 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -297,7 +297,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, and the spine, arrows, and branches of How it works' diagram: 5.22:1, 5.84:1 |
-| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, an opened card's edge, and on How it works "On the board" and the path a chosen example takes, and an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309): 5.64:1, 9.01:1 |
+| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, and an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
@@ -332,6 +332,12 @@ Without the script the switch is not shown and the site follows the browser.
 **The site's bar.** On every page: the mark and "Rising Repos", which links to
 the newest board; History, Baseline, Languages, Search, and How it works, the one the page is
 marked `aria-current`; "For agents", the page that says what `/llms.txt` says; and the theme switch.
+The link to the page the reader is on is underlined, a 2 px line in the accent
+set 7 px lower than a plain underline, and darkens to the ink as a link under
+the pointer does. The darker ink alone was 2.23:1 from the other links in the
+light theme and 1.88:1 in the dark, under WCAG's 3:1 for a difference told by
+colour, and forced colours, which give every link one colour, showed nothing
+(#385). The line takes no room, and a link under the pointer never takes it.
 On a phone the links take a line of their own under the name. The links are
 12 px apart, so that four of them fit within a 320 px phone (#178). With
 Languages, the sixth (#310), they are 357 px wide before the gaps between them,
