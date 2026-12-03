@@ -54,6 +54,7 @@ a page that already does the nearest job, and build from it.
 | A table of figures | Baseline's table | `.numbers` |
 | A count over many days, beside its figures | A language's line on Languages: an SVG in a column of Baseline's table, 36 px tall, stretched to the column, a stroke of 1.5 px in `--text-2` that keeps its width, the newest point a dot in `--text`, its own scale from 0 to its highest, which a figure in its row gives, and a gap where a day has nothing to count (#310) | `.langs .line` |
 | A table of figures with more columns than a phone has room for | An opened row's table of the boards it was on: below 768 px each of its rows is stacked, and each figure is under its column's heading | `.more-days` |
+| A table of figures with one column more than a phone has room for, which names one thing for each row | Languages' leader: below 768 px its column is hidden, and the leader is a line in 13 px in `--text-2` under its row's figures, the table's width, on one line that ends in an ellipsis when a name is too long for it (#410) | `.langs .folded` |
 | A quiet aside | A note under a chart or a table | `.note` |
 | Words for a screen reader alone | | `.sr` |
 | Anything that works only with the page's script | Hidden until the script has marked the root element | `.js-only` |

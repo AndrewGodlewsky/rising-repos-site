@@ -582,18 +582,97 @@ the leader's heading shows, and for each row where the leader folded under the l
 whether the leader in a column of its own shows."""
 
 
+LEADERS = """() => {
+    const box = element => element.getBoundingClientRect();
+    const contents = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect();
+    };
+    const table = document.querySelector("table.langs");
+    return {
+        wide: document.documentElement.scrollWidth,
+        screen: document.documentElement.clientWidth,
+        table: {left: box(table).left, right: box(table).right},
+        rows: [...table.querySelectorAll("tbody tr")].map(row => {
+            const th = row.querySelector("th");
+            const name = th.querySelector(":scope > a, :scope > bdi");
+            const leader = th.querySelector("p");
+            const shown = [...row.querySelectorAll("td")].filter(td => td.getClientRects().length);
+            const style = getComputedStyle(leader);
+            return {
+                language: name.textContent,
+                height: box(row).height,
+                lines_of_name: name.getClientRects().length,
+                above: Math.max(box(name).bottom, ...shown.map(td => contents(td).bottom)),
+                leader: leader.getClientRects().length ? {
+                    top: box(leader).top, left: box(leader).left, right: box(leader).right,
+                    lines: Math.round(box(leader).height / parseFloat(style.lineHeight)),
+                    cut: leader.scrollWidth > leader.clientWidth, ends: style.textOverflow,
+                } : null,
+            };
+        }),
+    };
+}"""
+"""Where each language's leader lies on a phone, under its name: its box, how many lines it takes, and whether it is
+cut and how a cut line ends; and, for each row, how tall it is, how many lines the language's name takes, and the
+lowest edge of the name and of what each cell that shows holds, which the leader has to lie under."""
+
+
 class OnAScreen(InABrowser):
-    def test_on_a_phone_the_leader_folds_under_its_language_and_nothing_passes_the_edge(self):
-        places = self.open(width=390, height=844).evaluate(PLACES)
+    def on_a_phone(self) -> dict:
+        """Where the parts of Languages' table lie on a phone 390 px wide, with the page's own width and the
+        table's edges."""
+        return self.open(width=390, height=844).evaluate(LEADERS)
+
+    def test_on_a_phone_each_leader_is_one_line_under_its_rows_figures_within_the_table(self):
+        """#410: on a phone a leader had the language's column alone, 7 em, and took three or four lines."""
+        places = self.on_a_phone()
         self.assertLessEqual(places["wide"], places["screen"])
-        self.assertFalse(places["heading"])
-        self.assertEqual([row["column"] for row in places["rows"]], [False] * 6)
-        folded = [row["folded"] for row in places["rows"] if row["folded"]]
-        self.assertEqual(len(folded), len(LINKED), "a leader under each language the newest board lists")
-        for leader in folded:
-            self.assertGreaterEqual(leader["top"], leader["below"])
-            self.assertGreaterEqual(leader["left"], leader["from"])
-            self.assertLessEqual(leader["right"], leader["to"])
+        self.assertEqual(len(places["rows"]), len(LINKED) + 1)
+        for row in places["rows"]:
+            with self.subTest(row["language"]):
+                leader = row["leader"]
+                self.assertEqual(leader["lines"], 1)
+                self.assertGreaterEqual(leader["top"], row["above"])
+                self.assertGreaterEqual(leader["left"], places["table"]["left"])
+                self.assertLessEqual(leader["right"], places["table"]["right"])
+
+    def test_on_a_phone_a_leader_too_long_for_its_line_ends_in_an_ellipsis(self):
+        """Go's leader and Rust's have an owner's name of 39 characters and a long name after it, which no phone's
+        line holds whole. Every other leader fits, and is not cut."""
+        cut = {row["language"]: (row["leader"]["cut"], row["leader"]["ends"]) for row in self.on_a_phone()["rows"]}
+        self.assertEqual({language for language, (shorter, _) in cut.items() if shorter}, {"Go", "Rust"})
+        self.assertEqual({cut["Go"][1], cut["Rust"][1]}, {"ellipsis"})
+
+    def test_on_a_phone_a_row_whose_language_keeps_one_line_is_at_most_75_px_tall(self):
+        rows = [row for row in self.on_a_phone()["rows"] if row["lines_of_name"] == 1]
+        self.assertTrue(rows)
+        for row in rows:
+            with self.subTest(row["language"]):
+                self.assertLessEqual(row["height"], 75)
+
+    def test_at_768_px_the_leader_is_a_column_of_its_own_and_none_lies_under_a_language(self):
+        places = self.open(width=768, height=1024).evaluate(PLACES)
+        self.assertLessEqual(places["wide"], places["screen"])
+        self.assertTrue(places["heading"])
+        self.assertEqual(
+            {row["language"]: row["column"] for row in places["rows"]}, {**dict.fromkeys(LINKED, True), "Java": False}
+        )
+        self.assertEqual([row["folded"] for row in places["rows"]], [None] * (len(LINKED) + 1))
+
+    def test_at_a_phones_width_and_a_desktops_a_screen_reader_meets_each_leader_once(self):
+        """Languages carries each leader twice, in a column of its own and under the language's name, and the
+        stylesheet shows one of the two, so that a screen reader, which reads what shows, meets it once (#375)."""
+        for width in (390, 1440):
+            page = self.open(width=width)
+            for language in LINKED:
+                leader = next(row for row in self.rows if row["language"] == language)
+                with self.subTest(width=width, language=language):
+                    links = self.row_of(page, language).get_by_role(
+                        "link", name=f"#{leader['rank']} {leader['full_name']}", exact=True
+                    )
+                    self.assertEqual(links.count(), 1)
 
     def test_on_a_desktop_the_leader_is_a_column_of_its_own_and_the_table_is_at_most_880_px(self):
         places = self.open(width=1440, height=900).evaluate(PLACES)

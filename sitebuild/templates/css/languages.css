@@ -9,7 +9,11 @@
    by the rule that gives it its ink (P16). The leader of each language (#375) is a column of its own from 768 px, which
    the table widens to 880 px to make room for, and below, where a sixth column would not fit a 390 px phone, a
    second line under the language's name, in the quiet type of a month's line under a name. Each is hidden where the
-   other shows, so that a screen reader hears one. #}
+   other shows, so that a screen reader hears one. On a phone the second line is taken out of the language's narrow
+   column and laid across the whole row, under its figures, on one line that a name too long for it ends in an
+   ellipsis: in the column it took three or four lines and broke names inside a word (#410). Its width is the
+   section's, as a container's, since the cell is the box it is placed from, and the row's cells keep the room it
+   takes below them. It stays in the language's cell, so that a screen reader hears it with the language, as before. #}
 {% if template == "languages.html" %}
 .langs { max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -23,8 +27,11 @@
 .langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: 13px; font-weight: 400; line-height: 1.45; }
 @media (max-width: 767.98px) {
   .langs .leader { display: none; }
-  .langs .folded { display: block; }
-  .langs tbody th { min-width: 7em; }
+  .figures { container-type: inline-size; }
+  .langs tbody th { position: relative; min-width: 7em; }
+  .langs tbody th, .langs tbody td { padding-bottom: 29px; }
+  .langs .folded { display: block; position: absolute; left: 0; bottom: 8px; width: 100cqi; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .langs .folded span:not(.end)::after { content: none; }
 }
 {# A heading keeps one line where there is room for it, and on a phone takes two. #}
 @media (min-width: 768px) {

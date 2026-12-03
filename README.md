@@ -909,9 +909,14 @@ as "None on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in a week, which wraps a long name. Below 768 px a sixth
 column does not fit a 390 px phone, so the column is hidden, and the leader is
 a second line under the language's name, "Leading:" and its link, in 13 px in
-`--text-2`, with its owner on a line of its own as Baseline's names have, and
-the language's column is 7 em wide at the least, so that the table still fits a
-360 px screen. A screen reader hears the one of the two that shows. The line is
+`--text-2`, with its owner in `--text-3` as Baseline's names have it on a
+phone, and the language's column is 7 em wide at the least, so that the table
+still fits a 360 px screen. That line runs the table's width under the
+row's line and figures, 8 px above the row's foot, on one line that a name too
+long for it ends in an ellipsis, and the row's cells keep 29 px under them for
+it, so that a row is 74 px tall (#410). In the language's column alone it took
+three or four lines and broke names inside a word. It is still the language's
+cell's, so a screen reader hears the one of the two that shows. The line is
 an SVG the build draws, 36 px tall, stretched to its column as Baseline's chart
 is, with a stroke that keeps its width: 1.5 px
 in `--text-2`, and the newest board's count a dot in `--text`, so that a
