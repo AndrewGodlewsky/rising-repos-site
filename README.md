@@ -72,6 +72,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
+| `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
 | `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `description`), and each row (#176) |
@@ -1197,7 +1198,7 @@ job that holds the Cloudflare credential.
 | Job | Runs on | What it does | What it can reach |
 | --- | --- | --- | --- |
 | `build` | Every pull request, and every push to `main` | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`) unless the push is a merge whose tree its pull request's own job checked and passed, builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
-| `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247) and the IndexNow key at the site's root (#316), leaves the upload to a newer push if `main` has moved on, uploads with wrangler, and then tells IndexNow of the newest board day's pages | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
+| `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247), the IndexNow key at the site's root (#316), and `/.well-known/security.txt` (#348), leaves the upload to a newer push if `main` has moved on, uploads with wrangler, and then tells IndexNow of the newest board day's pages | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
 
 The deploy job runs wrangler with
 `npm exec --ignore-scripts --before=<date> --package=wrangler@<version>`. The
@@ -1205,6 +1206,17 @@ version is pinned in the workflow, npm resolves every package that wrangler
 pulls in as the registry stood on that date, and no package's install script
 runs. Node is the runner image's own. Every action in the workflow is pinned to
 a full commit SHA. `tests/test_workflow.py` checks each of these.
+
+GitHub's own settings hold two things beside the tests (#346, #347). The
+repository's Actions settings allow only the four actions the workflows use
+(`actions/checkout`, `actions/upload-artifact`, `actions/download-artifact`,
+and `astral-sh/setup-uv`), and refuse an action that is not pinned to a full
+commit SHA. So a workflow that takes up a fifth action fails until the owner
+adds it to that list, under Settings, Actions, General.
+`gh api repos/<repository>/actions/permissions/selected-actions` reads the
+list. And a ruleset on `main` refuses a force push to it and its deletion, for
+everyone, so the history a deploy was made from cannot be rewritten:
+`gh api repos/<repository>/rules/branches/main` lists both rules.
 
 **Telling IndexNow.** Bing, and the engines that share IndexNow's pings, learn
 of a new board day from the deploy job (#316). Cloudflare's Crawler Hints was
