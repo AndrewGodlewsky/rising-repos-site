@@ -219,13 +219,21 @@ jobs:
 
       - name: Write security headers
         # Written by the deploy job itself (never taken from the build artifact)
-        # so that a data push cannot weaken them (C7, #247). Browsers intersect
-        # HTTP-header CSP with each page's <meta> script-hash CSP, adding
-        # frame-ancestors protection that <meta> tags cannot enforce.
+        # so that a data push cannot weaken them (C7, #247). A browser holds a
+        # page to this policy and to the page's own <meta> policy at once, and
+        # a request has to pass both. The build writes the page's own, so a
+        # commit that reached main could write a looser one. This one is the
+        # wall behind it, and allows only what a page uses today: its inline
+        # script and styles, its type and icon as data: addresses, and a fetch
+        # from the site's own address (#353). It lists no hash, because a hash
+        # beside 'unsafe-inline' switches 'unsafe-inline' off (CSP Level 3,
+        # 6.7.3.2): the page's own policy is what allows the one script, by its
+        # hash. frame-ancestors is here because a <meta> policy cannot carry
+        # it.
         run: |
           cat <<'EOF' > site/_headers
           /*
-            Content-Security-Policy: frame-ancestors 'none'
+            Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
             X-Frame-Options: DENY
             X-Content-Type-Options: nosniff
             Referrer-Policy: no-referrer

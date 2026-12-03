@@ -1237,6 +1237,26 @@ is a warning in the log and never fails the job. Both steps are short Python
 scripts written in the workflow and run by the runner's own `python3`, so the
 job still runs nothing from the repository's files (C7).
 
+**The headers.** The deploy job writes `_headers` itself, so that a data push
+cannot weaken it (#247), and Cloudflare Pages sends its lines with every file.
+Its Content-Security-Policy is a wall behind each page's own (#353). A browser
+holds a page to both at once, and a request has to pass each. The page's own
+policy, which the build writes, allows the page's one script by the hash of
+its text. The header's allows what a page uses and nothing more: inline script
+and styles, images and type as `data:` addresses, and a fetch from the site's
+own address. So if a commit that reached `main` loosened a page's own policy,
+a script on that page still could not load another script, send anything to
+another site, show an image from one, or post a form. It could still send the
+reader to another address. The header lists no hash, because a hash beside
+`'unsafe-inline'` switches `'unsafe-inline'` off
+([CSP Level 3](https://www.w3.org/TR/CSP3/), 6.7.3.2), and the page's own
+policy is what holds the script to its hash. It also says that no page may be
+framed, which a page's own policy cannot say. `tests/test_workflow.py` holds
+the header's text. A local build has no `_headers`, so no test reads a page
+under it: before it was changed, every kind of file the build writes was
+opened in Chrome from a server that sent it, and the owner's tests were run
+the same way, and Chrome reported no request refused.
+
 **Pushes close together.** However many there are, their builds run at the
 same time and can finish in any order. Their uploads take turns, in the
 concurrency group `cloudflare-pages-upload`, and just before it uploads, a run

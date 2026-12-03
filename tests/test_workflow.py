@@ -98,7 +98,6 @@ class TheWorkflow(unittest.TestCase):
         steps = [step.get("name") for step in self.deploy["steps"]]
         headers = step_named(self.deploy, "Write security headers")["run"]
         for line in (
-            "Content-Security-Policy: frame-ancestors 'none'",
             "X-Frame-Options: DENY",
             "X-Content-Type-Options: nosniff",
             "Referrer-Policy: no-referrer",
@@ -107,6 +106,28 @@ class TheWorkflow(unittest.TestCase):
             self.assertIn(line, headers)
         self.assertLess(steps.index("Refuse code that would run on Cloudflare"), steps.index("Write security headers"))
         self.assertLess(steps.index("Write security headers"), steps.index("Upload to Cloudflare Pages"))
+
+    def test_the_header_policy_allows_inline_script_and_style_data_images_and_type_and_the_sites_own_address(self):
+        """And nothing else (#353). A browser holds a page to this policy and to the page's own at once, so this one
+        is a wall behind the page's own, which the build writes. It lists no hash: a hash beside 'unsafe-inline'
+        switches 'unsafe-inline' off, and the page's own policy is what allows the one script, by its hash. No page
+        may be framed, which a page's own policy cannot say."""
+        headers = step_named(self.deploy, "Write security headers")["run"].splitlines()
+        (policy,) = [line.strip() for line in headers if line.strip().startswith("Content-Security-Policy:")]
+        self.assertEqual(
+            policy.removeprefix("Content-Security-Policy: ").split("; "),
+            [
+                "default-src 'none'",
+                "script-src 'unsafe-inline'",
+                "style-src 'unsafe-inline'",
+                "img-src data:",
+                "font-src data:",
+                "connect-src 'self'",
+                "base-uri 'none'",
+                "form-action 'none'",
+                "frame-ancestors 'none'",
+            ],
+        )
 
     def test_the_cloudflare_credential_comes_from_the_deploy_environment_and_only_the_deploy_job_has_it(self):
         self.assertEqual(self.deploy["environment"], "deploy")
