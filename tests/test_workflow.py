@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -311,6 +312,18 @@ class TheChecksOnAPushToMain(unittest.TestCase):
         self.assertEqual(checks["if"], f"steps.{self.step['id']}.outputs.tested != 'true'")
 
 
+def run_python_step(job: dict, name: str, root: Path, given: dict[str, str]) -> subprocess.CompletedProcess:
+    """Run the step of `job` named `name`, a Python script, as its `shell` says, in `root`, which stands for the job's
+    folder, with the job's own `env` and `given`."""
+    step = step_named(job, name)
+    script = root / "step.py"
+    script.write_text(step["run"], encoding="utf-8", newline="\n")
+    command = [{"python3": sys.executable, "{0}": str(script)}.get(word, word) for word in step["shell"].split()]
+    return subprocess.run(
+        command, cwd=root, env=os.environ | job["env"] | given, capture_output=True, text=True, timeout=60
+    )
+
+
 KEY_FILE = "Write the IndexNow key"
 PING = "Tell IndexNow of the newest board day's pages"
 
@@ -356,14 +369,8 @@ class TheIndexNowPing(unittest.TestCase):
         (self.root / "site" / "latest.json").write_text(text, encoding="utf-8")
 
     def run_step(self, name: str, endpoint: str | None = None) -> subprocess.CompletedProcess:
-        step = step_named(self.deploy, name)
-        script = self.root / "step.py"
-        script.write_text(step["run"], encoding="utf-8", newline="\n")
-        given = self.deploy["env"] | {"INDEXNOW_ENDPOINT": endpoint or self.endpoint, "NO_PROXY": "127.0.0.1"}
-        command = [{"python3": sys.executable, "{0}": str(script)}.get(word, word) for word in step["shell"].split()]
-        return subprocess.run(
-            command, cwd=self.root, env=os.environ | given, capture_output=True, text=True, timeout=60
-        )
+        given = {"INDEXNOW_ENDPOINT": endpoint or self.endpoint, "NO_PROXY": "127.0.0.1"}
+        return run_python_step(self.deploy, name, self.root, given)
 
     def test_the_key_file_holds_the_key_at_the_sites_root_written_after_the_artifact_is_checked_before_the_upload(self):
         """IndexNow's key is 8 to 128 letters, digits, and hyphens, and IndexNow reads it back from /<key>.txt."""
@@ -422,3 +429,40 @@ class TheIndexNowPing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SECURITY_TXT = "Write security.txt"
+REPORT_FORM = "https://github.com/AndrewGodlewsky/rising-repos-site/security/advisories/new"
+
+
+class TheSecurityTxt(unittest.TestCase):
+    """Whoever finds a fault in the site reads where to report it privately from /.well-known/security.txt, as
+    RFC 9116 asks (#348). The deploy job writes the file, and each test runs that step's own script in a folder that
+    stands for the job's."""
+
+    def setUp(self):
+        self.deploy = load_workflow("deploy.yml")["jobs"]["deploy"]
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (self.root / "site").mkdir()
+
+    def fields(self) -> list[list[str]]:
+        """Each field of the file the step writes, as its name and its value."""
+        done = run_python_step(self.deploy, SECURITY_TXT, self.root, {})
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        text = (self.root / "site" / ".well-known" / "security.txt").read_text(encoding="utf-8")
+        return [line.split(": ", 1) for line in text.splitlines()]
+
+    def test_its_one_contact_is_githubs_form_for_a_private_report_written_after_the_artifact_is_checked(self):
+        """Under /.well-known/, where RFC 9116 says the file must be, and with no e-mail address (C5)."""
+        self.assertEqual([value for name, value in self.fields() if name == "Contact"], [REPORT_FORM])
+        steps = [step.get("name") for step in self.deploy["steps"]]
+        self.assertLess(steps.index("Refuse code that would run on Cloudflare"), steps.index(SECURITY_TXT))
+        self.assertLess(steps.index(SECURITY_TXT), steps.index("Upload to Cloudflare Pages"))
+
+    def test_it_has_one_expires_about_eleven_months_after_the_upload_and_less_than_a_year(self):
+        """RFC 9116 asks for Expires once, as a time of RFC 3339, and recommends less than a year ahead."""
+        (expires,) = [value for name, value in self.fields() if name == "Expires"]
+        self.assertRegex(expires, r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        ahead = datetime.strptime(expires, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC) - datetime.now(UTC)
+        self.assertLess(timedelta(days=320), ahead)
+        self.assertLess(ahead, timedelta(days=365))

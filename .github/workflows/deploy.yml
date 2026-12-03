@@ -244,6 +244,27 @@ jobs:
           with open(f"site/{key}.txt", "w", encoding="utf-8", newline="") as file:
               file.write(key)
 
+      - name: Write security.txt
+        # Where to report a fault in the site privately, as RFC 9116 asks
+        # (#348): GitHub's form for a private report on this repository, and no
+        # e-mail address (C5). Written by the deploy job itself, as the headers
+        # are, and never taken from the artifact, so that a data push cannot
+        # send a finder's report somewhere else. The build could not hand it on
+        # in any case: the artifact leaves out a folder whose name starts with
+        # a dot. RFC 9116 asks for one Expires, and recommends less than a year
+        # ahead. It is 335 days after this upload, and each board day's upload
+        # writes it again, so the file goes stale only if the uploads stop.
+        shell: python3 {0}
+        run: |
+          import datetime
+          import os
+
+          expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=335)
+          os.makedirs("site/.well-known", exist_ok=True)
+          with open("site/.well-known/security.txt", "w", encoding="utf-8", newline="\n") as file:
+              file.write("Contact: https://github.com/AndrewGodlewsky/rising-repos-site/security/advisories/new\n")
+              file.write(f"Expires: {expires:%Y-%m-%dT%H:%M:%SZ}\n")
+
       - name: Upload only the newest push
         # Pushes close together build at once, and their builds can finish in
         # any order. Uploads take turns (the concurrency group above), every
