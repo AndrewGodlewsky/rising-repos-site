@@ -83,7 +83,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/for-agents/` | What `/llms.txt` says, as a page of the site like How it works, so that the bar's "For agents" leads to a page with the card, the one script, and the bar. Both are rendered from `agent_copy.guide`, so that they cannot drift, and the page links to `/llms.txt`, `/latest.md`, `/latest.json`, and `/days/`, and gives `/repos.tsv` and the query service's two examples as text, since a browser downloads a tab-separated file, the service answers from another repository, and the owner's tests follow every link to a page that opens (#180). It carries no `lastmod` in the sitemap (#178) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
-| Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day |
+| Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
 
 Each board's page links to the board day before it and the board day after
 it, and the site's bar on every page links to History, Baseline, Languages, Search, How it works, and
@@ -182,7 +182,7 @@ What every page holds to, each checked by a test in `tests/`:
   520,135 bytes, 29,865 under the limit; the root is 373,158, History 92,897,
   Baseline 141,569, Languages 65,629, Search 62,542, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
-  and the not-found page 47,768, each far under it. On the board the size tests
+  and the not-found page 50,592, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
@@ -1083,9 +1083,10 @@ script, `site.js`, the site's bar, the notice of an old board's place, which
 `board.html` with the data contract's two tags in its `<head>`, for the root,
 and `nav.html` holds the links between board days that the day bar and a
 board's foot share. The script's parts are `theme.js`, `old-board.js`,
-`filters.js` (assembled from `sitebuild/templates/js/`), `baseline.js`, and
-`how-it-works.js`. The Python generator is split across `sitebuild/paths.py`,
-`sitebuild/formatting.py`, `sitebuild/history.py`, and `sitebuild/charts.py`,
+`filters.js` (assembled from `sitebuild/templates/js/`), `baseline.js`,
+`how-it-works.js`, and `not-found.js`. The Python generator is split across
+`sitebuild/paths.py`, `sitebuild/formatting.py`, `sitebuild/history.py`, and
+`sitebuild/charts.py`,
 all re-exported from `sitebuild/__init__.py` (#252). `PAGES` in
 `sitebuild/paths.py` (re-exported in `sitebuild/__init__.py`) lists each page
 the build writes, with its template.

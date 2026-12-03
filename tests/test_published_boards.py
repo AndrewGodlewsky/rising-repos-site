@@ -238,7 +238,7 @@ class EveryPublishedBoard(unittest.TestCase):
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
         among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
-        board has rows to place; and How it works's examples (#214)."""
+        board has rows to place; How it works's examples (#214); and the not-found page's message (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
@@ -250,6 +250,8 @@ class EveryPublishedBoard(unittest.TestCase):
             parts.append("how-it-works.js")
         if path == SEARCH:
             parts.append("search.js")
+        if path == NOT_FOUND:
+            parts.append("not-found.js")
         return tuple(parts)
 
     def test_the_build_writes_the_sites_pages_a_page_for_each_board_day_and_the_history_of_each_that_has_rows(self):

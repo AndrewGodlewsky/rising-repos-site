@@ -1,15 +1,61 @@
 {% extends "page.html" %}
-{# The page for an address that holds none. It states no board day, so nothing that reads one takes it for the board. #}
+{# The page for an address that holds none. It states no board day, so nothing that reads one takes it for the board.
+
+   At a board day's address that holds no page it can say why, and link the board nearest the day (#411). Before its
+   own text it holds a message for each kind of day such an address can name, each hidden, with the days it answers
+   in data-from and data-to, from and to, either left out where there is no end: the day after the newest board, and
+   the days after that, whose boards are not out yet; each day between two boards that has none; and the days before
+   the first board. Its script, not-found.js, shows the one message whose days hold the address's day, and hides the
+   page's own text, the moment the parser reaches that text, so that nothing drawn moves. With scripts off, or at any
+   other address, the page's own text is all it shows. A message names a day only where the page holds its words, as
+   the address's day never enters the page (P22), so the days after the next are "this day".
+
+   The publish time is RisingRepos's: its daily job starts at 6:30 pm New York time, following daylight saving, and
+   puts the day's board on the site minutes later. #}
 {% block title %}Rising Repos: page not found{% endblock %}
+{% macro head(heading, lede) %}
+<div class="head">
+<p class="kind">Page not found</p>
+<h1>{{ heading }}</h1>
+<p class="lede">{{ lede }}</p>
+</div>
+{% endmacro %}
+{% macro not_yet(heading) %}
+{{ head(heading, "Each day's board is published that evening, at about 6:30 pm New York time.") }}
+<div class="message">
+<p>Go to <a href="{{ newest.board_day|day_address }}">the newest board, for {{ newest.board_day|long_date }}</a>, or find a day in <a href="{{ days_address }}">every board day</a>.</p>
+</div>
+{% endmacro %}
 {% block band %}
+<div class="lost" data-from="{{ next_day }}" data-to="{{ next_day }}" hidden>
+{{ not_yet("No board for " ~ next_day|long_date ~ " yet") }}
+</div>
+<div class="lost" data-from="{{ later }}" hidden>
+{{ not_yet("No board for this day yet") }}
+</div>
+{% for gap in gaps %}
+<div class="lost" data-from="{{ gap.day }}" data-to="{{ gap.day }}" hidden>
+{{ head("No board was published for " ~ gap.day|long_date, "History marks it as a day with no board.") }}
+<div class="message">
+<p>The boards either side of it: <a href="{{ gap.before.board_day|day_address }}"><span aria-hidden="true">‹ </span>{{ gap.before.board_day|long_date }}</a> and <a href="{{ gap.after.board_day|day_address }}">{{ gap.after.board_day|long_date }}<span aria-hidden="true"> ›</span></a>.</p>
+<p>Or find a day in <a href="{{ days_address }}">every board day</a>.</p>
+</div>
+</div>
+{% endfor %}
+<div class="lost" data-to="{{ before_first }}" hidden>
+{{ head("Boards start on " ~ first.board_day|long_date, "There is no board for a day before the first.") }}
+<div class="message">
+<p>Go to <a href="{{ first.board_day|day_address }}">the first board, for {{ first.board_day|long_date }}</a>, or find a day in <a href="{{ days_address }}">every board day</a>.</p>
+</div>
+</div>
+<div id="lost">
 <div class="head">
 <p class="kind">Page not found</p>
 <h1>There is no page at this address</h1>
 <p class="lede">It may be a board day that was never published, or a link that was mistyped.</p>
 </div>
-{% endblock %}
-{% block main %}
 <div class="message">
 <p>Go to <a href="/">the latest daily board</a>, or find a day in <a href="{{ days_address }}">every board day</a>.</p>
+</div>
 </div>
 {% endblock %}

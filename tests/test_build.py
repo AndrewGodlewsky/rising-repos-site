@@ -67,6 +67,15 @@ def site_bar(page):
     return header
 
 
+def drawn(element) -> bool:
+    """Whether an element is drawn as the page is built: neither it nor any element it is in is hidden."""
+    while element is not None:
+        if "hidden" in element.attrs:
+            return False
+        element = element.parent
+    return True
+
+
 def colophon(page):
     (footer,) = [element for element in page.all("footer") if "colophon" in element.classes()]
     return footer
@@ -457,11 +466,15 @@ class TheBuild(BuildTest):
         self.assertNotIn("1 repositories", page.body_text())
 
     def test_the_page_for_an_address_that_holds_none_says_so_and_links_to_the_board_and_the_list(self):
+        """As built, which is what it shows with scripts off and at an address that is not a board day's. Its
+        messages for a board day's address that holds no page are hidden until its script shows one (#411), and
+        tests/test_a_missing_board_day.py holds them."""
         page = self.build_pages()[NOT_FOUND]
         self.assertIn("not found", page.one("title").text().lower())
-        self.assertEqual(page.one("h1").text(), "There is no page at this address")
+        (shown,) = [part for part in page.one("main").children if not isinstance(part, str) and drawn(part)]
+        self.assertEqual([heading.text() for heading in shown.all("h1")], ["There is no page at this address"])
         self.assertEqual(
-            [(link.attrs["href"], link.text()) for link in page.one("main").all("a")],
+            [(link.attrs["href"], link.text()) for link in shown.all("a")],
             [("/", "the latest daily board"), ("/days/", "every board day")],
         )
 
@@ -678,9 +691,10 @@ class TheBoardDays(BuildTest):
 
     def test_every_page_but_a_boards_opens_with_the_line_it_had_with_the_boards_opening_sentence(self):
         """Only a board's opening sentence went (#331): each other page that opens with a line keeps it as it was, and
-        a month's page, which the example has none of, is held by `tests/test_months.py`."""
+        a month's page, which the example has none of, is held by `tests/test_months.py`. The not-found page's
+        messages for a board day's address are hidden as built, and are not the line it opens with (#411)."""
         opening = {
-            path: [p.text() for p in page.one("main").all("p") if "lede" in p.classes()]
+            path: [p.text() for p in page.one("main").all("p") if "lede" in p.classes() and drawn(p)]
             for path, page in self.build_pages().items()
             if path not in (BOARD, board_day_page(NEWEST), board_day_page(OLDER))
         }

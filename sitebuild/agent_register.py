@@ -83,7 +83,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "for-agents/index.html": "llms.txt: More",
         "baseline/index.html": "none: its figures are the pace that each row of the agent copy gives",
         "languages/index.html": LANGUAGE_COUNTS,
-        "404.html": "none: it answers an address that holds no page, and holds nothing to read",
+        "404.html": (
+            "none: it answers an address that holds no page. What it says at a board day's, that its board is not out"
+            " yet, that none was published, or that boards start on the first board day, an agent reads from the"
+            " first and the newest board day that llms.txt names, and from History's list of every board day (#411)"
+        ),
     },
 }
 """What a reader sees, by its kind, each with its counterpart for an agent: `agent copy: <field>` of a row of a board's

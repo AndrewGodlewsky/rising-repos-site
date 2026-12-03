@@ -506,3 +506,16 @@ Sentence 52 came with #376, and reads a live site as it reads the made-up one.
     which the agents' tests hold.
 
 Sentence 53 came with #387, and reads a live site as it reads the made-up one.
+
+### A board day not out yet (`test_a_board_day_not_out_yet.py`)
+
+54. The address of the day after the newest board, before that day's board
+    is out, names that day, says it has no board yet, and leads to the
+    newest board.
+    `test_the_day_after_the_newest_board_says_its_board_is_not_out_yet_and_leads_to_the_newest`
+
+    It does not claim the page at a day between two boards that had none, at
+    a day before the first board, at an address of another kind, or with
+    scripts off, which the agents' tests hold.
+
+Sentence 54 came with #411, and reads a live site as it reads the made-up one.
