@@ -9,9 +9,17 @@
    by the rule that gives it its ink (P16). The leader of each language (#375) is a column of its own from 768 px, which
    the table widens to 880 px to make room for, and below, where a sixth column would not fit a 390 px phone, a
    second line under the language's name, in the quiet type of a month's line under a name. Each is hidden where the
-   other shows, so that a screen reader hears one. #}
+   other shows, so that a screen reader hears one. On a phone the second line is taken out of the language's narrow
+   column and laid across the whole row, under its figures, on one line that a name too long for it ends in an
+   ellipsis: in the column it took three or four lines and broke names inside a word (#410). Its width is the
+   section's, as a container's, since the cell is the box it is placed from, and the row's cells keep the room it
+   takes below them: 2 px above it, its line, 13 px at 1.45, and 8 px of the row's foot, worked out from the line's
+   size and height, which the two share, so that a change to the line changes the room. It keeps 4 px on each side inside the edges that cut it, for
+   the focus ring of its link, 2 px wide and 2 px out (P14), and lies 4 px further out to match, so that its words
+   stay where they were and the ellipsis falls at the table's edge (the review of #412). It stays in the language's
+   cell, so that a screen reader hears it with the language, as before. #}
 {% if template == "languages.html" %}
-.langs { max-width: 880px; }
+.langs { --leader-size: 13px; --leader-leading: 1.45; max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
 .langs .line { width: 100%; min-width: 80px; }
 .langs .line svg { display: block; width: 100%; height: 36px; overflow: visible; }
@@ -20,11 +28,14 @@
 .langs .line path.last { stroke: var(--text); stroke-width: 5px; }
 .langs tbody th { min-width: 6em; font-weight: 500; }
 .langs .leader { min-width: 19em; padding-left: 16px; overflow-wrap: anywhere; }
-.langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: 13px; font-weight: 400; line-height: 1.45; }
+.langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: var(--leader-size); font-weight: 400; line-height: var(--leader-leading); }
 @media (max-width: 767.98px) {
   .langs .leader { display: none; }
-  .langs .folded { display: block; }
-  .langs tbody th { min-width: 7em; }
+  .figures { container-type: inline-size; }
+  .langs tbody th { position: relative; min-width: 7em; }
+  .langs tbody th, .langs tbody td { padding-bottom: calc(2px + var(--leader-size) * var(--leader-leading) + 8px); }
+  .langs .folded { display: block; position: absolute; left: -4px; bottom: 4px; width: calc(100cqi + 8px); margin: 0; padding: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .langs .folded span:not(.end)::after { content: none; }
 }
 {# A heading keeps one line where there is room for it, and on a phone takes two. #}
 @media (min-width: 768px) {

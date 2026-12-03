@@ -177,10 +177,10 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 2 December 2026, without
+  2026 (#184). Measured by `sitework weigh` on 3 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  520,135 bytes, 29,865 under the limit; the root is 417,019, History 92,638,
-  Baseline 153,168, Languages 65,138, Search 62,516, How it works 71,653, For
+  520,135 bytes, 29,865 under the limit; the root is 373,158, History 92,897,
+  Baseline 141,569, Languages 65,629, Search 62,542, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 47,768, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -214,7 +214,7 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 2 December
+  zlib that packed them, so a change measures it there (#120). On 3 December
   2026 it came to 151,202 bytes with the zlib-ng that Python 3.14 uses on
   Windows, 3,798 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
@@ -909,9 +909,16 @@ as "None on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in a week, which wraps a long name. Below 768 px a sixth
 column does not fit a 390 px phone, so the column is hidden, and the leader is
 a second line under the language's name, "Leading:" and its link, in 13 px in
-`--text-2`, with its owner on a line of its own as Baseline's names have, and
-the language's column is 7 em wide at the least, so that the table still fits a
-360 px screen. A screen reader hears the one of the two that shows. The line is
+`--text-2`, with its owner in `--text-3` as Baseline's names have it on a
+phone, and the language's column is 7 em wide at the least, so that the table
+still fits a 360 px screen. That line runs the table's width under the
+row's line and figures, 8 px above the row's foot, on one line that a name too
+long for it ends in an ellipsis, and the row's cells keep 2 px, the line of
+13 px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
+(#410). The line keeps 4 px inside its edges, which hide what passes them, for
+its link's focus ring (P14). In the language's column alone it took three or
+four lines and broke names inside a word. It is still the language's cell's,
+so a screen reader hears the one of the two that shows. The line is
 an SVG the build draws, 36 px tall, stretched to its column as Baseline's chart
 is, with a stroke that keeps its width: 1.5 px
 in `--text-2`, and the newest board's count a dot in `--text`, so that a
