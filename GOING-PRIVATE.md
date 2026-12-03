@@ -34,8 +34,11 @@ purchase the switch cannot do without.
   `main` use it (`gh api repos/<repository>/environments/deploy/deployment-branch-policies`).
 - [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)
   lists protected branches in a private repository under Pro as well. `main`
-  has no protection and no ruleset today, so nothing is lost there, but none
-  could be added to a private repository on Free.
+  is held by one ruleset, which refuses a force push and a deletion (#346).
+  GitHub's page
+  [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+  gives rulesets to public repositories on Free, and to public and private
+  ones on Pro, so a private repository on Free has none.
 
 **Its price was not read.** [GitHub's pricing page](https://github.com/pricing)
 listed Free, Team, and Enterprise on 2026-11-22, and not Pro. The account's
@@ -266,8 +269,10 @@ to those needs the user's approval.
 - Pro's storage. The billing page's table gives 1 GB of artifact storage, and
   the plans page 2 GB of GitHub Packages storage, which the billing page says
   share one allowance.
-- Whether rulesets, or push protection of any kind, reach a private repository
-  on Pro.
+- Whether push protection of any kind reaches a private repository on Pro.
+  Rulesets for branches do, by the page named above.
+- What becomes of the ruleset on `main` on the day the repository turns
+  private on Free.
 - The usage of the account's other private repositories, which share the
   allowance. The billing API was not read: it needs a scope that the login
   used here does not have.
