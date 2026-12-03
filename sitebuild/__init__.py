@@ -11,7 +11,9 @@ import re
 import shutil
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -446,7 +448,32 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
             "short_months": " ".join(SHORT_MONTHS),
         },
     )
-    yield NOT_FOUND, NOT_FOUND, {}
+    yield NOT_FOUND, NOT_FOUND, _missing(boards)
+
+
+def _missing(boards: list[dict]) -> dict:
+    """What the page for an address that holds none is given, so that at a board day's address that holds no page
+    it can say why, and link the board nearest the day (#411): the day after the newest board, whose board is not
+    out yet, and the first day later than that; each day between two boards that has none, with the board before it
+    and the one after; and the first board, and the day before it. The page writes a message for
+    each, hidden, and its script shows the one whose days hold the address's day. The script only compares the day
+    with these, and the build writes every word, so no board day enters the script's text (P1) and the address's
+    day never enters the page (P22)."""
+    one = timedelta(days=1)
+    newest, first = (date.fromisoformat(board["board_day"]) for board in (boards[0], boards[-1]))
+    gaps = []
+    for after, before in pairwise(boards):
+        day = date.fromisoformat(before["board_day"]) + one
+        while day.isoformat() < after["board_day"]:
+            gaps.append({"day": day.isoformat(), "before": before, "after": after})
+            day += one
+    return {
+        "next_day": (newest + one).isoformat(),
+        "later": (newest + 2 * one).isoformat(),
+        "gaps": gaps,
+        "first": boards[-1],
+        "before_first": (first - one).isoformat(),
+    }
 
 
 def _beside(boards: list[dict], number: int, history: History) -> dict:

@@ -59,11 +59,12 @@ PARTS = {
     HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
-    NOT_FOUND: ("theme.js",),
+    NOT_FOUND: ("theme.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
 where the page carries it; a board's filters where the board has rows, which the example's earlier board has not; and
-the Baseline page's readout; and How it works's examples (#214)."""
+the Baseline page's readout; How it works's examples (#214); and the not-found page's message for a board day's
+address that holds no page (#411)."""
 
 NOTICE, TITLE, TEXT = "old-board", "old-board-title", "old-board-text"
 """The ids of the notice and of its two parts: the bold sentence, and the rest."""
@@ -475,8 +476,8 @@ class ThePolicy(BuildTest):
 
     def test_the_not_found_page_and_how_it_works_carry_no_notice(self):
         """The notice hides what an old board's page holds, and none of these pages holds a board. How it works carries
-        its examples besides the theme (#214), Search carries its search client (#242), and the other two the theme
-        alone."""
+        its examples besides the theme (#214), Search carries its search client (#242), the not-found page its message
+        for a board day's address that holds no page (#411), and the page for agents the theme alone."""
         for path in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH):
             with self.subTest(path):
                 page = self.pages[path]
