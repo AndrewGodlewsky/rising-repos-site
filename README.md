@@ -913,10 +913,12 @@ a second line under the language's name, "Leading:" and its link, in 13 px in
 phone, and the language's column is 7 em wide at the least, so that the table
 still fits a 360 px screen. That line runs the table's width under the
 row's line and figures, 8 px above the row's foot, on one line that a name too
-long for it ends in an ellipsis, and the row's cells keep 29 px under them for
-it, so that a row is 74 px tall (#410). In the language's column alone it took
-three or four lines and broke names inside a word. It is still the language's
-cell's, so a screen reader hears the one of the two that shows. The line is
+long for it ends in an ellipsis, and the row's cells keep 2 px, the line of
+13 px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
+(#410). The line keeps 4 px inside its edges, which hide what passes them, for
+its link's focus ring (P14). In the language's column alone it took three or
+four lines and broke names inside a word. It is still the language's cell's,
+so a screen reader hears the one of the two that shows. The line is
 an SVG the build draws, 36 px tall, stretched to its column as Baseline's chart
 is, with a stroke that keeps its width: 1.5 px
 in `--text-2`, and the newest board's count a dot in `--text`, so that a

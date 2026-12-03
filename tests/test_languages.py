@@ -606,17 +606,37 @@ LEADERS = """() => {
                 lines_of_name: name.getClientRects().length,
                 above: Math.max(box(name).bottom, ...shown.map(td => contents(td).bottom)),
                 leader: leader.getClientRects().length ? {
-                    top: box(leader).top, left: box(leader).left, right: box(leader).right,
-                    lines: Math.round(box(leader).height / parseFloat(style.lineHeight)),
+                    top: box(leader).top + parseFloat(style.paddingTop),
+                    left: box(leader).left + parseFloat(style.paddingLeft),
+                    right: box(leader).right - parseFloat(style.paddingRight),
+                    lines: Math.round(
+                        (box(leader).height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom))
+                        / parseFloat(style.lineHeight)
+                    ),
                     cut: leader.scrollWidth > leader.clientWidth, ends: style.textOverflow,
                 } : null,
             };
         }),
     };
 }"""
-"""Where each language's leader lies on a phone, under its name: its box, how many lines it takes, and whether it is
-cut and how a cut line ends; and, for each row, how tall it is, how many lines the language's name takes, and the
-lowest edge of the name and of what each cell that shows holds, which the leader has to lie under."""
+"""Where each language's leader lies on a phone, under its name: the box of its text, inside the room its line keeps
+for a focus ring, how many lines it takes, and whether it is cut and how a cut line ends; and, for each row, how tall
+it is, how many lines the language's name takes, and the lowest edge of the name and of what each cell that shows
+holds, which the leader has to lie under."""
+
+
+RING = """a => {
+    const style = getComputedStyle(a);
+    const out = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const link = a.getBoundingClientRect();
+    const line = a.closest("p").getBoundingClientRect();
+    return [
+        {left: link.left - out, top: link.top - out, right: link.right + out, bottom: link.bottom + out},
+        {left: line.left, top: line.top, right: line.right, bottom: line.bottom},
+    ];
+}"""
+"""The box a focused link's ring takes, its outline's width and offset round the link, and the box of the line that
+holds it, past whose edges nothing shows."""
 
 
 class OnAScreen(InABrowser):
@@ -651,6 +671,26 @@ class OnAScreen(InABrowser):
         for row in rows:
             with self.subTest(row["language"]):
                 self.assertLessEqual(row["height"], 75)
+
+    def test_on_a_phone_a_leaders_focus_ring_shows_whole_but_where_an_ellipsis_cuts_its_name(self):
+        """P14 and the review of #412: the line that cuts a long leader with an ellipsis hides what passes its edges,
+        so it keeps room inside them for the ring round a link that the keyboard reaches. C++'s leader fits its line,
+        and its ring shows on every side. Go's is cut, and its ring shows but at its end, which the ellipsis hides."""
+        for language, sides in (("C++", ("left", "top", "right", "bottom")), ("Go", ("left", "top", "bottom"))):
+            with self.subTest(language):
+                page = self.open(width=390, height=844)
+                link = self.row_of(page, language).locator("p.folded a")
+                for _ in range(100):
+                    page.keyboard.press("Tab")
+                    if link.evaluate("a => a === document.activeElement"):
+                        break
+                self.assertTrue(link.evaluate("a => a === document.activeElement"), "the keyboard reached it")
+                ring, line = link.evaluate(RING)
+                for side in sides:
+                    inside = line[side] <= ring[side] if side in ("left", "top") else ring[side] <= line[side]
+                    self.assertTrue(
+                        inside, f"the ring's {side} side, at {ring[side]}, passes its line's, at {line[side]}"
+                    )
 
     def test_at_768_px_the_leader_is_a_column_of_its_own_and_none_lies_under_a_language(self):
         places = self.open(width=768, height=1024).evaluate(PLACES)
