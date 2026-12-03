@@ -196,11 +196,13 @@ after this repository's:
 
 ## What the site depends on in Cloudflare
 
-Five settings of the zone are not in this repository's files. The site's
+Seven settings of the zone are not in this repository's files. The site's
 crawlers (#170) depend on the first two, the owner's reports from Google and
 Bing on the third (#159), and the query service that `/llms.txt` names on the
-fourth and fifth (#180). Each is recorded here with where it is set, how it is
-checked, and how it is undone.
+fourth and fifth (#180). The sixth and seventh close what a security review
+found open (#349, #351), and trendingrepos.com, which redirects here, holds
+the same two. Each is recorded here with where it is set, how it is checked,
+and how it is undone.
 
 ### The `www` redirect
 
@@ -319,6 +321,81 @@ Worker.
   `ratelimit.requests_per_period`.
 - **How it is undone:** delete the rule, which leaves `/api/` to Cloudflare's
   protection against attacks alone, which every plan has.
+
+### HTTPS alone
+
+Set on 3 December 2026, through Cloudflare's API at the owner's request
+(#349), on this zone and on trendingrepos.com. Until then the query service
+answered over plain HTTP: Pages redirects its own pages to HTTPS, and a
+Worker's route answers whatever reaches it, so
+`http://risingrepos.com/api/search?q=pdf` answered 200. No answer told a
+browser to ask for HTTPS the next time.
+
+- **Where:** SSL/TLS, Overview, for the encryption mode, and SSL/TLS, Edge
+  Certificates, for the other three. Through the API they are the zone
+  settings `ssl`, `always_use_https`, `security_header`, and
+  `min_tls_version`, each at `/zones/<zone>/settings/<name>`.
+- **What each does:**
+  - **Always Use HTTPS**, on. A request over plain HTTP is answered 301 to the
+    same address over HTTPS, before the Worker or Pages sees it.
+  - **HSTS**, on. Every answer carries
+    `Strict-Transport-Security: max-age=86400`, so a browser that has visited
+    asks for HTTPS by itself for the next day. It names no subdomains and asks
+    for no preloading.
+  - **Minimum TLS version**, 1.2. Cloudflare says that a Pages custom domain is
+    served with a certificate Pages manages, which the zone's setting does not
+    reach
+    ([Compliance and vulnerabilities](https://developers.cloudflare.com/ssl/reference/compliance-and-vulnerabilities/)).
+    So on risingrepos.com the setting says what the edge already did, and on
+    trendingrepos.com, which Pages does not serve, it is the setting that
+    refuses TLS 1.0 and 1.1.
+  - **Encryption mode**, Full (strict), where it was Full. Cloudflare checks
+    the certificate of what it fetches from.
+- **How it is checked:**
+  `curl -sI "http://risingrepos.com/api/search?q=pdf"` answers 301 with
+  `Location: https://risingrepos.com/api/search?q=pdf`,
+  `curl -sI https://risingrepos.com/` answers 200 with
+  `Strict-Transport-Security: max-age=86400`, and
+  `curl -sI --tls-max 1.1 https://trendingrepos.com/` fails to connect. All
+  three were seen so after the change, and the pages, `/llms.txt`, and the
+  query service still answered 200 over HTTPS.
+- **What is left:** the age is a day, to see that nothing breaks. Raise it to
+  a year (31536000 seconds) once nothing has. Subdomains wait until every name
+  under the domain answers over HTTPS, and preloading is left alone, since a
+  domain is slow to take off the browsers' list.
+- **How it is undone:** put each setting back in the same place. HSTS is
+  undone by setting its age to 0, and not by turning it off alone: a browser
+  keeps asking for HTTPS until the age it was last given runs out, and an age
+  of zero tells it to stop
+  ([RFC 6797](https://www.rfc-editor.org/rfc/rfc6797), section 6.1.1). So HSTS
+  goes to 0 before HTTPS is ever taken away, and waits out the old age.
+
+### The records that say the domain sends no mail
+
+Added on 3 December 2026, through Cloudflare's API at the owner's request
+(#351), on this zone and on trendingrepos.com. The site sends no mail and
+takes none in, and these records let a mail server refuse a message that
+claims to come from either domain.
+
+- **Where:** the zone's DNS records, three on each domain:
+  - a TXT record on the domain itself, `v=spf1 -all`, which says that no
+    server sends mail for it;
+  - a TXT record on `_dmarc`, `v=DMARC1; p=reject;`, which asks a receiver to
+    refuse mail that fails. It names no address for reports, since DNS is
+    public;
+  - an MX record on the domain itself with priority 0 and the target `.`, the
+    null MX of [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505), which says
+    that the domain accepts no mail.
+- **What they bind:** if the site ever sends mail, a newsletter say, or an
+  alarm, these records change first, or its own mail is refused.
+- **How it is checked:** `nslookup -type=TXT risingrepos.com 1.1.1.1` lists
+  the first beside Google's verification record,
+  `nslookup -type=TXT _dmarc.risingrepos.com 1.1.1.1` lists the second, and
+  `nslookup -type=MX risingrepos.com 1.1.1.1` answers with preference 0 and
+  the root as the mail exchanger. All three were seen so after the records
+  were added, and the same for trendingrepos.com.
+- **How it is undone:** delete the three under DNS, Records. Google's
+  verification record is a fourth TXT record on the same name, and stays.
 
 ## What was built after this runbook was written
 

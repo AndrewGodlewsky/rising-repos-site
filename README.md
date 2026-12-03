@@ -1207,6 +1207,17 @@ pulls in as the registry stood on that date, and no package's install script
 runs. Node is the runner image's own. Every action in the workflow is pinned to
 a full commit SHA. `tests/test_workflow.py` checks each of these.
 
+GitHub's own settings hold two things beside the tests (#346, #347). The
+repository's Actions settings allow only the four actions the workflows use
+(`actions/checkout`, `actions/upload-artifact`, `actions/download-artifact`,
+and `astral-sh/setup-uv`), and refuse an action that is not pinned to a full
+commit SHA. So a workflow that takes up a fifth action fails until the owner
+adds it to that list, under Settings, Actions, General.
+`gh api repos/<repository>/actions/permissions/selected-actions` reads the
+list. And a ruleset on `main` refuses a force push to it and its deletion, for
+everyone, so the history a deploy was made from cannot be rewritten:
+`gh api repos/<repository>/rules/branches/main` lists both rules.
+
 **Telling IndexNow.** Bing, and the engines that share IndexNow's pings, learn
 of a new board day from the deploy job (#316). Cloudflare's Crawler Hints was
 tried first (#159), but Cloudflare says it pings on a cache MISS and names no
