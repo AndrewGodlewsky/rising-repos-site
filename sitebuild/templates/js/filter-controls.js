@@ -128,6 +128,10 @@
       none.hidden = count > 0;
       if (!count) none.firstElementChild.textContent = nothing(words.length);
     }
+    {# The root's mark of the age chosen, from which the stylesheet draws the line that names it (#418). #}
+    if (age) {
+      if (age.value) root.setAttribute("data-age", age.value); else root.removeAttribute("data-age");
+    }
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
@@ -225,6 +229,15 @@
   });
   language.addEventListener("change", function () { apply(); write(true); });
   if (age) age.addEventListener("change", function () { apply(); write(true); });
+  {# Show any age, in the line that names the age chosen (#418): the board again at any age, with the rest of the view
+     kept, as a new entry in the history, as a change of the menu is. The button hides with its line, so the keyboard
+     goes to the menu it reset. #}
+  if (age) document.querySelector("#age-note button").addEventListener("click", function () {
+    age.value = "";
+    apply();
+    write(true);
+    age.focus();
+  });
   {# A press of the switch keeps the choice in this browser, or clears it for the list, as a press back to the
      browser's own theme does, so that a browser keeps nothing for a reader on the first view. It replaces the address's
      entry in the history and adds none: with a new entry, Back to the plain address would read the kept cards again,

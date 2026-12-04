@@ -461,7 +461,19 @@ buttons once an age is chosen, and the open list names each age. Its name,
 row's age once, on the table, as one character a row in the rows' order
 (`data-a`), and each option the characters it shows, so that no row carries
 an attribute for it. A board on which no row says when it was created offers
-no menu. The filter says
+no menu. While an age is chosen, a line under the filter says so in words,
+since the closed menu shows none, and a board opened from a shared address
+with an age chosen looked only short (#418): "Only repositories under 3 months
+old: 77 of 331.", with the age's count of the whole board, as the menu gives
+it, and then a button, "Show any age", which sets the menu back and keeps the
+rest of the view. The build writes the line once for each age, and the
+stylesheet draws the one the root's mark names. The script sets the mark
+before the board is parsed when the address asks for an age, so that the line
+is drawn with the page and pushes down no row, and again with each change of
+the view. The line is in the second ink, its age in the accent at 500, as the
+pressed button shows a choice, and its button is drawn as a link in running
+text is, in the text's own ink. It is not a live region, since what a screen
+reader hears of the filter already gives the count. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched), and under it one
