@@ -519,3 +519,16 @@ Sentence 53 came with #387, and reads a live site as it reads the made-up one.
     scripts off, which the agents' tests hold.
 
 Sentence 54 came with #411, and reads a live site as it reads the made-up one.
+
+### An age said in words (`test_an_age_said_in_words.py`)
+
+55. A shared address that chooses an age opens the newest board with a line
+    under the filter that names that age in words, with its count, and its
+    Show any age button gives back every repository.
+    `test_an_address_that_chooses_an_age_names_it_in_words_and_show_any_age_gives_back_every_repository`
+
+    It does not claim the line's place before the first frame is drawn, its
+    look in either theme or in forced colours, the line on another board day,
+    or that the filter keeps its width, which the agents' tests hold.
+
+Sentence 55 came with #418, and reads a live site as it reads the made-up one.
