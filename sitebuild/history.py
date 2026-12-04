@@ -304,16 +304,20 @@ def biggest_day(row: dict, day: str) -> list | None:
     """The day of an opened row's line of its stars over 30 days on which it gained the most, to the board day `day`
     (#419): [its place among the row's 31 counts, the label beside its dot, and the sentence under the line], which a
     screen reader hears after the line's own words, and a fourth, what it hears in the sentence's place, where the
-    sentence does not name the day and the gain. A day's gain is its count less the day before's, and only
-    where both days have a count, since a gain across a day with none could have come on either. The loss rule sets
-    aside only a loss, which is never the biggest gain. Of two days with the same gain the later is taken, so that a
-    line that rose as much on the board day as ever before says the board day brought it. A day on the board day or
-    the day before it, the two the score counts, was brought by this board day. An earlier one is a second surge, and
-    its sentence compares it with the board day's own gain, as the board writes it, where the file gives that gain.
-    None when no day gained a star."""
+    sentence does not name the day and the gain. A day's gain is its count less the day before's, and only where both
+    days have a count, since a gain across a day with none could have come on either. So where the stars gained across a
+    run of days with no count are more than the largest gain of a day, a day of that run could have gained more, and the
+    biggest day is not known: it is left out, as B1 has a fact the file does not give left out, and not guessed. The
+    loss rule sets aside only a loss, which is never the biggest gain. Of two days with the same gain the later is
+    taken, so that a line that rose as much on the board day as ever before says the board day brought it. A day on the
+    board day or the day before it, the two the score counts, was brought by this board day. An earlier one is a second
+    surge, and its sentence compares it with the board day's own gain, as the board writes it, where the file gives that
+    gain. None when no day gained a star, or when its biggest day is not known."""
     counts = row["star_history"]
     steps = [(counts[at] - counts[at - 1], at) for at in range(1, len(counts)) if None not in counts[at - 1 : at + 1]]
-    if not steps or max(steps)[0] <= 0:
+    known = [at for at, count in enumerate(counts) if count is not None]
+    across = [counts[end] - counts[start] for start, end in zip(known, known[1:], strict=False) if end - start > 1]
+    if not steps or max(steps)[0] <= 0 or max(across, default=0) > max(steps)[0]:
         return None
     gain, at = max(steps)
     when = short_date((date.fromisoformat(day) - timedelta(days=len(counts) - 1 - at)).isoformat())

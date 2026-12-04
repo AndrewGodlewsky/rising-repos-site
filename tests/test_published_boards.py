@@ -117,6 +117,13 @@ OWNERS_FACTS = ("Language", "Licence", "Listed before as")
 """The facts of an opened row whose value a repository's owner wrote."""
 
 
+def uncounted(counts: list[int | None]) -> list[int]:
+    """The stars gained across each run of days with no count between two days that have one, in a row's daily
+    counts, oldest first."""
+    known = [at for at, count in enumerate(counts) if count is not None]
+    return [counts[end] - counts[start] for start, end in zip(known, known[1:], strict=False) if end > start + 1]
+
+
 def number(written: str) -> float:
     """A figure the site wrote, read back as a number, as the board's script reads one to order its rows: without its
     plus and its commas, and with its true minus as a hyphen."""
@@ -560,7 +567,8 @@ class EveryPublishedBoard(unittest.TestCase):
         Its label gives that gain and day. Its sentence says this board day brought it, where it is the board day
         or the day before, and otherwise names it, and compares it with the board day's gain as the file gives it,
         where the file gives one. A screen reader hears the day and the gain in its place only where it does not
-        name them. The published boards hold both kinds, and rows that gained on no day."""
+        name them. The published boards hold both kinds, and rows that gained on no day. A row whose days with no
+        count could have held a bigger day is left to the test after this one."""
         faults, kinds = [], set()
         for board in self.boards:
             if not board["rows"]:
@@ -573,6 +581,8 @@ class EveryPublishedBoard(unittest.TestCase):
                     (counts[at] - counts[at - 1], at) for at in range(1, 31) if None not in counts[at - 1 : at + 1]
                 ]
                 gain, at = max(steps) if steps else (0, None)
+                if gain > 0 and any(across > gain for across in uncounted(counts)):
+                    continue
                 if gain <= 0:
                     kinds.add("none")
                     if "best" in entry:
@@ -597,6 +607,37 @@ class EveryPublishedBoard(unittest.TestCase):
                     faults.append((board["board_day"], row["full_name"], counts, entry.get("best")))
         self.assertEqual(faults, [])
         self.assertEqual(kinds, {"none", "this board day", "before"})
+
+    def test_no_opened_row_names_a_biggest_day_that_days_with_no_count_could_have_beaten(self):
+        """#419's review: the stars a row gained across a run of days with no count could all have come on one of
+        them, so no row names a biggest day whose gain is below what such a run gained. trypost/trypost, rank 16 on
+        the board of 19 November 2026, gained 513 over the board day and the day before, which had no count, and its
+        largest gain of a counted day was 32. A row whose every run of days with no count gained no more than its
+        largest gain of a counted day still names it, and the published boards hold both kinds."""
+        faults, kinds = [], set()
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                counts = row.get("star_history")
+                runs = counts and uncounted(counts)
+                if not runs:
+                    continue
+                if "best" in entry:
+                    kinds.add("named")
+                    named = number(BIGGEST_DAY.fullmatch(entry["best"][1])[1])
+                    if max(runs) > named:
+                        faults.append((board["board_day"], row["full_name"], counts, entry["best"][1]))
+                    continue
+                largest = max(
+                    (counts[at] - counts[at - 1] for at in range(1, 31) if None not in counts[at - 1 : at + 1]),
+                    default=0,
+                )
+                if largest > 0 and max(runs) <= largest:
+                    faults.append((board["board_day"], row["full_name"], counts, None))
+                kinds.add("untold" if largest > 0 else "none")
+        self.assertEqual(faults, [])
+        self.assertLessEqual({"named", "untold"}, kinds)
 
     def test_the_baseline_page_lists_the_newest_boards_rows_with_the_rank_usual_pace_and_multiple_of_each(self):
         """As the row on the board gives them. Its table's columns are the rank, the repository, the baseline a day,

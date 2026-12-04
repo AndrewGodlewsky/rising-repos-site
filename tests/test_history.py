@@ -552,13 +552,29 @@ class TheBiggestDay(unittest.TestCase):
         )
 
     def test_a_gain_is_counted_only_between_two_days_with_a_count_and_a_tie_takes_the_later(self):
+        """Days 5 and 20 each gained 40, and the 40 gained across day 26, which has no count, would be the latest
+        of the three, were it counted as a day's."""
         counts = list(STEADY)
         counts[5], counts[6] = counts[4] + 40, counts[4] + 42
-        counts[12], counts[13] = None, counts[11] + 400
         counts[20] = counts[19] + 40
         counts[21:] = [counts[20] + 2 * day for day in range(1, 11)]
+        counts[26], counts[27] = None, counts[25] + 40
+        counts[28:] = [counts[27] + 2 * day for day in range(1, 4)]
         row = {"star_history": counts, "gained_1_day": 2}
         self.assertEqual(biggest_day(row, NEWEST)[:2], [20, "+40 on 30 Oct, its biggest day"])
+
+    def test_days_with_no_count_that_gained_more_than_every_counted_day_leave_the_biggest_day_untold(self):
+        """#419's review: a run of days with no count that gained more than the largest gain of a counted day held
+        a day that could have gained more, so the line's biggest day is not known. trypost/trypost, rank 16 on the
+        board of 19 November 2026, gained 32 on 16 Nov and 513 over the board day and the day before, which had no
+        count, as the first of these does. The second has no count on a day in the middle of the 30."""
+        recent = [*STEADY[:26], STEADY[25] + 32, STEADY[25] + 34, STEADY[25] + 36, None, STEADY[25] + 36 + 513]
+        earlier = list(STEADY)
+        earlier[10], earlier[11:20] = None, [earlier[9] + 100 + 2 * day for day in range(9)]
+        earlier[20:] = [earlier[19] + 32 + 2 * day for day in range(11)]
+        for counts in (recent, earlier):
+            with self.subTest(counts=counts):
+                self.assertEqual(biggest_day({"star_history": counts, "gained_1_day": None}, NEWEST), None)
 
     def test_a_line_whose_largest_gain_is_0_or_below_or_has_no_two_days_in_a_row_marks_no_day(self):
         flat = [1000] * 31

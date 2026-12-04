@@ -297,7 +297,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
-| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, and the spine, arrows, and branches of How it works' diagram: 5.22:1, 5.84:1 |
+| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, and the rule from the label of an opened row's biggest day down to its dot (#419): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), and the dot and the label of the biggest day on an opened row's 30-day line (#419): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
@@ -594,7 +594,8 @@ the file gives one: "Its biggest day in the 30 was 5 Nov, +355, more than the
 +283 of this board day: a second surge, not its first." A screen reader hears
 the sentence after the line's own, and the day and the gain with it where the
 sentence does not name them. A line that gained no star on any day has none
-of them.
+of them, and nor has one whose days with no count gained more across them
+than its biggest counted day, since one of those days could have been bigger.
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
 board up to this one, and that every board day is in History, with a link to
