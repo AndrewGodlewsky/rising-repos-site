@@ -177,23 +177,23 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 3 December 2026, without
+  2026 (#184). Measured by `sitework weigh` on 4 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  520,135 bytes, 29,865 under the limit; the root is 373,158, History 92,897,
-  Baseline 141,569, Languages 65,629, Search 62,542, How it works 71,653, For
+  521,786 bytes, 28,214 under the limit; the root is 395,605, History 93,155,
+  Baseline 147,195, Languages 65,795, Search 62,542, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 50,592, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
   (350 characters) and holding characters that escaping lengthens, and each
   row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 510,491 bytes, 39,509 under the limit. Those rows are invented because no
+  is 512,138 bytes, 37,862 under the limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  30,256 on a board with rows, with its filters and opened rows. What an opened
+  30,787 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build: 505,891 bytes, 77,673 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
@@ -214,9 +214,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 3 December
-  2026 it came to 151,202 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 3,798 under the budget, and a size measured on Windows reads about
+  zlib that packed them, so a change measures it there (#120). On 4 December
+  2026 it came to 151,503 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 3,497 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
@@ -461,7 +461,20 @@ buttons once an age is chosen, and the open list names each age. Its name,
 row's age once, on the table, as one character a row in the rows' order
 (`data-a`), and each option the characters it shows, so that no row carries
 an attribute for it. A board on which no row says when it was created offers
-no menu. The filter says
+no menu. While an age is chosen, a line under the filter says so in words,
+since the closed menu shows none, and a board opened from a shared address
+with an age chosen looked only short (#418): "Only repositories under 3 months
+old: 77 of 331.", with the age's count of the whole board, as the menu gives
+it, and then a button, "Show any age", which sets the menu back and keeps the
+rest of the view. The build writes the line once for each age, and the
+stylesheet draws the one the root's mark names. The script sets the mark
+before the board is parsed when the address asks for an age that the root's
+`data-ages` names, as the build writes the menu's ages there, so that the line
+is drawn with the page and pushes down no row, and again with each change of
+the view. The line is in the second ink, its age in the accent at 500, as the
+pressed button shows a choice, and its button is drawn as a link in running
+text is, in the text's own ink. It is not a live region, since what a screen
+reader hears of the filter already gives the count. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched), and under it one

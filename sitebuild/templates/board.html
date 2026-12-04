@@ -108,6 +108,12 @@
 {% endif %}
 </div>
 {% if board.rows %}
+{# The age chosen, said in words (#418). Closed, the Age menu shows no words, so a board opened from a shared address
+   with an age chosen looked only short. The build writes the line once for each age, with the count the menu gives,
+   and the stylesheet draws the one the root's mark names: the script marks the root before the board is parsed, when
+   the address asks for an age, so that the line is drawn with the page and pushes down no row (P11), and again with
+   each change of the view. It is not a live region, since #shown already says what the filter leaves. #}
+{% if ages %}<p class="age-note js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. #}

@@ -115,6 +115,63 @@ LISTED = """() => [...document.querySelectorAll("#age option")].map((option) => 
 })"""
 """Each option of the Age menu, as its open list draws it: its words, its ink, and its background."""
 
+SAID = [("90d", "under 3 months old", "2"), ("1y", "under a year old", "4"), ("5y", "5 years old or more", "2")]
+"""What the line under the filter names for each age of the newest board, from the sentence of the plan (#418) and
+`OFFERED`: the age's value in the address, its words as the menu gives them begun in lower case, and its count of the
+whole board as the menu gives it."""
+
+ROWS = "10"
+"""The newest board's count of repositories, which the line gives each age's count of."""
+
+LINE = """() => {
+  const line = document.getElementById("age-note");
+  if (!line || !line.getClientRects().length) return null;
+  const words = [...line.querySelectorAll("strong")].filter((b) => b.getClientRects().length);
+  const filter = document.querySelector(".toolbar").getBoundingClientRect();
+  const board = document.querySelector("table.chart").getBoundingClientRect();
+  const drawn = line.getBoundingClientRect();
+  return {
+    text: line.innerText.replace(/\\s+/g, " ").trim(),
+    age: words.map((b) => b.textContent),
+    under: drawn.top >= filter.bottom && drawn.bottom <= board.top,
+    live: !!line.closest("[aria-live]"),
+  };
+}"""
+"""What the line about the chosen age says, when it is drawn: its words, the age's words in it, whether it lies under
+the filter and over the board, and whether it or a part it is in is a live region. Nothing when it is not drawn."""
+
+FILTER = """() => {
+  const filter = document.querySelector(".toolbar").getBoundingClientRect();
+  return [filter.width, filter.height];
+}"""
+"""The filter's width and height."""
+
+INKS = """() => {
+  const line = document.getElementById("age-note");
+  const ground = (element) => {
+    for (let at = element; at; at = at.parentElement) {
+      const fill = getComputedStyle(at).backgroundColor;
+      if (fill !== "rgba(0, 0, 0, 0)" && fill !== "transparent") return fill;
+    }
+    return getComputedStyle(document.documentElement).backgroundColor;
+  };
+  const words = [...line.querySelectorAll("strong")].find((b) => b.getClientRects().length);
+  return [line, words, line.querySelector("button")]
+    .map((part) => [part.textContent.trim(), getComputedStyle(part).color, ground(part)]);
+}"""
+"""The line's words, the age's words in it, and its button: each one's words, its ink, and the first background it is
+set on."""
+
+BEFORE_THE_SCRIPT = """document.addEventListener("DOMContentLoaded", () => {
+  const line = document.getElementById("age-note");
+  window.drawnFirst = {
+    line: line && line.getClientRects().length ? line.innerText.replace(/\\s+/g, " ").trim() : null,
+    age: document.getElementById("age").value,
+  };
+}, { once: true });"""
+"""Run before the page's own script, so that its listener is the first the parsed page calls, before the board's
+script has read the address: what the line about an age says then, and what the Age menu holds."""
+
 
 def written(colour: str) -> str:
     """A colour as the browser gives it, rgb(r, g, b) or rgba(r, g, b, a), in the form `rgb` of the colour tests
@@ -192,17 +249,29 @@ class InABrowser(BuildTest):
         cls.site = cls.enterClassContext(served(cls.built))
         cls.browser = cls.enterClassContext(chrome())
 
-    def open(self, path: str = "index.html", query: str = "", dark: bool = False):
-        """The page at `path`, with `query` as its address's query, in the browser's light theme or its dark, with the
-        clock at the newest board's publish time."""
+    def open(
+        self,
+        path: str = "index.html",
+        query: str = "",
+        dark: bool = False,
+        width: int = 1440,
+        scripts: bool = True,
+        first: str = "",
+    ):
+        """The page at `path`, with `query` as its address's query, in the browser's light theme or its dark, on a
+        screen `width` pixels wide, with scripts on or off, and with the clock at the newest board's publish time.
+        `first`, when given, is a script the browser runs before any of the page's own."""
         # With less motion asked for, the stylesheet's transitions are off, so that a look is read as it ends.
         page = self.browser.new_page(
-            viewport={"width": 1440, "height": 900},
+            viewport={"width": width, "height": 900},
             color_scheme="dark" if dark else "light",
             reduced_motion="reduce",
+            java_script_enabled=scripts,
         )
         page.set_default_timeout(10_000)
         self.addCleanup(page.close)
+        if first:
+            page.add_init_script(first)
         page.clock.set_fixed_time(datetime.fromisoformat(published(self.built)) + timedelta(minutes=5))
         page.goto(f"{self.site}/{path.removesuffix('index.html')}{query}", wait_until="load")
         return page
@@ -335,6 +404,94 @@ class InABrowser(BuildTest):
                         with self.subTest(words):
                             self.assertEqual(rgb(written(background))[1], 1.0, background)
                             self.assertGreaterEqual(contrast(written(ink), written(background)), 4.5, (ink, background))
+
+    def test_a_chosen_age_is_said_under_the_filter_with_its_count_of_the_whole_board(self):
+        """Closed, the menu shows no words, so a board that opened from a shared address with an age chosen looked
+        only short (#418). Whether the address chose the age or the reader did, a line under the filter names it with
+        its count of the board, and a button that gives the whole board back. A screen reader already hears the
+        count the filter leaves, so the line is not a second live region."""
+        for width in (390, 1440):
+            for age, words, count in SAID:
+                said = {
+                    "text": f"Only repositories {words}: {count} of {ROWS}. Show any age",
+                    "age": [words],
+                    "under": True,
+                    "live": False,
+                }
+                with self.subTest(width=width, age=age, chosen="in the address"):
+                    self.assertEqual(self.open(query=f"?age={age}", width=width).evaluate(LINE), said)
+                with self.subTest(width=width, age=age, chosen="in the menu"):
+                    page = self.open(width=width)
+                    page.select_option("#age", age)
+                    self.assertEqual(page.evaluate(LINE), said)
+
+    def test_show_any_age_clears_the_age_from_the_menu_and_the_address_and_shows_every_row(self):
+        for age, _, _ in SAID:
+            with self.subTest(age):
+                page = self.open(query=f"?age={age}")
+                page.get_by_role("button", name="Show any age", exact=True).click()
+                seen = page.evaluate(SEEN)
+                self.assertEqual((seen["age"], seen["search"], seen["shown"]), ("", "", list(range(1, 11))))
+                self.assertIsNone(page.evaluate(LINE))
+
+    def test_with_no_age_chosen_or_one_the_menu_does_not_offer_no_age_line_is_drawn(self):
+        page = self.open()
+        self.assertIsNone(page.evaluate(LINE))
+        page.select_option("#age", "90d")
+        page.select_option("#age", "")
+        self.assertIsNone(page.evaluate(LINE))
+        for unknown in ("2y", "<b>", "90D", ""):
+            with self.subTest(unknown):
+                self.assertIsNone(self.open(query="?" + urlencode({"age": unknown})).evaluate(LINE))
+
+    def test_an_age_the_menu_does_not_offer_draws_no_line_even_before_the_boards_script_runs(self):
+        """The head's part marks the root only with an age the menu offers. Were it to mark any word the address
+        held, the line would be drawn as the page is parsed, with nothing in it but its button, and taken away once
+        the board's script had read the address, moving every row under it (P11, P22)."""
+        for unknown in ("2y", "<b>", "90D", ""):
+            with self.subTest(unknown):
+                page = self.open(query="?" + urlencode({"age": unknown}), first=BEFORE_THE_SCRIPT)
+                self.assertEqual(page.evaluate("() => window.drawnFirst"), {"line": None, "age": ""})
+
+    def test_a_chosen_age_leaves_the_filters_width_and_height_as_they_are_with_none(self):
+        for width in (390, 1440):
+            plain = self.open(width=width).evaluate(FILTER)
+            for age, _, _ in SAID:
+                with self.subTest(width=width, age=age):
+                    self.assertEqual(self.open(query=f"?age={age}", width=width).evaluate(FILTER), plain)
+
+    def test_the_age_lines_words_and_button_meet_4_5_to_1_in_both_themes(self):
+        for dark in (False, True):
+            with self.subTest(dark=dark):
+                parts = self.open(query="?age=90d", dark=dark).evaluate(INKS)
+                self.assertEqual([words for words, _, _ in parts][1:], ["under 3 months old", "Show any age"])
+                for words, ink, background in parts:
+                    with self.subTest(words):
+                        self.assertGreaterEqual(contrast(written(ink), written(background)), 4.5, (ink, background))
+
+    def test_stepping_to_the_day_before_keeps_the_age_and_its_line_gives_that_boards_count(self):
+        """The board the day before lists two of the newest board's repositories, of which, counted to its own day,
+        one is 5 years old or more."""
+        page = self.open(query="?age=5y")
+        page.locator('.strip a[rel="prev"]').click()
+        page.wait_for_url(f"**/{board_day_page(EARLIER).removesuffix('index.html')}?age=5y")
+        self.assertEqual(page.evaluate(LINE)["text"], "Only repositories 5 years old or more: 1 of 2. Show any age")
+
+    def test_an_age_in_the_address_draws_its_line_before_the_boards_script_runs(self):
+        """P11: a line that opens with the page is drawn with it, and pushes down no row once the rows are drawn. So
+        it is there when the page is parsed, before the board's script has read the address into the menu."""
+        for age, words, count in SAID:
+            with self.subTest(age):
+                page = self.open(query=f"?age={age}", first=BEFORE_THE_SCRIPT)
+                self.assertEqual(
+                    page.evaluate("() => window.drawnFirst"),
+                    {"line": f"Only repositories {words}: {count} of {ROWS}. Show any age", "age": ""},
+                )
+
+    def test_with_scripts_off_an_age_in_the_address_draws_no_line_and_every_row(self):
+        page = self.open(query="?age=90d", scripts=False)
+        self.assertIsNone(page.evaluate(LINE))
+        self.assertEqual(len(page.evaluate(SEEN)["shown"]), 10)
 
 
 if __name__ == "__main__":

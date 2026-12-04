@@ -6,8 +6,10 @@
 {% set notice = template in ("latest.html", "board.html", "days.html", "baseline.html", "languages.html") %}
 {% set filtering = template in ("latest.html", "board.html") %}
 {% set section = "how" if template == "how-it-works.html" else "agents" if template == "for-agents.html" else "days" if template == "days.html" else "baseline" if template == "baseline.html" else "search" if template == "search.html" else "languages" if template == "languages.html" else "board" %}
+{# The ages a board's Age menu offers, by their words in the address, which the script's part in the head compares the
+   address with before the board is parsed (#418). #}
 <!doctype html>
-<html lang="en">
+<html lang="en"{% if ages is defined and ages %} data-ages="{{ ages|map(attribute='word')|join(' ') }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

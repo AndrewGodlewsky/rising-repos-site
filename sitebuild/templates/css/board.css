@@ -56,6 +56,18 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 #age { flex: none; box-sizing: border-box; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
 #age:has(:checked:not([value=""])) { background: var(--gain-soft); }
 #age option { background: var(--surface); color: var(--text); }
+{# The line under the filter that names the age chosen (#418), drawn from the root's mark, which the script sets only
+   to an age the menu offers: the line is there once for each age, and the mark shows the one it names. Its words are
+   in the second ink, the age in the accent and the weight of the filter's pressed button, which says the same choice,
+   and its button is drawn as a link in running text is, in the text's own ink, so that it adds no control's box to the
+   line. #}
+.age-note { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+:root[data-age] .age-note { display: block; }
+.age-note strong { color: var(--accent); font-weight: 500; }
+.age-note span { display: none; }
+{% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
+.age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+.age-note button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {% endif %}
 .toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
 {# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).
