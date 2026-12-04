@@ -154,15 +154,32 @@
 
   {# Its total stars over the 31 days the file gives, as a line broken where a day has no count, with `words`, the
      first and last counts at its ends and its sentence for a screen reader. The file gives `words` only where two
-     days or more have a count. #}
-  function month(counts, words) {
+     days or more have a count. Where it gives `best`, the day the line gained the most (#419): [its place among the
+     counts, its label, the sentence under the line, and what a screen reader hears of it after the line's own words],
+     a dot stands on the line at that day's count. Its label stands in a strip of its own above the line, which the
+     line never enters, since a line can rise above its biggest day before it and fall below it after, so that no
+     side of the dot is clear on every line. The label starts at the dot's place and runs right, or, where the dot is
+     in the right half, ends there and runs left, wrapping where that side is too narrow for it, and a rule runs down
+     from its edge to the dot. #}
+  function month(counts, words, best) {
     var known = counts.filter(function (n) { return n !== null; });
     var low = Math.min.apply(null, known), high = Math.max.apply(null, known);
     function y(value) { return high === low ? 50 : 92 - (value - low) / (high - low) * 84; }
+    function x(day) { return day / 30 * 100; }
     var box = figureOf("month-line", "Its stars over the last 30 days");
     var plot = make("div", "month-plot");
     var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-    svg.appendChild(shape("path", { "class": "stars", d: trace(counts.map(function (n, i) { return n === null ? null : [i / 30 * 100, y(n)]; })) }));
+    if (best) svg.appendChild(shape("path", { "class": "rule", d: "M" + x(best[0]) + " 0V" + y(counts[best[0]]) }));
+    svg.appendChild(shape("path", { "class": "stars", d: trace(counts.map(function (n, i) { return n === null ? null : [x(i), y(n)]; })) }));
+    if (best) {
+      svg.appendChild(shape("path", { "class": "best", d: "M" + x(best[0]) + " " + y(counts[best[0]]) + "h0" }));
+      var left = x(best[0]) > 50;
+      var mark = make("p", left ? "month-mark left" : "month-mark");
+      mark.style[left ? "paddingRight" : "paddingLeft"] = (left ? 100 - x(best[0]) : x(best[0])) + "%";
+      mark.setAttribute("aria-hidden", "true");
+      mark.appendChild(make("span", "", best[1]));
+      box.appendChild(mark);
+    }
     plot.appendChild(svg);
     box.appendChild(plot);
     var axis = make("div", "run-axis");
@@ -170,7 +187,12 @@
     axis.appendChild(make("span", "", words[0]));
     axis.appendChild(make("span", "", words[1]));
     box.appendChild(axis);
-    box.appendChild(make("p", "sr", words[2]));
+    if (best) {
+      var note = make("p", "drawing-note", best[2]);
+      note.setAttribute("aria-hidden", "true");
+      box.appendChild(note);
+    }
+    box.appendChild(make("p", "sr", best ? words[2] + " " + best[3] : words[2]));
     return box;
   }
 
@@ -195,7 +217,7 @@
     if (entry.pace) opened.insertBefore(drawing(entry.pace, entry.said, entry.stars), facts);
     if (entry.month) {
       opened.classList.add("m");
-      opened.appendChild(month(entry.stars, entry.month));
+      opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that

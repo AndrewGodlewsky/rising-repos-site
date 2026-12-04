@@ -6,6 +6,7 @@ from typing import NamedTuple
 from sitebuild.formatting import (
     day_name,
     figure,
+    gained,
     growth,
     licence_label,
     per_day,
@@ -299,6 +300,32 @@ def month_words(counts: list[int | None], day: str) -> list[str] | None:
     ]
 
 
+def biggest_day(row: dict, day: str) -> list | None:
+    """The day of an opened row's line of its stars over 30 days on which it gained the most, to the board day `day`
+    (#419): [its place among the row's 31 counts, the label beside its dot, the sentence under the line, and what a
+    screen reader hears of it after the line's own words]. A day's gain is its count less the day before's, and only
+    where both days have a count, since a gain across a day with none could have come on either. The loss rule sets
+    aside only a loss, which is never the biggest gain. Of two days with the same gain the later is taken, so that a
+    line that rose as much on the board day as ever before says the board day brought it. A day on the board day or
+    the day before it, the two the score counts, was brought by this board day. An earlier one is a second surge, and
+    its sentence compares it with the board day's own gain, as the board writes it, where the file gives that gain.
+    None when no day gained a star."""
+    counts = row["star_history"]
+    steps = [(counts[at] - counts[at - 1], at) for at in range(1, len(counts)) if None not in counts[at - 1 : at + 1]]
+    if not steps or max(steps)[0] <= 0:
+        return None
+    gain, at = max(steps)
+    when = short_date((date.fromisoformat(day) - timedelta(days=len(counts) - 1 - at)).isoformat())
+    written = signed(figure(gain, 0))
+    label = f"{written} on {when}, its biggest day"
+    if at >= len(counts) - 2:
+        sentence = "This board day brought its biggest gain of the 30."
+        return [at, label, sentence, f"{sentence[:-1]}, {written} on {when}."]
+    than = "" if row["gained_1_day"] is None else f", more than the {gained(row)} of this board day"
+    sentence = f"Its biggest day in the 30 was {when}, {written}{than}: a second surge, not its first."
+    return [at, label, sentence, sentence]
+
+
 def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:
     """The line under an opened row's table of the boards it was on, for a repository that was also on `older`, the
     boards before the window's first board day `start`, newest first, as `History.listed_before` gives them: how many,
@@ -353,8 +380,8 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
     `before`, the line under its table that says how many, the first, and its best rank on any board, from
     `before_words`, since the table lists those board days alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, and `month` the words of its line, from `month_words`. A row's facts open with its move since the board
-    day before, from `move_words`, where that can be told (#309)."""
+    none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
+    A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309)."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
@@ -400,6 +427,9 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
             month = month_words(row["star_history"], days[-1])
             if month:
                 entry["month"] = month
+            best = biggest_day(row, days[-1])
+            if best:
+                entry["best"] = best
         rows.append(entry)
     return {"days": days, "dates": [[short_date(day), day_name(day)] for day in days], "rows": rows}
 

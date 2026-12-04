@@ -532,3 +532,18 @@ Sentence 54 came with #411, and reads a live site as it reads the made-up one.
     or that the filter keeps its width, which the agents' tests hold.
 
 Sentence 55 came with #418, and reads a live site as it reads the made-up one.
+
+### A row's biggest day (`test_a_rows_biggest_day.py`)
+
+56. An opened row's line of its stars over the last 30 days names the day
+    it gained the most, with that gain, and the sentence under the line says
+    that this board day brought it, or names that earlier day and gain.
+    `test_an_opened_rows_30_day_line_names_its_biggest_day_and_says_if_this_board_day_brought_it`
+
+    It does not claim where the dot and its label stand, that the label
+    covers no part of the line, the comparison with the board day's gain,
+    the line in either theme or in forced colours, or what a screen reader
+    hears, which the agents' tests hold. It reads the lines of the board's
+    first five rows.
+
+Sentence 56 came with #419, and reads a live site as it reads the made-up one.

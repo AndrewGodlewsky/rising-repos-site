@@ -15,6 +15,7 @@ from sitebuild import (
     HISTORY_WINDOW,
     MINUS,
     History,
+    biggest_day,
     board_day_page,
     day_name,
     drawing_words,
@@ -502,6 +503,78 @@ class Moves(Boards):
         made_up_moves(self, {"state": "held", "holds": board["holds"], "missed_stars": board["missed_stars"]})
         self.build_pages()
         self.assertEqual([moved(entry) for entry in self.history()["rows"][:3]], [None, None, None])
+
+
+VERONICA = [288, 402, 481, 836, 910, 1008, 1020, 1031, 1034, 1039, 1044, 1051, 1054, 1054, 1052, 1053, 1052, 1054]
+VERONICA += [1052, 1051, 1049, 1047, 1046, 1045, 1044, 1043, 1040, 1039, 1067, 1067, 1350]
+"""The star counts of namannn04/veronica, first on the board of 2 December 2026, as its file gives them (#419)."""
+
+STEADY = [1000 + 2 * day for day in range(31)]
+"""A row that gained two stars every day of the 31, to the board day of `NEWEST`."""
+
+
+class TheBiggestDay(unittest.TestCase):
+    """The day of an opened row's 30-day line on which it gained the most stars, and what is said of it (#419): its
+    place among the 31 counts, its label beside the dot, the sentence under the line, and what a screen reader hears
+    of it after the line's own words."""
+
+    def test_a_biggest_day_before_the_recent_two_gives_its_label_and_the_second_surge_sentence(self):
+        sentence = (
+            "Its biggest day in the 30 was 5 Nov, +355, more than the +283 of this board day: a second surge, not its "
+            "first."
+        )
+        self.assertEqual(
+            biggest_day({"star_history": VERONICA, "gained_1_day": 283}, "2026-12-02"),
+            [3, "+355 on 5 Nov, its biggest day", sentence, sentence],
+        )
+
+    def test_a_biggest_day_on_the_board_day_or_the_day_before_says_this_board_day_brought_it(self):
+        said = "This board day brought its biggest gain of the 30."
+        on_the_day = [*STEADY[:30], STEADY[29] + 1500]
+        self.assertEqual(
+            biggest_day({"star_history": on_the_day, "gained_1_day": 1500}, NEWEST),
+            [
+                30,
+                "+1,500 on 9 Nov, its biggest day",
+                said,
+                "This board day brought its biggest gain of the 30, +1,500 on 9 Nov.",
+            ],
+        )
+        the_day_before = [*STEADY[:29], STEADY[28] + 90, STEADY[28] + 92]
+        self.assertEqual(
+            biggest_day({"star_history": the_day_before, "gained_1_day": 2}, NEWEST),
+            [
+                29,
+                "+90 on 8 Nov, its biggest day",
+                said,
+                "This board day brought its biggest gain of the 30, +90 on 8 Nov.",
+            ],
+        )
+
+    def test_a_gain_is_counted_only_between_two_days_with_a_count_and_a_tie_takes_the_later(self):
+        counts = list(STEADY)
+        counts[5], counts[6] = counts[4] + 40, counts[4] + 42
+        counts[12], counts[13] = None, counts[11] + 400
+        counts[20] = counts[19] + 40
+        counts[21:] = [counts[20] + 2 * day for day in range(1, 11)]
+        row = {"star_history": counts, "gained_1_day": 2}
+        self.assertEqual(biggest_day(row, NEWEST)[:2], [20, "+40 on 30 Oct, its biggest day"])
+
+    def test_a_line_whose_largest_gain_is_0_or_below_or_has_no_two_days_in_a_row_marks_no_day(self):
+        flat = [1000] * 31
+        losing = [1000 - day for day in range(31)]
+        apart = [None if day % 2 else 1000 + 50 * day for day in range(31)]
+        for counts in (flat, losing, apart, [None] * 30 + [5]):
+            with self.subTest(counts=counts):
+                self.assertEqual(biggest_day({"star_history": counts, "gained_1_day": None}, NEWEST), None)
+
+    def test_with_no_count_the_day_before_the_board_day_the_sentence_makes_no_comparison(self):
+        counts = [*VERONICA[:29], None, VERONICA[30]]
+        sentence = "Its biggest day in the 30 was 5 Nov, +355: a second surge, not its first."
+        self.assertEqual(
+            biggest_day({"star_history": counts, "gained_1_day": None}, "2026-12-02"),
+            [3, "+355 on 5 Nov, its biggest day", sentence, sentence],
+        )
 
 
 if __name__ == "__main__":
