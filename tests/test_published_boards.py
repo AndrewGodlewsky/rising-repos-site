@@ -21,6 +21,7 @@ import re
 import tempfile
 import unittest
 from collections.abc import Iterator
+from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
@@ -76,6 +77,15 @@ SET_ASIDE = re.compile(
 )
 """The clause the note under an opened row's drawing adds where the ranking set aside the day before the board day."""
 
+BIGGEST_DAY = re.compile(rf"\+({FIGURE}) on ([0-9]{{1,2}} [A-Z][a-z]{{2}}), its biggest day")
+"""The label beside the dot on an opened row's 30-day line: its biggest day's gain and the day (#419)."""
+
+SECOND_SURGE = re.compile(
+    rf"Its biggest day in the 30 was ([0-9]{{1,2}} [A-Z][a-z]{{2}}), \+({FIGURE})"
+    rf"(?:, more than the ((?:[+{MINUS}])?{FIGURE}) of this board day)?: a second surge, not its first\."
+)
+"""The sentence under an opened row's 30-day line whose biggest day came before the board day's two (#419)."""
+
 NO_COUNT = "\N{EN DASH}"
 """What a board's growth column shows where its file has no count for the day before."""
 
@@ -105,6 +115,13 @@ JSON, or the page's script writes for no value, for a number that is none, or fo
 
 OWNERS_FACTS = ("Language", "Licence", "Listed before as")
 """The facts of an opened row whose value a repository's owner wrote."""
+
+
+def uncounted(counts: list[int | None]) -> list[int]:
+    """The stars gained across each run of days with no count between two days that have one, in a row's daily
+    counts, oldest first."""
+    known = [at for at, count in enumerate(counts) if count is not None]
+    return [counts[end] - counts[start] for start, end in zip(known, known[1:], strict=False) if end > start + 1]
 
 
 def number(written: str) -> float:
@@ -543,6 +560,84 @@ class EveryPublishedBoard(unittest.TestCase):
                 named += lost is not None
         self.assertEqual(faults, [])
         self.assertGreater(named, 0)
+
+    def test_each_opened_rows_biggest_day_is_its_largest_gain_between_two_counted_days(self):
+        """#419: the day an opened row's 30-day line gained the most stars, where it gained any, counting a day's
+        gain only from a day before it that has a count too, and taking the later of two days with the same gain.
+        Its label gives that gain and day. Its sentence says this board day brought it, where it is the board day
+        or the day before, and otherwise names it, and compares it with the board day's gain as the file gives it,
+        where the file gives one. A screen reader hears the day and the gain in its place only where it does not
+        name them. The published boards hold both kinds, and rows that gained on no day. A row whose days with no
+        count could have held a bigger day is left to the test after this one."""
+        faults, kinds = [], set()
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                counts = row.get("star_history")
+                if counts is None:
+                    continue
+                steps = [
+                    (counts[at] - counts[at - 1], at) for at in range(1, 31) if None not in counts[at - 1 : at + 1]
+                ]
+                gain, at = max(steps) if steps else (0, None)
+                if gain > 0 and any(across > gain for across in uncounted(counts)):
+                    continue
+                if gain <= 0:
+                    kinds.add("none")
+                    if "best" in entry:
+                        faults.append((board["board_day"], row["full_name"], entry["best"]))
+                    continue
+                when = day_name((date.fromisoformat(board["board_day"]) - timedelta(days=30 - at)).isoformat())[:-5]
+                place, label, sentence, *heard = entry.get("best", [None] * 3)
+                said = BIGGEST_DAY.fullmatch(label or "")
+                right = place == at and said and number(said[1]) == gain and said[2] == when
+                if at >= 29:
+                    kinds.add("this board day")
+                    right = right and sentence == "This board day brought its biggest gain of the 30."
+                    right = right and heard == [f"{sentence[:-1]}, {label.removesuffix(', its biggest day')}."]
+                else:
+                    kinds.add("before")
+                    surge = SECOND_SURGE.fullmatch(sentence or "")
+                    told = surge and (surge[1], number(surge[2])) == (when, gain) and heard == []
+                    board_day = row["gained_1_day"]
+                    compared = surge and (surge[3] and number(surge[3])) == board_day
+                    right = right and told and compared
+                if not right:
+                    faults.append((board["board_day"], row["full_name"], counts, entry.get("best")))
+        self.assertEqual(faults, [])
+        self.assertEqual(kinds, {"none", "this board day", "before"})
+
+    def test_no_opened_row_names_a_biggest_day_that_days_with_no_count_could_have_beaten(self):
+        """#419's review: the stars a row gained across a run of days with no count could all have come on one of
+        them, so no row names a biggest day whose gain is below what such a run gained. trypost/trypost, rank 16 on
+        the board of 19 November 2026, gained 513 over the board day and the day before, which had no count, and its
+        largest gain of a counted day was 32. A row whose every run of days with no count gained no more than its
+        largest gain of a counted day still names it, and the published boards hold both kinds."""
+        faults, kinds = [], set()
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                counts = row.get("star_history")
+                runs = counts and uncounted(counts)
+                if not runs:
+                    continue
+                if "best" in entry:
+                    kinds.add("named")
+                    named = number(BIGGEST_DAY.fullmatch(entry["best"][1])[1])
+                    if max(runs) > named:
+                        faults.append((board["board_day"], row["full_name"], counts, entry["best"][1]))
+                    continue
+                largest = max(
+                    (counts[at] - counts[at - 1] for at in range(1, 31) if None not in counts[at - 1 : at + 1]),
+                    default=0,
+                )
+                if largest > 0 and max(runs) <= largest:
+                    faults.append((board["board_day"], row["full_name"], counts, None))
+                kinds.add("untold" if largest > 0 else "none")
+        self.assertEqual(faults, [])
+        self.assertLessEqual({"named", "untold"}, kinds)
 
     def test_the_baseline_page_lists_the_newest_boards_rows_with_the_rank_usual_pace_and_multiple_of_each(self):
         """As the row on the board gives them. Its table's columns are the rank, the repository, the baseline a day,
