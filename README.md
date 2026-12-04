@@ -468,7 +468,8 @@ old: 77 of 331.", with the age's count of the whole board, as the menu gives
 it, and then a button, "Show any age", which sets the menu back and keeps the
 rest of the view. The build writes the line once for each age, and the
 stylesheet draws the one the root's mark names. The script sets the mark
-before the board is parsed when the address asks for an age, so that the line
+before the board is parsed when the address asks for an age that the root's
+`data-ages` names, as the build writes the menu's ages there, so that the line
 is drawn with the page and pushes down no row, and again with each change of
 the view. The line is in the second ink, its age in the accent at 500, as the
 pressed button shows a choice, and its button is drawn as a link in running

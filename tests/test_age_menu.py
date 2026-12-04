@@ -126,7 +126,7 @@ ROWS = "10"
 LINE = """() => {
   const line = document.getElementById("age-note");
   if (!line || !line.getClientRects().length) return null;
-  const words = [...line.querySelectorAll("b")].filter((b) => b.getClientRects().length);
+  const words = [...line.querySelectorAll("strong")].filter((b) => b.getClientRects().length);
   const filter = document.querySelector(".toolbar").getBoundingClientRect();
   const board = document.querySelector("table.chart").getBoundingClientRect();
   const drawn = line.getBoundingClientRect();
@@ -155,7 +155,7 @@ INKS = """() => {
     }
     return getComputedStyle(document.documentElement).backgroundColor;
   };
-  const words = [...line.querySelectorAll("b")].find((b) => b.getClientRects().length);
+  const words = [...line.querySelectorAll("strong")].find((b) => b.getClientRects().length);
   return [line, words, line.querySelector("button")]
     .map((part) => [part.textContent.trim(), getComputedStyle(part).color, ground(part)]);
 }"""

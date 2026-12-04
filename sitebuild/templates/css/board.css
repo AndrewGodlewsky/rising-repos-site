@@ -63,7 +63,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    line. #}
 .age-note { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
 :root[data-age] .age-note { display: block; }
-.age-note b { color: var(--accent); font-weight: 500; }
+.age-note strong { color: var(--accent); font-weight: 500; }
 .age-note span { display: none; }
 {% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
 .age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
