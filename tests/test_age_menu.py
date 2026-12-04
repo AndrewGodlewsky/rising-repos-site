@@ -444,6 +444,15 @@ class InABrowser(BuildTest):
             with self.subTest(unknown):
                 self.assertIsNone(self.open(query="?" + urlencode({"age": unknown})).evaluate(LINE))
 
+    def test_an_age_the_menu_does_not_offer_draws_no_line_even_before_the_boards_script_runs(self):
+        """The head's part marks the root only with an age the menu offers. Were it to mark any word the address
+        held, the line would be drawn as the page is parsed, with nothing in it but its button, and taken away once
+        the board's script had read the address, moving every row under it (P11, P22)."""
+        for unknown in ("2y", "<b>", "90D", ""):
+            with self.subTest(unknown):
+                page = self.open(query="?" + urlencode({"age": unknown}), first=BEFORE_THE_SCRIPT)
+                self.assertEqual(page.evaluate("() => window.drawnFirst"), {"line": None, "age": ""})
+
     def test_a_chosen_age_leaves_the_filters_width_and_height_as_they_are_with_none(self):
         for width in (390, 1440):
             plain = self.open(width=width).evaluate(FILTER)
