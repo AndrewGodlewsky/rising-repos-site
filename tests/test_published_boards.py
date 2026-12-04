@@ -559,7 +559,8 @@ class EveryPublishedBoard(unittest.TestCase):
         gain only from a day before it that has a count too, and taking the later of two days with the same gain.
         Its label gives that gain and day. Its sentence says this board day brought it, where it is the board day
         or the day before, and otherwise names it, and compares it with the board day's gain as the file gives it,
-        where the file gives one. The published boards hold both kinds, and rows that gained on no day."""
+        where the file gives one. A screen reader hears the day and the gain in its place only where it does not
+        name them. The published boards hold both kinds, and rows that gained on no day."""
         faults, kinds = [], set()
         for board in self.boards:
             if not board["rows"]:
@@ -578,17 +579,17 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((board["board_day"], row["full_name"], entry["best"]))
                     continue
                 when = day_name((date.fromisoformat(board["board_day"]) - timedelta(days=30 - at)).isoformat())[:-5]
-                place, label, sentence, heard = entry.get("best", [None] * 4)
+                place, label, sentence, *heard = entry.get("best", [None] * 3)
                 said = BIGGEST_DAY.fullmatch(label or "")
                 right = place == at and said and number(said[1]) == gain and said[2] == when
                 if at >= 29:
                     kinds.add("this board day")
                     right = right and sentence == "This board day brought its biggest gain of the 30."
-                    right = right and heard == f"{sentence[:-1]}, {label.removesuffix(', its biggest day')}."
+                    right = right and heard == [f"{sentence[:-1]}, {label.removesuffix(', its biggest day')}."]
                 else:
                     kinds.add("before")
                     surge = SECOND_SURGE.fullmatch(sentence or "")
-                    told = surge and (surge[1], number(surge[2])) == (when, gain) and heard == sentence
+                    told = surge and (surge[1], number(surge[2])) == (when, gain) and heard == []
                     board_day = row["gained_1_day"]
                     compared = surge and (surge[3] and number(surge[3])) == board_day
                     right = right and told and compared

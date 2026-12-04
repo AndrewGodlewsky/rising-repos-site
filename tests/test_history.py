@@ -525,7 +525,7 @@ class TheBiggestDay(unittest.TestCase):
         )
         self.assertEqual(
             biggest_day({"star_history": VERONICA, "gained_1_day": 283}, "2026-12-02"),
-            [3, "+355 on 5 Nov, its biggest day", sentence, sentence],
+            [3, "+355 on 5 Nov, its biggest day", sentence],
         )
 
     def test_a_biggest_day_on_the_board_day_or_the_day_before_says_this_board_day_brought_it(self):
@@ -573,7 +573,7 @@ class TheBiggestDay(unittest.TestCase):
         sentence = "Its biggest day in the 30 was 5 Nov, +355: a second surge, not its first."
         self.assertEqual(
             biggest_day({"star_history": counts, "gained_1_day": None}, "2026-12-02"),
-            [3, "+355 on 5 Nov, its biggest day", sentence, sentence],
+            [3, "+355 on 5 Nov, its biggest day", sentence],
         )
 
 

@@ -302,8 +302,9 @@ def month_words(counts: list[int | None], day: str) -> list[str] | None:
 
 def biggest_day(row: dict, day: str) -> list | None:
     """The day of an opened row's line of its stars over 30 days on which it gained the most, to the board day `day`
-    (#419): [its place among the row's 31 counts, the label beside its dot, the sentence under the line, and what a
-    screen reader hears of it after the line's own words]. A day's gain is its count less the day before's, and only
+    (#419): [its place among the row's 31 counts, the label beside its dot, and the sentence under the line], which a
+    screen reader hears after the line's own words, and a fourth, what it hears in the sentence's place, where the
+    sentence does not name the day and the gain. A day's gain is its count less the day before's, and only
     where both days have a count, since a gain across a day with none could have come on either. The loss rule sets
     aside only a loss, which is never the biggest gain. Of two days with the same gain the later is taken, so that a
     line that rose as much on the board day as ever before says the board day brought it. A day on the board day or
@@ -323,7 +324,7 @@ def biggest_day(row: dict, day: str) -> list | None:
         return [at, label, sentence, f"{sentence[:-1]}, {written} on {when}."]
     than = "" if row["gained_1_day"] is None else f", more than the {gained(row)} of this board day"
     sentence = f"Its biggest day in the 30 was {when}, {written}{than}: a second surge, not its first."
-    return [at, label, sentence, sentence]
+    return [at, label, sentence]
 
 
 def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:

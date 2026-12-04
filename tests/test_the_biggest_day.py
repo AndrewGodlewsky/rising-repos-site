@@ -116,11 +116,10 @@ shows and stands below the end labels, and what a screen reader hears of the fig
 
 
 def entry(counts: list[int | None], best: list | None) -> dict:
-    """What a row's history gives its line: its counts, their words, and its biggest day, as the build writes it,
-    with what a screen reader hears of the day, which is the sentence where that names the day and the gain."""
+    """What a row's history gives its line: its counts, their words, and its biggest day, as the build writes it."""
     given = {"stars": counts, "month": month_words(counts, DAY)}
     if best:
-        given["best"] = best if len(best) == 4 else [*best, best[2]]
+        given["best"] = best
     return given
 
 

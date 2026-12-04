@@ -155,8 +155,8 @@
   {# Its total stars over the 31 days the file gives, as a line broken where a day has no count, with `words`, the
      first and last counts at its ends and its sentence for a screen reader. The file gives `words` only where two
      days or more have a count. Where it gives `best`, the day the line gained the most (#419): [its place among the
-     counts, its label, the sentence under the line, and what a screen reader hears of it after the line's own words],
-     a dot stands on the line at that day's count. Its label stands in a strip of its own above the line, which the
+     counts, its label, the sentence under the line, and, where the sentence does not name the day and its gain, what a
+     screen reader hears in its place after the line's own words], a dot stands on the line at that day's count. Its label stands in a strip of its own above the line, which the
      line never enters, since a line can rise above its biggest day before it and fall below it after, so that no
      side of the dot is clear on every line. The label starts at the dot's place and runs right, or, where the dot is
      in the right half, ends there and runs left, wrapping where that side is too narrow for it, and a rule runs down
@@ -192,7 +192,7 @@
       note.setAttribute("aria-hidden", "true");
       box.appendChild(note);
     }
-    box.appendChild(make("p", "sr", best ? words[2] + " " + best[3] : words[2]));
+    box.appendChild(make("p", "sr", best ? words[2] + " " + (best[3] || best[2]) : words[2]));
     return box;
   }
 
