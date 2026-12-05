@@ -146,14 +146,13 @@ class BuildTest(unittest.TestCase):
         """Make the copy's board days ones that formula 2 ranked, as site-data/ holds them until every board day is
         published again with formula 3: the daily schema without formula 3's fields, each board day's file naming
         formula 2, and `FORMULA_2` as the newest board day's file."""
-        self.for_made_up_rows()
+        self.formula_2_boards()
         shutil.copyfile(FORMULA_2, self.board_file())
 
-    def for_made_up_rows(self) -> None:
+    def formula_2_boards(self) -> None:
         """Make the copy's board days ones that formula 2 ranked, for a test that writes formula 2's rows into them:
-        the daily schema without formula 3's fields, and each board day's file naming formula 2. The rows that
-        tests/test_page_weight.py makes up to the spread of formula 2's rows are such rows, and that test is a guarded
-        path, and so are the rows of a board day site-data/ holds until it is published again (#428)."""
+        the daily schema without formula 3's fields, and each board day's file naming formula 2. The rows of a board
+        day that site-data/ holds until it is published again with formula 3 are such rows (#428)."""
         self.drop_row_fields(*FORMULA_3_FIELDS)
         for path in (self.data / "boards" / "days").glob("*/daily.json"):
             write_json(path, {**read_json(path), "formula_version": 2})

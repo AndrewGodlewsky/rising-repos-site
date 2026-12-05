@@ -557,7 +557,7 @@ class TheRanksMarks(ChartTest):
             # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of a published
             # board day, and the made-up ones, are formula 2's, so the copy's boards are formula 2's too (#428).
             self.setUp()
-            self.for_made_up_rows()
+            self.formula_2_boards()
             rows = (
                 self.guide_rows()
                 if day == GUIDE
@@ -622,7 +622,7 @@ class TheRanksMarks(ChartTest):
         """The gap from a mark's near edge to the centre of the dot it sits beside: with scripts off the build's mark
         is set to the right of its first dot, and with them on the script sets it to the right or the left of one of
         its dots, level with it. Both are read on 25 November, at each size, a board day formula 2 ranked (#428)."""
-        self.for_made_up_rows()
+        self.formula_2_boards()
         self.write_board(
             {
                 **read_json(self.board_file()),
@@ -691,7 +691,7 @@ class WithoutTheScript(ChartTest):
         """On 25 November the build writes "1, 3" and "2, 4, 5", each set 10 px right of its first dot, its middle
         level with it."""
         self.setUp()
-        self.for_made_up_rows()  # 25 November's rows are formula 2's (#428)
+        self.formula_2_boards()  # 25 November's rows are formula 2's (#428)
         rows = published_rows(read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"])
         self.write_board({**read_json(self.board_file()), "rows": rows})
         with self.run_chart() as browser:
