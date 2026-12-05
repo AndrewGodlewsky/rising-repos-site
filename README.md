@@ -919,6 +919,16 @@ a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name, as for one renamed since, opens no row
 and loads at its top (#308).
 
+Each search a reader runs, and each press of Previous or Next, puts its
+address in the browser's history, so that Back returns to the search or the
+page before it, and from the first one to the page the reader came from. On
+Back or Forward the box and the two menus are set from the address, a menu
+it does not name reads all, and the page it names is asked for again; an
+address with no words asks for nothing. After Previous or Next the keyboard
+stays on the button pressed, and when that button is disabled on the page it
+led to, as Next is on the last, it goes to the status line that gives the
+count, which is out of the Tab order (#425).
+
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
 days it covers and says that a repository's language is the one GitHub named
@@ -1010,7 +1020,8 @@ visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
 protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
-`<summary>` shows a 2 px ring in the accent when the keyboard reaches it.
+`<summary>` shows a 2 px ring in the accent when the keyboard reaches it, and
+so does Search's status line when the script puts the keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
 backgrounds take system colours, Baseline's legend keeps the page's, as its

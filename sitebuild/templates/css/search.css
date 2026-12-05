@@ -16,6 +16,9 @@
 .search-go { flex: 1 1 100%; height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
 .search-go:hover { opacity: 0.92; }
 .search-status { margin-top: 16px; color: var(--text-2); font-size: 14px; }
+{# The status line takes the keyboard when the pager's button pressed is disabled on the page it led to, and shows
+   the ring every control shows, in place of the browser's own (P14, #425). #}
+.search-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .search-results { display: grid; gap: 12px; margin-top: 16px; }
 .search-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .search-item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }

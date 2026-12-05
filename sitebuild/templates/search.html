@@ -3,7 +3,8 @@
    service on explicit user interaction (#242). Zero /api/ requests are sent on initial load without a query, and with
    scripts off the page explains what is available and points to History and For agents. The query service runs a
    search only on words, so the lede, the description, and the status line say that a language or a board window
-   narrows the words and runs no search alone (#306). #}
+   narrows the words and runs no search alone (#306). The status line takes the keyboard from the script alone, when
+   the pager's button that was pressed is disabled on the page it led to, and is out of the Tab order (#425). #}
 {% block title %}Rising Repos: search rising GitHub repositories{% endblock %}
 {% block description %}Search every GitHub repository that has appeared on a Rising Repos daily board by the words in its name or description, narrowed by language or recent board days.{% endblock %}
 {% block strip %}
@@ -51,7 +52,7 @@
 </div>
 <button type="submit" class="search-go">Search</button>
 </form>
-<p class="search-status js-only" id="archive-status" aria-live="polite">Enter words, then press Search. A language or a board window narrows them.</p>
+<p class="search-status js-only" id="archive-status" aria-live="polite" tabindex="-1">Enter words, then press Search. A language or a board window narrows them.</p>
 <ol class="search-results js-only" id="archive-results" data-months="{{ short_months }}"></ol>
 <nav class="search-pager js-only" id="archive-pager" aria-label="Search result pages" hidden></nav>
 <footer class="foot" style="margin-top:40px">
