@@ -14,9 +14,10 @@ class ArchivedLabel(BuildTest):
         return [[b.text() for b in row.all("th")[0].all("b")] for row in page.rows()]
 
     def test_a_row_whose_repository_is_archived_says_archived_beside_its_name(self):
-        """The example's newest board gives its first row archived, its second not archived, and the rest null."""
+        """The example's newest board gives its first row archived, its third not archived, and the rest null: formula
+        3 orders its rows by pace for size (#428)."""
         archived = [row["archived"] for row in read_json(self.board_file())["rows"]]
-        self.assertEqual(archived, [True, False, None, None, None])
+        self.assertEqual(archived, [True, None, False, None, None])
         labels = self.labels()
         self.assertEqual(["Archived" in each for each in labels], [True, False, False, False, False])
 

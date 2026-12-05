@@ -27,8 +27,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Stars gained on the board day": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
         "Against its own pace the last 14 days": PACE_FIGURES,
+        # A formula 3 board's own-pace column and Baseline's column of usual paces (#428).
+        "Against its own pace usual, then recent": PACE_FIGURES,
         "Total stars": "agent copy: stars",
         "Baseline, a day": PACE_FIGURES,
+        "Usual, a day": PACE_FIGURES,
         "Recent, a day": PACE_FIGURES,
         "Growth": (
             "none: the multiple is the score that orders the board, and the agent copy gives the two paces it divides"

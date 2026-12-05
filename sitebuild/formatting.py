@@ -230,69 +230,107 @@ def signed(written: str) -> str:
     return written if written == "0" or written.startswith(MINUS) else "+" + written
 
 
-def why(row: dict) -> dict:
+REACH = 14
+"""How many days before a formula 3 row's recent days its baseline and its earlier high reach back: the days its own
+pace is measured over, at most, and the days in which a higher count than the one its recent days start from makes
+the stars up to it not new (AndrewGodlewsky/RisingRepos#339)."""
+
+
+def formula_of(board: dict) -> int:
+    """The formula whose words a board's rows take, from the `formula_version` its file names (#428): 3 for formula 3
+    and any later one, and 2 for formula 2, or for a file that names none, as one from before
+    AndrewGodlewsky/RisingRepos#47 does, whose rows carry no numbers to word. RisingRepos publishes every board day
+    again with formula 3 in one commit, and until then site-data/ holds formula 2's files, so each board is worded by
+    its own formula and never by the one How it works describes. sitebuild/formula_2.py words formula 2's rows."""
+    return 3 if board.get("formula_version", 2) >= 3 else 2
+
+
+def before_recent(row: dict) -> tuple[list[int | None], int] | None:
+    """A formula 3 row's star counts on the `REACH` days before its recent days, oldest first, null where it has none,
+    and its count on its recent days' first day, which is one of the three counts its score reads, from its star
+    history (AndrewGodlewsky/RisingRepos#193). None for a row without the history: the page then says nothing that
+    turns on those counts."""
+    counts = row.get("star_history")
+    if counts is None:
+        return None
+    start = len(counts) - 1 - row["recent_days"]
+    return counts[start - REACH : start], counts[start]
+
+
+def why(row: dict, formula: int) -> dict:
     """Why a row's repository is on its board, in words, from the numbers its file gives the row as its score worked
     them out (AndrewGodlewsky/RisingRepos#49): `line` for the row, and `detail`, the score and the sum it came from,
-    for the row's expanded view, with `gained`, the line's first half, and `above`, the stars above its own trend or
-    None, which the opened row's drawing labels itself with. The site works out no score: it rounds what it shows, and
-    tells from the numbers which of these the row is.
+    for the row's expanded view, with `gained`, the line's first half, and `above`, the stars above its own trend,
+    which the opened row's drawing labels itself with. A formula 2 row is worded by sitebuild/formula_2.py.
 
-    - Its usual pace, its baseline, was no lower than the divisor its recent pace took: the line gives the stars it
-      gained above that pace and its score as a multiple of it, and the detail names that multiple as the score and
-      gives its sum without writing the score a second time. Each figure costs the root's transfer budget about 2.5
-      bytes a row gzipped, and a row that wrote it twice took the site eval's 713-row test over 100,000 bytes.
-    - Its usual pace was under that, the floor, and at least nothing: a multiple of the floor is no multiple of the
-      repository's own pace, so the line says the pace was under the floor and gives no multiple.
-    - It had been losing stars: the line gives the stars it gained, since its gain above a falling pace is not what
-      the excess counts.
-    - The loss rule left a recent day out: the line gives the stars of the days kept, since the excess is measured
-      as if over every recent day, and the detail says that a day was left out.
+    Under formula 3 (AndrewGodlewsky/RisingRepos#339) every row is worded alike: its score is its recent pace over
+    what the file names `divided_by`, which the page calls its usual pace, so the score is always a multiple of it,
+    and its excess is its new stars above what that pace would have brought, its stars above its own trend. Its new
+    stars are those above the highest count it held in the `REACH` days before its recent days. The detail gives the
+    sum, then says what its usual pace was made of: its own pace before its recent days, blended with the pace
+    expected of a repository of its size, which the site names but cannot give, since it is worked out from a count
+    the file does not carry. Where its star history has no count on any of those days, it was held to that pace alone,
+    and the detail says so. A row read over three days says why, and one whose count had stood higher in those days
+    says that only the stars above that high are new, both from its history. The site works out no score: it rounds
+    what it shows.
 
     A row of a file published before the data contract had the numbers has none, and board.html then asks for no
     reason.
     """
-    score, stars, days, baseline, divisor = (
-        row[name] for name in ("score", "recent_stars", "recent_days", "baseline", "divided_by")
+    if formula < 3:
+        from sitebuild import formula_2  # it words its figures with this module's helpers, so it is not imported above
+
+        return formula_2.why(row)
+    days, baseline, divisor = row["recent_days"], row["baseline"], row["divided_by"]
+    those = f"those {days} days"
+    above = figure(row["excess"], 0)
+    gained_text = f"{signed(above)} above its own trend"
+    detail = (
+        f"That multiple is its score: {figure(row['recent_stars'], 0)} new stars ÷ {days} days ÷ its usual "
+        f"{figure(divisor, 2)} a day."
     )
-    span = "1 day" if days == 1 else f"{days} days"
-    floor = f"{figure(divisor, 2)} star{'' if divisor == 1 else 's'} a day"
-    written = figure(stars, 0)
-    total = f"Score {figure(score, 2)} = {written} stars ÷ {span} ÷ {figure(divisor, 2)}"
-    if baseline >= divisor:
-        pace = f"{times(score)}× its usual pace"
-        detail = f"That multiple is its score: {written} stars ÷ {span} ÷ its usual {figure(baseline, 2)} a day"
-    elif baseline >= 0:
-        pace = f"its usual pace was under {floor}"
-        detail = f"{total}: its usual {figure(baseline, 2)} a day counts as {floor}"
+    if days == 3:
+        detail += " It is read over 3 days, not 2, since it has no count on one of the 2 days before the board day."
+    earlier = before_recent(row)
+    if earlier and any(count is not None and count > earlier[1] for count in earlier[0]):
+        detail += (
+            f" It had stood higher in the {REACH} days before {those}, and only its stars above that high are new."
+        )
+    if earlier and all(count is None for count in earlier[0]):
+        detail += (
+            f" It has no count in the {REACH} days before {those}, so its usual pace is the pace expected of a"
+            " repository of its size."
+        )
+    elif baseline == divisor:
+        detail += (
+            f" Its usual pace is its own {figure(baseline, 2)} a day before {those}, which is also the pace expected of"
+            " a repository of its size."
+        )
     else:
-        pace = "it had been losing stars"
-        detail = f"{total}: it lost {figure(-baseline, 2)} a day before, which counts as {floor}"
-    left_out = row["days_left_out"]
-    # The excess is the stars above its own trend only when it covers every recent day and the pace was not falling.
-    above = None if left_out or baseline < 0 else figure(row["excess"], 0)
-    gained_text = f"{signed(written)} in {span}" if above is None else f"{signed(above)} above its own trend"
-    if left_out == 1:
-        detail += ". A recent day that lost too many stars to be believed is left out"
-    elif left_out:
-        detail += f". {left_out} recent days that lost too many stars to be believed are left out"
-    return {"line": f"{gained_text} · {pace}", "detail": detail + ".", "gained": gained_text, "above": above}
-
-
-def growth(row: dict) -> dict:
-    """A row's growth, as the Baseline page's table and an opened row give it: the multiple the ranking itself uses,
-    its recent pace over its baseline, in the file's own numbers, or, where the file gives no honest multiple, what it
-    does give. `multiple` is the score written as a multiple ('130×') when the repository's baseline was at least the
-    floor it was divided by; otherwise None, and `pace` is its score, its recent stars a day, since a baseline under
-    the floor counts as the floor of 1, with `note` saying why. The site computes nothing: it rounds the score the
-    file gives, as `times` and `figure` do."""
-    score, baseline, divisor = row["score"], row["baseline"], row["divided_by"]
-    if baseline >= divisor:
-        return {"multiple": f"{times(score)}×", "pace": None, "note": None}
+        # A baseline of 0 is a pace that gained nothing or lost stars, which formula 3 takes as 0.
+        own = f"its own {figure(baseline, 2)} a day" if baseline else "its own pace"
+        own += f" before {those}" + ("" if baseline else ", which gained it no stars,")
+        side = "higher" if divisor > baseline else "lower"
+        detail += f" Its usual pace blends {own} with the {side} pace expected of a repository of its size."
     return {
-        "multiple": None,
-        "pace": f"{figure(score, 1)} a day",
-        "note": "baseline under 1 a day" if baseline >= 0 else "it had been losing stars",
+        "line": f"{gained_text} · {times(row['score'])}× its usual pace",
+        "detail": detail,
+        "gained": gained_text,
+        "above": above,
     }
+
+
+def growth(row: dict, formula: int) -> dict:
+    """A row's growth, as the Baseline page's table and an opened row give it: the multiple the ranking itself uses.
+    Under formula 3 its score is always its recent pace over its usual pace, so `multiple` is the score written as a
+    multiple ('130×'), and `pace` and `note` are None. A formula 2 row, which can have been divided by a floor and
+    then has no honest multiple, is told by sitebuild/formula_2.py. The site computes nothing: it rounds the score the
+    file gives, as `times` does."""
+    if formula < 3:
+        from sitebuild import formula_2  # as in `why`
+
+        return formula_2.growth(row)
+    return {"multiple": f"{times(row['score'])}×", "pace": None, "note": None}
 
 
 def gain_class(number: float | None) -> str:
@@ -327,31 +365,36 @@ def per_day_class(row: dict) -> str:
     return gain_class(row["recent_stars"] / row["recent_days"])
 
 
-def own_pace(row: dict) -> dict:
-    """A row's own pace against what it gained, small, as How it works once drew it (#214): across the 14
-    days, the dashed level of its usual pace, its baseline a day, as it would have gone on; over its recent days, the
-    last two or the one the loss rule kept, the level of its recent pace; and the part between shaded. Both levels are
-    stars a day on one log scale, `PACE_SCALE`, shared by every row, so the gap reads as its multiple and the height as
-    its size. The file gives averages for the two windows, not a count for each day, so each is one level.
+def own_pace(row: dict, formula: int) -> dict:
+    """A row's own pace against what it gained, small, as How it works once drew it (#214): across 14 days, the dashed
+    level of its usual pace, as it would have gone on; over its recent days, the level of its recent pace; and the
+    part between shaded. Both levels are stars a day on one log scale, `PACE_SCALE`, shared by every row, so the gap
+    reads as its multiple and the height as its size. The file gives averages, not a count for each day, so each is
+    one level. Under formula 3 the usual pace is what its score divides by, `divided_by`, and its recent days are its
+    last two or three; under formula 2 it was its baseline, over the last two days or the one the loss rule kept.
 
     The stylesheet draws it from `style`, two custom properties of the cell: `--u` and `--r`, how far down the box
-    each level sits, from 0 to 1, and `--e`, where the recent run ends, when a day was left out. Two numbers cost a
-    row about a sixth of what an SVG of the same drawing does. Its `text` gives the usual pace to two places, and the
-    recent pace as the growth column writes stars a day, so an opened row's table of days says the same."""
-    baseline, gained_stars, days = row["baseline"], row["recent_stars"], row["recent_days"]
+    each level sits, from 0 to 1; with `--s`, where the recent run starts, when it is three days (#428), and `--e`,
+    where it ends, when formula 2 left a day out. Two numbers cost a row about a sixth of what an SVG of the same
+    drawing does. Its `text` gives the usual pace to two places, and the recent pace as the growth column writes stars
+    a day, so an opened row's table of days says the same."""
+    usual = row["baseline"] if formula < 3 else row["divided_by"]
+    gained_stars, days = row["recent_stars"], row["recent_days"]
     low, high = (math.log10(value) for value in PACE_SCALE)
 
     def down(pace: float) -> str:
         at = (math.log10(min(max(pace, PACE_SCALE[0]), PACE_SCALE[1])) - low) / (high - low)
         return f"{0.05 + (1 - at) * 0.9:.2f}"
 
-    style = f"--u:{down(baseline)};--r:{down(gained_stars / days)}"
-    if days != 2:
+    style = f"--u:{down(usual)};--r:{down(gained_stars / days)}"
+    if days > 2:
+        style += f";--s:{(14 - days) / 14:.3f}"
+    elif days != 2:
         style += f";--e:{(12 + days) / 14:.3f}"
     return {
         "style": style,
-        "text": f"Usual {figure(baseline, 2)} a day, then {times(gained_stars / days)} a day",
-        "multiple": growth(row)["multiple"] if "score" in row else None,
+        "text": f"Usual {figure(usual, 2)} a day, then {times(gained_stars / days)} a day",
+        "multiple": growth(row, formula)["multiple"] if "score" in row else None,
     }
 
 

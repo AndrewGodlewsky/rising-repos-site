@@ -285,10 +285,12 @@ ELEMENTS = """() => {
   const plot = document.querySelector('.plot').getBoundingClientRect();
   return [...document.querySelectorAll('.plot span.glabel')].map(el => {
     const box = el.getBoundingClientRect();
-    return {text: el.textContent, x0: box.left - plot.left, x1: box.right - plot.left, y1: box.bottom - plot.top};
+    return {text: el.textContent, x0: box.left - plot.left, x1: box.right - plot.left, y1: box.bottom - plot.top,
+      flip: (el.getAttribute('style') || '').includes('translate(-100%')};
   });
 }"""
-"""Each guide label's own box, padding and all, in pixels from the plot's top left corner."""
+"""Each guide label's own box, padding and all, in pixels from the plot's top left corner, and whether the build set it
+to end at its line's end."""
 
 
 class TheGuideLabels(ChartTest):
@@ -379,6 +381,9 @@ class TheGuideLabels(ChartTest):
                                 self.assertLessEqual(gap, 6)
 
     def test_on_a_desktop_each_guide_label_sits_at_the_end_of_its_line_as_before(self):
+        """Ending at it where the build set the label to, and starting 4 px past it otherwise: past 80 % across, or,
+        for a line that leaves by the top edge, where the label would not fit between its line's end and the next
+        label on a phone (#428)."""
         self.corner_board()
         with self.run_chart() as browser:
             page = self.baseline(browser, DESKTOP, touch=False)
@@ -394,7 +399,9 @@ class TheGuideLabels(ChartTest):
                 with self.subTest(label=label["text"]):
                     x, y = x2 / 100 * plot["width"], y2 / 100 * plot["height"]
                     self.assertAlmostEqual(label["y1"], y, delta=0.5)
-                    if x2 > 80:
+                    if y2 > 0 or label["text"] == "own pace":
+                        self.assertEqual(label["flip"], x2 > 80)
+                    if label["flip"]:
                         self.assertAlmostEqual(label["x1"], x, delta=0.5)
                     else:
                         self.assertAlmostEqual(label["x0"], x + 4, delta=0.5)
@@ -547,8 +554,10 @@ class TheRanksMarks(ChartTest):
         """For each board of `boards` as the newest, and each size of `sizes`, where it is tried, its page, and its
         chart as drawn."""
         for day in boards:
-            # A fresh copy of the example, and a fresh folder to build into, for each board.
+            # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of a published
+            # board day, and the made-up ones, are formula 2's, so the copy's boards are formula 2's too (#428).
             self.setUp()
+            self.for_made_up_rows()
             rows = (
                 self.guide_rows()
                 if day == GUIDE
@@ -612,7 +621,8 @@ class TheRanksMarks(ChartTest):
     def test_a_rank_s_mark_lies_as_far_from_its_dot_with_the_script_as_without_it(self):
         """The gap from a mark's near edge to the centre of the dot it sits beside: with scripts off the build's mark
         is set to the right of its first dot, and with them on the script sets it to the right or the left of one of
-        its dots, level with it. Both are read on 25 November, at each size."""
+        its dots, level with it. Both are read on 25 November, at each size, a board day formula 2 ranked (#428)."""
+        self.for_made_up_rows()
         self.write_board(
             {
                 **read_json(self.board_file()),
@@ -681,6 +691,7 @@ class WithoutTheScript(ChartTest):
         """On 25 November the build writes "1, 3" and "2, 4, 5", each set 10 px right of its first dot, its middle
         level with it."""
         self.setUp()
+        self.for_made_up_rows()  # 25 November's rows are formula 2's (#428)
         rows = published_rows(read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"])
         self.write_board({**read_json(self.board_file()), "rows": rows})
         with self.run_chart() as browser:

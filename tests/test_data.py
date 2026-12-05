@@ -15,21 +15,22 @@ from sitebuild import BOARD
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "29bbca9b0abbc2a19e1ccd90a91ab56244b408ce3ff5c5f2fdab2aedd9e710c4",
+    "contract/daily.schema.json": "aeb9d0492eeb7b86a135facd05fa338647583ed2e3c3b15cf0f3bf6f9f326111",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
-    "boards/days/2026-11-09/daily.json": "ac52a81bf1f79a6957571d6e8688260b7abf3addb40bbbde19c533b973df4ff1",
-    "boards/days/2026-11-08/daily.json": "38bacddaceee99fc026c79fed87d696d0927f1be3fb2cce3a198f72263045f06",
+    "boards/days/2026-11-09/daily.json": "44fc487dab8909908190e3b503899dcb3c5b04900c004fa7961719de86a6ccc1",
+    "boards/days/2026-11-08/daily.json": "535effdb442c29d066a231e73e1fb97a6dc65c998d3dbaccad3b5c6e1d507a99",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 98e010624778dc1c9a660e3341d569092ab7692c, which gives a board
+RisingRepos's src/risingrepos/publishing/contract/ at fb3fcb8f8317324ebd19f437640ee92b703d6306, which gives a board
 the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
 for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
 bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
 (AndrewGodlewsky/RisingRepos#13). For the redesign (AndrewGodlewsky/RisingRepos#192) it also gives the star bands,
 and for each row its star history, its gains over 1, 7, and 30 days, its license, and when its repository was created
-and last pushed to; and since AndrewGodlewsky/RisingRepos#61, whether its repository is archived. A change to the
-contract reaches this copy by a pull request here that changes these too."""
+and last pushed to; since AndrewGodlewsky/RisingRepos#61, whether its repository is archived; and since
+AndrewGodlewsky/RisingRepos#339, each row's pace for size and the forks it gained, with both board days ranked by
+formula 3 (#428). A change to the contract reaches this copy by a pull request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)
@@ -90,22 +91,23 @@ class TheDataFiles(BuildTest):
         self.assertBuildFails(str(self.board_file()), f"version {below}", f"version {SCHEMA_VERSION_NEEDED}")
 
     def test_a_field_the_pages_do_not_read_added_to_a_row_and_to_the_schema_is_ignored(self):
-        # As RisingRepos adds a field: to the schema it ships, as a required field, and to every file.
+        # As RisingRepos adds a field: to the schema it ships, as a required field, and to every file. The field was
+        # named forks until How it works came to say that formula 3 counts a repository's forks (#428).
         schema = read_json(self.daily_schema)
         row = schema["properties"]["rows"]["items"]
-        row["properties"]["forks"] = {"description": "A field the pages do not read.", "type": "integer"}
-        row["required"].append("forks")
+        row["properties"]["open_issues"] = {"description": "A field the pages do not read.", "type": "integer"}
+        row["required"].append("open_issues")
         write_json(self.daily_schema, schema)
         board = read_json(self.board_file())
         for row in board["rows"]:
-            row["forks"] = 31337
+            row["open_issues"] = 31337
         write_json(self.board_file(), board)
         pages = self.build_pages()
         self.assertEqual(len(pages[BOARD].rows()), len(board["rows"]))
         for path, page in pages.items():
             with self.subTest(path):
                 self.assertNotIn("31337", page.html)
-                self.assertNotIn("forks", page.html)
+                self.assertNotIn("open_issues", page.html)
 
     def test_a_board_day_file_from_before_the_fields_for_the_redesign_builds_and_changes_only_what_reads_them(self):
         """AndrewGodlewsky/RisingRepos#192: every board day in site-data/ has been published again with them, and a
@@ -113,7 +115,9 @@ class TheDataFiles(BuildTest):
         filter (tests/test_build.py), its history leaves out the star counts, their line and its biggest day (#419), the
         gains, the band, and the facts of the repository, and every page that reads none of them is the same as one
         built with them, but for the page that gives the newest board's marks, which say what its file gives (#178),
-        and How it works, whose diagram lists the newest board's star bands (#214)."""
+        and How it works, whose diagram lists the newest board's star bands (#214). A file without them is one that
+        formula 2 ranked, since formula 3's files have always carried them, so the board is formula 2's (#428)."""
+        self.as_formula_2()
         history = self.out / "days" / "2026-11-09" / "history.json"
         with_them = {path: page.html for path, page in self.build_pages().items()}
         history_with_them = read_json(history)

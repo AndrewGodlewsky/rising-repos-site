@@ -8,7 +8,7 @@ words each figure as the page's own cells word it."""
 
 import unittest
 
-from helpers import BuildTest, read_json, write_json
+from helpers import FORMULA_2, BuildTest, read_json, write_json
 
 from sitebuild import (
     BOARD,
@@ -53,6 +53,12 @@ class Boards(BuildTest):
         return [row.all("a")[0].text() for row in page.rows() if any("new" in mark.classes() for mark in row.all("b"))]
 
 
+def formula_2_rows() -> list[dict]:
+    """The rows of the example's newest board as formula 2 ranked it, which a board day of site-data/ still holds
+    until every board day is published again with formula 3 (#428)."""
+    return read_json(FORMULA_2)["rows"]
+
+
 def told(entry: dict) -> dict[str, str]:
     """An opened row's facts, by their terms."""
     return {fact[0]: fact[1] for fact in entry["facts"]}
@@ -70,12 +76,12 @@ class TheHistoryFile(Boards):
         self.assertEqual(history["dates"], [["8 Nov", "8 Nov 2026"], ["9 Nov", "9 Nov 2026"]])
         firsts = [told(entry)["First on a board"] for entry in history["rows"]]
         self.assertEqual(firsts, ["This board", "8 Nov 2026", "8 Nov 2026", "This board", "This board"])
-        spoon_knife = history["rows"][1]
+        spoon_knife = history["rows"][2]
         self.assertEqual(
             spoon_knife["on"],
             [
-                [0, 1, "13,250", "+320", "", "26\N{MULTIPLICATION SIGN}"],
-                [1, 2, "13,250", "+320", "", "26\N{MULTIPLICATION SIGN}"],
+                [0, 2, "13,250", "+320", "", "25\N{MULTIPLICATION SIGN}"],
+                [1, 3, "13,250", "+320", "", "25\N{MULTIPLICATION SIGN}"],
             ],
         )
         for row, entry in zip(rows, history["rows"], strict=True):
@@ -89,21 +95,24 @@ class TheHistoryFile(Boards):
                         f"{row['stars']:,}",
                         per_day(row),
                         gain_class(pace).strip(),
-                        growth(row)["multiple"] or "\N{EM DASH}",
+                        growth(row, 3)["multiple"] or "\N{EM DASH}",
                     ],
                 )
                 self.assertNotIn("Listed before as", told(entry))
 
     def test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file(self):
         """The script places what the file words and writes no figure of its own, so an opened row says what the
-        board says, in its words. `pace` is what the drawing's lines are drawn from: the baseline a day to two places,
-        the recent stars, and the recent days."""
+        board says, in its words. `usual` is what a formula 3 row's drawing is drawn from: its usual pace a day and its
+        stars above its own trend, each to two places, and its recent days. Its facts give its pace for size and the
+        forks it gained after its multiple (#428)."""
         self.build_pages()
         rows, entries = self.newest_rows(), self.history()["rows"]
         self.assertEqual(
             entries[0]["facts"],
             [
-                ["Multiple", "None: baseline under 1 a day"],
+                ["Multiple", "74\N{MULTIPLICATION SIGN}"],
+                ["Pace for size", "0.551"],
+                ["Forks gained", "6 in 2 days"],
                 ["Gained in 7 days", "+97"],
                 ["Gained in 30 days", "Not known"],
                 ["Language", "TypeScript"],
@@ -119,28 +128,46 @@ class TheHistoryFile(Boards):
         self.assertEqual(
             entries[0]["said"],
             [
-                "+96 above its own trend",
-                "At its own pace: +0.5",
-                "Usual pace, 0.25 a day",
-                "Over the 12 days before, its usual pace was 0.25 stars a day. Over the last 2 days it gained 96, "
-                "where its own pace would have given 0.5: 96 above its own trend.",
+                "+95 above its own trend",
+                "At its usual pace: +1.3",
+                "Usual pace, 0.65 a day",
+                "Its usual pace is 0.65 stars a day. Over its last 2 days it gained 96 new stars, where that pace would"
+                " have given 1.3: 95 above its own trend.",
+                "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace over its"
+                " last 2 days, carried on from its count where they start.",
+                "16 days before",
+                "The last 2 days",
             ],
         )
         for row, entry in zip(rows, entries, strict=True):
             with self.subTest(row["full_name"]):
+                self.assertNotIn("pace", entry)
                 self.assertEqual(
-                    entry["pace"], [float(rounded(row["baseline"], 2)), row["recent_stars"], row["recent_days"]]
+                    entry["usual"],
+                    [float(rounded(row["divided_by"], 2)), float(rounded(row["excess"], 2)), row["recent_days"]],
                 )
-                self.assertEqual(entry["sum"], why(row)["detail"])
+                self.assertEqual(entry["sum"], why(row, 3)["detail"])
                 self.assertEqual(entry["stars"], row["star_history"])
                 self.assertEqual(len(entry["stars"]), 31)
-                self.assertEqual(told(entry)["Multiple"], growth(row)["multiple"] or "None: " + growth(row)["note"])
+                self.assertEqual(told(entry)["Multiple"], growth(row, 3)["multiple"])
+                self.assertEqual(told(entry)["Pace for size"], figure(row["pace_for_size"], 3))
+                self.assertEqual(told(entry)["Forks gained"], f"{row['recent_forks']} in {row['recent_days']} days")
                 self.assertEqual(told(entry)["Licence"], licence_label(row["license"]))
-                self.assertIn(f"Usual pace, {figure(row['baseline'], 2)} a day", entry["said"])
-        # A day left out, or a falling pace, is not above its own trend: it gives what it gained instead.
-        self.assertEqual(
-            [entry["said"][0].endswith("above its own trend") for entry in entries], [True, True, False, False, True]
-        )
+                self.assertIn(f"Usual pace, {figure(row['divided_by'], 2)} a day", entry["said"])
+        # Under formula 3 every row's stars above its own trend are what its drawing labels its gain with.
+        self.assertTrue(all(entry["said"][0].endswith("above its own trend") for entry in entries))
+
+    def test_a_formula_3_rows_drawing_starts_from_where_its_recent_days_start_or_from_a_higher_count_before(self):
+        """Its dashed line ends as far under the board day's count as its stars above its own trend, so it starts from
+        its count where its recent days start, or, where its count had stood higher in the 14 days before them, from
+        that high, which the note says. A row read over three days runs over 17 days (#428)."""
+        self.build_pages()
+        entries = self.history()["rows"]
+        notes = [entry["said"][4].rsplit("carried on from ", 1)[1] for entry in entries]
+        high = "its highest count in the 14 days before them, since only the stars above it are new."
+        start = "its count where they start."
+        self.assertEqual(notes, [start, start, start, high, high])
+        self.assertEqual([entry["said"][5:] for entry in entries][3], ["17 days before", "The last 3 days"])
 
     def test_the_rows_own_pace_cell_and_its_opened_table_write_its_paces_alike(self):
         """The closed row's own-pace cell, which a screen reader reads, gives the usual pace as the drawing does and the
@@ -150,10 +177,12 @@ class TheHistoryFile(Boards):
         cells = [[cell for cell in row.all("td") if "pc" in cell.classes()][0].text() for row in page.rows()]
         entries = self.history()["rows"]
         self.assertEqual(
-            cells, [f"Usual {figure(row['baseline'], 2)} a day, then {per_day(row).lstrip('+')} a day" for row in rows]
+            cells,
+            [f"Usual {figure(row['divided_by'], 2)} a day, then {per_day(row).lstrip('+')} a day" for row in rows],
         )
         self.assertEqual(
-            [entry["said"][2] for entry in entries], [f"Usual pace, {figure(row['baseline'], 2)} a day" for row in rows]
+            [entry["said"][2] for entry in entries],
+            [f"Usual pace, {figure(row['divided_by'], 2)} a day" for row in rows],
         )
         self.assertEqual([entry["on"][-1][3] for entry in entries], [per_day(row) for row in rows])
 
@@ -173,14 +202,15 @@ class TheHistoryFile(Boards):
         self.assertEqual(told(entries[2])["Licence"], "MIT")
 
     def test_a_falling_pace_is_written_with_the_true_minus_and_its_own_pace_takes_no_plus(self):
-        """AndrewGodlewsky/RisingRepos#199: every figure below 0 takes the true minus."""
-        (row,) = [row for row in self.newest_rows() if row["baseline"] < 0]
-        pace, said = drawing_words(row)
+        """AndrewGodlewsky/RisingRepos#199: every figure below 0 takes the true minus. Only formula 2 gave a falling
+        baseline, which formula 3 takes as 0, so a formula 2 row holds it (#428)."""
+        (row,) = [row for row in formula_2_rows() if row["baseline"] < 0]
+        pace, said = drawing_words(row, 2)
         usual, own = figure(-pace[0], 2), times(-pace[2] * pace[0])
         self.assertEqual(said[1:3], [f"At its own pace: {MINUS}{own}", f"Usual pace, {MINUS}{usual} a day"])
         self.assertIn(f"its usual pace was {MINUS}{usual} stars a day", said[3])
         self.assertTrue(said[3].endswith(f"would have given {MINUS}{own}."), said[3])
-        _, said = drawing_words({**row, "recent_stars": -13})
+        _, said = drawing_words({**row, "recent_stars": -13}, 2)
         self.assertEqual(said[0], f"{MINUS}13 in {row['recent_days']} days")
         self.assertIn(f"it gained {MINUS}13,", said[3])
 
@@ -189,12 +219,12 @@ class TheHistoryFile(Boards):
         216, as it did for deeplethe/sandstorm on the board of 27 November 2026. The drawing's note names that loss,
         worded by the build as every figure is, so a loss of 1,938, as Orkas-AI/Orkas's that day, parts its
         thousands."""
-        (row,) = [row for row in self.newest_rows() if row["recent_days"] == 1]
+        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
         for before, kept, loss in ((6111, 216, "563"), (20000, 332, "1,938")):
             fell = before - int(loss.replace(",", ""))
             counts = [*row["star_history"][:28], before, fell, fell + kept]
             with self.subTest(loss=loss):
-                _, said = drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts})
+                said = drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts}, 2)[1]
                 self.assertEqual(
                     said[4:],
                     [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
@@ -202,11 +232,11 @@ class TheHistoryFile(Boards):
 
     def test_a_two_day_row_and_a_one_day_row_whose_loss_was_on_the_board_day_add_no_clause(self):
         """#267: only a row whose ranking set aside the day before the board day names a loss under its drawing. The
-        example's one-day row lost its stars on the board day, and kept the day before, so it and every two-day row
-        give the four words of a drawing as they did."""
-        for row in self.newest_rows():
+        formula 2 example's one-day row lost its stars on the board day, and kept the day before, so it and every
+        two-day row give the four words of a drawing as they did."""
+        for row in formula_2_rows():
             with self.subTest(row["full_name"], days=row["recent_days"]):
-                self.assertEqual(len(drawing_words(row)[1]), 4)
+                self.assertEqual(len(drawing_words(row, 2)[1]), 4)
 
     def test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts(self):
         counts = [None] * 10 + [380, 381] + [None] + list(range(382, 400))

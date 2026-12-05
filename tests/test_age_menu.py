@@ -181,7 +181,9 @@ def written(colour: str) -> str:
 
 def write_boards(test: BuildTest) -> list[dict]:
     """Write the newest board, of ten rows created as `CREATED` gives, and the earlier board, which lists two of them,
-    in the copy of the example, and give the newest board's rows."""
+    in the copy of the example, and give the newest board's rows. The rows are made up to formula 2's spread, so the
+    boards are formula 2's (#428)."""
+    test.for_made_up_rows()
     empty = read_json(test.board_file(EMPTY))
     rows = typical_rows(10)
     for row in rows:

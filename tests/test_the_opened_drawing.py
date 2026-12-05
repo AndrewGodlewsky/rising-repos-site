@@ -12,6 +12,7 @@ machine already has, through Playwright, as tests/test_opened_row.py does, and h
 its first row, so that each holds the very counts its case needs.
 """
 
+import json
 import re
 import unittest
 
@@ -409,6 +410,56 @@ class TheDayKept(BuildTest):
         self.assert_across(runs(seen["mark"])[0], day(12))
         self.assertEqual([x for x, _ in own], [0, 100], seen["own"])
         self.assertEqual(seen["note"], NOTE)
+
+
+def along(line: list[tuple[float, float]], x: float) -> float:
+    """How far down a straight line of two points stands at `x` across."""
+    (x0, y0), (x1, y1) = line[0], line[-1]
+    return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+
+
+class AFormula3Drawing(TheDayKept):
+    """#428: a formula 3 row's drawing runs over the 14 days before its recent days and its two or three recent days,
+    against the dashed line of its usual pace, which ends as far under the board day's count as its stars above its
+    own trend, the file's excess. So it starts from the row's count where its recent days start, or, for a row whose
+    count had stood higher in the 14 days before them, from that high. Each case is a row of the example, as its
+    board day's history.json gives it."""
+
+    def example(self, number: int) -> dict:
+        """The drawing's numbers, words, and counts of the example's row at `number`, from the build."""
+        history = json.loads((self.out / "days" / "2026-11-09" / "history.json").read_text(encoding="utf-8"))
+        entry = history["rows"][number]
+        return {"usual": entry["usual"], "said": entry["said"], "stars": entry["stars"]}
+
+    def test_a_two_day_row_runs_over_16_days_and_its_dashed_line_starts_from_its_count_where_they_start(self):
+        case = self.example(0)
+        seen = self.drawn(case)
+        start = 14 / 16 * 100
+        self.assert_across(runs(seen["mark"])[0], start)
+        (own,) = runs(seen["own"])
+        (point,) = [point for run in runs(seen["gained"]) for point in run if abs(point[0] - start) < CLOSE]
+        self.assertAlmostEqual(along(own, start), point[1], places=4)
+        self.assertEqual(seen["note"], case["said"][4])
+        self.assertTrue(seen["note"].endswith("carried on from its count where they start."), seen["note"])
+
+    def test_a_three_day_row_from_under_a_higher_count_starts_its_dashed_line_from_that_high(self):
+        """The example's fourth row was read over 3 days, and its count had stood at 4,075 before they started from
+        4,017: its dashed line starts above that count, and ends 123.27 stars under the board day's, 8.73 stars, three
+        days at 2.91, above where it starts."""
+        case = self.example(3)
+        self.assertEqual(case["usual"], [2.91, 123.27, 3])
+        seen = self.drawn(case)
+        start = 14 / 17 * 100
+        self.assert_across(runs(seen["mark"])[0], start)
+        (own,) = runs(seen["own"])
+        (gained,) = runs(seen["gained"])[-1:]
+        board_day = gained[-1]
+        self.assertAlmostEqual(board_day[0], 100, delta=CLOSE)
+        (count,) = [point for run in runs(seen["gained"]) for point in run if abs(point[0] - start) < CLOSE]
+        self.assertGreater(count[1], along(own, start), "the dashed line does not start above the count")
+        rise, above = along(own, start) - own[-1][1], own[-1][1] - board_day[1]
+        self.assertAlmostEqual(rise / above, 3 * 2.91 / 123.27, places=6)
+        self.assertTrue(seen["note"].endswith("since only the stars above it are new."), seen["note"])
 
 
 if __name__ == "__main__":

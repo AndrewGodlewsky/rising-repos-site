@@ -6,6 +6,7 @@ the build wrote beside each page."""
 
 import json
 import re
+import shutil
 import unittest
 
 from helpers import BuildTest, read_json, write_json
@@ -121,7 +122,7 @@ class TheAgentCopy(BuildTest):
     def test_a_row_names_its_language_or_says_it_has_none(self):
         self.build_pages()
         languages = {text.split(". ", 1)[0]: self.row_fields(text)[1] for text in self.lines_of()}
-        self.assertEqual(languages, {"1": "TypeScript", "2": "HTML", "3": "Rust", "4": "no language", "5": "Go"})
+        self.assertEqual(languages, {"1": "TypeScript", "2": "Go", "3": "HTML", "4": "Rust", "5": "no language"})
 
     def test_a_row_on_earlier_boards_gives_how_many_the_first_and_its_best_rank(self):
         self.earlier_boards()
@@ -228,6 +229,21 @@ class TheAgentCopy(BuildTest):
         self.assertNotIn("- pace:", self.parts_of()[0])
         self.assertIsNone(read_json(self.out / (folder(NEWEST) + "board.json"))["rows"][0]["pace"])
 
+    def test_a_rows_pace_and_its_mark_are_worded_by_the_formula_that_ranked_its_board(self):
+        """#428: on a formula 3 board a row's usual pace is what its score divides by, and its recent pace its new
+        stars a day over its last two or three days; on a formula 2 board they were its baseline and its stars a day
+        over the last two, as site-data/ holds them until every board day is published again with formula 3."""
+        self.build_pages()
+        mark = "- pace: its usual stars a day, then its new stars a day over its last 2 or 3 days."
+        self.assertIn(mark, self.parts_of()[0].splitlines())
+        self.assertEqual(self.row_fields(self.lines_of()[0])[4], "pace: Usual 0.65 a day, then 48 a day")
+        shutil.rmtree(self.out)
+        self.as_formula_2()
+        self.build_pages()
+        mark = "- pace: its usual stars a day, then its stars a day over the last 2 days."
+        self.assertIn(mark, self.parts_of()[0].splitlines())
+        self.assertEqual(self.row_fields(self.lines_of()[0])[4], "pace: Usual 0.25 a day, then 48 a day")
+
     def test_the_json_holds_every_row_its_format_and_the_names_of_the_owner_written_fields(self):
         self.build_pages()
         copy = read_json(self.out / (folder(NEWEST) + "board.json"))
@@ -236,8 +252,8 @@ class TheAgentCopy(BuildTest):
         self.assertEqual(copy["owner_written"], ["full_name", "language", "description"])
         self.assertEqual([row["rank"] for row in copy["rows"]], [1, 2, 3, 4, 5])
         self.assertEqual(copy["rows"][0]["full_name"], "rising-repos-example/markup-in-description")
-        self.assertEqual(copy["rows"][3]["language"], None)
-        self.assertEqual(copy["rows"][1]["stars"], "13,250")
+        self.assertEqual(copy["rows"][4]["language"], None)
+        self.assertEqual(copy["rows"][2]["stars"], "13,250")
 
     def test_latest_is_the_newest_boards_copy(self):
         self.build_pages()

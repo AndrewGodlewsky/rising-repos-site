@@ -93,10 +93,11 @@ class ABoardAndAnEarlierOne(BuildTest):
 
     def setUp(self):
         super().setUp()
-        # The example's older board lists two of the newest board's five rows, so the other three are new.
+        # The example's older board lists two of the newest board's five rows, so the other three are new: the
+        # HTML one of 10k-30k stars and the one with no language, third and fifth in formula 3's order (#428).
         rows = read_json(self.board_file())["rows"]
         older = read_json(self.board_file(OLDER))
-        self.write_board({**older, "state": "rows", "rows": [rows[1], rows[3]]})
+        self.write_board({**older, "state": "rows", "rows": [rows[2], rows[4]]})
         self.build_pages()
         self.site = self.enterContext(served(self.out))
         self.browser = self.enterContext(chrome())
@@ -637,9 +638,11 @@ class TheOftenCount(BuildTest):
         language = self.rows[0]["language"]
         speaks = [row for row in (4, 3, 2, 1, 0) if self.rows[row]["language"] == language]
         self.assertLess(len(speaks), 5)
+        # The third row is searched for by the name after its owner's, which no other row's name or description holds.
+        third = self.rows[2]["full_name"].partition("/")[2]
         for opened, shown, widen in [
             ("?sort=often&show=new", [0], lambda page: page.locator('#kinds button[data-kind=""]').click()),
-            ("?sort=often&q=text-beyond-ascii", [2], lambda page: page.get_by_role("searchbox").fill("")),
+            (f"?sort=often&q={third}", [2], lambda page: page.get_by_role("searchbox").fill("")),
             (f"?sort=often&lang={language}", speaks, lambda page: page.locator("#language").select_option("")),
         ]:
             with self.subTest(opened=opened):

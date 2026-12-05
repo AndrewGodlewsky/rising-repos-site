@@ -203,10 +203,12 @@ class CardTest(BuildTest):
         top three, a top ten, and ranks past them; its first row's language is "DIGITAL Command Language", the
         widest a board has shown; its second has a description longer than three lines of a card; and its third has
         no language. The earlier board lists two of them, so that it has a filter, and the newest's other rows are
-        New. The example's board with no rows stays as it is."""
+        New. The example's board with no rows stays as it is. The rows are made up to formula 2's spread, so the
+        boards are formula 2's (#428)."""
         shared = cls()
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
+        shared.for_made_up_rows()
         empty = read_json(shared.board_file(EMPTY))
         rows = typical_rows(12)
         rows[0]["language"] = "DIGITAL Command Language"

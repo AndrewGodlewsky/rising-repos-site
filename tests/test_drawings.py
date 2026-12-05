@@ -16,6 +16,7 @@ import re
 import unittest
 
 from sitebuild import LABELLED, PACE_SCALE, TOP, own_pace, pace_chart
+from sitebuild.charts import GLYPH, PHONE_PLOT
 
 DOT = re.compile(r"M([\d.-]+) ([\d.-]+)h0")
 """A dot in one of the chart's two paths: how far across it is and how far down, in hundredths of the plot."""
@@ -24,10 +25,12 @@ TENTH = 0.1
 """A dot is placed to a tenth of a hundredth of the plot, and a label and a tick to a hundredth."""
 
 
-def chart(*paces: tuple[float, float]) -> dict:
-    """The chart of a board whose rows have these paces, in rank order: the usual pace, and the recent one."""
+def chart(*paces: tuple[float, float], formula: int = 3) -> dict:
+    """The chart of a board whose rows have these paces, in rank order: the usual pace, and the recent one, ranked by
+    `formula` (#428)."""
     return pace_chart(
-        [{"rank": rank, "divided_by": usual, "score": recent / usual} for rank, (usual, recent) in enumerate(paces, 1)]
+        [{"rank": rank, "divided_by": usual, "score": recent / usual} for rank, (usual, recent) in enumerate(paces, 1)],
+        formula,
     )
 
 
@@ -36,13 +39,14 @@ def dots(drawn: dict) -> list[tuple[float, float]]:
     return [(float(across), float(down)) for across, down in DOT.findall(drawn["lead"] + drawn["rest"])]
 
 
-def levels(row: dict) -> dict[str, float]:
-    """The levels of a row's own pace, by their names in its style."""
-    return {name: float(value) for name, value in re.findall(r"--(\w):([\d.]+)", own_pace(row)["style"])}
+def levels(row: dict, formula: int = 2) -> dict[str, float]:
+    """The levels of a row's own pace, by their names in its style, as a board ranked by `formula` draws them."""
+    return {name: float(value) for name, value in re.findall(r"--(\w):([\d.]+)", own_pace(row, formula)["style"])}
 
 
 def pace(usual: float, recent: float, days: int = 2) -> dict:
-    """A row whose usual pace and recent pace are these, over `days` recent days."""
+    """A formula 2 row whose usual pace and recent pace are these, over `days` recent days: its usual pace was its
+    baseline."""
     return {"baseline": usual, "recent_stars": recent * days, "recent_days": days}
 
 
@@ -118,7 +122,35 @@ class BaselinesChart(unittest.TestCase):
         self.assertEqual([label["text"] for label in chart((1.0, 500.0), (100.0, 500.0))["labels"]], ["1", "2"])
 
     def test_the_floor_counts_the_rows_whose_usual_pace_is_one_star_a_day(self):
-        self.assertEqual(chart((1, 10), (1, 30), (2, 30), (40, 80))["floor"], 2)
+        self.assertEqual(chart((1, 10), (1, 30), (2, 30), (40, 80), formula=2)["floor"], 2)
+
+    def test_the_labels_of_the_lines_that_leave_by_the_top_edge_do_not_meet_on_a_phones_plot(self):
+        """Usual paces from 0.65 to 300 stars a day, as the example's newest board and one row more give them under
+        formula 3, put the 3× and 10× lines' ends on the top edge so close that, set one past its line's end and the
+        other ending at its own, the two labels met on a 360 px phone (#428). Each label's box is measured as the
+        page sets it, past its line's end by 4 px or ending there, at the plot's width on that phone."""
+        drawn = chart((0.65, 48), (1.2, 22.5), (12.82, 320), (2.91, 44), (1.33, 10.5), (300, 900))
+        boxes = []
+        for guide in drawn["guides"]:
+            if guide["multiple"] == 1 or guide["y2"] != 0:
+                continue
+            at, wide = guide["x2"] / 100 * PHONE_PLOT, len(guide["label"]) * GLYPH
+            boxes.append((at - wide, at) if guide["flip"] else (at + 4, at + 4 + wide))
+        self.assertGreaterEqual(len(boxes), 2, drawn["guides"])
+        boxes.sort()
+        for (_, right), (left, _) in zip(boxes, boxes[1:], strict=False):
+            self.assertLessEqual(right, left, boxes)
+        self.assertLessEqual(boxes[-1][1], PHONE_PLOT, boxes)
+
+    def test_formula_3_has_no_floor_and_a_usual_pace_under_1_is_placed_on_an_axis_that_starts_below_it(self):
+        """Its usual pace blends its own pace with the pace expected of its size, and can be under 1 star a day: the
+        axis then starts at 0.1, written as such, and no row is counted on a floor (#428)."""
+        drawn = chart((0.4, 10), (1, 30), (2, 30), (40, 80))
+        self.assertEqual(drawn["floor"], 0)
+        across = {tick["text"]: tick["at"] for tick in drawn["xticks"]}
+        self.assertEqual(list(across), ["0.1", "1", "10", "100"])
+        self.assertLess(across["0.1"], dots(drawn)[0][0], "the slowest dot is not right of 0.1")
+        self.assertLess(dots(drawn)[0][0], across["1"], "the slowest dot is not left of 1")
 
 
 class ARowsOwnPace(unittest.TestCase):
@@ -159,6 +191,17 @@ class ARowsOwnPace(unittest.TestCase):
     def test_when_the_loss_rule_kept_one_day_the_usual_pace_runs_thirteen_of_the_fourteen_days(self):
         self.assertAlmostEqual(levels(pace(10, 80, days=1))["e"], 13 / 14, places=3)
         self.assertNotIn("e", levels(pace(10, 80, days=2)))
+
+    def test_a_formula_3_rows_usual_level_is_what_its_score_divides_by_and_three_recent_days_start_a_day_sooner(self):
+        """Its score is its recent pace over `divided_by`, so that is the level its gain is drawn against, whatever its
+        own baseline was; and its recent days are two or three, the three drawn from 11 of the 14 days (#428)."""
+        row = {"baseline": 0.2, "divided_by": 10, "recent_stars": 160, "recent_days": 2}
+        self.assertEqual(levels(row, 3)["u"], levels(pace(10, 80))["u"])
+        self.assertNotEqual(levels(row, 3)["u"], levels(pace(0.2, 80))["u"])
+        self.assertNotIn("s", levels(row, 3))
+        three = levels({**row, "recent_stars": 240, "recent_days": 3}, 3)
+        self.assertAlmostEqual(three["s"], 11 / 14, places=3)
+        self.assertEqual(three["r"], levels(row, 3)["r"])
 
 
 if __name__ == "__main__":

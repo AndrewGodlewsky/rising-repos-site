@@ -88,45 +88,51 @@
      the board day and kept the board day, `said` adds the clause the note adds, and the comparison starts at `at`,
      the day before the board day: the day set aside is drawn flat at the count before it, the line and the dashed
      line alike, since the loss rule leaves it out of both paces, so the kept gain rises from the dashed line as the
-     score counts it (#267). #}
-  function drawing(pace, said, counts) {
-    var baseline = pace[0], gained = pace[1], days = pace[2], aside = said[4];
-    var at = aside ? 13 : 12, end = at + days;
-    var real = counts ? counts.slice(16) : null;
+     score counts it (#267). That is formula 2's drawing, from `pace`. A formula 3 row's is drawn from `usual`, with
+     `three` (#428): over the 14 days before its recent days and its two or three recent days, its dashed line at its
+     usual pace, ending as far under the board day's count as the file's stars above its own trend, so that it starts
+     from its count where its recent days start, or from its higher count before them, above which alone its stars are
+     new. Its note and its axis's two ends are the build's words, the last three of `said`. #}
+  function drawing(pace, said, counts, three) {
+    var baseline = pace[0], gained = pace[1], days = pace[2], aside = !three && said[4];
+    var lead = three ? 14 : 12, at = aside ? 13 : lead, end = at + days, span = three ? end : 14;
+    var real = counts ? counts.slice(30 - span) : null;
     if (aside) real.splice(13, 2, real[12], real[12] + gained);
-    if (real && (real[12] === null || real[end] === null)) real = null;
+    if (real && (real[lead] === null || real[end] === null)) real = null;
     var start, own, got, values;
     if (real) {
-      start = real[12];
+      start = three ? real[end] - gained - days * baseline : real[12];
       own = start + days * baseline;
       got = real[end];
-      values = real.filter(function (n) { return n !== null; }).concat([start - 12 * baseline, own]);
+      values = real.filter(function (n) { return n !== null; }).concat([start - lead * baseline, own]);
     } else {
-      start = 12 * baseline;
+      start = lead * baseline;
       own = start + days * baseline;
-      got = start + gained;
+      got = three ? own + gained : start + gained;
       values = [0, start, own, got];
     }
     var low = Math.min.apply(null, values), high = Math.max.apply(null, values), room = 8;
     function y(value) { return high === low ? 50 : 94 - (value - low) / (high - low) * (94 - room); }
-    var from = real ? start - 12 * baseline : 0;
+    var from = real ? start - lead * baseline : 0;
     var top = Math.max.apply(null, (real ? real.filter(function (n) { return n !== null; }) : [start, got]).concat([own]));
     var stacked = Math.abs(y(from) - y(top)) < 12;
     if (stacked) room = 24;
-    function x(day) { return day / 14 * 100; }
+    function x(day) { return day / span * 100; }
     var box = figureOf("drawing", "Its own pace against what it gained");
     var plot = make("div", "drawing-plot");
     var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
     if (!real) svg.appendChild(shape("path", { "class": "floor", d: "M0 " + y(0) + "H100" }));
     svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(at) + " 0V100" }));
+    {# A formula 3 row's shading keeps above its dashed line, which can start above its count when the count had stood
+       higher before (#428): its excess is what it gained above that line, and only that is shaded. #}
     var recent = real
-      ? real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(n)]; }).filter(Boolean)
-      : [[x(12), y(start)], [x(end), y(got)]];
-    svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + "Z" }));
-    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + (real && !aside ? "" : "L" + x(12) + " " + y(start)) + (aside ? "H" + x(at) : "") + "L" + x(end) + " " + y(own) }));
+      ? real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(three ? Math.max(n, start + i * baseline) : n)]; }).filter(Boolean)
+      : [[x(lead), y(start)], [x(end), y(got)]];
+    svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + (three ? "L" + x(at) + " " + y(start) : "") + "Z" }));
+    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + (three || real && !aside ? "" : "L" + x(12) + " " + y(start)) + (aside ? "H" + x(at) : "") + "L" + x(end) + " " + y(own) }));
     svg.appendChild(shape("path", { "class": "gained", d: real
       ? trace(real.map(function (n, day) { return n === null ? null : [x(day), y(n)]; }))
-      : "M" + x(12) + " " + y(start) + "L" + x(end) + " " + y(got) }));
+      : "M" + x(lead) + " " + y(start) + "L" + x(end) + " " + y(got) }));
     svg.appendChild(shape("path", { "class": "ends", d: "M" + x(end) + " " + y(got) + "h0" }));
     plot.appendChild(svg);
     function label(className, text, left, top) {
@@ -142,10 +148,10 @@
     box.appendChild(plot);
     var axis = make("div", "drawing-axis");
     axis.setAttribute("aria-hidden", "true");
-    axis.appendChild(make("span", "", "14 days before"));
-    axis.appendChild(make("span", "", days === 1 ? "The day kept" : "The last 2 days"));
+    axis.appendChild(make("span", "", three ? said[5] : "14 days before"));
+    axis.appendChild(make("span", "", three ? said[6] : days === 1 ? "The day kept" : "The last 2 days"));
     box.appendChild(axis);
-    box.appendChild(make("p", "drawing-note", real
+    box.appendChild(make("p", "drawing-note", three ? said[4] : real
       ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days." + (aside ? " " + aside : "")
       : "Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
     box.appendChild(make("p", "sr", said[3]));
@@ -214,7 +220,7 @@
       facts.appendChild(pair);
     });
 
-    if (entry.pace) opened.insertBefore(drawing(entry.pace, entry.said, entry.stars), facts);
+    if (entry.pace || entry.usual) opened.insertBefore(drawing(entry.pace || entry.usual, entry.said, entry.stars, !entry.pace), facts);
     if (entry.month) {
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));

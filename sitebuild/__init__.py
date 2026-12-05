@@ -35,6 +35,7 @@ from sitebuild.formatting import (
     day_in_month,
     day_name,
     figure,
+    formula_of,
     gain_class,
     gained,
     growth,
@@ -162,6 +163,7 @@ __all__ = [
     "facts",
     "figure",
     "font_faces",
+    "formula_of",
     "gain_class",
     "gained",
     "growth",
@@ -433,10 +435,22 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
     # Breaks out, How it works' worked example, has 4,200 stars, and its readout names the newest board's band for
     # them as a row's facts do, by `band_name` (C17, #223). A file from before the star bands gives none to name.
     bands = bands_of(boards[0])
-    breakout_band = band_name(bands, 4200) if bands else None
-    yield HOW_IT_WORKS, HOW_IT_WORKS, {"described": DESCRIBED_FORMULA, "bands": bands, "breakout_band": breakout_band}
+    yield (
+        HOW_IT_WORKS,
+        HOW_IT_WORKS,
+        {
+            "described": DESCRIBED_FORMULA,
+            "bands": bands,
+            # Just found, the example a reader can follow onto the board with no count before its recent days, has
+            # 420 stars on the board day, and its band is named the same way (#428).
+            "breakout_band": band_name(bands, 4200) if bands else None,
+            "found_band": band_name(bands, 420) if bands else None,
+        },
+    )
     yield FOR_AGENTS, FOR_AGENTS, {}
-    yield BASELINE, BASELINE, {"board": boards[0], "chart": pace_chart(boards[0]["rows"])}
+    # Baseline is worded by the formula that ranked the newest board, as its rows are (#428).
+    formula = formula_of(boards[0])
+    yield BASELINE, BASELINE, {"board": boards[0], "formula": formula, "chart": pace_chart(boards[0]["rows"], formula)}
     # How many repositories of each of the main languages were on each board of the last 30 days (#310).
     yield LANGUAGES, LANGUAGES, {"counted": languages.languages(boards), "days": languages.DAYS}
     yield (
@@ -481,7 +495,8 @@ def _missing(boards: list[dict]) -> dict:
 def _beside(boards: list[dict], number: int, history: History) -> dict:
     """What a board's page is given: the board, what it says about the bands it holds back, the days its ranking
     lacked, why it lists no row when it lists none, its partial days, the day's update, whether it was made after its
-    day, the board days before it and after it, when there are, and its rows' ages for the Age menu (#387)."""
+    day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387), and the
+    formula whose words its rows take, which is the one its file names (#428)."""
     board = boards[number]
     lacked = lacked_days(board)
     bands = bands_of(board)
@@ -503,4 +518,5 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "held_bands": held_bands(board, bands),
         "age_marks": marks,
         "ages": offered,
+        "formula": formula_of(board),
     }

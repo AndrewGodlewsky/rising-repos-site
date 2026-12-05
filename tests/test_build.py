@@ -152,7 +152,9 @@ class TheBuild(BuildTest):
 
     def test_the_boards_column_headings_name_each_figure_and_say_the_last_is_total_stars(self):
         """The description and the reason have no heading on the screen, since a row's name heads them, and keep
-        one a screen reader reads, so that every cell of a row has its column's heading."""
+        one a screen reader reads, so that every cell of a row has its column's heading. The own pace's says what its
+        drawings set side by side: under formula 3 its usual pace and then its recent days, two or three, and under
+        formula 2 the last 14 days (#428)."""
         page = self.build_pages()[BOARD]
         headings = page.one("thead").all("th")
         self.assertEqual(
@@ -163,10 +165,16 @@ class TheBuild(BuildTest):
                 "Description",
                 "More: why it is on the board",
                 "Stars gained on the board day",
-                "Against its own pace the last 14 days",
+                "Against its own pace usual, then recent",
                 "Total stars",
             ],
         )
+        shutil.rmtree(self.out)
+        self.as_formula_2()
+        own = [
+            heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "pc" in heading.classes()
+        ]
+        self.assertEqual(own, ["Against its own pace the last 14 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
             ["Description", "More: why it is on the board"],
@@ -272,12 +280,12 @@ class TheBuild(BuildTest):
         self.assertNotIn("provisional", self.build_pages()[BOARD].body_text().lower())
 
     def test_each_board_gives_the_number_of_the_formula_that_ranked_it_in_a_plain_line_with_how_it_ranks(self):
-        """RisingRepos#47. Both of the example's board days were ranked by formula 2."""
+        """RisingRepos#47. Both of the example's board days were ranked by formula 3 (#428)."""
         pages = self.build_pages()
         for path in (BOARD, board_day_page(NEWEST), board_day_page(OLDER)):
             with self.subTest(path):
                 (line,) = self.facts(pages[path], "formula")
-                self.assertEqual(line.text(), "Ranked by formula version 2. How it ranks")
+                self.assertEqual(line.text(), "Ranked by formula version 3. How it ranks")
                 self.assertEqual([link.attrs["href"] for link in line.all("a")], ["/how-it-works/"])
                 self.assertEqual(line.all("strong"), [])
 
@@ -704,8 +712,8 @@ class TheBoardDays(BuildTest):
             {
                 NOT_FOUND: ["It may be a board day that was never published, or a link that was mistyped."],
                 BASELINE: [
-                    "Each of the 5 repositories on the board, placed by the pace it usually keeps, its baseline, "
-                    "against the pace of its last two days"
+                    "Each of the 5 repositories on the board, placed by its usual pace against the pace of its last "
+                    "two or three days"
                 ],
                 DAYS: ["2 board days, newest first, from 8 November 2026 to 9 November 2026."],
                 FOR_AGENTS: [
@@ -1107,7 +1115,9 @@ class TheSigns(BuildTest):
     def test_no_page_and_no_opened_row_writes_a_figure_with_the_hyphen_or_a_plus_beside_a_minus(self):
         """With losses on the day and over 7 and 30 days, a loss over the recent days, the example's own falling pace,
         and an own pace that rounds to 0 from above and from below, on the board and on an older one an opened row
-        lists. No figure that rounds to 0 takes a sign either."""
+        lists. No figure that rounds to 0 takes a sign either. Only formula 2 gave a pace that fell, so the board is
+        the example's newest as formula 2 ranked it (#428)."""
+        self.as_formula_2()
         board = read_json(self.board_file())
         rows = [
             {**row, "gained_1_day": gain, "gained_7_days": gain, "gained_30_days": gain}
@@ -1202,8 +1212,9 @@ class TheGuides(BuildTest):
 
 
 class TheBaseline(BuildTest):
-    """The Baseline page: each repository on the newest board, placed by its baseline against its recent pace, with
-    a table that gives every one in words (AndrewGodlewsky/RisingRepos#199)."""
+    """The Baseline page: each repository on the newest board, placed by its usual pace against its recent pace, with
+    a table that gives every one in words (AndrewGodlewsky/RisingRepos#199). It is worded by the formula that ranked
+    the newest board (#428)."""
 
     def test_it_draws_and_lists_every_row_of_the_newest_board_in_its_order(self):
         rows = read_json(self.board_file())["rows"]
@@ -1219,12 +1230,30 @@ class TheBaseline(BuildTest):
         self.assertEqual(listed, [(str(row["rank"]), f"https://github.com/{row['full_name']}") for row in rows])
 
     def test_a_row_below_the_floor_or_falling_has_no_multiple_in_the_table(self):
+        """Under formula 2, whose newest board site-data/ holds until every board day is published again (#428)."""
+        self.as_formula_2()
         rows = read_json(self.board_file())["rows"]
         table = self.build_pages()[BASELINE].one("table")
         growth = [row.all("td")[-1].text() for row in table.all("tbody")[0].all("tr")]
         for row, shown in zip(rows, growth, strict=True):
             with self.subTest(row["full_name"]):
                 self.assertEqual(shown == "—", row["baseline"] < row["divided_by"])
+
+    def test_under_formula_3_each_row_is_placed_and_listed_by_its_usual_pace_with_its_multiple_and_no_floor(self):
+        """#428: formula 3 divides each row's recent pace by its own pace blended with the pace expected of its size,
+        which has no floor, so each row gives that divisor as its usual pace and its score as its multiple, and no
+        note counts rows on a floor."""
+        rows = read_json(self.board_file())["rows"]
+        page = self.build_pages()[BASELINE]
+        table = page.one("table")
+        self.assertEqual([th.text() for th in table.all("th") if "n" in th.classes()][0], "Usual, a day")
+        lines = [[cell.text() for cell in row.all("td")] for row in table.all("tbody")[0].all("tr")]
+        self.assertEqual([line[1] for line in lines], [figure(row["divided_by"], 2) for row in rows])
+        self.assertEqual([line[3] for line in lines], [f"{times(row['score'])}\N{MULTIPLICATION SIGN}" for row in rows])
+        text = page.one("main").text()
+        self.assertIn("Usual pace, stars a day", text)
+        self.assertNotIn("floor", text)
+        self.assertNotIn("twelve days", text)
 
     def test_an_empty_newest_board_says_it_has_nothing_to_place(self):
         write_json(self.index, {"schema_version": 1, "board_days": [{"board_day": OLDER, "row_count": 0}]})

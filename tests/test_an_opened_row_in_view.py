@@ -86,6 +86,7 @@ class TheOpenedRowInView(BuildTest):
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
         cls.rows = typical_rows(40)
+        shared.for_made_up_rows()  # the rows are made up to formula 2's spread (#428)
         shared.write_board({**read_json(shared.board_file()), "rows": cls.rows})
         shared.build_pages()
         cls.built = shared.out

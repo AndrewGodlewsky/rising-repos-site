@@ -8,7 +8,7 @@
    newest board's formula, so that it is never taken for that formula's description. The star bands alone come from the
    newest board's file, as its filter's do, since the site keeps no limits of its own. #}
 {% block title %}Rising Repos: how rising GitHub repositories are ranked{% endblock %}
-{% block description %}How a board is ranked: each repository's stars over its last two days against the pace its own history predicts.{% endblock %}
+{% block description %}How a board is ranked: each repository's new stars over its last two or three days against its usual pace.{% endblock %}
 {% block band %}
 <div class="head">
 <p class="kind">How it works</p>
@@ -30,61 +30,61 @@
 {# Four made-up repositories, each a button that lights the path it takes: the boxes it passes through, and where it
    stops. Breaks out, the page's worked example before the diagram, is lit in the markup, so that a reader with scripts
    off sees it whole, and the four readouts are all here, three hidden, so that the script writes no text (P6). The
-   star band 4,200 stars falls in is the newest board's own, named by the build as a row's facts name it (#223). Each
-   example assumes a complete snapshot, which holds nothing, so its band is never held. The wrapper's class is one no
-   other part of a page carries, so that its rules reach nothing else, as `how` once reached the bar's link (#223). #}
+   star band that each example on the board falls in is the newest board's own, named by the build as a row's facts
+   name it (#223). Each example assumes a complete snapshot, which holds nothing, so its band is never held. Every
+   figure is formula 3's, worked out by its rules in RisingRepos's src/risingrepos/scoring.py (#428). The wrapper's
+   class is one no other part of a page carries, so that its rules reach nothing else, as `how` once reached the bar's
+   link (#223). #}
 <div class="diagram">
 <div class="examples">
 <h2 class="examples-title js-only">Follow an example</h2>
 <div class="segments js-only" role="group" aria-label="Examples">
-<button type="button" aria-pressed="true" data-example="breakout" data-path="followed today twoback history losses enough score three above held finish" data-stop="finish">Breaks out</button>
-<button type="button" aria-pressed="false" data-example="steady" data-path="followed today twoback history losses enough score three" data-stop="three">Fast but steady</button>
-<button type="button" aria-pressed="false" data-example="quiet" data-path="followed today twoback history losses enough score three above" data-stop="above">Quiet</button>
-<button type="button" aria-pressed="false" data-example="new" data-path="followed today twoback history" data-stop="history">Too new</button>
+<button type="button" aria-pressed="true" data-example="breakout" data-path="followed today recent score twenty steps three fork held finish" data-stop="finish">Breaks out</button>
+<button type="button" aria-pressed="false" data-example="steady" data-path="followed today recent score twenty steps three" data-stop="three">Fast but steady</button>
+<button type="button" aria-pressed="false" data-example="jump" data-path="followed today recent score twenty steps" data-stop="steps">One big day</button>
+<button type="button" aria-pressed="false" data-example="found" data-path="followed today recent score twenty steps three fork held finish" data-stop="finish">Just found</button>
 </div>
-<p class="assume js-only">Each assumes a count every day, no large loss, and a complete snapshot.</p>
+<p class="assume js-only">Each assumes a count on every day it was followed, and a complete snapshot.</p>
 <div aria-live="polite">
 <div class="trace" data-example="breakout">
 <p class="trace-name">Breaks out</p>
-<p class="trace-sum">4,200 stars. It gained 30 a day for 12 days, then 520 in two.</p>
+<p class="trace-sum">4,200 stars. It gained 30 a day for 14 days, then 240 and 280, and 4 forks.</p>
 <dl class="trace-rows">
-<dt>Usual pace</dt><dd>360 ÷ 12 = 30 a day</dd>
-<dt>Recent pace</dt><dd>520 ÷ 2 = 260 a day</dd>
-<dt>Score</dt><dd>260 ÷ 30 = 8.67<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
-<dt>Above its own trend</dt><dd>(260 − 30) × 2 = 460<span class="sr">, </span><span class="trace-rule">needs 20</span></dd>
+<dt>For its size, a day</dt><dd>1 + 3,680 ÷ 1,000 = 4.68</dd>
+<dt>Usual pace, a day</dt><dd>(30 × 14 + 4.68 × 7) ÷ 21 = 21.56</dd>
+<dt>Score</dt><dd>520 ÷ 2 ÷ 21.56 = 12.06<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
 {% if breakout_band %}<dt>Star band</dt><dd>{{ breakout_band }}<span class="sr">, </span><span class="trace-rule">not held</span></dd>{% endif %}
 </dl>
-<p class="verdict"><span class="outcome made">On the board</span> <span>Ranked among the day's other rising repositories by its score of 8.67.</span></p>
+<p class="verdict"><span class="outcome made">On the board</span> <span>Placed by its pace for size: 260 ÷ 3,680 to the power 0.75 = 0.55.</span></p>
 </div>
 <div class="trace" data-example="steady" hidden>
 <p class="trace-name">Fast but steady</p>
-<p class="trace-sum">52,000 stars. It gained 400 a day for 12 days, then 900 in two.</p>
+<p class="trace-sum">52,000 stars. It gained 400 a day for 14 days, then 450 on each of its last two.</p>
 <dl class="trace-rows">
-<dt>Usual pace</dt><dd>4,800 ÷ 12 = 400 a day</dd>
-<dt>Recent pace</dt><dd>900 ÷ 2 = 450 a day</dd>
-<dt>Score</dt><dd>450 ÷ 400 = 1.13<span class="sr">, </span><span class="trace-rule">under 3</span></dd>
+<dt>For its size, a day</dt><dd>1 + 51,100 ÷ 1,000 = 52.1</dd>
+<dt>Usual pace, a day</dt><dd>(400 × 14 + 52.1 × 7) ÷ 21 = 284.03</dd>
+<dt>Score</dt><dd>900 ÷ 2 ÷ 284.03 = 1.58<span class="sr">, </span><span class="trace-rule">under 3</span></dd>
 </dl>
-<p class="verdict"><span class="outcome">Not rising</span> <span>It gains more stars than almost any repository, but at its usual pace.</span></p>
+<p class="verdict"><span class="outcome">Not rising</span> <span>It gains more stars than almost any repository, but near its usual pace.</span></p>
 </div>
-<div class="trace" data-example="quiet" hidden>
-<p class="trace-name">Quiet</p>
-<p class="trace-sum">640 stars. It gained 3 stars in 12 days, then 8 in two.</p>
+<div class="trace" data-example="jump" hidden>
+<p class="trace-name">One big day</p>
+<p class="trace-sum">1,800 stars. It gained 6 a day for 14 days, then 4 the day before the board day and 596 on it.</p>
 <dl class="trace-rows">
-<dt>Usual pace</dt><dd>3 ÷ 12 = 0.25 a day<span class="sr">, </span><span class="trace-rule">so the floor of 1</span></dd>
-<dt>Recent pace</dt><dd>8 ÷ 2 = 4 a day</dd>
-<dt>Score</dt><dd>4 ÷ 1 = 4.00<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
-<dt>Above its own trend</dt><dd>(4 − 0.25) × 2 = 7.5<span class="sr">, </span><span class="trace-rule">needs 10</span></dd>
+<dt>New stars</dt><dd>4 + 596 = 600<span class="sr">, </span><span class="trace-rule">needs 20</span></dd>
+<dt>Each step</dt><dd>4 and 596<span class="sr">, </span><span class="trace-rule">4 is under a fifth of 600</span></dd>
 </dl>
-<p class="verdict"><span class="outcome">Not rising</span> <span>Four times its pace, but only 7.5 stars above its own trend.</span></p>
+<p class="verdict"><span class="outcome">Not rising</span> <span>One high day after an ordinary one is not a rise, however high the day.</span></p>
 </div>
-<div class="trace" data-example="new" hidden>
-<p class="trace-name">Too new</p>
-<p class="trace-sum">First counted 9 days before the board day. It gained 1,200 stars in the last two.</p>
+<div class="trace" data-example="found" hidden>
+<p class="trace-name">Just found</p>
+<p class="trace-sum">First counted two days before the board day, at 300 stars. It gained 50, then 70, and 3 forks.</p>
 <dl class="trace-rows">
-<dt>Counts span</dt><dd>10 days<span class="sr">, </span><span class="trace-rule">of the 15 a score needs</span></dd>
-<dt>Recent gain</dt><dd>1,200 stars<span class="sr">, </span><span class="trace-rule">not yet judged</span></dd>
+<dt>Usual pace, a day</dt><dd>1 + 300 ÷ 1,000 = 1.3<span class="sr">, </span><span class="trace-rule">its size alone</span></dd>
+<dt>Score</dt><dd>120 ÷ 2 ÷ 1.3 = 46.15<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
+{% if found_band %}<dt>Star band</dt><dd>{{ found_band }}<span class="sr">, </span><span class="trace-rule">not held</span></dd>{% endif %}
 </dl>
-<p class="verdict"><span class="outcome">No score yet</span> <span>It can first be scored 5 days later, and rises then only if its stars still outrun its own pace.</span></p>
+<p class="verdict"><span class="outcome made">On the board</span> <span>Placed by its pace for size: 60 ÷ 300 to the power 0.75 = 0.83.</span></p>
 </div>
 </div>
 </div>
@@ -93,7 +93,7 @@
 <p class="begin lit" data-step="begin">One repository, one board day</p>
 <div class="spine lit" data-to="followed"><h3 class="stage-name">1 · Collecting</h3></div>
 <div class="step check lit pass" data-step="followed">
-<div class="box"><p class="ask">Is it followed?</p><p class="says">Once a day, RisingRepos counts the stars of every repository it has seen at 200 stars or more, the star floor.</p></div>
+<div class="box"><p class="ask">Is it followed?</p><p class="says">Once a day, RisingRepos counts the stars and the forks of every repository it has seen at 200 stars or more, the star floor.</p></div>
 <div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Never counted</p><p class="off-says">With no star counts, it is never judged.</p></div></div>
 </div>
 <div class="spine lit" data-to="today"><span class="answer">yes</span><h3 class="stage-name">2 · Can it be scored?</h3></div>
@@ -101,49 +101,43 @@
 <div class="box"><p class="ask">Was it counted on the board day?</p><p class="says">The board day is the day whose star counts the board ranks.</p></div>
 <div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">No score today</p><p class="off-says">Neither rising nor falling: it is not judged this day.</p></div></div>
 </div>
-<div class="spine lit" data-to="twoback"><span class="answer">yes</span></div>
-<div class="step check lit pass" data-step="twoback">
-<div class="box"><p class="ask">And two days before it?</p><p class="says">The two recent days are measured from that count.</p></div>
-<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">No score today</p><p class="off-says">If that day's snapshot was partial or missing, the board counts it among the unranked.</p></div></div>
-</div>
-<div class="spine lit" data-to="history"><span class="answer">yes</span></div>
-<div class="step check lit pass" data-step="history">
-<div class="box"><p class="ask">Was it first counted 14 or more days before?</p><p class="says">So that its usual pace covers all twelve days before the recent two: 15 days of counts in all. A day it was missed in between does not reset this.</p></div>
-<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Too new: no score yet</p><p class="off-says">It can be scored once its counts span 15 days.</p></div></div>
-</div>
-<div class="spine lit" data-to="losses"><span class="answer">yes</span></div>
-<div class="step work lit pass" data-step="losses">
-<div class="box"><p class="ask">Set large losses aside</p><p class="says">A step from one count to the next that lost more than 150 stars, or 3% of its stars if that is more, is taken as bad data and left out of both paces. A gain of any size always counts.</p></div>
-</div>
-<div class="spine lit" data-to="enough"></div>
-<div class="step check lit pass" data-step="enough">
-<div class="box"><p class="ask">Are enough days left?</p><p class="says">At least 1 of the 2 recent days, and 7 of the 12 before them.</p></div>
-<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">No score today</p><p class="off-says">Too much of its history was set aside.</p></div></div>
+<div class="spine lit" data-to="recent"><span class="answer">yes</span></div>
+<div class="step check lit pass" data-step="recent">
+<div class="box"><p class="ask">And on two of the three days before it?</p><p class="says">Its recent days run from the earlier of those two counts to the board day: two days, or three when it has no count on one of the two days before the board day. The middle count splits them into two steps.</p></div>
+<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">No score today</p><p class="off-says">If a day it was missed had a partial or missing snapshot, the board counts it among the unranked.</p></div></div>
 </div>
 <div class="spine lit" data-to="score"><span class="answer">yes</span><h3 class="stage-name">3 · Is it rising?</h3></div>
 <div class="step work lit pass" data-step="score">
 <div class="box"><p class="ask">Work out its score</p>
 <dl class="sums">
-<dt>recent pace</dt><dd>stars in the 2 recent days ÷ 2</dd>
-<dt>usual pace</dt><dd>stars in the 12 days before ÷ 12</dd>
-<dt>score</dt><dd>recent pace ÷ usual pace, taken as at least 1</dd>
+<dt>new stars</dt><dd>stars on the board day above its highest count from 14 days before its recent days to their start</dd>
+<dt>recent pace</dt><dd>new stars ÷ its recent days</dd>
+<dt>own pace</dt><dd>stars a day from its first count in those 14 days to the start of its recent days, or 0 if it gained none</dd>
+<dt>for its size</dt><dd>1 star a day, and 1 more for each 1,000 stars when its recent days begin</dd>
+<dt>usual pace</dt><dd>(own pace × the days it covers + for its size × 7) ÷ (those days + 7)</dd>
+<dt>score</dt><dd>recent pace ÷ usual pace</dd>
 </dl>
-<p class="says">Each pace divides by the days the rule on losses kept. Taking the usual pace as at least 1 star a day, the floor, keeps a quiet repository from scoring a huge multiple of almost nothing.</p></div>
+<p class="says">Stars that come back after a loss are not new. A long, quiet history holds a repository to its own pace, and a short one to what its size suggests: with no count in those 14 days, it is held to its size alone.</p></div>
 </div>
-<div class="spine lit" data-to="three"></div>
+<div class="spine lit" data-to="twenty"></div>
+<div class="step check lit pass" data-step="twenty">
+<div class="box"><p class="ask">Has it 20 new stars or more?</p><p class="says">However high its score, a few stars are not a rise.</p></div>
+<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">Too few new stars to count as a rise.</p></div></div>
+</div>
+<div class="spine lit" data-to="steps"><span class="answer">yes</span></div>
+<div class="step check lit pass" data-step="steps">
+<div class="box"><p class="ask">Did each step bring a fifth of the gain?</p><p class="says">Each of its two steps gained at least a fifth of what its recent days gained, so that one high day before or after an ordinary one is not enough.</p></div>
+<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">One day's jump, not a rise.</p></div></div>
+</div>
+<div class="spine lit" data-to="three"><span class="answer">yes</span></div>
 <div class="step check lit pass" data-step="three">
-<div class="box"><p class="ask">Is the score 3 or more?</p><p class="says">Stars coming in at three times its usual pace or faster. Steady growth scores about 1, however fast it is.</p></div>
-<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">It is growing at about its own pace.</p></div></div>
+<div class="box"><p class="ask">Is the score 3 or more?</p><p class="says">Stars coming in at three times its usual pace or faster. Steady growth scores under 1.5, however fast it is.</p></div>
+<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">It is growing at about its usual pace.</p></div></div>
 </div>
-<div class="spine lit" data-to="above"><span class="answer">yes</span></div>
-<div class="step check lit pass" data-step="above">
-<div class="box"><p class="ask">Is it far enough above its own trend?</p><p class="says">How far it is above its own trend is the stars the two recent days brought beyond its usual pace: (recent pace − usual pace) × 2. How far it needs to be depends on its stars on the board day:</p>
-<table class="needs" aria-label="How far above its own trend a repository needs to be, by its stars on the board day">
-<tr><th scope="row">under 1,000 stars</th><td>10</td></tr>
-<tr><th scope="row">1,000 to 9,999</th><td>20</td></tr>
-<tr><th scope="row">10,000 and up</th><td>50</td></tr>
-</table></div>
-<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">A high multiple, but too few stars to count as a rise.</p></div></div>
+<div class="spine lit" data-to="fork"><span class="answer">yes</span></div>
+<div class="step check lit pass" data-step="fork">
+<div class="box"><p class="ask">Did it gain a fork?</p><p class="says">At least one over its recent days. One whose forks were not counted is not rising: what is unknown makes no rise.</p></div>
+<div class="way"><span class="branch"><span class="answer">no</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not rising</p><p class="off-says">Stars with no new fork are not taken for a rise.</p></div></div>
 </div>
 <div class="spine lit" data-to="held"><span class="answer">yes</span><h3 class="stage-name">4 · The board</h3></div>
 <div class="step check lit pass" data-step="held">
@@ -152,7 +146,7 @@
 <div class="way"><span class="branch"><span class="answer">yes</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Left off</p><p class="off-says">The board names the held band, and the rows below close up.</p></div></div>
 </div>
 <div class="spine lit" data-to="finish"><span class="answer">no</span></div>
-<div class="finish lit" data-step="finish"><p class="finish-name">On the board</p><p class="says">Ranked by score, highest first, with ties going by GitHub id. A board has no set length: it lists every repository that rises, and is empty when none does.</p></div>
+<div class="finish lit" data-step="finish"><p class="finish-name">On the board</p><p class="says">Ordered by pace for size, highest first: its recent pace ÷ its stars when its recent days begin, to the power 0.75, so that a small repository's gain counts for more than the same gain of a large one. Ties go by GitHub id. A board has no set length: it lists every repository that rises, and is empty when none does.</p></div>
 <div class="key"><p class="key-title">Key</p><ul>
 <li><i class="k-check" aria-hidden="true"></i>A check</li>
 <li><i class="k-step" aria-hidden="true"></i>A step that works something out</li>
@@ -168,11 +162,11 @@
    the page for a new formula redraws these too. It says what Rising Repos does and nothing of how GitHub ranks its
    own Trending list, which GitHub has not published. /llms.txt and For agents link the first answer by its id. #}
 <h2 id="what-it-is">What is Rising Repos?</h2>
-<p>Rising Repos is a daily board of the GitHub repositories gaining stars faster than their own pace predicts. Once a day, RisingRepos counts the stars of every repository it follows, and the board ranks those whose last two days outran the twelve before them by enough to count as a rise. A new board is published each day, and every board since the first, for {{ first_day|long_date }}, stays at its own address.</p>
+<p>Rising Repos is a daily board of the GitHub repositories gaining stars faster than their own pace predicts. Once a day, RisingRepos counts the stars of every repository it follows, and the board lists those whose last two or three days brought new stars at three times their usual pace or more. A new board is published each day, and every board since the first, for {{ first_day|long_date }}, stays at its own address.</p>
 <h2 id="trending">How is it different from GitHub's Trending list?</h2>
-<p>Each repository is measured against its own baseline, the pace it usually keeps, and not against the others. A list of the most stars gained is mostly led by the largest repositories, which gain the most stars on an ordinary day. On a board, a repository of 52,000 stars that keeps gaining about 400 a day, as it always has, is not rising, and one of 4,200 stars that goes from 30 a day to 260 is. So a small repository breaking out can lead a board that a large, steady one is not on. The diagram above gives each check in order.</p>
+<p>Each repository is measured against its own usual pace, and not against the others. A list of the most stars gained is mostly led by the largest repositories, which gain the most stars on an ordinary day. On a board, a repository of 52,000 stars that keeps gaining about 400 a day, as it always has, is not rising, and one of 4,200 stars that goes from 30 a day to 260 is. A board is then ordered by each repository's pace for its size, so a small repository breaking out can lead a board that a large, steady one is not on. The diagram above gives each check in order.</p>
 <h2 id="left-off">Why is a fast-growing repository not on the board?</h2>
-<p>Because it is growing at its usual pace, however fast that is, and its score is under 3. Or it is too new to judge, with fewer than 15 days of counts; or it is not far enough above its own trend; or it has never been seen at 200 stars or more, so it is not counted at all; or its star band is held back that day. Each is a way off the board in the diagram.</p>
+<p>Because it is growing at about its usual pace, however fast that is, and its score is under 3. Or one day brought nearly all of its gain; or it gained fewer than 20 new stars, or no fork; or it was not counted on enough of its last days; or it has never been seen at 200 stars or more, so it is not counted at all; or its star band is held back that day. Each is a way off the board in the diagram.</p>
 <h2 id="follow">How can I follow the boards?</h2>
 <p>The newest board is at <a href="/">the site's root</a>, every earlier board is in <a href="{{ days_address }}">History</a>, and <a href="{{ search_address }}">Search</a> finds any repository that has been on a board. The boards are also an Atom feed, at /feed.xml, and a visiting agent can read each board as text or as JSON, or search them all, as <a href="{{ agents_address }}">For agents</a> says.</p>
 {# The licence asks that a modified font keep IBM's notice and licence, and not use the reserved name:
