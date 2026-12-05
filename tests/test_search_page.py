@@ -4,6 +4,7 @@ import json
 import re
 import unittest
 from datetime import date, timedelta
+from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
 from test_page_weight import typical_rows
@@ -697,6 +698,213 @@ class TheNameOfAResult(BuildTest):
         self.assertEqual(name.inner_text(), odd)
         self.assertEqual(name.evaluate("(name) => getComputedStyle(name, '::after').content"), "none")
         self.assertEqual(page.locator('#archive-results a[href^="https://github.com/"]').count(), 0)
+
+
+PAGES = 19
+"""How many pages the query service's answer to every search below runs to, as a search for "rust" did (#425)."""
+
+COUNT = "379 repositories matched (page {} of 19)."
+"""What the status line says of the page shown, for the answer below."""
+
+
+class TheBackButtonOnSearch(BuildTest):
+    """Each search and each press of Previous or Next is a step the browser's Back returns to, with the form and the
+    results set to match, and after Previous or Next the keyboard stays on the button pressed, or on the status line
+    when that button is disabled (#425)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test (#213)."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, query: str = "?q=rust", scheme: str = "light", number: int = 1):
+        """The Search page with `query` as its address's query, reached from the newest board, once it lists page
+        `number` of a search for "rust" when the query holds one, with every request to `/api/search` noted in
+        `self.asked` and answered with one repository named for the search's words and page, of a match of 379 that
+        runs to 19 pages."""
+        self.asked: list[str] = []
+
+        def answer(route):
+            self.asked.append(route.request.url)
+            asked = parse_qs(urlparse(route.request.url).query)
+            number = int(asked.get("page", ["1"])[0])
+            payload = {
+                "format": 1,
+                "matches": 379,
+                "page": number,
+                "pages": PAGES,
+                "repositories": [{"full_name": f"octo/{asked['q'][0]}-{number}", "language": "Rust", "stars": 1}],
+            }
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+
+        page = self.browser.new_page(viewport={"width": 1440, "height": 900}, color_scheme=scheme)
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.route("**/api/search*", answer)
+        page.goto(f"{self.site}/", wait_until="load")
+        page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}{query}", wait_until="load")
+        if query:
+            self.listed(page, "rust", number)
+        return page
+
+    def listed(self, page, words: str, number: int):
+        """Wait until the page lists the answer to a search of `words` on page `number`, and its status line says
+        so."""
+        page.wait_for_function(
+            "([name, said]) => document.querySelector('.search-name')?.textContent === name"
+            " && document.getElementById('archive-status')?.textContent === said",
+            arg=[f"octo/{words}-{number}", COUNT.format(number)],
+        )
+
+    def search(self, page, words: str):
+        page.locator("#archive-q").fill(words)
+        page.locator(".search-go").click()
+        self.listed(page, words, 1)
+
+    def press(self, page, button: str, words: str, number: int):
+        """Press the pager's `button` with the keyboard, and wait for the page it leads to, `number`."""
+        page.get_by_role("button", name=button).focus()
+        page.keyboard.press("Enter")
+        self.listed(page, words, number)
+
+    def address(self, page) -> str:
+        return page.url.removeprefix(f"{self.site}/{SEARCH.removesuffix('index.html')}")
+
+    def test_after_next_twice_one_back_lists_page_2_and_the_address_ends_in_page_2(self):
+        page = self.open()
+        self.press(page, "Next", "rust", 2)
+        self.press(page, "Next", "rust", 3)
+        page.go_back()
+        self.listed(page, "rust", 2)
+        self.assertEqual(self.address(page), "?q=rust&page=2")
+
+    def test_a_second_back_lists_page_1_and_the_address_is_the_search_with_no_page(self):
+        page = self.open()
+        self.press(page, "Next", "rust", 2)
+        self.press(page, "Next", "rust", 3)
+        page.go_back()
+        self.listed(page, "rust", 2)
+        page.go_back()
+        self.listed(page, "rust", 1)
+        self.assertEqual(self.address(page), "?q=rust")
+
+    def test_a_third_back_leaves_search_for_the_board_the_reader_came_from(self):
+        page = self.open()
+        self.press(page, "Next", "rust", 2)
+        self.press(page, "Next", "rust", 3)
+        page.go_back()
+        self.listed(page, "rust", 2)
+        page.go_back()
+        self.listed(page, "rust", 1)
+        page.go_back(wait_until="load")
+        self.assertEqual(page.url, f"{self.site}/")
+
+    def test_back_after_a_second_search_lists_the_first_searchs_results_and_its_words(self):
+        page = self.open()
+        self.search(page, "go")
+        page.go_back()
+        self.listed(page, "rust", 1)
+        self.assertEqual(page.locator("#archive-q").input_value(), "rust")
+        self.assertEqual(self.address(page), "?q=rust")
+
+    def test_back_after_a_second_search_sets_both_menus_to_the_first_searchs_language_and_window(self):
+        page = self.open("?q=rust&lang=Rust&since=7")
+        self.assertEqual(
+            (page.locator("#archive-lang").input_value(), page.locator("#archive-since").input_value()), ("Rust", "7")
+        )
+        page.locator("#archive-lang").select_option("")
+        page.locator("#archive-since").select_option("")
+        self.search(page, "go")
+        page.go_back()
+        self.listed(page, "rust", 1)
+        self.assertEqual(
+            (page.locator("#archive-lang").input_value(), page.locator("#archive-since").input_value()), ("Rust", "7")
+        )
+
+    def test_back_to_a_search_that_named_no_language_or_window_sets_both_menus_to_all_and_asks_with_neither(self):
+        page = self.open()
+        page.locator("#archive-lang").select_option("Rust")
+        page.locator("#archive-since").select_option("7")
+        self.search(page, "go")
+        page.go_back()
+        self.listed(page, "rust", 1)
+        self.assertEqual(
+            (page.locator("#archive-lang").input_value(), page.locator("#archive-since").input_value()), ("", "")
+        )
+        self.assertIn("/api/search?q=rust&format=json", self.asked[-1])
+
+    def test_back_after_the_first_search_shows_the_empty_search_page_as_it_loaded(self):
+        page = self.open("")
+        self.search(page, "rust")
+        asked = len(self.asked)
+        page.go_back()
+        page.wait_for_function(
+            "said => document.getElementById('archive-status')?.textContent === said", arg=FIRST_STATUS
+        )
+        page.wait_for_timeout(250)
+        self.assertEqual(self.address(page), "")
+        self.assertEqual(page.locator("#archive-q").input_value(), "")
+        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertTrue(page.locator("#archive-pager").is_hidden())
+        self.assertEqual(len(self.asked), asked)
+
+    def test_back_to_the_top_and_back_from_it_send_no_search_and_keep_the_words_typed_in_the_box(self):
+        page = self.open()
+        page.get_by_role("button", name="Next").click()
+        self.listed(page, "rust", 2)
+        asked = len(self.asked)
+        page.locator("#archive-q").fill("typed")
+        page.get_by_role("link", name="Back to the top").click()
+        page.wait_for_url(re.compile(r"#top$"))
+        page.go_back()
+        page.wait_for_timeout(250)
+        self.assertEqual(len(self.asked), asked)
+        self.assertEqual(page.locator("#archive-q").input_value(), "typed")
+        self.assertEqual(page.locator("#archive-status").inner_text(), COUNT.format(2))
+
+    def test_after_next_with_the_keyboard_the_keyboard_is_on_next(self):
+        page = self.open()
+        self.press(page, "Next", "rust", 2)
+        self.assertEqual(page.evaluate("document.activeElement.textContent"), "Next")
+
+    def test_after_previous_with_the_keyboard_the_keyboard_is_on_previous(self):
+        page = self.open("?q=rust&page=3", number=3)
+        self.press(page, "Previous", "rust", 2)
+        self.assertEqual(page.evaluate("document.activeElement.textContent"), "Previous")
+
+    def test_next_to_the_last_page_puts_the_keyboard_on_the_status_line_and_its_count(self):
+        page = self.open(f"?q=rust&page={PAGES - 1}", number=PAGES - 1)
+        self.press(page, "Next", "rust", PAGES)
+        self.assertTrue(page.get_by_role("button", name="Next").is_disabled())
+        self.assertEqual(page.evaluate("document.activeElement.id"), "archive-status")
+        self.assertEqual(page.evaluate("document.activeElement.textContent"), COUNT.format(PAGES))
+
+    def test_the_status_line_the_keyboard_is_put_on_shows_a_2_px_accent_ring_2_px_off_its_edge(self):
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme=scheme):
+                page = self.open(f"?q=rust&page={PAGES - 1}", scheme, PAGES - 1)
+                self.press(page, "Next", "rust", PAGES)
+                ring = page.evaluate(RING)
+                self.assertEqual(ring["id"], "archive-status")
+                self.assertTrue(ring["visible"], ring)
+                accent = page.evaluate(TOKENS)["accent"]
+                self.assertEqual(
+                    (ring["style"], ring["width"], ring["color"], ring["offset"]), ("solid", "2px", accent, "2px")
+                )
+
+    def test_after_next_the_polite_status_line_says_the_count_of_the_page_shown(self):
+        page = self.open()
+        page.get_by_role("button", name="Next").click()
+        self.listed(page, "rust", 2)
+        self.assertEqual(page.locator("#archive-status").get_attribute("aria-live"), "polite")
+        self.assertEqual(page.locator("#archive-status").inner_text(), COUNT.format(2))
 
 
 if __name__ == "__main__":

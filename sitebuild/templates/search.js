@@ -3,7 +3,9 @@
    The query service answers a search with no words with nothing, so a search without words sends no request and says
    to type a word, in place of saying that the archive holds nothing, and drops the answer to a search still on its
    way (#306). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). #}
+   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
+   and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
+   form and the results set to match the address (#425). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -20,6 +22,11 @@ document.addEventListener("DOMContentLoaded", function () {
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
   var token = 0;
+  {# The address's query that the page last ran a search for, or read on load, so that a step Back or Forward that
+     changes only the fragment, as "Back to the top" does, asks for nothing and leaves the form alone (#425). #}
+  var shown = location.search;
+  {# The pager's two buttons as `render` last drew them, which `keep` gives the keyboard back to (#425). #}
+  var pressable = {};
   var firstStatus = status.textContent;
   var TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own.";
 
@@ -42,6 +49,15 @@ document.addEventListener("DOMContentLoaded", function () {
     if (since.value) params.set("since", since.value);
     if (page && page > 1) params.set("page", String(page));
     return params;
+  }
+
+  {# After Previous or Next, the keyboard goes back to the button pressed, which the pager is drawn anew with, or to
+     the status line that says the count when that button is now disabled or the pager is not drawn, so that it is
+     not left on the page's body (#425). `pressed` is "prev" or "next". #}
+  function keep(pressed) {
+    var button = pressable[pressed];
+    if (button && button.isConnected && !button.disabled) button.focus();
+    else status.focus();
   }
 
   function render(data, page) {
@@ -116,27 +132,32 @@ document.addEventListener("DOMContentLoaded", function () {
       var prev = make("button", "search-page", "Previous");
       prev.type = "button";
       prev.disabled = shownPage <= 1;
-      prev.addEventListener("click", function () { run(shownPage - 1, true); });
+      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
       var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
       var next = make("button", "search-page", "Next");
       next.type = "button";
       next.disabled = shownPage >= totalPages;
-      next.addEventListener("click", function () { run(shownPage + 1, true); });
+      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
       pager.appendChild(prev);
       pager.appendChild(info);
       pager.appendChild(next);
+      pressable = { prev: prev, next: next };
       pager.hidden = false;
     }
   }
 
-  function run(page, updateUrl) {
+  {# A search the reader runs, or a page they turn to, adds its address to the browser's history, so that Back
+     returns to the one before; a search read from the address, on load or on Back, writes nothing (#425). `pressed`
+     is the pager's button the reader pressed, if any, which `keep` gives the keyboard back to. #}
+  function run(page, updateUrl, pressed) {
     var params = currentParams(page);
     if (updateUrl) {
       var nextSearch = params.toString() ? "?" + params.toString() : "";
       if (nextSearch !== location.search) {
-        window.history.replaceState(null, "", location.pathname + nextSearch);
+        window.history.pushState(null, "", location.pathname + nextSearch);
       }
     }
+    shown = location.search;
     if (!params.get("q")) {
       ++token;
       clear(results);
@@ -157,12 +178,14 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(function (data) {
         if (id !== token) return;
         render(data, page);
+        if (pressed !== undefined) keep(pressed);
       }, function () {
         if (id !== token) return;
         clear(results);
         clear(pager);
         pager.hidden = true;
         status.textContent = "The search service could not be reached right now. Every board day is still in History.";
+        if (pressed !== undefined) keep(pressed);
       });
   }
 
@@ -171,15 +194,28 @@ document.addEventListener("DOMContentLoaded", function () {
     run(1, true);
   });
 
-  var initial = new URLSearchParams(location.search);
-  var initQ = initial.get("q") || "";
-  var initLang = (initial.get("lang") || "").toLowerCase();
-  var initSince = initial.get("since") || "";
-  var initPage = Math.max(1, parseInt(initial.get("page") || "1", 10) || 1);
-  q.value = initQ;
-  [].forEach.call(lang.options, function (opt) { if (opt.value && opt.value.toLowerCase() === initLang) lang.value = opt.value; });
-  [].forEach.call(since.options, function (opt) { if (opt.value && opt.value === initSince) since.value = opt.value; });
+  {# The form is set from the address, on load and on each step Back or Forward, and gives the page the address
+     names. A language or a board window only chooses among the menus' own options, and either menu that the address
+     does not name reads all (P22, #425). #}
+  function fromAddress() {
+    var initial = new URLSearchParams(location.search);
+    var initLang = (initial.get("lang") || "").toLowerCase();
+    var initSince = initial.get("since") || "";
+    q.value = initial.get("q") || "";
+    lang.value = "";
+    since.value = "";
+    [].forEach.call(lang.options, function (opt) { if (opt.value && opt.value.toLowerCase() === initLang) lang.value = opt.value; });
+    [].forEach.call(since.options, function (opt) { if (opt.value && opt.value === initSince) since.value = opt.value; });
+    return Math.max(1, parseInt(initial.get("page") || "1", 10) || 1);
+  }
+
+  var initPage = fromAddress();
   if (q.value.trim() || lang.value || since.value) {
     run(initPage, false);
   }
+  {# A step Back or Forward to an address with nothing in it runs no search, and puts back the first status line. A
+     step that leaves the query as it is, which only a fragment can change, does nothing. #}
+  window.addEventListener("popstate", function () {
+    if (location.search !== shown) run(fromAddress(), false);
+  });
 });

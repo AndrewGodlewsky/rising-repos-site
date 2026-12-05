@@ -177,10 +177,10 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 4 December 2026, without
+  2026 (#184). Measured by `sitework weigh` on 5 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  523,274 bytes, 26,726 under the limit; the root is 397,093, History 93,155,
-  Baseline 147,195, Languages 65,795, Search 62,542, How it works 71,653, For
+  523,274 bytes, 26,726 under the limit; the root is 366,727, History 93,411,
+  Baseline 138,716, Languages 65,798, Search 63,292, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 50,592, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -214,7 +214,7 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 4 December
+  zlib that packed them, so a change measures it there (#120). On 5 December
   2026 it came to 151,795 bytes with the zlib-ng that Python 3.14 uses on
   Windows, 3,205 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
@@ -919,6 +919,18 @@ a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name, as for one renamed since, opens no row
 and loads at its top (#308).
 
+Each search a reader runs, and each press of Previous or Next, puts its
+address in the browser's history, so that Back returns to the search or the
+page before it, and from the first one to the page the reader came from. On
+Back or Forward the box and the two menus are set from the address, a menu
+it does not name reads all, and the page it names is asked for again; an
+address with no words asks for nothing, and a step that changes only the
+fragment, as "Back to the top" does, asks for nothing and leaves the form as
+the reader left it. After Previous or Next the keyboard stays on the button
+pressed, and when that button is disabled on the page it led to, as Next is on
+the last, it goes to the status line that gives the count, which is out of the
+Tab order (#425).
+
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
 days it covers and says that a repository's language is the one GitHub named
@@ -1010,7 +1022,8 @@ visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
 protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
-`<summary>` shows a 2 px ring in the accent when the keyboard reaches it.
+`<summary>` shows a 2 px ring in the accent when the keyboard reaches it, and
+so does Search's status line when the script puts the keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
 backgrounds take system colours, Baseline's legend keeps the page's, as its
