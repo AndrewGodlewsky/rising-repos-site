@@ -90,8 +90,10 @@ class OwnerWrittenText(BuildTest):
         expected = "".join(shipped(part) for part in SCRIPT_PARTS)
         self.assertEqual("".join(script.children), expected)
         self.assertEqual(self.page.html.lower().count("<script"), 1)
-        # The one <b> a board may carry is its own mark beside a new repository's name, and this board has none.
-        self.assertEqual(self.page.all("b"), [])
+        # The only <b> a board may carry are its own marks beside a repository's name: New, which this board has none
+        # of, and Archived (AndrewGodlewsky/RisingRepos#61), which the example's first row has. Each is the site's,
+        # with its class, and none is in the description's cell (above); a bare <b> could only be the owner's.
+        self.assertEqual([b.classes() for b in self.page.all("b")], [["archived"]])
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):

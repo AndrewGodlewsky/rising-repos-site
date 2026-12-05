@@ -136,6 +136,7 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
 {% endif %}
 {% if filtering %}
 .re .new { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--new-soft); color: var(--new); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }
+.re .archived { margin-left: 8px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--text); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }
 {# The count the "Most often" order sorts a row by, "on 8 of 14 boards" (#186): the New mark's size and shape, but
    neutral, in the second ink inside a quiet line, since amber is New's alone. The script makes it, and the table's
    class shows it in that order alone. #}

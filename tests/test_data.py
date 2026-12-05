@@ -15,20 +15,21 @@ from sitebuild import BOARD
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "841e0cf6e300eae9c1c40c53932bb73e0d324b5263ab03ae64fb6aef4403fe51",
+    "contract/daily.schema.json": "29bbca9b0abbc2a19e1ccd90a91ab56244b408ce3ff5c5f2fdab2aedd9e710c4",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
-    "boards/days/2026-11-09/daily.json": "724d54ff6ab6fb94349276c87f04ab18b0b242932118a7d704da750d5d46b2af",
+    "boards/days/2026-11-09/daily.json": "ac52a81bf1f79a6957571d6e8688260b7abf3addb40bbbde19c533b973df4ff1",
     "boards/days/2026-11-08/daily.json": "38bacddaceee99fc026c79fed87d696d0927f1be3fb2cce3a198f72263045f06",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 0fd590ccbb8fb9087cfd4cdabf1f09fa6ce948c9, which gives a board
+RisingRepos's src/risingrepos/publishing/contract/ at 98e010624778dc1c9a660e3341d569092ab7692c, which gives a board
 the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
 for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
 bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
 (AndrewGodlewsky/RisingRepos#13). For the redesign (AndrewGodlewsky/RisingRepos#192) it also gives the star bands,
 and for each row its star history, its gains over 1, 7, and 30 days, its license, and when its repository was created
-and last pushed to. A change to the contract reaches this copy by a pull request here that changes these too."""
+and last pushed to; and since AndrewGodlewsky/RisingRepos#61, whether its repository is archived. A change to the
+contract reaches this copy by a pull request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)

@@ -175,7 +175,8 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "rank", "github_id", "full_name", "description", "language", "license", "created_at", "pushed_at", "stars",
+          "rank", "github_id", "full_name", "description", "language", "license", "created_at", "pushed_at", "archived",
+          "stars",
           "score", "recent_stars", "recent_days", "days_left_out", "baseline", "divided_by", "excess",
           "star_history", "gained_1_day", "gained_7_days", "gained_30_days"
         ],
@@ -220,6 +221,10 @@
             "description": "When the repository was last pushed to, in UTC, as YYYY-MM-DDTHH:MM:SSZ, as GitHub gave it on the board day. Null when it was never pushed to, or this snapshot holds none. A fact shown beside the score: it changes no score and no rank.",
             "type": ["string", "null"],
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "archived": {
+            "description": "Whether the repository's owner had archived it, making it read-only, when it was collected for the board day: true or false. Null when its snapshot holds none, as every day from the earlier collector's files does. A fact shown beside the score: it changes no score and no rank.",
+            "type": ["boolean", "null"]
           },
           "stars": {
             "description": "The repository's star count on the board day.",

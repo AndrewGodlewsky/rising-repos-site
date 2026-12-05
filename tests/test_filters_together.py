@@ -590,9 +590,10 @@ class TheOftenCount(BuildTest):
 
     def plain(self, row: int) -> list[str]:
         """What the newest board's row `row` shows in any order but "Most often": its link's text, and its header's,
-        which is its name, with New after it on the first row."""
+        which is its name, with New after it on the first row, and Archived after that on a row whose repository is
+        archived (AndrewGodlewsky/RisingRepos#61): the example's first."""
         name = self.rows[row]["full_name"]
-        return [name, name + (" New" if row == 0 else "")]
+        return [name, name + (" New" if row == 0 else "") + (" Archived" if self.rows[row].get("archived") else "")]
 
     def counted(self, row: int) -> list[str]:
         """What the newest board's row `row` shows with "Most often in 14 boards" chosen."""
