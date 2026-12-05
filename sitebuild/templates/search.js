@@ -22,6 +22,11 @@ document.addEventListener("DOMContentLoaded", function () {
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
   var token = 0;
+  {# The address's query that the page last ran a search for, or read on load, so that a step Back or Forward that
+     changes only the fragment, as "Back to the top" does, asks for nothing and leaves the form alone (#425). #}
+  var shown = location.search;
+  {# The pager's two buttons as `render` last drew them, which `keep` gives the keyboard back to (#425). #}
+  var pressable = {};
   var firstStatus = status.textContent;
   var TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own.";
 
@@ -47,12 +52,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   {# After Previous or Next, the keyboard goes back to the button pressed, which the pager is drawn anew with, or to
-     the status line that says the count when that button is now disabled, so that it is not left on the page's body
-     (#425). `pressed` is the button's place in the pager: 0 for Previous and 1 for Next. #}
+     the status line that says the count when that button is now disabled or the pager is not drawn, so that it is
+     not left on the page's body (#425). `pressed` is "prev" or "next". #}
   function keep(pressed) {
-    var buttons = pager.getElementsByTagName("button");
-    var button = buttons[pressed];
-    if (button && !button.disabled) button.focus();
+    var button = pressable[pressed];
+    if (button && button.isConnected && !button.disabled) button.focus();
     else status.focus();
   }
 
@@ -128,15 +132,16 @@ document.addEventListener("DOMContentLoaded", function () {
       var prev = make("button", "search-page", "Previous");
       prev.type = "button";
       prev.disabled = shownPage <= 1;
-      prev.addEventListener("click", function () { run(shownPage - 1, true, 0); });
+      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
       var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
       var next = make("button", "search-page", "Next");
       next.type = "button";
       next.disabled = shownPage >= totalPages;
-      next.addEventListener("click", function () { run(shownPage + 1, true, 1); });
+      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
       pager.appendChild(prev);
       pager.appendChild(info);
       pager.appendChild(next);
+      pressable = { prev: prev, next: next };
       pager.hidden = false;
     }
   }
@@ -152,6 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
         window.history.pushState(null, "", location.pathname + nextSearch);
       }
     }
+    shown = location.search;
     if (!params.get("q")) {
       ++token;
       clear(results);
@@ -207,6 +213,9 @@ document.addEventListener("DOMContentLoaded", function () {
   if (q.value.trim() || lang.value || since.value) {
     run(initPage, false);
   }
-  {# A step Back or Forward to an address with nothing in it runs no search, and puts back the first status line. #}
-  window.addEventListener("popstate", function () { run(fromAddress(), false); });
+  {# A step Back or Forward to an address with nothing in it runs no search, and puts back the first status line. A
+     step that leaves the query as it is, which only a fragment can change, does nothing. #}
+  window.addEventListener("popstate", function () {
+    if (location.search !== shown) run(fromAddress(), false);
+  });
 });

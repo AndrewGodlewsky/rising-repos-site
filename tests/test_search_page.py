@@ -855,6 +855,20 @@ class TheBackButtonOnSearch(BuildTest):
         self.assertTrue(page.locator("#archive-pager").is_hidden())
         self.assertEqual(len(self.asked), asked)
 
+    def test_back_to_the_top_and_back_from_it_send_no_search_and_keep_the_words_typed_in_the_box(self):
+        page = self.open()
+        page.get_by_role("button", name="Next").click()
+        self.listed(page, "rust", 2)
+        asked = len(self.asked)
+        page.locator("#archive-q").fill("typed")
+        page.get_by_role("link", name="Back to the top").click()
+        page.wait_for_url(re.compile(r"#top$"))
+        page.go_back()
+        page.wait_for_timeout(250)
+        self.assertEqual(len(self.asked), asked)
+        self.assertEqual(page.locator("#archive-q").input_value(), "typed")
+        self.assertEqual(page.locator("#archive-status").inner_text(), COUNT.format(2))
+
     def test_after_next_with_the_keyboard_the_keyboard_is_on_next(self):
         page = self.open()
         self.press(page, "Next", "rust", 2)

@@ -924,10 +924,12 @@ address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
 Back or Forward the box and the two menus are set from the address, a menu
 it does not name reads all, and the page it names is asked for again; an
-address with no words asks for nothing. After Previous or Next the keyboard
-stays on the button pressed, and when that button is disabled on the page it
-led to, as Next is on the last, it goes to the status line that gives the
-count, which is out of the Tab order (#425).
+address with no words asks for nothing, and a step that changes only the
+fragment, as "Back to the top" does, asks for nothing and leaves the form as
+the reader left it. After Previous or Next the keyboard stays on the button
+pressed, and when that button is disabled on the page it led to, as Next is on
+the last, it goes to the status line that gives the count, which is out of the
+Tab order (#425).
 
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
