@@ -297,7 +297,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
-| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, and the rule from the label of an opened row's biggest day down to its dot (#419): 5.22:1, 5.84:1 |
+| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), and the line under History's month in progress (#432): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), and the dot and the label of the biggest day on an opened row's 30-day line (#419): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
@@ -777,7 +777,11 @@ repository, and a day with no board as its cell, and the note under it, from
 768 px up, says what the count of new means. A month that is over links its
 own page under its name, in a line of 14 px, "On the most boards in October
 2026": a link named for its repositories would be counted with the days',
-whose names each give a count of repositories (#320).
+whose names each give a count of repositories (#320). The month in progress,
+the only one without a page, has the same line in `--text-3`, not a link,
+which says when its page comes, as "On the most boards in December 2026 ·
+comes with its last board, on 31 December", so that its calendar starts at
+the height of the finished month beside it (#432).
 
 **A month.** At `/months/<yyyy-mm>/`, under the day bar's way back to History,
 the month as its heading and two or three sentences the build writes from the
