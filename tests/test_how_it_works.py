@@ -278,7 +278,7 @@ class TheDiagram(BuildTest):
             "Has it 20 new stars or more?",
             "Each of its two steps gained at least a fifth of what its recent days gained",
             "Is the score 3 or more?",
-            "Steady growth scores under 1.5, however fast it is.",
+            "Where its own pace covers all 14 days, steady growth scores well under 3, however fast it is.",
             "At least one over its recent days.",
             "A band is held only when the board day's own snapshot was partial and missed counts in that band.",
             "Ordered by pace for size, highest first: its recent pace ÷ its stars when its recent days begin, to the"
