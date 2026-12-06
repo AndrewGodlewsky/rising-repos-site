@@ -88,6 +88,12 @@ def day_in_month(day: str) -> str:
     return f"{WEEKDAYS[value.weekday()]} {value.day} {MONTHS[value.month - 1]}"
 
 
+def month_day(day: str) -> str:
+    """'2026-11-30' as '30 November': the day History's month in progress names for its page (#432)."""
+    value = date.fromisoformat(day)
+    return f"{value.day} {MONTHS[value.month - 1]}"
+
+
 def month_name(month: str) -> str:
     """'2026-11' as 'November 2026'."""
     year, number = month.split("-")
