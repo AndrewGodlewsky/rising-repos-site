@@ -547,3 +547,17 @@ Sentence 55 came with #418, and reads a live site as it reads the made-up one.
     first five rows.
 
 Sentence 56 came with #419, and reads a live site as it reads the made-up one.
+
+### A language's row (`test_a_languages_row.py`)
+
+57. On Languages, on a phone, a tap on the line of a language the newest
+    board lists, away from its name, opens the newest board with that
+    language chosen in its Language filter, showing as many rows as
+    Languages counts for it.
+    `test_a_tap_on_a_languages_line_opens_the_newest_board_with_that_language_chosen`
+
+    It does not claim a tap on the row's other cells or its empty space, on
+    a desktop, the row's tint under the pointer, or what the keyboard meets,
+    which the agents' tests hold. It taps the middle of each line.
+
+Sentence 57 came with #430, and reads a live site as it reads the made-up one.

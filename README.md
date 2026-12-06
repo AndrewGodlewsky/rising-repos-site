@@ -177,10 +177,10 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 5 December 2026, without
+  2026 (#184). Measured by `sitework weigh` on 6 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  523,274 bytes, 26,726 under the limit; the root is 366,727, History 93,411,
-  Baseline 138,716, Languages 65,798, Search 63,292, How it works 71,653, For
+  523,274 bytes, 26,726 under the limit; the root is 309,793, History 93,669,
+  Baseline 123,810, Languages 65,623, Search 63,333, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 50,592, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -214,7 +214,7 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 5 December
+  zlib that packed them, so a change measures it there (#120). On 6 December
   2026 it came to 151,795 bytes with the zlib-ng that Python 3.14 uses on
   Windows, 3,205 under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
@@ -941,10 +941,17 @@ count on the newest board; its change from the board 7 days before, "+5",
 "−2", or "0", which a screen reader hears with the count and the board day it
 is measured from; and its leader, under "Leading on the newest board": the row
 of that language the newest board ranks highest, as "#6 owner/name" (#375).
-Where the newest board lists the language, its name and its count are links to
-`/?lang=` and the language percent-encoded, which the board's filter reads, and
-the leader a link that adds `&open=` and its name, so that the board opens on
-its row. A language the newest board does not list links nowhere, since the
+Where the newest board lists the language, its name is a link to `/?lang=` and
+the language percent-encoded, which the board's filter reads, and the leader a
+link that adds `&open=` and its name, so that the board opens on its row. The
+name's link is stretched over its whole row, under the leader's link, so that a
+tap anywhere else in the row opens the board. Before, only the name and the
+count did, and on a phone the name of "C" was 9 px wide (#430). The count is no
+link of its own now, so the keyboard and a screen reader meet one link for the
+language and one for its leader. Under the pointer, or a finger, such a row
+takes `--accent-soft`, as a board's row does, and its name takes the accent of
+a link under the pointer. A language the newest board does not list links
+nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
 as "None on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in a week, which wraps a long name. Below 768 px a sixth

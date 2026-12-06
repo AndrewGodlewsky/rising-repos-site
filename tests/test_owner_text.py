@@ -254,14 +254,13 @@ class HostileText(BuildTest):
         listed = pages[LANGUAGES].one("main").all("table")[0].all("tbody")[0].all("tr")
         self.assertTrue(listed)
         for row in listed:
-            (language, folded, count, leader) = [a for a in row.all("a")]
+            (language, folded, leader) = [a for a in row.all("a")]
             text = exact_text(language)
             with self.subTest(LANGUAGES, text=text):
                 self.assertIn(text, HOSTILE.values())
                 name = f"{OWNER}/{text}"
                 leads = {
                     "the language": (language.attrs["href"], {"lang": [text]}),
-                    "its count": (count.attrs["href"], {"lang": [text]}),
                     "its leader": (leader.attrs["href"], {"lang": [text], "open": [name]}),
                     "its leader under its name": (folded.attrs["href"], {"lang": [text], "open": [name]}),
                 }
