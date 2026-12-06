@@ -180,7 +180,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 6 December 2026, without
   `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
   523,274 bytes, 26,726 under the limit; the root is 309,793, History 93,669,
-  Baseline 123,810, Languages 65,623, Search 63,333, How it works 71,653, For
+  Baseline 124,859, Languages 65,623, Search 63,333, How it works 71,653, For
   agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
   and the not-found page 50,592, each far under it. On the board the size tests
   make up, 316 made-up rows, each description the longest the contract allows
@@ -803,16 +803,20 @@ whole with scripts off, and a best rank then leads to the board at its top.
 placed by its baseline, the stars a day it gained over the twelve days before,
 across, against its recent pace, up, both on log scales, with the diagonals of
 its own pace, dashed, and of 3×, 10×, 100×, and 1,000×. The top ten are in the
-accent, and the first five are labelled with their ranks. With the script,
+accent, and each of them is labelled with its rank (#431), as the legend's
+"Top 10, named by rank" says. With the script,
 the ranks' marks are set at the size the chart is drawn (#187): ranks whose
 dots are less than 12 px apart share one mark, and each mark sits beside a dot
 it names, to its right or else its left, where it covers no top-ten dot, meets
 no other label, stays in the card, and where it can has no other top dot
-nearer than its own. The marks wait, unseen, until they are set, and are set
-again when the window's size changes. Without the script they are where the
-build sets them: dots within 6% of the plot across and up share a mark, beside
-the first of them, which on a desktop's wide chart can run a mark across the
-other dots it names. Each diagonal is
+nearer than its own. A mark that names a column of dots, as on the floor, can
+find no such place on one line: it is then tried on two lines, and then on
+three, set towards its dot. The marks wait, unseen, until they are set, and are
+set again when the window's size changes. Without the script they are where
+the build sets them: dots within 6% of the plot across and up share a mark,
+beside the first of them, which on a desktop's wide chart can run a mark across
+the other dots it names, and on a crowded chart across another mark. Each
+diagonal is
 labelled where it leaves the plot, except "own pace" on a phone (#34): there
 the dashed line and the 3× line can leave by the same corner, and the two
 labels printed on top of each other, so below 768 px "own pace" sits beside

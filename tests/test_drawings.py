@@ -15,7 +15,7 @@ import math
 import re
 import unittest
 
-from sitebuild import LABELLED, PACE_SCALE, TOP, own_pace, pace_chart
+from sitebuild import PACE_SCALE, TOP, own_pace, pace_chart
 
 DOT = re.compile(r"M([\d.-]+) ([\d.-]+)h0")
 """A dot in one of the chart's two paths: how far across it is and how far down, in hundredths of the plot."""
@@ -101,13 +101,14 @@ class BaselinesChart(unittest.TestCase):
         self.assertNotIn(1000, drawn)
         self.assertEqual(drawn[:3], [1, 3, 10])
 
-    def test_the_first_rows_are_named_by_rank_at_their_dot_and_rows_that_sit_close_share_one_label(self):
-        drawn = chart((1.0, 10.0), (1.05, 10.5), (100.0, 5000.0), *[(3.0 * 3**place, 2.0) for place in range(LABELLED)])
+    def test_the_top_ten_rows_are_named_by_rank_at_their_dot_and_rows_that_sit_close_share_one_label(self):
+        drawn = chart((1.0, 10.0), (1.05, 10.5), (100.0, 5000.0), *[(1.5 * 2**place, 2.0) for place in range(TOP)])
         placed = dots(drawn)
         labels = {label["text"]: (label["left"], label["top"]) for label in drawn["labels"]}
-        # Ranks 1 and 2 are a hair apart, and rank 3 is far from both. Only the first LABELLED rows are named.
+        # Ranks 1 and 2 are a hair apart, and rank 3 is far from both. Each of the top ten is named, every green dot
+        # (#431), and no row after them.
         self.assertEqual(list(labels)[:2], ["1, 2", "3"])
-        self.assertEqual(sum(len(text.split(", ")) for text in labels), LABELLED)
+        self.assertEqual(sorted(int(rank) for text in labels for rank in text.split(", ")), list(range(1, 11)))
         for text, rank in (("1, 2", 1), ("3", 3)):
             self.assertAlmostEqual(labels[text][0], placed[rank - 1][0], delta=TENTH)
             self.assertAlmostEqual(labels[text][1], placed[rank - 1][1], delta=TENTH)
