@@ -17,15 +17,42 @@ def _ticks(low: float, high: float) -> list[float]:
     return [10.0**power for power in range(first, last + 1)]
 
 
+PHONE_PLOT = 240
+"""About how wide Baseline's plot is, in px, on the narrowest phone the site is made for, 360 px: the guides' labels
+along its top edge are placed so that they fit there, and so on any wider plot, where they stand further apart."""
+
+GLYPH = 6.6
+"""How wide one character of a guide's label is, in px: it is set in 11 px Rising Mono, whose characters are each
+0.6 of its size."""
+
+
+def _place_top_labels(guides: list[dict]) -> None:
+    """Whether the label of each guide that leaves the plot by its top edge ends at its line's end, `flip`, or starts
+    4 px past it, as every label once did by whether its line ended past 80 % across. Formula 3's usual pace has no
+    floor, so its axis can start at 0.1 and span a decade more, and the 3× and 10× lines then leave the top edge so
+    close that one label, past 80 %, ended at its line and the next, short of it, started at its own, and the two
+    met on a phone (#428). So from the right, each label starts past its line's end where it fits there on a phone's
+    plot, short of the label to its right or of the plot's edge, and otherwise ends at it. "own pace" is set beside
+    its line on a phone (#34), so it keeps its own rule."""
+    room = PHONE_PLOT
+    for guide in sorted((g for g in guides if g["multiple"] != 1 and g["y2"] == 0), key=lambda g: -g["x2"]):
+        at, wide = guide["x2"] / 100 * PHONE_PLOT, len(guide["label"]) * GLYPH
+        guide["flip"] = at + 4 + wide > room
+        room = at - wide if guide["flip"] else at + 4
+
+
 def pace_chart(rows: list[dict]) -> dict | None:
     """The board's one chart: every row placed by its usual pace (across) against its recent pace (up), both in stars
     a day on log scales, so that a row's score, recent pace ÷ usual pace, is how far above the diagonal of its own pace
     it sits. The diagonals of 3×, 10×, 100×, and 1,000× are drawn as guides.
 
-    The site computes no score: the usual pace is the divisor the file gives (`divided_by`, the baseline or the floor
-    of 1 star a day), and the recent pace is the file's score times that divisor, which is the file's recent stars over
-    its recent days. Positions are percentages of the plot, so the page can stretch the chart to any shape and keep
-    its dots round and its labels at their own size. None for a board with no rows, or rows without the numbers.
+    The site computes no score: the usual pace is the divisor the file gives (`divided_by`), and the recent pace is the
+    file's score times that divisor, which is the file's recent stars over its recent days. Under formula 3 the divisor
+    is the repository's own pace blended with the pace expected of its size, which has no floor and can be under 1
+    star a day, so the axis then starts below 1; under formula 2 it was the baseline or the floor of 1 star a day, and
+    the page counts the rows on that floor by formula 2's `floor_note` (#428). Positions are percentages of the plot,
+    so the page can stretch the chart to any shape and keep its dots round and its labels at their own size. None for
+    a board with no rows, or rows without the numbers.
     """
     if not rows or "score" not in rows[0]:
         return None
@@ -76,8 +103,10 @@ def pace_chart(rows: list[dict]) -> dict | None:
                 "bx": left(10**beside),
                 "by": top(10 ** (beside + shift)),
                 "label": "own pace" if multiple == 1 else f"{multiple:,}×",
+                "flip": left(10**end) > 80,
             }
         )
+    _place_top_labels(guides)
     return {
         # Every dot as one path, in the board's order, the top rows in their own: a zero-length stroke with a round
         # cap is a dot, placed to a tenth of a percent. One path costs about 12 bytes a row, where an element for each
@@ -87,7 +116,7 @@ def pace_chart(rows: list[dict]) -> dict | None:
         "count": len(dots),
         "labels": labels,
         "guides": guides,
-        "xticks": [{"at": left(x), "text": f"{x:,.0f}"} for x in xs],
+        # A tick under 1, which only formula 3's divisor reaches, is written as its decimal, 0.1, and not rounded to 0.
+        "xticks": [{"at": left(x), "text": f"{x:,.0f}" if x >= 1 else f"{x:g}"} for x in xs],
         "yticks": [{"at": top(y), "text": f"{y:,.0f}"} for y in ys],
-        "floor": sum(1 for x, _ in points if x == 1),
     }

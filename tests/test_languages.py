@@ -5,7 +5,6 @@ moment. These build boards of their own, a board a day with the languages each t
 writes at /languages/: its rows, the change each gives from the board a week before, and each language's line.
 """
 
-import json
 import re
 import shutil
 from datetime import date, datetime, timedelta
@@ -396,20 +395,20 @@ class TheLine(LanguagesTest):
         self.assertLessEqual(inked, given)
 
 
+NOVEMBER = read_json(ROOT / "tests" / "fixtures" / "languages-of-november.json")
+"""Under `languages`, the language of each row, in rank order, of each of the 30 boards to 29 November 2026 as formula
+2 ranked them, and under `names`, the name of each row of the last. They were copied from `site-data/` on 6 December
+2026, and are kept here because a change of formula publishes every board day again: formula 3 ranks other rows on
+these days (#428)."""
+
+
 class TheBoardsOfNovember(LanguagesTest):
     def test_built_to_28_november_it_gives_the_counts_and_changes_since_21_november(self):
-        """The issue's counts, from the boards of 21 and 28 November 2026 in site-data/: Python 75 and then 80,
-        TypeScript 38 and 50, Rust 21 and 27, JavaScript 24 and 22, and Go 10 and 15. The build is given those
+        """The issue's counts, from the boards of 21 and 28 November 2026 as `NOVEMBER` holds them: Python 75 and then
+        80, TypeScript 38 and 50, Rust 21 and 27, JavaScript 24 and 22, and Go 10 and 15. The build is given those
         boards and the six between them, so that 28 November is the newest."""
-        published = ROOT / "site-data"
         days = [before(back, "2026-11-28") for back in range(8)]
-        shutil.rmtree(self.data)
-        shutil.copytree(published / "contract", self.data / "contract")
-        for day in days:
-            shutil.copytree(published / "boards" / "days" / day, self.data / "boards" / "days" / day)
-        index = json.loads((published / "boards" / "index.json").read_text(encoding="utf-8"))
-        index["board_days"] = [entry for entry in index["board_days"] if entry["board_day"] in days]
-        write_json(self.index, index)
+        self.write_boards({day: NOVEMBER["languages"][day] for day in days})
         page = self.languages()
         shown = {
             named(line["Language"]): (line["Newest board"].text(), seen(line["In a week"])) for line in self.lines(page)
@@ -426,18 +425,12 @@ class TheBoardsOfNovember(LanguagesTest):
         )
 
     def test_built_to_29_november_each_language_is_led_by_the_repository_the_issue_names(self):
-        """The leaders #375 names, from the board of 29 November 2026 in site-data/, built with the boards of the 30
-        days that end on it, so that the ten languages are the page's of that day."""
-        published = ROOT / "site-data"
-        days = [before(back, "2026-11-29") for back in range(30)]
-        shutil.rmtree(self.data)
-        shutil.copytree(published / "contract", self.data / "contract")
-        index = json.loads((published / "boards" / "index.json").read_text(encoding="utf-8"))
-        index["board_days"] = [entry for entry in index["board_days"] if entry["board_day"] in days]
-        for entry in index["board_days"]:
-            day = entry["board_day"]
-            shutil.copytree(published / "boards" / "days" / day, self.data / "boards" / "days" / day)
-        write_json(self.index, index)
+        """The leaders #375 names, from the board of 29 November 2026 as `NOVEMBER` holds it, its rows named, built with
+        the boards of the 30 days that end on it, so that the ten languages are the page's of that day."""
+        self.write_boards(NOVEMBER["languages"])
+        board = read_json(self.board_file("2026-11-29"))
+        rows = [{**row, "full_name": name} for row, name in zip(board["rows"], NOVEMBER["names"], strict=True)]
+        self.write_board({**board, "rows": rows})
         page = self.languages()
         self.assertEqual(
             {named(line["Language"]): line["Leading on the newest board"].text() for line in self.lines(page)},

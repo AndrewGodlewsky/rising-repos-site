@@ -47,7 +47,7 @@ PAGES = {
   one address however many come after it.
 - `HOW_IT_WORKS` draws how the boards are ranked as one flow diagram of the checks a repository goes through, for
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
-- `BASELINE` draws each repository on the newest board by its baseline against its recent pace, and lists them.
+- `BASELINE` draws each repository on the newest board by its usual pace against its recent pace, and lists them.
 - `LANGUAGES` draws how many repositories of each of the main languages were on each board of the last 30 days,
   with each one's count on the newest board and its change from the board a week before (#310).
 - `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
@@ -61,7 +61,7 @@ page.html names the templates whose pages carry the notice of an old board: ever
 how-it-works.html, whose text the notice's hiding of an old board would hide.
 """
 
-DESCRIBED_FORMULA = 2
+DESCRIBED_FORMULA = 3
 """The version of the scoring formula that how-it-works.html describes. Its page says so, and says plainly when the
 newest board was ranked by another, so that a new formula in RisingRepos never leaves the page describing the wrong
 one unnoticed. That notice is all a new formula sets off: the page's flow diagram is this version's, written by hand

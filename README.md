@@ -66,7 +66,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/` | Each board day's board, the newest included, so that a board day keeps one address |
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
-| `/baseline/` | Baseline: each repository on the newest board, placed by its baseline against its recent pace, with every one in a table |
+| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
@@ -177,25 +177,26 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 5 December 2026, without
-  `--noindex`, on `site-data/`: the heaviest board day, 12 August 2026, is
-  523,274 bytes, 26,726 under the limit; the root is 366,727, History 93,411,
-  Baseline 138,716, Languages 65,798, Search 63,292, How it works 71,653, For
-  agents 51,885, the heaviest month's page, November 2026's, 78,626 (#320),
-  and the not-found page 50,592, each far under it. On the board the size tests
-  make up, 316 made-up rows, each description the longest the contract allows
-  (350 characters) and holding characters that escaping lengthens, and each
-  row's reason the longest the site has written, 200 bytes, the heaviest page
-  is 513,626 bytes, 36,374 under the limit. Those rows are invented because no
+  2026 (#184). Measured by `sitework weigh` on 6 December 2026, with formula
+  3's words in (#428), without `--noindex`, on `site-data/`: the heaviest board
+  day, 12 August 2026, is 525,954 bytes, 24,046 under the limit; the root is
+  312,473, History 93,669, Baseline 123,916, Languages 65,707, Search 63,333,
+  How it works 71,632, For agents 51,885, the heaviest month's page, November
+  2026's, 78,626 (#320), and the not-found page 50,592, each far under it. On
+  the board the size tests make up, 316 made-up rows, each description the
+  longest the contract allows (350 characters) and holding characters that
+  escaping lengthens, and each row's reason the longest the site writes for a
+  formula 3 row, 53 bytes, the heaviest page is 522,944 bytes, 27,056 under the
+  limit. Those rows are invented because no
   published board is as long as the contract lets one be, and the test errs
   heavy so that a change is judged by more than the boards there are. A gzipped
   size measured on Windows reads about 2% lower than the workflow's.
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  31,631 on a board with rows, with its filters and opened rows. What an opened
+  34,271 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 580,311 bytes, 83,077 gzipped, for the
+  and figure of it written by the build: 580,323 bytes, 83,088 gzipped, for the
   longest history in `site-data/`, 20 August 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
   Jinja comments, which no page carries. Markup added to a board's row is added
@@ -214,13 +215,14 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 5 December
-  2026 it came to 151,795 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 3,205 under the budget, and a size measured on Windows reads about
+  zlib that packed them, so a change measures it there (#120). On 6 December
+  2026, with formula 3's rows (#428), it came to 152,421 bytes with the zlib-ng
+  that Python 3.14 uses on Windows, 2,579 under the budget, and a size measured
+  on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
-  numbers are drawn to the spread of formula 2's rows to 14 November 2026,
+  numbers are drawn to the spread of formula 3's rows to 29 November 2026,
   which `typical_numbers` in the test gives. The count is formula 2's longest
   board so far, 475 rows, raised by half for boards still to come
   ([AndrewGodlewsky/RisingRepos#122](https://github.com/AndrewGodlewsky/RisingRepos/issues/122)).
@@ -245,9 +247,9 @@ thing on the page looks shows what it does, before anyone tries it.
 
 **The idea.** The definition of a rising repository is a fact about two
 paces, so the site draws it. Every repository on a board is a point: its usual
-pace across, its pace over the last two days up, both on log scales, and "N×
-its usual pace" is a family of parallel diagonals. How far above the dashed
-diagonal of its own pace a repository sits is its score. Around that, the
+pace across, its pace over its last two or three days up, both on log scales,
+and "N× its usual pace" is a family of parallel diagonals. How far above the
+dashed diagonal of its own pace a repository sits is its score. Around that, the
 chrome is a quiet logbook: warm paper and graphite ink in the light theme,
 graphite paper and light ink in the dark, one evergreen pen, amber kept for
 what is new, and a deep red kept for a loss. The dashed line of a
@@ -536,8 +538,11 @@ figure below 0 on the site takes the true minus, a pace that was falling as
 well as a loss, and only a loss takes the red. The
 drawing is the row's own pace against what it gained, on one log scale for
 every row, so that two rows compare: the dashed level of its usual pace, the
-level of its last two days, and the part between in the accent. A screen
-reader hears it in words: "Usual 0.25 a day, then 48 a day".
+level of its recent days, and the part between in the accent. Under formula 3
+its usual pace is what its score divides by, and its recent days are its last
+two or three, three drawn a day wider; under formula 2 it was its baseline,
+over the last two days (#428). A screen reader hears it in words: "Usual 0.25
+a day, then 48 a day".
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it with no
@@ -545,41 +550,90 @@ script, on its reason line:
 
 | The row | Its line | The sum, once opened |
 | --- | --- | --- |
-| Its usual pace was at least the floor of 1 star a day | `+266 above its own trend · 60× its usual pace` | `That multiple is its score: 270 stars ÷ 2 days ÷ its usual 2.25 a day.` |
-| Its usual pace was under the floor | `+157 above its own trend · its usual pace was under 1 star a day` | `Score 79 = 158 stars ÷ 2 days ÷ 1: its usual 0.58 a day counts as 1 star a day.` |
-| It had been losing stars | `+87 in 2 days · it had been losing stars` | `Score 43.5 = 87 stars ÷ 2 days ÷ 1: it lost 4.04 a day before, which counts as 1 star a day.` |
-| The loss rule left a recent day out | `+487 in 1 day · 16× its usual pace` | `That multiple is its score: 487 stars ÷ 1 day ÷ its usual 31.08 a day. A recent day that lost too many stars to be believed is left out.` |
+| Its own pace was above the pace expected of its size | `+452 above its own trend · 15× its usual pace` | `That multiple is its score: 484 new stars ÷ 2 days ÷ its usual 16.05 a day. Its usual pace blends its own 22.5 a day before those 2 days with the lower pace expected of a repository of its size.` |
+| Its own pace was under it | `+95 above its own trend · 74× its usual pace` | `That multiple is its score: 96 new stars ÷ 2 days ÷ its usual 0.65 a day. Its usual pace blends its own 0.29 a day before those 2 days with the higher pace expected of a repository of its size.` |
+| It had no count before its recent days | `+43 above its own trend · 19× its usual pace` | `That multiple is its score: 45 new stars ÷ 2 days ÷ its usual 1.2 a day. It has no count in the 14 days before those 2 days, so its usual pace is the pace expected of a repository of its size.` |
+| It is read over three days, and had stood higher before them | `+123 above its own trend · 15× its usual pace` | `That multiple is its score: 132 new stars ÷ 3 days ÷ its usual 2.91 a day. It is read over 3 days, not 2, since it has no count on one of the 2 days before the board day. It had stood higher in the 14 days before those 3 days, and only its stars above that high are new. Its usual pace blends its own 1.86 a day before those 3 days with the higher pace expected of a repository of its size.` |
 
-`why` in `sitebuild/__init__.py` words both from the numbers the file gives
-the row ([AndrewGodlewsky/RisingRepos#49](https://github.com/AndrewGodlewsky/RisingRepos/issues/49)).
-A multiple of the floor is no multiple of the repository's own pace, so a row
-under the floor gives none, and a row that had been losing stars, or whose
-recent pace keeps one day, gives the stars it gained. A multiple has no cap:
-a row can say `1,286× its usual pace`. It takes one decimal place under 10 and
+`why` in `sitebuild/formula_3.py` words both from the numbers the file gives
+the row ([AndrewGodlewsky/RisingRepos#49](https://github.com/AndrewGodlewsky/RisingRepos/issues/49)),
+by the formula its file names (#428). Under formula 3
+([AndrewGodlewsky/RisingRepos#339](https://github.com/AndrewGodlewsky/RisingRepos/issues/339))
+a row's score is always its recent pace over its usual pace, the file's
+`divided_by`, so every row gives its stars above its own trend, the file's
+`excess`, and its multiple. The sum says what that pace was made of: its own
+pace before its recent days, the file's `baseline`, blended with the pace
+expected of a repository of its size, which the file does not give and the
+site does not work out, since it rests on a count the file does not carry.
+Where the row's `star_history` has no count in the 14 days before its recent
+days, it was held to that pace alone, and the sum says so. A row read over
+three days says why, and one whose count had stood higher in those 14 days
+says that only the stars above that high are new, each from the same counts.
+The site never takes `stars` less `recent_stars` for the count its recent
+days start from, which under formula 3 it is not. A multiple has no cap: a
+row can say `1,286× its usual pace`. It takes one decimal place under 10 and
 none from 10. Every number is rounded half up, as a reader rounds, and parts
 its thousands with commas.
 
+A board day whose file names formula 2, as the files in `site-data/` do until
+RisingRepos publishes every board day again with formula 3, keeps formula 2's
+words, from `sitebuild/formula_2.py`. A usual pace at least the floor of 1
+star a day gives its multiple, as above, its sum counting stars where formula
+3's counts new stars. One under the floor gives no multiple, since a multiple
+of the floor is no multiple of the repository's own pace: its line ends
+`its usual pace was under 1 star a day`, and its sum writes the score out,
+`Score 79 = 158 stars ÷ 2 days ÷ 1`, with what it counts as the floor. One
+that had been losing stars ends `it had been losing stars`, and one whose
+recent pace kept one day, after the loss rule left the other out, gives the
+stars it gained, `+487 in 1 day`, and says so in its sum.
+
+Each formula's words are a module of the same names, `sitebuild/formula_3.py`
+and `sitebuild/formula_2.py`: a row's line, sum, growth, and drawing, its
+usual pace and its own facts, and the words of each part of a page that says
+something else under the other formula. `formula_of` in
+`sitebuild/formulas.py` gives a board the module of the formula its file
+names, and the build, the templates, and the agent copy ask that module, so
+nothing else asks which formula ranked a board. Formula 2's module stays while
+a file in `site-data/` names formula 2, and after that while the owner's tests
+build from made-up boards that name it (#428). Once neither does, it goes,
+with what its docstring names as formula 2's alone outside it: its fixture and
+its tests, its lines in `sitebuild/formulas.py`, its drawing in the script,
+and the stylesheet's `--e`.
+
 With the script, the first opening of a row fetches the board day's
 `history.json` once, and every row of the board then opens on the rest: the
-sum; its facts (its move since the board day before, its multiple, its gains
-over 7 and 30 days, its language, its licence, its star band, when it was
-created and last pushed to, its first board, a name it was listed under
+sum; its facts (its move since the board day before, its multiple, under
+formula 3 its pace for size and the forks it gained over its recent days, its
+gains over 7 and 30 days, its language, its licence, its star band, when it
+was created and last pushed to, its first board, a name it was listed under
 before, how many of the last boards it was on, and its best rank on them); a
-drawing of its stars day by day over the
-last 14 days against the dashed line of its usual pace, with the part of the
-two recent days above its own trend shaded, the shading's edge through the
+drawing of its stars day by day over the 14 days before its recent days and
+over those days, against the dashed line of its usual pace, with the part of
+the recent days above its own trend shaded, the shading's edge through the
 same daily counts as the line (#89), and what it gained named above the
 highest of the line and the dashed line's end, where the tag covers none of
 it, and above the tag of its usual pace where the two would meet; its stars over the last 30 days, from `star_history`, with a gap where a day has no count; its
 last 30 board days, each a link to that board, carrying its rank there; and a
 table of the boards it was on among those, which its caption says: "The
 boards it was on, of the last 30", or fewer on the site's first board days.
-Where the ranking set aside the day before the board day, for a loss too
-large to be believed, and kept the board day, the drawing starts on the board
-day: the line and the dashed line run flat across the day set aside, at the
-count before it, so the kept gain rises from the dashed line, and the note
-under the drawing names the loss. The build tells that day from the counts,
-since the kept day's step is the gain and the other is not (#267).
+Under formula 3 the dashed line ends as far under the board day's count as
+the row's stars above its own trend, so that the shading's height there is
+the file's `excess`: it starts from the count its recent days start from, or,
+for a row whose count had stood higher in the 14 days before them, from that
+high, and the note under the drawing says which (#428). Its shading keeps
+above the dashed line, since only what it gained above that line is its
+excess. The two ends of its axis and the note are the build's words. Under
+formula 2 the drawing covers
+the last 14 days, and its dashed line starts from the count two days before
+the board day. Where that ranking set aside the day before the board day, for
+a loss too large to be believed, and kept the board day, the drawing starts
+on the board day: the line and the dashed line run flat across the day set
+aside, at the count before it, so the kept gain rises from the dashed line,
+and the note under the drawing names the loss. The build tells that day from
+the counts, since the kept day's step is the gain and the other is not
+(#267). Each formula's drawing is a function of its own in the script, and
+`formula`, which the board day's `history.json` names, chooses between them
+(#428).
 On the line of its 30 days, a dot stands on the day it gained the most stars,
 counted only from a day before it that has a count too, and the later of two
 such days (#419). A label in the accent names the gain and the day, "+355 on 5
@@ -800,9 +854,9 @@ day (#376). The page has no control and no script beyond the theme, so it is
 whole with scripts off, and a best rank then leads to the board at its top.
 
 **Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
-placed by its baseline, the stars a day it gained over the twelve days before,
-across, against its recent pace, up, both on log scales, with the diagonals of
-its own pace, dashed, and of 3×, 10×, 100×, and 1,000×. The top ten are in the
+placed by its usual pace across, against its recent pace, up, both on log
+scales, with the diagonals of its own pace, dashed, and of 3×, 10×, 100×, and
+1,000×. The top ten are in the
 accent, and the first five are labelled with their ranks. With the script,
 the ranks' marks are set at the size the chart is drawn (#187): ranks whose
 dots are less than 12 px apart share one mark, and each mark sits beside a dot
@@ -817,8 +871,15 @@ labelled where it leaves the plot, except "own pace" on a phone (#34): there
 the dashed line and the 3× line can leave by the same corner, and the two
 labels printed on top of each other, so below 768 px "own pace" sits beside
 its line, 60% of the way along it, below and to the right of it, where a row
-is only when its recent pace is under its usual one. The axis's title stands
-4 px higher on a phone, clear of the guides' labels on the plot's top edge.
+is only when its recent pace is under its usual one. A label starts just past
+its line's end, or ends at it past 80% across. On the plot's top edge a label
+ends at it only where, started past it, it would pass the plot's edge or meet
+the label to its right on a 360 px phone's plot, about 240 px wide: formula
+3's usual pace has no floor, so its axis can start at 0.1 and span a decade
+more, and the 3× and 10× labels, one ending at its line and the other starting
+at its own, met there (#428). The
+axis's title stands 4 px higher on a phone, clear of the guides' labels on the
+plot's top edge.
 With the script,
 the dot nearest a mouse's pointer names its repository, its rank, its
 baseline, its recent pace, and its growth in a readout, each copied from its
@@ -843,9 +904,17 @@ a single word wider than the column is broken to fit. The line break is
 generated content with empty alternative text, so the link and what a screen
 reader hears still read `owner/name` as one run. From 768 px the owner is in
 the name's own ink and type again, on the name's line. `pace_chart` in
-`sitebuild/__init__.py` places the dots from the file's own numbers: the
-usual pace is the divisor the file gives, and the recent pace its recent
-stars over its recent days.
+`sitebuild/charts.py` places the dots from the file's own numbers: the usual
+pace is the divisor the file gives, and the recent pace its recent stars over
+its recent days. The page's words are those of the formula that ranked the
+newest board (#428). Under formula 3 the usual pace is the repository's own
+pace before its last two or three days blended with the pace expected of its
+size, which has no floor, so the axis starts under 1 star a day where a dot
+does, and the table's column is "Usual, a day". Under formula 2 it was the
+baseline over the twelve days before the last two, or the floor of 1 star a
+day under it, a note under the chart counted the dots on that floor, and the
+column was "Baseline, a day". The readout names the place across by the
+column's name, which the build writes on it.
 
 **How it works.** The page draws how a board is ranked as one flow diagram of
 the checks a repository goes through on a board day, in the order RisingRepos
@@ -856,8 +925,9 @@ something out, an oval for the start and for "On the board", and a dashed edge
 for a way off, and a key along the diagram's foot says so. Each branch is
 labelled YES or NO in small capitals. The spine, its arrows, and the branches
 are in `--text-3`, and the accent marks "On the board" and the path the chosen
-example takes. Four made-up repositories, Breaks out, Fast but steady, Quiet,
-and Too new, are buttons like the filter's: pressing one lights the boxes it
+example takes. Four made-up repositories, Breaks out, Fast but steady, One
+big day, and Just found, are buttons like the filter's: pressing one lights
+the boxes it
 passes through, marks where it stops, and shows its figures above the diagram,
 or beside it from 1,100 px. Each figure's label, in `--text-3`, has a line of
 its own, and its sum the card's width under it, so that no sum breaks across
@@ -869,7 +939,8 @@ worked example before the
 diagram, is lit in the markup with its figures, so the page is whole with
 scripts off, and the buttons show only with them on. The star bands under "Is
 its star band held today?" are the newest board's own, worded as its filter
-words them. Every other check and number is the formula's that
+words them, and so is the band an example on the board falls in. Every other
+check and number is formula 3's, which
 `DESCRIBED_FORMULA` in `sitebuild/__init__.py` names, written into
 `how-it-works.html` by hand from RisingRepos's code, since a board day's file
 brings none of the formula's rules. So when RisingRepos raises the formula's
@@ -1129,7 +1200,9 @@ board's foot share. The script's parts are `theme.js`, `old-board.js`,
 `how-it-works.js`, and `not-found.js`. The Python generator is split across
 `sitebuild/paths.py`, `sitebuild/formatting.py`, `sitebuild/history.py`, and
 `sitebuild/charts.py`,
-all re-exported from `sitebuild/__init__.py` (#252). `PAGES` in
+all re-exported from `sitebuild/__init__.py` (#252), and
+`sitebuild/formula_3.py` and `sitebuild/formula_2.py` word a board by the
+formula that ranked it, which `sitebuild/formulas.py` chooses (#428). `PAGES` in
 `sitebuild/paths.py` (re-exported in `sitebuild/__init__.py`) lists each page
 the build writes, with its template.
 
@@ -1191,11 +1264,24 @@ against the schema shipped with it before it writes a page:
   board whose file lacks them names no state and no hold, and says of its
   partial days what it said before them.
 - `formula_version` (RisingRepos#47) is optional to the pages in the same
-  way, and a file that lacks it gets no line naming the formula.
+  way, and a file that lacks it gets no line naming the formula. Each board's
+  rows, its Baseline page when it is the newest, and its agent copy are worded
+  by the formula its own file names: formula 3 from version 3 on, and formula
+  2 below it or with none (`formula_of` in `sitebuild/formulas.py`, #428).
+  RisingRepos publishes every board day again with formula 3 in one commit,
+  and until then `site-data/` holds formula 2's files, so a page never words a
+  board by a formula that did not rank it. How it works describes one formula
+  alone, `DESCRIBED_FORMULA`, and says so when the newest board's is another.
 - The seven figures behind a row's score (AndrewGodlewsky/RisingRepos#49),
   `baseline`, `divided_by`, `excess`, `recent_days`, `recent_stars`,
   `days_left_out`, and `score` itself, are optional the same way: a board whose rows lack them builds with no reason on any row.
   A site built before the pages read them builds the newer files too.
+- `pace_for_size` and `recent_forks`, which RisingRepos added with formula 3
+  (AndrewGodlewsky/RisingRepos#339), are read only from a formula 3 board's
+  rows, whose files always carry them: an opened row gives them among its
+  facts. A board is ordered by `pace_for_size`, and the site keeps the file's
+  order, as it always has. Formula 2's files lack both, and their schema, which
+  ships with them, does not name them.
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`
@@ -1228,16 +1314,32 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `0fd590ccbb8fb9087cfd4cdabf1f09fa6ce948c9`, whose schema
+RisingRepos commit `c753406e2eb471c34b40bff0e66e8c2ee0c9c360`, whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking
-lacked. It also carries the fields added for the redesign (above). Its newest
-board is held and its older one empty, so the tests
-render both.
+lacked. It also carries the fields added for the redesign (above), and
+formula 3's pace for size and forks gained. Both its board days were ranked
+by formula 3. Its newest board is held and its
+older one empty, so the tests render both. Its newest board's five rows hold
+each kind of row formula 3 gives the page to word: a long history, a
+repository with no count before its recent days, one read over three days,
+and two whose count had stood higher before them (#428). A test of how a
+formula 2 row is worded builds from `tests/fixtures/formula-2/daily.json`,
+that board day as the example gave it under formula 2, with the schema
+without formula 3's fields, as `site-data/` holds its files until they are
+published again.
 A change to the contract
 reaches it, and that test, by a pull request here.
 `.gitattributes` keeps git from changing the line endings of either copy.
+
+Two more files in `tests/fixtures/` keep what a few tests need of real boards,
+copied from formula 2's files on 6 December 2026, since a change of formula
+publishes every board day again and ranks other rows on it:
+`paces-of-november.json`, the numbers of each row of 25 and 26 November 2026,
+for the ranks' marks on Baseline's chart, and `languages-of-november.json`,
+the language of each row of the 30 boards to 29 November, for the counts and
+the leaders on Languages (#428).
 
 ## The workflow
 
@@ -1562,7 +1664,7 @@ evals/site/         the site eval, its limits, and its accepted numbers, which .
 sitework/           the feature workflow's scripts: python -m sitework <command>
 owner_tests/        the owner's tests: what a reader can do on the site, driven through a real browser
 tests/              the agents' tests
-  fixtures/         the data contract's example, which the tests build from
+  fixtures/         the data contract's example, which the tests build from, and what a few tests keep of real boards
   run_page_script.js  runs a built page's script under Node, with the clock passed in, for test_old_board.py
 .claude/agents/     the types of the feedback loop's three fresh agents, each with only the tools its work uses
 .github/workflows/  the workflows

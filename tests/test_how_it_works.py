@@ -4,7 +4,8 @@ The page explained the ranking in six sections of prose, which gave the checks o
 them. The owner asked for the flow diagram of the issue in their place: every check of formula 2 in that order, each
 with its way off the board, the star bands the newest board's file states, a key, and four made-up repositories whose
 paths the reader can light. The title block, which names the formula, and "The type", which links to the fonts'
-licence, stay as they were.
+licence, stay as they were. Since #428 the diagram, its four examples, and its answers are formula 3's, each check and
+figure from RisingRepos's scoring.py and boards.py (AndrewGodlewsky/RisingRepos#339).
 
 `TheDiagram` reads the built markup. The rest open the page in the Chrome the machine already has, through
 Playwright, as `tests/test_day_bar.py` does, since where a part sits and what the script lights only a browser can
@@ -53,26 +54,25 @@ ORDER = [
     ("answer", "no"),
     ("off", "No score today"),
     ("answer", "yes"),
-    ("check", "And two days before it?"),
-    ("answer", "no"),
-    ("off", "No score today"),
-    ("answer", "yes"),
-    ("check", "Was it first counted 14 or more days before?"),
-    ("answer", "no"),
-    ("off", "Too new: no score yet"),
-    ("answer", "yes"),
-    ("step", "Set large losses aside"),
-    ("check", "Are enough days left?"),
+    ("check", "And on two of the three days before it?"),
     ("answer", "no"),
     ("off", "No score today"),
     ("answer", "yes"),
     ("stage", "3 · Is it rising?"),
     ("step", "Work out its score"),
+    ("check", "Has it 20 new stars or more?"),
+    ("answer", "no"),
+    ("off", "Not rising"),
+    ("answer", "yes"),
+    ("check", "Did each step bring a fifth of the gain?"),
+    ("answer", "no"),
+    ("off", "Not rising"),
+    ("answer", "yes"),
     ("check", "Is the score 3 or more?"),
     ("answer", "no"),
     ("off", "Not rising"),
     ("answer", "yes"),
-    ("check", "Is it far enough above its own trend?"),
+    ("check", "Did it gain a fork?"),
     ("answer", "no"),
     ("off", "Not rising"),
     ("answer", "yes"),
@@ -83,17 +83,22 @@ ORDER = [
     ("answer", "no"),
     ("finish", "On the board"),
 ]
-"""The diagram as the issue lists it, top to bottom: each stage, each check and step, each way off the board, and the
-word on each branch. A check's way off is NO and its way on YES, but for the held band, whose way off is YES."""
+"""The diagram top to bottom, in the order formula 3 makes its checks (#428): each stage, each check and step, each way
+off the board, and the word on each branch. A check's way off is NO and its way on YES, but for the held band, whose
+way off is YES. Formula 3 needs no history before a repository's last three counts, sets no loss aside, and checks
+its new stars, its two steps, its score, and a fork gained."""
 
 PATHS = {
-    "Breaks out": ["followed", "today", "twoback", "history", "losses", "enough", "score", "three", "above", "held"],
-    "Fast but steady": ["followed", "today", "twoback", "history", "losses", "enough", "score", "three"],
-    "Quiet": ["followed", "today", "twoback", "history", "losses", "enough", "score", "three", "above"],
-    "Too new": ["followed", "today", "twoback", "history"],
+    "Breaks out": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held"],
+    "Fast but steady": ["followed", "today", "recent", "score", "twenty", "steps", "three"],
+    "One big day": ["followed", "today", "recent", "score", "twenty", "steps"],
+    "Just found": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held"],
 }
-"""The boxes each example passes through, as the issue's source lights them. Breaks out goes on to "On the board"; each
-other example stops at its last box, at that check's way off."""
+"""The boxes each example passes through. Breaks out and Just found go on to "On the board"; each other example stops
+at its last box, at that check's way off."""
+
+ON_THE_BOARD = ("Breaks out", "Just found")
+"""The examples whose path ends on the board."""
 
 SEEN = """flow => {
   const box = element => element.getBoundingClientRect();
@@ -251,31 +256,55 @@ class TheDiagram(BuildTest):
                 seen.append(("finish", element.text()))
         self.assertEqual(seen, ORDER)
 
-    def test_each_box_states_formula_2s_rule_in_the_issues_figures(self):
+    def test_each_box_states_formula_3s_rule_with_its_numbers(self):
+        """Each number as RisingRepos's scoring.py gives it (AndrewGodlewsky/RisingRepos#339): two recent days or three,
+        an earlier high and an own pace that reach 14 days before them, a pace for its size of 1 star a day and one more
+        for each 1,000 stars weighed as 7 days, 20 new stars, a fifth of the gain in each step, a score of 3, a fork,
+        and the order by recent pace over the stars to the power 0.75 (#428)."""
         text = self.flow(self.page()).text()
         for words in (
             "every repository it has seen at 200 stars or more, the star floor",
-            "If that day's snapshot was partial or missing, the board counts it among the unranked.",
-            "15 days of counts in all. A day it was missed in between does not reset this.",
-            "lost more than 150 stars, or 3% of its stars if that is more, is taken as bad data and left out of both"
-            " paces. A gain of any size always counts.",
-            "At least 1 of the 2 recent days, and 7 of the 12 before them.",
-            "recent pace stars in the 2 recent days ÷ 2",
-            "usual pace stars in the 12 days before ÷ 12",
-            "score recent pace ÷ usual pace, taken as at least 1",
+            "two days, or three when it has no count on one of the two days before the board day",
+            "If a day it was missed had a partial or missing snapshot, the board counts it among the unranked.",
+            "new stars stars on the board day above its highest count from 14 days before its recent days to their"
+            " start",
+            "recent pace new stars ÷ its recent days",
+            "own pace stars a day from its first count in those 14 days to the start of its recent days, or 0 if it"
+            " gained none",
+            "for its size 1 star a day, and 1 more for each 1,000 stars when its recent days begin",
+            "usual pace (own pace × the days it covers + for its size × 7) ÷ (those days + 7)",
+            "score recent pace ÷ usual pace",
+            "with no count in those 14 days, it is held to its size alone",
+            "Has it 20 new stars or more?",
+            "Each of its two steps gained at least a fifth of what its recent days gained",
             "Is the score 3 or more?",
-            "(recent pace − usual pace) × 2",
-            "under 1,000 stars 10 1,000 to 9,999 20 10,000 and up 50",
+            "Where its own pace covers all 14 days, steady growth scores well under 3, however fast it is.",
+            "At least one over its recent days.",
             "A band is held only when the board day's own snapshot was partial and missed counts in that band.",
-            "Ranked by score, highest first, with ties going by GitHub id. A board has no set length",
+            "Ordered by pace for size, highest first: its recent pace ÷ its stars when its recent days begin, to the"
+            " power 0.75",
+            "Ties go by GitHub id. A board has no set length",
         ):
             with self.subTest(words):
                 self.assertIn(words, text)
 
-    def test_it_words_the_stars_above_the_usual_pace_as_above_its_own_trend_and_never_as_excess(self):
+    def test_it_states_no_rule_of_formula_2_that_formula_3_does_not_have(self):
+        """No loss set aside, no 15 days of counts, no twelve-day baseline, no floor under it, no least excess by size,
+        and no order by score (#428)."""
         text = self.page().one("main").text()
-        self.assertIn("Is it far enough above its own trend?", text)
-        self.assertIn("Above its own trend (260 − 30) × 2 = 460, needs 20", text)
+        for words in (
+            "bad data",
+            "15 days",
+            "12 days",
+            "twelve",
+            "floor of 1",
+            "taken as at least 1",
+            "far enough above its own trend",
+            "Ranked by score",
+            "by its score",
+        ):
+            with self.subTest(words):
+                self.assertNotIn(words, text)
         self.assertNotIn("excess", text.lower())
 
     def test_the_star_bands_it_lists_are_the_newest_boards_own_worded_as_its_filter_words_them(self):
@@ -370,7 +399,7 @@ class TheDiagramOnScreen(unittest.TestCase):
     def test_with_scripts_off_the_sentence_on_the_examples_is_not_shown(self):
         context, page = open_page(DESKTOP, scripts=False)
         try:
-            sentence = page.get_by_text("Each assumes a count every day, no large loss, and a complete snapshot.")
+            sentence = page.get_by_text("Each assumes a count on every day it was followed, and a complete snapshot.")
             self.assertEqual(sentence.count(), 1)
             self.assertFalse(sentence.is_visible())
         finally:
@@ -440,7 +469,7 @@ class TheFigures(unittest.TestCase):
                 self.assertAlmostEqual(box["right"], whole["right"], delta=1, msg="the figure is not the card's width")
 
     def test_the_words_after_a_sums_comma_stand_at_the_right_end_of_its_line_in_the_second_ink(self):
-        """The rule a sum is held to, "3 or more", "needs 20", "not held", or "so the floor of 1", stands at the right
+        """The rule a sum is held to, "3 or more", "needs 20", "not held", or "its size alone", stands at the right
         end of the sum's line, or of the line under it where the two do not fit side by side, apart from the sum and
         in `--text-2`, while the sum stays in the ink."""
         rules = 0
@@ -495,68 +524,70 @@ class TheExamples(unittest.TestCase):
                 self.assertIn(words, text)
 
     def test_when_the_page_opens_breaks_out_is_chosen_its_path_lit_to_on_the_board_and_its_figures_shown(self):
+        """Its figures by formula 3's rules: 3,680 stars when its last two days began, a pace of 1 + 3.68 for its size
+        weighed as 7 days against its own 30 a day over 14, its 520 new stars over 2 days against that, and its pace
+        for size, 260 over 3,680 to the power 0.75, which is 472.48 (#428)."""
         self.assert_chosen(
             "Breaks out",
             [
                 "4,200 stars",
-                "30 a day for 12 days, then 520 in two",
-                "360 ÷ 12 = 30",
-                "520 ÷ 2 = 260",
-                "260 ÷ 30 = 8.67",
-                "(260 − 30) × 2 = 460, needs 20",
+                "30 a day for 14 days, then 240 and 280, and 4 forks",
+                "1 + 3,680 ÷ 1,000 = 4.68",
+                "(30 × 14 + 4.68 × 7) ÷ 21 = 21.56",
+                "520 ÷ 2 ÷ 21.56 = 12.06, 3 or more",
                 "3k–10k, not held",
                 "On the board",
+                "260 ÷ 3,680 to the power 0.75 = 0.55",
             ],
             None,
         )
 
     def test_fast_but_steady_lights_its_path_to_the_score_of_3_and_stops_there_not_rising(self):
+        """(400 × 14 + 52.1 × 7) ÷ 21 is 284.03, and 450 over it is 1.58 (#428)."""
         self.choose("Fast but steady")
         self.assert_chosen(
             "Fast but steady",
             [
                 "52,000 stars",
-                "400 a day for 12 days, then 900 in two",
-                "4,800 ÷ 12 = 400",
-                "900 ÷ 2 = 450",
-                "450 ÷ 400 = 1.13, under 3",
+                "400 a day for 14 days, then 450 on each of its last two",
+                "1 + 51,100 ÷ 1,000 = 52.1",
+                "(400 × 14 + 52.1 × 7) ÷ 21 = 284.03",
+                "900 ÷ 2 ÷ 284.03 = 1.58, under 3",
                 "Not rising",
             ],
             "three",
         )
 
-    def test_quiet_lights_its_path_to_above_its_own_trend_and_stops_there_not_rising(self):
-        self.choose("Quiet")
+    def test_one_big_day_lights_its_path_to_the_two_steps_and_stops_there_not_rising(self):
+        """Its first step brought 4 of its 600, under the fifth, 120, that each step needs (#428)."""
+        self.choose("One big day")
         self.assert_chosen(
-            "Quiet",
-            [
-                "640 stars",
-                "3 stars in 12 days, then 8 in two",
-                "0.25 a day, so the floor of 1",
-                "8 ÷ 2 = 4",
-                "4.00",
-                "(4 − 0.25) × 2 = 7.5, needs 10",
-                "Not rising",
-            ],
-            "above",
+            "One big day",
+            ["1,800 stars", "4 + 596 = 600, needs 20", "4 and 596, 4 is under a fifth of 600", "Not rising"],
+            "steps",
         )
 
-    def test_too_new_lights_its_path_to_first_counted_14_days_before_and_stops_there(self):
-        self.choose("Too new")
+    def test_just_found_is_held_to_the_pace_for_its_size_alone_and_goes_on_to_the_board(self):
+        """First counted two days before the board day, it has no own pace, so its usual pace is 1 + 300 ÷ 1,000; its
+        score 60 over 1.3 is 46.15, and its pace for size 60 over 300 to the power 0.75, 72.08, is 0.83 (#428)."""
+        self.choose("Just found")
         self.assert_chosen(
-            "Too new",
+            "Just found",
             [
-                "First counted 9 days before the board day",
-                "10 days, of the 15 a score needs",
-                "1,200 stars",
-                "No score yet",
+                "First counted two days before the board day, at 300 stars",
+                "It gained 50, then 70, and 3 forks",
+                "1 + 300 ÷ 1,000 = 1.3, its size alone",
+                "120 ÷ 2 ÷ 1.3 = 46.15, 3 or more",
+                "200–1k, not held",
+                "On the board",
+                "60 ÷ 300 to the power 0.75 = 0.83",
             ],
-            "history",
+            None,
         )
 
     def test_choosing_breaks_out_again_puts_the_page_back_as_it_opened(self):
         opened = self.page.locator(".flow").evaluate(LIT)
-        self.choose("Quiet")
+        self.choose("One big day")
         self.choose("Breaks out")
         self.assertEqual(self.page.locator(".flow").evaluate(LIT), opened)
         self.assertEqual(opened["marked"], [])

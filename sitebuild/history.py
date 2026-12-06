@@ -1,22 +1,20 @@
 """Cross-board history, star bands, opened-row facts and history.json, and History's calendar (#252)."""
 
 from datetime import date, timedelta
+from types import ModuleType
 from typing import NamedTuple
 
 from sitebuild.formatting import (
     day_name,
     figure,
     gained,
-    growth,
     licence_label,
     per_day,
     per_day_class,
-    rounded,
     short_date,
     signed,
-    times,
-    why,
 )
+from sitebuild.formulas import formula_of
 
 HISTORY_WINDOW = 30
 """How many board days the expanded row's chart covers, its own board included."""
@@ -221,17 +219,26 @@ class History:
 
 
 def facts(
-    row: dict, on: list[list], days: list[str], first: str, was: str | None, about: bool, bands: list[Band]
+    row: dict,
+    on: list[list],
+    days: list[str],
+    first: str,
+    was: str | None,
+    about: bool,
+    bands: list[Band],
+    formula: ModuleType,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. `on` is the
     row's entries in its history and `days` the board days they are placed in; `first` is the first board that listed
     it and `was` its earlier name, as `History` finds them; `about` says whether the board gives a licence, creation, or
-    last push for any row, and `bands` are the board's star bands."""
+    last push for any row, `bands` are the board's star bands, and `formula` is the module of the formula that ranked
+    the board, whose own facts follow the row's multiple (#428)."""
     told = []
     if "score" in row:
-        grew = growth(row)
+        grew = formula.growth(row)
         told.append(["Multiple", grew["multiple"] or "None: " + grew["note"]])
+        told += formula.extra_facts(row)
     if "star_history" in row:
         for count, name in ((7, "gained_7_days"), (30, "gained_30_days")):
             gain = row.get(name)
@@ -251,35 +258,6 @@ def facts(
     told.append([f"On the last {len(days)} boards", f"{len(on)} of {len(days)}"])
     told.append(["Best rank in them", str(min(entry[1] for entry in on))])
     return told
-
-
-def drawing_words(row: dict) -> tuple[list, list[str]]:
-    """What an opened row's drawing of its own pace against what it gained is drawn from and labelled with: the numbers
-    its lines take, [its baseline a day, to two places, its recent stars, its recent days], and its words, [the label at
-    the end of what it gained, the label at the end of its own pace, the label of its usual pace, and the whole of it
-    in a sentence for a screen reader]. Its first label is the first half of the row's line, from `why`: a row whose
-    recent pace kept one day, or that had been losing stars, is not above its own trend, so it gives what it gained.
-    Every figure takes its sign as `figure` and `signed` give it.
-
-    A row whose recent pace kept one day, the board day, adds a fifth word: the clause the note under the drawing
-    adds, which names the loss of the day before that the ranking set aside, and tells the script to draw from the
-    board day (#267). The file does not say which day was kept, but its counts do: one of the two recent steps is
-    the gain, so where the day before's step is not, that day was set aside. Where it is, the drawing is as it was."""
-    baseline = float(rounded(row["baseline"], 2))
-    gained_stars, days = row["recent_stars"], row["recent_days"]
-    reason = why(row)
-    usual, own = figure(baseline, 2), times(days * baseline)
-    sentence = (
-        f"Over the 12 days before, its usual pace was {usual} stars a day. Over "
-        f"{'the day kept' if days == 1 else 'the last 2 days'} it gained {figure(gained_stars, 0)}, where its own pace "
-        f"would have given {own}" + (f": {reason['above']} above its own trend." if reason["above"] else ".")
-    )
-    words = [reason["gained"], f"At its own pace: {signed(own)}", f"Usual pace, {usual} a day", sentence]
-    counts = row.get("star_history")
-    if days == 1 and counts and counts[29] - counts[28] != gained_stars:
-        loss = figure(counts[28] - counts[29], 0)
-        words.append(f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it.")
-    return [baseline, gained_stars, days], words
 
 
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
@@ -379,17 +357,22 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
     entry for each of those board days whose board listed the row: [the day's place in `days`, its rank, its total
     stars, its stars a day over its recent days, the class that colours those (AndrewGodlewsky/RisingRepos#199), and
     its multiple], each figure as the board writes it and '—' where that board gave none. A day it was off the board has
-    no entry, so the strip leaves it quiet, never a zero. Each row gives its `facts`, as `facts` words them, and a row
-    with a score gives `sum`, the sum behind its reason, and `pace` and `said`, the numbers and the words of its
-    drawing, from `drawing_words`. A row whose repository was on a board older than the first of `days` gives
-    `before`, the line under its table that says how many, the first, and its best rank on any board, from
-    `before_words`, since the table lists those board days alone (#221). From a file that carries them (RisingRepos#193
+    no entry, so the strip leaves it quiet, never a zero. Each figure is worded by the formula that ranked its own
+    board (#428). Each row gives its `facts`, as `facts` words them, and a row with a score gives `sum`, the sum behind
+    its reason, and the numbers and the words of its drawing, from its formula's `drawing_words`, as `pace` and `said`.
+    `formula` names that formula, the version of the module `formulas.formula_of` gave the board, so that the script
+    draws each row's drawing as that formula does and never tells it from the numbers themselves (#428). A row whose
+    repository was on a board older than the first of `days` gives `before`, the line under its table that says how
+    many, the first, and its best rank on any board, from `before_words`, since the table lists those board days
+    alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
     none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
     A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309)."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
+    formulas = [formula_of(boards[at]) for at in span]
+    formula = formulas[-1]
     about = any(name in row for row in boards[number]["rows"] for name in ABOUT)
     bands = bands_of(boards[number])
     marks = history.rows(number)["marks"]
@@ -410,13 +393,13 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
                         f"{seen['stars']:,}",
                         per_day(seen),
                         per_day_class(seen).strip(),
-                        growth(seen)["multiple"] or "—",
+                        formulas[place].growth(seen)["multiple"] or "—",
                     ]
                 )
             else:
                 on.append([place, seen["rank"], f"{seen['stars']:,}", "—", "nil", "—"])
         first = boards[history.first[row["github_id"]]]["board_day"]
-        told = facts(row, on, days, first, history.was(number, row), about, bands)
+        told = facts(row, on, days, first, history.was(number, row), about, bands, formula)
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)
         entry = {"on": on, "facts": [move, *told] if move else told}
@@ -425,8 +408,8 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
             best = min([rank for _, rank in older] + [seen[1] for seen in on])
             entry["before"] = before_words(older, days[0], best)
         if "score" in row:
-            entry["sum"] = why(row)["detail"]
-            entry["pace"], entry["said"] = drawing_words(row)
+            entry["sum"] = formula.why(row)["detail"]
+            entry["pace"], entry["said"] = formula.drawing_words(row)
         if "star_history" in row:
             entry["stars"] = row["star_history"]
             month = month_words(row["star_history"], days[-1])
@@ -436,7 +419,12 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
             if best:
                 entry["best"] = best
         rows.append(entry)
-    return {"days": days, "dates": [[short_date(day), day_name(day)] for day in days], "rows": rows}
+    return {
+        "formula": formula.VERSION,
+        "days": days,
+        "dates": [[short_date(day), day_name(day)] for day in days],
+        "rows": rows,
+    }
 
 
 def calendar(boards: list[dict], history: History) -> list[dict]:

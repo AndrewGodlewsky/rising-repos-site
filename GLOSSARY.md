@@ -13,8 +13,10 @@ and its documents. Write an issue, a plan, a comment, or a name in them.
 ### What a board says
 
 **Rising**:
-Gaining stars faster than the repository's own baseline predicts, over the
-last one or two days.
+Gaining stars faster than the repository's usual pace predicts: under formula
+3, at three times it or more over its last two or three days, with at least
+20 new stars, each of its two steps bringing a fifth of its gain, and a fork
+gained; under formula 2, over the last one or two days.
 _Avoid_: trending (GitHub's own list), hot, spiking
 
 **Board**:
@@ -51,30 +53,59 @@ _Avoid_: score, position
 
 **Score**:
 The number RisingRepos's formula gives a repository for a board day: its
-recent pace as a multiple of its baseline, or of the floor when its baseline
-is under that. A board is ranked by it, highest first, and the site works out
-none.
+recent pace as a multiple of its usual pace. A repository needs 3 or more to
+be on a board. Under formula 3 a board is ordered by pace for size; under
+formula 2 the usual pace was the baseline or the floor, and a board was
+ranked by the score, highest first. The site works out none.
 _Avoid_: rank, rating
 
 **Baseline**:
-A repository's own settled pace, in stars a day, which a rise is measured
-against. A page words it as "its usual pace" and "its own trend". It is also
-the name of the page that charts each repository on the newest board by it.
+A repository's own pace before its recent days, in stars a day. Under formula
+2 it was its usual pace; under formula 3 its usual pace blends it with the pace
+expected of a repository of its size. It is also the name of the page that
+charts each repository on the newest board by its usual pace.
 _Avoid_: average, trend line
 
+**Usual pace**:
+What a repository's recent pace is divided by to give its score, which the
+file names `divided_by`: under formula 3 its baseline, weighed by the days it
+covers, averaged with the pace expected of a repository of its size, weighed
+as 7 days; under formula 2 its baseline, or the floor under it. A page words
+it as "its usual pace" and "its own trend".
+_Avoid_: prior, expected pace
+
 **Recent pace**:
-The stars a day a repository gained over the two days that end on the board
-day, or over one of them when the loss rule left the other out.
+The stars a day a repository gained over its recent days, which end on the
+board day. Under formula 3 they are its new stars over its last two days, or
+three when it has no count on one of the two days before the board day; under
+formula 2, its stars over the last two, or one of them when the loss rule left
+the other out.
 _Avoid_: momentum, velocity
 
+**New stars**:
+Under formula 3, a repository's stars on the board day above its highest count
+in the 14 days before its recent days, so that stars that come back after a
+loss do not count as gained again. Not the New mark, which is said of a
+repository.
+_Avoid_: gain (every star gained, counted from the day before)
+
+**Pace for size**:
+Formula 3's order of a board: a repository's recent pace over its stars when
+its recent days begin, to the power 0.75, so that a small repository's gain
+counts for more than the same gain of a large one. A board lists the highest
+first.
+_Avoid_: rank (the place it gives), normalised pace
+
 **Floor**:
-The least a baseline counts as when a score divides by it: 1 star a day.
+Under formula 2, the least a baseline counted as when a score divided by it: 1
+star a day. Formula 3 has none.
 _Avoid_: minimum, clamp, star floor (the fewest stars a repository needs to
 be followed at all, where the lowest star band starts)
 
 **Excess**:
-The stars a repository gained above its baseline over the recent days. A page
-words it as "above its own trend".
+The stars a repository gained over its recent days above what its usual pace
+would have brought, under formula 3 counting new stars alone. A page words it
+as "above its own trend".
 _Avoid_: surplus, gain (every star gained, not only those above the baseline)
 
 **Gain**:
@@ -89,9 +120,9 @@ A gain below 0.
 _Avoid_: drop, decline
 
 **Loss rule**:
-The formula's rule that takes a day on which a repository lost too many stars
-to be believed as bad data, and leaves that day out of both paces. No gain is
-ever left out.
+Formula 2's rule that took a day on which a repository lost too many stars to
+be believed as bad data, and left that day out of both paces. No gain was ever
+left out. Formula 3 has none: it counts new stars instead.
 _Avoid_: filter, outlier rule
 
 **Star band**:
