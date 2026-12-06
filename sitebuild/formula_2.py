@@ -11,6 +11,12 @@ fixture, tests/fixtures/formula-2/, the helpers of tests/helpers.py that build f
 it or ask this module; its lines in sitebuild/formulas.py; its drawing of an opened row, `drawing` in
 templates/js/opened-row.js, and the choice of it where a row is opened; and `--e` in templates/css/board.css, where
 the recent run of a row that kept one day ends, which only its rows set.
+
+Four more places serve only a row with no multiple or a chart with a floor, which formula 3 never gives, and go
+then too, so that `growth` is left a plain multiple: the words after `grew["multiple"] or` in sitebuild/history.py;
+in templates/baseline.html, the `or "—"` of the table's Growth cell and the caption that `floor_note` fills, with
+sitebuild/formula_3.py's `floor_note`, which is there only to leave it empty; and the `if pace.multiple` of
+templates/board.html, with the stylesheet's note at `td.pc[data-m]` that the mark is left off under the floor.
 """
 
 from sitebuild.formatting import figure, rounded, signed, times
