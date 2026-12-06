@@ -593,10 +593,12 @@ usual pace and its own facts, and the words of each part of a page that says
 something else under the other formula. `formula_of` in
 `sitebuild/formulas.py` gives a board the module of the formula its file
 names, and the build, the templates, and the agent copy ask that module, so
-nothing else asks which formula ranked a board. Once no file names formula 2,
-its module goes, with what its docstring names as formula 2's alone outside
-it: its fixture and its tests, its lines in `sitebuild/formulas.py`, its
-drawing in the script, and the stylesheet's `--e`.
+nothing else asks which formula ranked a board. Formula 2's module stays while
+a file in `site-data/` names formula 2, and after that while the owner's tests
+build from made-up boards that name it (#428). Once neither does, it goes,
+with what its docstring names as formula 2's alone outside it: its fixture and
+its tests, its lines in `sitebuild/formulas.py`, its drawing in the script,
+and the stylesheet's `--e`.
 
 With the script, the first opening of a row fetches the board day's
 `history.json` once, and every row of the board then opens on the rest: the

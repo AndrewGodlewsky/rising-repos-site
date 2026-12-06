@@ -1,16 +1,22 @@
 """Formula 2's words: for a row, and for each part of a page that says something else under another formula, kept while
-site-data/ holds board days that formula 2 ranked (#428).
+site-data/ holds board days that formula 2 ranked, and after that while the owner's tests build the site from made-up
+boards that name formula 2 (#428).
 
 AndrewGodlewsky/RisingRepos#339 replaced formula 2 with formula 3, and RisingRepos then publishes every board day
 again, ranked by formula 3, in one commit. Until that commit lands, a board day's file names formula 2, and
 `formulas.formula_of` gives its board this module, whose names are sitebuild/formula_3.py's: its rows and its pages
 are worded here exactly as the site worded them before formula 3.
 
-Once no file in site-data/ names formula 2, this module goes, and with it what is formula 2's alone outside it: its
-fixture, tests/fixtures/formula-2/, the helpers of tests/helpers.py that build from it, and the tests that build from
-it or ask this module; its lines in sitebuild/formulas.py; its drawing of an opened row, `drawing` in
-templates/js/opened-row.js, and the choice of it where a row is opened; and `--e` in templates/css/board.css, where
-the recent run of a row that kept one day ends, which only its rows set.
+That commit does not free this module. The boards that owner_tests/made_up.py makes up name formula 2, and their rows
+have neither `pace_for_size` nor `recent_forks`, which formula 3's words read, so without this module the owner's
+tests have no site to build. It goes only once no file in site-data/ names formula 2 and the owner has made those
+boards formula 3's. With it goes what is formula 2's alone outside it: its fixture, tests/fixtures/formula-2/, the
+helpers of tests/helpers.py that build from it, and the tests that build from it or ask this module; its lines in
+sitebuild/formulas.py; its drawing of an opened row, `drawing` in templates/js/opened-row.js, and the choice of it
+where a row is opened; and `--e` in templates/css/board.css, where the recent run of a row that kept one day ends,
+which only its rows set. In the owner's tests, which change only by the owner's leave, two things change at that same
+time: the rows that owner_tests/made_up.py makes up, and owner_tests/contract/, the two schemas those rows are checked
+against.
 
 Four more places serve only a row with no multiple or a chart with a floor, which formula 3 never gives, and go
 then too, so that `growth` is left a plain multiple: the words after `grew["multiple"] or` in sitebuild/history.py;
