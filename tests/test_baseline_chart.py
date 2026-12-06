@@ -42,13 +42,6 @@ CELLS = """() => [...document.querySelectorAll('.numbers tbody tr')].map(row => 
 """The words of each of the table's lines, cell by cell: rank, name, baseline, recent pace, growth."""
 
 
-def published_rows(rows: list[dict]) -> list[dict]:
-    """Rows of a board day that site-data/ holds, each with `archived` as the contract's example gives it since
-    AndrewGodlewsky/RisingRepos#61: a publish of that contract writes every board day again, with null for a row from
-    before the new collector, which site-data/ has not had yet."""
-    return [{"archived": None, **row} for row in rows]
-
-
 class ChartTest(BuildTest):
     def baseline(self, browser, width: int, touch: bool, scripts: bool = True, height: int = 900, init: str = ""):
         """Baseline, on a screen `width` pixels wide, with or without a touch screen, once its type is in, and the
@@ -561,7 +554,7 @@ class TheRanksMarks(ChartTest):
             rows = (
                 self.guide_rows()
                 if day == GUIDE
-                else published_rows(read_json(ROOT / "site-data" / "boards" / "days" / day / "daily.json")["rows"])
+                else read_json(ROOT / "site-data" / "boards" / "days" / day / "daily.json")["rows"]
             )
             self.write_board({**read_json(self.board_file()), "rows": rows})
             with self.run_chart() as browser:
@@ -626,9 +619,7 @@ class TheRanksMarks(ChartTest):
         self.write_board(
             {
                 **read_json(self.board_file()),
-                "rows": published_rows(
-                    read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"]
-                ),
+                "rows": read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"],
             }
         )
         with self.run_chart() as browser:
@@ -692,7 +683,7 @@ class WithoutTheScript(ChartTest):
         level with it."""
         self.setUp()
         self.formula_2_boards()  # 25 November's rows are formula 2's (#428)
-        rows = published_rows(read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"])
+        rows = read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"]
         self.write_board({**read_json(self.board_file()), "rows": rows})
         with self.run_chart() as browser:
             for width, height, touch in SIZES:

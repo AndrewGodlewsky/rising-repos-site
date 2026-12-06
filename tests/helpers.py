@@ -24,9 +24,9 @@ reads it when no folder is given, and tests/test_published_boards.py, whose chec
 
 FORMULA_2 = ROOT / "tests" / "fixtures" / "formula-2" / "daily.json"
 """The example's newest board day, 2026-11-09, as the data contract gave it while formula 2 ranked the boards: its
-five rows with formula 2's numbers and the star histories those numbers came from, and the archived field of
-AndrewGodlewsky/RisingRepos#61. site-data/ holds formula 2's files until RisingRepos publishes every board day again
-with formula 3 (AndrewGodlewsky/RisingRepos#339), so a test of how a formula 2 row is worded builds from it (#428)."""
+five rows with formula 2's numbers and the star histories those numbers came from. site-data/ holds formula 2's files
+until RisingRepos publishes every board day again with formula 3 (AndrewGodlewsky/RisingRepos#339), so a test of how
+a formula 2 row is worded builds from it (#428)."""
 
 FORMULA_3_FIELDS = ("pace_for_size", "recent_forks")
 """The fields of a row that AndrewGodlewsky/RisingRepos#339 added with formula 3, which formula 2's files lack."""

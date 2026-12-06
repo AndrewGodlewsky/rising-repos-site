@@ -133,11 +133,10 @@ LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
 def with_redesign_fields(row: dict) -> dict:
     """`row` with the fields that AndrewGodlewsky/RisingRepos#193 to #197 added to a row: the star history of a
     repository that gained its recent pace on each of the 31 days, as far as its stars allow, the gains that history
-    gives, a license, and when the repository was created and last pushed to; `archived`, which
-    AndrewGodlewsky/RisingRepos#61 added, null as every row from before the new collector gives it; and its pace for
-    size, which formula 3 added (#428), from its count where its recent days start. The page shows the day's gain;
-    the rest is in the board day's history.json. They are worked out from the row, not drawn, so a seeded generator
-    draws the rows it drew before them."""
+    gives, a license, and when the repository was created and last pushed to; and its pace for size, which formula 3
+    added (#428), from its count where its recent days start. The page shows the day's gain; the rest is in the board
+    day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
+    before them."""
     per_day = min(row["recent_stars"] // row["recent_days"], row["stars"] // 31)
     history = [row["stars"] - per_day * (30 - day) for day in range(31)]
     return {
@@ -145,7 +144,6 @@ def with_redesign_fields(row: dict) -> dict:
         "license": LICENSES[row["rank"] % len(LICENSES)],
         "created_at": "2024-03-01T09:30:00Z",
         "pushed_at": "2026-11-09T18:47:03Z",
-        "archived": None,
         "star_history": history,
         "gained_1_day": history[30] - history[29],
         "gained_7_days": history[30] - history[23],

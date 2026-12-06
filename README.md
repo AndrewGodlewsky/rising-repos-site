@@ -1300,13 +1300,13 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `fb3fcb8f8317324ebd19f437640ee92b703d6306`, whose schema
+RisingRepos commit `654aabdd74e02bb6dde985c9176f7b48cb07a2d4`, whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking
-lacked. It also carries the fields added for the redesign (above), whether a
-repository is archived, and formula 3's pace for size and forks gained. Both
-its board days were ranked by formula 3. Its newest board is held and its
+lacked. It also carries the fields added for the redesign (above), and
+formula 3's pace for size and forks gained. Both its board days were ranked
+by formula 3. Its newest board is held and its
 older one empty, so the tests render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
 repository with no count before its recent days, one read over three days,
