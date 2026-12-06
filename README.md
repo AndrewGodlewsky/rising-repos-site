@@ -1331,6 +1331,14 @@ A change to the contract
 reaches it, and that test, by a pull request here.
 `.gitattributes` keeps git from changing the line endings of either copy.
 
+Two more files in `tests/fixtures/` keep what a few tests need of real boards,
+copied from formula 2's files on 6 December 2026, since a change of formula
+publishes every board day again and ranks other rows on it:
+`paces-of-november.json`, the numbers of each row of 25 and 26 November 2026,
+for the ranks' marks on Baseline's chart, and `languages-of-november.json`,
+the language of each row of the 30 boards to 29 November, for the counts and
+the leaders on Languages (#428).
+
 ## The workflow
 
 `.github/workflows/deploy.yml` has two jobs. The daily data push can change any
@@ -1654,7 +1662,7 @@ evals/site/         the site eval, its limits, and its accepted numbers, which .
 sitework/           the feature workflow's scripts: python -m sitework <command>
 owner_tests/        the owner's tests: what a reader can do on the site, driven through a real browser
 tests/              the agents' tests
-  fixtures/         the data contract's example, which the tests build from
+  fixtures/         the data contract's example, which the tests build from, and what a few tests keep of real boards
   run_page_script.js  runs a built page's script under Node, with the clock passed in, for test_old_board.py
 .claude/agents/     the types of the feedback loop's three fresh agents, each with only the tools its work uses
 .github/workflows/  the workflows

@@ -96,6 +96,27 @@ class ChartTest(BuildTest):
             self.site = site
             yield browser
 
+    def rows_of(self, paces, owner: str) -> list[dict]:
+        """A formula 2 row for each of `paces`, in rank order, under the made-up owner `owner`: the copy's second row
+        with the baseline, the divisor, the score, the recent stars, and the recent days that each of `paces` gives,
+        as `PACES` lists them. The copy's boards are formula 2's by then."""
+        model = read_json(self.board_file())["rows"][1]
+        return [
+            {
+                **model,
+                "rank": rank,
+                "github_id": model["github_id"] + rank,
+                "full_name": f"{owner}/row-{rank}",
+                "baseline": baseline,
+                "divided_by": divided_by,
+                "score": score,
+                "recent_stars": stars,
+                "recent_days": days,
+                "days_left_out": 2 - days,
+            }
+            for rank, (baseline, divided_by, score, stars, days) in enumerate(paces, start=1)
+        ]
+
 
 class OnAPhone(ChartTest):
     def test_a_tap_on_a_dot_names_it_as_the_table_does_and_the_readout_stays(self):
@@ -402,8 +423,13 @@ class TheGuideLabels(ChartTest):
 
 NEWEST = ("2026-11-25", "2026-11-26")
 """The two board days on which a rank's mark covered dots it does not name (#187): on 25 November "2, 4, 5" sat
-beside dot 2 and ran across dots 4 and 5, 40 px to its right, and on 26 November "3, 5" covered dots 8 and 9. Board
-days keep their files, so these stay in `site-data/`."""
+beside dot 2 and ran across dots 4 and 5, 40 px to its right, and on 26 November "3, 5" covered dots 8 and 9."""
+
+PACES = read_json(ROOT / "tests" / "fixtures" / "paces-of-november.json")
+"""The numbers of every row of each board day of `NEWEST`, in rank order, as formula 2 ranked it: a row's baseline,
+what its recent pace was divided by, its score, its recent stars, and its recent days. The chart sets a dot by the
+second and the third. They were copied from `site-data/` on 6 December 2026, and are kept here because a change of
+formula publishes every board day again: formula 3 ranks other rows on these two days (#428)."""
 
 SIZES = ((1440, 900, False), (768, 900, False), (390, 844, True), (360, 800, True))
 """The idea's desktop and phone, with the narrowest desktop layout and the narrowest phone that #34's tests use."""
@@ -547,15 +573,11 @@ class TheRanksMarks(ChartTest):
         """For each board of `boards` as the newest, and each size of `sizes`, where it is tried, its page, and its
         chart as drawn."""
         for day in boards:
-            # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of a published
-            # board day, and the made-up ones, are formula 2's, so the copy's boards are formula 2's too (#428).
+            # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of `PACES`, and
+            # the made-up ones, are formula 2's, so the copy's boards are formula 2's too (#428).
             self.setUp()
             self.formula_2_boards()
-            rows = (
-                self.guide_rows()
-                if day == GUIDE
-                else read_json(ROOT / "site-data" / "boards" / "days" / day / "daily.json")["rows"]
-            )
+            rows = self.guide_rows() if day == GUIDE else self.rows_of(PACES[day], "o")
             self.write_board({**read_json(self.board_file()), "rows": rows})
             with self.run_chart() as browser:
                 for width, height, touch in sizes:
@@ -568,26 +590,12 @@ class TheRanksMarks(ChartTest):
         of the plot, and the 10× line leaves it at a baseline of 100, about 8 px to the right on a desktop, with its
         label to the right of that, since a line that leaves left of 80 % of the plot is labelled there. The others
         score less and keep away from it, and the last, at a baseline of 500, takes the axis to 1,000."""
-        model = read_json(self.board_file())["rows"][1]
-        rows = []
-        for rank, (baseline, stars, days) in enumerate(
-            ((95.0, 2000, 2), (30.0, 600, 2), (10.0, 190, 2), (0.5, 18, 2), (3.0, 51, 2), (500.0, 1200, 2)), start=1
-        ):
+        made_up = ((95.0, 2000, 2), (30.0, 600, 2), (10.0, 190, 2), (0.5, 18, 2), (3.0, 51, 2), (500.0, 1200, 2))
+        paces = []
+        for baseline, stars, days in made_up:
             divided_by = max(baseline, 1.0)
-            rows.append(
-                {
-                    **model,
-                    "rank": rank,
-                    "github_id": model["github_id"] + rank,
-                    "full_name": f"o/guide-{rank}",
-                    "baseline": baseline,
-                    "divided_by": divided_by,
-                    "recent_stars": stars,
-                    "recent_days": days,
-                    "score": stars / days / divided_by,
-                }
-            )
-        return rows
+            paces.append((baseline, divided_by, stars / days / divided_by, stars, days))
+        return self.rows_of(paces, "guide")
 
     def test_on_the_25_november_board_on_a_desktop_the_marks_read_1_2_3_and_4_5(self):
         for _, _, chart in self.charts(boards=NEWEST[:1], sizes=SIZES[:1]):
@@ -616,12 +624,7 @@ class TheRanksMarks(ChartTest):
         is set to the right of its first dot, and with them on the script sets it to the right or the left of one of
         its dots, level with it. Both are read on 25 November, at each size, a board day formula 2 ranked (#428)."""
         self.formula_2_boards()
-        self.write_board(
-            {
-                **read_json(self.board_file()),
-                "rows": read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"],
-            }
-        )
+        self.write_board({**read_json(self.board_file()), "rows": self.rows_of(PACES[NEWEST[0]], "o")})
         with self.run_chart() as browser:
             for width, height, touch in SIZES:
                 with self.subTest(width=width):
@@ -683,8 +686,7 @@ class WithoutTheScript(ChartTest):
         level with it."""
         self.setUp()
         self.formula_2_boards()  # 25 November's rows are formula 2's (#428)
-        rows = read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"]
-        self.write_board({**read_json(self.board_file()), "rows": rows})
+        self.write_board({**read_json(self.board_file()), "rows": self.rows_of(PACES[NEWEST[0]], "o")})
         with self.run_chart() as browser:
             for width, height, touch in SIZES:
                 with self.subTest(width=width):
