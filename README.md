@@ -941,10 +941,17 @@ count on the newest board; its change from the board 7 days before, "+5",
 "−2", or "0", which a screen reader hears with the count and the board day it
 is measured from; and its leader, under "Leading on the newest board": the row
 of that language the newest board ranks highest, as "#6 owner/name" (#375).
-Where the newest board lists the language, its name and its count are links to
-`/?lang=` and the language percent-encoded, which the board's filter reads, and
-the leader a link that adds `&open=` and its name, so that the board opens on
-its row. A language the newest board does not list links nowhere, since the
+Where the newest board lists the language, its name is a link to `/?lang=` and
+the language percent-encoded, which the board's filter reads, and the leader a
+link that adds `&open=` and its name, so that the board opens on its row. The
+name's link is stretched over its whole row, under the leader's link, so that a
+tap anywhere else in the row opens the board. Before, only the name and the
+count did, and on a phone the name of "C" was 9 px wide (#430). The count is no
+link of its own now, so the keyboard and a screen reader meet one link for the
+language and one for its leader. Under the pointer, or a finger, such a row
+takes `--accent-soft`, as a board's row does, and its name takes the accent of
+a link under the pointer. A language the newest board does not list links
+nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
 as "None on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in a week, which wraps a long name. Below 768 px a sixth
