@@ -123,8 +123,8 @@ LONGEST_NUMBERS = {
 to 29 November 2026, 53 bytes: a repository with no count before its recent days, held to the pace for its size
 alone, whose line gives five figures of stars above its own trend and four of its multiple. Formula 3
 (AndrewGodlewsky/RisingRepos#339) took the place of formula 2, whose made-up rows the build refused once the example
-was formula 3's, so the owner let this file change for #428: the rows are formula 3's, its longest, and the test
-still weighs a board of them against the same limits."""
+was formula 3's, so the owner let this file change for #428, on 5 December 2026, which AndrewGodlewsky/RisingRepos#339
+records: the rows are formula 3's, its longest, and the test still weighs a board of them against the same limits."""
 
 
 LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
@@ -175,7 +175,8 @@ def made_up_rows(count: int) -> list[dict]:
 def typical_numbers(draw: random.Random) -> dict:
     """A rising row's numbers as formula 3 works them out (AndrewGodlewsky/RisingRepos#339), drawn at random to the
     spread its 32,178 rows from 29 July to 29 November 2026 had. They were drawn to formula 2's until the owner let
-    this file change for #428. The usual pace a score divides by was a star a day or more for 96 in 100, at a median
+    this file change for #428, on 5 December 2026, as AndrewGodlewsky/RisingRepos#339 records. The usual pace a score
+    divides by was a star a day or more for 96 in 100, at a median
     of 4.9, 36 at the 90th percentile, and 228 at the 99th, and under it, down to 0.4, for the rest; one row in 26 was
     read over three recent days; and every row gained 20 new stars or more. The scores had a median of 5.8, 30 at the
     90th percentile, and 211 at the 99th, which the draw formula 2's were made with, at 7.6, 29, and 105, stands near.
