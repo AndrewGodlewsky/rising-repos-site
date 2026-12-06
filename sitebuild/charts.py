@@ -3,10 +3,8 @@
 import math
 
 TOP = 10
-"""How many rows at the head of a board take the accent, in the pace chart and at their rank in the list."""
-
-LABELLED = 5
-"""How many of those the pace chart names by rank beside their dot."""
+"""How many rows at the head of a board take the accent, in the pace chart and at their rank in the list. The pace
+chart names each of them by rank beside its dot, so that every dot in the accent is named (#431)."""
 
 
 def _ticks(low: float, high: float) -> list[float]:
@@ -42,10 +40,11 @@ def pace_chart(rows: list[dict]) -> dict | None:
         return round((y1 - math.log10(y)) / (y1 - y0) * 100, 2)
 
     dots = [{"left": left(x), "top": top(y), "rank": row["rank"]} for row, (x, y) in zip(rows, points, strict=True)]
-    # The labelled dots, by rank. Dots that sit close together share one label, "1, 2", placed at the first of them,
-    # so that no label lands on another or drifts from its dot.
+    # The labelled dots, by rank: every top row (#431). Dots that sit close together share one label, "1, 2", placed
+    # at the first of them, so that a label does not drift from its dot. The build cannot know the size the chart is
+    # drawn at, so where the script runs it sets the labels again at that size (#187).
     labels: list[dict] = []
-    for dot in dots[:LABELLED]:
+    for dot in dots[:TOP]:
         near = next(
             (label for label in labels if abs(label["left"] - dot["left"]) < 6 and abs(label["top"] - dot["top"]) < 6),
             None,

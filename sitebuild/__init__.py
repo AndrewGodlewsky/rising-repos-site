@@ -20,7 +20,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
 from sitebuild import agent_copy, crawl, languages, months, repo_list, share
-from sitebuild.charts import LABELLED, TOP, _ticks, pace_chart
+from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.formatting import (
     MADE_LATE,
@@ -122,7 +122,6 @@ __all__ = [
     "FOR_AGENTS",
     "HISTORY_WINDOW",
     "HOW_IT_WORKS",
-    "LABELLED",
     "LANGUAGES",
     "MADE_LATE",
     "MINUS",

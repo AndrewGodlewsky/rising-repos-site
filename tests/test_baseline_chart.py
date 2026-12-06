@@ -19,7 +19,7 @@ import unittest
 
 from helpers import ROOT, BuildTest, read_json
 
-from sitebuild import BASELINE
+from sitebuild import BASELINE, TOP
 from sitework.layout import chrome, published, served
 
 PHONE, DESKTOP = 390, 1440
@@ -398,6 +398,10 @@ NEWEST = ("2026-11-25", "2026-11-26")
 beside dot 2 and ran across dots 4 and 5, 40 px to its right, and on 26 November "3, 5" covered dots 8 and 9. Board
 days keep their files, so these stay in `site-data/`."""
 
+NAMED = "2026-12-04"
+"""The board day of #431: rank 9's dot stood alone at the chart's top, green and unnamed, as were ranks 6, 7, 8, and
+10, since the chart named only the first five. Board days keep their files, so it stays in `site-data/`."""
+
 SIZES = ((1440, 900, False), (768, 900, False), (390, 844, True), (360, 800, True))
 """The idea's desktop and phone, with the narrowest desktop layout and the narrowest phone that #34's tests use."""
 
@@ -496,10 +500,10 @@ def astray(chart: dict, nearest: bool) -> list[str]:
 
 
 def misnamed(chart: dict) -> list[str]:
-    """Each fault in which ranks the marks name: each of the first five ranks named by exactly one mark, and ranks
-    that share a mark only when each of their dots is less than 12 px from another of them."""
+    """Each fault in which ranks the marks name: each of the top ten ranks, every green dot, named by exactly one
+    mark (#431), and ranks that share a mark only when each of their dots is less than 12 px from another of them."""
     ranks = sorted(rank for mark in chart["marks"] for rank in mark["ranks"])
-    faults = [] if ranks == [1, 2, 3, 4, 5] else [f"the marks name the ranks {ranks}"]
+    faults = [] if ranks == list(range(1, TOP + 1)) else [f"the marks name the ranks {ranks}"]
     for mark in chart["marks"]:
         named = [chart["dots"][rank - 1] for rank in mark["ranks"]]
         for rank, dot in zip(mark["ranks"], named, strict=True):
@@ -531,10 +535,11 @@ mark to the right of that dot would meet the "10×" label."""
 
 
 class TheRanksMarks(ChartTest):
-    """The ranks' marks at the size the chart is drawn (#187). The build groups the first five dots by 6 % of the plot
+    """The ranks' marks at the size the chart is drawn (#187). The build groups the named dots by 6 % of the plot
     across and up, which on a desktop's 1,030 px chart is 60 px, and sets a group's mark beside its first dot: so the
     mark ran across the other dots it named. The script now groups them at the drawn size, and sets each mark where
-    it covers no top dot."""
+    it covers no top dot. Since every top dot is named (#431), a mark too long to sit on one line clear of the rest
+    takes two or three, as on 26 November, where "3, 5, 6, 7, 10" names a column of dots on the floor."""
 
     def charts(self, boards=NEWEST, sizes=SIZES, init: str = ""):
         """For each board of `boards` as the newest, and each size of `sizes`, where it is tried, its page, and its
@@ -580,25 +585,27 @@ class TheRanksMarks(ChartTest):
             )
         return rows
 
-    def test_on_the_25_november_board_on_a_desktop_the_marks_read_1_2_3_and_4_5(self):
+    def test_on_the_25_november_board_on_a_desktop_the_first_five_ranks_marks_read_1_2_3_and_4_5(self):
         for _, _, chart in self.charts(boards=NEWEST[:1], sizes=SIZES[:1]):
-            self.assertEqual(sorted(mark["text"] for mark in chart["marks"]), ["1", "2", "3", "4, 5"])
+            first = [mark["text"] for mark in chart["marks"] if min(mark["ranks"]) <= 5]
+            self.assertEqual(sorted(first), ["1", "2", "3", "4, 5"])
 
     def test_no_ranks_mark_covers_a_top_ten_dot_at_a_phones_or_a_desktops_width(self):
-        for tried, _, chart in self.charts():
+        """Tried on `NAMED` too, where at a phone's width "1, 2, 3, 5" covered dot 7 before the top ten were named."""
+        for tried, _, chart in self.charts(boards=(*NEWEST, NAMED)):
             with self.subTest(tried):
                 self.assertEqual(len(chart["dots"]), 10)
                 self.assertEqual(covered(chart), [])
 
     def test_every_mark_sits_beside_a_dot_it_names_and_no_dot_it_does_not_name_is_nearer(self):
         """The second half is held at the idea's two sizes alone: at 768 px, on 25 November, "3" has no place beside
-        its dot that is clear of every other dot and label and nearer its own than any other."""
-        for tried, _, chart in self.charts():
+        its dot that is clear of every other dot and label and nearer its own than any other. Tried on `NAMED` too."""
+        for tried, _, chart in self.charts(boards=(*NEWEST, NAMED)):
             with self.subTest(tried):
                 self.assertEqual(astray(chart, nearest=tried.endswith(("1440", "390"))), [])
 
-    def test_each_of_the_first_five_ranks_is_named_once_and_ranks_share_a_mark_only_when_their_dots_touch(self):
-        for tried, _, chart in self.charts():
+    def test_each_of_the_top_ten_ranks_is_named_once_and_ranks_share_a_mark_only_when_their_dots_touch(self):
+        for tried, _, chart in self.charts(boards=(*NEWEST, NAMED)):
             with self.subTest(tried):
                 self.assertEqual(misnamed(chart), [])
 
@@ -633,8 +640,9 @@ class TheRanksMarks(ChartTest):
                         self.assertAlmostEqual(gap_on, without[0], delta=1, msg=f"{within} with, {without} without")
 
     def test_no_mark_meets_another_mark_or_another_of_the_charts_labels_and_each_stays_in_the_card(self):
-        """Tried on `GUIDE` too, where the place a mark takes first, to the right of its dot, meets the "10×" label."""
-        for tried, _, chart in self.charts(boards=(*NEWEST, GUIDE)):
+        """Tried on `GUIDE` too, where the place a mark takes first, to the right of its dot, meets the "10×" label, and
+        on `NAMED`, the board of #431."""
+        for tried, _, chart in self.charts(boards=(*NEWEST, GUIDE, NAMED)):
             with self.subTest(tried):
                 self.assertGreater(len(chart["marks"]), 0)
                 self.assertEqual(crowded(chart), [])
@@ -669,8 +677,8 @@ class TheRanksMarks(ChartTest):
 
 class WithoutTheScript(ChartTest):
     def test_with_scripts_off_the_ranks_marks_are_the_builds_each_drawn_at_the_first_dot_it_names(self):
-        """On 25 November the build writes "1, 3" and "2, 4, 5", each set 10 px right of its first dot, its middle
-        level with it."""
+        """On 25 November the build writes "1, 3", "2, 4, 5", "6, 7, 8, 9", and "10", the top ten (#431), each set
+        10 px right of its first dot, its middle level with it."""
         self.setUp()
         rows = read_json(ROOT / "site-data" / "boards" / "days" / NEWEST[0] / "daily.json")["rows"]
         self.write_board({**read_json(self.board_file()), "rows": rows})
@@ -680,7 +688,7 @@ class WithoutTheScript(ChartTest):
                     page = self.baseline(browser, width, touch, scripts=False, height=height)
                     chart = page.evaluate(MARKS)
                     page.context.close()
-                    self.assertEqual([mark["text"] for mark in chart["marks"]], ["1, 3", "2, 4, 5"])
+                    self.assertEqual([mark["text"] for mark in chart["marks"]], ["1, 3", "2, 4, 5", "6, 7, 8, 9", "10"])
                     for mark in chart["marks"]:
                         first = chart["dots"][mark["ranks"][0] - 1]
                         self.assertAlmostEqual(mark["box"][0], first["x"] + 10, delta=1)
