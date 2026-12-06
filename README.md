@@ -1312,7 +1312,7 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `654aabdd74e02bb6dde985c9176f7b48cb07a2d4`, whose schema
+RisingRepos commit `c753406e2eb471c34b40bff0e66e8c2ee0c9c360`, whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking

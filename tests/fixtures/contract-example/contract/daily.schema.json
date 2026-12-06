@@ -241,12 +241,12 @@
             "minimum": 1
           },
           "days_left_out": {
-            "description": "How many of the recent days the score left out, because the repository lost more stars on them than the formula takes for real. 0 when it counted every one. Then `stars` less `recent_stars` is not the star count at the start of the recent days.",
+            "description": "How many of the recent days the score left out. Formula 3 leaves none out, so it is 0 on every row. Under formula 2 it counted the days on which the repository lost more stars than that formula took for real.",
             "type": "integer",
             "minimum": 0
           },
           "baseline": {
-            "description": "The repository's own pace before the recent days, in stars a day, as measured: what the score holds the recent pace against. It can be less than `divided_by`, nothing, or less than nothing for a repository that was losing stars.",
+            "description": "The repository's own pace before the recent days, in stars a day, as measured: what the score holds the recent pace against. It can be less than `divided_by` or more. Under formula 3 it is never below 0: it is 0 for a repository that was losing stars, and for one with no snapshot before its recent days.",
             "type": "number"
           },
           "divided_by": {
@@ -259,12 +259,12 @@
             "type": "number"
           },
           "pace_for_size": {
-            "description": "The number formula 3 orders the board by, highest first, and rows with the same one by `github_id`: the recent pace, `recent_stars` over `recent_days`, divided by the repository's stars on the first of its recent days, taken as at least 1, to the power 0.75, so that a small repository's gain counts for more than the same gain of a large one.",
+            "description": "The number formula 3 orders the board by, highest first, and rows with the same one by `github_id`: the recent pace, `recent_stars` over `recent_days`, divided by the repository's stars on its start day, `recent_days` days before the board day, taken as at least 1, to the power 0.75, so that a small repository's gain counts for more than the same gain of a large one.",
             "type": "number",
             "exclusiveMinimum": 0
           },
           "recent_forks": {
-            "description": "The forks the repository gained over its recent days: its fork total on the board day less its total on the first of its recent days. Formula 3 lists a repository only when it gained at least one.",
+            "description": "The forks the repository gained over its recent days: its fork total on the board day less its total on its start day, `recent_days` days before the board day. Formula 3 lists a repository only when it gained at least one.",
             "type": "integer",
             "minimum": 1
           },

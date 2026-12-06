@@ -15,14 +15,14 @@ from sitebuild import BOARD
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "f0913ad8f378ea542cd445e1888da150516e595beed5934f9983b8c2c5d2391c",
+    "contract/daily.schema.json": "e04be042862ed177652fcdc56a775aebcadcb22906480260cfb3622964f03689",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
     "boards/days/2026-11-09/daily.json": "c1a36f4aa330557398d3965889b48a068f2f9b3bedc3a78edd1b06cf42d1378a",
     "boards/days/2026-11-08/daily.json": "535effdb442c29d066a231e73e1fb97a6dc65c998d3dbaccad3b5c6e1d507a99",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 654aabdd74e02bb6dde985c9176f7b48cb07a2d4, which gives a board
+RisingRepos's src/risingrepos/publishing/contract/ at c753406e2eb471c34b40bff0e66e8c2ee0c9c360, which gives a board
 the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
 for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
 bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
