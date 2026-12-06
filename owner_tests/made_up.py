@@ -3,7 +3,7 @@
 A scenario has to find on the site what it is about: a repository that is new and one that is not, a star band that
 is held back, a board with no rows, text that a repository's owner wrote to break the page. The day's real boards
 hold some of these and not others, and change every day, so this module writes a data folder of its own, laid out as
-the data contract says, with the schemas the repository ships beside its own data. Nothing here is copied from a
+the data contract says, with the schemas that `contract/` beside this module keeps. Nothing here is copied from a
 real board: each owner's name starts with "made-up-", and each number is worked out below.
 
 Four sets of boards come from here. `boards` is the site the browser is driven through. `largest_board` and
@@ -19,9 +19,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT = ROOT / "site-data" / "contract"
-"""The schemas of the data contract, as the repository ships them with its data. The build checks each data file
-against the schema that comes with it, so the made-up folder carries a copy of these."""
+CONTRACT = ROOT / "owner_tests" / "contract"
+"""The two schemas of the data contract as formula 2's board days were published with them, which the rows below
+are written to. The build checks each data file against the schema that comes with it, so the made-up folder carries
+a copy of these. They are kept here, and no longer read from `site-data/contract`, because every publish writes that
+folder again: once RisingRepos publishes the board days that formula 3 ranked, its schema asks of every row two
+numbers that a row made up below does not have, and no made-up board would build (#428)."""
 
 STAR_BANDS = [
     {"least_stars": 200, "most_stars": 999},
