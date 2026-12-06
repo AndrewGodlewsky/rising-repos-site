@@ -205,6 +205,9 @@ class TheAgentCopy(BuildTest):
                 self.assertNotIn("does not give", text)
 
     def test_a_board_without_the_days_gain_words_its_growth_as_the_page_does(self):
+        """A file without the day's gain is one from before the redesign, which formula 2 ranked: formula 3's files
+        have always carried a row's star history (#428)."""
+        self.as_formula_2()
         self.drop_row_fields("gained_1_day", "gained_7_days", "gained_30_days", "star_history")
         pages = self.build_pages()
         rows = pages[board_day_page(NEWEST)].rows()

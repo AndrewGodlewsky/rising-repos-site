@@ -155,7 +155,8 @@ td.gr.loss, .more-days td.gain.loss, .fa dd.loss { color: var(--loss); }
 td.gr.nil, .more-days td.gain.nil { color: var(--text-2); }
 {# The row's own pace against what it gained, small: the dashed level of its usual pace, the level of its recent
    days, and the part between in the green, on one log scale for every row. The recent run is the last 2 of 14 days
-   wide, or from `--s` when a formula 3 row's recent days are three (#428). #}
+   wide, or from `--s` when a formula 3 row's recent days are three, or to `--e` when a formula 2 row's recent pace
+   kept one day, which each formula's `recent_run` writes; `--e` goes with sitebuild/formula_2.py (#428). #}
 td.pc { --w: 64px; --h: 24px; grid-area: own; align-self: center; margin-top: 6px; }
 td.pc::before {
   content: "";

@@ -35,10 +35,8 @@ from sitebuild.formatting import (
     day_in_month,
     day_name,
     figure,
-    formula_of,
     gain_class,
     gained,
-    growth,
     holds,
     lacked_days,
     licence_label,
@@ -60,9 +58,9 @@ from sitebuild.formatting import (
     times,
     took,
     utc_time,
-    why,
     why_none,
 )
+from sitebuild.formulas import formula_of
 from sitebuild.history import (
     ABOUT,
     HISTORY_WINDOW,
@@ -77,7 +75,6 @@ from sitebuild.history import (
     biggest_day,
     calendar,
     comparable,
-    drawing_words,
     facts,
     held_bands,
     history_file,
@@ -158,7 +155,6 @@ __all__ = [
     "day_address",
     "day_in_month",
     "day_name",
-    "drawing_words",
     "environment",
     "facts",
     "figure",
@@ -166,7 +162,6 @@ __all__ = [
     "formula_of",
     "gain_class",
     "gained",
-    "growth",
     "held_bands",
     "history_file",
     "holds",
@@ -197,7 +192,6 @@ __all__ = [
     "took",
     "unquoted",
     "utc_time",
-    "why",
     "why_none",
 ]
 
@@ -292,8 +286,6 @@ def _render_environment() -> Environment:
         day_address=day_address,
         month_address=month_address,
         in_month=languages.in_month,
-        why=why,
-        growth=growth,
         per_day=per_day,
         gained=gained,
         gained_class=lambda row: gain_class(row.get("gained_1_day")),
@@ -449,8 +441,11 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
     )
     yield FOR_AGENTS, FOR_AGENTS, {}
     # Baseline is worded by the formula that ranked the newest board, as its rows are (#428).
-    formula = formula_of(boards[0])
-    yield BASELINE, BASELINE, {"board": boards[0], "formula": formula, "chart": pace_chart(boards[0]["rows"], formula)}
+    yield (
+        BASELINE,
+        BASELINE,
+        {"board": boards[0], "formula": formula_of(boards[0]), "chart": pace_chart(boards[0]["rows"])},
+    )
     # How many repositories of each of the main languages were on each board of the last 30 days (#310).
     yield LANGUAGES, LANGUAGES, {"counted": languages.languages(boards), "days": languages.DAYS}
     yield (

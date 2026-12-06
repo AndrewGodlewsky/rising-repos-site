@@ -13,7 +13,7 @@ says of the three.
 
 import unittest
 
-from sitebuild import MADE_LATE, Band, band_name, formula_of, gain_class, growth, made_late, per_day_class, why
+from sitebuild import MADE_LATE, Band, band_name, formula_2, formula_3, formula_of, gain_class, made_late, per_day_class
 
 
 def row(baseline: float, divided_by: float = 1, **more) -> dict:
@@ -26,15 +26,15 @@ class TheReason(unittest.TestCase):
     """Formula 2's edges, which a board day that formula 2 ranked still words by (#428)."""
 
     def test_a_usual_pace_of_nothing_was_under_the_floor_and_one_below_nothing_had_been_losing_stars(self):
-        self.assertIn("its usual pace was under 1 star a day", why(row(baseline=0), 2)["line"])
-        self.assertIn("it had been losing stars", why(row(baseline=-0.01), 2)["line"])
-        self.assertEqual(growth(row(baseline=0), 2)["note"], "baseline under 1 a day")
-        self.assertEqual(growth(row(baseline=-0.01), 2)["note"], "it had been losing stars")
+        self.assertIn("its usual pace was under 1 star a day", formula_2.why(row(baseline=0))["line"])
+        self.assertIn("it had been losing stars", formula_2.why(row(baseline=-0.01))["line"])
+        self.assertEqual(formula_2.growth(row(baseline=0))["note"], "baseline under 1 a day")
+        self.assertEqual(formula_2.growth(row(baseline=-0.01))["note"], "it had been losing stars")
 
     def test_the_stars_above_its_own_trend_are_given_at_a_usual_pace_of_nothing_and_not_below_it(self):
-        self.assertEqual(why(row(baseline=0), 2)["above"], "90")
-        self.assertIsNone(why(row(baseline=-0.01), 2)["above"])
-        self.assertIn("+96 in 2 days", why(row(baseline=-0.01), 2)["line"])
+        self.assertEqual(formula_2.why(row(baseline=0))["above"], "90")
+        self.assertIsNone(formula_2.why(row(baseline=-0.01))["above"])
+        self.assertIn("+96 in 2 days", formula_2.why(row(baseline=-0.01))["line"])
 
 
 def history(**counts: int | None) -> list[int | None]:
@@ -53,28 +53,33 @@ class AFormula3Reason(unittest.TestCase):
     the 14 days before its recent days, and whether one there stands above the count they start from."""
 
     def test_the_pace_for_its_size_is_higher_under_its_usual_pace_the_same_at_it_and_lower_over_it(self):
-        said = [why(row(baseline=baseline, divided_by=1.5), 3)["detail"] for baseline in (1.49, 1.5, 1.51)]
+        counted = history(d16=390)
+        said = [
+            formula_3.why(row(baseline=baseline, divided_by=1.5, star_history=counted))["detail"]
+            for baseline in (1.49, 1.5, 1.51)
+        ]
         self.assertIn("with the higher pace expected of a repository of its size", said[0])
         self.assertIn("which is also the pace expected of a repository of its size", said[1])
         self.assertIn("with the lower pace expected of a repository of its size", said[2])
 
     def test_a_count_16_days_before_the_board_day_is_one_before_its_recent_days_and_one_17_days_before_is_not(self):
         """The 14 days before two recent days end 2 days before the board day, so they start 16 days before it."""
-        before = why(row(baseline=0.2, divided_by=1.1, star_history=history(d16=390)), 3)["detail"]
+        before = formula_3.why(row(baseline=0.2, divided_by=1.1, star_history=history(d16=390)))["detail"]
         self.assertIn("Its usual pace blends its own 0.2 a day", before)
-        earlier = why(row(baseline=0, divided_by=1.4, star_history=history(d17=390)), 3)["detail"]
+        earlier = formula_3.why(row(baseline=0, divided_by=1.4, star_history=history(d17=390)))["detail"]
         self.assertIn("It has no count in the 14 days before those 2 days", earlier)
 
     def test_it_stood_higher_only_where_a_count_before_its_recent_days_is_above_the_one_they_start_from(self):
         said = [
-            why(row(baseline=0, divided_by=1.4, star_history=history(d16=count)), 3)["detail"] for count in (401, 400)
+            formula_3.why(row(baseline=0, divided_by=1.4, star_history=history(d16=count)))["detail"]
+            for count in (401, 400)
         ]
         self.assertIn("It had stood higher in the 14 days before those 2 days", said[0])
         self.assertNotIn("stood higher", said[1])
 
     def test_a_file_names_formula_3_from_version_3_on_and_formula_2_below_it_or_with_none(self):
         versions = [{"formula_version": 2}, {"formula_version": 3}, {"formula_version": 4}, {}]
-        self.assertEqual([formula_of(board) for board in versions], [2, 3, 3, 2])
+        self.assertEqual([formula_of(board) for board in versions], [formula_2, formula_3, formula_3, formula_2])
 
 
 class AGain(unittest.TestCase):

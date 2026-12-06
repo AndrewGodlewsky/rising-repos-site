@@ -18,10 +18,10 @@ from sitebuild import (
     biggest_day,
     board_day_page,
     day_name,
-    drawing_words,
     figure,
+    formula_2,
+    formula_3,
     gain_class,
-    growth,
     history_file,
     licence_label,
     month_words,
@@ -29,7 +29,6 @@ from sitebuild import (
     rounded,
     short_date,
     times,
-    why,
 )
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -95,17 +94,19 @@ class TheHistoryFile(Boards):
                         f"{row['stars']:,}",
                         per_day(row),
                         gain_class(pace).strip(),
-                        growth(row, 3)["multiple"] or "\N{EM DASH}",
+                        formula_3.growth(row)["multiple"] or "\N{EM DASH}",
                     ],
                 )
                 self.assertNotIn("Listed before as", told(entry))
 
     def test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file(self):
         """The script places what the file words and writes no figure of its own, so an opened row says what the
-        board says, in its words. `usual` is what a formula 3 row's drawing is drawn from: its usual pace a day and its
-        stars above its own trend, each to two places, and its recent days. Its facts give its pace for size and the
-        forks it gained after its multiple (#428)."""
+        board says, in its words. `pace` is what a formula 3 row's drawing is drawn from: its usual pace a day and its
+        stars above its own trend, each to two places, and its recent days, and the file names formula 3, so that the
+        script draws it as formula 3's. Its facts give its pace for size and the forks it gained after its multiple
+        (#428)."""
         self.build_pages()
+        self.assertEqual(self.history()["formula"], 3)
         rows, entries = self.newest_rows(), self.history()["rows"]
         self.assertEqual(
             entries[0]["facts"],
@@ -141,15 +142,14 @@ class TheHistoryFile(Boards):
         )
         for row, entry in zip(rows, entries, strict=True):
             with self.subTest(row["full_name"]):
-                self.assertNotIn("pace", entry)
                 self.assertEqual(
-                    entry["usual"],
+                    entry["pace"],
                     [float(rounded(row["divided_by"], 2)), float(rounded(row["excess"], 2)), row["recent_days"]],
                 )
-                self.assertEqual(entry["sum"], why(row, 3)["detail"])
+                self.assertEqual(entry["sum"], formula_3.why(row)["detail"])
                 self.assertEqual(entry["stars"], row["star_history"])
                 self.assertEqual(len(entry["stars"]), 31)
-                self.assertEqual(told(entry)["Multiple"], growth(row, 3)["multiple"])
+                self.assertEqual(told(entry)["Multiple"], formula_3.growth(row)["multiple"])
                 self.assertEqual(told(entry)["Pace for size"], figure(row["pace_for_size"], 3))
                 self.assertEqual(told(entry)["Forks gained"], f"{row['recent_forks']} in {row['recent_days']} days")
                 self.assertEqual(told(entry)["Licence"], licence_label(row["license"]))
@@ -205,12 +205,12 @@ class TheHistoryFile(Boards):
         """AndrewGodlewsky/RisingRepos#199: every figure below 0 takes the true minus. Only formula 2 gave a falling
         baseline, which formula 3 takes as 0, so a formula 2 row holds it (#428)."""
         (row,) = [row for row in formula_2_rows() if row["baseline"] < 0]
-        pace, said = drawing_words(row, 2)
+        pace, said = formula_2.drawing_words(row)
         usual, own = figure(-pace[0], 2), times(-pace[2] * pace[0])
         self.assertEqual(said[1:3], [f"At its own pace: {MINUS}{own}", f"Usual pace, {MINUS}{usual} a day"])
         self.assertIn(f"its usual pace was {MINUS}{usual} stars a day", said[3])
         self.assertTrue(said[3].endswith(f"would have given {MINUS}{own}."), said[3])
-        _, said = drawing_words({**row, "recent_stars": -13}, 2)
+        _, said = formula_2.drawing_words({**row, "recent_stars": -13})
         self.assertEqual(said[0], f"{MINUS}13 in {row['recent_days']} days")
         self.assertIn(f"it gained {MINUS}13,", said[3])
 
@@ -224,7 +224,9 @@ class TheHistoryFile(Boards):
             fell = before - int(loss.replace(",", ""))
             counts = [*row["star_history"][:28], before, fell, fell + kept]
             with self.subTest(loss=loss):
-                said = drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts}, 2)[1]
+                said = formula_2.drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts})[
+                    1
+                ]
                 self.assertEqual(
                     said[4:],
                     [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
@@ -236,7 +238,7 @@ class TheHistoryFile(Boards):
         two-day row give the four words of a drawing as they did."""
         for row in formula_2_rows():
             with self.subTest(row["full_name"], days=row["recent_days"]):
-                self.assertEqual(len(drawing_words(row, 2)[1]), 4)
+                self.assertEqual(len(formula_2.drawing_words(row)[1]), 4)
 
     def test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts(self):
         counts = [None] * 10 + [380, 381] + [None] + list(range(382, 400))

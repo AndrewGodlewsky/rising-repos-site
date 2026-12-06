@@ -555,7 +555,7 @@ script, on its reason line:
 | It had no count before its recent days | `+43 above its own trend · 19× its usual pace` | `That multiple is its score: 45 new stars ÷ 2 days ÷ its usual 1.2 a day. It has no count in the 14 days before those 2 days, so its usual pace is the pace expected of a repository of its size.` |
 | It is read over three days, and had stood higher before them | `+123 above its own trend · 15× its usual pace` | `That multiple is its score: 132 new stars ÷ 3 days ÷ its usual 2.91 a day. It is read over 3 days, not 2, since it has no count on one of the 2 days before the board day. It had stood higher in the 14 days before those 3 days, and only its stars above that high are new. Its usual pace blends its own 1.86 a day before those 3 days with the higher pace expected of a repository of its size.` |
 
-`why` in `sitebuild/formatting.py` words both from the numbers the file gives
+`why` in `sitebuild/formula_3.py` words both from the numbers the file gives
 the row ([AndrewGodlewsky/RisingRepos#49](https://github.com/AndrewGodlewsky/RisingRepos/issues/49)),
 by the formula its file names (#428). Under formula 3
 ([AndrewGodlewsky/RisingRepos#339](https://github.com/AndrewGodlewsky/RisingRepos/issues/339))
@@ -585,9 +585,18 @@ of the floor is no multiple of the repository's own pace: its line ends
 `Score 79 = 158 stars ÷ 2 days ÷ 1`, with what it counts as the floor. One
 that had been losing stars ends `it had been losing stars`, and one whose
 recent pace kept one day, after the loss rule left the other out, gives the
-stars it gained, `+487 in 1 day`, and says so in its sum. That module and the
-branches that hand it a row, which its docstring lists, go once no file names
-formula 2.
+stars it gained, `+487 in 1 day`, and says so in its sum.
+
+Each formula's words are a module of the same names, `sitebuild/formula_3.py`
+and `sitebuild/formula_2.py`: a row's line, sum, growth, and drawing, its
+usual pace and its own facts, and the words of each part of a page that says
+something else under the other formula. `formula_of` in
+`sitebuild/formulas.py` gives a board the module of the formula its file
+names, and the build, the templates, and the agent copy ask that module, so
+nothing else asks which formula ranked a board. Once no file names formula 2,
+its module goes, with what its docstring names as formula 2's alone outside
+it: its fixture and its tests, its lines in `sitebuild/formulas.py`, its
+drawing in the script, and the stylesheet's `--e`.
 
 With the script, the first opening of a row fetches the board day's
 `history.json` once, and every row of the board then opens on the rest: the
@@ -620,7 +629,9 @@ on the board day: the line and the dashed line run flat across the day set
 aside, at the count before it, so the kept gain rises from the dashed line,
 and the note under the drawing names the loss. The build tells that day from
 the counts, since the kept day's step is the gain and the other is not
-(#267).
+(#267). Each formula's drawing is a function of its own in the script, and
+`formula`, which the board day's `history.json` names, chooses between them
+(#428).
 On the line of its 30 days, a dot stands on the day it gained the most stars,
 counted only from a day before it that has a count too, and the later of two
 such days (#419). A label in the accent names the gain and the day, "+355 on 5
@@ -900,8 +911,8 @@ size, which has no floor, so the axis starts under 1 star a day where a dot
 does, and the table's column is "Usual, a day". Under formula 2 it was the
 baseline over the twelve days before the last two, or the floor of 1 star a
 day under it, a note under the chart counted the dots on that floor, and the
-column was "Baseline, a day". The readout names the place across as the
-column does.
+column was "Baseline, a day". The readout names the place across by the
+column's name, which the build writes on it.
 
 **How it works.** The page draws how a board is ranked as one flow diagram of
 the checks a repository goes through on a board day, in the order RisingRepos
@@ -1188,7 +1199,8 @@ board's foot share. The script's parts are `theme.js`, `old-board.js`,
 `sitebuild/paths.py`, `sitebuild/formatting.py`, `sitebuild/history.py`, and
 `sitebuild/charts.py`,
 all re-exported from `sitebuild/__init__.py` (#252), and
-`sitebuild/formula_2.py` words a board that formula 2 ranked (#428). `PAGES` in
+`sitebuild/formula_3.py` and `sitebuild/formula_2.py` word a board by the
+formula that ranked it, which `sitebuild/formulas.py` chooses (#428). `PAGES` in
 `sitebuild/paths.py` (re-exported in `sitebuild/__init__.py`) lists each page
 the build writes, with its template.
 
@@ -1253,7 +1265,7 @@ against the schema shipped with it before it writes a page:
   way, and a file that lacks it gets no line naming the formula. Each board's
   rows, its Baseline page when it is the newest, and its agent copy are worded
   by the formula its own file names: formula 3 from version 3 on, and formula
-  2 below it or with none (`formula_of` in `sitebuild/formatting.py`, #428).
+  2 below it or with none (`formula_of` in `sitebuild/formulas.py`, #428).
   RisingRepos publishes every board day again with formula 3 in one commit,
   and until then `site-data/` holds formula 2's files, so a page never words a
   board by a formula that did not rank it. How it works describes one formula

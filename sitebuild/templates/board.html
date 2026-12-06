@@ -116,15 +116,15 @@
 {% if ages %}<p class="age-note js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
-   (RisingRepos#49) gives no row a reason, and then the board has no column for one. The pace column's subheading
-   says what its drawings set side by side: formula 2's last 14 days, or formula 3's usual pace and then its recent
-   days, which are two or three (#428). Each row is worded by `formula`, the one its file names. #}
+   (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the
+   formula the board's file names (sitebuild/formulas.py): each row's reason and own pace are its words, and so is
+   the pace column's subheading, which says what its drawings set side by side (#428). #}
 {% set explained = "score" in board.rows[0] %}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
 <table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
 <thead role="rowgroup">
-<tr role="row"><th scope="col" role="columnheader" class="rk">Rank</th><th scope="col" role="columnheader" class="re">Repository</th><th scope="col" role="columnheader" class="de sr">Description</th>{% if explained %}<th scope="col" role="columnheader" class="wy sr">More: why it is on the board</th>{% endif %}{% if not explained %}<th scope="col" role="columnheader" class="language">Language</th>{% endif %}{% if explained %}{% if gains %}<th scope="col" role="columnheader" class="gr">Stars gained<span class="sub"> on the board day</span></th>{% else %}<th scope="col" role="columnheader" class="gr">Stars a day<span class="sub"> over the last 2 days</span></th>{% endif %}<th scope="col" role="columnheader" class="pc">Against its own pace<span class="sub"> {{ "the last 14 days" if formula < 3 else "usual, then recent" }}</span></th>{% endif %}<th scope="col" role="columnheader" class="st">Total stars</th></tr>
+<tr role="row"><th scope="col" role="columnheader" class="rk">Rank</th><th scope="col" role="columnheader" class="re">Repository</th><th scope="col" role="columnheader" class="de sr">Description</th>{% if explained %}<th scope="col" role="columnheader" class="wy sr">More: why it is on the board</th>{% endif %}{% if not explained %}<th scope="col" role="columnheader" class="language">Language</th>{% endif %}{% if explained %}{% if gains %}<th scope="col" role="columnheader" class="gr">Stars gained<span class="sub"> on the board day</span></th>{% else %}<th scope="col" role="columnheader" class="gr">Stars a day<span class="sub"> over the last 2 days</span></th>{% endif %}<th scope="col" role="columnheader" class="pc">Against its own pace<span class="sub"> {{ formula.PACE_SUBHEADING }}</span></th>{% endif %}<th scope="col" role="columnheader" class="st">Total stars</th></tr>
 </thead>
 <tbody role="rowgroup">
 {% for row in board.rows %}
@@ -146,7 +146,7 @@
    row repeats them: rk rank, re repository, ow owner, nm name, de description, wy why, op opened, rs reason,
    ln line, su sum, fa facts, gr growth, pc own pace, st stars, and sr for words only a screen reader reads. A
    growth cell is also loss for a loss, and nil for 0 or no count. #}
-{% set reason = row|why(formula) %}
+{% set reason = formula.why(row) %}
 <td class="wy" role="cell"><details><summary><span class="sr">More on {{ row.full_name }}</span></summary>
 <div class="op">
 <div class="rs"><p class="ln">{{ reason.line }}</p></div>

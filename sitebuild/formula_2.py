@@ -1,16 +1,57 @@
-"""Formula 2's words for a row, kept while site-data/ holds board days that formula 2 ranked (#428).
+"""Formula 2's words: for a row, and for each part of a page that says something else under another formula, kept while
+site-data/ holds board days that formula 2 ranked (#428).
 
 AndrewGodlewsky/RisingRepos#339 replaced formula 2 with formula 3, and RisingRepos then publishes every board day
-again, ranked by formula 3, in one commit. Until that commit lands, a board day's file names formula 2, and its rows
-are worded here exactly as the site worded them before formula 3. `formatting.formula_of` tells a board's formula from
-its file, and `formatting.why`, `formatting.growth`, and `history.drawing_words` hand a formula 2 row to this module.
+again, ranked by formula 3, in one commit. Until that commit lands, a board day's file names formula 2, and
+`formulas.formula_of` gives its board this module, whose names are sitebuild/formula_3.py's: its rows and its pages
+are worded here exactly as the site worded them before formula 3.
 
-Once no file in site-data/ names formula 2, this module goes, with every other part that words formula 2 alone: those
-three hand-offs, the formula 2 branches of `formatting.own_pace` and `charts.pace_chart`, of board.html and
-baseline.html, and of the opened row's drawing in templates/js/opened-row.js.
+Once no file in site-data/ names formula 2, this module goes, and with it what is formula 2's alone outside it: its
+fixture, tests/fixtures/formula-2/, the helpers of tests/helpers.py that build from it, and the tests that build from
+it or ask this module; its lines in sitebuild/formulas.py; its drawing of an opened row, `drawing` in
+templates/js/opened-row.js, and the choice of it where a row is opened; and `--e` in templates/css/board.css, where
+the recent run of a row that kept one day ends, which only its rows set.
 """
 
 from sitebuild.formatting import figure, rounded, signed, times
+
+VERSION = 2
+"""The formula these words are for. A board day's history.json names it, so that its script draws each opened row as
+this formula's drawing (templates/js/opened-row.js)."""
+
+PACE_SUBHEADING = "the last 14 days"
+"""What the board's own-pace column sets side by side, under its heading: the last 14 days."""
+
+PACE_MARK = "its stars a day over the last 2 days"
+"""What the agent copy's mark for a row's pace says its recent pace is."""
+
+BASELINE_DESCRIPTION = (
+    "Each repository on the newest board, placed by the pace it usually keeps against the pace of its last two days."
+)
+"""The Baseline page's description, for a search engine and a link's preview."""
+
+BASELINE_LEDE = "placed by the pace it usually keeps, its baseline, against the pace of its last two days"
+"""The end of the Baseline page's lede, after its count of the repositories on the board."""
+
+BASELINE_CAPTION = (
+    "Across, its baseline: the stars a day it gained over the twelve days before. Up, the stars a day it gained over"
+    " its last two. The further above the dashed line of its own pace, the higher it ranks."
+)
+"""The caption of the Baseline page's chart."""
+
+BASELINE_AXIS = "Baseline"
+"""What the Baseline page's chart places a repository by across: its axis's name, and in lower case how the chart's
+label for a screen reader says it."""
+
+BASELINE_COLUMN = "Baseline"
+"""The name of the Baseline page's column of baselines, before ", a day", which its readout names the place across
+by."""
+
+BASELINE_NOTE = (
+    "Growth is the ranking's own multiple, the recent pace over the baseline. A repository whose baseline was under 1"
+    " star a day, or falling, has none: the ranking divides its recent pace by the floor of 1 instead."
+)
+"""The note under the Baseline page's table."""
 
 
 def why(row: dict) -> dict:
@@ -73,6 +114,33 @@ def growth(row: dict) -> dict:
         "pace": f"{figure(score, 1)} a day",
         "note": "baseline under 1 a day" if baseline >= 0 else "it had been losing stars",
     }
+
+
+def usual_pace(row: dict) -> float:
+    """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
+    against: its baseline, which can be under the floor its score was divided by, or falling."""
+    return row["baseline"]
+
+
+def recent_run(days: int) -> str:
+    """Where a row's small drawing of 14 days ends its recent run, as the stylesheet's `--e`, for a row whose recent
+    pace kept one day after the loss rule left the other out; nothing for two, the stylesheet's own place."""
+    return "" if days == 2 else f";--e:{(12 + days) / 14:.3f}"
+
+
+def extra_facts(row: dict) -> list[list[str]]:
+    """What an opened row's facts give after its multiple: nothing, since a formula 2 file carries no pace for size
+    and no forks."""
+    return []
+
+
+def floor_note(rows: list[dict]) -> str | None:
+    """What the Baseline page's chart says of the repositories whose baseline was under 1 star a day, which the
+    ranking divided by the floor of 1 and the chart places on its left edge; None where there are none."""
+    count = sum(1 for row in rows if row["divided_by"] == 1)
+    if not count:
+        return None
+    return f"The {count} on the left edge had a baseline under 1 star a day, which the ranking counts as 1."
 
 
 def drawing_words(row: dict) -> tuple[list, list[str]]:

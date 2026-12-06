@@ -121,9 +121,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# Names dot `i` in the readout and marks it, or, for -1, shows neither. The readout sits beside its dot, on the
      side it fits, or over or under it where it fits beside it on neither, as on a phone, so that it stays inside
-     the chart's card. Its place across is named as the table's column names it, Baseline under formula 2 and Usual
-     under formula 3, padded as the other two names are (#428). #}
-  var across = (document.querySelector(".numbers thead th.n").textContent.split(",")[0] + "          ").slice(0, 10);
+     the chart's card. Its place across is named by the word the build wrote on the readout, the formula's name for
+     the table's column, padded as the other two names are (#428). #}
+  var across = (readout.getAttribute("data-across") + "          ").slice(0, 10);
   function show(i) {
     if (i < 0) { readout.hidden = true; here.setAttribute("d", ""); return; }
     var cells = rows[i].children, x = points[i][0], y = points[i][1];

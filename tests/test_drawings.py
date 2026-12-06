@@ -14,8 +14,9 @@ drawing's room or its size leaves them standing, and a mark put in the wrong pla
 import math
 import re
 import unittest
+from types import ModuleType
 
-from sitebuild import LABELLED, PACE_SCALE, TOP, own_pace, pace_chart
+from sitebuild import LABELLED, PACE_SCALE, TOP, formula_2, formula_3, own_pace, pace_chart
 from sitebuild.charts import GLYPH, PHONE_PLOT
 
 DOT = re.compile(r"M([\d.-]+) ([\d.-]+)h0")
@@ -25,13 +26,16 @@ TENTH = 0.1
 """A dot is placed to a tenth of a hundredth of the plot, and a label and a tick to a hundredth."""
 
 
-def chart(*paces: tuple[float, float], formula: int = 3) -> dict:
-    """The chart of a board whose rows have these paces, in rank order: the usual pace, and the recent one, ranked by
-    `formula` (#428)."""
-    return pace_chart(
-        [{"rank": rank, "divided_by": usual, "score": recent / usual} for rank, (usual, recent) in enumerate(paces, 1)],
-        formula,
-    )
+def rows(*paces: tuple[float, float]) -> list[dict]:
+    """A board's rows with these paces, in rank order: the usual pace, and the recent one."""
+    return [
+        {"rank": rank, "divided_by": usual, "score": recent / usual} for rank, (usual, recent) in enumerate(paces, 1)
+    ]
+
+
+def chart(*paces: tuple[float, float]) -> dict:
+    """The chart of a board whose rows have these paces, in rank order: the usual pace, and the recent one."""
+    return pace_chart(rows(*paces))
 
 
 def dots(drawn: dict) -> list[tuple[float, float]]:
@@ -39,7 +43,7 @@ def dots(drawn: dict) -> list[tuple[float, float]]:
     return [(float(across), float(down)) for across, down in DOT.findall(drawn["lead"] + drawn["rest"])]
 
 
-def levels(row: dict, formula: int = 2) -> dict[str, float]:
+def levels(row: dict, formula: ModuleType = formula_2) -> dict[str, float]:
     """The levels of a row's own pace, by their names in its style, as a board ranked by `formula` draws them."""
     return {name: float(value) for name, value in re.findall(r"--(\w):([\d.]+)", own_pace(row, formula)["style"])}
 
@@ -122,7 +126,9 @@ class BaselinesChart(unittest.TestCase):
         self.assertEqual([label["text"] for label in chart((1.0, 500.0), (100.0, 500.0))["labels"]], ["1", "2"])
 
     def test_the_floor_counts_the_rows_whose_usual_pace_is_one_star_a_day(self):
-        self.assertEqual(chart((1, 10), (1, 30), (2, 30), (40, 80), formula=2)["floor"], 2)
+        """Formula 2's floor, which the page's note under the chart counts (#428)."""
+        note = formula_2.floor_note(rows((1, 10), (1, 30), (2, 30), (40, 80)))
+        self.assertTrue(note.startswith("The 2 on the left edge "), note)
 
     def test_the_labels_of_the_lines_that_leave_by_the_top_edge_do_not_meet_on_a_phones_plot(self):
         """Usual paces from 0.65 to 300 stars a day, as the example's newest board and one row more give them under
@@ -146,7 +152,7 @@ class BaselinesChart(unittest.TestCase):
         """Its usual pace blends its own pace with the pace expected of its size, and can be under 1 star a day: the
         axis then starts at 0.1, written as such, and no row is counted on a floor (#428)."""
         drawn = chart((0.4, 10), (1, 30), (2, 30), (40, 80))
-        self.assertEqual(drawn["floor"], 0)
+        self.assertIsNone(formula_3.floor_note(rows((0.4, 10), (1, 30), (2, 30), (40, 80))))
         across = {tick["text"]: tick["at"] for tick in drawn["xticks"]}
         self.assertEqual(list(across), ["0.1", "1", "10", "100"])
         self.assertLess(across["0.1"], dots(drawn)[0][0], "the slowest dot is not right of 0.1")
@@ -196,12 +202,12 @@ class ARowsOwnPace(unittest.TestCase):
         """Its score is its recent pace over `divided_by`, so that is the level its gain is drawn against, whatever its
         own baseline was; and its recent days are two or three, the three drawn from 11 of the 14 days (#428)."""
         row = {"baseline": 0.2, "divided_by": 10, "recent_stars": 160, "recent_days": 2}
-        self.assertEqual(levels(row, 3)["u"], levels(pace(10, 80))["u"])
-        self.assertNotEqual(levels(row, 3)["u"], levels(pace(0.2, 80))["u"])
-        self.assertNotIn("s", levels(row, 3))
-        three = levels({**row, "recent_stars": 240, "recent_days": 3}, 3)
+        self.assertEqual(levels(row, formula_3)["u"], levels(pace(10, 80))["u"])
+        self.assertNotEqual(levels(row, formula_3)["u"], levels(pace(0.2, 80))["u"])
+        self.assertNotIn("s", levels(row, formula_3))
+        three = levels({**row, "recent_stars": 240, "recent_days": 3}, formula_3)
         self.assertAlmostEqual(three["s"], 11 / 14, places=3)
-        self.assertEqual(three["r"], levels(row, 3)["r"])
+        self.assertEqual(three["r"], levels(row, formula_3)["r"])
 
 
 if __name__ == "__main__":

@@ -19,9 +19,13 @@ COUNTERPART = re.compile(r"(agent copy|query service|llms\.txt): (\S.*)|none: (\
 class TheRegister(BuildTest):
     def seen(self) -> dict[str, set[str]]:
         """What the example's pages show a reader, as it builds with the day's gain and the reasons, and then without
-        each, since a board's columns differ with what its file gives."""
+        each, since a board's columns differ with what its file gives. A file without the day's gain is one that
+        formula 2 ranked, whose columns are worded by formula 2: formula 3's files have always carried a row's star
+        history (#428)."""
         columns, filters = set(), set()
         for dropped in ((), ("gained_1_day", "gained_7_days", "gained_30_days", "star_history"), ("score",)):
+            if "star_history" in dropped:
+                self.as_formula_2()
             if dropped:
                 self.drop_row_fields(*dropped)
             for page in self.build_pages().values():

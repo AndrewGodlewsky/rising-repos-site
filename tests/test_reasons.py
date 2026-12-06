@@ -14,7 +14,7 @@ import unittest
 
 from helpers import BuildTest, read_json, shipped, write_json
 
-from sitebuild import BOARD, DESCRIBED_FORMULA, HOW_IT_WORKS, board_day_page, figure, growth, times
+from sitebuild import BOARD, DESCRIBED_FORMULA, HOW_IT_WORKS, board_day_page, figure, formula_2, formula_3, times
 
 NUMBERS = ("baseline", "divided_by", "excess", "recent_days", "recent_stars", "days_left_out", "score")
 """The fields a row's reason is read from, as the data contract names them."""
@@ -169,7 +169,7 @@ class TheReason(BuildTest):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], which every formula 3 row has."""
         rows = self.newest()["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])
-        self.assertEqual(actual, [growth(row, 3)["multiple"] for row in rows])
+        self.assertEqual(actual, [formula_3.growth(row)["multiple"] for row in rows])
         self.assertTrue(all(value and value.endswith("\N{MULTIPLICATION SIGN}") for value in actual))
 
     def test_the_line_opens_without_a_script_and_from_the_keyboard(self):
@@ -279,7 +279,7 @@ class AFormula2Board(BuildTest):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], omitting it below the floor."""
         rows = read_json(self.board_file())["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])
-        expected = [growth(row, 2)["multiple"] for row in rows]
+        expected = [formula_2.growth(row)["multiple"] for row in rows]
         self.assertEqual(actual, expected)
         self.assertIn(None, expected)
         self.assertTrue(any(value and value.endswith("\N{MULTIPLICATION SIGN}") for value in expected))

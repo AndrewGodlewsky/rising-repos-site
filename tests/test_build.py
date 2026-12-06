@@ -1038,6 +1038,9 @@ class TheGrowthColumn(BuildTest):
         self.assertIn("Most stars gained", [option.text() for option in page.all("option")])
 
     def test_a_board_whose_file_predates_the_gains_shows_its_stars_a_day_as_before(self):
+        """Such a file is one that formula 2 ranked: formula 3's files have always carried a row's star history
+        (#428)."""
+        self.as_formula_2()
         self.drop_row_fields("gained_1_day", "gained_7_days", "gained_30_days", "star_history")
         rows = read_json(self.board_file())["rows"]
         page = self.build_pages()[BOARD]
@@ -1055,6 +1058,8 @@ class TheGrowthColumn(BuildTest):
     def test_stars_a_day_are_signed_as_a_days_gain_is_since_the_contract_does_not_bar_a_loss(self):
         self.assertEqual(per_day({"recent_stars": 0, "recent_days": 2}), "0")
         self.assertEqual(per_day({"recent_stars": -13, "recent_days": 2}), "−6.5")
+        # A board whose file has no day's gain, as one that formula 2 ranked before the redesign (#428).
+        self.as_formula_2()
         self.drop_row_fields("gained_1_day", "gained_7_days", "gained_30_days", "star_history")
         board = read_json(self.board_file())
         self.write_board({**board, "rows": [{**board["rows"][0], "recent_stars": -13}, *board["rows"][1:]]})

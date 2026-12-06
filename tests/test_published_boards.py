@@ -548,8 +548,8 @@ class EveryPublishedBoard(unittest.TestCase):
         """The usual pace is in the row's own-pace cell, in the label and the sentence of its opened drawing, where
         the drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without
         its minus. The recent pace is in the cell and in the opened row's table of boards, which signs it. A board
-        that formula 2 ranked words its drawing's sentence and gives its numbers as `pace`, and one that formula 3
-        ranked as `usual`, so either holds (#428)."""
+        that formula 2 ranked words its drawing's sentence one way and one that formula 3 ranked another, so either
+        holds (#428)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
@@ -562,7 +562,7 @@ class EveryPublishedBoard(unittest.TestCase):
                     agree = (
                         opened["said"][2] == f"Usual pace, {usual} a day"
                         and any(words in opened["said"][3] for words in sentence)
-                        and opened.get("pace", opened.get("usual"))[0] == number(usual)
+                        and opened["pace"][0] == number(usual)
                         and f" {usual.removeprefix(MINUS)} a day" in opened["sum"]
                         and opened["on"][-1][3].removeprefix("+") == recent
                     )
@@ -600,7 +600,7 @@ class EveryPublishedBoard(unittest.TestCase):
         for board in self.boards:
             entries = self.histories[board["board_day"]]["rows"] if board["rows"] else []
             for row, entry in zip(board["rows"], entries, strict=True):
-                if "usual" in entry and any(SET_ASIDE.fullmatch(clause) for clause in entry["said"]):
+                if board not in formula_2 and any(SET_ASIDE.fullmatch(clause) for clause in entry["said"]):
                     faults.append((board["board_day"], row["full_name"], entry["said"]))
         self.assertEqual(faults, [])
 

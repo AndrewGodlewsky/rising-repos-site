@@ -9,7 +9,9 @@ stands above the line's highest point, where it covers no part of the line.
 
 The drawing is made by the page's script from the board day's `history.json`, so these open a row in the Chrome the
 machine already has, through Playwright, as tests/test_opened_row.py does, and hand the page a made-up history for
-its first row, so that each holds the very counts its case needs.
+its first row, so that each holds the very counts its case needs. The file names the formula that ranked its board,
+and the script draws each row as that formula's drawing, so a made-up case of formula 2's is drawn on a board that
+formula 2 ranked, and one of formula 3's on the example, which formula 3 ranked (#428).
 """
 
 import json
@@ -167,6 +169,7 @@ def overlap(first: dict, second: dict) -> bool:
 class OpenedDrawing(BuildTest):
     def setUp(self):
         super().setUp()
+        self.as_formula_2()
         self.build_pages()
 
     def seen(self, case: dict, *widths: int) -> dict[int, dict]:
@@ -325,21 +328,24 @@ def day(number: int) -> float:
     return number / 14 * 100
 
 
-class TheDayKept(BuildTest):
-    """#267: where the ranking set aside the first of a row's two recent days, its drawing starts the comparison on the
-    day it kept, the board day, and runs flat across the day set aside."""
+class OpenedOnce(BuildTest):
+    """A row's drawing, opened in one build of the example that every test of the class shares."""
 
     @classmethod
     def setUpClass(cls):
-        """One build of the example, served once and opened in one Chrome by every test, as tests/test_card_view.py
-        does (#213)."""
+        """One build of the example, as `prepare` leaves it, served once and opened in one Chrome by every test, as
+        tests/test_card_view.py does (#213)."""
         shared = cls()
         BuildTest.setUp(shared)
         cls.addClassCleanup(shared.doCleanups)
+        shared.prepare()
         shared.build_pages()
         cls.out = shared.out
         cls.site = cls.enterClassContext(served(cls.out))
         cls.browser = cls.enterClassContext(chrome())
+
+    def prepare(self) -> None:
+        """The example as it is, whose board days formula 3 ranked."""
 
     def setUp(self):
         """Every test reads the one build that `setUpClass` made."""
@@ -368,6 +374,15 @@ class TheDayKept(BuildTest):
     def assert_across(self, points: list[tuple[float, float]], at: float) -> None:
         for point in points:
             self.assertAlmostEqual(point[0], at, delta=CLOSE, msg=points)
+
+
+class TheDayKept(OpenedOnce):
+    """#267: where the ranking set aside the first of a row's two recent days, its drawing starts the comparison on the
+    day it kept, the board day, and runs flat across the day set aside."""
+
+    def prepare(self) -> None:
+        """Only formula 2 set a day aside, so its drawing is drawn on a board that formula 2 ranked (#428)."""
+        self.as_formula_2()
 
     def test_a_row_whose_first_recent_day_was_set_aside_ends_its_dot_and_its_shading_on_the_board_day(self):
         seen = self.drawn(SET_ASIDE)
@@ -418,7 +433,7 @@ def along(line: list[tuple[float, float]], x: float) -> float:
     return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
 
 
-class AFormula3Drawing(TheDayKept):
+class AFormula3Drawing(OpenedOnce):
     """#428: a formula 3 row's drawing runs over the 14 days before its recent days and its two or three recent days,
     against the dashed line of its usual pace, which ends as far under the board day's count as its stars above its
     own trend, the file's excess. So it starts from the row's count where its recent days start, or, for a row whose
@@ -429,7 +444,7 @@ class AFormula3Drawing(TheDayKept):
         """The drawing's numbers, words, and counts of the example's row at `number`, from the build."""
         history = json.loads((self.out / "days" / "2026-11-09" / "history.json").read_text(encoding="utf-8"))
         entry = history["rows"][number]
-        return {"usual": entry["usual"], "said": entry["said"], "stars": entry["stars"]}
+        return {"pace": entry["pace"], "said": entry["said"], "stars": entry["stars"]}
 
     def test_a_two_day_row_runs_over_16_days_and_its_dashed_line_starts_from_its_count_where_they_start(self):
         case = self.example(0)
@@ -447,7 +462,7 @@ class AFormula3Drawing(TheDayKept):
         4,017: its dashed line starts above that count, and ends 123.27 stars under the board day's, 8.73 stars, three
         days at 2.91, above where it starts."""
         case = self.example(3)
-        self.assertEqual(case["usual"], [2.91, 123.27, 3])
+        self.assertEqual(case["pace"], [2.91, 123.27, 3])
         seen = self.drawn(case)
         start = 14 / 17 * 100
         self.assert_across(runs(seen["mark"])[0], start)
