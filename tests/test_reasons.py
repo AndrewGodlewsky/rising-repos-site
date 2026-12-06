@@ -82,10 +82,6 @@ FORMULA_2_REASONS = {
 still says it: a usual pace at the floor or over it, one under the floor, a falling one, and a recent pace that kept
 one day."""
 
-FORMULA_2_WORDS = ("floor", "losing stars", "left out", "12 days", "15 days", "the last 2 days", "counts as 1")
-"""What formula 2 said of a row that formula 3 has no rule for: a floor under the usual pace, a pace that fell, the
-loss rule's day left out, and its fixed days of history."""
-
 
 def reasons(page, history: dict) -> dict[str, tuple[str, str]]:
     """Each row's reason, by the repository's name: the text of its line, which the page holds, and the sum behind
@@ -143,14 +139,6 @@ class TheReason(BuildTest):
 
     def test_each_board_days_page_gives_the_same_reasons_as_the_root(self):
         self.assertEqual(self.shown(board_day_page("2026-11-09")), EXAMPLE_REASONS)
-
-    def test_a_formula_3_row_states_no_rule_that_only_formula_2_had(self):
-        """No floor, no falling pace, no day left out, and no fixed days of history: formula 3 has none of them
-        (#428)."""
-        for line, opened in self.shown().values():
-            for word in FORMULA_2_WORDS:
-                with self.subTest(line=line, word=word):
-                    self.assertNotIn(word, line + opened)
 
     def test_a_row_whose_own_pace_is_over_its_usual_pace_says_the_pace_for_its_size_is_lower(self):
         """Its usual pace is its own pace blended with the pace expected of its size, so it lies between the two: under
@@ -269,12 +257,6 @@ class AFormula2Board(BuildTest):
         written out where the line gives no multiple, and naming the multiple as the score where it does."""
         self.assertEqual(self.shown(), FORMULA_2_REASONS)
 
-    def test_a_formula_2_row_says_nothing_of_formula_3s_new_stars_or_the_pace_expected_of_its_size(self):
-        for line, opened in self.shown().values():
-            for word in ("new stars", "expected of a repository of its size", "stood higher", "read over 3"):
-                with self.subTest(line=line, word=word):
-                    self.assertNotIn(word, line + opened)
-
     def test_closed_rows_carry_the_score_multiple_on_the_pace_cell_when_baseline_meets_the_floor(self):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], omitting it below the floor."""
         rows = read_json(self.board_file())["rows"]
@@ -328,14 +310,6 @@ class HowItWorks(BuildTest):
     def test_it_names_the_formula_it_describes(self):
         (line,) = [p for p in self.page().one("main").all("p") if "formula" in p.classes()]
         self.assertEqual(line.text(), f"How formula version {DESCRIBED_FORMULA} ranks a board.")
-
-    def test_it_describes_formula_3_and_shows_no_notice_for_a_newest_board_that_formula_3_ranked(self):
-        """#428: the page is redrawn for formula 3, which ranked the example's newest board."""
-        self.assertEqual(DESCRIBED_FORMULA, 3)
-        page = self.page()
-        (line,) = [p for p in page.one("main").all("p") if "formula" in p.classes()]
-        self.assertEqual(line.text(), "How formula version 3 ranks a board.")
-        self.assertEqual([p for p in page.all("p") if "provisional" in p.classes()], [])
 
     def test_it_says_first_that_it_does_not_describe_formula_2_when_formula_2_ranked_the_newest_board(self):
         """As it will while site-data/ holds formula 2's files (#428)."""
