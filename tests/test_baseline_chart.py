@@ -343,6 +343,10 @@ class TheGuideLabels(ChartTest):
             (x2 / 100 * plot["width"], y2 / 100 * plot["height"]),
         )
 
+    # On formula 3's example, the corner row's mark, "6", now named since every top dot is (#431), meets "3×", whose
+    # place #428 chose so that it does not meet "10×" on formula 3's wider axis. The owner chose to ship formula 3 with
+    # this held as an expected failure and the placement mended after (#441). Take this away once #441 is fixed.
+    @unittest.expectedFailure
     def test_on_a_phone_no_two_of_the_charts_labels_overlap_with_the_script_or_without(self):
         self.corner_board()
         with self.run_chart() as browser:
@@ -426,14 +430,15 @@ NEWEST = ("2026-11-25", "2026-11-26")
 beside dot 2 and ran across dots 4 and 5, 40 px to its right, and on 26 November "3, 5" covered dots 8 and 9."""
 
 PACES = read_json(ROOT / "tests" / "fixtures" / "paces-of-november.json")
-"""The numbers of every row of each board day of `NEWEST`, in rank order, as formula 2 ranked it: a row's baseline,
-what its recent pace was divided by, its score, its recent stars, and its recent days. The chart sets a dot by the
-second and the third. They were copied from `site-data/` on 6 December 2026, and are kept here because a change of
-formula publishes every board day again: formula 3 ranks other rows on these two days (#428)."""
+"""The numbers of every row of each board day of `NEWEST`, and of `NAMED`, in rank order, as formula 2 ranked it: a
+row's baseline, what its recent pace was divided by, its score, its recent stars, and its recent days. The chart sets
+a dot by the second and the third. They were copied from `site-data/` on 6 December 2026, and are kept here because a
+change of formula publishes every board day again: formula 3 ranks other rows on these days (#428)."""
 
 NAMED = "2026-12-04"
 """The board day of #431: rank 9's dot stood alone at the chart's top, green and unnamed, as were ranks 6, 7, 8, and
-10, since the chart named only the first five. Board days keep their files, so it stays in `site-data/`."""
+10, since the chart named only the first five. Its rows are in `PACES`, as formula 2 ranked them, since formula 3
+ranks other rows on it (#428)."""
 
 SIZES = ((1440, 900, False), (768, 900, False), (390, 844, True), (360, 800, True))
 """The idea's desktop and phone, with the narrowest desktop layout and the narrowest phone that #34's tests use."""
