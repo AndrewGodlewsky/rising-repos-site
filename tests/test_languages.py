@@ -178,35 +178,37 @@ LED = {NEWEST: ["Go", "Rust", "C++", "Rust", "C#", "Jupyter Notebook", "C++"], b
 again at 4, and C++ first at 3 and again at 7, and the board before it, of Java alone, which the newest does not
 list."""
 
+BOARDS = {
+    "Go": "/?lang=Go",
+    "Rust": "/?lang=Rust",
+    "C++": "/?lang=C%2B%2B",
+    "C#": "/?lang=C%23",
+    "Jupyter Notebook": "/?lang=Jupyter%20Notebook",
+}
+"""Where the row of each language that `LED`'s newest board lists leads: that board filtered to it, the language
+percent-encoded."""
+
 
 class TheLinks(LanguagesTest):
-    """Each language's name and its count on the newest board lead to the newest board filtered to it, and its leader
-    to the newest board on that language with the leader's row opened (#375)."""
+    """Each language's name leads to the newest board filtered to it, and its leader to the newest board on that
+    language with the leader's row opened (#375). Its count on the newest board led there too, until the whole row
+    did (#430)."""
 
     def leading(self, line) -> list[tuple[str, str]]:
         """A row's leader, as each link of the column says it and where it leads."""
         return [(a.text(), a.attrs.get("href")) for a in line["Leading on the newest board"].all("a")]
 
-    def test_a_languages_name_and_newest_count_link_to_the_board_filtered_to_it_percent_encoded(self):
+    def test_a_languages_name_links_to_the_board_filtered_to_it_percent_encoded(self):
         """C++ is `/?lang=C%2B%2B`, C# is `/?lang=C%23`, and Jupyter Notebook is `/?lang=Jupyter%20Notebook`."""
         self.write_boards(LED)
         found = {
-            named(line["Language"]): (
-                [a.attrs.get("href") for a in line["Language"].all("a") if a.parent is line["Language"]],
-                [a.attrs.get("href") for a in line["Newest board"].all("a")],
-            )
+            named(line["Language"]): [
+                a.attrs.get("href") for a in line["Language"].all("a") if a.parent is line["Language"]
+            ]
             for line in self.lines(self.languages())
         }
-        expected = {
-            "Go": "/?lang=Go",
-            "Rust": "/?lang=Rust",
-            "C++": "/?lang=C%2B%2B",
-            "C#": "/?lang=C%23",
-            "Jupyter Notebook": "/?lang=Jupyter%20Notebook",
-        }
         self.assertEqual(
-            {language: found[language] for language in expected},
-            {language: ([href], [href]) for language, href in expected.items()},
+            {language: found[language] for language in BOARDS}, {language: [href] for language, href in BOARDS.items()}
         )
 
     def test_the_leader_is_the_languages_lowest_rank_on_the_newest_board_linked_to_open_its_row(self):
@@ -520,16 +522,15 @@ LINKED = ("Go", "Rust", "C++", "C#", "Jupyter Notebook")
 
 class FollowingALink(InABrowser):
     def test_following_a_language_chooses_it_on_the_newest_board_and_shows_as_many_rows(self):
-        """C++, C#, and Jupyter Notebook among them, the link of a language's name, and that of its count on the
-        newest board, each lead to the board with that language chosen, showing its rows alone."""
+        """C++, C#, and Jupyter Notebook among them, the link of a language's name leads to the board with that
+        language chosen, showing its rows alone."""
         for language in LINKED:
-            for cell in ("th", "td.count"):
-                with self.subTest(language=language, cell=cell):
-                    page = self.open()
-                    self.row_of(page, language).locator(cell).get_by_role("link").first.click()
-                    page.wait_for_url(lambda url: "?lang=" in url)
-                    shows = self.board_shows(page)
-                    self.assertEqual((shows["language"], shows["shown"]), (language, self.by_language(language)))
+            with self.subTest(language=language):
+                page = self.open()
+                self.row_of(page, language).locator("th").get_by_role("link").first.click()
+                page.wait_for_url(lambda url: "?lang=" in url)
+                shows = self.board_shows(page)
+                self.assertEqual((shows["language"], shows["shown"]), (language, self.by_language(language)))
 
     def test_following_a_leader_shows_the_newest_board_on_its_language_with_its_row_opened(self):
         for language in LINKED:
@@ -716,3 +717,115 @@ class OnAScreen(InABrowser):
             {row["language"]: row["column"] for row in places["rows"]}, {**dict.fromkeys(LINKED, True), "Java": False}
         )
         self.assertEqual([row["folded"] for row in places["rows"]], [None] * (len(LINKED) + 1))
+
+
+TAPS = """row => {
+    const shown = [...row.querySelectorAll("a")].filter(a => a.getClientRects().length);
+    const leaders = shown.filter(a => a.textContent.startsWith("#"));
+    const on = (box, x, y) => box.left - 1 <= x && x <= box.right + 1 && box.top - 1 <= y && y <= box.bottom + 1;
+    const box = row.getBoundingClientRect();
+    const lands = [];
+    for (let x = box.left + 1; x < box.right; x += 5) {
+        for (let y = box.top + 1; y < box.bottom; y += 5) {
+            if (leaders.some(leader => on(leader.getBoundingClientRect(), x, y))) continue;
+            const link = document.elementFromPoint(x, y)?.closest("a");
+            lands.push(link ? link.getAttribute("href") : null);
+        }
+    }
+    return lands;
+}"""
+"""Where a tap lands at each point of a grid 5 px apart over a row, but on its leader's link and a pixel round it:
+the address of the link the point is part of, or None where it is part of no link."""
+
+
+class TheWholeRow(InABrowser):
+    """On a phone, the name of a language was the only place in its row that a tap opened, and "C" was 9 px wide, so
+    the whole row of a language the newest board lists is the link of its name, under the leader's link (#430)."""
+
+    def scroll_to(self, page, language: str):
+        """The row of `language`, scrolled into the screen, so that a point of it can be tapped."""
+        row = self.row_of(page, language)
+        row.scroll_into_view_if_needed()
+        return row
+
+    def test_a_tap_anywhere_in_a_languages_row_but_its_leader_opens_the_board_filtered_to_it(self):
+        """Its name, "Leading:" on a phone, its line, its figures, and the room between them all land on the link of
+        its name, and a tap on its line opens the board on it."""
+        for width in (390, 1440):
+            for language, board in BOARDS.items():
+                with self.subTest(width=width, language=language):
+                    page = self.open(width=width)
+                    row = self.scroll_to(page, language)
+                    lands = row.evaluate(TAPS)
+                    self.assertTrue(lands)
+                    self.assertEqual(set(lands), {board})
+                    line = row.locator("td.line").bounding_box()
+                    page.mouse.click(line["x"] + line["width"] / 2, line["y"] + line["height"] / 2)
+                    page.wait_for_url(lambda url: "?lang=" in url)
+                    shows = self.board_shows(page)
+                    self.assertEqual((shows["language"], shows["shown"]), (language, self.by_language(language)))
+
+    def test_a_tap_on_a_leader_opens_the_board_on_its_language_with_its_row_opened(self):
+        """On a phone the leader is the line under its row's figures, and a tap on it still opens its own row."""
+        for language in LINKED:
+            with self.subTest(language=language):
+                page = self.open(width=390, height=844)
+                leader = self.by_language(language)[0]
+                self.scroll_to(page, language).locator("p.folded").get_by_role("link").click()
+                page.wait_for_url(lambda url: "open=" in url)
+                page.wait_for_selector("table.chart details[open]")
+                shows = self.board_shows(page)
+                self.assertEqual(
+                    (shows["language"], shows["shown"], shows["opened"]),
+                    (language, self.by_language(language), [leader]),
+                )
+
+    def test_tab_meets_each_listed_languages_name_and_then_its_leader_and_no_count(self):
+        """The count on the newest board is no link of its own, since its row leads where it led."""
+        leaders = {row["language"]: row for row in reversed(self.rows)}
+        focused = "() => document.activeElement.closest('table.langs') ? document.activeElement.textContent : null"
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                met = []
+                for _ in range(40):
+                    page.keyboard.press("Tab")
+                    text = page.evaluate(focused)
+                    if text is None and met:
+                        break
+                    if text is not None:
+                        met.append(text)
+                expected = [
+                    text
+                    for language in page.locator("table.langs tbody th > a").all_inner_texts()
+                    for text in (language, f"#{leaders[language]['rank']} {leaders[language]['full_name']}")
+                ]
+                self.assertEqual([" ".join(text.split()) for text in met], expected)
+
+    def test_a_row_that_leads_to_the_board_takes_the_soft_accent_under_the_pointer_and_a_press(self):
+        """The tint a board's row takes under the pointer, at 1440 px, and under a finger's tap on a phone, whose way
+        to the board is stopped here so that the row can still be read, in the light theme and the dark. Java's row
+        leads nowhere, and takes none."""
+        for scheme in ("light", "dark"):
+            desktop = self.open()
+            phone = self.browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+            self.addCleanup(phone.close)
+            phone.set_default_timeout(10_000)
+            phone.clock.set_fixed_time(datetime.fromisoformat(published(self.built)) + timedelta(minutes=5))
+            phone.goto(self.site + "/languages/", wait_until="load")
+            phone.evaluate("document.addEventListener('click', event => event.preventDefault())")
+            for page, act in ((desktop, desktop.mouse.move), (phone, phone.touchscreen.tap)):
+                page.emulate_media(color_scheme=scheme)
+                tint = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent-soft')")
+                for language in (*LINKED, "Java"):
+                    with self.subTest(scheme=scheme, width=page.viewport_size["width"], language=language):
+                        row = page.locator("table.langs tbody tr").filter(
+                            has=page.locator("th").get_by_text(language, exact=True)
+                        )
+                        row.scroll_into_view_if_needed()
+                        line = row.locator("td.line").bounding_box()
+                        act(line["x"] + line["width"] / 2, line["y"] + line["height"] / 2)
+                        self.assertEqual(
+                            row.evaluate("row => getComputedStyle(row).backgroundColor"),
+                            "rgba(0, 0, 0, 0)" if language == "Java" else tint.strip(),
+                        )

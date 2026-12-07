@@ -180,7 +180,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 6 December 2026, with formula
   3's words in (#428), without `--noindex`, on `site-data/`: the heaviest board
   day, 12 August 2026, is 525,954 bytes, 24,046 under the limit; the root is
-  312,473, History 93,669, Baseline 123,916, Languages 65,707, Search 63,333,
+  339,943, History 94,080, Baseline 132,089, Languages 65,686, Search 63,333,
   How it works 71,632, For agents 51,885, the heaviest month's page, November
   2026's, 78,626 (#320), and the not-found page 50,592, each far under it. On
   the board the size tests make up, 316 made-up rows, each description the
@@ -299,7 +299,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
-| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, and the rule from the label of an opened row's biggest day down to its dot (#419): 5.22:1, 5.84:1 |
+| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), and the line under History's month in progress (#432): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), and the dot and the label of the biggest day on an opened row's 30-day line (#419): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
@@ -831,7 +831,11 @@ repository, and a day with no board as its cell, and the note under it, from
 768 px up, says what the count of new means. A month that is over links its
 own page under its name, in a line of 14 px, "On the most boards in October
 2026": a link named for its repositories would be counted with the days',
-whose names each give a count of repositories (#320).
+whose names each give a count of repositories (#320). The month in progress,
+the only one without a page, has the same line in `--text-3`, not a link,
+which says when its page comes, as "On the most boards in December 2026 ·
+comes with its last board, on 31 December", so that its calendar starts at
+the height of the finished month beside it (#432).
 
 **A month.** At `/months/<yyyy-mm>/`, under the day bar's way back to History,
 the month as its heading and two or three sentences the build writes from the
@@ -856,17 +860,20 @@ whole with scripts off, and a best rank then leads to the board at its top.
 **Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
 placed by its usual pace across, against its recent pace, up, both on log
 scales, with the diagonals of its own pace, dashed, and of 3×, 10×, 100×, and
-1,000×. The top ten are in the
-accent, and the first five are labelled with their ranks. With the script,
+1,000×. The top ten are in the accent, and each of them is labelled with its
+rank (#431), as the legend's "Top 10, named by rank" says. With the script,
 the ranks' marks are set at the size the chart is drawn (#187): ranks whose
 dots are less than 12 px apart share one mark, and each mark sits beside a dot
 it names, to its right or else its left, where it covers no top-ten dot, meets
 no other label, stays in the card, and where it can has no other top dot
-nearer than its own. The marks wait, unseen, until they are set, and are set
-again when the window's size changes. Without the script they are where the
-build sets them: dots within 6% of the plot across and up share a mark, beside
-the first of them, which on a desktop's wide chart can run a mark across the
-other dots it names. Each diagonal is
+nearer than its own. A mark that names a column of dots, as on the floor, can
+find no such place on one line: it is then tried on two lines, and then on
+three, set towards its dot. The marks wait, unseen, until they are set, and are
+set again when the window's size changes. Without the script they are where
+the build sets them: dots within 6% of the plot across and up share a mark,
+beside the first of them, which on a desktop's wide chart can run a mark across
+the other dots it names, and on a crowded chart across another mark. Each
+diagonal is
 labelled where it leaves the plot, except "own pace" on a phone (#34): there
 the dashed line and the 3× line can leave by the same corner, and the two
 labels printed on top of each other, so below 768 px "own pace" sits beside
@@ -1012,10 +1019,17 @@ count on the newest board; its change from the board 7 days before, "+5",
 "−2", or "0", which a screen reader hears with the count and the board day it
 is measured from; and its leader, under "Leading on the newest board": the row
 of that language the newest board ranks highest, as "#6 owner/name" (#375).
-Where the newest board lists the language, its name and its count are links to
-`/?lang=` and the language percent-encoded, which the board's filter reads, and
-the leader a link that adds `&open=` and its name, so that the board opens on
-its row. A language the newest board does not list links nowhere, since the
+Where the newest board lists the language, its name is a link to `/?lang=` and
+the language percent-encoded, which the board's filter reads, and the leader a
+link that adds `&open=` and its name, so that the board opens on its row. The
+name's link is stretched over its whole row, under the leader's link, so that a
+tap anywhere else in the row opens the board. Before, only the name and the
+count did, and on a phone the name of "C" was 9 px wide (#430). The count is no
+link of its own now, so the keyboard and a screen reader meet one link for the
+language and one for its leader. Under the pointer, or a finger, such a row
+takes `--accent-soft`, as a board's row does, and its name takes the accent of
+a link under the pointer. A language the newest board does not list links
+nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
 as "None on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in a week, which wraps a long name. Below 768 px a sixth

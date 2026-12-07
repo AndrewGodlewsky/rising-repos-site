@@ -1259,6 +1259,11 @@ class TheBaseline(BuildTest):
         self.assertNotIn("floor", text)
         self.assertNotIn("twelve days", text)
 
+    def test_the_charts_legend_says_its_top_ten_are_named_by_rank(self):
+        """#431: every green dot has its rank beside it, so the legend's accent says so."""
+        (legend,) = [div for div in self.build_pages()[BASELINE].one("main").all("div") if "legend" in div.classes()]
+        self.assertEqual(legend.all("span")[0].text(), "Top 10, named by rank")
+
     def test_an_empty_newest_board_says_it_has_nothing_to_place(self):
         write_json(self.index, {"schema_version": 1, "board_days": [{"board_day": OLDER, "row_count": 0}]})
         page = self.build_pages()[BASELINE]

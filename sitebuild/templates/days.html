@@ -46,6 +46,8 @@
 <h2 id="month-{{ month.month }}">{{ month.month|month_name }}</h2>
 {% if month.month in month_pages %}
 <p class="month-page"><a href="{{ month.month|month_address }}">On the most boards in {{ month.month|month_name }}</a></p>
+{% else %}
+<p class="month-page soon">On the most boards in {{ month.month|month_name }} · comes with its last board, on {{ month.month|last_day|month_day }}</p>
 {% endif %}
 <table class="cal" role="presentation">
 <thead aria-hidden="true"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>

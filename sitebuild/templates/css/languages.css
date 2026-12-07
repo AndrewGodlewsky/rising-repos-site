@@ -17,7 +17,14 @@
    size and height, which the two share, so that a change to the line changes the room. It keeps 4 px on each side inside the edges that cut it, for
    the focus ring of its link, 2 px wide and 2 px out (P14), and lies 4 px further out to match, so that its words
    stay where they were and the ellipsis falls at the table's edge (the review of #412). It stays in the language's
-   cell, so that a screen reader hears it with the language, as before. #}
+   cell, so that a screen reader hears it with the language, as before. A language's link is stretched over its whole
+   row, so that a tap anywhere in it opens the board, where on a phone only its name did, 9 px wide for "C" (#430).
+   The row is the box the stretched link is placed from, and so the box the leader's line is placed from on a phone
+   too: the language's cell starts at the row's edge and ends at its foot, so the line lies where it did, half a pixel
+   lower, since the cell's box stopped above the row's lower border. That line is placed after the link and would lie
+   above it, so the stretched link is lifted over the line, to take a tap on "Leading:", and the leader's links are
+   lifted over both, to keep opening their own row. A row that leads somewhere takes the tint of a board's row under
+   the pointer, which a finger's tap brings as well. #}
 {% if template == "languages.html" %}
 .langs { --leader-size: 13px; --leader-leading: 1.45; max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -27,12 +34,16 @@
 .langs .line path.alone { stroke-width: 4px; }
 .langs .line path.last { stroke: var(--text); stroke-width: 5px; }
 .langs tbody th { min-width: 6em; font-weight: 500; }
+.langs tbody tr { position: relative; }
+.langs tbody th > a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.langs .folded a, .langs td.leader a { position: relative; z-index: 2; }
+.langs tbody tr:has(> th > a):hover { background: var(--accent-soft); }
 .langs .leader { min-width: 19em; padding-left: 16px; overflow-wrap: anywhere; }
 .langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: var(--leader-size); font-weight: 400; line-height: var(--leader-leading); }
 @media (max-width: 767.98px) {
   .langs .leader { display: none; }
   .figures { container-type: inline-size; }
-  .langs tbody th { position: relative; min-width: 7em; }
+  .langs tbody th { min-width: 7em; }
   .langs tbody th, .langs tbody td { padding-bottom: calc(2px + var(--leader-size) * var(--leader-leading) + 8px); }
   .langs .folded { display: block; position: absolute; left: -4px; bottom: 4px; width: calc(100cqi + 8px); margin: 0; padding: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .langs .folded span:not(.end)::after { content: none; }

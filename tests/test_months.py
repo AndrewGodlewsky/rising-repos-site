@@ -73,6 +73,12 @@ class MonthTest(BuildTest):
         """A row's "Best rank", the link in its second cell of figures."""
         return row.all("td")[1].all("a")[0]
 
+    @staticmethod
+    def lines_under(days, month: str) -> list:
+        """Each line under `month`'s name on History, as 'November 2026': the paragraphs of its section."""
+        (section,) = [each for each in days.all("section") if each.all("h2")[0].text() == month]
+        return section.all("p")
+
 
 class TheMonthPages(MonthTest):
     def test_a_month_has_no_page_until_it_is_over(self):
@@ -198,6 +204,33 @@ class TheMonthPages(MonthTest):
         days = self.build_pages()[DAYS]
         linked = [href for href, _ in days.links() if href.startswith("/months/")]
         self.assertEqual(linked, ["/months/2026-10/", "/months/2026-09/"])
+
+    def test_the_month_in_progress_says_under_its_name_when_its_page_comes_and_links_nothing(self):
+        """November is the newest month, and its last day, 30 November, has no board yet, so it has no page. Its line
+        says when the page comes, in place of the link a month that is over has (#432)."""
+        self.october()
+        (line,) = self.lines_under(self.build_pages()[DAYS], "November 2026")
+        self.assertEqual(
+            line.text(), "On the most boards in November 2026 \u00b7 comes with its last board, on 30 November"
+        )
+        self.assertEqual(line.all("a"), [])
+
+    def test_a_month_that_is_over_keeps_its_line_as_the_link_to_its_page(self):
+        """October is over, and its line is the link to its page, and no more, as it was before #432."""
+        self.october()
+        (line,) = self.lines_under(self.build_pages()[DAYS], "October 2026")
+        (link,) = line.all("a")
+        self.assertEqual(line.text(), "On the most boards in October 2026")
+        self.assertEqual((link.text(), link.attrs["href"]), ("On the most boards in October 2026", "/months/2026-10/"))
+
+    def test_once_its_last_board_day_is_published_a_months_line_is_the_link_and_says_no_more(self):
+        """November's last board day, 30 November, is published, so its line is the link to its page, and nothing
+        says when the page comes (#432)."""
+        self.add_board("2026-11-30", [self.row(9, "example/last-day")])
+        (line,) = self.lines_under(self.build_pages()[DAYS], "November 2026")
+        (link,) = line.all("a")
+        self.assertEqual(line.text(), "On the most boards in November 2026")
+        self.assertEqual(link.attrs["href"], "/months/2026-11/")
 
     def test_a_months_page_names_its_month_in_its_title_and_its_own_address_as_canonical(self):
         self.october()
@@ -380,6 +413,43 @@ class TheLinksInABrowser(MonthTest):
             )
         self.assertEqual(heard[0], self.names[:25])
         self.assertEqual(heard[1], [f"#{rank} on 31 October 2026" for rank in range(1, 26)])
+
+
+class TheMonthInProgressInABrowser(MonthTest):
+    """History in the Chrome the machine already has, with November in progress beside October, which is over, as
+    the two newest months sit two by two at a desktop's width (#432)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome by every test."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.october()
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def history(self):
+        """History on a screen 1440 pixels wide, with its type in place, in a browser of its own that closes when the
+        test ends."""
+        context = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.goto(f"{self.site}/{DAYS.removesuffix('index.html')}", wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def test_at_1440_px_the_first_two_calendars_weekday_rows_sit_at_the_same_height(self):
+        """November, in progress, and October, which is over, sit side by side, and their weekday rows start at one
+        height, so that the two calendars line up."""
+        months = self.history().locator("section.month")
+        self.assertEqual(months.nth(0).locator("h2").inner_text(), "November 2026")
+        tops = [months.nth(at).locator("thead").bounding_box()["y"] for at in (0, 1)]
+        self.assertEqual(tops[0], tops[1])
 
 
 class TheMarkAtEveryWidth(MonthTest):

@@ -30,7 +30,9 @@ document.addEventListener("DOMContentLoaded", function () {
      and the mark ran across the other dots it named. Here dots less than 12 px apart share a mark, and each mark is
      set beside one of its dots, to the right of the rightmost first and then to the left of the leftmost, at the
      first place that covers no top dot, meets no other label, and stays in the card, where it can one whose nearest
-     top dot is one it names. Where no place is clear it is set where the build would set it, beside its first dot.
+     top dot is one it names. Every top dot is named (#431), so a mark can name a whole column of dots, such as those
+     on the floor, too long to find such a place on one line: it is then tried on two lines, and then on three, its
+     lines set towards its dot. Where no place is clear it is set where the build would set it, beside its first dot.
      How many ranks are named and how many dots are the top stay the build's: they are read from its marks and from
      the accent's path. Each rank is copied from the table, as the readout's is. The stylesheet hides the marks until
      they are placed, so that none is drawn in one place and then another, and a resize places them again. #}
@@ -73,11 +75,10 @@ document.addEventListener("DOMContentLoaded", function () {
     while (marks.length > groups.length) marks.pop().remove();
     groups.forEach(function (g, n) {
       var mark = marks[n];
-      mark.textContent = g.map(function (dot) { return rows[dot.i].children[0].textContent; }).join(", ");
+      var text = g.map(function (dot) { return rows[dot.i].children[0].textContent; }).join(", ");
+      var words = text.split(" "), w, h, across = g.slice().sort(function (a, b) { return b.x - a.x; });
+      mark.textContent = text;
       mark.style.transform = "none";
-      var w = mark.offsetWidth, h = mark.offsetHeight, across = g.slice().sort(function (a, b) { return b.x - a.x; });
-      var tries = across.map(function (dot) { return [dot.x + offset, dot.y - h / 2]; }).concat(
-        across.reverse().map(function (dot) { return [dot.x - offset - w, dot.y - h / 2]; }));
       function clear(spot) {
         var b = [spot[0], spot[1], spot[0] + w, spot[1] + h];
         return b[0] >= bounds[0] && b[1] >= bounds[1] && b[2] <= bounds[2] && b[3] <= bounds[3] &&
@@ -92,8 +93,37 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         return mine <= theirs;
       }
-      var spot = tries.filter(function (t) { return clear(t) && own(t); })[0] || tries.filter(clear)[0] ||
-        [g[0].x + offset, g[0].y - h / 2];
+      {# Sets the mark on `lines` lines, broken at its spaces, as narrow as that allows: its face sets every figure,
+         comma, and space alike wide, so a line's width is its count of characters. Gives each place beside one of
+         its dots that the mark could take so set, its middle level with the dot, and on which side of it. #}
+      function wrap(lines) {
+        var width = Math.ceil(text.length / lines) - 1, count = lines + 1;
+        while (count > lines) {
+          width++;
+          count = 1;
+          words.reduce(function (line, word) {
+            if (line + 1 + word.length <= width) return line + 1 + word.length;
+            count++;
+            return word.length;
+          }, -1);
+        }
+        mark.style.whiteSpace = lines > 1 ? "normal" : "";
+        mark.style.width = lines > 1 ? width + "ch" : "";
+        w = mark.offsetWidth;
+        h = mark.offsetHeight;
+        return across.map(function (dot) { return [dot.x + offset, dot.y - h / 2, lines, ""]; }).concat(
+          across.slice().reverse().map(function (dot) { return [dot.x - offset - w, dot.y - h / 2, lines, "right"]; }));
+      }
+      var spot, tests = [function (t) { return clear(t) && own(t); }, clear];
+      for (var k = 0; k < tests.length && !spot; k++) {
+        for (var lines = 1; lines <= Math.min(3, g.length) && !spot; lines++) spot = wrap(lines).filter(tests[k])[0];
+      }
+      if (!spot) {
+        wrap(1);
+        spot = [g[0].x + offset, g[0].y - h / 2, 1, ""];
+      }
+      wrap(spot[2]);
+      mark.style.textAlign = spot[3];
       taken.push([spot[0], spot[1], spot[0] + w, spot[1] + h]);
       mark.style.left = spot[0] + "px";
       mark.style.top = spot[1] + "px";
