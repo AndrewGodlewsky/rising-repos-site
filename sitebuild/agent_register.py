@@ -8,6 +8,8 @@ narrows the repositories has its counterpart in the service, which does the same
 board, by a parameter that `/llms.txt` documents (#180).
 """
 
+from sitebuild.formulas import FORMULAS
+
 PACE_FIGURES = "agent copy: pace"
 MONTH_COPY = "llms.txt: Boards as text"
 LANGUAGE_COUNTS = (
@@ -26,9 +28,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Language": "agent copy: language",
         "Stars gained on the board day": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
-        "Against its own pace the last 14 days": PACE_FIGURES,
+        # The board's own-pace column and Baseline's column of usual paces, each headed in the words of the formula
+        # that ranked the board, so each formula's headings are named here from its own words (#428).
+        **{f"Against its own pace {formula.PACE_SUBHEADING}": PACE_FIGURES for formula in FORMULAS},
+        **{f"{formula.BASELINE_COLUMN}, a day": PACE_FIGURES for formula in FORMULAS},
         "Total stars": "agent copy: stars",
-        "Baseline, a day": PACE_FIGURES,
         "Recent, a day": PACE_FIGURES,
         "Growth": (
             "none: the multiple is the score that orders the board, and the agent copy gives the two paces it divides"

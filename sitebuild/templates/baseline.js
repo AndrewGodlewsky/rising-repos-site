@@ -1,6 +1,6 @@
 {# The Baseline page's readout: the dot nearest a mouse's pointer names its repository, and a click goes to its line in
-   the table. A tap, a key, or the find field chooses a dot (#29): the readout then names it, with its baseline, its
-   recent pace, and its growth, until another dot is chosen or the choice is dismissed, since a finger fires no
+   the table. A tap, a key, or the find field chooses a dot (#29): the readout then names it, with its baseline or its
+   usual pace, its recent pace, and its growth, until another dot is chosen or the choice is dismissed, since a finger fires no
    hover, and the browser says it has left the chart the moment it lifts. While a dot is chosen the stylesheet hides
    the ranks' marks, which crowd one another at the top of the chart, so that only the readout names a dot. It also
    sets the ranks' marks again at the size the chart is drawn, beside the dots they name and clear of the rest (#187).
@@ -151,11 +151,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# Names dot `i` in the readout and marks it, or, for -1, shows neither. The readout sits beside its dot, on the
      side it fits, or over or under it where it fits beside it on neither, as on a phone, so that it stays inside
-     the chart's card. #}
+     the chart's card. Its place across is named by the word the build wrote on the readout, the formula's name for
+     the table's column, padded as the other two names are (#428). #}
+  var across = (readout.getAttribute("data-across") + "          ").slice(0, 10);
   function show(i) {
     if (i < 0) { readout.hidden = true; here.setAttribute("d", ""); return; }
     var cells = rows[i].children, x = points[i][0], y = points[i][1];
-    readout.textContent = cells[0].textContent + "  " + cells[1].textContent + "\nBaseline  " + cells[2].textContent +
+    readout.textContent = cells[0].textContent + "  " + cells[1].textContent + "\n" + across + cells[2].textContent +
       " a day\nRecent    " + cells[3].textContent + " a day\nGrowth    " + cells[4].textContent;
     here.setAttribute("d", "M" + x + " " + y + "h0");
     readout.hidden = false;

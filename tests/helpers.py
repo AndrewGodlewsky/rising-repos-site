@@ -22,6 +22,15 @@ EXAMPLE = ROOT / "tests" / "fixtures" / "contract-example"
 so that the day's data does not change what it checks. Two build from site-data/: the one that shows that the build
 reads it when no folder is given, and tests/test_published_boards.py, whose checks any row passes whatever its data."""
 
+FORMULA_2 = ROOT / "tests" / "fixtures" / "formula-2" / "daily.json"
+"""The example's newest board day, 2026-11-09, as the data contract gave it while formula 2 ranked the boards: its
+five rows with formula 2's numbers and the star histories those numbers came from. site-data/ holds formula 2's files
+until RisingRepos publishes every board day again with formula 3 (AndrewGodlewsky/RisingRepos#339), so a test of how
+a formula 2 row is worded builds from it (#428)."""
+
+FORMULA_3_FIELDS = ("pace_for_size", "recent_forks")
+"""The fields of a row that AndrewGodlewsky/RisingRepos#339 added with formula 3, which formula 2's files lack."""
+
 WORKFLOWS = ROOT / ".github" / "workflows"
 FULL_SHA = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 SECRET = re.compile(r"\bsecrets\b")
@@ -132,6 +141,21 @@ class BuildTest(unittest.TestCase):
             board = read_json(path)
             rows = [{key: value for key, value in row.items() if key not in names} for row in board["rows"]]
             write_json(path, {**board, "rows": rows})
+
+    def as_formula_2(self) -> None:
+        """Make the copy's board days ones that formula 2 ranked, as site-data/ holds them until every board day is
+        published again with formula 3: the daily schema without formula 3's fields, each board day's file naming
+        formula 2, and `FORMULA_2` as the newest board day's file."""
+        self.formula_2_boards()
+        shutil.copyfile(FORMULA_2, self.board_file())
+
+    def formula_2_boards(self) -> None:
+        """Make the copy's board days ones that formula 2 ranked, for a test that writes formula 2's rows into them:
+        the daily schema without formula 3's fields, and each board day's file naming formula 2. The rows of a board
+        day that site-data/ holds until it is published again with formula 3 are such rows (#428)."""
+        self.drop_row_fields(*FORMULA_3_FIELDS)
+        for path in (self.data / "boards" / "days").glob("*/daily.json"):
+            write_json(path, {**read_json(path), "formula_version": 2})
 
     def build_data(self, *options: str) -> subprocess.CompletedProcess:
         return build(self.out, "--data", str(self.data), *options)

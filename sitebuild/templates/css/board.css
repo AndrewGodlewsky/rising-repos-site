@@ -153,8 +153,10 @@ td.gr.g::after { content: " on the day"; }
    second ink, and is the one place to change for another. #}
 td.gr.loss, .more-days td.gain.loss, .fa dd.loss { color: var(--loss); }
 td.gr.nil, .more-days td.gain.nil { color: var(--text-2); }
-{# The row's own pace against what it gained, small: the dashed level of its usual pace, the level of its last two
-   days, and the part between in the green, on one log scale for every row. #}
+{# The row's own pace against what it gained, small: the dashed level of its usual pace, the level of its recent
+   days, and the part between in the green, on one log scale for every row. The recent run is the last 2 of 14 days
+   wide, or from `--s` when a formula 3 row's recent days are three, or to `--e` when a formula 2 row's recent pace
+   kept one day, which each formula's `recent_run` writes; `--e` goes with sitebuild/formula_2.py (#428). #}
 td.pc { --w: 64px; --h: 24px; grid-area: own; align-self: center; margin-top: 6px; }
 td.pc::before {
   content: "";
@@ -162,8 +164,8 @@ td.pc::before {
   width: var(--w);
   height: var(--h);
   background:
-    linear-gradient(var(--accent), var(--accent)) calc(var(--w) * 6 / 7) calc(var(--r) * var(--h) - 1px) / calc((var(--e, 1) - 6 / 7) * var(--w)) 2px no-repeat,
-    linear-gradient(var(--gain-soft), var(--gain-soft)) calc(var(--w) * 6 / 7) calc(var(--r) * var(--h)) / calc((var(--e, 1) - 6 / 7) * var(--w)) calc((var(--u) - var(--r)) * var(--h)) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h) - 1px) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) 2px no-repeat,
+    linear-gradient(var(--gain-soft), var(--gain-soft)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h)) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) calc((var(--u) - var(--r)) * var(--h)) no-repeat,
     repeating-linear-gradient(90deg, var(--text-3) 0 3px, transparent 3px 5px) 0 calc(var(--u) * var(--h)) / var(--w) 1px no-repeat;
 }
 {# The score multiple on a closed row (#236), omitted when the baseline fell under the floor. #}

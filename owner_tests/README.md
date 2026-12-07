@@ -327,6 +327,7 @@ The run takes about 75 seconds.
 | File | What it holds |
 | --- | --- |
 | `made_up.py` | The made-up boards, and the files they are written to. Nothing here is copied from `site-data/` |
+| `contract/` | The data contract's two schemas as formula 2's board days were published with them, which the made-up boards are checked against (#428) |
 | `the_site.py` | The one site and the one browser of a run: built and served here, or the address `SITE` names |
 | `scenario.py` | What every test starts from: a reader with a browser, and the handles a reader has on a page |
 | `test_*.py` | The tests, one file for each group of sentences above |

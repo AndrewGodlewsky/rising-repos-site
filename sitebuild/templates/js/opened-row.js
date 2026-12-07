@@ -88,7 +88,7 @@
      the board day and kept the board day, `said` adds the clause the note adds, and the comparison starts at `at`,
      the day before the board day: the day set aside is drawn flat at the count before it, the line and the dashed
      line alike, since the loss rule leaves it out of both paces, so the kept gain rises from the dashed line as the
-     score counts it (#267). #}
+     score counts it (#267). It is formula 2's drawing, which goes with sitebuild/formula_2.py (#428). #}
   function drawing(pace, said, counts) {
     var baseline = pace[0], gained = pace[1], days = pace[2], aside = said[4];
     var at = aside ? 13 : 12, end = at + days;
@@ -148,6 +148,59 @@
     box.appendChild(make("p", "drawing-note", real
       ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days." + (aside ? " " + aside : "")
       : "Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
+    box.appendChild(make("p", "sr", said[3]));
+    return box;
+  }
+
+  {# Formula 3's drawing of the same (#428), from the row's own numbers and its daily counts, over the 14 days before
+     its recent days and its two or three recent days: the line of what it gained is its real count day by day, broken
+     where a day has none, against the dashed line of its usual pace, what its score divides by. `pace` is [that pace,
+     its stars above its own trend, its recent days], and `said` its three labels, its sentence for a screen reader,
+     the note under the drawing, and its axis's two ends, all of them the build's words. Every formula 3 row carries
+     its counts, with one on the first of its recent days and one on the board day, so `real`, its counts from 14 days
+     before its recent days to the board day, holds both ends of the recent run. The dashed line ends as far under the
+     board day's count as the row's stars above its own trend, so that it starts from its count where its recent days
+     start, or from its higher count before them, above which alone its stars are new; and the shading keeps above
+     it, since only what the row gained above that line is its excess. Its tags are placed as formula 2's are. #}
+  function drawing3(pace, said, counts) {
+    var baseline = pace[0], gained = pace[1], days = pace[2], at = 14, end = at + days;
+    var real = counts.slice(16 - days);
+    var got = real[end], start = got - gained - days * baseline, own = start + days * baseline;
+    var from = start - 14 * baseline;
+    var values = real.filter(function (n) { return n !== null; }).concat([from, own]);
+    var low = Math.min.apply(null, values), high = Math.max.apply(null, values), room = 8;
+    function y(value) { return high === low ? 50 : 94 - (value - low) / (high - low) * (94 - room); }
+    var top = Math.max.apply(null, real.filter(function (n) { return n !== null; }).concat([own]));
+    var stacked = Math.abs(y(from) - y(top)) < 12;
+    if (stacked) room = 24;
+    function x(day) { return day / end * 100; }
+    var box = figureOf("drawing", "Its own pace against what it gained");
+    var plot = make("div", "drawing-plot");
+    var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
+    svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(at) + " 0V100" }));
+    var recent = real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(Math.max(n, start + i * baseline))]; }).filter(Boolean);
+    svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + "L" + x(at) + " " + y(start) + "Z" }));
+    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + "L" + x(end) + " " + y(own) }));
+    svg.appendChild(shape("path", { "class": "gained", d: trace(real.map(function (n, day) { return n === null ? null : [x(day), y(n)]; })) }));
+    svg.appendChild(shape("path", { "class": "ends", d: "M" + x(end) + " " + y(got) + "h0" }));
+    plot.appendChild(svg);
+    function label(className, text, left, top) {
+      var tag = make("span", className, text);
+      tag.style.left = left + "%";
+      tag.style.top = top + "%";
+      tag.setAttribute("aria-hidden", "true");
+      plot.appendChild(tag);
+    }
+    label(stacked ? "tag got over" : "tag got", said[0], x(end), stacked ? Math.min(y(from), y(top)) : y(top));
+    label("tag own", said[1], x(end), y(own));
+    label("tag usual", said[2], 0, y(from));
+    box.appendChild(plot);
+    var axis = make("div", "drawing-axis");
+    axis.setAttribute("aria-hidden", "true");
+    axis.appendChild(make("span", "", said[5]));
+    axis.appendChild(make("span", "", said[6]));
+    box.appendChild(axis);
+    box.appendChild(make("p", "drawing-note", said[4]));
     box.appendChild(make("p", "sr", said[3]));
     return box;
   }
@@ -214,7 +267,8 @@
       facts.appendChild(pair);
     });
 
-    if (entry.pace) opened.insertBefore(drawing(entry.pace, entry.said, entry.stars), facts);
+    {# Each row is drawn as the formula that ranked its board draws it, which the file names (#428). #}
+    if (entry.pace) opened.insertBefore((data.formula === 3 ? drawing3 : drawing)(entry.pace, entry.said, entry.stars), facts);
     if (entry.month) {
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));

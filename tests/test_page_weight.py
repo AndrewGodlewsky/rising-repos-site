@@ -110,17 +110,21 @@ def assert_no_notes_on_the_stylesheet_or_the_script(test: unittest.TestCase, pag
 
 
 LONGEST_NUMBERS = {
-    "baseline": -3.4166666666666665,
-    "divided_by": 1.0,
-    "recent_stars": 200,
-    "recent_days": 1,
-    "days_left_out": 1,
-    "excess": 400.0,
-    "score": 200.0,
+    "baseline": 0.0,
+    "divided_by": 3.943,
+    "recent_stars": 29869,
+    "recent_days": 2,
+    "days_left_out": 0,
+    "excess": 29861.114,
+    "score": 29869 / 2 / 3.943,
+    "recent_forks": 2773,
 }
-"""The numbers of the row whose reason is the longest the site wrote for any of formula 2's 31,195 rows from 29 July
-to 14 November 2026, 200 bytes (AndrewGodlewsky/RisingRepos#49): a repository that had been losing stars, and whose
-recent pace keeps one day, whose expanded view writes its score out and says why a day is missing."""
+"""The numbers of the row whose reason is the longest the site writes for any of formula 3's 32,178 rows from 29 July
+to 29 November 2026, 53 bytes: a repository with no count before its recent days, held to the pace for its size
+alone, whose line gives five figures of stars above its own trend and four of its multiple. Formula 3
+(AndrewGodlewsky/RisingRepos#339) took the place of formula 2, whose made-up rows the build refused once the example
+was formula 3's, so the owner let this file change for #428, on 5 December 2026, which AndrewGodlewsky/RisingRepos#339
+records: the rows are formula 3's, its longest, and the test still weighs a board of them against the same limits."""
 
 
 LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
@@ -129,9 +133,10 @@ LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
 def with_redesign_fields(row: dict) -> dict:
     """`row` with the fields that AndrewGodlewsky/RisingRepos#193 to #197 added to a row: the star history of a
     repository that gained its recent pace on each of the 31 days, as far as its stars allow, the gains that history
-    gives, a license, and when the repository was created and last pushed to. The page shows the day's gain; the rest
-    is in the board day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the
-    rows it drew before them."""
+    gives, a license, and when the repository was created and last pushed to; and its pace for size, which formula 3
+    added (#428), from its count where its recent days start. The page shows the day's gain; the rest is in the board
+    day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
+    before them."""
     per_day = min(row["recent_stars"] // row["recent_days"], row["stars"] // 31)
     history = [row["stars"] - per_day * (30 - day) for day in range(31)]
     return {
@@ -143,6 +148,7 @@ def with_redesign_fields(row: dict) -> dict:
         "gained_1_day": history[30] - history[29],
         "gained_7_days": history[30] - history[23],
         "gained_30_days": history[30] - history[0],
+        "pace_for_size": row["recent_stars"] / row["recent_days"] / max(history[30 - row["recent_days"]], 1) ** 0.75,
     }
 
 
@@ -167,37 +173,36 @@ def made_up_rows(count: int) -> list[dict]:
 
 
 def typical_numbers(draw: random.Random) -> dict:
-    """A rising row's numbers as formula 2 works them out, drawn at random to the spread its 31,195 rows from 29 July
-    to 14 November 2026 had (AndrewGodlewsky/RisingRepos#49). Three in four had a baseline of a star a day or more, at
-    a median of 4.7, 30 at the 90th percentile, and 199 at the 99th; a fifth one under it; one in 27 one below
-    nothing; and one in 1,250 a recent day left out. Their scores had a median of 6.9, 24.5 at the 90th percentile,
-    and 102 at the 99th. Each baseline is a whole number of stars over 12 days, which leaves the long decimals the
-    files carry."""
+    """A rising row's numbers as formula 3 works them out (AndrewGodlewsky/RisingRepos#339), drawn at random to the
+    spread its 32,178 rows from 29 July to 29 November 2026 had. They were drawn to formula 2's until the owner let
+    this file change for #428, on 5 December 2026, as AndrewGodlewsky/RisingRepos#339 records. The usual pace a score
+    divides by was a star a day or more for 96 in 100, at a median
+    of 4.9, 36 at the 90th percentile, and 228 at the 99th, and under it, down to 0.4, for the rest; one row in 26 was
+    read over three recent days; and every row gained 20 new stars or more. The scores had a median of 5.8, 30 at the
+    90th percentile, and 211 at the 99th, which the draw formula 2's were made with, at 7.6, 29, and 105, stands near.
+    A row's page shows its usual pace and not its own, so its own is taken as its usual, and each is a whole number of
+    stars over 21 days, which leaves the long decimals the files carry."""
     kind = draw.random()
-    if kind < 0.75:
-        baseline = max(round(10 ** abs(draw.gauss(0, 0.95)) * 12), 12) / 12
-    elif kind < 0.963:
-        baseline = draw.randint(0, 11) / 12
+    if kind < 0.964:
+        divided_by = max(round(10 ** abs(draw.gauss(0, 0.95)) * 21), 21) / 21
     else:
-        baseline = -draw.randint(1, 72) / 12
-    divided_by = max(baseline, 1.0)
-    left_out = int(draw.random() < 0.0008)
-    days = 2 - left_out
-    recent_stars = round(3 * 10 ** abs(draw.gauss(0, 0.6)) * divided_by * days)
-    pace = recent_stars / days
+        divided_by = draw.randint(9, 20) / 21
+    days = 3 if draw.random() < 0.039 else 2
+    recent_stars = max(round(3 * 10 ** abs(draw.gauss(0, 0.6)) * divided_by * days), 20)
     return {
-        "baseline": baseline,
+        "baseline": divided_by,
         "divided_by": divided_by,
         "recent_stars": recent_stars,
         "recent_days": days,
-        "days_left_out": left_out,
-        "excess": (pace - max(baseline, 0)) * 2,
+        "days_left_out": 0,
+        "excess": recent_stars - divided_by * days,
         "score": recent_stars / days / divided_by,
+        "recent_forks": 1,
     }
 
 
 def typical_rows(count: int) -> list[dict]:
-    """Rows of about the length that formula 2's rows have, from a seeded generator, so every run builds the same
+    """Rows of about the length that formula 3's rows have, from a seeded generator, so every run builds the same
     page. Each description is 105 characters, about the mean among those rows that have one, and the names and words
     are random letters, which gzip packs less tightly than the prose of a real description."""
     draw = random.Random(47)

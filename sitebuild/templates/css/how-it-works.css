@@ -13,12 +13,12 @@
    column is 640 px wide. The lines that carry the flow are in the third ink, which meets 3:1 on the page and on a box;
    the accent marks the end and the path the chosen example takes. The examples' readout sits above the diagram, and
    beside it from 1,100 px. There it stays in sight as the diagram scrolls only on a window at least 720 px tall: the
-   column is 597 px at its tallest, with Breaks out chosen, and sticks 88 px from the top, so on a shorter window the
-   foot of its verdict would stay out of sight, and the column scrolls with the page instead (#223). Each of an
-   example's figures has its label on a line of its own and its sum the card's width under it: in a column beside
-   the labels a sum had about 130 px, the browser's own margin of a `dd` among them, and broke across lines. The
-   rule the sum is held to, the words after its comma, stands at the end of the sum's line, or of the next where
-   the two do not fit, in the second ink, and the comma between them is for a screen reader alone (#382). #}
+   column is 624 px at its tallest, with formula 3's Breaks out chosen (#428), and sticks 88 px from the top, so on a
+   shorter window the foot of its verdict would stay out of sight, and the column scrolls with the page instead
+   (#223). Each of an example's figures has its label on a line of its own and its sum the card's width under it: in
+   a column beside the labels a sum had about 130 px, the browser's own margin of a `dd` among them, and broke across
+   lines. The rule the sum is held to, the words after its comma, stands at the end of the sum's line, or of the next
+   where the two do not fit, in the second ink, and the comma between them is for a screen reader alone (#382). #}
 {% if template == "how-it-works.html" %}
 .diagram { display: grid; gap: 32px; padding-bottom: 8px; }
 .examples-title { margin-bottom: 12px; color: var(--text-3); font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
@@ -51,9 +51,6 @@
 .sums { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 4px; padding: 8px 12px; border-radius: 6px; background: var(--raised); font: 400 13px/1.5 var(--mono); }
 .sums dt { color: var(--text-3); }
 .sums dd { min-width: 0; }
-.needs { margin-top: 12px; border-collapse: collapse; font: 400 13px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
-.needs th { padding: 1px 20px 1px 0; color: var(--text-3); font-weight: 400; text-align: left; }
-.needs td { padding: 1px 0; }
 .band-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding: 0; list-style: none; }
 .band-list li { padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text-2); font: 400 12px/1.8 var(--mono); font-variant-numeric: tabular-nums; }
 .way { position: relative; display: flex; align-items: center; gap: 12px; margin-left: 52px; padding-top: 12px; }
