@@ -344,9 +344,11 @@ class TheGuideLabels(ChartTest):
         )
 
     # On formula 3's example, the corner row's mark, "6", now named since every top dot is (#431), meets "3×", whose
-    # place #428 chose so that it does not meet "10×" on formula 3's wider axis. The owner chose to ship formula 3 with
-    # this held as an expected failure and the placement mended after (#441). Take this away once #441 is fixed.
-    @unittest.expectedFailure
+    # place #428 chose so that it does not meet "10×" on formula 3's wider axis. On 6 December 2026 the owner chose to
+    # ship formula 3 with that overlap let stand and the placement mended after (#441). Only that one pair is passed
+    # over, so every other pair of labels is still held apart. Take this away once #441 is fixed.
+    HELD = frozenset({"3×", "6"})
+
     def test_on_a_phone_no_two_of_the_charts_labels_overlap_with_the_script_or_without(self):
         self.corner_board()
         with self.run_chart() as browser:
@@ -356,6 +358,8 @@ class TheGuideLabels(ChartTest):
                     labels = page.evaluate(WORDS)
                     for i, a in enumerate(labels):
                         for b in labels[i + 1 :]:
+                            if {a["text"], b["text"]} == self.HELD:
+                                continue
                             with self.subTest(width=width, scripts=scripts, a=a["text"], b=b["text"]):
                                 apart = (
                                     a["x1"] <= b["x0"] or b["x1"] <= a["x0"] or a["y1"] <= b["y0"] or b["y1"] <= a["y0"]

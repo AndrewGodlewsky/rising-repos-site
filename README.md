@@ -889,7 +889,9 @@ axis's title stands 4 px higher on a phone, clear of the guides' labels on the
 plot's top edge.
 With the script,
 the dot nearest a mouse's pointer names its repository, its rank, its
-baseline, its recent pace, and its growth in a readout, each copied from its
+place across by the word the table's column gives it (its baseline under
+formula 2, its usual pace under formula 3), its recent pace, and its growth in
+a readout, each copied from its
 line in the table, and a click on it goes to that line. A tap, the keyboard,
 or the field under the chart, "Find a repository", chooses a dot (#29): the
 dot is marked and the readout names it until another is chosen, or a tap away
@@ -1350,8 +1352,8 @@ reaches it, and that test, by a pull request here.
 Two more files in `tests/fixtures/` keep what a few tests need of real boards,
 copied from formula 2's files on 6 December 2026, since a change of formula
 publishes every board day again and ranks other rows on it:
-`paces-of-november.json`, the numbers of each row of 25 and 26 November 2026,
-for the ranks' marks on Baseline's chart, and `languages-of-november.json`,
+`paces-of-november.json`, the numbers of each row of 25 and 26 November and of
+4 December 2026, for the ranks' marks on Baseline's chart, and `languages-of-november.json`,
 the language of each row of the 30 boards to 29 November, for the counts and
 the leaders on Languages (#428).
 
