@@ -4,15 +4,11 @@
   "published_at": "2026-11-14T22:32:14Z",
   "daily_job_started_at": null,
   "score_provisional": false,
-  "formula_version": 2,
+  "formula_version": 3,
   "partial_days": [
     {
       "snapshot_day": "2026-09-26",
       "recent": true
-    },
-    {
-      "snapshot_day": "2026-09-19",
-      "recent": false
     }
   ],
   "state": "held",
