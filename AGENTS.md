@@ -11,7 +11,8 @@ are changing.
 
 - A push to `main` is a production deploy. The build job checks and builds the
   pages, and the deploy job uploads them to risingrepos.com
-  (`.github/workflows/deploy.yml`).
+  (`.github/workflows/deploy.yml`). A run of that workflow started by hand on
+  `main` deploys too, for a push whose own run GitHub lost.
 - A push to any other branch runs no workflow. A pull request runs the checks
   and the build, keeps a picture of each kind of page it altered, and deploys
   nothing. One that changes the site eval also runs the eval, against the live

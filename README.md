@@ -1363,10 +1363,18 @@ the leaders on Languages (#428).
 file in this repository except a workflow, so nothing it can change runs in the
 job that holds the Cloudflare credential.
 
+A run can also be started by hand, from the Actions tab or with
+`gh workflow run deploy.yml --ref main`. It takes no input, and does on `main`
+what a push's run does, with every check. It is for a push whose own run
+GitHub lost: on 7 December 2026 the run of a data push never left the queue,
+and GitHub would neither cancel it nor run it again, so the board day was not
+deployed until an empty commit started another run. On any other branch a run
+started by hand only builds.
+
 | Job | Runs on | What it does | What it can reach |
 | --- | --- | --- | --- |
-| `build` | Every pull request, and every push to `main` | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`) unless the push is a merge whose tree its pull request's own job checked and passed, builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
-| `deploy` | A push to `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247), the IndexNow key at the site's root (#316), and `/.well-known/security.txt` (#348), leaves the upload to a newer push if `main` has moved on, uploads with wrangler, and then tells IndexNow of the newest board day's pages | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
+| `build` | Every pull request, every push to `main`, and every run started by hand | Checks out the repository, installs what `uv.lock` pins, runs the checks (`python -m sitework check --suite`) unless the push is a merge whose tree its pull request's own job checked and passed, builds the pages into `dist`, and uploads them as the artifact `site`. On a pull request it also keeps a picture of each kind of page the pull request altered, as the artifact `pictures` | Read access to the repository. No secret |
+| `deploy` | A push to `main`, or a run started by hand on `main`, once `build` has passed | Downloads the artifact, refuses Cloudflare control files (`_worker.js`, `_redirects`, `_routes.json`, `_headers`, `functions`), symlinks, and unexpected file types (#248), writes the site's HTTP security headers (`_headers`) itself (#247), the IndexNow key at the site's root (#316), and `/.well-known/security.txt` (#348), leaves the upload to a newer push if `main` has moved on, uploads with wrangler, and then tells IndexNow of the newest board day's pages | The `deploy` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which GitHub gives only to `main`. It never checks out the repository, so it runs nothing from its files |
 
 The deploy job runs wrangler with
 `npm exec --ignore-scripts --before=<date> --package=wrangler@<version>`. The
