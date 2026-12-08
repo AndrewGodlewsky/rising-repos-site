@@ -2,10 +2,8 @@ name: Build and deploy
 
 # Every pull request and every push to main builds the pages. A push to main
 # also uploads them to Cloudflare Pages, and so does a run started by hand on
-# main, from the Actions tab or with `gh workflow run`. That is for a push whose
-# own run GitHub lost: on 7 December 2026 a data push's run never left the
-# queue, and GitHub would neither cancel it nor run it again. A run started by
-# hand on another branch only builds.
+# main, for a push whose own run GitHub lost (RisingRepos#354; README.md, The
+# workflow). A run started by hand on another branch only builds.
 #
 # The two jobs are kept apart on purpose. The daily data push can change any
 # file in this repository except a workflow, so nothing it can change may run
