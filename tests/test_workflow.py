@@ -147,8 +147,15 @@ class TheWorkflow(unittest.TestCase):
     def test_a_push_to_main_deploys_and_a_pull_request_only_builds(self):
         self.assertEqual(self.workflow["on"]["push"]["branches"], ["main"])
         self.assertIn("pull_request", self.workflow["on"])
-        self.assertEqual(set(self.workflow["on"]), {"push", "pull_request"})
-        self.assertEqual(self.deploy["if"], "github.event_name == 'push' && github.ref == 'refs/heads/main'")
+        self.assertEqual(set(self.workflow["on"]), {"push", "pull_request", "workflow_dispatch"})
+        # A run started by hand deploys main alone, for a push whose own run GitHub lost (RisingRepos#354). It takes
+        # no input, so it builds only what the branch holds.
+        self.assertIsNone(self.workflow["on"]["workflow_dispatch"])
+        self.assertEqual(
+            self.deploy["if"],
+            "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
+            "&& github.ref == 'refs/heads/main'",
+        )
         self.assertNotIn("if", self.build)
 
     def test_every_push_to_main_starts_a_run_whatever_it_changes(self):

@@ -1,7 +1,9 @@
 name: Build and deploy
 
 # Every pull request and every push to main builds the pages. A push to main
-# also uploads them to Cloudflare Pages.
+# also uploads them to Cloudflare Pages, and so does a run started by hand on
+# main, for a push whose own run GitHub lost (RisingRepos#354; README.md, The
+# workflow). A run started by hand on another branch only builds.
 #
 # The two jobs are kept apart on purpose. The daily data push can change any
 # file in this repository except a workflow, so nothing it can change may run
@@ -20,6 +22,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions: {}
 
@@ -163,7 +166,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: deploy
