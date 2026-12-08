@@ -1363,9 +1363,10 @@ the leaders on Languages (#428).
 file in this repository except a workflow, so nothing it can change runs in the
 job that holds the Cloudflare credential.
 
-A run can also be started by hand, from the Actions tab or with `gh workflow run
-deploy.yml --ref main`. It takes no input, and does on `main` what a push's run
-does, with every check. It is for a push whose own run GitHub lost
+A run can also be started by hand, from the Actions tab or with
+`gh workflow run deploy.yml --ref main --repo AndrewGodlewsky/rising-repos-site`
+from any folder. It takes no input, and does on `main` what a push's run does,
+with every check. It is for a push whose own run GitHub lost
 (RisingRepos#354): on 7 December 2026 the run of a data push never left the
 queue, and GitHub would neither cancel it nor run it again, so the board day was
 not deployed until an empty commit started another run. On any other branch a
@@ -1448,11 +1449,11 @@ push's, leaving nothing to upload it. So the newest push's run gets its turn,
 finds `main` at its commit, and uploads its pages once its build passes, and
 the pages of an older push never replace those of a newer one, whichever build
 finishes first. If the newest push's build fails, nothing uploads it, and
-risingrepos.com keeps the pages it had until a push to `main` builds or the
-failed run is re-run. If `main` cannot be read, the job fails and nothing is uploaded.
-GitHub keeps at most 100 jobs waiting in a group and cancels one that arrives
-when the group is full, which would take more than 100 pushes during one
-upload.
+risingrepos.com keeps the pages it had until a push to `main` builds, the
+failed run is re-run, or a run started by hand on `main` builds. If `main`
+cannot be read, the job fails and nothing is uploaded. GitHub keeps at most 100
+jobs waiting in a group and cancels one that arrives when the group is full,
+which would take more than 100 pushes during one upload.
 
 A pull request builds and does not deploy.
 
