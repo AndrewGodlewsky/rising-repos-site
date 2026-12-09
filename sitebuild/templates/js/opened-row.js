@@ -40,20 +40,16 @@
   {# Plain-text summary and canonical taxonomy groups for a repository, from history.json (AndrewGodlewsky/RisingRepos#374).
      Every field is untrusted text derived from a repository's README and is placed through make()/textContent alone
      with no links created (P5, P6). #}
-  function brief(summary) {
+  function brief(s) {
     var box = make("div", "brief");
-    box.appendChild(make("p", "part-title", "Summary"));
-    box.appendChild(make("p", "brief-head", summary.headline));
-    box.appendChild(make("p", "brief-body", summary.what_it_is));
-    box.appendChild(make("p", "part-title brief-sub", "How it works"));
-    box.appendChild(make("p", "brief-body", summary.how));
-    if (summary.groups && summary.groups.length) {
-      var list = make("ul", "brief-tags");
-      list.setAttribute("aria-label", "Groups");
-      summary.groups.forEach(function (label) {
-        list.appendChild(make("li", "", label));
-      });
-      box.appendChild(list);
+    [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"], ["", s.how]].forEach(function (r) {
+      box.appendChild(make("p", r[0], r[1]));
+    });
+    if (s.groups && s.groups.length) {
+      var ul = make("ul", "brief-tags");
+      ul.setAttribute("aria-label", "Groups");
+      s.groups.forEach(function (g) { ul.appendChild(make("li", "", g)); });
+      box.appendChild(ul);
     }
     return box;
   }
@@ -293,10 +289,7 @@
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
-    if (entry.summary) {
-      opened.classList.add("s");
-      opened.appendChild(brief(entry.summary));
-    }
+    if (entry.summary) opened.appendChild(brief(entry.summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers. #}

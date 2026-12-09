@@ -33,18 +33,13 @@
   #bands { display: flex; flex: initial; order: 0; }
   .toolbar select { flex: none; order: 0; }
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
-  .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts" "run run" "days days" "readme readme"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
+  .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
   .op .rs { grid-area: reason; }
   .op .fa { grid-area: facts; grid-template-columns: 1fr; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
   .op .drawing { grid-area: drawing; }
-  .op .run { grid-area: run; }
-  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "run run" "days days" "readme readme"; grid-template-rows: auto auto 1fr; }
-  .op.s { grid-template-areas: "reason facts" "drawing facts" "brief brief" "run run" "days days" "readme readme"; }
-  .op.m.s { grid-template-areas: "reason facts" "drawing facts" "month facts" "brief brief" "run run" "days days" "readme readme"; grid-template-rows: auto auto 1fr; }
+  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts"; grid-template-rows: auto auto 1fr; }
   .op .month-line { grid-area: month; }
-  .op .brief { grid-area: brief; }
-  .op .more-days-wrap { grid-area: days; }
-  .op .readme { grid-area: readme; }
+  .op .brief, .op .run, .op .more-days-wrap, .op .readme { grid-column: 1 / -1; }
   .more-days { display: table; }
   .more-days caption { display: table-caption; }
   .more-days tbody { display: table-row-group; }
@@ -75,7 +70,9 @@
   }
   .chart tbody tr { grid-template-areas: "rank repository growth own stars" ". description growth own language" ". why why why why"; }
   .chart tbody tr[data-l]::after { justify-self: end; align-self: start; margin-top: 2px; }
+{% if board.rows and "score" not in board.rows[0] %}
   .chart.plain thead tr, .chart.plain tbody tr { grid-template-areas: "rank repository language language stars" ". description language language stars"; }
+{% endif %}
   .chart thead th { display: block; padding: 10px 0; color: var(--text-3); font-size: 13px; font-weight: 400; text-align: left; }
   .chart thead .rk { grid-area: rank; }
   .chart thead .re { grid-area: repository; }
