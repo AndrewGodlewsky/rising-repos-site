@@ -33,6 +33,23 @@
   {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
      put into an address, of the query service's or of a README's card (P5, #242, #333). #}
   var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+  {# Plain-text summary and canonical taxonomy groups for a repository, from history.json (AndrewGodlewsky/RisingRepos#374).
+     Every field is untrusted text derived from a repository's README and is placed through make()/textContent alone
+     with no links created (P5, P6). Multi-paragraph `how` text splits on blank lines into separate paragraphs. #}
+  function brief(s) {
+    var box = make("div", "brief");
+    [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"]].forEach(function (r) {
+      box.appendChild(make("p", r[0], r[1]));
+    });
+    s.how.split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
+    if (s.groups && s.groups.length) {
+      var ul = make("ul", "brief-tags");
+      ul.setAttribute("aria-label", "Groups");
+      s.groups.forEach(function (g) { ul.appendChild(make("li", "", g)); });
+      box.appendChild(ul);
+    }
+    return box;
+  }
   {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
      the query service draws and the link it leads to the board day of the best rank. The page shows no picture of
      the card, since a page takes images from data: alone, and no link to it: a board's links lead to each row's
@@ -273,6 +290,7 @@
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
+    if (entry.summary) opened.appendChild(brief(entry.summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers. #}

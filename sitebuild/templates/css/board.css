@@ -94,8 +94,10 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
   border-top: 1px solid var(--line);
 }
 .chart tbody tr[data-l]::after { content: attr(data-l); grid-area: language; margin-top: 2px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: 12px; line-height: 1.4; }
+{% if plain %}
 .chart.plain tbody tr { grid-template-areas: "rank repository repository repository" ". description description description" ". language language stars"; }
 .chart.plain tbody tr::after { content: none; }
+{% endif %}
 .chart.clickable tbody tr { cursor: pointer; }
 .chart.clickable tbody tr:hover { background: var(--accent-soft); box-shadow: -16px 0 0 var(--accent-soft), 16px 0 0 var(--accent-soft); }
 .chart tbody tr:has(details[open]) { cursor: auto; background: none; box-shadow: none; }
@@ -258,6 +260,16 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    (#221, #232). So it has 4 px of room on the left and under it, inside its own edge, which the same negative margin
    gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
 .more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
+{# The opened row's README summary and canonical taxonomy groups (AndrewGodlewsky/RisingRepos#374): plain prose at a
+   comfortable reading measure, inheriting td.wy's ink and 14 px size, with neutral bordered group labels so colour
+   keeps its three jobs (P7, P8). #}
+.brief { max-width: 680px; line-height: 1.5; overflow-wrap: anywhere; }
+.brief p { margin-top: 8px; }
+.brief .part-title { margin: 14px 0 0; }
+.brief > :first-child { margin-top: 0; }
+.brief-head { color: var(--text); font-weight: 500; }
+.brief-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; list-style: none; }
+.brief-tags li { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 6px; font: 500 12px/1.4 var(--sans); }
 {# The README card's part of an opened row: its snippet wraps inside the row, in the figures' face (#333). #}
 .readme .snippet { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 400 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .more-days { display: block; border-collapse: collapse; font-size: 13px; }
@@ -277,7 +289,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .about .lines strong { color: var(--text); font-weight: 500; }
 {% endif %}
 
-{% if filtering or template in ("baseline.html", "not-found.html", "languages.html") %}
+{% if (filtering and not board.rows) or template in ("baseline.html", "not-found.html", "languages.html") %}
 .message { max-width: 640px; padding: 32px 0; border-top: 1px solid var(--line); }
 .message-title { font-size: 20px; font-weight: 500; }
 .message p + p { margin-top: 8px; color: var(--text-2); }

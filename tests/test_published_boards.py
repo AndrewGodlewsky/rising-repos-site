@@ -64,6 +64,7 @@ from sitebuild import (
 )
 from sitebuild.agent_copy import BOARD_JSON
 from sitebuild.contract import boards as published_boards
+from sitebuild.contract import summaries as published_summaries
 
 FIGURE = r"(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)(?:\.[0-9]*[1-9])?"
 """A figure as the site writes one, without its sign: its thousands parted by commas, and no 0 at the end of its
@@ -203,8 +204,10 @@ def site_wrote(element: Element, row: str = "") -> Iterator[tuple[str, str, str]
 
 
 def own_strings(entry: dict) -> list[str]:
-    """Every string of an opened row that the site wrote: all but the values of the facts an owner wrote."""
-    return strings({**entry, "facts": [fact for fact in entry["facts"] if fact[0] not in OWNERS_FACTS]})
+    """Every string of an opened row that the site wrote: all but the values of the facts an owner wrote and the
+    untrusted repository summary text derived from a README."""
+    cleaned = {key: value for key, value in entry.items() if key != "summary"}
+    return strings({**cleaned, "facts": [fact for fact in entry["facts"] if fact[0] not in OWNERS_FACTS]})
 
 
 class EveryPublishedBoard(unittest.TestCase):
@@ -222,6 +225,7 @@ class EveryPublishedBoard(unittest.TestCase):
             for path in sorted(cls.out.rglob("*.html"))
         }
         cls.boards = published_boards(DATA)
+        cls.summaries = published_summaries(DATA)
         cls.shows = {BOARD: cls.boards[0], **{board_day_page(board["board_day"]): board for board in cls.boards}}
         cls.histories = {
             board["board_day"]: read_json(cls.out / history_file(board["board_day"]))
@@ -881,6 +885,21 @@ class EveryPublishedBoard(unittest.TestCase):
                     if UNFILLED.search(text.removeprefix("None: "))
                 ]
                 self.assertEqual(found, [])
+
+    def test_each_opened_row_carries_its_published_summary_and_resolved_groups_when_available(self):
+        """AndrewGodlewsky/RisingRepos#374: when site-data/summaries/ holds a summary for a repository, its opened
+        row entry carries the exact headline, what_it_is, how, and resolved group labels (omitting groups on none_fit);
+        otherwise it carries no summary key."""
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            with self.subTest(history_file(board["board_day"])):
+                faults = []
+                for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                    source = self.summaries.get(row["github_id"])
+                    if entry.get("summary") != source:
+                        faults.append((row["full_name"], entry.get("summary"), source))
+                self.assertEqual(faults, [])
 
 
 if __name__ == "__main__":

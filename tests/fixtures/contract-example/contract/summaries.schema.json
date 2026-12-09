@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Repository summaries for one board-day month",
+  "description": "site-data/summaries/months/<YYYY-MM>/summaries.json, in version 1 of the RisingRepos data contract. Holds deduplicated README summaries and taxonomy groups for repositories whose earliest summarised board day falls in this month. A field whose description starts with 'Untrusted' holds model-generated text derived from an owner-written README.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "month", "summaries"],
+  "properties": {
+    "schema_version": {
+      "description": "The contract's version. It rises when a field is removed or changes what it holds.",
+      "const": 1
+    },
+    "month": {
+      "description": "The month shard, as YYYY-MM. The file's folder has the same name, and every entry's `board_day` falls in this month.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    },
+    "summaries": {
+      "description": "One entry per unique repository in this month shard, ordered by `github_id` ascending.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["github_id", "board_day", "headline", "what_it_is", "how", "groups", "model", "summarised_at"],
+        "properties": {
+          "github_id": {
+            "description": "GitHub's numeric id for the repository. Appears at most once across all summary month files.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "board_day": {
+            "description": "The earliest board day this repository's summary belongs to, as YYYY-MM-DD, falling within `month`.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "headline": {
+            "description": "Untrusted: model-generated from the owner's README. Two plain-text sentences explaining what the repository is and what sets it apart.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "what_it_is": {
+            "description": "Untrusted: model-generated from the owner's README. One plain-text paragraph describing what the repository is for and why a developer would use it.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "how": {
+            "description": "Untrusted: model-generated from the owner's README. One or two terse plain-text paragraphs explaining how it works at a high level, or 'The README does not explain how it works.'",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "groups": {
+            "description": "1 to 3 canonical group ids from taxonomy.json, or ['none_fit'] alone when no group fits.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[a-z0-9-]+(?:/[a-z0-9-]+)?|none_fit)$"
+            }
+          },
+          "model": {
+            "description": "The OpenRouter model id that produced this summary, such as meta/muse-ember.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "summarised_at": {
+            "description": "When this summary was generated, in UTC, as YYYY-MM-DDTHH:MM:SSZ.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        }
+      }
+    }
+  }
+}

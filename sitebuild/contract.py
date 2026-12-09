@@ -62,6 +62,117 @@ def latest_board(data: Path) -> dict:
     return boards(data)[0]
 
 
+NONE_FIT = "none_fit"
+"""Sentinel group identifier used alone in a summary when no canonical taxonomy group fits."""
+
+
+def summaries(data: Path) -> dict[int, dict]:
+    """Every repository summary under `data/summaries/`, keyed by `github_id`, with each canonical group id resolved
+    to its human-readable path from `data/summaries/taxonomy.json` (AndrewGodlewsky/RisingRepos#374).
+
+    Sites and older data folders without `summaries/` return an empty mapping so older data continues to build
+    unchanged (STANDARDS.md P18). Once `summaries/` is present, `taxonomy.json` and every monthly shard under
+    `summaries/months/*/summaries.json` are checked against their shipped schemas and cross-field contract rules
+    before any page is written (STANDARDS.md P19).
+    """
+    folder = data / "summaries"
+    if not folder.exists():
+        return {}
+    taxonomy_path = folder / "taxonomy.json"
+    months_dir = folder / "months"
+    shard_paths = sorted(months_dir.glob("*/summaries.json")) if months_dir.is_dir() else []
+    if not taxonomy_path.exists() and not shard_paths:
+        return {}
+
+    taxonomy = _read(taxonomy_path, _validator(data / "contract" / "taxonomy.schema.json"))
+    group_paths = _check_taxonomy(taxonomy_path, taxonomy)
+
+    summaries_schema = data / "contract" / "summaries.schema.json"
+    if not shard_paths:
+        if summaries_schema.exists():
+            _validator(summaries_schema)
+        return {}
+    validate_shard = _validator(summaries_schema)
+    found: dict[int, dict] = {}
+    for shard_path in shard_paths:
+        shard = _read(shard_path, validate_shard)
+        _check_shard(shard_path, shard, group_paths, found)
+    return found
+
+
+def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: dict[int, dict]) -> None:
+    """Verify cross-field invariants on one monthly summary shard and store history-ready entries into `found`."""
+    month = path.parent.name
+    if shard["month"] != month:
+        raise DataError(f"{path} holds month {shard['month']}, and its folder is {month}")
+    previous_id: int | None = None
+    for item in shard["summaries"]:
+        github_id = item["github_id"]
+        if previous_id is not None and github_id <= previous_id:
+            raise DataError(f"{path} lists github_id {github_id} after {previous_id}: must ascend")
+        previous_id = github_id
+        if github_id in found:
+            raise DataError(f"{path} lists github_id {github_id} more than once across monthly shards")
+        try:
+            date.fromisoformat(item["board_day"])
+        except ValueError:
+            raise DataError(f"{path} gives {item['board_day']!r}, which is not a date") from None
+        if item["board_day"][:7] != month:
+            raise DataError(f"{path} gives board_day {item['board_day']}, outside month {month}")
+        try:
+            datetime.fromisoformat(item["summarised_at"])
+        except ValueError:
+            raise DataError(f"{path} gives {item['summarised_at']!r}, which is not a timestamp") from None
+        raw_groups = item["groups"]
+        if raw_groups == [NONE_FIT]:
+            resolved: list[str] = []
+        elif NONE_FIT in raw_groups:
+            raise DataError(f"{path} mixes none_fit with other groups for github_id {github_id}")
+        else:
+            unknown = [gid for gid in raw_groups if gid not in group_paths]
+            if unknown:
+                raise DataError(f"{path} names unknown group {unknown[0]!r} for github_id {github_id}")
+            resolved = [group_paths[gid] for gid in raw_groups]
+        entry: dict[str, object] = {
+            "headline": item["headline"],
+            "what_it_is": item["what_it_is"],
+            "how": item["how"],
+        }
+        if resolved:
+            entry["groups"] = resolved
+        found[github_id] = entry
+
+
+def _check_taxonomy(path: Path, taxonomy: dict) -> dict[str, str]:
+    """Verify cross-field taxonomy invariants and return `{group_id: path}`."""
+    domain_ids: list[str] = []
+    seen_domains: set[str] = set()
+    for domain in taxonomy["domains"]:
+        dom_id = domain["id"]
+        if dom_id in seen_domains:
+            raise DataError(f"{path} lists domain {dom_id!r} more than once")
+        seen_domains.add(dom_id)
+        domain_ids.append(dom_id)
+    if domain_ids != sorted(domain_ids):
+        raise DataError(f"{path} must list domains sorted by id ascending")
+
+    group_ids: list[str] = []
+    group_paths: dict[str, str] = {}
+    for group in taxonomy["groups"]:
+        gid, dom_id = group["id"], group["domain"]
+        if gid in group_paths:
+            raise DataError(f"{path} lists group {gid!r} more than once")
+        if dom_id not in seen_domains:
+            raise DataError(f"{path} lists group {gid!r} under unknown domain {dom_id!r}")
+        if not gid.startswith(f"{dom_id}/"):
+            raise DataError(f"{path} gives group {gid!r} outside its domain prefix {dom_id}/")
+        group_ids.append(gid)
+        group_paths[gid] = group["path"]
+    if group_ids != sorted(group_ids):
+        raise DataError(f"{path} must list groups sorted by id ascending")
+    return group_paths
+
+
 def _board(data: Path, day: str, validate: Callable[[object], object]) -> dict:
     """A board day's file, once it matches its schema, sits in its own day's folder, and, where it gives one, gives a
     start of the daily job no later than its publish time. The contract's description of `daily_job_started_at`

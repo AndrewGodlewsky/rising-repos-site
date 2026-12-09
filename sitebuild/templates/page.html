@@ -5,6 +5,7 @@
    ("latest.html",). A board's page also carries the filter over its list. #}
 {% set notice = template in ("latest.html", "board.html", "days.html", "baseline.html", "languages.html") %}
 {% set filtering = template in ("latest.html", "board.html") %}
+{% set plain = filtering and board.rows and "score" not in board.rows[0] %}
 {% set section = "how" if template == "how-it-works.html" else "agents" if template == "for-agents.html" else "days" if template == "days.html" else "baseline" if template == "baseline.html" else "search" if template == "search.html" else "languages" if template == "languages.html" else "board" %}
 {# The ages a board's Age menu offers, by their words in the address, which the script's part in the head compares the
    address with before the board is parsed (#418). #}
@@ -47,9 +48,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1a16'/%3E%3Cg fill='none' stroke='%235cc896' stroke-width='4' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M4 24h8l14-14' stroke-linecap='butt'/%3E%3Cpath d='M16 10h10v10'/%3E%3C/g%3E%3C/svg%3E">
 {# The page's one script: the reader's theme, applied before the page is first drawn, and what else the page uses. #}
 <script>{{ script }}</script>
-<style>
-{% include "site.css" %}
-</style>
+{% set style %}{% include "site.css" %}{% endset %}
+<style>{{ style|compact_css }}</style>
 </head>
 <body>
 <header class="site" id="top">

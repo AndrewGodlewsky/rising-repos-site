@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "month": "2026-11",
+  "summaries": [
+    {
+      "github_id": 1300192,
+      "board_day": "2026-11-09",
+      "headline": "A demonstration repository maintained by GitHub for practising fork and pull-request workflows. It stays intentionally minimal so learners can experiment without touching production code.",
+      "what_it_is": "Spoon-Knife is a small public repository hosted under the octocat account for trying out GitHub forks, branches, and pull requests. Its contents are limited to a simple static HTML page and stylesheet so contributors have a predictable target for exercises.",
+      "how": "Fork the repository on GitHub, clone your fork locally, make a small edit to the HTML or CSS file, and open a pull request to practise the collaboration flow.",
+      "groups": [
+        "git-tools/git-tuis",
+        "education/coding-tutorials"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-11-10T00:35:00Z"
+    },
+    {
+      "github_id": 900000001,
+      "board_day": "2026-11-09",
+      "headline": "Made-up summary whose headline holds markup that the site shows as text: <script>alert(\"rr\")</script> & <b>bold</b>. It tests that summary fields are never rendered as HTML.",
+      "what_it_is": "A made-up example repository carrying untrusted characters in its summary fields, including <img src=x onerror=alert(1)> and a javascript:alert(1) reference, so that site tests verify plain-text escaping.",
+      "how": "Install with npm and run the CLI against a local configuration file; markup like <script>alert(\"how\")</script> appears verbatim as text.",
+      "groups": [
+        "api-tools/api-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-11-10T00:35:10Z"
+    },
+    {
+      "github_id": 900000002,
+      "board_day": "2026-11-09",
+      "headline": "Made-up summary with text beyond ASCII: 日本語, مرحبا, and an emoji 🚀. It falls outside every canonical taxonomy group.",
+      "what_it_is": "A made-up example repository demonstrating UTF-8 text beyond ASCII and the none_fit group selection when a project does not belong to any canonical group in the taxonomy.",
+      "how": "Build from source with Cargo and run the binary with --help to inspect available subcommands.",
+      "groups": [
+        "none_fit"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-11-10T00:35:20Z"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ from markupsafe import Markup
 from sitebuild import agent_copy, crawl, languages, months, repo_list, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
+from sitebuild.contract import summaries as read_summaries
 from sitebuild.formatting import (
     MADE_LATE,
     MINUS,
@@ -236,6 +237,14 @@ TAG = re.compile(r"<[a-z][^<>]*>")
 BARE = re.compile(r'(\s[a-z][a-z-]*)="([A-Za-z0-9_.:-]+)"(?!/)')  # not before "/>", which would join the value
 
 
+def compact_css(text: str) -> Markup:
+    """Drop blank lines and collapse multi-space indentation in rendered CSS to one space, preserving `@media`
+    nesting and spacing inside declarations (AndrewGodlewsky/RisingRepos#374)."""
+    return Markup(
+        "\n".join((" " if line[:1].isspace() else "") + line.strip() for line in text.splitlines() if line.strip())
+    )
+
+
 def unquoted(page: str) -> str:
     """The page with the quotes taken off each attribute value in <body> that needs none: a value of
     letters, digits, and _ . : - only, which HTML reads the same with or without quotes, so the page's elements are
@@ -295,6 +304,7 @@ def _render_environment() -> Environment:
         own_pace=own_pace,
         baseline_figure=lambda value: figure(value, 2),
         script_hash=lambda text: script_hash(str(text)),
+        compact_css=compact_css,
     )
     return templates
 
@@ -309,6 +319,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
     boards = read_boards(data)
+    repo_summaries = read_summaries(data)
     templates = _render_environment()
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
@@ -355,7 +366,8 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     for number, board in enumerate(boards):
         if board["rows"]:
             (out / board_day_page(board["board_day"])).with_name("history.json").write_text(
-                json.dumps(history_file(boards, history, number), separators=(",", ":")), encoding="utf-8"
+                json.dumps(history_file(boards, history, number, summaries=repo_summaries), separators=(",", ":")),
+                encoding="utf-8",
             )
     # What crawlers and feed readers read: the sitemap, robots.txt (#170), and the Atom feed (#243).
     (out / "sitemap.xml").write_text(crawl.sitemap(boards, found), encoding="utf-8", newline="\n")
