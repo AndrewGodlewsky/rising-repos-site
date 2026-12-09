@@ -39,7 +39,10 @@
   .op .drawing { grid-area: drawing; }
   .op .run { grid-area: run; }
   .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "run run" "days days" "readme readme"; grid-template-rows: auto auto 1fr; }
+  .op.s { grid-template-areas: "reason facts" "drawing facts" "brief brief" "run run" "days days" "readme readme"; }
+  .op.m.s { grid-template-areas: "reason facts" "drawing facts" "month facts" "brief brief" "run run" "days days" "readme readme"; grid-template-rows: auto auto 1fr; }
   .op .month-line { grid-area: month; }
+  .op .brief { grid-area: brief; }
   .op .more-days-wrap { grid-area: days; }
   .op .readme { grid-area: readme; }
   .more-days { display: table; }

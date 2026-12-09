@@ -612,7 +612,11 @@ over those days, against the dashed line of its usual pace, with the part of
 the recent days above its own trend shaded, the shading's edge through the
 same daily counts as the line (#89), and what it gained named above the
 highest of the line and the dashed line's end, where the tag covers none of
-it, and above the tag of its usual pace where the two would meet; its stars over the last 30 days, from `star_history`, with a gap where a day has no count; its
+it, and above the tag of its usual pace where the two would meet; its stars over
+the last 30 days, from `star_history`, with a gap where a day has no count;
+where `site-data/summaries/` holds one for the repository, its README summary
+(`headline`, `what_it_is`, `how`) and resolved taxonomy groups rendered as plain
+text via `textContent` with no links (AndrewGodlewsky/RisingRepos#374); its
 last 30 board days, each a link to that board, carrying its rank there; and a
 table of the boards it was on among those, which its caption says: "The
 boards it was on, of the last 30", or fewer on the site's first board days.
@@ -1230,10 +1234,14 @@ publish writes them here:
 
 ```text
 site-data/
-  boards/index.json                   every board day published, newest first, with its row count
-  boards/days/<board day>/daily.json  one board day's daily board
-  contract/index.schema.json          the schemas the files follow, shipped
-  contract/daily.schema.json          with them in the same commit
+  boards/index.json                       every board day published, newest first, with its row count
+  boards/days/<board day>/daily.json      one board day's daily board
+  summaries/taxonomy.json                 optional canonical two-level taxonomy (domains and groups)
+  summaries/months/<YYYY-MM>/summaries.json  optional monthly shards of repository README summaries
+  contract/index.schema.json              the schemas the files follow, shipped
+  contract/daily.schema.json              with them in the same commit
+  contract/taxonomy.schema.json           optional schema shipped with summaries/taxonomy.json
+  contract/summaries.schema.json          optional schema shipped with monthly summary shards
 ```
 
 The publish wrote its first board days here on 2026-11-12
@@ -1298,6 +1306,15 @@ against the schema shipped with it before it writes a page:
   facts. A board is ordered by `pace_for_size`, and the site keeps the file's
   order, as it always has. Formula 2's files lack both, and their schema, which
   ships with them, does not name them.
+- `summaries/taxonomy.json` and `summaries/months/<YYYY-MM>/summaries.json`
+  (AndrewGodlewsky/RisingRepos#373, #374, #382) are optional when absent so
+  older data folders continue to build unchanged. When present, `sitebuild`
+  validates every file against `contract/taxonomy.schema.json` and
+  `contract/summaries.schema.json`, checks cross-field invariants (sorted unique
+  ids, valid dates within each shard's month, canonical group ids or `none_fit`
+  alone), resolves canonical group ids to their taxonomy paths, and attaches
+  each repository's summary to `days/<board day>/history.json` as untrusted
+  plain text.
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`

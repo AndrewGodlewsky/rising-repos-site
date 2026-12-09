@@ -37,6 +37,26 @@
      the query service draws and the link it leads to the board day of the best rank. The page shows no picture of
      the card, since a page takes images from data: alone, and no link to it: a board's links lead to each row's
      repository on GitHub or to a page the build wrote, and only the live site answers the card's address (#333). #}
+  {# Plain-text summary and canonical taxonomy groups for a repository, from history.json (AndrewGodlewsky/RisingRepos#374).
+     Every field is untrusted text derived from a repository's README and is placed through make()/textContent alone
+     with no links created (P5, P6). #}
+  function brief(summary) {
+    var box = make("div", "brief");
+    box.appendChild(make("p", "part-title", "Summary"));
+    box.appendChild(make("p", "brief-head", summary.headline));
+    box.appendChild(make("p", "brief-body", summary.what_it_is));
+    box.appendChild(make("p", "part-title brief-sub", "How it works"));
+    box.appendChild(make("p", "brief-body", summary.how));
+    if (summary.groups && summary.groups.length) {
+      var list = make("ul", "brief-tags");
+      list.setAttribute("aria-label", "Groups");
+      summary.groups.forEach(function (label) {
+        list.appendChild(make("li", "", label));
+      });
+      box.appendChild(list);
+    }
+    return box;
+  }
   function readmeCard(name) {
     var part = make("div", "readme");
     part.appendChild(make("p", "part-title", "A card for its README"));
@@ -272,6 +292,10 @@
     if (entry.month) {
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
+    }
+    if (entry.summary) {
+      opened.classList.add("s");
+      opened.appendChild(brief(entry.summary));
     }
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that

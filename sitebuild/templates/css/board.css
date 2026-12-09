@@ -258,6 +258,15 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    (#221, #232). So it has 4 px of room on the left and under it, inside its own edge, which the same negative margin
    gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
 .more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
+{# The opened row's README summary and canonical taxonomy groups (AndrewGodlewsky/RisingRepos#374): plain prose at a
+   comfortable reading measure, with neutral bordered group labels matching the "Most often" badge style so colour
+   keeps its three jobs (P7, P8). #}
+.brief { max-width: 680px; }
+.brief-head { color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.brief-body { margin-top: 8px; color: var(--text-2); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.brief-sub { margin: 14px 0 0; }
+.brief-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; list-style: none; }
+.brief-tags li { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--text-2); font: 500 12px/1.4 var(--sans); overflow-wrap: anywhere; }
 {# The README card's part of an opened row: its snippet wraps inside the row, in the figures' face (#333). #}
 .readme .snippet { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 400 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .more-days { display: block; border-collapse: collapse; font-size: 13px; }

@@ -21,6 +21,7 @@ TOKEN_SHAPE = (
     r"|xox[baprs]-[0-9A-Za-z-]{10,}"
     r"|hooks\.slack\.com/services/"
     r"|sk-(ant|proj)-[A-Za-z0-9_-]{20,}"
+    r"|sk-or-v1-[A-Za-z0-9_-]{20,}"
 )
 """How a credential or secret starts, read alike by Python and by `git grep -E` (#250). Written as a pattern, it
 matches nothing itself."""
@@ -54,6 +55,7 @@ NON_PEM_TOKEN_SHAPE = (
     r"|xox[baprs]-[0-9A-Za-z-]{10,}"
     r"|hooks\.slack\.com/services/"
     r"|sk-(ant|proj)-[A-Za-z0-9_-]{20,}"
+    r"|sk-or-v1-[A-Za-z0-9_-]{20,}"
 )
 
 
@@ -152,6 +154,7 @@ class TheSearch(unittest.TestCase):
             "aws.txt": "AK" + "IA" + "0123456789ABCDEF",
             "slack.txt": "xo" + "xb-1234567890-abcdef",
             "ai.txt": "sk-" + "ant-" + "a" * 24,
+            "openrouter.txt": "sk-" + "or-v1-" + "b" * 24,
         }
         for name, value in made_up.items():
             (self.root / name).write_text(f"value = {value}\n", encoding="utf-8")

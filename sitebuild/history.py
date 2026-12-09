@@ -1,5 +1,6 @@
 """Cross-board history, star bands, opened-row facts and history.json, and History's calendar (#252)."""
 
+from collections.abc import Mapping
 from datetime import date, timedelta
 from types import ModuleType
 from typing import NamedTuple
@@ -346,7 +347,13 @@ def move_words(mark: dict, rank: int, before: dict | None, day: str, ranked: boo
     return [term, f"Up {said}", "gain"] if places > 0 else [term, f"Down {said}", "loss"]
 
 
-def history_file(boards: list[dict], history: History, number: int) -> dict:
+def history_file(
+    boards: list[dict],
+    history: History,
+    number: int,
+    *,
+    summaries: Mapping[int, dict] | None = None,
+) -> dict:
     """What a board's opened rows show beyond their line, as the file `days/<board day>/history.json`, which the
     board's script fetches from the site's own address when a reader first opens a row. Every word and figure the row
     shows is written here, as the board writes the same ones, and the script places it: it keeps numbers only where it
@@ -418,6 +425,16 @@ def history_file(boards: list[dict], history: History, number: int) -> dict:
             best = biggest_day(row, days[-1])
             if best:
                 entry["best"] = best
+        summary = summaries.get(row["github_id"]) if summaries else None
+        if summary:
+            brief: dict[str, object] = {
+                "headline": summary["headline"],
+                "what_it_is": summary["what_it_is"],
+                "how": summary["how"],
+            }
+            if summary["groups"]:
+                brief["groups"] = list(summary["groups"])
+            entry["summary"] = brief
         rows.append(entry)
     return {
         "formula": formula.VERSION,
