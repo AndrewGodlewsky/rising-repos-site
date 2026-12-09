@@ -33,9 +33,9 @@ bands it holds back with the counts its own day's snapshot missed, and the earli
 (AndrewGodlewsky/RisingRepos#13). For the redesign (AndrewGodlewsky/RisingRepos#192) it also gives the star bands,
 and for each row its star history, its gains over 1, 7, and 30 days, its license, and when its repository was created
 and last pushed to; since AndrewGodlewsky/RisingRepos#339, each row's pace for size and the forks it gained, with both
-board days ranked by formula 3 (#428); and since AndrewGodlewsky/RisingRepos#373 and #382, the two-level canonical
-taxonomy and monthly repository summary shards. A change to the contract reaches this copy by a pull request here that
-changes these too."""
+board days ranked by formula 3 (#428); and since AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382,
+the two-level canonical taxonomy and monthly repository summary shards. A change to the contract reaches this copy by
+a pull request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)

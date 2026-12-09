@@ -1307,9 +1307,10 @@ against the schema shipped with it before it writes a page:
   order, as it always has. Formula 2's files lack both, and their schema, which
   ships with them, does not name them.
 - `summaries/taxonomy.json` and `summaries/months/<YYYY-MM>/summaries.json`
-  (AndrewGodlewsky/RisingRepos#373, #374, #382) are optional when absent so
-  older data folders continue to build unchanged. When present, `sitebuild`
-  validates every file against `contract/taxonomy.schema.json` and
+  (AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#374,
+  AndrewGodlewsky/RisingRepos#382) are optional when absent so older data
+  folders continue to build unchanged. When present, `sitebuild` validates
+  every file against `contract/taxonomy.schema.json` and
   `contract/summaries.schema.json`, checks cross-field invariants (sorted unique
   ids, valid dates within each shard's month, canonical group ids or `none_fit`
   alone), resolves canonical group ids to their taxonomy paths, and attaches
@@ -1347,13 +1348,15 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `c753406e2eb471c34b40bff0e66e8c2ee0c9c360`, whose schema
+RisingRepos commit `0a914e21a61de4c3adaef7f7ad0a2616afb9201f`, whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking
-lacked. It also carries the fields added for the redesign (above), and
-formula 3's pace for size and forks gained. Both its board days were ranked
-by formula 3. Its newest board is held and its
+lacked. It also carries the fields added for the redesign (above),
+formula 3's pace for size and forks gained, and the canonical two-level
+taxonomy and monthly repository summary schemas and examples
+(AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382). Both its
+board days were ranked by formula 3. Its newest board is held and its
 older one empty, so the tests render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
 repository with no count before its recent days, one read over three days,
