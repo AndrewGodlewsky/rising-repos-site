@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "month": "2026-08",
+  "summaries": [
+    {
+      "github_id": 138796422,
+      "board_day": "2026-08-27",
+      "headline": "musicdl is a pure Python music downloader library and command-line tool that searches and downloads tracks and playlists from many music platforms. You would use it for personal listening collections, music information retrieval, and educational data collection across Chinese and global streaming sources.",
+      "what_it_is": "musicdl is a lightweight pure Python music downloader available as a Python library and command-line tool, currently at version v2.14.2 according to the README release notes. It searches and downloads songs, audiobooks and playlists from dozens of sources including Netease, QQ Music, Kugou, Kuwo, Migu, Apple Music, Spotify, YouTube Music, SoundCloud, Deezer, TIDAL and Qobuz, for personal listening, collection management and educational research such as music information retrieval and data collection. Some clients require extra tools including FFmpeg, Node.js, N_m3u8DL-RE, Bento4 and amdecrypt, and the README states commercial use is prohibited and use is for educational and research purposes only.",
+      "how": "Unified MusicClient wraps per-source clients organised under sources, audiobooks, common aggregators and third-party sites. Search sends keyword to selected clients, collects song info per source, interactive terminal UI selects tracks, download saves files to per-client work_dir. Playlist URL parsed into song info then downloaded. Config via JSON strings for work_dir, cookies, search_size_per_source, requests_overrides, clients_threadings and search_rules. Python API also exposes search, download and parseplaylist separately and allows direct use of individual client classes.",
+      "groups": [
+        "downloaders/music-fetchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:59:25Z"
+    },
+    {
+      "github_id": 595973037,
+      "board_day": "2026-08-26",
+      "headline": "MDC-NG is a self-hosted movie data capture and media library organizer with a Rust backend, Next.js web interface, and SQLite database. You would use it to automatically scrape metadata and posters from over 30 sources, organize video files into an Emby-compatible library, and monitor directories for new files.",
+      "what_it_is": "MDC-NG is a self-hosted web application for scraping, organizing, and managing movie video libraries, aimed at users who maintain local media collections for servers such as Emby. It provides automated metadata and poster scraping, actor information management, subtitle handling, image enhancement, translation, directory monitoring, and manual file and task management through a web interface with login authentication. It is deployed as a single Docker image with configuration and media directories mounted as volumes, using SQLite for storage and requiring no separate database service.",
+      "how": "Rust backend handles scraping and file organization, Next.js frontend provides web management interface, SQLite stores tasks, logs, and metadata. Scraping flow: auto-identifies video code, fetches metadata from 30+ prioritized sources with retry and anti-scraping measures, downloads and processes posters, organizes files, generates NFO. Organize modes: hardlink, copy, move, symlink, in-place. Handles subtitles alongside videos, matches local subtitle library.\n\nDirectory monitoring: performance mode watches filesystem changes in real time, compatibility mode polls on timer for network mounts. Actor scraping syncs with Emby, pulls from Wikipedia and other listed sources. Image processing: AI face-detection poster cropping, HD posters from Amazon Japan, 4K/8K and genre watermarks. Tasks and logs persisted in SQLite for retry, stop, delete, and detail review. Config and data in mounted /config volume, media in /media volumes, port 9208, optional login via MDC_USERNAME and MDC_PASSWORD environment variables.",
+      "groups": [
+        "media-servers/library-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:17:18Z"
+    },
+    {
+      "github_id": 725205304,
+      "board_day": "2026-08-12",
+      "headline": "Unsloth is a desktop app, web UI and Python library for running and training local AI models. You would use it to run LLMs, diffusion, embedding and audio models locally, fine-tune them, and serve or export them for agents and APIs.",
+      "what_it_is": "Unsloth is a local model platform offered as Unsloth Desktop, Unsloth Studio web UI and Unsloth Core code-based package for Windows, Linux, WSL and macOS, with support for multi-GPU setups, NVIDIA, AMD and Intel GPUs, CPUs and Vulkan backend. You would install it to run and train LLMs, MLX, GGUF, NVFP4, FP8, diffusion, decision, embedding and audio models, use local models with coding agents and MCP tools, browser and computer use, search and RAG, and serve models through an OpenAI compatible API over LAN or remote HTTPS. The README describes fine-tuning as 2x faster with 70 percent less VRAM with no accuracy loss, supporting LoRA, QLoRA, full fine-tuning, pretraining, reinforcement learning, GRPO, DPO and FP8, plus dataset building from PDFs, CSVs and DOCX files and export to GGUF, NVFP4 and FP8 formats.",
+      "how": "Desktop, Studio and Core share local inference and training backends. Launch Desktop app or run unsloth studio for web UI, or install Core into Python 3.13 virtual environment with uv. Loads models from Hugging Face cache, runs chat, agents, tool calling, code execution, browser and computer use, search, RAG, image and video generation, serves OpenAI compatible API locally, over LAN or via Cloudflare HTTPS. Training reads datasets built from PDFs, CSVs and DOCX files, applies LoRA, QLoRA, full fine-tuning, RL, GRPO and DPO, writes exported models in GGUF, NVFP4, FP8 and other formats. Configuration lives in Settings UI and environment variables controlling port, password, SSL certificates, proxy hosts, PyTorch and llama.cpp backends. Unsloth Start command connects Claude Code, Codex and other agents to local models.",
+      "groups": [
+        "llm-serving/local-runners",
+        "llm-training/lora-fine-tuning"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:02:55Z"
+    },
+    {
+      "github_id": 741450201,
+      "board_day": "2026-08-13",
+      "headline": "AutoRAG Agent is a personal librarian agent that indexes files and other sources on your computer and answers questions with citations to the passages it used. You would use it to search documents, messages, mail and coding sessions from one place, with local semantic indexing by default and bring-your-own model options.",
+      "what_it_is": "AutoRAG 2.0 is a TypeScript agent and desktop app, with CLI, terminal UI, MCP server and TypeScript API surfaces, for finding and citing information across local files and connected sources for office work. It runs on macOS, Linux and Windows, requires Node 24 or higher and Bun 1.2 or higher, and needs at least 8 GB RAM. The README describes local embedding via MinSync Qwen3-Embedding-0.6B, encrypted storage for keys, and a hosted Dazzi Models plan or bring-your-own provider key. The original Python RAG AutoML tool is kept in legacy in maintenance mode.",
+      "how": "Indexes local folders, synced cloud drives, messengers, mail, GitHub, Obsidian, browser history, photos and coding-agent sessions in place, with scheduled re-indexing. Hybrid keyword plus meaning search with reranker retrieves passages, agent reads them and returns cited answers. Same engine powers Dazzi desktop app, terminal UI, CLI, MCP server, TypeScript API and messenger bots. Keys in system encrypted store, embeddings local unless remote minSync embedder configured.",
+      "groups": [
+        "rag-systems/hybrid-retrieval",
+        "rag-systems/citation-grounding",
+        "rag-systems/agent-memory"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:51:12Z"
+    },
+    {
+      "github_id": 783584024,
+      "board_day": "2026-08-04",
+      "headline": "ARDEP is an open-source hardware and software platform for automotive development, combining a development board with a Zephyr RTOS-based framework. You would use it to prototype automotive devices and diagnostics with onboard CAN and LIN transceivers, UDS diagnostics, and DFU firmware updates.",
+      "what_it_is": "ARDEP is an open-source hardware and software platform for simplifying automotive development, pairing a ready-to-use development board with a Zephyr-based software framework for building and deploying automotive applications. It provides onboard CAN and LIN transceivers, an integrated debugger and programmer with UART, Arduino headers, and an optional PowerIO Shield with six outputs and six inputs up to 48V and 3A per channel, plus built-in UDS diagnostics per ISO 14229 and DFU firmware update support. The repository includes hardware files, software samples, and documentation for prototyping new automotive devices or experimenting with diagnostics.",
+      "how": "Board: onboard CAN and LIN transceivers, integrated debugger/programmer with UART, Arduino headers. PowerIO Shield: six outputs and six inputs, six 3A high-side switches, up to 48V.\nSoftware: Zephyr RTOS based, modular architecture, unified APIs for CAN, LIN, SPI, I2C, UART and more. Built-in UDS diagnostics per ISO 14229, DFU firmware update over UDS. Samples and hardware files included in repository.",
+      "groups": [
+        "automotive/obd-and-can",
+        "embedded-systems/board-packages"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:37:11Z"
+    },
+    {
+      "github_id": 821266090,
+      "board_day": "2026-08-16",
+      "headline": "A boilerplate sample project for a GenLayer intelligent contract implementing a football bets game with web access and LLM integration. Use it as a starting template for building, linting, testing and deploying GenLayer contracts with a TypeScript frontend.",
+      "what_it_is": "This is a sample GenLayer project boilerplate built around an example Football Bets intelligent contract, intended for developers creating GenLayer use cases. It includes direct mode and integration tests, contract linting, a CI pipeline, deployment scripts and a frontend, so you can develop and test a contract locally before deploying it. It requires Python 3.12 or later, the GenLayer CLI installed globally, and GenLayer Studio for integration tests and deployment. Licensed under MIT.",
+      "how": "Contracts in contracts/ hold Python intelligent contracts. tests/direct run in-memory with mocked web and LLM calls; tests/integration run against GenLayer Studio. frontend/ holds Next.js 15 TypeScript app with TanStack Query and Radix UI; deploy/ holds TypeScript deployment scripts; config in gltest.config.yaml and pyproject.toml; CI in .github/workflows.\n\nFootball Bets flow: create bet with date, teams, predicted winner. Resolve after match: fetch BBC Sport, LLM extracts score, equivalence principle validates result. Correct predictions earn points; points and leaderboard queryable via view methods.",
+      "groups": [
+        "crypto-and-web3/smart-contracts"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:26:44Z"
+    },
+    {
+      "github_id": 887171538,
+      "board_day": "2026-08-21",
+      "headline": "This repository is a curated collection, described as a museum of part-time money-making schemes, gathering articles and ideas on using AI for side income and startups. You would use it to browse AI side-hustle methods, startup guidance for early founders, and programmer side-hustle cases without installing software.",
+      "what_it_is": "It is a Chinese-language curated list and article collection about earning extra income with AI, covering AI tools and platforms, self-media content, technical products such as vertical SaaS and API aggregation, and startup topics from funding and pricing to compliance and exits. It also collects a programmer side-hustle series and links to related resource lists, and invites contributions of articles, websites, blogs, and posts about AI money-making cases via GitHub issues. You would use it as a reference hub for side-hustle ideas and early-stage startup knowledge rather than as a runnable application.",
+      "how": "Organised in themed sections: AI side-hustle advice plus resource links, numbered list of 31 startup articles for 0-1 founders, programmer side-hustle chapters 443-446, categorized AI ideas covering technology products, video, images, copywriting, audio, live streaming. No code, config, or runtime described; reading via linked articles and local Markdown chapters; additions via issue submissions.",
+      "groups": [
+        "curated-lists/awesome-lists",
+        "curated-lists/ai-side-hustles"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:02:39Z"
+    },
+    {
+      "github_id": 951958279,
+      "board_day": "2026-08-02",
+      "headline": "Telegram MCP is a Python MCP server that connects an MCP client to a Telegram account through Telethon. You would use it to let an AI client search conversations, draft or send replies, inspect media, and manage chats, contacts, and folders.",
+      "what_it_is": "Telegram MCP is a Python MCP server for connecting an MCP client such as Claude Desktop or Cursor to a personal Telegram account through Telethon. Install it to let an AI client search conversations, summarize unread messages, draft or send replies, inspect media, and manage chats, contacts, and folders. It requires Python 3.11 or later, uv, Telegram API ID and hash from Telegram developer portal, and a generated session string kept private because anyone holding it can use the account.",
+      "how": "Server runs via uv run telegram-mcp. Default stdio transport launched by MCP client; optional Streamable HTTP or legacy SSE on loopback port 8765, also via Docker Compose. Connects to Telegram through Telethon using generated session string or migrated session file, exposes tools to search and read conversations, draft or send replies, inspect media, manage chats, contacts, folders, and channel statistics, and wait for incoming events. Configuration in .env or process environment, including API credentials, session strings per account label, exposed-tool limits, allowed chat IDs, and allowed file roots.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "messaging-auto/telegram-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:59:47Z"
+    },
+    {
+      "github_id": 970467647,
+      "board_day": "2026-08-14",
+      "headline": "Newton is a GPU-accelerated physics simulation engine built on NVIDIA Warp for roboticists and simulation researchers. You would use it for scalable robotics simulation with a MuJoCo Warp backend, OpenUSD support, differentiability and extensible solvers.",
+      "what_it_is": "Newton is a Python physics simulation engine and library for robotics simulation research, extending NVIDIA Warp's deprecated warp.sim module and using MuJoCo Warp as its primary backend. It requires Python 3.11 or newer on Linux x86-64 or aarch64, Windows x86-64, or macOS on CPU only, with an NVIDIA GPU Turing or newer, driver R580 or newer and CUDA 13 for GPU use, and no local CUDA Toolkit installation. It is a community-built Linux Foundation project initiated by Disney Research, Google DeepMind and NVIDIA, licensed under Apache-2.0, for building and running robot, cloth, cable, soft-body and multi-physics simulations.",
+      "how": "Built on NVIDIA Warp. Extends and generalizes deprecated warp.sim. MuJoCo Warp primary backend. Emphasizes GPU computation, OpenUSD support, differentiability, user-defined extensibility for rapid iteration and scalable simulation.\n\nRuns via python -m newton.examples <example_name>. Options: --viewer gl/usd/rtx/rerun/viser/null, --device cpu/cuda:0, --num-frames, --output-path for USD viewer. Examples cover basic, robot, controller, cable, tendon, cloth, IK, MPM, sensor, DiffSim, multi-physics, contacts, softbody.",
+      "groups": [
+        "robotics/robot-simulators",
+        "simulation/deformable-simulation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:25:39Z"
+    },
+    {
+      "github_id": 974445592,
+      "board_day": "2026-08-20",
+      "headline": "Microsoft Agent Framework is an open multi-language framework for building AI agents and multi-agent workflows in Python and C#. Use it for agent systems needing orchestration beyond a single prompt, including graph-based sequential, concurrent, handoff and group collaboration, checkpointing, human-in-the-loop control and provider flexibility.",
+      "what_it_is": "Microsoft Agent Framework is an open framework library for Python and C#/.NET, with a separate Go SDK, for building AI agents and multi-agent workflows intended for production use. Install the Python package agent-framework, with agent-framework-lab separately for experimental modules, or the .NET package Microsoft.Agents.AI to create agents, orchestrate them with sequential, concurrent, handoff and group patterns, and add middleware, tools, observability, checkpointing and human-in-the-loop control. It supports multiple LLM providers including Microsoft Foundry, Azure OpenAI, OpenAI and the GitHub Copilot SDK, and the README describes it as suited to teams moving agents from prototype to production, with Azure authentication such as Azure CLI login for Foundry examples.",
+      "how": "Agent object wraps chat client plus name and instructions. Run prompt, get response. Workflows compose agents as graph nodes: sequential, concurrent, handoff, group. Supports checkpointing, streaming, time-travel, human-in-the-loop. Middleware intercepts request/response, exceptions, custom pipelines. OpenTelemetry tracing built in.\n\nConfig in code and environment variables: Foundry endpoint, model/deployment, API version, Azure credentials. Declarative agents defined in YAML. Agent skills assembled from files, inline code, class libraries. Hosting samples cover local, A2A, Foundry-hosted, Durable Task and Azure Functions via extension. DevUI for testing and debugging workflows.",
+      "groups": [
+        "ai-agents/agent-sdks",
+        "ai-agents/multi-agent-systems",
+        "ai-agents/workflow-builders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:52:55Z"
+    },
+    {
+      "github_id": 997390194,
+      "board_day": "2026-08-16",
+      "headline": "Decepticon is an autonomous red team agent system with an interactive terminal CLI and Python client SDK that executes realistic attack chains including reconnaissance, exploitation, privilege escalation, lateral movement and C2. You would use it for authorized red team engagements, where it runs commands in an isolated Kali Linux sandbox and orchestrates specialist agents against an operator-approved target and rules of engagement.",
+      "what_it_is": "Decepticon is an open-source autonomous red team agent distributed as a Docker Compose stack with a terminal CLI, plus a pip-installable Python client SDK and an MCP server for Claude Code and Codex. You install it on macOS, Linux or Windows with Docker and Docker Compose v2, run the interactive onboard wizard to configure a model provider, API key and model profile, then start the CLI for a Red engagement or Blue investigation. It is aimed at authorized offensive security work rather than simple scanning, pursuing objectives through reconnaissance, exploitation, privilege escalation, lateral movement and C2, and the README reports a 102 of 104 pass rate on XBOW validation benchmarks. The README also states the project is being ported to Rust and a desktop app for Windows, Linux and macOS is being built, with a self-hosted web workspace planned as a Docker image.",
+      "how": "Two-network stack: always-on management plane (LiteLLM, PostgreSQL, Skillogy, LangGraph) on decepticon-net, always-on sandbox plane on sandbox-net. Specialist workloads (BloodHound CE, Sliver C2, REA/Ghidra) spawn on demand when orchestrator calls ops_start. Neo4j dual-homed, persists findings written from sandbox. LangGraph drives Kali Linux sandbox via Docker socket. Commands run in persistent tmux sessions with automatic prompt detection for interactive tools such as msfconsole, sliver-client and evil-winrm.\n\n16 specialist agents organized by kill chain phase, fresh context window per objective. Optional Plan mode adds planning documents alongside read-only rules of engagement; execution orchestrator owns operation plan. Config via decepticon onboard (provider, API key, model profile with tier-based fallback across Anthropic, OpenAI, Google Gemini, DeepSeek, xAI, Mistral, OpenRouter, Nvidia NIM, Ollama and subscription OAuth). CLI slash commands control mode, model, sessions, planning and resume; services keep running after CLI exit.",
+      "groups": [
+        "pentesting/auto-pentest",
+        "ai-agents/multi-agent-systems",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:43:14Z"
+    },
+    {
+      "github_id": 1003248064,
+      "board_day": "2026-08-12",
+      "headline": "FastFlowLM (FLM) is a local AI runtime and command-line tool that runs LLMs with vision, audio, embedding and MoE support on AMD Ryzen AI PCs using the NPU and iGPU. You would use it to chat and serve models locally without a discrete GPU, with a single command to run a model and a local server exposing REST and OpenAI APIs.",
+      "what_it_is": "FastFlowLM is a lightweight 17 MB runtime for running large language models and vision-language models locally on AMD Ryzen AI Series chips with XDNA2 NPUs including Strix, Strix Halo, Kraken and Gorgon Point, on Windows via installer and on Linux, requiring AMD NPU driver 32.0.203.311 or above and internet access to HuggingFace to download optimized model kernels. The README describes it as over 10 times more power-efficient than GPU-first stacks, supporting up to 256k token context, private offline use after download, and no model rewrites or tuning. It provides CLI mode for interactive chat and server mode for API access, with models stored under a user models directory on Windows or Linux.",
+      "how": "CLI wraps NPU and iGPU inference. flm run takes model tag, pulls optimized kernels from HuggingFace or ModelScope with flag, stores in models directory, runs via FLM NPU engines and kernels or HIP EP backend for iGPU. flm serve starts local server on port 52625 with REST and OpenAI API, auto-switches model when requested. Config via FLM_MODEL_PATH and FLM_DISABLE_UPDATE_CHECK environment variables. Open NPU backend in flm-dev-kit contains engines, NPU kernels and weight converter. Source build uses CMake presets with C++20 compiler and Ninja.",
+      "groups": [
+        "llm-serving/local-runners"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:22:32Z"
+    },
+    {
+      "github_id": 1069760430,
+      "board_day": "2026-08-04",
+      "headline": "OpenMed is a Python library and local runtime for clinical text extraction and de-identification that returns medical entities, PII findings, and de-identified text. You would use it to process clinical notes on hardware you control through Python, Swift, Android, browser, and REST service interfaces.",
+      "what_it_is": "OpenMed is an open-source healthcare AI Python SDK, released under Apache-2.0 for the SDK source with varying model and dataset terms, requiring Python 3.11 or later and model artifacts that may be downloaded or supplied locally. It provides a curated catalog with 2266 manifest entries and 35 model-backed PII languages for extracting diseases, drugs, anatomy, genes, and PII from clinical text and for de-identifying that text, with a Safe Harbor-aligned configuration that the README says does not itself establish HIPAA compliance and requires expert deployment review. You would install it for local clinical NER and PII workflows via Python API, batch processing, REST service, Swift OpenMedKit, Android ONNX Runtime Mobile, or browser Transformers.js exports, with CPU, CUDA, and MLX execution paths varying by environment and artifact.",
+      "how": "Clinical text enters local pipeline. Model selected by model_name or loaded from local directory by model_id, routed to CPU, CUDA, MLX, ONNX, or Transformers.js backend. analyze_text returns entities with label, text, confidence, and offsets. extract_pii detects PII with smart merging. deidentify applies mask, replace, hash, or date-shift methods. BatchProcessor and streaming helpers handle multiple documents.\n\nREST service exposes health, analyze, and PII endpoints with shared preload, validation, auth, tracing, and model unload controls. Configuration via OpenMedConfig, profiles, and environment variables. MCP server, CLI, and Agent Skills provide additional agent interfaces.",
+      "groups": [
+        "bio-and-medical/clinical-ai",
+        "nlp-tools/text-extraction",
+        "bio-and-medical/medical-de-identification"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:52:38Z"
+    },
+    {
+      "github_id": 1086419061,
+      "board_day": "2026-08-11",
+      "headline": "Hindsight is an agent memory system and server with Python, Node.js, Go, CLI and REST clients that stores and retrieves long-term memories for LLM agents. You would use it to give chatbots, autonomous agents and coding agents persistent per-user or per-project memory, with the README describing it as state-of-the-art on the LongMemEval benchmark.",
+      "what_it_is": "Hindsight is a MIT-licensed agent memory system for building agents that learn over time, not just recall conversation history. Install it as a self-hosted server via Docker, pip or Kubernetes Helm, as an embedded Python package with no separate server, or use the managed Hindsight Cloud option, then connect Python, Node.js, Go, CLI, REST or MCP clients. It needs an LLM provider configuration, with the README listing 25 plus hosted and local providers and subscription-based options that need no API key, plus PostgreSQL with pgvector or Oracle AI Database for the server storage, and it supports Linux, macOS and Windows. Use it for per-user personalization, project memory for coding agents, and agents that should change behavior from feedback and experience.",
+      "how": "Banks isolate memory per user, agent or project, carry background context and disposition traits. Retain: LLM extracts facts, entities, relationships, temporal data from input; normalization creates canonical entities, time series, search indexes; routes into world facts or experiences. Background consolidation merges related facts into evidence-backed observations, rewrites mental models and pages answering standing bank questions.\n\nRecall: semantic vector, BM25 keyword, graph, temporal retrieval in parallel; reciprocal rank fusion merges; cross-encoder reranks; trims to token limit. Reflect: deeper memory analysis, forms new connections, answers reasoning questions. Config hierarchical: global env vars, per-tenant, per-bank. Storage: PostgreSQL plus pgvector or Oracle AI Database. Production: Prometheus metrics, webhooks, admin CLI. LLM wrapper recalls before call, retains after call.",
+      "groups": [
+        "rag-systems/agent-memory"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:03:16Z"
+    },
+    {
+      "github_id": 1092104931,
+      "board_day": "2026-08-21",
+      "headline": "This repository is a curated collection of 70 hands-on cybersecurity projects with source code, certification roadmaps, and learning resources. You would use it to learn cybersecurity by building projects from Foundations through Advanced and following structured career paths for roles such as SOC Analyst and Pentester.",
+      "what_it_is": "It is a curated list and learning hub for cybersecurity, not a single tool, collecting 70 projects across Foundations, Beginner, Intermediate, and Advanced tiers with 43 listed as having full source code, plus 10 certification roadmaps and a resources section covering tools, courses, certifications, communities, and frameworks. You would use it to practise topics such as port scanning, vulnerability scanning, cryptography, network analysis, SIEM, secrets scanning, and penetration testing in Python, Go, C++, Rust, and other languages, with estimated times and learn folders for each project.",
+      "how": "Organised by tier under PROJECTS. Each entry: description, estimated time, language, topics learned, links to source code and learn docs where available, synopsis where not. Foundations: single-file Python, heavy inline comments, Numpy-style docstrings, extra-deep learn folders explaining concepts from zero. ROADMAPS: structured career paths. RESOURCES: curated tools, courses, certifications, communities, frameworks. No single application to run or configure.",
+      "groups": [
+        "curated-lists/security-guides",
+        "education/coding-tutorials",
+        "education/cs-curricula"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:06:50Z"
+    },
+    {
+      "github_id": 1121999804,
+      "board_day": "2026-08-11",
+      "headline": "Ante is a Rust terminal coding agent harness that runs LLM agents interactively, headlessly, as a server, in editors, and as a chat gateway using hosted providers or built-in local inference. You would use it for terminal coding work, scripted and CI agent runs, coordinating other agents, or building your own harness, with the README describing it as a lightweight single binary benchmarked across model families.",
+      "what_it_is": "Ante is a single Rust binary, about 15 MB compressed and 34.1 MiB unpacked, for running LLM coding agents from the terminal, headless scripts and CI, a JSONL server, Zed and JetBrains via ACP, and Slack and Discord via a gateway. You install the stable release on macOS and Linux, or on Windows via WSL, bring your own API keys for Anthropic, OpenAI, Gemini, DeepSeek, Grok, OpenRouter or custom endpoints, or run fully offline with built-in local inference and no API key, and the README says the prebuilt binary is offered under Binary Preview Terms while the agent core is being open-sourced piece by piece.",
+      "how": "Clients feed one daemon. TUI, headless -p, and serve over stdio, Unix socket or WebSocket send sessions to daemon. Daemon runs Session to Turn to Step, applying Tools, Permission checks, Skills and sub-agents, then calls LLM providers including Anthropic, OpenAI, Gemini, Grok, Open Router and Local. Headless mode emits structured JSONL and supports resume, tool scoping and read-only runs. Serve mode exposes same protocol for SDKs, editors and custom harnesses. /term opens tmux terminals running other agent CLIs, shares view, forwards prompts, keeps sessions alive across restarts.\n\nBehavior lives in settings profile selected with --profile, covering system prompt, tool set, skills, memory and permissions. Project config loads from .ante/settings.json in nearest ancestor and .mcp.json for MCP servers, layered over user defaults in ~/.ante, with shared MCP servers in ~/.ante/mcp.json. Local inference installs hardware-matched engine, finds models on disk, estimates memory before loading, adapts context down to 32K, and accepts model IDs from ante offline list, local GGUF files, or Hugging Face GGUF references.",
+      "groups": [
+        "ai-coding/coding-agents",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:01:20Z"
+    },
+    {
+      "github_id": 1126937619,
+      "board_day": "2026-08-04",
+      "headline": "Sashiko is a self-contained agentic code review system built primarily for the Linux kernel and other critical open-source systems software that reviews patches using project-specific prompts and a multi-stage verification protocol. You would use it to review commits locally from a git checkout or automatically from mailing lists and git forges, with production support for the Linux kernel and pilot support for GCC, QEMU, Zephyr RTOS, LLVM and binutils-gdb.",
+      "what_it_is": "Sashiko is a Rust command-line tool and optional daemon for agentic patch review, primarily for the Linux kernel with profiles for GCC, QEMU, Zephyr RTOS, LLVM, binutils-gdb and Sashiko itself, where Linux and Sashiko are listed as production and the others as pilot or official pilot. You would install it to review commits locally from a git checkout or to run automated reviews from mailing lists and git forges with bug tracking and codebase scanning for supported projects. It requires Rust 1.90 or later, Git and an LLM provider API key, with Gemini as default and Claude, OpenAI-compatible endpoints, AWS Bedrock, Vertex AI and several CLI providers also documented, and the README warns that patch data is sent to the chosen provider and multi-stage reviews can incur significant API costs. The README reports benchmark detection of 76.6 percent for Linux kernel and 71.1 percent for GCC at version v0.9.5 with Gemini 4 Neon at high effort, and a false-positive rate under 20 percent based on manual sampling.",
+      "how": "Local review reads each commit in range from git, without scratch clone or patch application, leaves working tree untouched. Parallel analysis stages cover goal, implementation, execution-flow, resources, locking, security, performance and hardware, guided by project prompts, source-verified code notes and maintainer notes under projects/<project>/prompts/. Sequential consolidation runs verification, parallel post-verification checks with repository tools, then report formatting for mailing lists or forges.\n\nRecords each request and model response under $XDG_DATA_HOME/sashiko/, resume replays unanswered requests, optional response cache avoids resending. Config lives in ~/.config/sashiko.toml or ./Settings.toml, initialized with sashiko init. Daemon mode documented separately for mailing list monitoring, forge webhooks, Web UI and sashiko-cli submission.",
+      "groups": [
+        "ai-coding/code-review"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:15:43Z"
+    },
+    {
+      "github_id": 1131238324,
+      "board_day": "2026-08-04",
+      "headline": "Agent of Empires is an AI coding agent orchestrator that runs and coordinates agent CLIs in persistent sessions on your local machine. You would use it to build a local software factory, steer agents from terminal or browser, and let them keep building while you are away without an account or hosted service.",
+      "what_it_is": "Agent of Empires (AoE) is a local AI coding agent orchestrator for running and coordinating agent CLIs you already use, each in a persistent session optionally on its own branch and in a container. Install on Linux or macOS with tmux required and Docker optional for sandboxing, Windows only via WSL2, with no account or hosted service needed. Use it to assemble building blocks for your own software factory, steer agents from terminal or browser, and let agents keep building while you are away.",
+      "how": "Each agent: persistent tmux session, optionally own branch, optionally container. Sessions plain tmux, attachable via tmux attach, continue in background after AoE closes until deleted. AoE adds status detection, worktrees, sandboxes, dashboard, diff review. Control via terminal UI (aoe) or web UI (aoe serve). Detach: Ctrl+b d. Leave structured view: Ctrl+Q. List supported and installed agents: aoe agents.",
+      "groups": [
+        "ai-coding/parallel-swarms",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:42:33Z"
+    },
+    {
+      "github_id": 1159938129,
+      "board_day": "2026-08-15",
+      "headline": "OpenPencil is an open-source AI-native vector design tool written in Rust that generates and edits UI designs on an infinite canvas from natural-language prompts. You would use it to create designs via concurrent AI agent teams, export them to code, and control them from a CLI or MCP-compatible agent.",
+      "what_it_is": "OpenPencil is an open-source vector design application for macOS, Windows, Linux and the web, written in Rust with a single self-contained desktop binary and no browser engine, for creating UI designs by prompt, manual canvas editing, or terminal and MCP automation and exporting them to code. It provides infinite-canvas drawing, design variables, components, Figma import, collaboration, Git integration, and code export to React plus Tailwind, HTML plus CSS, Vue, Svelte, Flutter, SwiftUI, Jetpack Compose and React Native, with AI generation through built-in providers and external agents such as Claude Code, Codex, OpenCode and Copilot. Building from source needs stable Rust, with Bun 1.0 or later and Node.js 18 or later only for the web SDK, and the README says the retired TypeScript editor ended at v0.7.5 while the Rust product is under active development.",
+      "how": "Rust workspace in crates/. op-editor-core holds canonical .op PenDocument state, variables, EditorCommand. op-editor-ui platform-free widgets plus RenderBackend facade. Hosts: op-host-native winit plus skia-safe GL, op-host-web wasm32 CanvasKit WebGL2, op-host-desktop binary plus serve-web daemon. op-ai providers plus streaming, op-orchestrator concurrent agent teams, op-mcp MCP server, op-cli op command, op-codegen exporters, op-figma parser, op-git integration, op-collab peer-to-peer sync. Rendering GPU Skia everywhere, same drawing code native and browser.\n\nReads/writes .op JSON files, imports .fig and .pen kits, exports PNG/JPEG/WEBP/PDF and code. Prompt flow: orchestrator splits page into spatial sub-tasks, agents generate sections in parallel with streaming canvas updates, layered design_skeleton to design_content to design_refine via MCP or CLI batch DSL. Browser credentials default localStorage openpencil-rust-web-credentials, server persistence only with OPENPENCIL_PERSIST_WEB_CREDENTIALS_SERVER=true. Web host built-in API-key agents only, CLI and ACP agents native-only.",
+      "groups": [
+        "vector-design/design-tools",
+        "ai-agents/multi-agent-systems"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:23:35Z"
+    },
+    {
+      "github_id": 1165361576,
+      "board_day": "2026-08-12",
+      "headline": "Cactus Compute is a Python package for running text, speech and vision models locally on consumer devices. You would use it for local tool calling, structured extraction, transcription, image understanding and fine-tuning without requiring JAX.",
+      "what_it_is": "Cactus Compute is a Python package, installable with pip install -U cactus-compute and requiring Python 3.9 or later, for running text, speech and vision models locally. It provides tool calling and structured extraction through Needle 3, speech transcription in seven languages through Whistle, image description and structured extraction through Mirage, and model fine-tuning, with inference running locally after the package downloads and caches the engine and requested model weights on first use. An MLX variant for Apple silicon, macOS 26 or newer and Python 3.12 or newer runs CQ checkpoints and offers a local OpenAI-compatible API, and the package is licensed under Apache 2.0 including prebuilt runtime binaries.",
+      "how": "Python API exposes Cactus agent, transcribe function and Mirage class. Define tool functions with cactus.tool decorator, pass list to Cactus, run executes functions and returns results, complete exposes proposed calls before execution. Transcribe reads 16 kHz WAV file and returns text, word timestamps and speech embeddings. Mirage reads image file and returns description or structured data.\n\ncactus-mlx generate loads cached or local model directory, accepts prompt, image, max-tokens, greedy generation uses verified MTP by default, no-mtp flag disables it. cactus-mlx server exposes local OpenAI-compatible API on chosen port. Python MLX adapter via cactus.mlx load, generate and stream_generate supports Nemotron-H CQ checkpoints. Engine and model weights download and cache on first use, inference runs locally without JAX, telemetry disabled with CACTUS_TELEMETRY=0.",
+      "groups": [
+        "llm-serving/local-runners",
+        "multimodal-ai/omni-serving"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:15:23Z"
+    },
+    {
+      "github_id": 1184169426,
+      "board_day": "2026-08-19",
+      "headline": "Lerd is an open-source local PHP development environment for Linux and macOS, with Windows supported via WSL2, that runs Nginx, PHP-FPM and services as rootless Podman containers. You would use it to link a PHP project and serve it on a test domain with HTTPS, per-project PHP versions, one-click services and a built-in Web UI without Docker.",
+      "what_it_is": "Lerd is an open-source local development environment application with a CLI, built-in Web UI, terminal dashboard and MCP server for PHP developers on Linux and macOS, with Windows supported via WSL2. You would install it to run Nginx, PHP-FPM and services as rootless Podman containers without Docker or system pollution, linking a project to serve it at a .test domain with HTTPS. It supports Laravel, Symfony, WordPress, Drupal, Magento, CakePHP, Statamic, Yii and custom PHP frameworks, plus Node, Python, Rails, Go and Rust projects, with per-project PHP versions from 8.1 to 8.6 and a legacy tier for 7.4 and 8.0. It also provides one-click services such as MySQL, PostgreSQL, Redis, Meilisearch, Mailpit and OpenSearch, debugging, profiling, testing and git worktree support.",
+      "how": "CLI detects framework on link, writes env file framework reads, configures workers and nginx vhost, commits worker options to .lerd.yaml. Creates .test hostname and TLS without sudo DNS changes, starts rootless Podman containers for Nginx, PHP-FPM or FrankenPHP, services and workers, wires databases and caches into site env. Per-project PHP and Node versions switchable, custom extensions and Alpine packages declared once for built images.\n\nWeb UI, TUI and MCP server expose same sites, services, databases, logs, workers, diagnostics and worktrees. Framework and service definitions come from external stores and update without lerd release. Config editable in browser with validation and backups, docs embedded in binary and searchable offline.",
+      "groups": [
+        "dev-environments/local-dev-environments"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:17:02Z"
+    },
+    {
+      "github_id": 1188669909,
+      "board_day": "2026-08-04",
+      "headline": "Oh-my-mermaid is a command-line tool and set of skills for AI coding tools that generates architecture documentation with Mermaid diagrams from a codebase. You would use it to keep a shared, human-readable map of a codebase that AI assistants can regenerate as code changes.",
+      "what_it_is": "Oh-my-mermaid (omm) is a globally installed npm command-line tool plus skills that run inside AI coding tools to generate architecture documentation for humans from a codebase. You would install it to counter AI-generated code becoming a black box, producing diagrams and descriptions your team and their AI assistants can share, commit, and refresh as the code evolves. It supports Claude Code, Codex, Cursor, OpenClaw, Antigravity, and Gemini CLI, with an optional private-by-default cloud store for sharing architecture.",
+      "how": "omm setup registers skills with detected AI tools. /omm-scan prompts agent to analyze codebase and generate perspectives covering structure, data flow, integrations. Each perspective holds Mermaid diagram plus documentation fields. Nodes recursively analyzed: complex nodes become nested child elements with own diagrams, simple nodes stay leaves. Each element carries up to 7 fields: description, diagram, context, constraint, concern, todo, note.\n\nOutput written under .omm/ as description.md, diagram.mmd, context.md per element, filesystem mirroring tree. Viewer auto-detects nesting from filesystem, renders elements with children as expandable groups. omm view opens interactive viewer locally, omm export writes Markdown or Mermaid, omm config language sets content language, optional .omm/viewer.css overrides viewer styles. Commit .omm/ to Git for team sharing, rerun /omm-scan after changes.",
+      "groups": [
+        "documentation/diagramming",
+        "ai-coding/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:21:44Z"
+    },
+    {
+      "github_id": 1196974400,
+      "board_day": "2026-08-16",
+      "headline": "Atomic Chat is a desktop and mobile app with a local inference engine for running open-weight LLMs on your own machine. You would use it for private local chat and for serving those models to agents and tools through an OpenAI-compatible local API.",
+      "what_it_is": "Atomic Chat is a desktop and mobile app, version 2.6.6 in download links, for running open-weight LLMs locally from HuggingFace such as Llama, Gemma, Qwen, Mistral and Phi, with optional cloud providers OpenAI, Anthropic, Mistral, Groq, MiniMax, Qwen and Moonshot using your own key. You would install it for private local chat, custom assistants, projects, artifacts, MCP servers and one-click launching of coding agents, plus an OpenAI-compatible local API for agents, CLIs and IDE plugins. It runs on macOS 13.6+, Windows 10/11 x64, Linux x86_64 or arm64, iOS and Android, with README recommending 8GB RAM for 3B models, 16GB for 7B and 32GB for 13B.",
+      "how": "UI in this repo covers chats, assistants, projects, MCP, integrations, settings. Separate atomic-chat-core manages engines: downloads and launches backends, manages models, routes requests between local engines and cloud providers, serves OpenAI-compatible API on port 1337, bound to loopback by default. Provider chosen per hardware in Settings Providers; backends include llama.cpp, MLX-VLM, Foundry Local, LiteRT-LM, GenieX, TensorRT-LLM, vLLM, SGLang, stable-diffusion.cpp, audio.cpp. Clients point at local server; engine switching needs no client reconfiguration.",
+      "groups": [
+        "llm-serving/local-runners",
+        "llm-serving/model-gateways",
+        "ai-assistants/chat-interfaces"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:04:01Z"
+    },
+    {
+      "github_id": 1202113460,
+      "board_day": "2026-08-23",
+      "headline": "evo is a plugin and CLI for agentic coding frameworks that optimizes a codebase through autonomous experiments. You would use it to discover benchmarks and gates, then run parallel subagents that try edits, keep improvements, and discard regressions.",
+      "what_it_is": "evo is a plugin and CLI tool installed via uv tool install evo-hq-cli and evo install for a host such as Claude Code, Codex, Cursor, Kimi, OpenClaw, Hermes, Opencode, or Pi, for running autoresearch on any codebase. It discovers metrics to optimize, sets up evaluation and gates, then runs experiments in a loop trying edits and keeping only those that improve the score without failing checks. Use it when you want unattended, parallel optimization of code performance or other measurable outcomes across local worktrees or remote sandboxes such as Modal, E2B, Daytona, AWS, Azure, or SSH.",
+      "how": "discover explores repo, asks target, benchmark command, metric direction, creates benchmark and gates. optimize runs loop: orchestrator dispatches parallel subagents, each in own git worktree, reads shared state, forms hypothesis, edits, runs benchmark. Subagent with budget continues on branch within same round when warranted.\n\nAfter each round frontier strategy selects branch to extend: argmax, top_k, epsilon_greedy, softmax, pareto_per_task, configured in dashboard Frontier tab. Between rounds scan subagents read trace batches, surface compound failure patterns into shared state. Gates run on every experiment, failures discarded regardless of score, inherit down tree. Experiments run local worktree/pool/SSH or remote Modal/E2B/Daytona/AWS/Azure, selected in dashboard Backend tab. Dashboard auto-starts on discover/init, prints local URL, increments port if busy.",
+      "groups": [
+        "ai-agents/self-improving-agents",
+        "ai-coding/parallel-swarms",
+        "ai-coding/coding-agents"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:16:01Z"
+    },
+    {
+      "github_id": 1221249481,
+      "board_day": "2026-08-27",
+      "headline": "Wind Comic is a self-hostable Next.js application that turns one sentence into a finished short-form drama with script, characters, storyboards, voiceover and mp4 output. You would use it to produce vertical short dramas, ads and novel adaptations with reusable characters, director controls and real-time collaborative editing.",
+      "what_it_is": "Wind Comic v13.25 is an MIT-licensed, self-hostable Next.js 16 application for Node 20 and above that generates finished short-form dramas from a single sentence or a full novel, including script, reusable characters, storyboards, per-character voiceover, lip-sync, subtitles and final mp4, and you would install it to produce vertical short dramas, ads and comic adaptations without building a pipeline yourself, with a zero-key Docker mock demo for trying the workflow and real generation requiring your own LLM and media provider API keys.",
+      "how": "Multi-agent pipeline runs Writer, Director, Style Bible, Character Designer, Scene Designer, Storyboard Artist, Video Producer and Editor in sequence with strict handoff contracts. Storyboard shots get vision audit and auto-regeneration below threshold, video generation races multiple engines with fallback, then TTS, lip-sync and editor add BGM, subtitles and cuts before composing final mp4 with ffmpeg.\n\nConfig lives in .env.local for LLM, image, video, TTS and music providers with zero code change to swap models. Artifacts persist to SQLite by default or PostgreSQL via DB_DRIVER=pg plus asset store, each stage rerunnable in isolation, and Yjs WebSocket server provides real-time collaborative timeline editing.",
+      "groups": [
+        "video-ai/ai-filmmaking",
+        "ai-agents/multi-agent-systems"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:58:13Z"
+    },
+    {
+      "github_id": 1233418417,
+      "board_day": "2026-08-23",
+      "headline": "BookOrbit is a self-hosted library and reading platform for ebooks, PDFs, audiobooks, and comics with web, mobile, Kobo, and KOReader clients. You would use it to organize a personal or multi-user library and keep reading progress, highlights, and status synchronized across devices.",
+      "what_it_is": "BookOrbit is a self-hosted server and web application, with native iPhone, iPad, Apple Watch, and Android apps plus Kobo and KOReader integration, for organizing and reading ebooks, PDFs, comics, and audiobooks. You would install it via Docker Compose with PostgreSQL to run your own multi-user library with metadata enrichment from 12 providers, read-along ebook plus audiobook sync, book requests via indexers and download clients, OPDS and Send-to-Kindle delivery, reading statistics and achievements, OIDC single sign-on, and optional spoiler-free AI companion using OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio, or vLLM. The iOS app requires BookOrbit v3.0.0 or later and iOS 26 or later, Android is coming soon, and the project is licensed under GNU AGPL v3.0 only.",
+      "how": "Server runs via Docker Compose with PostgreSQL. Config in .env and docker-compose.yml: APP_URL, BOOKS_HOST_PATH, POSTGRES_PASSWORD, JWT_SECRET, SETUP_BOOTSTRAP_TOKEN, optional PUID and PGID. Reads book files from mounted library folders, scans multiple libraries, enriches metadata and covers, writes edits back into EPUB, PDF, CBZ, MOBI, AZW, FB2, and audiobook files. Library Dock folder accepts incoming files for review, naming, and filing before library entry.\n\nWeb reader, mobile apps, Kobo, and KOReader plugin sync progress, highlights, notes, and deletions bidirectionally. Book requests search Torznab and Newznab indexers or Prowlarr, download via qBittorrent, Transmission, Deluge, rTorrent, NZBGet, SABnzbd, or TorBox, then file into selected library. Background jobs visible on Jobs page with pause, resume, reorder, and cancel.",
+      "groups": [
+        "media-servers/ebook-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:30:49Z"
+    },
+    {
+      "github_id": 1236957585,
+      "board_day": "2026-08-14",
+      "headline": "Resource2Skill is a Python runtime and skill library that distills human-created multimodal resources into executable skills for a software agent. You would use it to let an agent browse, compose and run those skills through real tools to produce web pages, PowerPoint decks, Excel workbooks, Blender scenes and REAPER-style audio.",
+      "what_it_is": "This is the official Microsoft open-source release containing a runnable runtime plus skill libraries for turning human-created resources such as tutorial videos, reference artifacts, articles and code into reusable executable skills. Install it in a fresh Python 3.11 virtual environment from requirements.txt, add per-domain system dependencies as needed, and configure a model provider in .env to run agent tasks that produce web pages, PowerPoint decks, Excel workbooks, Blender scenes and REAPER-style audio. The distilled skill libraries are also released as a Hugging Face dataset.",
+      "how": "CLI cli.py: domains lists domains, validate-domain checks one, agent runs task with --domain web|ppt|excel|blender|reaper, --task, --model, --reasoning, --max-iter. Runtime reads skills_wiki/<domain>/ for browse/search/inspect and skills_library/<domain>/ executable assets used by domain MCP servers, composes skills through real software tools, writes generated files to demo/<domain>/. Config in .env copied from .env.example, including provider settings and per-model overrides. Extra deps per domain: Playwright Chromium for web, LibreOffice for PowerPoint rendering, fluidsynth plus General MIDI soundfont for REAPER-style audio, bpy for Blender.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:01:38Z"
+    },
+    {
+      "github_id": 1242354790,
+      "board_day": "2026-08-12",
+      "headline": "Intelligent Terminal is an experimental fork of Windows Terminal with native integration for Agent Client Protocol compatible agent CLIs. You would use it to keep familiar terminal tabs, profiles, themes and shells while an agent pane uses shell output context to answer questions, detect errors and suggest fixes with your approval.",
+      "what_it_is": "Intelligent Terminal is an experimental Windows terminal application, a fork of Windows Terminal, for working alongside an installed agent CLI such as GitHub Copilot CLI, Claude, Codex, Gemini, OpenCode or Antigravity. It requires Windows 10 2004 (19041) or later and a supported agent CLI, with account, subscription and API key requirements depending on the agent and model provider and local models supported through compatible agents. You would install it from the Microsoft Store, WinGet or a download to ask an agent questions without copy-pasting shell output, diagnose failed commands, delegate tasks to background tabs and manage agent sessions from a sidebar, agent pane, status bar and command palette.",
+      "how": "Local transport layer over stdio and ACP to selected agent CLI. No direct cloud API calls. No persisted conversation history. On first launch auto-detects installed agents, defaults to GitHub Copilot CLI and installs it via WinGet if none found, then walks through sign-in. Agent pane shares recent shell output across PowerShell and Bash/WSL shells in memory for active session only, discarded at session end. Suggested shell commands require explicit approval to run, copy or dismiss. Error detection can stay local or send failure context to agent for suggested fixes. Command palette prompt mode injects active pane context and starts agent in background tab.\n\nConfiguration under Settings > Agents, with separate agent choices for agent pane and command palette delegation. Per-profile agent pinning in profile settings, including WSL distro agents. Custom OpenAI compatible endpoints added with Base URL, Model ID and optional API key, keys stored in Windows Credential Manager, keyless local endpoints such as Ollama supported. Pane position, error detection mode, sessions, token usage, markdown formatting and automatic approval configurable there. Profile defaultSplitProfile edited in settings.json.",
+      "groups": [
+        "terminals/terminal-emulators",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:20:27Z"
+    },
+    {
+      "github_id": 1261170027,
+      "board_day": "2026-08-17",
+      "headline": "This is a curated list of free AI models, APIs, and tools organised into 21 sections. You would use it to find open-weight models, free API tiers, local inference tools, and related resources without paying for access.",
+      "what_it_is": "This is a curated list, not a library or application, collecting 55 models and 250 tools for free AI use under a CC0 licence, last updated December 2, 2026. It covers open-weight models, free API providers and routers, image and video generation, local inference, chatbot interfaces, audio and speech, coding assistants, code and embedding models, RAG and vector databases, agentic frameworks, MCP servers, fine-tuning, prompt engineering, evaluation, datasets, hosting platforms, learning resources, leaderboards, and communities. You would browse it to compare free tiers, licences, context sizes, and hardware requirements and to discover tools for running or accessing models at no cost.",
+      "how": "Organised as Markdown sections, each with last-checked date December 2, 2026. Entries list name, description, licence, model size or context, free-tier limits, and status notes such as discontinued, archived, or unreachable services. No code, runtime, configuration, or installation; reading list and following external links only.",
+      "groups": [
+        "curated-lists/awesome-lists"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:52:22Z"
+    },
+    {
+      "github_id": 1263549136,
+      "board_day": "2026-08-02",
+      "headline": "CosmoEdge is a C++17 edge AI engine and web console that turns video AI models into deployable applications for Sophon, Rockchip, and x86 platforms. You would use it to build real-time video analytics, VLM judgment, and event workflows with visual orchestration, alarms, and REST, WebSocket, MQTT, or webhook delivery.",
+      "what_it_is": "CosmoEdge is an Apache-2.0 C++17 edge AI engine with a web console for deploying video analytics, VLM, and event workflows on Sophon BM1688 and CV186X, Rockchip RK3576, RK3588, and RV1126B, and x86 Linux or Windows via Docker, with an Apple Silicon macOS Docker preview. Stable release v1.2.0 provides separate Open packages per chip plus an x86 Docker development path that needs no edge hardware, while edge NPU hardware is required for target acceleration. You would install it to run detection, classification, tracking, zones, counters, open-vocabulary GroundingDINO detection, and prompt-based VLM review, configure scenes and alarms visually, and deliver structured events through REST, WebSocket, MQTT, or HTTP webhooks.",
+      "how": "Web console, visual orchestration, and REST, WebSocket, MQTT interfaces sit above C++ engine core. Core handles multi-channel media, inference scheduling, tasks, rules, alarms, events, models, OSD. Backend layer abstracts Sophon BMRT/VPU, RKNN with MPP/RGA media, ONNX Runtime with FFmpeg. One build selects one backend; model artifacts generated per target chip as .nn, .rknn, or .onnx after conversion, import, validation. Video access via ONVIF and GB28181. Configuration and pipeline composition in browser console; Docker builds export packages to build_output for SSH installation on device.",
+      "groups": [
+        "computer-vision/object-detection",
+        "computer-vision/video-tracking",
+        "computer-vision/edge-video-analytics"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:07:06Z"
+    },
+    {
+      "github_id": 1267145484,
+      "board_day": "2026-08-19",
+      "headline": "Magnitude is an open source inference engine that runs large open models locally by spreading them across GPU, RAM and SSD on everyday Macs and PCs. You would use it to run models locally for free and privately without token costs, connecting it in one click to agents such as Pi, OpenCode, Hermes and Codex.",
+      "what_it_is": "Magnitude is an open source inference engine, distributed as a desktop app for macOS, Windows and Linux, a headless CLI for servers, and Docker installs, that runs large open models on Apple Silicon, NVIDIA, AMD or Intel GPUs, or CPU only. You would install it to run any GGUF model from Hugging Face in a supported family locally under Apache 2.0, with prompts, files and models staying on your machine and no API keys or internet connection needed once a model is downloaded, and to serve it to agents including Pi, OpenCode, Hermes, OpenClaw, Codex, Claude Code, Oh My Pi and Cline, or to anything else through its OpenAI-compatible API. The README references Desktop 0.3.21 and 0.3.22 in an update note and says Magnitude profiles your machine and recommends models before download, with VRAM needing to fit at least the active experts for a model.",
+      "how": "Model split into tiers: GPU VRAM holds shared layers and most used experts, system RAM holds next tier of frequently used experts, NVMe SSD holds rest. Per token: predicts and prefetches upcoming experts SSD to RAM to VRAM before GPU needs them, using direct uncached reads instead of OS disk swap. On model download: compiles and optimizes kernels automatically for exact chip, pairs model with best speculative decoding drafter. Runtime: flexing KV memory and shared prefix caches for concurrent agents, dynamically shrinks KV memory when sessions idle. Self-configures for machine, no flags or manual tuning stated.",
+      "groups": [
+        "llm-serving/local-runners",
+        "llm-serving/inference-engines"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:29:49Z"
+    },
+    {
+      "github_id": 1280019852,
+      "board_day": "2026-08-04",
+      "headline": "A multi-agent LLM application that turns a research paper or topic into a cited commercialization scorecard covering technology readiness, manufacturing, patents and market. You would use it for early triage of whether a research topic is ready to license or pursue, with risks and sources spelled out rather than as due diligence.",
+      "what_it_is": "A Python application built with CrewAI and FastAPI for assessing commercialization potential of research topics or papers. Submit topic or paper PDF, choose report language and scoring profile, receive scorecard for TRL, MRL, patent strength, market accessibility and evidence confidence, with citations, reliability warnings, risks, Markdown or PDF export and shareable run link. Report supports research triage and is not technical, legal, regulatory, investment or freedom-to-operate due diligence. Real runs need Python 3.11 or 3.12, uv, and own LLM API key plus Tavily or Serper search key, with provider usage billed to user. Sample reports and keyless local demo need no keys or account.",
+      "how": "Deterministic code retrieves, validates and freezes sources into a registry with URL and DOI checks, provenance tiers, deduplication and registered source IDs. Academic, Patent and Market specialists run in parallel over that registry, then Writer, Reviewer and Scorer run in sequence. Weighted total computed by code, not model. Pydantic contracts, guardrails and claim and citation screens bound output.\nOne subprocess per run, content-addressed checkpoints, interrupted run resumes as new linked run, paid-request receipts allow recovery for up to 24 hours. Served via FastAPI browser client and CLI. Configuration in .env with own LLM and search keys. Optional redacted OpenTelemetry traces.",
+      "groups": [
+        "ai-agents/multi-agent-systems"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:55:22Z"
+    },
+    {
+      "github_id": 1285492676,
+      "board_day": "2026-08-02",
+      "headline": "LocalThings is a Home Assistant custom integration that controls Samsung appliances over the local network without a cloud account. You would use it to expose Samsung washers, dryers, refrigerators, air conditioners, ovens and other SmartThings-compatible appliances as Home Assistant devices with controls and sensors.",
+      "what_it_is": "LocalThings is a Home Assistant integration for controlling Samsung washers, dryers, refrigerators, air conditioners, ovens, cooktops, dishwashers, air purifiers, robot vacuums, soundbars and other appliances that work with SmartThings, plus Samsung TVs with an existing OCF credential. Install it via HACS or by copying custom_components/localthings into Home Assistant config to get local controls and sensors such as power, program selection, start, pause, stop, temperatures, time remaining, door state, energy use, filter status and alarms without contacting Samsung servers after setup. Most Samsung appliances from about 2022 onward work, along with some earlier washers, air conditioners and wall ovens, and setup needs only the appliance IP address for most models.",
+      "how": "Discovers appliances via OCF /oic/res and /oic/d. Sends CoAP over DTLS with X.509 client certificate, uses CoAP Observe for push updates and block-wise transfer for large responses, via smartthings-local library. Older models use HTTPS on TCP 8888 with device token. Home Assistant UI config flow creates one device per appliance from IP address, data-update coordinator combines push with 30-second polling, DHCP discovery tracks IP changes. Declarative tables map appliance resources to Home Assistant entities, tested against 90+ real captures. Config in Home Assistant custom_components/localthings and per-device UI settings.",
+      "groups": [
+        "home-automation/appliance-integrations"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:59:36Z"
+    },
+    {
+      "github_id": 1297269051,
+      "board_day": "2026-08-16",
+      "headline": "Amicro is a curated collection of React micro-interaction, transition, and card layout components powered by Motion. You would use it to add copy-to-code animated UI elements such as arc card layouts, carousels, and hover effects to a React, Next.js, or Vite project.",
+      "what_it_is": "Amicro is an npm package and CLI providing React micro-interactions, transition components, and card layouts for use in React, Next.js, or Vite projects. It requires Node.js v18.0.0 or higher, React 18 or 19, Tailwind CSS v3 or v4, and Motion or framer-motion, and is licensed under MIT. You would install it to add components such as download buttons, tilt cards, magnetic buttons, entrance transitions, and various card arc, fan, carousel, and stack layouts without building animations from scratch.",
+      "how": "CLI provides init and add commands. init initializes configuration in React, Next.js, or Vite project. add copies individual TSX components, hooks, and spring presets directly into codebase. Alternative install via shadcn CLI using direct registry URL or @amicro namespace configured in components.json registries field, components placed under components/amicro/.",
+      "groups": [
+        "ui-components/motion-and-animation",
+        "ui-components/component-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:23:49Z"
+    },
+    {
+      "github_id": 1304957651,
+      "board_day": "2026-08-03",
+      "headline": "icm-architect is an agent skill that designs any process, idea, or problem into an ICM workspace, or restructures an existing folder, repo, or vault into one. You would use it to replace orchestration code with numbered folders, hierarchy, and plain markdown files so one agent reads the right files at the right moment and a person can see system state in any folder.",
+      "what_it_is": "icm-architect is an MIT licensed agent skill following the open Agent Skills format, for use in any agent that reads SKILL.md including Codex, Gemini CLI, Hermes Agent, Claude Code, Cursor, and GitHub Copilot, or any model handed the folder. You would install it to build an ICM workspace from a description of work or to restructure an existing folder, repo, or vault, using forms including Pipeline, Record library, Knowledge bundle, Context map, and System map, with every step ending at a check and every result validated by the walk test.",
+      "how": "SKILL.md loads first, routes to references/ only when step needs detail. Build mode extracts stages, checks, stable versus per-run parts from description, picks form, scaffolds smallest workspace from assets/templates/. Restructure mode audits existing folder, classifies files as catalog, contract, factory, product, or dead, finds what points at each one, proposes migration map for approval, then migrates and validates.\n\nPrimitives: sequence of numbered steps where each output feeds next step, shelf of same-shaped files, catalog file pointing down. Forms nest over primitives. Each step ends at check by person, script, or small model. Walk test validates: agent with no memory must orient, act, and report status from files alone. Output plain folders and markdown with AGENTS.md as entry file, one-line pointer for tools expecting another name, no vendor dependency. Optional standard-library Python 3 scripts copied into _tools/ check links and input paths, draw workspace as interactive graph, generate indexes, check quotes against sources; agent without shell can skip them.",
+      "groups": [
+        "prompt-and-context/system-prompts",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:32:23Z"
+    },
+    {
+      "github_id": 1306774368,
+      "board_day": "2026-08-31",
+      "headline": "simslim is a macOS command-line tool, Go library and SwiftUI app that slims iOS, tvOS, watchOS and visionOS simulators by disabling unneeded background daemons. Use it to run many more simulators on one Mac for development, testing, CI and parallel coding agents.",
+      "what_it_is": "simslim is for developers who need many Apple simulators on one Mac, cutting each simulator's memory roughly 4x by switching off services such as Siri, Spotlight indexing, photo analysis, News, iCloud sync and wallpaper posters that development, testing and CI do not need. On an M1 Pro with 16 GB the README reports one simulator dropping from 258 processes and 4.0 GB to 70 processes and 0.9 GB, letting a screenful run instead of a handful. It requires macOS and Xcode with an iOS, tvOS, watchOS or visionOS Simulator runtime because it drives simulators through xcrun simctl, and installs via brew or go install.",
+      "how": "simslim on writes persistent launchctl disable entries for allowlisted launchd labels into simulator's own launchd database, then reboots slim; simslim off clears entries, reboots stock. Profile application normally writes overrides straight to store launchd_sim reads at start, no launchctl call; fallback runs launchctl per daemon if runtime ignores store. Read-back after boot fails command if overrides lost. simslim on --no-reboot disables daemons in current boot session via launchctl unload; enable and disable toggle categories or individual daemons live, no reboot.\n\nConfig in JSON profile files with except and keep, or --except and --keep flags, covering categories siri, search, icloud, photos, store and others. simslim watch seeds new simulators before first boot, slims each on boot. list, status, measure, verify, doctor, top, disk-plan, disk-clean, clone, erase, delete inspect, check, clean, manage simulators. State per simulator in its launchd database only; host Mac untouched. Go package exposes same allowlist and operations, reports progress via callback, never writes stdout.",
+      "groups": [
+        "apple-ecosystem/xcode-tooling"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:26:49Z"
+    },
+    {
+      "github_id": 1317358185,
+      "board_day": "2026-08-05",
+      "headline": "ToolKnit Desktop is a Windows desktop toolbox that combines PDF, office document, image, audio, video, text and system utilities into one local-first application. You would use it for everyday file conversion, screenshot and clipboard work, and document tasks without switching between separate programs, with web, CLI and MCP options for quick use and automation.",
+      "what_it_is": "ToolKnit Desktop 3.4 is a Windows desktop application and toolbox, also available as a web version and as an npm CLI and MCP package, with 92 desktop tools in 12 categories, 95 web tools, and 78 CLI and MCP capabilities covering PDF, PPT, Word, Excel, images, audio, video, text, calculation, creative work, cleanup, AI, hardware information and developer utilities, plus clipboard history, screenshot annotation with local OCR and translation, file search, and meeting recording with local Whisper transcription and AI-generated minutes drafts. It is local-first for ordinary file tasks, with AI features sending content to a user-configured service only when actively used, and the current desktop release is 3.4.0 for Windows x64 requiring Windows 10 version 1803 or later or Windows 11 with Microsoft Edge WebView2 Runtime, while the CLI requires Node.js 22.13 or later, and the author's own code is under the MIT license.",
+      "how": "Tauri 2 with Rust and Windows APIs provides windows, tray, global shortcuts, screenshot, clipboard monitoring and native file operations. Frontend uses native JavaScript ES Modules, HTML and CSS with Vite 8, organised as tool pages and logic under src/features, shared UI and runtime under src/shared, browser and native adapters under src/platform, app orchestration under src/app, Rust code under src-tauri, and CLI and MCP interface under cli.\n\nDesktop handles visible interaction, CLI and MCP handle batch and Agent workflows with progress, cancellation and structured JSON results. Reads selected files, writes outputs to user-chosen output directory, keeps history and settings locally in SQLite with AES-GCM and Argon2 protection. FFmpeg, LibreOffice, ONNX Runtime models and local translation components installed on demand per tool, reused when already present.",
+      "groups": [
+        "file-conversion/office-converters",
+        "file-conversion/pdf-engines",
+        "desktop-utils/utility-toolboxes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:45:42Z"
+    },
+    {
+      "github_id": 1318187016,
+      "board_day": "2026-08-05",
+      "headline": "GenOffice is a free open-source desktop office suite for macOS, Windows and Linux that opens and saves native Word, Excel and PowerPoint files and edits PDF, Markdown and HTML with a built-in AI panel. Use it as a local Microsoft Office alternative where AI edits land as reviewable tracked changes and documents stay on your machine.",
+      "what_it_is": "GenOffice is a free Apache-2.0 desktop suite in active development, described as an open-source alternative to Microsoft Office for macOS 11 and later, Windows 10 and later, and Linux with glibc 2.34 or later. It opens and saves native docx, xlsx and pptx files byte-preservingly, edits PDF, Markdown and HTML, and imports ODF and legacy Word, Excel, PowerPoint and Hancom files as converted OOXML copies. It adds an AI agent to every document for reviewable edits, tracked changes, live spreadsheet formulas, generated slides and pages, local PDF conversion and file search with cited answers across starred files. Editing, saving and conversion run on-device; only AI calls leave the machine, via Genspark sign-in or a user-supplied key for providers including Claude, OpenAI, Gemini and DeepSeek or any OpenAI-compatible endpoint. A bundled genoffice command line, agent skill and MCP server let coding agents create, convert, read and edit Office files headlessly.",
+      "how": "Seven Electron apps (Docs, Sheets, Slides, PDF, Markdown, HTML, tabbed shell) share pure TypeScript engine packages plus Rust sidecar for xlsx. Open archives original by hash, parses document.xml into block tree anchored to original XML, edits via Tiptap. Save converts dirty blocks to OOXML fragments, splices into original document.xml, repacks zip, copies untouched entries byte-for-byte. Local SQLite full-text index covers names, folders, extracted text; Ask AI searches starred files, cites sources. CLI and MCP server expose same engines headless for coding agents.",
+      "groups": [
+        "office-and-docs/doc-suites"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:48:36Z"
+    },
+    {
+      "github_id": 1320312899,
+      "board_day": "2026-08-27",
+      "headline": "Umbriel is a Wayland compositor written in C++23 on wlroots for daily desktop use. It offers scrolling, dwindle, master and stacking layouts with per-output workspaces, window rules, blur, shadows and fluid animations for productivity and gaming.",
+      "what_it_is": "Umbriel is a Wayland compositor for daily desktop use, intended to run independently or paired with the Noctalia desktop shell, for organizing work with flexible layouts, tab groups and scratchpads and for gaming with HDR, variable refresh rate, tearing, direct scanout and explicit sync where hardware and clients support them. It is installed from distribution packages, Nix or source builds and started by selecting it in a display manager or running start-umbriel from a TTY.",
+      "how": "Built on wlroots in C++23. umbrielfx, in-tree hard fork of SceneFX, provides scene graph and renderer. Supports per-workspace layouts, per-output workspaces with hotplug restoration and fractional scaling, window and layer rules, optional title bars, animated overview, GLSL effect presets, keyboard, touchpad gestures, touch, tablets, input methods, pointer locking and confinement. Integration via on-demand Xwayland, sandboxed connections, layer shell, session lock and screen sharing through xdg-desktop-portal-umbriel. Config live-reloaded TOML copied from examples/config.toml to ~/.config/umbriel/config.toml, with includes, diagnostics, IPC and runtime inspection.",
+      "groups": [
+        "linux-desktop/wayland-compositors"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:41:58Z"
+    },
+    {
+      "github_id": 1344453575,
+      "board_day": "2026-08-29",
+      "headline": "Qwen4 is an open model series repository releasing Qwen4 and Qwen3.8-Flash-Next multimodal model weights for long-horizon agentic and coding tasks. You would use it to run, serve, or finetune Qwen4 models locally or through an API, with the README highlighting a native 1,000,000-token context window and hybrid linear and sparse attention for efficient inference.",
+      "what_it_is": "This repository is the GitHub home for the Qwen4 open model series and the Qwen3.8-Flash-Next multimodal MoE model, with official weights released on Hugging Face Hub and ModelScope including Qwen4-35B-A3B. You would use it for knowledge work and long-horizon agentic applications, coding for visual and creative deliverables such as frontend development, 3D modeling, and game development, and office tasks, with Qwen3.8-Flash-Next described as a 125B-parameter main model supplemented by 51B N-gram embeddings and 6B parameters activated per token. The README describes Qwen4 as sharing the architecture and training techniques of Qwen4-Max and building on Qwen3.8-Flash-Next, and points to QwenCloud API access compatible with OpenAI and Anthropic specifications, Qwen Code terminal agent, and QwenWork Standard mode as official ways to try the models.",
+      "how": "Architecture: hybrid linear attention plus sparse attention, Gated DeltaNet plus Qwen Sparse Attention, Gated Residual, N-gram Embedding, Muon optimizer. Weights obtained from Hugging Face Hub or ModelScope by model ID, huggingface download, git clone, or modelscope download, with ModelScope environment variables for supported frameworks. Local run via Transformers, llama.cpp GGUF, mlx-vlm MLX on Apple Silicon, Unsloth, or LiteRT-LM. Production serving via SGLang, vLLM, or TokenSpeed with OpenAI-compatible API. Finetuning via Unsloth, Swift, or Llama-Factory with SFT, DPO, GRPO.",
+      "groups": [
+        "multimodal-ai/vision-language"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:38:45Z"
+    }
+  ]
+}

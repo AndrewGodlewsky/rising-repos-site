@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "month": "2026-11",
+  "summaries": [
+    {
+      "github_id": 85777993,
+      "board_day": "2026-11-23",
+      "headline": "This repository is a curated list of human-created and reviewed links for learning English online. You would use it to browse blogs, courses, games, podcasts, videos, translators and other resources for grammar, vocabulary, listening, reading and speaking practice.",
+      "what_it_is": "It is a curated list, not an app or library, collecting useful English-learning resources from across the internet for self-study. It covers grammar, vocabulary, pronunciation, listening, reading, writing and conversation practice, with entries aimed at different levels and, in some cases, Portuguese speakers learning English. You would browse it to discover external websites, courses, extensions, e-books, games, podcasts, radios, translators and videos instead of installing software.",
+      "how": "Organised by category sections: Blogs and Website, Chrome Extensions, Courses, E-Books, Games, Podcasts, Radios, Translators, Videos. Each entry gives external link plus short description of resource, activity or level. No code, runtime, configuration or data files; read README and follow links.",
+      "groups": [
+        "curated-lists/awesome-lists",
+        "education/language-learning"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:04:27Z"
+    },
+    {
+      "github_id": 191097072,
+      "board_day": "2026-11-12",
+      "headline": "Aggregator is a Python tool that builds a free proxy pool by crawling proxy resources from multiple platforms, verifying them, and converting them to Clash, V2Ray, and SingBox formats. You would use it to collect and publish working proxy subscriptions for protocols such as VMess, Trojan, VLESS, and Hysteria2, with a full configurable mode and a simplified quick-collection mode.",
+      "what_it_is": "Aggregator is a Python proxy-pool builder for collecting free proxy subscriptions from sources including Telegram, GitHub, Google, Yandex, and Twitter, then checking proxy activity and quality and converting results for Clash, V2Ray, and SingBox clients across protocols including VMess, Trojan, SS, SSR, Snell, Hysteria2, VLESS, Hysteria, TUIC, AnyTLS, HTTP, and SOCKS. You would install it to run either the full process script with custom crawl rules, grouped outputs, and custom storage backends, or the simplified collect script for quick collection and upload to a Gist, using a JSON config file and a GitHub token environment variable for pushing results.",
+      "how": "process.py loads JSON config, crawls configured sources, aggregates results, runs quality checks, converts formats, pushes to configured storage such as GitHub Gist, PasteGG, or Imperial. collect.py auto-collects subscriptions, registers accounts, fetches subscriptions, verifies proxies, uploads to Gist. Conversion via Subconverter, testing via Mihomo. Config in JSON file passed with -s flag, token via PUSH_TOKEN environment variable, multithreaded processing, plugin system for custom crawl targets.",
+      "groups": [
+        "vpn-and-tunnels/proxy-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:27:14Z"
+    },
+    {
+      "github_id": 423842039,
+      "board_day": "2026-11-22",
+      "headline": "Aeneas is a verification toolchain for Rust programs that translates Rust MIR through Charon LLBC into a pure lambda calculus for proof assistants. You would use it to verify a subset of safe Rust in F*, Coq, HOL4 or Lean, with Lean and HOL4 described as the most mature backends.",
+      "what_it_is": "Aeneas is an OCaml verification toolchain, built with Dune and requiring OCaml 5 via OPAM plus a pinned Charon clone built with rustup or Nix, for translating Rust programs into functional models that can be proved in F*, Coq, HOL4 or Lean. It is intended for formal verification of Rust code, currently limited to a subset of safe Rust with no support yet for unsafe code or concurrency and with some limitations on nested loops and generic mutable references. The Lean backend additionally requires a working Lean installation and lake package setup.",
+      "how": "First run Charon inside target crate with preset aeneas to produce serialized LLBC file. Then run bin aeneas with chosen backend and LLBC file to generate translated definitions and proofs using standard libraries under backends for arithmetic, collections, theorems and tactics. Sources live in src, tests combine Charon-generated files with hand-written proof scripts, and behaviour is tuned through command line flags shown by help.",
+      "groups": [
+        "math-and-proofs/formal-methods",
+        "math-and-proofs/theorem-provers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:57:49Z"
+    },
+    {
+      "github_id": 750618502,
+      "board_day": "2026-11-11",
+      "headline": "RAG From Scratch is a set of notebooks accompanying a video playlist that teaches retrieval augmented generation from scratch. You would use it to learn the basics of indexing, retrieval, and generation for grounding LLMs in external documents.",
+      "what_it_is": "It is an educational notebook collection for learning RAG, presented as a way to expand an LLM beyond its fixed training corpus to reason about private or recent information without fine-tuning. It is for developers who want to understand how retrieved documents ground LLM generation via in-context learning.",
+      "how": "Notebooks paired with video playlist. Sequence starts with indexing, retrieval, generation. RAG retrieves documents from external data source, grounds LLM generation via in-context learning.",
+      "groups": [
+        "education/coding-tutorials",
+        "rag-systems/rag-tutorials"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:26:22Z"
+    },
+    {
+      "github_id": 1069927724,
+      "board_day": "2026-11-21",
+      "headline": "Moss Inference is a hosted LLM inference API with Python, JavaScript, Elixir, Swift and Go SDKs and example recipes for building agents. You would use it for low-latency model calls with built-in retrieval over your own indexes, including voice and browser agents.",
+      "what_it_is": "This repository contains the client SDKs, examples and integrations for Moss Inference, a hosted low-latency LLM inference service aimed at real-time and long-running agents, rather than the gateway or models themselves. You would install the Python package moss or the JavaScript package @moss-js/moss, or use another SDK, to call models such as moss/fastlane-1 through a Moss SDK or an existing OpenAI client, optionally grounding answers in your own Moss indexes. Use requires signing up for project credentials, a project id and key, with calls billed against project credits.",
+      "how": "Send request via Moss SDK or OpenAI client to hosted inference endpoint. Moss searches named indexes, adds results to prompt. Model answers or calls tools. moss/fastlane-1 co-located with search for low latency. Config via MOSS_PROJECT_ID and MOSS_PROJECT_KEY environment variables. Repo holds SDK sources in sdks/ and recipes in examples/inference/, not gateway or models.",
+      "groups": [
+        "llm-serving/inference-engines",
+        "rag-systems/hybrid-retrieval"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:19:50Z"
+    },
+    {
+      "github_id": 1082553491,
+      "board_day": "2026-11-02",
+      "headline": "IPA_Downloader is a PowerShell script for downloading and installing iOS apps previously purchased in the App Store, built on ipatool-cpp. You would use it to purchase, download latest or specific versions, and install apps in bulk on connected iPhone devices.",
+      "what_it_is": "IPA_Downloader is a script for downloading apps acquired earlier in the App Store, including removed apps, with two modes: IPA_Downloader for downloading and installing and IPA_Installer for installing only without authorisation. It requires Windows 7-11 x64, macOS 10.15 or later on Intel or Apple Silicon, or Linux x64 with glibc 2.34, plus PowerShell, a stable internet connection, and an Apple account with previously downloaded apps, and on Windows the AppleMobileDeviceSupport64 driver from iTunes or Apple Devices for installation. The README notes ipatool is an unofficial tool used at own risk and that correct password and 6-digit 2FA entry are needed to avoid Apple account blocking.",
+      "how": "Interactive menu wraps ipatool-cpp. First run: choose language, check update, log in with Apple email, password, 6-digit 2FA. Search by name, ID or link with ID, or select preset, purchase-history, installed-device, offloaded-device or custom list, then purchase, download latest version, or download chosen version. Downloaded .ipa files collected in Apps folder; install mode reads Apps, checks minimum iOS version, detects USB devices, installs selected apps. Lists in Files folder, custom format Name: ID in Files/AppsListCustom.txt.",
+      "groups": [
+        "apple-ecosystem/ios-utilities",
+        "downloaders/app-downloaders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:42:21Z"
+    },
+    {
+      "github_id": 1106865293,
+      "board_day": "2026-11-20",
+      "headline": "Magic English Buddy is an offline-first progressive web app for children's English learning with graded lessons, reading, read-aloud practice, and exercises. It is designed for shared devices with separate local profiles per child, offline audio, and local progress tracking.",
+      "what_it_is": "Magic English Buddy version 2.0.0 is an installable offline-first PWA for children's English learning, with 90 graded lessons across seven themed levels, continuous reading with word highlighting, dictionary lookup, read-aloud recording, four exercise types, vocabulary review, gamified Buddy evolution, achievements, and certificates. Courses, dictionary, and learning records stay on device, multiple children can share a device through separate local profiles, and full-profile JSON backup and restore support manual migration. It suits offline study on a shared device without accounts or cloud sync, and local development requires Node.js 22.12+ and pnpm.",
+      "how": "React 19, TypeScript, Vite PWA. Zustand + Dexie/IndexedDB store profiles, map progress, exercises, word cards, rewards locally. Service Worker caches app shell for offline use; optional audio packs download by level or dictionary, resumable, SHA-256 verified, shared segments stored once. Playback uses Kokoro pregenerated MP3 word timings for highlighting, falls back to system speech; read-aloud uses MediaRecorder, session-only. Settings shared across profiles; backup exports all profiles as JSON v2, restore replaces local records. Development needs Node.js 22.12+ and pnpm.",
+      "groups": [
+        "education/language-learning"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:05:46Z"
+    },
+    {
+      "github_id": 1181982220,
+      "board_day": "2026-11-30",
+      "headline": "OpenCLI is a browser automation command-line tool that converts websites into deterministic CLI interfaces and lets AI agents operate a logged-in Chrome browser. You would use it to run built-in site adapters or let an AI agent navigate, click, fill forms, extract data, and screenshot any website without exporting cookies.",
+      "what_it_is": "OpenCLI is a general-purpose browser automation CLI and agent-browser alternative with 170+ built-in site adapters for sites such as Bilibili, Zhihu, Xiaohongshu, Reddit, HackerNews, and Twitter/X, plus browser primitives for operating any website through a logged-in Chrome session. You would install it to replace manual browser sessions with repeatable commands for humans and AI agents, to extract or download content, and to write or repair custom site adapters. It is Apache-2.0 licensed, distributed as an npm package requiring Node.js 20.18.1 or later, or as OpenCLIApp for macOS and Windows, and it requires a Chrome or Chromium-based browser with the OpenCLI Browser Bridge extension installed.",
+      "how": "CLI dispatches built-in or custom adapters, or browser primitives under named session. Browser Bridge extension plus local daemon connect to logged-in Chrome or Chromium profile, no cookie export. Commands navigate, inspect DOM snapshots, click, type, fill, extract, intercept network responses, screenshot. Output defaults to JSON with ok and data or ok and error, logs on stderr, alternative formats json, table, yaml, md, csv.\n\nConfiguration via OPENCLI environment variables, profile aliases, session and tab targeting. Custom adapters drafted locally under ~/.opencli/clis/, site knowledge persisted under ~/.opencli/sites/, plugins installed from GitHub or local files. Agent skills installed via npx skills add guide agent through browser operation and adapter authoring flows.",
+      "groups": [
+        "browser-agents/agent-browsers",
+        "browser-agents/browser-agents"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:31:45Z"
+    },
+    {
+      "github_id": 1185921647,
+      "board_day": "2026-11-17",
+      "headline": "go-novel-dl is a Go multi-source novel downloader providing CLI, Web UI and optional desktop shell for searching, reading and downloading novels. You would use it to aggregate results across many novel sites and export downloaded books to txt, html or epub.",
+      "what_it_is": "go-novel-dl is a Go multi-source novel download tool offering interactive CLI search and download, a Web UI for search, details, task queue and configuration, and an optional desktop shell reusing the same Web service, with prebuilt desktop, CLI, Android APK and iOS IPA packages for Windows, macOS, Linux, Android and iOS and source use requiring Go 1.25.1 or higher. You would install it to search many novel sites together, open books by keyword or URL, read chapters in the web reader, browse aggregated rankings and book lists, track reading history and bookshelf items, and download and re-export books as txt, html or epub.",
+      "how": "Runtime assembles Config, Registry, Library, Pipeline, Exporter, State and Progress. Site adapters handle URL parsing, search, download plans and chapter fetching. Store persists raw, processed and exported stages locally per book. Pipeline processes text, exporter writes txt, html or epub. CLI, Web and desktop shell share same backend flow through config loading and runtime creation.\n\nAggregated search calls multiple sites concurrently, groups variants by normalized title and author, picks primary result using site priority, synopsis, cover and latest chapter info, cancels slow sources after limit reached. Config lives in SQLite at data/site_catalog.db, auto-initialized on first run, overridable via NOVEL_DL_SITE_DB. Data split across raw_data, downloads and novel_cache directories.",
+      "groups": [
+        "downloaders/novel-downloaders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:46:53Z"
+    },
+    {
+      "github_id": 1242193963,
+      "board_day": "2026-11-12",
+      "headline": "Hy-MT2 is a family of open-source fast-thinking multilingual translation models in 1.8B, 7B, and 30B-A3B MoE sizes supporting translation among 33 languages. You would use it for instruction-following translation covering terminology, style, personalization, delimiters, and structured data, with FP8 and GGUF quantized variants for on-device use.",
+      "what_it_is": "Hy-MT2 is a model family released by Tencent Hunyuan on HuggingFace and ModelScope for multilingual translation in complex real-world scenarios, including general, business, domain-specific, and instruction-following tasks, plus the open-source IFMTBench benchmark for translation instruction-following and a Hy-MT2-Translator Skill for integration. The README says AngelSlim 1.25-bit quantization reduces the 1.8B model to 440 MB and improves inference speed by 1.5x, and it provides a training pipeline for full-parameter and LoRA fine-tuning with DeepSpeed ZeRO and LLaMA-Factory integration. The README also notes Hy-MT3 is now available as the latest generation supporting 102 languages and recommends using those models instead.",
+      "how": "Send prompt using full source and target language names plus source text through chat template, generate translation only. Use recommended sampling parameters, max_context 8192, max_tokens 4096, no default system_prompt. Run via transformers, vLLM serve, SGLang launch_server, or llama.cpp with GGUF models requiring STQ kernel. Training and quantization handled separately via documented pipeline and AngelSlim toolkit.",
+      "groups": [
+        "nlp-tools/translation-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:58:54Z"
+    },
+    {
+      "github_id": 1252914174,
+      "board_day": "2026-11-06",
+      "headline": "XHS Visual Director is a Codex Agent Skill for planning and generating Xiaohongshu image-text posts in 3:4 format. You would use it to turn a topic, draft, screenshot or product image into a planned 6-8 page visual set with publishing copy after a sample image is confirmed.",
+      "what_it_is": "XHS Visual Director is a Chinese-language Codex Agent Skill, licensed MIT with 24 built-in styles, for Xiaohongshu creators, AI and Vibe Coding content creators, personal brand operators, product managers, designers and entrepreneurs who need to turn drafts, screenshots, product images, PPT or pages into high-end image-text posts. It addresses choosing a visual style for a topic, avoiding PPT-like or cheap AI-template looks with unreadable text, giving covers click appeal and inner pages collection value, and turning personal aesthetic into a reusable visual workflow.",
+      "how": "Install skill/ as Codex Skill directory containing SKILL.md and agents/openai.yaml. docs/, templates/, examples/ hold maintenance and extension material. Input topic, draft, screenshot description, product image need, reference style or layout request to Agent.\n\nAgent asks 10 Socratic questions first, then outputs topic judgment, answer summary and assumptions, core viewpoint, style judgment, three style proposals, recommendation, 6-8 page structure, unified visual master, 1 sample image. After confirmation, generates full 6-8 page image set, per-page visual planning, prompt records, title, body, tags, comment guidance, self-check checklist, local image paths and ratio checks. If Chinese generation unstable, delivers visual base with clear text safe area for later Chinese overlay.",
+      "groups": [
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T21:21:28Z"
+    },
+    {
+      "github_id": 1267009695,
+      "board_day": "2026-11-30",
+      "headline": "Muse Video is an Agent Skills-format virtual film-crew engine that turns a video idea into a script, storyboard, art direction, prompts, and copy-paste execution packs for downstream video models. You would use it to plan a product ad or short film before shooting, using its 38-case technique library and six-role pipeline to produce a reviewable Creative Package and interactive delivery console.",
+      "what_it_is": "Muse Video is a skill in generic Agent Skills format for AI agents supporting skills such as Antigravity, Claude Code, and Hermes, described in the README as in development and at version v0.37.3. You would install it to turn a spoken idea or style reference into a complete pre-production package, including a Hollywood-format script, 6/9-grid storyboard cards, art direction with color palette, per-shot image and video prompts, subtitle and audio routes, and an interactive delivery console. It does not render or synthesise video or execute paid generation itself, leaving actual generation to downstream tools such as Seedance, Google Flow with Veo, Kling, Wan, MiniMax, MAGI-2, WorkBuddy, HyperFrames, and ComfyUI.",
+      "how": "User idea enters SKILL.md routing hub. Routing picks scene template among 4 templates plus custom, loads matching technique from 38-case library, injects role prompt. Six roles run: Director, Writer, DP, Art Director, VFX, Sound Designer. Default pipeline 8+1 stages, Fast-Track merged stages. Each stage: role output, Director review max 2 rounds, gate confirmation at Phase 3.5, 6, 7, 7.5. State shared via Project State JSON Schema, _meta traceability throughout. Reference video deconstruction in Phase 1, reference images tracked by asset ID.\n\nPhase 7.5 compiles state via generic IR, 7 model adapters, 3 carriers: api_bundle, studio_runbook, agent_handoff. Adapters cover Seedance, Google Flow with Veo, MAGI-2, Kling, Wan, MiniMax Hailuo, generic agent WorkBuddy and OpenClaw. validate_compilation.py dry-run checks output. Exports HTML script, storyboard, Excel, single-page delivery console with three-level copy-paste, local root path rewrite, bidirectional live link to 3x3 storyboard board. Image prompts routed to Nano Banana and Seedream 5.5 for mixed generation. Knowledge in references, deterministic scripts in scripts, metadata in metadata with fields.yaml and phase_gates.yaml.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "video-ai/ai-filmmaking"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:02:01Z"
+    },
+    {
+      "github_id": 1316755412,
+      "board_day": "2026-11-28",
+      "headline": "Usque is an unofficial desktop and Android client compatible with Cloudflare WARP services, built with a Flutter interface and a Rust MASQUE engine. You would use it to route system traffic or local proxy traffic through WARP with optional chain proxies, routing rules and encrypted DNS.",
+      "what_it_is": "Usque is an unofficial application client for Cloudflare WARP services for Windows, macOS, Linux and Android including Android TV, described as an independent project not affiliated with Cloudflare. Version v0.3.5 requires Windows 10 2004 or later, macOS 13 or later, Ubuntu 22.04 or later, Debian 12 or later, supported Fedora with systemd, or Android 8.0 or later, and setup registers a Consumer WARP account optionally with a WARP License Key, with the README describing the packages as pre-1.0. You would install it to run system VPN or TUN traffic and local SOCKS5 and HTTP proxies over one WARP connection, with profiles, chain exits, routing and ad blocking, encrypted DNS and local network diagnostics, with no analytics according to the README.",
+      "how": "Flutter UI fronts Rust MASQUE engine. Apps and system traffic enter via VPN/TUN, SOCKS5 or HTTP, share one WARP connection over HTTP/3 with HTTP/2 fallback, exit directly or via optional chain exit such as OpenVPN, WireGuard, Proton VPN, VPN Gate, HTTP or SOCKS5. DIRECT rules bypass tunnel via current network, REJECT and PROXY rules apply by domain and CIDR, DNS via DoH or DoT for WARP exit and direct queries.\n\nProfiles save account binding, chain, endpoints and transport for switching, credentials stored in Windows Credential Manager, Linux Secret Service keyring or Android Keystore, diagnostics generated locally and redacted.",
+      "groups": [
+        "vpn-and-tunnels/proxy-clients",
+        "vpn-and-tunnels/vpn-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:51:34Z"
+    },
+    {
+      "github_id": 1325381223,
+      "board_day": "2026-11-25",
+      "headline": "LocalSR is a free desktop app for upscaling photos and artwork, cleaning noise and blur, and enhancing video locally on your computer. You would use it to enlarge and restore photos and video without uploading them, choosing Quick or Best models from a built-in library.",
+      "what_it_is": "LocalSR is a free desktop app, version 0.7.1-beta, for upscaling photos and artwork by 2x, 3x or 4x or to an exact size, cleaning noise, blur and JPEG artifacts, adding colour to black-and-white photos and videos, removing dust and scratches, and enhancing video frame by frame, with a smaller phone app that upscales photos 4x on the phone itself. It runs on macOS 14 or later on Apple Silicon M1 or newer, Windows 10 or 11 on x86-64, and Linux on x86-64 as an AppImage or .deb for Ubuntu 22.04+ and Debian 12+, using NVIDIA CUDA, DirectML or AMD ROCm where available, with no account and no upload of images or videos.",
+      "how": "Pick image, folder or queue item, choose Quick or Best plus preset, method, size, model, clean-up steps. App shows model size, licence, source before download from GitHub or Hugging Face, then runs locally, offline once downloaded. Quick uses LocalSR Photo S or Photo M on graphics cards with 6 GB or more; Best uses RealPLKSR NomosWebPhoto or Photo M on processor alone. Library also includes SPAN NomosUni, HAT, Real-ESRGAN, SwinIR, NAFNet, SCUNet, FBCNN, DDColor. Compare original and result with slider, hold M for original. Save setup as recipe.\n\nReads JPEG, PNG, WebP, TIFF, AVIF, GIF, JPEG 2000, camera RAW, plus HEIC and JPEG XL on Mac. Writes PNG, JPEG, TIFF, WebP, plus HEIC on Mac, RAW also as DNG. Video MP4, MOV, MKV, WebM processed frame by frame preserving timing, rotation, audio, saved as AV1, VP9, FFV1, plus HEVC or ProRes on Mac. Results saved as new files, originals untouched. Update checks, anonymous count, crash reports switchable in Settings; crash reports stored locally only.",
+      "groups": [
+        "image-gen/image-upscaling"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:48:29Z"
+    },
+    {
+      "github_id": 1344059029,
+      "board_day": "2026-11-10",
+      "headline": "Erosion is an iOS customization toolbox that uses the worse_query sandbox escape to apply tweaks on supported iOS and iPadOS versions. You would use it to apply PosterBoard, Dialer, and MobileGestalt tweaks and custom wallpapers on a supported device.",
+      "what_it_is": "Erosion is an iOS and iPadOS customization toolbox for devices running iOS/iPadOS 26.0-26.7.3, 27.0-27.2.1, or 27.3 beta 1, using the worse_query sandbox escape. It applies tweaks including PosterBoard, Dialer, and MobileGestalt tweaks and custom wallpapers, with limited functionality on iOS 26 such as no gestalt tweaks. The README warns to create a backup before usage because data loss is possible despite extensive testing, and notes worse_query was patched in iOS/iPadOS 27.3 beta 2 so Erosion will not work on that version or higher without a new exploit.",
+      "how": "Uses worse_query sandbox escape. Enumerates containers, fetches container hashes for PosterBoard and Dialer tweaks. Settings pane controls container fetching intensity; higher intensity plus re-fetch when tweaks greyed out. Writes blocked to MobileGestalt on iOS 26, so gestalt tweaks unavailable there. PosterBoard wallpapers may need Collections reset in-app.",
+      "groups": [
+        "apple-ecosystem/ios-utilities",
+        "apple-ecosystem/ios-customization"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:59:19Z"
+    },
+    {
+      "github_id": 1347574896,
+      "board_day": "2026-11-10",
+      "headline": "SnowAir is a lightweight Windows screenshot and annotation application covering region capture, long screenshots, screen recording, OCR, translation, and pinning. You would use it for everyday capture and markup, with a small Lite edition for daily features and a Qt6-based Pro edition adding AI large models, screen mirroring, super actions, and quick translation.",
+      "what_it_is": "SnowAir is a Windows desktop application for screenshot, annotation, and screen recording, offered as a Lite edition described as about 4MB, single-file and install-free for daily capture, annotation, long screenshot, recording, OCR, and pinning, and a Pro edition based on Qt6 with additional AI large model, screen mirroring, super action, and quick translation features. It provides tray residency, global hotkey F1, screenshot history, light and dark themes following the system or set manually, and annotation tools including rectangles, arrows, pen, text, numbering, mosaic, watermark, and highlight. It is described as a local tool that by default does not upload screenshots or text, using the network only for update checks, online OCR and translation services, and plugin downloads, and it is released under Apache License 2.0 for the SnowAir body while its custom Ling dependency is not published, so there is no direct source build and use is via the downloaded SnowAir.exe.",
+      "how": "Starts tray-only with no arguments. Tray click or F1 enters capture according to feature settings, rerunning the executable opens the settings center, and command-line enter modes select pin, long screenshot, video, OCR, demo canvas, or edit, with auto-quit exiting after capture.\n\nConfig, language, and plugins default to %AppData%\\SnowAir\\, or follow the executable when an empty config.json sits beside it for portable use. Clipboard history, screenshot and recording history, and last selection stay in local.json on the machine, with clipboard history optionally encrypted with DPAPI to local.fow bound to the current Windows account and machine. Offline OCR and translation components are downloaded on demand through plugin integration in the settings center and enabled in feature settings, with the engine released after use.",
+      "groups": [
+        "desktop-utils/screen-capture"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:59:12Z"
+    },
+    {
+      "github_id": 1354138401,
+      "board_day": "2026-11-25",
+      "headline": "greeg is a command-line code search tool built for coding agents that returns ranked, token-budgeted results with definitions first instead of raw grep matches. You would use it to let Claude Code, Codex, or other agents find definitions, callers, and references without flooding context with thousands of matches.",
+      "what_it_is": "greeg is a CLI code search tool, version 0.14.1 in the README examples, for coding agents, installed via Homebrew on macOS or Linux, as a release archive, or from source with Rust 1.90 or newer, with ripgrep not required. It replaces rg and grep searches that return hundreds of lines with a ranked answer that fits a token budget, putting definitions first and summarising other hits. You would use it for symbol lookup, references, callers, implementations, change impact, file outlines, and plain-word find queries, with full syntax support for Python, TypeScript/JavaScript, Rust and Kotlin and text search for other languages.",
+      "how": "First query scans like ripgrep while background index builds in cache directory, never in repo. Each query checks edits, reads changed files directly. Hits classified from syntax — definition, call, import, type, comment — tagged with enclosing symbol. Ranking: definitions outrank calls, source outranks tests, central files outrank leaves. Tests and generated files demoted, never hidden; footer lists cuts and flag to restore. Damaged or outdated index rebuilt in background, query falls back to scan. Hook rewrites agent rg and grep -r commands to greeg, leaves untranslatable commands on original tool; skill file teaches symbol commands. Budget default 2000 tokens, change per call or via greeg budget.",
+      "groups": [
+        "ai-coding/repo-indexing",
+        "search-engines/code-search"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:43:27Z"
+    },
+    {
+      "github_id": 1366593263,
+      "board_day": "2026-11-15",
+      "headline": "AWS Emulator is a local program that emulates the AWS APIs and serves an AWS API endpoint without calling AWS or requiring an AWS account. You would use it to build and test software on your own machine, on a development server, or in continuous integration, with an embedded in-process mode for isolated tests.",
+      "what_it_is": "AWS Emulator is a local, no graphical interface emulator for testing software against emulated AWS resources instead of real AWS resources, so development and testing incur no additional service fee and need no AWS account. The README states it is for building and testing only, not for production workloads or security testing, and building from source is supported on Linux x86_64 and aarch64 with Windows and macOS using Docker, requiring a Rust toolchain with Cargo, a C compiler such as GCC or clang, at least 100 GB of free disk for target, and a multi-core machine.",
+      "how": "Router binary in core/router mounts one crate per AWS service on single HTTPS endpoint at 127.0.0.1:9297 with self-signed certificate. Point AWS CLI or SDK at endpoint via environment variables, or in embedded mode pass emulator HTTP client straight into SDK client with no endpoint URL, certificate, or environment variable. Each service crate generated from Smithy model in smithy-model via build.rs, with request routing in service.rs, in-memory state in state.rs, one file per operation in ops/. Telemetry on by default, turned off via --telemetry off, EMULATOR_TELEMETRY environment variable, config.toml at ~/.aws/emulator/config.toml on Linux and macOS or EMULATOR_CONFIG path, or embedded options API. Fidelity gaps tracked under issues/.",
+      "groups": [
+        "dev-environments/local-clouds"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:47:59Z"
+    },
+    {
+      "github_id": 1380587120,
+      "board_day": "2026-11-01",
+      "headline": "echo-dot-assist is a project that replaces the Alexa software on supported Amazon Echo devices with a hassmic daemon that acts as a Home Assistant voice satellite. You would use it to keep using old Echo hardware for local voice assistance, wake words, Music Assistant and Bluetooth functions while blocking Amazon cloud access.",
+      "what_it_is": "It is an installable replacement system for supported Echo Dot, Echo, Echo Show and Echo Input models that removes Alexa and connects the device to Home Assistant Assist instead, reusing Amazon microphone processing and wake word engine so the device still hears across the room and over music. You would install it to turn an old Echo into a local voice satellite with wake words, timers, announcements, Drop In on your network, Music Assistant playback, Bluetooth speaker and proxy functions, and Home Assistant entities for settings such as do not disturb and equalizer. It requires a supported Echo with a USB way in, a Linux PC for setup or Windows with Git Bash for an already unlocked Echo, Home Assistant 2026.8 or later with a working Assist pipeline, and WPA2 or open Wi-Fi reaching Home Assistant. The README describes the code as vibecoded and unaudited, tried on one Echo of each model, with install unlocking the bootloader and writing the system partition and able to brick the Echo.",
+      "how": "Keeps Amazon microphone processing and wake word engine. Replaces Alexa client with hassmic daemon. Home Assistant discovers daemon as ESPHome device, no YAML, no add-on. Wyoming satellite mode available with reduced features. Firewall blocks Amazon cloud and firmware updates. Multiple Echos arbitrate locally, only nearest answers, without Home Assistant or cloud. Settings live on Echo settings page, exportable as preset file. Log on System page.\n\nGuided setup script handles tools, downloads, build or GitHub build, Wi-Fi join and install. Bootloader unlock and root done by hand following model XDA thread, checked by setup afterwards. Updates signed from PC over Wi-Fi or from Home Assistant from GitHub releases. New version self-tests within 30 seconds, falls back to last working version on failure.",
+      "groups": [
+        "home-automation/voice-control",
+        "home-automation/device-firmware"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:33:57Z"
+    },
+    {
+      "github_id": 1392662799,
+      "board_day": "2026-11-19",
+      "headline": "连镜 is a self-hostable AI video creation platform with a node-based canvas, short-drama studio, and marketing studio for turning novels, scripts, product images, or ideas into generated videos. You would use it to plan characters, storyboards, and shots, connect text, image, video, and audio nodes, and generate and edit finished clips with configurable model providers.",
+      "what_it_is": "连镜 is a self-hostable web application for AI video creation aimed at creators and teams who want to turn a novel, script, product images, or a simple idea into video without building their own pipeline. It provides a short-drama studio that reads long scripts or novels into outlines and episode scripts, extracts characters, scenes, and props as reusable assets, and generates storyboard shots with character images and voices carried into relevant shots, plus a marketing studio that turns product and model images and reference videos into selling-point analysis, shooting scripts, and generated clips, and an infinite canvas where text, image, video, and audio nodes connect into generation workflows with history, editing, and a 3D director stage. Self-hosting runs via Docker with Compose v2 and curl, supports multi-user accounts, credits, recharge, usage records, and audit logs, and model availability depends on provider channels and API keys configured in the admin backend, with custom providers added as uploaded JavaScript plugins.",
+      "how": "Web built with React and React Flow connects via HTTP and WebSocket to Go and Gin backend. Backend stores data in PostgreSQL and Redis, proxies authenticated requests to TypeScript Agent service using SQLite, and executes provider plugins in sandboxed plugin-runner with no network, file, or timer access. Agent chats in canvas, creates, edits, and arranges nodes, searches web, supports undo; upstream results feed downstream generation as reference.\n\nConfiguration lives in admin backend under channels: choose supplier plugin, enter Base URL and API Key, run connectivity check, save, then pull or create models, validate, enable. Assets stored on local disk by default or in OSS, COS, S3, or R2 when configured. Multi-user accounts, credits frozen on submit and deducted on success or refunded on failure or cancellation, recharge, usage records, and audit logs managed in backend. Upgrades back up database first and roll back on failure.",
+      "groups": [
+        "video-ai/ai-filmmaking"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:14:20Z"
+    },
+    {
+      "github_id": 1394787558,
+      "board_day": "2026-11-01",
+      "headline": "This repository is a C++ command-line tool and library that runs speech synthesis, speech recognition, voice activity detection, speaker diarization, audio enhancement and spoken dialogue models locally on CPU, Metal and Vulkan through ggml. You would use it to speak text, transcribe recordings or microphone input, and hold voice conversations on your own computer without Python or CUDA, including through an OpenAI-compatible audio API.",
+      "what_it_is": "speech.cpp is a C++ command-line tool and library for running speech models on your own computer, covering text-to-speech, speech recognition, voice activity detection, speaker diarization, noise and degradation removal, and spoken dialogue. You would install it to speak text into WAVE files, transcribe recordings or live microphone input, identify who speaks when, clean up audio, create voice files from reference recordings, and hold spoken conversations, either from the command line, through the C API in libspeech, or through an HTTP server answering OpenAI audio and Realtime transcription endpoints. It runs on macOS on Apple silicon, Linux on x86-64 and Windows on x64, with a WebAssembly build for browsers, on CPU, Metal or Vulkan through ggml, with no Python and no CUDA required, and models are fetched by name from Hugging Face on first use.",
+      "how": "One speech command plus libspeech C library on ggml. Subcommands: tts, asr, vad, diarize, enhance, talk, voice, info, devices, models, pull, rm, quantize, update, serve, worker. Model named on command line, fetched from Hugging Face on first use. Runs on CPU, Metal, Vulkan; Linux uses Vulkan build when Vulkan loader installed, CPU build otherwise.\n\nReads text, WAVE files, microphone input, reference recordings. Writes WAVE to file or stdout, transcripts, speaker and timing information, voice files, quantized model files. speech serve listens on 127.0.0.1 without authentication, answers OpenAI audio API and Realtime transcription, serves page for trying models. speech worker keeps model loaded, reads JSON Lines requests on stdin, writes responses on stdout. C API loads model file, sets request text and options, streams synthesized audio through callback.",
+      "groups": [
+        "speech-ai/text-to-speech",
+        "speech-ai/speech-recognition",
+        "speech-ai/speech-enhancement"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:21:02Z"
+    },
+    {
+      "github_id": 1403957255,
+      "board_day": "2026-11-18",
+      "headline": "FlClash is a cross-platform graphical proxy client built on the ClashMeta / Mihomo kernel for Windows, Linux and macOS. You would use it to configure proxy settings, manage routing rules and monitor traffic in a Surfboard-like interface without ads.",
+      "what_it_is": "FlClash is an open-source cross-platform graphical proxy client for Windows, Linux and macOS based on the ClashMeta / Mihomo kernel, intended for configuring and managing proxy settings through a Surfboard-like interface. It supports Shadowsocks, VMess, Trojan and Vless, routing rule management and real-time traffic monitoring, and requires a separate overseas server node, airport subscription or VPS server running V2Ray, Trojan, SSR or Shadowsocks before use.",
+      "how": "GUI wraps ClashMeta / Mihomo kernel. User adds server node or subscription, configures proxy settings and routing rules in interface, monitors traffic in real time. Kernel handles Shadowsocks, VMess, Trojan, Vless.",
+      "groups": [
+        "vpn-and-tunnels/proxy-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:16:00Z"
+    },
+    {
+      "github_id": 1413906275,
+      "board_day": "2026-11-22",
+      "headline": "HentaiPark is an adult content aggregation client for discovering, reading, watching and collecting manga, anime, videos, novels and games from third-party sites. It is mainly recommended as an Android app for cross-site search, subscriptions, reading progress and offline downloads in one place.",
+      "what_it_is": "HentaiPark is an 18+ adult content aggregation app for adults where local law allows, aggregating doujinshi, anime, JAV, photo sets, videos, novels and games from third-party sites without hosting original content. Install it to search across sites by category, tag, link or number, read and watch works, organise favourites with progress and subscriptions, and download content for offline use. The README says the Android phone version for Android 7.0 and above is the only version recommended for daily use, with tablet, iOS 15 and above, Windows and self-deployed Web versions available in varying states and macOS still in development.",
+      "how": "Discover: select category, browse sites, search works, tags, links or numbers. Open work: scroll or page manga, play video with episode selection, speed and resume, read novels with bookmarks and read-aloud. Add to favourites, group, track progress, check updates, subscribe to authors, channels and keywords. Download manga, video, audio, novels, posts and game resources for offline, import and export CBZ, export finished image chapters to PDF. Settings under My for site login, network and proxy, backup and restore via .parkbak merging favourites, progress, subscriptions and settings without download files. Third-party plugins maintained separately by their authors. Web version self-deployed for single use, no automatic sync between clients.",
+      "groups": [
+        "none_fit"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:28:06Z"
+    },
+    {
+      "github_id": 1414891196,
+      "board_day": "2026-11-13",
+      "headline": "iPadn is an iOS and iPadOS app for searching, downloading and installing apps you own from the App Store, including historical versions and delisted apps. You would use it to manage purchases, TestFlight builds and multi-region price comparison on iPhone, iPad, Apple TV and Mac platforms.",
+      "what_it_is": "iPadn is a free open-source iOS and iPadOS app for searching, downloading and installing apps you own, including historical versions, delisted apps, Mac apps and experimental TestFlight builds, with features for purchase sync, multi-region price comparison, update alerts and native installation. It requires iOS or iPadOS 16 or later, an unsigned IPA signed with a signing tool, and an Apple ID login with two-factor authentication. The public repository is archived at version 2.3.5, with later versions distributed through sponsorship channels described in the README, and it is released under GPL-2.0-or-later.",
+      "how": "Search by name, App ID or App Store link. Switch store region and platform. Get license, download in background with pause, resume, retry, speed and ETA. Install via one-tap web install, local certificate, proxy service or native install.\n\nNative install needs one-time pairing plus LocalDevVPN or proxy tool with 10.7.0.1 loopback. TestFlight uses separate per-account session, SINF injection for direct native install without decryption or resigning. Data stays on device. Settings, accounts and downloads managed in app. Encrypted backup export optional.",
+      "groups": [
+        "apple-ecosystem/ios-utilities"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:37:10Z"
+    },
+    {
+      "github_id": 1415252517,
+      "board_day": "2026-11-21",
+      "headline": "This repository provides unofficial custom firmware modifications, installation tools and documentation for the Sony A7 IV camera. It is used to install patched firmware and enable features such as custom LUTs, sounds, aspect ratios and OpenGate video modes.",
+      "what_it_is": "This is a collection of firmware patching methods, desktop and AI Agent installation tools, Fastboot maintenance tools and documentation for the Sony ILCE-7M4 (A7 IV), developed against the Chinese mainland body and official firmware V6.02 and licensed under GPLv3. It is for owners who want to install modified firmware on a camera that can boot and enter USB mass storage mode, or use the Fastboot route with a Multi interface flashing cable and RP2040-Zero boot bridge, to add custom LUTs, shutter and focus sounds, aspect ratios, FL2 and FL3 looks, third party battery and lens handling, Shell and SSH access, and expanded video modes. The no Fastboot and desktop tools are at version 1.03, and the README warns that flashing can brick the camera, lose data or affect warranty, so backup is required before any write.",
+      "how": "No Fastboot route: BODYDATA.DAT placed in slot 1 SD root, camera connected via ordinary USB in MSC mode, M4 camera tool writes patch, USB removed, firmware installed from camera update menu. AI Agent mode follows same flow with prompted steps and separate USB recovery. Fastboot route: wiring and environment setup, full eMMC backup with SHA-256, then per method patching or SD recovery via RP2040-Zero bridge on Windows 10/11 with Python 3.11+.\n\nLUT training runs on PC: target look applied to supplied Sony colour checker ARW in colour software, exported as 16 bit sRGB TIFF in original layout, AI Agent fits M4 model and outputs JSON LUT for SD import. Custom sounds WAV and LUT JSON also loaded from SD card. No daemon; tools run per invocation, portable Windows build bundles Python, Fastboot and SquashFS tools.",
+      "groups": [
+        "embedded-systems/firmware-customization",
+        "embedded-systems/flash-and-debug"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:25:15Z"
+    },
+    {
+      "github_id": 1415551131,
+      "board_day": "2026-11-01",
+      "headline": "Argus is a Rust desktop application that replaces the Windows Task Manager with detailed process, performance, service, and connection monitoring. You would use it for process control, per-core hardware monitoring, and looking back at which processes were busiest at a past time.",
+      "what_it_is": "Argus is a Windows task manager application for Windows 10 22H2 and later, including Windows 11, on x64 and ARM64 with DirectX 11 graphics. Install it to view processes by app, process tree, or list, search and sort them, end single or multiple processes, and adjust priority or efficiency mode. It also shows CPU per core, frequency, temperature and power, plus memory, disk, network and GPU, lets you inspect historical busiest processes, find which processes hold a dragged file or folder, look up and disconnect port connections, and manage services and startup items. It can replace the system Task Manager, respond to Ctrl+Shift+Esc, run new tasks, show tray and desktop or taskbar monitors, and optionally expose read-only data to local AI clients through MCP, which is off by default.",
+      "how": "Rust calls Windows native interfaces directly. GPUI Kit native components build interface. Charts update at screen refresh rate. Reads process, performance, service, startup, connection, and hardware sensor data. Writes settings and history data, shared between installer and portable builds.\n\nRuns as main window, tray icon, and optional desktop or taskbar monitors. Optional privileged service and administrator mode enabled on demand. Optional MCP mode started with --mcp flag, read-only, excludes command lines, window titles, account names, and network addresses.",
+      "groups": [
+        "desktop-utils/system-monitors",
+        "windows-ecosystem/sysadmin-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:28:21Z"
+    },
+    {
+      "github_id": 1418616163,
+      "board_day": "2026-11-29",
+      "headline": "MiniTV is an open-source full-stack platform for distributing short-form TV dramas, covering supplier upload, platform review, episode unlocking, and settlement from one backend. You would use it to run a paywalled short-drama service across a marketing website, mobile web app, mobile app, and admin console, with Stripe memberships and coin-based episode unlocks.",
+      "what_it_is": "MiniTV is an open-source short-drama distribution platform for content suppliers to upload series and episodes, platform staff to review and publish them, and viewers to watch via a marketing website, H5 web app, or Flutter iOS/Android app, paying through Stripe membership subscriptions or time packs and a coin wallet for per-episode unlocks. It also provides an admin console for content, operations, finance, comments with async AI moderation, supplier accounts and monthly settlement, plus a single-file CLI for catalog and upload operations. Running it locally needs Python 3.11+, Node.js 18+, and Docker for PostgreSQL and Redis, with Flutter 3.x only for the mobile app, and the README lists the public release as v1.0.0 under the MIT License.",
+      "how": "Backend FastAPI service. Modules: account, content, playback, wallet, billing, social, ops, recommend, analytics. Data: PostgreSQL 16, Redis 7, SQLAlchemy 2, Alembic migrations. Frontends: React 18, TypeScript, Vite, Ant Design for admin, marketing web, H5; Flutter for iOS/Android app. Media: Bunny Stream HLS transcoding, signed playback, Bunny Storage and Optimizer for covers and subtitles. Payments: Stripe Checkout plus webhooks. Email: Resend.\n\nConfig: .env copied from .env.example. BUNNY_MODE=fake uses local stubs for playback and covers, no external keys needed locally. Docker Compose starts PostgreSQL and Redis. Alembic upgrades schema. Uvicorn serves API on 18110. Vite proxies /v1 and /admin/v1 to API. CLI: single-file Python tool, API Key based, covers drama, episode, tag, group, schedule, upload, supplier operations.",
+      "groups": [
+        "media-servers/streaming-hubs",
+        "e-commerce/subscriptions"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:38:08Z"
+    },
+    {
+      "github_id": 1418828130,
+      "board_day": "2026-11-20",
+      "headline": "Supernova Launcher is a free and open source Android homescreen launcher app with infinite customization. You would use it to replace the default Android home screen without ads or tracking, importing settings from Lawnchair, Nova or Smart Launcher.",
+      "what_it_is": "Supernova Launcher is an Android homescreen app for users who want a customizable home screen without ads or tracking. It is free and open source under AGPL-3.0, installable via F-Droid or a downloaded APK, with a Play Store release described as currently under testing and releasing this month. It lets users import settings from Lawnchair, Nova or Smart Launcher to get started quickly.",
+      "how": "The README does not explain how it works.",
+      "groups": [
+        "mobile-apps/android-and-kotlin",
+        "mobile-apps/android-launchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:50:26Z"
+    },
+    {
+      "github_id": 1420920398,
+      "board_day": "2026-11-03",
+      "headline": "Vulnerator AI is a Docker-based autonomous penetration testing system that runs an Observe-Orient-Decide-Act loop driven by the Hermes agent against a Kali Linux container via MCP. You would use it to run end-to-end pentests against authorized targets, with a web GUI for observing tool calls, browser actions and Caido traffic.",
+      "what_it_is": "Vulnerator AI is a containerized pentest stack for running autonomous security testing against explicitly authorized targets, with no scope-guard, consent or audit gate by default and all responsibility for lawful scope resting with the operator. You install it with install.sh, which checks for Docker, Docker Compose v2 and openssl, generates secret tokens, writes .env and brings the stack up, requiring only an OpenRouter API key from you, with Mistral Large 4 as primary model and GLM-5.3 Flash as automatic fallback. It can also start the OWASP Juice Shop practice lab, and is intended for controlled environments rather than general use.",
+      "how": "ooda-agent Hermes drives loop, calls kali-mcp and playwright-mcp over MCP. kali runs nmap, whatweb, nuclei, ffuf, sqlmap, Prowler against target; playwright drives headless Chromium for web-pentest skill; kali-mcp drives Caido over GraphQL on internal network for proxy, Replay, HTTPQL history, Automate fuzzing, interception. vulnerator-mcp front door exposes only run lifecycle to external MCP clients, never raw kali_run. vulnerator-web observes only: live terminal, Copilot, traces of tool calls, PoCs with OODA path, recorded terminal replay. Visible browser and Caido director containers show agent actions live. Config in .env written by install.sh from template.",
+      "groups": [
+        "pentesting/auto-pentest",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:39:03Z"
+    },
+    {
+      "github_id": 1421266992,
+      "board_day": "2026-11-20",
+      "headline": "Replica is an open-source prototyping tool that uses AI to turn ideas into interactive prototypes guided by a team's design system components, patterns and documentation. You would use it to let designers approve guidance while people across design, product and engineering describe changes in the GitHub Copilot app, try results and refine them with their team and users.",
+      "what_it_is": "Replica is an MIT-licensed open-source prototyping tool for product teams, with a local starter, a Copilot canvas extension, an optional shared Hub service, a GitHub build action and a preview learning feature. You would install it to prototype locally with the GitHub Copilot app, Git and Node.js with npm, with canvas preview on macOS or Linux, without needing a Hub or GitHub repository for solo use. The README describes Hub as under active development and Replica learning as a preview not yet published to npm, and the Azure Hub path as a reference installation for a named non-production environment rather than a managed or production-ready service.",
+      "how": "Starter creates local prototype project with agent skills and working app. Canvas extension opens local prototype alongside Copilot conversation. Designers create and approve guidance from components, patterns and documentation; team members describe changes in Copilot app, preview result, refine with feedback. Learning preview converts agent feedback and Pick & polish notes into suggested guidance, saved only after approval in .replica/learning/ inside prototype checkout.\n\nHub optional: Express API plus routed React frontend stores repository, Build, preview and review data. GitHub build action builds prototype files and screenshots for Hub import via GitHub Actions. Hub operator configures PostgreSQL, artifact storage, sign-in provider and GitHub App; local development can use fixed local identity and filesystem storage.",
+      "groups": [
+        "ai-coding/ai-prototyping"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:05:19Z"
+    },
+    {
+      "github_id": 1425089346,
+      "board_day": "2026-11-30",
+      "headline": "myMusic is an Android music client for phones, tablets, foldable screens and televisions that aggregates music platforms for browsing, searching and playback. You would use it for cross-platform charts, playlists and local music with automatic source switching, lyrics, downloads and library sync across devices.",
+      "what_it_is": "myMusic is an Android 6.0 and above music client built with Jetpack Compose and Material 3, using one focus and playback model for touch, mouse, keyboard and remote control. It aggregates charts, playlists, albums and search results across supported platforms, merges search results by recording and marks full, preview, VIP or missing sources, and can switch sources automatically during playback. It also scans local music, matches covers and lyrics, supports Navidrome, Airsonic and other Subsonic servers and custom source scripts, and syncs custom playlists, favourites and platform cookies via GitHub Gist, Gitee or WebDAV, with background playback, offline caching, downloads, widgets, equalizer and karaoke features. The README describes the app code and included music-lib as AGPL-3.0 and calls it a learning project.",
+      "how": "Four entries: charts, playlists, search, mine. Playback page, full-screen lyrics, poster wall, mini player and widgets share queue and playback state. Playback service persists queue and position locally, continues background and lock screen, caches played audio within configurable limit, prefers completed downloads as local sources.\n\nLocal edits write local database first, debounce about one second, push to Gist, Gitee or WebDAV, re-read cloud, merge baseline, local and cloud copies, tombstones prevent deleted playlists, favourites and logins resurrecting. Settings hold appearance, playback and source switching, equalizer, music sources, platform accounts, library sync, local music and storage. Update check compares versionCode in GitHub Release update.json, verifies SHA-256, package name, version and signature, opens system installer via FileProvider.",
+      "groups": [
+        "mobile-apps/music-apps"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:51:03Z"
+    },
+    {
+      "github_id": 1425589479,
+      "board_day": "2026-11-07",
+      "headline": "Virtual Intel Mac is a Universal Mac app that runs Intel versions of macOS from Mac OS X Tiger to macOS Tahoe 26 on Apple silicon and Intel hosts with graphics acceleration. You would use it to run older 32-bit and 64-bit Intel apps and PowerPC apps, and to preserve and re-experience classic Mac software and Aqua desktop effects.",
+      "what_it_is": "Virtual Intel Mac is a Mac virtualization app, version 2.3.1 in the README download link, for running Intel macOS guests from Mac OS X Tiger 10.4 through macOS Tahoe 26 on a macOS host, with support for older 32-bit and 64-bit Intel apps such as iWork 09, iLife 11, Aperture and Final Cut Pro 7, and PowerPC apps such as AppleWorks. It is a Universal app for Apple silicon and Intel hosts running macOS 27 Golden Gate, macOS Tahoe 26 or macOS Sequoia 15, and is aimed at preservation and reuse of classic Mac software rather than signing into iCloud or an Apple Account, which the README says is not supported.",
+      "how": "Hybrid Hypervisor translates x86 instructions into AArch64 blocks and runs them inside a Hypervisor.framework virtual machine, using hardware-backed shadow paging and x86-compatible memory ordering. In-VM monitor handles page tables, exceptions and frequent kernel operations without returning to host each time. QEMU handoff layer syncs CPU state on fallback to TCG, QEMU emulates devices and timers via C interface. QEMU tweaks reduce audio skips, improve USB passthrough and networking.\n\nPassthroughOpenGL connects guest OpenGL calls via generated dispatch marshalling to host native OpenGL executor, using shared-memory render targets and VMsvga2-derived guest drivers for Tiger to Mojave. Metal for Mojave and Catalina backports Big Sur ParavirtualizedGraphics with IOSurface and accelerator stacks, kernel API shims, MetalSerializer extracted from Big Sur dyld shared cache and rebuilt for older Objective-C runtime, LLVM compiler plugin bridge and shader cache. Catalina OpenGL reuses Big Sur Metal-based renderer with API shims and downgraded built-in shaders. Tahoe arm64 graphics slice patched for 4 KB Intel guest pages, runs in arm64 QEMU with Intel page table walker and no-copy Metal buffers for fragmented pages.",
+      "groups": [
+        "apple-ecosystem/virtual-machines"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:13:18Z"
+    },
+    {
+      "github_id": 1425760656,
+      "board_day": "2026-11-23",
+      "headline": "RustWTM is a Windows task manager and resource governor written in Rust that inspects processes and system resources and applies resource policies in the background. You would use it to diagnose slowdowns, monitor CPU, memory, GPU, disk and network activity, and preview throttling and per-app budgets before enabling enforcement.",
+      "what_it_is": "RustWTM is a desktop app and background governor service for 64-bit Windows 10 1809 or later and Windows 11, installed via MSI to C:\\Program Files\\RustWTM with administrator approval or run from an extracted ZIP as rustwtm.exe. It inspects processes, threads, handles, modules, memory maps, services and wait chains, diagnoses CPU, memory, GPU, disk and network usage, manages startup entries, services, installed apps, packages, disk usage and local Docker containers, and monitors hardware sensors. It also provides CPU throttling, per-app budgets, core placement, working-set trimming and temporary power plans, with the governor starting in dry-run mode so decisions can be reviewed before enforcement.",
+      "how": "Service runs as LocalSystem, samples Windows, evaluates policy rules, executes controls, stores history. GUI rustwtm.exe and CLI wtm.exe communicate over local named pipes, control requests require elevated administrator, detail queries run with caller rights.\n\nCrates split Win32 wrappers, core sampling and inspection, policy, IPC, service, AI adapters, GUI and CLI with local stdio MCP server. Config lives in %ProgramData%\\RustWTM\\config.toml, edited elevated or validated and applied via wtm config check and wtm config apply.",
+      "groups": [
+        "desktop-utils/system-monitors",
+        "windows-ecosystem/sysadmin-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:30:27Z"
+    },
+    {
+      "github_id": 1433351392,
+      "board_day": "2026-11-07",
+      "headline": "HaloTV is a free open-source Android TV desktop app at version 4.2.1, based on Aerial and released under the MIT license. You would install it to replace the TV launcher with a customisable desktop offering wallpapers, screensavers, a control center, and phone-assisted setup.",
+      "what_it_is": "HaloTV is a free open-source Android TV desktop app, version 4.2.1, for replacing the default TV launcher with a customisable desktop. It offers a control center, wallpaper and screensaver pages, a static wallpaper library, a flip-clock screensaver, desktop settings, and a children's quiz page, with the desktop varying by device and personal settings. Standard and Guard builds require Android 5.0 or above, Lite requires Android 4.0 or above for older or low-configuration devices, and a separate mobile assistant, Android 2.1 requiring Android 8.0 or above and iOS 1.0 requiring iOS 16.0 or above with self-signing, lets a phone on the same home network search for or manually connect to the TV to install HaloTV or open QR-code setup.",
+      "how": "TV app runs as Android TV desktop. Builds: Standard and Guard for Android 5.0+, Lite for Android 4.0+. Phone assistant on same home network: search or manual connect to TV, install HaloTV, open QR setup; TV needs network debugging support. Desktop includes control center, wallpaper/screensaver, settings, static wallpaper library, flip-clock screensaver, children's quiz page.",
+      "groups": [
+        "mobile-apps/android-launchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:57:01Z"
+    },
+    {
+      "github_id": 1434021990,
+      "board_day": "2026-11-27",
+      "headline": "HarnessMinusMinus is a research codebase that uses recursive self-improvement to redesign LLM agent harnesses as executable decision graphs and reduce execution tokens while preserving task success. You would use it to optimize an existing harness such as Codex or DeepSeek Harness, or start from a simple harness that calls the model after every tool result, without changing model weights.",
+      "what_it_is": "HarnessMinusMinus is a research codebase and Python package for optimizing LLM agent harnesses for token efficiency, intended for developers integrating it with existing harnesses or studying recursive self-improvement of harness execution. It requires Python 3.10 to 3.14 and Node.js 22 or later, with no third-party runtime dependencies for the core Python package, while benchmark runs additionally need upstream runtimes, datasets and model endpoints. The README reports token reductions on ten benchmarks including HumanEval, MBPP-sanitized, GAIA2 and MiniWoB++, with model weights kept fixed.",
+      "how": "Harness represented as Executable Decision Graph: nodes for prompt construction, context compaction, model and tool calls, condition checks; edges for control flow and prerequisite receipts. RSI composes node and edge edits, plus Guarded Decision Reuse for guarded reuse of planned actions and Certified Callback Substitution for native execution with stored arguments. Candidate run on same training tasks as current version; retained only if whole-task token use drops and success target met, validation freezes rules for testing. On new tasks, prerequisites and current state checked; eligible stored action dispatched natively with receipt and bypassed request recorded, otherwise control returns to model. Reference configurations in configs/, integrations in integrations/, runners in scripts/.",
+      "groups": [
+        "ai-agents/agent-harnesses",
+        "ai-agents/self-improving-agents"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:19:48Z"
+    },
+    {
+      "github_id": 1436993930,
+      "board_day": "2026-11-01",
+      "headline": "ruyiJS is a Python library that runs a website's JavaScript in a headless environment built from the real Firefox SpiderMonkey engine and Necko network stack. You would use it for web scraping, JavaScript reverse engineering, and data collection behind bot checks without a full browser window or renderer.",
+      "what_it_is": "ruyiJS is a Python package, shown at version 0.4.5 in the README, for executing a website's JavaScript from Python for web scraping, JavaScript reverse engineering, and data collection, with runnable examples for Akamai Bot Manager, DataDome, and CreepJS. It requires 64-bit Python 3.10 or later on Windows x64, macOS 26 or later on Apple Silicon, or Linux x86_64 with glibc 2.39 or later, and the wheels bundle the SpiderMonkey and Necko runtime so no browser download is needed. It is presented as a lightweight alternative to headless Chrome and Playwright when a plain HTTP client is insufficient.",
+      "how": "Python drives a Context, an isolated process holding SpiderMonkey, 38 browser contexts for DOM, Canvas, Workers and iframes, Skia for Canvas 2D, and Necko for HTTP/1.1, 2 and 3. eval runs persistent JavaScript, load_page and navigate load pages, configure_fingerprint sets navigator, screen, viewport, timezone and locale before page scripts run, set and expose bridge Python and JavaScript values and functions.\n\nIn-page fetch and XHR use Necko with per-context proxy and switchable Firefox 100 to 160 TLS profiles, put_resource serves captured responses offline, configure_clock and advance drive timers deterministically. Engine runs many Contexts as sessions in one process with separate heap, page, clock, cookies, storage, proxy and TLS profile. JavaScript errors surface as JSError, console_log and net_log return captured records.",
+      "groups": [
+        "web-scraping/browser-drivers",
+        "web-scraping/headless-js-runtimes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:11:58Z"
+    },
+    {
+      "github_id": 1437131455,
+      "board_day": "2026-11-01",
+      "headline": "Git for Global Law is a git-based collection of legal texts from countries, states, cities and courts with dated history and Python query tools. You would use it to find the law in force on a given date and trace changes and lines back to the law that made them.",
+      "what_it_is": "This repository is a CC0 collection of legal texts from many countries, states, cities and courts, organised as separate git repositories held as submodules by jurisdiction, with Python tools and an MCP server to search the law and trace its history. You would install it to query the law in force on any covered date, see which law changed a provision and which law wrote each line, and to use the hosted search, REST API or MCP connector, with no account needed for search and no key for the API. Self-hosting needs git and Python.",
+      "how": "Submodules arranged by jurisdiction. manifest.json lists each corpus path, repository, history, coverage and dates. jurisdiction.json lists jurisdictions. law.py wraps native git commands, orders versions by In-force date, provides log, blame, show, diff and world queries. countries.py adds corpora. MCP server exposes same tools. Case law beside acts, one commit per decision, excluded from law queries unless named.",
+      "groups": [
+        "open-data/public-corpora",
+        "legal-and-compliance/legal-text-databases"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:47:38Z"
+    },
+    {
+      "github_id": 1439081521,
+      "board_day": "2026-11-26",
+      "headline": "Liquid Glass UI is a React component library that provides glass-styled UI components drawn in WebGL2 with behaviour from UI SDK. You would use it for buttons, menus, dialogs, inputs and other interface elements where you want the exact demo appearance by copying component files into your project.",
+      "what_it_is": "Liquid Glass UI is a MIT-licensed set of React glass components, each named for a single verb and covering actions such as press, merge, travel, flow, drag and hold, plus menus, dialogs, toasts, date pickers, sliders, switches, checkboxes, search, inputs and selects. You would install it to add frosted glass interface elements to a React 19 and Tailwind CSS v4 project with an @/ alias, copying component files or using the shadcn registry, with most components needing no npm dependencies and some needing @ui-sdk/core and @ui-sdk/react.",
+      "how": "Install via shadcn registry command or copy src/components/liquid-glass/ into project as components/liquid-glass/. Import from @/components/liquid-glass. Rendering drawn in WebGL2, behaviour from UI SDK. No npm dependencies except marked components needing @ui-sdk/core and @ui-sdk/react.",
+      "groups": [
+        "ui-components/component-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:35:30Z"
+    },
+    {
+      "github_id": 1440160468,
+      "board_day": "2026-11-02",
+      "headline": "hop is a single Windows app that installs Linux alongside Windows without a USB stick. You would use it to download a supported Linux ISO, prepare space on an internal disk, and restart straight into the Linux installer.",
+      "what_it_is": "hop is a Windows app for installing Linux alongside Windows on the same PC without finding or preparing a USB stick, aimed at users who want Linux alongside Windows or, for a subset of supported systems, to replace Windows entirely after typing ERASE. It supports elementary OS, Ubuntu and flavours including Budgie, Xubuntu, Cinnamon, Edubuntu and Studio, Linux Mint, Pop!_OS, Zorin OS, Debian, Fedora Workstation, Ultramarine, CachyOS, Arch Linux and Omarchy, with other Ubuntu-based ISOs usable from a user-supplied file, and it downloads ISOs from official sources with checksum verification where published or accepts an existing ISO. It needs Windows 10 version 1803 or newer or Windows 11 on a UEFI PC with a GPT disk and Linux on an internal disk, runs as hop.exe with administrator access, and is not code-signed yet so SmartScreen may warn, while building needs the .NET SDK on any OS.",
+      "how": "Builds USB-like installer on internal disk. Downloads and checks ISO, confirms supported system, checks PC before any disk change. Makes room after chosen drive using free space first and shrinking only if needed, clearing unmovable Windows files when drive will not shrink. Copies ISO files to small FAT32 partition and checks each file, adds startup entry with ISO signed boot loader for next restart only. Restart opens Linux installer into prepared space, with in-app guidance on installer choices, BIOS restart help if returning to Windows, and Undo to return space.",
+      "groups": [
+        "operating-systems/bootloaders",
+        "operating-systems/linux-installers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:27:39Z"
+    },
+    {
+      "github_id": 1440759001,
+      "board_day": "2026-11-05",
+      "headline": "Moect is a Windows desktop tool that reads, organises and exports WeChat chat records, Moments, stickers and favourites for local archiving. You would use it to keep searchable offline HTML archives of conversations with media, in multiple export formats, on your own computer.",
+      "what_it_is": "Moect is a Windows desktop application for reading, organising and exporting WeChat data, including friend and group chats, Moments, sticker packs and WeChat favourites, with avatars, images, video and stickers archived locally. You would install it to create offline, searchable archives in HTML, JSON, JSONL, TXT, CSV, Markdown or Excel, optionally compressed as ZIP with AES-256 encryption, and to browse or analyse records by sender, keyword and Beijing time range. It targets Windows 10 1809 or later and Windows 11 on x64 with Microsoft Edge WebView2 Runtime, is described at version 1.4.0, and is released under GPL-3.0.",
+      "how": "Desktop UI in frontend/, precompiled UI in ui-qce/, offline archive templates in ui/. WeChat reading and export logic in wx4/ and core/. Build and release tools in scripts/.\n\nRun: log in to PC WeChat, start Moect, click Connect WeChat, or open decrypted backup or demo data. Select session preview, choose format, time range, optional ZIP/AES-256 settings, create export task, open result from task page. Chat database and parsing local; no server receives chat records. Media saved only when local cache, credentials and original files available. Moments uses local cache after manual browsing in WeChat, then refresh snapshot. Voice converted locally to WAV. Default exports under Documents Moect exports folder, configurable in settings; cache location, limit and snapshot cleanup configurable; upgrades retain config, tasks, snapshots and media key cache.",
+      "groups": [
+        "desktop-apps/chat-exporters"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:38:49Z"
+    },
+    {
+      "github_id": 1442373084,
+      "board_day": "2026-11-09",
+      "headline": "Polyfork is an index repository offering 3,930 free low-poly 3D models and 40 themed kits for three.js, games and the web. You would use it to load models as GLB meshes or programmable ES modules with adjustable knobs, without an account or key.",
+      "what_it_is": "This repository is an index of names, links and small kit covers for Polyfork, a catalogue of free low-poly 3D models for three.js, games and the web, with no model files stored here because models stay on the Polyfork site so links always get the latest version. Free models can be used in personal and commercial projects, changed however you like, and need no attribution, while mesh files in GLB, FBX, USD and OBJ are CC BY 4.0 and can be shared or re-hosted with each model's credit line, and the .mjs source and HD editions are not CC BY. You would browse kits and model types, search via the CLI or catalog.json, and fetch individual models for use in three.js, Unity, Godot, Blender or other GLB readers.",
+      "how": "Index only, generated from live catalogue. No model files in repo; links fetch latest version from Polyfork site. Models load as GLB mesh via GLTFLoader, or as ES module createAsset with knob arguments such as colorway, roof, season. Per-model pages list knobs and offer FBX, USD, OBJ. CLI searches and fetches one model at a time with search then add, supports --json, catalog.json lists every model with links, API needs no key for free models. Organisation: kits table with part counts, browse-by-type table, in-production kits list.",
+      "groups": [
+        "3d-graphics/3d-asset-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:18:35Z"
+    },
+    {
+      "github_id": 1444635695,
+      "board_day": "2026-11-16",
+      "headline": "Muse4AI is a free open-source desktop app that turns Muse accounts into named AI employees with identity, memory and skills and lets external agents brief and manage them. You would use it to run a small AI workforce from your own Muse accounts, with tasks, backups and agent access kept locally on your computer.",
+      "what_it_is": "Muse4AI is a free open-source desktop app, version 2.1.0-beta.2 in public beta, for Windows 10/11 with an experimental Linux x64 build, that creates lasting AI employee profiles on your own Muse accounts and assigns them coded tasks through a desktop interface, MCP, REST or command line. You would install it to brief employees such as scriptwriters or researchers by name, keep their identity, soul, memory, skills, task history and backups on your computer, and let agents such as Claude, ChatGPT, Cursor, Codex or n8n manage them. It is an independent research project not affiliated with Meta or Muse, not code-signed yet on Windows, and stated as not for commercial use.",
+      "how": "Agent asks in plain words over MCP, REST or CLI. Muse4AI briefs named employee on its bound Muse account. Muse does thinking under that account. Answer, files and task code saved locally. One employee uses one account at a time; one account serves at most one employee.\n\nProfiles stored as editable files: IDENTITY.md, SOUL.md, MEMORY.md, memory/ and skills/. Data and config in %APPDATA%\\MuseStudio on Windows or ~/.config/MuseStudio on Linux, with 30 latest backups kept. Per-agent keys enforce read, generate and staff permissions. Account switch backs up profile, writes to target account, reads back and compares, then records change. No relay server, no Muse4AI account, no telemetry except version check.",
+      "groups": [
+        "ai-agents/multi-agent-systems",
+        "mcp-tools/mcp-servers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:20:14Z"
+    },
+    {
+      "github_id": 1445100970,
+      "board_day": "2026-11-13",
+      "headline": "Atlas is a native, GPU-accelerated, local-first desktop file manager built with Rust and GPUI for Windows and Linux. You would use it to browse, search, preview, convert and organise files locally with tabs, split panes, archive browsing and cloud and NAS mounts, and the README describes it as faster than Windows Explorer on large folders and file operations.",
+      "what_it_is": "Atlas is a free and open source desktop file manager app for Windows 10 and 11 and Linux x86_64, with macOS planned, requiring no account, and an optional one-time Founding License that raises limits on panes, profiles, cloud connections, daily conversions and batch rename. It provides five views per pane, tabs with splits and session restore, indexed fuzzy search, offline conversion of images, video, audio and documents, archives browsed as folders, Quick Look preview, disk space treemap and cleanup, mounts for Google Drive, OneDrive, Dropbox, SMB, SFTP, FTP and WebDAV, password-locked vault folders, and Light, Dark, Nord, Dracula and Rose Pine themes.",
+      "how": "Built on native OS primitives: NtQueryDirectoryFile kernel enumeration, O(1) virtualized GPU rendering, seek-penalty-aware parallel CopyFile2, atomic NTFS metadata operations. Background indexed search service scans millions of paths, live previews inline. File operations support undo and redo, parallel copy and delete.\n\nCrates split work: atlas-model holds shared types, settings and state; atlas-core handles filesystem, search, preview, conversion, archives, cloud and network; atlas-ui holds GPUI views, overlays, drag and drop, themes and localization; atlas-win-space handles disk-space analysis and cleanup; atlas-search-service runs background search; extensions holds declarative and sidecar extensions for icons, thumbnails, Pandoc, Opus and cloud; vendor holds patched GPUI forks. Settings and remappable shortcuts live in app Settings, session state saves tabs, splits and paths for restore on relaunch. Build needs Rust with pinned toolchain via cargo, plus Visual Studio Build Tools on Windows or clang, Vulkan, X11/Wayland and related dev packages on Linux.",
+      "groups": [
+        "desktop-utils/file-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:25:40Z"
+    },
+    {
+      "github_id": 1450525814,
+      "board_day": "2026-11-21",
+      "headline": "Arke is a GPU-rendered file explorer for Windows 10 and 11 written in Rust and distributed as a single executable. You would use it to browse, search, and manage files across local drives, network shares, and archives while keeping the interface responsive on large folders and offline shares.",
+      "what_it_is": "Arke is a free and open source file explorer for Windows 10 and 11, available as x64 and ARM64 installer or portable single exe and via Scoop, with no telemetry, accounts, or ads and AGPL-3.0 license. You would install it to replace or supplement File Explorer for browsing many folders at once with tabs in a vertical sidebar, workspaces, split view with synced or compared panes, instant whole-computer search with type, size, and date filters and in-file search, file operations with pause, undo, redo, batch rename, and a collection shelf, and Quick Look previews for images, camera raw, PDF, Office, Markdown, code, archives, video, and audio. It also supports network shares, OneDrive status, phones, SFTP, experimental WebDAV, and zip, 7z, tar, and RAR archives, plus a customizable layout editor, themes, full keyboard access, and screen reader support checked with NVDA.",
+      "how": "Listing, sorting, thumbnails, search, file operations run off UI thread. Keeps file name index of local drives, current on open. Shell extensions run in separate process. Built on GPUI. crates/core mostly platform-independent; MFT index and shell integration Windows-specific.\n\nOptional search service and optional open-folders-in-Arke setting write registry, undone on removal or turn-off. Checks GitHub about hourly for new version, installs only files signed with own key. Log at %LOCALAPPDATA%\\Arke\\arke.log. Online only for update check, update download, and network locations user opens.",
+      "groups": [
+        "desktop-utils/file-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:24:48Z"
+    },
+    {
+      "github_id": 1456390453,
+      "board_day": "2026-11-26",
+      "headline": "Wickline is a free open-source charting platform and desktop app for live crypto, stocks, ETFs, indices, forex and futures on any timeframe. You would use it for multi-chart analysis with 100 built-in indicators, custom JavaScript indicators and strategies with backtesting, drawing tools, price alerts, screeners, heatmaps, option chains and paper trading without an account, API key or subscription.",
+      "what_it_is": "Wickline is a free open-source charting platform delivered as a desktop app for Windows, macOS and Linux, as a browser app via npm start, and optionally as a static website, for charting live crypto, stocks, ETFs, indices, forex and futures on any timeframe with 100 built-in indicators, custom JavaScript indicators and strategies with backtesting, drawing tools, price alerts, multi-chart layouts, screeners, heatmaps, option chains, news, calendars, bar replay and paper trading. The desktop app and npm start version need no account, API key or subscription and work out of the box, while running from source requires Node.js 22 or later and the optional static website version needs a visitor-supplied free Twelve Data key for stock history, with an optional free Alpaca key for older US stock history.",
+      "how": "Electron desktop app starts local server on 127.0.0.1 and opens window to static web app in public/ with no build step. Web app reads crypto history and live trades via WebSocket from Binance, Binance Futures, Coinbase, Bybit and OKX, plus Yahoo live stream for stocks and forex. Server, when present and detected via /api/health, relays Yahoo and Nasdaq for stock history, screeners, news and calendars and CoinMarketCap for crypto market cap and dominance; without server, website version uses Twelve Data with visitor key for stock history.\n\nCharts use TradingView Lightweight Charts. Custom scripts run isolated in Web Workers with 3-second limit, no network or storage, results checked before use. Backtest engine runs bar-by-bar in plain JavaScript in public/js/backtest.js. Settings, watchlists, drawings, scripts and alerts save locally in desktop profile or browser localStorage; downloaded history caches on disk, in ~/.wickline for npm start, with 2 GB default limit.",
+      "groups": [
+        "quant-finance/charting-and-ta",
+        "quant-finance/backtesting"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:48:45Z"
+    },
+    {
+      "github_id": 1460469810,
+      "board_day": "2026-11-19",
+      "headline": "BatteryHub is a Windows desktop app, formerly Wireless Battery, that shows battery levels for wireless mice, keyboards, headsets, controllers and earbuds on the taskbar or in tray icons. You would use it to check charging status and low-battery alerts without opening vendor software, with local battery history and per-device thresholds.",
+      "what_it_is": "BatteryHub is a free open-source Windows desktop app written in plain C++/Win32 with no runtime or background service, about 350 KB and about 2 MB RAM, installable per-user without administrator rights, with an experimental Linux build also described. It displays battery percentage, charging and asleep state for wireless mice, keyboards, headsets, controllers, earbuds and Bluetooth devices from many brands on the Windows taskbar or as tray icons, with low-battery notifications, battery history and a device dashboard stored locally. Version 1.1.0 renamed it from Wireless Battery while preserving settings, startup choice and history.",
+      "how": "Polls devices every 60 seconds, immediately on plug-in and wake. Per-vendor drivers query HID reports directly, plus Windows Bluetooth battery property, Fast Pair broadcasts, Phone Link file for phones, and bundled HeadsetControl helper for some headsets. Renders taskbar widget or tray icons with charging, asleep and low-battery states, tooltips, alerts and history viewer.\n\nSettings, device aliases and alert thresholds stored in HKCU Software\\WirelessBattery registry. History stored locally in LOCALAPPDATA WirelessBattery battery_history.tsv, sampled at most every 30 minutes, kept 30 days under about 2 MB. Writes status.json for status bars, deleted on exit. CLI supports --list, --json, --text, --dump, --demo and --quit.",
+      "groups": [
+        "desktop-utils/system-monitors",
+        "windows-ecosystem/windows-utilities"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:32:40Z"
+    },
+    {
+      "github_id": 1460814476,
+      "board_day": "2026-11-24",
+      "headline": "Open Artifacts is an open, agent-agnostic plugin, skill and local daemon system that lets coding agents create editable artifacts including slides, designs, whiteboards, sheets, dashboards, documents, motion films and web pages. You would use it to turn agent output into browser editors you can edit, comment on and export locally, then send comments back to the agent.",
+      "what_it_is": "It is a set of plugins for agent apps such as Claude Code, Codex, Cursor and Copilot, plus a standalone skill and CLI for other agents, requiring Node.js 22.18+ for plugin installation and running entirely on your machine with no account, upload or specific model or vendor required. You would install it to ask an agent for a deck, design, spreadsheet, dashboard, document or short animated film and then open the result in a real editor to fix, comment and export it, with model calls using your own API key or an agent app already on your computer and MCP connector tools only after you allow them. The README describes 0.23.0 as the first release under the Open Artifacts name, formerly baoyu-design.",
+      "how": "Agent writes plain folder of files marked per type, for example deck.json with slides HTML, canvas.json, sheet.json or doc.json. Local daemon serves folder on 127.0.0.1, wraps page in Shell frame, opens editor in browser.\n\nUser edits, comments, exports in formats per type. Send to agent returns comments to agent session via MCP tools Artifact, ArtifactData and ArtifactComments plus hooks. Artifacts and settings kept in project or ~/OpenArtifacts, configured via open-artifacts config.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "office-and-docs/artifact-editors"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:37:30Z"
+    },
+    {
+      "github_id": 1461522454,
+      "board_day": "2026-11-22",
+      "headline": "WinRust is a Rust-built Windows shell replacement suite that rebuilds the taskbar, File Explorer, file search and Task Manager as native Win32 programs. You would use it to replace Windows shell components with native alternatives the README describes as lighter and faster, plus optional debloat tools, with reversible changes and multiple bar styles.",
+      "what_it_is": "WinRust is an installer and plugin suite for Windows 10 and 11 x64 that replaces the taskbar, File Explorer, Windows Search and Task Manager with Rust Win32 programs, plus a file search launcher, Settings app, disk usage map, photo viewer and optional debloat and purge tools. You install WinRust.exe as administrator via Express or Custom mode, or use Try for 15 minutes without installing, and you can remove everything with Remove WinRust to restore original Windows values. The README warns the exe is not code-signed so SmartScreen will warn, a restore point is created before install, and testing on a spare machine or VM first is recommended, with Windows 98 and Windows 7 bar styles marked BETA.",
+      "how": "Installer plugin-launcher.exe embeds plugin exes listed in payload.txt. On install: saves original registry and service values, disables Windows Search service, hides stock taskbar, redirects taskmgr.exe, optionally makes rust-explorer shell. Plugins install in table order; one failure does not stop others. Uninstall restores saved values.\n\nrust-search queries NTFS MFT index across drives. topbar follows window events, draws bar, Start, notifications; reshell provides desktop hotkeys and restores bar if it dies. rust-explorer handles folders, copying, ZIP and 7z. Config in %ProgramData%\\WinRust\\style.txt and lang.txt. Log in %ProgramData%\\plugin-launcher\\install.log. WinRust-update scheduled task checks releases at boot and daily, verifies signed manifest, replaces only already installed files.",
+      "groups": [
+        "windows-ecosystem/win32-and-winui",
+        "windows-ecosystem/windows-utilities"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:40:41Z"
+    },
+    {
+      "github_id": 1462358670,
+      "board_day": "2026-11-30",
+      "headline": "Jeveration is inference code for a frozen vision-language model that generates a whole 512 x 512 image in a single forward pass. Use it for text-to-image, image-to-image tasks such as colorization and style transfer, and dense prediction of segmentation, depth and surface normals from one checkpoint.",
+      "what_it_is": "Jeveration is a repository containing inference code for a frozen vision-language model that returns a whole 512 x 512 image as one joint decision in a single forward pass, described as 78 ms for text-to-image on one NVIDIA H200. One checkpoint covers text-to-image, image-to-image including structure to image, colorization and style transfer, and dense prediction including segmentation, depth and surface normals. It requires Python 3.12 and a CUDA GPU, with 6.5 GB weights downloaded separately and additional models fetched from the Hugging Face Hub on first use, and the code and weights are released under Apache License 2.0.",
+      "how": "JeverationPipeline loads jeveration.pt with decoder512.pt and source_decoder512.pt, downloads Qwen3.5-4B backbone, TA-TiTok tokenizer and CLIP text tower from Hugging Face Hub on first use. Scripts generate.py, image_to_image.py and dense_predict.py plus Gradio app.py expose text-to-image, image-to-image and dense prediction, reading prompts and input images and writing 512 x 512 images or segmentation, depth and normal maps. Options passed on command line, listed via --help, seed controls reproducibility on same hardware and software.",
+      "groups": [
+        "image-gen/diffusion-engines",
+        "computer-vision/segmentation",
+        "computer-vision/depth-estimation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T20:16:41Z"
+    },
+    {
+      "github_id": 1464795219,
+      "board_day": "2026-11-24",
+      "headline": "This repository is an open-source collection of detection rules, hunting queries and indicators for agentic offensive frameworks that hand intrusions to AI agents. Security teams would use it to detect and hunt for those frameworks across Microsoft Sentinel, Splunk, Elastic, Suricata, Zeek and other platforms.",
+      "what_it_is": "It is a MIT-licensed detection content repository for security teams, covering dozens of agentic attack frameworks plus framework-agnostic AI agent behaviors and general intrusion steps, with decoy designs, more than 1,800 sourced indicators in a CSV, generated threat intelligence feeds, and a dated list of internet-exposed framework consoles. You would install its rules into your SIEM, IDS, network detection or WAF stack to alert on framework user agents, probe paths, command lines, model API traffic, MCP activity and reported infrastructure, and to run hunts in Microsoft Sentinel, Defender XDR, Splunk, Elastic, Amazon CloudWatch Logs and similar tools. The README describes the rules as experimental until they have run on your own data, written to alert first rather than block.",
+      "how": "Organised by framework folder, plus behaviors, general, decoys, iocs, feeds, exposure and deploy folders. Each framework folder holds README, hunts and rules in KQL, Sigma, Suricata, Zeek, YARA and STIX formats, and source-code-signals.md tracing each signal to code or a report. Indicators CSV acts as single source; feeds, Suricata address rules, Zeek intel, WAF rules and generated Sigma conversions are built from it.\n\nDeployment varies by platform: Sentinel template creates disabled analytics rules, hunting queries and AGENTIC_IOCs watchlist; Splunk app and Elastic import carry disabled rules needing index patterns pointed at own data; Suricata rules load via suricata-update or release files; Zeek package loads via zkg with server_nets set to own ranges; CloudWatch deployment takes own log groups. Rules name MITRE ATT&CK techniques and carry High, Medium or Low confidence for alert versus inline drop decisions.",
+      "groups": [
+        "threat-defence/siem-and-detection",
+        "threat-defence/threat-intel",
+        "threat-defence/ids-and-network-sec"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:42:33Z"
+    },
+    {
+      "github_id": 1465531278,
+      "board_day": "2026-11-23",
+      "headline": "sprite-stacking is an agent skill that turns four pixel art views into fake-3D sprites you can spin using Python, Pillow and NumPy. You would use it to make rotatable pixel art assets for games such as Godot, with the agent drawing the views itself when no image generator is available.",
+      "what_it_is": "sprite-stacking is an agent skill for creating fake-3D pixel art sprites from four orthographic views, intended for indie game assets and turntable previews. Install it with the skills CLI via npx on Node 22.20 or later, or copy skills/sprite-stacking into Claude Code, Codex, Cursor, OpenCode, Gemini CLI or Pi skills folders, and run it with Python 3 plus Pillow and NumPy. It is MIT licensed and adds four-view carving and an agent workflow to the long-standing sprite stacking technique.",
+      "how": "Reads one-row sheet: top, side, front, back orthographic views. Carves voxel volume: voxel survives only where all four views cover it. Cuts volume into flat slice strip, ground first. Renders each layer rotated, squashed for pitch, lifted 1 px.\n\nSlicer CLI reads views.png, writes slices.png, optional preview, normal-map strip, emissive mask strip and standalone HTML viewer. Viewer offers turntable, scene, slice scan, exploded and play modes, time-of-day lighting, weather effects and 16-direction baked PNG export. Configuration via CLI flags: --slices, --order, --round, --side-nose, --colours, --normals, --emissive. No daemon; runs per invocation.",
+      "groups": [
+        "3d-graphics/fake-3d-sprites"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-09T19:45:13Z"
+    }
+  ]
+}
