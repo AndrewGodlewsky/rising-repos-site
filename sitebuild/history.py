@@ -427,14 +427,7 @@ def history_file(
                 entry["best"] = best
         summary = summaries.get(row["github_id"]) if summaries else None
         if summary:
-            brief: dict[str, object] = {
-                "headline": summary["headline"],
-                "what_it_is": summary["what_it_is"],
-                "how": summary["how"],
-            }
-            if summary["groups"]:
-                brief["groups"] = list(summary["groups"])
-            entry["summary"] = brief
+            entry["summary"] = summary
         rows.append(entry)
     return {
         "formula": formula.VERSION,

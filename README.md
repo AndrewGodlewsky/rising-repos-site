@@ -142,8 +142,10 @@ What every page holds to, each checked by a test in `tests/`:
   where the page shows it: Jinja2's autoescaping is on for every template, and
   no template marks a value as safe. The language is also a row's `data-l` and
   an option of the language filter, each one attribute value or one option's
-  text. `history.json` holds a licence and an earlier name as JSON strings, and
-  the script writes every value it reads from the file as text
+  text. `history.json` holds a licence, an earlier name, and where
+  `site-data/summaries/` holds one, the repository's untrusted README summary
+  and resolved taxonomy group labels (AndrewGodlewsky/RisingRepos#374) as JSON
+  strings, and the script writes every value it reads from the file as text
   (`textContent`), into elements of a fixed set of tags. None of them is made
   a link. A row's name links to `https://github.com/<full_name>`, and the data
   contract lets `full_name` hold only letters, digits, `-`, `_`, `.`, and one
@@ -177,32 +179,36 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 6 December 2026, with formula
-  3's words in (#428), without `--noindex`, on `site-data/`: the heaviest board
-  day, 12 August 2026, is 525,954 bytes, 24,046 under the limit; the root is
-  339,943, History 94,080, Baseline 132,089, Languages 65,686, Search 63,333,
-  How it works 71,632, For agents 51,885, the heaviest month's page, November
-  2026's, 78,626 (#320), and the not-found page 50,592, each far under it. On
-  the board the size tests make up, 316 made-up rows, each description the
-  longest the contract allows (350 characters) and holding characters that
-  escaping lengthens, and each row's reason the longest the site writes for a
-  formula 3 row, 53 bytes, the heaviest page is 522,944 bytes, 27,056 under the
-  limit. Those rows are invented because no
-  published board is as long as the contract lets one be, and the test errs
-  heavy so that a change is judged by more than the boards there are. A gzipped
-  size measured on Windows reads about 2% lower than the workflow's.
+  2026 (#184). Measured by `sitework weigh` on 9 December 2026, with opened-row
+  summaries in (AndrewGodlewsky/RisingRepos#374), without `--noindex`, on
+  `site-data/`: the heaviest board day, 22 October 2026, is 461,670 bytes,
+  88,330 under the limit; the root is 373,474, History 94,546, Baseline
+  140,014, Languages 65,343, Search 62,775, How it works 71,311, For agents
+  51,756, the heaviest month's page, October 2026's, 79,183 (#320), and the
+  not-found page 50,454, each far under it. On the board the size tests make
+  up, 316 made-up rows, each description the longest the contract allows (350
+  characters) and holding characters that escaping lengthens, and each row's
+  reason the longest the site writes for a formula 3 row, 53 bytes, the
+  heaviest page is 522,876 bytes, 27,124 under the limit. Those rows are
+  invented because no published board is as long as the contract lets one be,
+  and the test errs heavy so that a change is judged by more than the boards
+  there are. A gzipped size measured on Windows reads about 2% lower than the
+  workflow's.
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  34,271 on a board with rows, with its filters and opened rows. What an opened
+  34,928 on a board with rows, with its filters and opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
-  and figure of it written by the build: 580,323 bytes, 83,088 gzipped, for the
-  longest history in `site-data/`, 20 August 2026, which a reader's first
+  and figure of it written by the build: 661,040 bytes, 79,661 gzipped, for the
+  longest history in `site-data/`, 22 October 2026, which a reader's first
   opening of a row fetches. The notes on the stylesheet and the scripts are
-  Jinja comments, which no page carries. Markup added to a board's row is added
-  once for every row, so measure before and after with `sitework weigh`. Past
-  about 500 real rows, a long board's later rows in a second file is the next
-  step.
+  Jinja comments, which no page carries; `compact_css` drops blank lines and
+  collapses extra leading indentation inside `<style>` while preserving
+  `@media` nesting, and scored non-empty boards omit the unused `.message` and
+  `.chart.plain` rules (AndrewGodlewsky/RisingRepos#374). Markup added to a
+  board's row is added once for every row, so measure before and after with
+  `sitework weigh`. Past about 500 real rows, a long board's later rows in a
+  second file is the next step.
   [RisingRepos#64](https://github.com/AndrewGodlewsky/RisingRepos/issues/64) is
   where the limits that a longer board meets are weighed.
 - **The root on the wire.** The site eval gives the root a budget of 100,000
@@ -215,10 +221,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 6 December
-  2026, with formula 3's rows (#428), it came to 152,421 bytes with the zlib-ng
-  that Python 3.14 uses on Windows, 2,579 under the budget, and a size measured
-  on Windows reads about
+  zlib that packed them, so a change measures it there (#120). On 9 December
+  2026, with opened-row summaries in (AndrewGodlewsky/RisingRepos#374), it came
+  to 152,452 bytes with the zlib-ng that Python 3.14 uses on Windows, 2,548
+  under the budget, and a size measured on Windows reads about
   2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its

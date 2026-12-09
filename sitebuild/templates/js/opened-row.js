@@ -33,18 +33,15 @@
   {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
      put into an address, of the query service's or of a README's card (P5, #242, #333). #}
   var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
-     the query service draws and the link it leads to the board day of the best rank. The page shows no picture of
-     the card, since a page takes images from data: alone, and no link to it: a board's links lead to each row's
-     repository on GitHub or to a page the build wrote, and only the live site answers the card's address (#333). #}
   {# Plain-text summary and canonical taxonomy groups for a repository, from history.json (AndrewGodlewsky/RisingRepos#374).
      Every field is untrusted text derived from a repository's README and is placed through make()/textContent alone
-     with no links created (P5, P6). #}
+     with no links created (P5, P6). Multi-paragraph `how` text splits on blank lines into separate paragraphs. #}
   function brief(s) {
     var box = make("div", "brief");
-    [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"], ["", s.how]].forEach(function (r) {
+    [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"]].forEach(function (r) {
       box.appendChild(make("p", r[0], r[1]));
     });
+    s.how.split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
     if (s.groups && s.groups.length) {
       var ul = make("ul", "brief-tags");
       ul.setAttribute("aria-label", "Groups");
@@ -53,6 +50,10 @@
     }
     return box;
   }
+  {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
+     the query service draws and the link it leads to the board day of the best rank. The page shows no picture of
+     the card, since a page takes images from data: alone, and no link to it: a board's links lead to each row's
+     repository on GitHub or to a page the build wrote, and only the live site answers the card's address (#333). #}
   function readmeCard(name) {
     var part = make("div", "readme");
     part.appendChild(make("p", "part-title", "A card for its README"));

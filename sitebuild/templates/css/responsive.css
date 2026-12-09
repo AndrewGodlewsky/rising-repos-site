@@ -70,7 +70,7 @@
   }
   .chart tbody tr { grid-template-areas: "rank repository growth own stars" ". description growth own language" ". why why why why"; }
   .chart tbody tr[data-l]::after { justify-self: end; align-self: start; margin-top: 2px; }
-{% if board.rows and "score" not in board.rows[0] %}
+{% if plain %}
   .chart.plain thead tr, .chart.plain tbody tr { grid-template-areas: "rank repository language language stars" ". description language language stars"; }
 {% endif %}
   .chart thead th { display: block; padding: 10px 0; color: var(--text-3); font-size: 13px; font-weight: 400; text-align: left; }

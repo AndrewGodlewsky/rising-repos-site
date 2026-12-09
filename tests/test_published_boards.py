@@ -897,19 +897,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 faults = []
                 for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
                     source = self.summaries.get(row["github_id"])
-                    if source is None:
-                        if "summary" in entry:
-                            faults.append((row["full_name"], "unexpected summary"))
-                        continue
-                    expected = {
-                        "headline": source["headline"],
-                        "what_it_is": source["what_it_is"],
-                        "how": source["how"],
-                    }
-                    if source["groups"]:
-                        expected["groups"] = list(source["groups"])
-                    if entry.get("summary") != expected:
-                        faults.append((row["full_name"], entry.get("summary"), expected))
+                    if entry.get("summary") != source:
+                        faults.append((row["full_name"], entry.get("summary"), source))
                 self.assertEqual(faults, [])
 
 

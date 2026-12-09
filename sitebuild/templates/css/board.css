@@ -94,7 +94,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
   border-top: 1px solid var(--line);
 }
 .chart tbody tr[data-l]::after { content: attr(data-l); grid-area: language; margin-top: 2px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: 12px; line-height: 1.4; }
-{% if board.rows and "score" not in board.rows[0] %}
+{% if plain %}
 .chart.plain tbody tr { grid-template-areas: "rank repository repository repository" ". description description description" ". language language stars"; }
 .chart.plain tbody tr::after { content: none; }
 {% endif %}

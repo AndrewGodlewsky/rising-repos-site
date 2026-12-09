@@ -67,14 +67,20 @@ class TheSummaryContract(BuildTest):
 
         spoon = by_name["octocat/Spoon-Knife"]["summary"]
         self.assertIn("practising fork and pull-request workflows", spoon["headline"])
+        self.assertIn("trying out GitHub forks, branches, and pull requests", spoon["what_it_is"])
+        self.assertIn("clone your fork locally", spoon["how"])
         self.assertEqual(spoon["groups"], ["Git Tools > Git TUIs", "Education > Coding Tutorials"])
 
         markup = by_name["rising-repos-example/markup-in-description"]["summary"]
         self.assertIn('<script>alert("rr")</script>', markup["headline"])
+        self.assertIn("<img src=x onerror=alert(1)>", markup["what_it_is"])
+        self.assertIn('<script>alert("how")</script>', markup["how"])
         self.assertEqual(markup["groups"], ["API Tools > API Clients"])
 
         utf8 = by_name["rising-repos-example/text-beyond-ascii"]["summary"]
         self.assertIn("日本語", utf8["headline"])
+        self.assertIn("UTF-8 text beyond ASCII", utf8["what_it_is"])
+        self.assertIn("Build from source with Cargo", utf8["how"])
         self.assertNotIn("groups", utf8)
 
         self.assertNotIn("summary", by_name["octocat/Hello-World"])
@@ -161,6 +167,12 @@ class OpenedRowSummaries(BuildTest):
     def test_opened_rows_render_summary_groups_plain_text_markup_and_omit_none_fit_or_missing(self):
         """Verifies plain-text rendering of untrusted summary HTML, resolved group pills, none_fit omission,
         absent-summary omission, and zero horizontal overflow on phone (390 px) and desktop (1440 px)."""
+        # Mutate the copied fixture's Spoon-Knife `how` into two paragraphs so browser checks cover `\n\n` splitting.
+        shard = read_json(self.data / "summaries" / "months" / "2026-11" / "summaries.json")
+        shard["summaries"][0]["how"] = (
+            "Fork the repository on GitHub and clone it locally.\n\nMake a small edit and open a pull request."
+        )
+        write_json(self.data / "summaries" / "months" / "2026-11" / "summaries.json", shard)
         self.build_pages()
         with served(self.out) as site, chrome() as browser:
             for width in (PHONE, DESKTOP):
@@ -170,30 +182,39 @@ class OpenedRowSummaries(BuildTest):
                     page.goto(site, wait_until="load")
                     page.evaluate("document.fonts.ready.then(() => true)")
 
-                    # 1. Row with summary + two canonical groups.
+                    # 1. Row with summary, multi-paragraph `how`, and two canonical groups.
                     spoon = self.open_row_named(page, "octocat/Spoon-Knife")
                     brief = spoon.locator(".op .brief")
                     self.assertEqual(brief.count(), 1)
+                    self.assertEqual(brief.locator(".part-title").all_text_contents(), ["Summary", "How it works"])
                     self.assertIn(
                         "practising fork and pull-request workflows", brief.locator(".brief-head").text_content()
                     )
+                    paragraphs = brief.locator("p:not(.part-title):not(.brief-head)").all_text_contents()
+                    self.assertEqual(len(paragraphs), 3)
+                    self.assertIn("trying out GitHub forks, branches, and pull requests", paragraphs[0])
+                    self.assertEqual(paragraphs[1], "Fork the repository on GitHub and clone it locally.")
+                    self.assertEqual(paragraphs[2], "Make a small edit and open a pull request.")
                     self.assertEqual(
                         brief.locator(".brief-tags li").all_text_contents(),
                         ["Git Tools > Git TUIs", "Education > Coding Tutorials"],
                     )
                     self.assertEqual(brief.locator("a").count(), 0)
 
-                    # 2. Row with hostile HTML/JS markup renders verbatim as text with zero injected elements or links.
+                    # 2. Row with hostile HTML/JS markup in headline, what_it_is, and how renders verbatim as text.
                     markup = self.open_row_named(page, "rising-repos-example/markup-in-description")
                     m_brief = markup.locator(".op .brief")
+                    self.assertEqual(m_brief.locator(".part-title").all_text_contents(), ["Summary", "How it works"])
                     self.assertIn('<script>alert("rr")</script>', m_brief.locator(".brief-head").text_content())
                     self.assertIn("<img src=x onerror=alert(1)>", m_brief.text_content())
+                    self.assertIn('<script>alert("how")</script>', m_brief.text_content())
                     self.assertEqual(m_brief.locator("script, img, b, a").count(), 0)
 
                     # 3. Row with none_fit renders UTF-8 summary and omits group list completely.
                     utf8 = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
                     u_brief = utf8.locator(".op .brief")
                     self.assertIn("日本語", u_brief.locator(".brief-head").text_content())
+                    self.assertIn("Build from source with Cargo", u_brief.text_content())
                     self.assertEqual(u_brief.locator(".brief-tags").count(), 0)
                     self.assertEqual(u_brief.locator("ul, li").count(), 0)
 

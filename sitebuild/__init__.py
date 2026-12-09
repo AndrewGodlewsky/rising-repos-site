@@ -235,25 +235,14 @@ def font_faces() -> Markup:
 
 TAG = re.compile(r"<[a-z][^<>]*>")
 BARE = re.compile(r'(\s[a-z][a-z-]*)="([A-Za-z0-9_.:-]+)"(?!/)')  # not before "/>", which would join the value
-STYLE = re.compile(r"(<style>)(.*?)(</style>)", re.DOTALL)
 
 
-def compact_css(page: str) -> str:
-    """Drop blank lines and collapse multi-space indentation inside `<style>` to one space, preserving `@media`
-    nesting, spacing inside declarations, `<script>`, and `<body>` (AndrewGodlewsky/RisingRepos#374)."""
-    head, sep, body = page.partition("<body>")
-    compact = STYLE.sub(
-        lambda m: (
-            m.group(1)
-            + "\n".join(
-                (" " if line[:1].isspace() else "") + line.strip() for line in m.group(2).splitlines() if line.strip()
-            )
-            + m.group(3)
-        ),
-        head,
-        count=1,
+def compact_css(text: str) -> Markup:
+    """Drop blank lines and collapse multi-space indentation in rendered CSS to one space, preserving `@media`
+    nesting and spacing inside declarations (AndrewGodlewsky/RisingRepos#374)."""
+    return Markup(
+        "\n".join((" " if line[:1].isspace() else "") + line.strip() for line in text.splitlines() if line.strip())
     )
-    return compact + sep + body
 
 
 def unquoted(page: str) -> str:
@@ -315,6 +304,7 @@ def _render_environment() -> Environment:
         own_pace=own_pace,
         baseline_figure=lambda value: figure(value, 2),
         script_hash=lambda text: script_hash(str(text)),
+        compact_css=compact_css,
     )
     return templates
 
@@ -359,7 +349,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     }
     for path, page in pages.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
-        (out / path).write_text(compact_css(unquoted(page)), encoding="utf-8", newline="\n")
+        (out / path).write_text(unquoted(page), encoding="utf-8", newline="\n")
     shutil.copytree(STATIC, out / "static")
     # Each board day's share image, which a link's card shows, and its history of its rows, which its expanded rows
     # fetch on first opening. Share images are drawn in parallel because Pillow releases the GIL while encoding PNGs

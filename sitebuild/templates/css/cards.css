@@ -25,7 +25,7 @@
 :root[data-layout=cards] .chart > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 :root[data-layout=cards] .chart > tbody > tr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "rank language language" "repository repository repository" "description description description" "growth own stars" "why why why"; column-gap: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 :root[data-layout=cards] .chart > tbody > tr::after { content: attr(data-l); grid-area: language; justify-self: end; margin-top: 0; margin-right: 32px; padding-left: 12px; min-width: 0; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 13px; line-height: 1.6; white-space: nowrap; }
-{% if board.rows and "score" not in board.rows[0] %}
+{% if plain %}
 :root[data-layout=cards] .chart.plain > tbody > tr { grid-template-areas: "rank rank rank" "repository repository repository" "description description description" "language language stars"; }
 :root[data-layout=cards] .chart.plain > tbody > tr::after { content: none; }
 {% endif %}

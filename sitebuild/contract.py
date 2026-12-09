@@ -88,51 +88,59 @@ def summaries(data: Path) -> dict[int, dict]:
     group_paths = _check_taxonomy(taxonomy_path, taxonomy)
 
     summaries_schema = data / "contract" / "summaries.schema.json"
-    validate_shard = _validator(summaries_schema) if (shard_paths or summaries_schema.exists()) else None
+    if not shard_paths:
+        if summaries_schema.exists():
+            _validator(summaries_schema)
+        return {}
+    validate_shard = _validator(summaries_schema)
     found: dict[int, dict] = {}
     for shard_path in shard_paths:
-        assert validate_shard is not None
         shard = _read(shard_path, validate_shard)
-        month = shard_path.parent.name
-        if shard["month"] != month:
-            raise DataError(f"{shard_path} holds month {shard['month']}, and its folder is {month}")
-        previous_id: int | None = None
-        for item in shard["summaries"]:
-            github_id = item["github_id"]
-            if previous_id is not None and github_id <= previous_id:
-                raise DataError(f"{shard_path} lists github_id {github_id} after {previous_id}: must ascend")
-            previous_id = github_id
-            if github_id in found:
-                raise DataError(f"{shard_path} lists github_id {github_id} more than once across monthly shards")
-            try:
-                date.fromisoformat(item["board_day"])
-            except ValueError:
-                raise DataError(f"{shard_path} gives {item['board_day']!r}, which is not a date") from None
-            if item["board_day"][:7] != month:
-                raise DataError(f"{shard_path} gives board_day {item['board_day']}, outside month {month}")
-            try:
-                datetime.fromisoformat(item["summarised_at"])
-            except ValueError:
-                raise DataError(f"{shard_path} gives {item['summarised_at']!r}, which is not a timestamp") from None
-            raw_groups = item["groups"]
-            if len(set(raw_groups)) != len(raw_groups):
-                raise DataError(f"{shard_path} gives duplicate group ids for github_id {github_id}")
-            if raw_groups == [NONE_FIT]:
-                resolved: list[str] = []
-            elif NONE_FIT in raw_groups:
-                raise DataError(f"{shard_path} mixes none_fit with other groups for github_id {github_id}")
-            else:
-                unknown = [gid for gid in raw_groups if gid not in group_paths]
-                if unknown:
-                    raise DataError(f"{shard_path} names unknown group {unknown[0]!r} for github_id {github_id}")
-                resolved = [group_paths[gid] for gid in raw_groups]
-            found[github_id] = {
-                "headline": item["headline"],
-                "what_it_is": item["what_it_is"],
-                "how": item["how"],
-                "groups": resolved,
-            }
+        _check_shard(shard_path, shard, group_paths, found)
     return found
+
+
+def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: dict[int, dict]) -> None:
+    """Verify cross-field invariants on one monthly summary shard and store history-ready entries into `found`."""
+    month = path.parent.name
+    if shard["month"] != month:
+        raise DataError(f"{path} holds month {shard['month']}, and its folder is {month}")
+    previous_id: int | None = None
+    for item in shard["summaries"]:
+        github_id = item["github_id"]
+        if previous_id is not None and github_id <= previous_id:
+            raise DataError(f"{path} lists github_id {github_id} after {previous_id}: must ascend")
+        previous_id = github_id
+        if github_id in found:
+            raise DataError(f"{path} lists github_id {github_id} more than once across monthly shards")
+        try:
+            date.fromisoformat(item["board_day"])
+        except ValueError:
+            raise DataError(f"{path} gives {item['board_day']!r}, which is not a date") from None
+        if item["board_day"][:7] != month:
+            raise DataError(f"{path} gives board_day {item['board_day']}, outside month {month}")
+        try:
+            datetime.fromisoformat(item["summarised_at"])
+        except ValueError:
+            raise DataError(f"{path} gives {item['summarised_at']!r}, which is not a timestamp") from None
+        raw_groups = item["groups"]
+        if raw_groups == [NONE_FIT]:
+            resolved: list[str] = []
+        elif NONE_FIT in raw_groups:
+            raise DataError(f"{path} mixes none_fit with other groups for github_id {github_id}")
+        else:
+            unknown = [gid for gid in raw_groups if gid not in group_paths]
+            if unknown:
+                raise DataError(f"{path} names unknown group {unknown[0]!r} for github_id {github_id}")
+            resolved = [group_paths[gid] for gid in raw_groups]
+        entry: dict[str, object] = {
+            "headline": item["headline"],
+            "what_it_is": item["what_it_is"],
+            "how": item["how"],
+        }
+        if resolved:
+            entry["groups"] = resolved
+        found[github_id] = entry
 
 
 def _check_taxonomy(path: Path, taxonomy: dict) -> dict[str, str]:
