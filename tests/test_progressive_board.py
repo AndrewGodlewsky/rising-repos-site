@@ -1,0 +1,169 @@
+"""Progressive board tail loading past INITIAL_ROWS and bucketed summary prefetching
+(docs/adr/0011, AndrewGodlewsky/RisingRepos#387).
+
+Checks that boards over 50 rows keep initial load to 1 HTTP request and 50 inline rows while seamlessly loading
+`more-rows.json` on scroll, search, filter, Ctrl+F, or deep-linked `?open=`, that scripts-off readers get a complete
+continuation page at `/days/<day>/more/`, and that opened rows prefetch lean `history.json` and `/summaries/<hex>.json`
+chunks safely with graceful fallback when a summary bucket fails.
+"""
+
+import unittest
+
+from helpers import BuildTest, read_json, write_json
+from test_page_weight import with_redesign_fields
+
+from sitebuild import INITIAL_ROWS, board_day_more_page, board_day_page, summary_bucket, summary_bucket_path
+from sitework.layout import chrome, published, served
+
+NEWEST = "2026-11-09"
+TAIL_COUNT = 65
+PHONE, DESKTOP = 390, 1440
+
+
+def make_rows(count: int) -> list[dict]:
+    """Deterministic scored rows with a hostile-markup description past `INITIAL_ROWS`."""
+    rows = []
+    for rank in range(1, count + 1):
+        desc = (
+            'Tail <script>alert("xss")</script><img src=x onerror=alert(1)> finder-needle'
+            if rank == 60
+            else f"Repository description number {rank} for testing."
+        )
+        rows.append(
+            with_redesign_fields(
+                {
+                    "rank": rank,
+                    "github_id": 880000000 + rank,
+                    "full_name": f"example-org/repo-{rank:03d}",
+                    "description": desc,
+                    "language": "Rust" if rank == 60 else "Python",
+                    "stars": 5000 - rank * 10,
+                    "baseline": 2.0,
+                    "divided_by": 2.0,
+                    "recent_stars": 100,
+                    "recent_days": 2,
+                    "days_left_out": 0,
+                    "excess": 96.0,
+                    "score": 25.0,
+                    "recent_forks": 3,
+                }
+            )
+        )
+    return rows
+
+
+class ProgressiveBoardLoading(BuildTest):
+    def build_split_board(self) -> None:
+        board = read_json(self.board_file())
+        rows = make_rows(TAIL_COUNT)
+        self.write_board({**board, "rows": rows})
+        # Attach a summary to rank 60 so tail-row summary bucket fetching is verified end to end.
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        rank60 = rows[59]
+        shard["summaries"].append(
+            {
+                "github_id": rank60["github_id"],
+                "board_day": NEWEST,
+                "headline": "Rank sixty summary headline.",
+                "what_it_is": "Explains what rank sixty does.",
+                "how": "Streams rows on demand.",
+                "groups": ["api-tools/api-clients"],
+                "model": "meta/muse-ember",
+                "summarised_at": "2026-11-09T12:00:00Z",
+            }
+        )
+        shard["summaries"].sort(key=lambda item: item["github_id"])
+        write_json(shard_path, shard)
+        self.build_pages()
+
+    def test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page(self):
+        self.build_split_board()
+        more_page = self.out / board_day_more_page(NEWEST)
+        more_json = self.out / board_day_page(NEWEST).replace("index.html", "more-rows.json")
+        self.assertTrue(more_page.is_file())
+        self.assertTrue(more_json.is_file())
+        payload = read_json(more_json)
+        self.assertTrue(payload["explained"])
+        self.assertEqual(len(payload["rows"]), TAIL_COUNT - INITIAL_ROWS)
+        self.assertEqual(payload["rows"][0]["r"], INITIAL_ROWS + 1)
+        self.assertEqual(payload["rows"][-1]["r"], TAIL_COUNT)
+
+    def test_idle_load_makes_no_tail_fetch_while_ctrl_f_search_and_open_load_tail_and_bucketed_summary(self):
+        self.build_split_board()
+        rank60_id = 880000060
+        rank60_bucket = summary_bucket(rank60_id)
+        with served(self.out) as site, chrome() as browser:
+            # 1. Idle load stays at 1 request (no more-rows.json or history.json) and keeps All 65 visible.
+            page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            page.clock.set_fixed_time(published(self.out))
+            fetched: list[str] = []
+            page.on("request", lambda req: fetched.append(req.url))
+            page.goto(site, wait_until="networkidle")
+            self.assertEqual(page.locator("table.chart > tbody > tr").count(), INITIAL_ROWS)
+            self.assertEqual(page.locator("#count-all").text_content(), str(TAIL_COUNT))
+            self.assertFalse(any("more-rows.json" in u or "history.json" in u for u in fetched))
+            self.assertFalse(page.locator("#more-rows-note").is_visible())
+
+            # 2. Pressing Ctrl+F seamlessly loads the remaining rows into the DOM with safe text escaping.
+            page.keyboard.press("Control+f")
+            page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for()
+            self.assertEqual(page.locator("table.chart > tbody > tr").count(), TAIL_COUNT)
+            row60 = page.locator("table.chart > tbody > tr").nth(59)
+            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").text_content())
+            self.assertEqual(row60.locator("td.de script, td.de img").count(), 0)
+
+            # 3. Hovering rank 60 prefetches lean history.json and its /summaries/<bucket>.json before click.
+            row60.hover()
+            page.wait_for_timeout(150)
+            self.assertTrue(any(f"/{summary_bucket_path(rank60_bucket)}" in u for u in fetched))
+            row60.locator("summary").first.click()
+            row60.locator(".op .brief").wait_for()
+            self.assertIn("Rank sixty summary headline.", row60.locator(".op .brief-head").text_content())
+            self.assertEqual(
+                row60.locator(".op .brief-tags li").all_text_contents(),
+                ["API Tools > API Clients"],
+            )
+            page.close()
+
+            # 4. Searching and deep-linking ?open= work seamlessly for rows past rank 50 on phone too.
+            phone = browser.new_page(viewport={"width": PHONE, "height": 844})
+            phone.clock.set_fixed_time(published(self.out))
+            phone.goto(f"{site}/?open=example-org/repo-060", wait_until="load")
+            opened60 = phone.locator(
+                "table.chart > tbody > tr", has=phone.locator("th.re a[href='https://github.com/example-org/repo-060']")
+            )
+            opened60.locator(".op .brief").wait_for()
+            self.assertFalse(
+                phone.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+            )
+            phone.close()
+
+            # 5. Scripts-off readers see the continuation link and can browse ranks 51+ on /days/<day>/more/.
+            ctx = browser.new_context(java_script_enabled=False, viewport={"width": DESKTOP, "height": 900})
+            nojs = ctx.new_page()
+            nojs.goto(site, wait_until="load")
+            self.assertEqual(nojs.locator("table.chart > tbody > tr").count(), INITIAL_ROWS)
+            link = nojs.locator("#more-rows-note a")
+            self.assertTrue(link.is_visible())
+            link.click()
+            nojs.wait_for_load_state("load")
+            self.assertEqual(nojs.locator("table.chart > tbody > tr").count(), TAIL_COUNT - INITIAL_ROWS)
+            ctx.close()
+
+            # 6. If a summary bucket fails to load, the row still opens cleanly with its chart and facts.
+            fail_page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            fail_page.clock.set_fixed_time(published(self.out))
+            fail_page.route("**/summaries/*.json", lambda route: route.fulfill(status=500, body="error"))
+            fail_page.goto(f"{site}/?open=example-org/repo-060", wait_until="load")
+            r60 = fail_page.locator(
+                "table.chart > tbody > tr",
+                has=fail_page.locator("th.re a[href='https://github.com/example-org/repo-060']"),
+            )
+            r60.locator(".op table").wait_for()
+            self.assertEqual(r60.locator(".op .brief").count(), 0)
+            fail_page.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -14,9 +14,16 @@ demand or linked plainly for readers with scripts off (#246, RisingRepos#64).
 
 ## Status
 
-Not yet in force. Recorded on 28 November 2026 in #246 as the planned next step
-once real boards approach the 550,000-byte page cap raised in #184. Until that
-threshold is reached, every board stays a single HTML document.
+Accepted and in force since 9 December 2026 (AndrewGodlewsky/RisingRepos#387),
+with the split threshold set at `INITIAL_ROWS = 50` so that the initial root
+page stays light and well under the 100,000-byte live transfer limit on boards
+of any length. Boards of 50 rows or fewer remain single-document HTML pages.
+Longer boards render ranks 1–50 inline, write ranks 51+ into a sibling
+`more-rows.json` fetched on first user interaction (`scroll`, `pointerdown`,
+`touchstart`, `keydown` including `Ctrl+F`, or filter/search focus) plus a
+scripts-off continuation page at `/days/<day>/more/`, and keep repository
+summaries out of `history.json` in shared `/summaries/<hex>.json` buckets
+prefetched on row hover, touch, or focus.
 
 ## Considered options
 
@@ -46,6 +53,8 @@ threshold is reached, every board stays a single HTML document.
 
 - tests/test_page_weight.py::PageWeight::test_each_page_of_the_largest_board_published_is_within_the_size_limit
 - tests/test_page_weight.py::PageWeight::test_a_long_boards_root_stays_within_its_transfer_budget_once_gzipped
+- tests/test_progressive_board.py::ProgressiveBoardLoading::test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page
+- tests/test_progressive_board.py::ProgressiveBoardLoading::test_idle_load_makes_no_tail_fetch_while_ctrl_f_search_and_open_load_tail_and_bucketed_summary
 - tests/test_sitework_weigh.py::TheWeights::test_the_report_counts_built_files_against_the_deployment_cap_and_total_bytes
 
 ## Reopen when

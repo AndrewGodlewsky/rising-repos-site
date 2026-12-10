@@ -26,8 +26,9 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% endif %}
 
 {# The board: a toolbar of filters, then the ranked list #}
-{% if filtering %}
+{% if board_table %}
 .board { margin-top: 24px; }
+{% if filtering %}
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
 {# On a phone the band buttons wrapped as words do, and the last fell alone onto a line of its own (#32). So the group
@@ -79,6 +80,12 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .filtered-none { padding: 24px 0; color: var(--text-2); border-top: 1px solid var(--line); }
 {# Its one button, which clears the view (#33): the filter's own control, with the edge of a field that can be pressed. #}
 .filtered-none button { margin-top: 12px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
+.more-link { margin: 16px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+:root[data-js] .more-link:not(.more-failed) { display: none; }
+{% endif %}
+{% if template == "board-more.html" %}
+.more-back { margin: 0 0 16px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+{% endif %}
 {# The ranked list. A table, whose parts name their roles, because a phone stacks each row's cells. A closed row is
    two lines and a line of figures on a phone, and two lines on a desktop: its name, and its description cut to one
    line. Its chevron, under the rank, opens it on everything else. #}
@@ -112,12 +119,12 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
 {# A repository's name: the owner and its slash muted, and the name underlined in the quiet line, which takes the
    link's colour under the pointer. A Search result's name is drawn from these same rules, so that the two cannot
    drift apart again (#383). #}
-{% if filtering or template == "search.html" %}
+{% if board_table or template == "search.html" %}
 .ow { color: var(--text-2); font-size: 14px; }
 .nm { font-size: 16px; font-weight: 500; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; transition: text-decoration-color 150ms var(--ease); }
-{{ ".re a" if filtering else "a.search-name" }}:hover .nm { text-decoration-color: currentColor; }
+{{ ".re a" if board_table else "a.search-name" }}:hover .nm { text-decoration-color: currentColor; }
 {% endif %}
-{% if filtering %}
+{% if board_table %}
 .re a:visited, .re a:visited .ow { color: var(--text-3); }
 {% endif %}
 {# The mark that the name leaves the site, in a new tab (#30): the type's upwards arrow, turned to point up and right,
@@ -129,14 +136,14 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
    mark sets the link's own type again, as it had when the link drew it. #}
-{% if filtering or template in ("month.html", "search.html") %}
-{% set end = ".nm span" if filtering else ".standings th .end" if template == "month.html" else "a.search-name" %}
+{% if board_table or template in ("month.html", "search.html") %}
+{% set end = ".nm span" if board_table else ".standings th .end" if template == "month.html" else "a.search-name" %}
 {% if template != "search.html" %}
 {{ end }} { white-space: nowrap; }
 {% endif %}
-{{ end }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if filtering %} font: 400 15px/1.4 var(--sans);{% endif %} }
+{{ end }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if board_table %} font: 400 15px/1.4 var(--sans);{% endif %} }
 {% endif %}
-{% if filtering %}
+{% if board_table %}
 .re .new { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--new-soft); color: var(--new); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }
 {# The count the "Most often" order sorts a row by, "on 8 of 14 boards" (#186): the New mark's size and shape, but
    neutral, in the second ink inside a quiet line, since amber is New's alone. The script makes it, and the table's

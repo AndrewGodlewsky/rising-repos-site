@@ -148,9 +148,11 @@ class TheHistoryFile(BuildTest):
             sorted(set(re.findall(r'make\("([a-z0-9]+)"', script))),
             [
                 "a",
+                "b",
                 "button",
                 "caption",
                 "dd",
+                "details",
                 "div",
                 "dl",
                 "dt",
@@ -160,9 +162,11 @@ class TheHistoryFile(BuildTest):
                 "p",
                 "pre",
                 "span",
+                "summary",
                 "table",
                 "td",
                 "th",
+                "tr",
                 "ul",
             ],
         )

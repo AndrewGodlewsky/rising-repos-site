@@ -204,16 +204,25 @@ class WhatTheSitePromises(Scenario):
         the first limit is held at the 316 rows, and the second at the 713. The two limits are in limits.json, where
         the keeper moves them and says why, and the owner can always move them (#261)."""
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        newest = made_up.NEWEST.isoformat()
         largest = the_site.built(folder / "largest", made_up.largest_board())
-        self.assertEqual((largest / "index.html").read_bytes().count(b"https://github.com/"), made_up.LARGEST_BOARD)
+        largest_inline = (largest / "index.html").read_bytes().count(b'href="https://github.com/')
+        largest_more = (
+            (largest / "days" / newest / "more" / "index.html").read_bytes().count(b'href="https://github.com/')
+        )
+        self.assertEqual(largest_inline + largest_more, made_up.LARGEST_BOARD)
         for which, site in (("the made-up site", self.site.pages), ("the largest board", largest)):
             pages = sorted(site.rglob("*.html"))
             self.assertGreater(len(pages), 4)
             for page in pages:
                 with self.subTest(which, page=page.relative_to(site).as_posix()):
                     self.assertLessEqual(page.stat().st_size, PAGE_LIMIT)
-        root = (the_site.built(folder / "long", made_up.long_board()) / "index.html").read_bytes()
-        self.assertEqual(root.count(b"https://github.com/"), made_up.LONG_BOARD)
+        long_site = the_site.built(folder / "long", made_up.long_board())
+        root = (long_site / "index.html").read_bytes()
+        long_more = (
+            (long_site / "days" / newest / "more" / "index.html").read_bytes().count(b'href="https://github.com/')
+        )
+        self.assertEqual(root.count(b'href="https://github.com/') + long_more, made_up.LONG_BOARD)
         self.assertLess(len(gzip.compress(root, compresslevel=6, mtime=0)), WIRE_LIMIT)
 
     def test_a_newest_board_that_is_26_hours_old_says_so_and_after_a_week_the_boards_are_not_shown(self):

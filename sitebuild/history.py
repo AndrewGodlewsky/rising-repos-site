@@ -8,14 +8,17 @@ from typing import NamedTuple
 from sitebuild.formatting import (
     day_name,
     figure,
+    gain_class,
     gained,
     licence_label,
+    own_pace,
     per_day,
     per_day_class,
     short_date,
     signed,
 )
 from sitebuild.formulas import formula_of
+from sitebuild.paths import INITIAL_ROWS, summary_bucket
 
 HISTORY_WINDOW = 30
 """How many board days the expanded row's chart covers, its own board included."""
@@ -425,9 +428,8 @@ def history_file(
             best = biggest_day(row, days[-1])
             if best:
                 entry["best"] = best
-        summary = summaries.get(row["github_id"]) if summaries else None
-        if summary:
-            entry["summary"] = summary
+        if summaries and row["github_id"] in summaries:
+            entry["br"] = [summary_bucket(row["github_id"]), str(row["github_id"])]
         rows.append(entry)
     return {
         "formula": formula.VERSION,
@@ -435,6 +437,53 @@ def history_file(
         "dates": [[short_date(day), day_name(day)] for day in days],
         "rows": rows,
     }
+
+
+def summary_buckets(summaries: Mapping[int, dict]) -> dict[str, dict[str, dict]]:
+    """Partition repository summaries into deterministic hex-keyed buckets so each repository's summary is written
+    once under `/summaries/<bucket>.json` instead of duplicated into every board day's `history.json`
+    (AndrewGodlewsky/RisingRepos#387)."""
+    buckets: dict[str, dict[str, dict]] = {}
+    for github_id in sorted(summaries):
+        bucket = summary_bucket(github_id)
+        buckets.setdefault(bucket, {})[str(github_id)] = summaries[github_id]
+    return dict(sorted(buckets.items()))
+
+
+def more_rows_file(boards: list[dict], history: History, number: int) -> dict:
+    """Pre-worded tail rows past `INITIAL_ROWS` for `days/<board day>/more-rows.json`, fetched on first user
+    interaction so initial board HTML stays fast while search, filters, sort, and scrolling cover the full board
+    (docs/adr/0011, AndrewGodlewsky/RisingRepos#387). Every figure is worded here so the script writes text alone
+    (P5, P6)."""
+    board = boards[number]
+    board_rows = board["rows"]
+    explained = bool(board_rows) and "score" in board_rows[0]
+    gains = bool(board_rows) and "gained_1_day" in board_rows[0]
+    formula = formula_of(board)
+    marks = history.rows(number)["marks"]
+    tail = []
+    for row, mark in zip(board_rows[INITIAL_ROWS:], marks[INITIAL_ROWS:], strict=True):
+        item: dict[str, object] = {
+            "r": row["rank"],
+            "n": row["full_name"],
+            "d": row.get("description") or "",
+            "l": row.get("language") or "",
+            "o": mark["on"],
+            "s": f"{row['stars']:,}",
+        }
+        if mark["status"] == "new":
+            item["nw"] = 1
+        if explained:
+            pace = own_pace(row, formula)
+            item["g"] = gained(row) if gains else per_day(row)
+            item["gc"] = (f"g{gain_class(row.get('gained_1_day'))}" if gains else per_day_class(row)).strip()
+            item["ps"] = pace["style"]
+            if pace["multiple"]:
+                item["pm"] = pace["multiple"]
+            item["pt"] = pace["text"]
+            item["rs"] = formula.why(row)["line"]
+        tail.append(item)
+    return {"explained": explained, "rows": tail}
 
 
 def calendar(boards: list[dict], history: History) -> list[dict]:

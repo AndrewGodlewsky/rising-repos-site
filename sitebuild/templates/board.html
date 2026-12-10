@@ -122,12 +122,12 @@
 {% set explained = "score" in board.rows[0] %}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
-<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
 <thead role="rowgroup">
 <tr role="row"><th scope="col" role="columnheader" class="rk">Rank</th><th scope="col" role="columnheader" class="re">Repository</th><th scope="col" role="columnheader" class="de sr">Description</th>{% if explained %}<th scope="col" role="columnheader" class="wy sr">More: why it is on the board</th>{% endif %}{% if not explained %}<th scope="col" role="columnheader" class="language">Language</th>{% endif %}{% if explained %}{% if gains %}<th scope="col" role="columnheader" class="gr">Stars gained<span class="sub"> on the board day</span></th>{% else %}<th scope="col" role="columnheader" class="gr">Stars a day<span class="sub"> over the last 2 days</span></th>{% endif %}<th scope="col" role="columnheader" class="pc">Against its own pace<span class="sub"> {{ formula.PACE_SUBHEADING }}</span></th>{% endif %}<th scope="col" role="columnheader" class="st">Total stars</th></tr>
 </thead>
 <tbody role="rowgroup">
-{% for row in board.rows %}
+{% for row in board.rows[:initial_rows] %}
 {% set owner, _, name = row.full_name.partition("/") %}
 {% set mark = history.marks[loop.index0] %}
 <tr role="row" data-o="{{ mark.on }}"{% if explained and row.language %} data-l="{{ row.language }}"{% endif %}>
@@ -163,6 +163,9 @@
 {% endfor %}
 </tbody>
 </table>
+{% if more_page_address %}
+<p class="more-link" id="more-rows-note">Showing the top {{ initial_rows }} of {{ board.rows|length }} repositories. <a href="{{ more_page_address }}">View repositories {{ initial_rows + 1 }}–{{ board.rows|length }}</a>.</p>
+{% endif %}
 {# When the view leaves no row: the script names what is chosen in the line, and its button clears the view (#33). #}
 <div class="filtered-none" id="none-shown" hidden><p>No repository on this board matches the search and filters.</p><button type="button">Clear search and filters</button></div>
 {% else %}

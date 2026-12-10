@@ -81,6 +81,7 @@ REGISTER: dict[str, dict[str, str]] = {
         "index.html": "llms.txt: Boards as text",
         "days/index.html": "llms.txt: Boards as text",
         "days/{board_day}/index.html": "llms.txt: Boards as text",
+        "days/{board_day}/more/index.html": "llms.txt: Boards as text",
         "months/{month}/index.html": "llms.txt: Boards as text",
         "search/index.html": "llms.txt: Search every repository",
         "how-it-works/index.html": "llms.txt: More",

@@ -137,8 +137,11 @@ which refuses a file fetched from the site's own address too,
 `tests/test_build.py::TheBuild::test_each_pages_theme_colour_is_its_background_in_each_scheme_and_its_icon_is_inside_it`,
 and the site eval's limit on `requests`, on the live root.
 
-**P3. A page is whole with scripts off.** The board lists every row, a row
-opens on its reason, and no control shows that would do nothing
+**P3. A page is whole with scripts off.** A board of up to 50 rows lists every
+row inline, a longer board lists ranks 1–50 inline and links ranks 51+ on its
+continuation page (`days/<board day>/more/`,
+[0011](docs/adr/0011-boards-over-500-rows-split-their-later-rows-into-a-second-file.md)),
+a row opens on its reason, and no control shows that would do nothing
 ([0003](docs/adr/0003-the-pages-are-static-and-whole-without-their-script.md)).
 A control that needs the script is one the stylesheet shows only once the
 script has marked the page. A change to a board is looked at with scripts off

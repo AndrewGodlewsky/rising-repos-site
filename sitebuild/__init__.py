@@ -81,17 +81,21 @@ from sitebuild.history import (
     held_bands,
     history_file,
     month_words,
+    more_rows_file,
+    summary_buckets,
 )
 from sitebuild.paths import (
     BASELINE,
     BASELINE_NAME,
     BOARD,
     BOARD_DAY,
+    BOARD_DAY_MORE,
     DATA,
     DAYS,
     DESCRIBED_FORMULA,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    INITIAL_ROWS,
     LANGUAGES,
     MONTH,
     NOT_FOUND,
@@ -100,12 +104,17 @@ from sitebuild.paths import (
     SHARE_IMAGE,
     SITE,
     STATIC,
+    SUMMARY_BUCKETS,
     TEMPLATES,
     address,
+    board_day_more_page,
     board_day_page,
     day_address,
     month_address,
     month_page,
+    more_address,
+    summary_bucket,
+    summary_bucket_path,
 )
 
 __all__ = [
@@ -114,6 +123,7 @@ __all__ = [
     "BASELINE_NAME",
     "BOARD",
     "BOARD_DAY",
+    "BOARD_DAY_MORE",
     "DATA",
     "DAYS",
     "DESCRIBED_FORMULA",
@@ -122,6 +132,7 @@ __all__ = [
     "FOR_AGENTS",
     "HISTORY_WINDOW",
     "HOW_IT_WORKS",
+    "INITIAL_ROWS",
     "LANGUAGES",
     "MADE_LATE",
     "MINUS",
@@ -135,6 +146,7 @@ __all__ = [
     "SHARE_IMAGE",
     "SITE",
     "STATIC",
+    "SUMMARY_BUCKETS",
     "TEMPLATES",
     "TOP",
     "WEEKDAYS",
@@ -147,6 +159,7 @@ __all__ = [
     "bands_of",
     "before_words",
     "biggest_day",
+    "board_day_more_page",
     "board_day_page",
     "build",
     "calendar",
@@ -176,6 +189,8 @@ __all__ = [
     "month_name",
     "month_page",
     "month_words",
+    "more_address",
+    "more_rows_file",
     "new_means",
     "own_pace",
     "pace_chart",
@@ -189,6 +204,9 @@ __all__ = [
     "short_date",
     "signed",
     "star_run",
+    "summary_bucket",
+    "summary_bucket_path",
+    "summary_buckets",
     "times",
     "took",
     "unquoted",
@@ -335,6 +353,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "baseline_address": address(BASELINE),
         "baseline_name": BASELINE_NAME,
         "top": TOP,
+        "initial_rows": INITIAL_ROWS,
         "font_faces": font_faces(),
         "newest_month": found[0].month if found else None,
     }
@@ -365,10 +384,21 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
             list(pool.map(write_share, planned))
     for number, board in enumerate(boards):
         if board["rows"]:
-            (out / board_day_page(board["board_day"])).with_name("history.json").write_text(
+            day_dir = (out / board_day_page(board["board_day"])).parent
+            (day_dir / "history.json").write_text(
                 json.dumps(history_file(boards, history, number, summaries=repo_summaries), separators=(",", ":")),
                 encoding="utf-8",
             )
+            if len(board["rows"]) > INITIAL_ROWS:
+                (day_dir / "more-rows.json").write_text(
+                    json.dumps(more_rows_file(boards, history, number), separators=(",", ":")),
+                    encoding="utf-8",
+                )
+    if repo_summaries:
+        for bucket, payload in summary_buckets(repo_summaries).items():
+            target = out / summary_bucket_path(bucket)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     # What crawlers and feed readers read: the sitemap, robots.txt (#170), and the Atom feed (#243).
     (out / "sitemap.xml").write_text(crawl.sitemap(boards, found), encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(crawl.robots(noindex=noindex), encoding="utf-8", newline="\n")
@@ -400,7 +430,7 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     sitemap lists it, so it names itself and keeps a place in search indexes of its own, while each board day's page
     keeps its own for good (#313). A board day's page names its own share image, and every other page the newest
     board day's."""
-    day = context["board"]["board_day"] if page in (BOARD, BOARD_DAY) else newest["board_day"]
+    day = context["board"]["board_day"] if page in (BOARD, BOARD_DAY, BOARD_DAY_MORE) else newest["board_day"]
     own = {NOT_FOUND: None}.get(page, address(written))
     return {
         "canonical": own and SITE + own,
@@ -414,7 +444,10 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
     `found` is each month that is over, newest first, which History links and which has a page of its own."""
     yield BOARD, BOARD, _beside(boards, 0, history)
     for number, board in enumerate(boards):
-        yield board_day_page(board["board_day"]), BOARD_DAY, _beside(boards, number, history)
+        context = _beside(boards, number, history)
+        yield board_day_page(board["board_day"]), BOARD_DAY, context
+        if len(board["rows"]) > INITIAL_ROWS:
+            yield board_day_more_page(board["board_day"]), BOARD_DAY_MORE, context
     cal = calendar(boards, history)
     yield (
         DAYS,
@@ -521,6 +554,10 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "before": boards[number + 1] if number + 1 < len(boards) else None,
         "after": boards[number - 1] if number > 0 else None,
         "history_address": day_address(board["board_day"]) + "history.json",
+        "more_rows_address": (
+            day_address(board["board_day"]) + "more-rows.json" if len(board["rows"]) > INITIAL_ROWS else None
+        ),
+        "more_page_address": more_address(board["board_day"]) if len(board["rows"]) > INITIAL_ROWS else None,
         "languages": sorted({row["language"] for row in board["rows"] if row.get("language")}, key=str.casefold),
         "history": history.rows(number),
         "bands": bands,

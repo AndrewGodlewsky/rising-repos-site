@@ -53,6 +53,12 @@
     };
   });
   var body = table.tBodies[0];
+  var moreUrl = table.getAttribute("data-more");
+  var moreNote = document.getElementById("more-rows-note");
+  var totalRows = Number((document.getElementById("count-all") || {}).textContent) || rows.length;
+  var initialNew = (document.getElementById("count-new") || {}).textContent || "";
+  var tailLoaded = !moreUrl;
+  var tailPromise = null;
   {# How many boards the "Most often" order counted, which the build writes on the table: 14, or fewer on the site's
      first board days (#186). #}
   var boardsCounted = Number(table.getAttribute("data-w"));
@@ -94,8 +100,14 @@
     {# The buttons say what the search and the other filters leave: with Rust chosen, the Rust rows and the new ones. #}
     var countAll = document.getElementById("count-all");
     var countNew = document.getElementById("count-new");
-    if (countAll) countAll.textContent = all;
-    if (countNew) countNew.textContent = fresh;
+    var unfiltered = !kind && band === "" && !language.value && !kept && !words.length;
+    if (!tailLoaded && unfiltered) {
+      if (countAll) countAll.textContent = totalRows;
+      if (countNew) countNew.textContent = initialNew;
+    } else {
+      if (countAll) countAll.textContent = all;
+      if (countNew) countNew.textContent = fresh;
+    }
     {# In the "Most often" order each row says the count it is sorted by, after its name and its New mark (#186). The
        counts are made the first time the order is chosen, for every row, so that a row a filter shows later has its
        own, and the table's class shows them in that order alone. The space keeps the count a word apart. #}
@@ -122,7 +134,9 @@
       body.appendChild(fragment);
     }
     {# Said to a screen reader only: the buttons carry the counts on the screen. #}
-    shown.textContent = (count === rows.length ? "All " + count + " shown" : count + " of " + rows.length + " shown") +
+    var shownTotal = !tailLoaded && unfiltered ? totalRows : rows.length;
+    var shownCount = !tailLoaded && unfiltered ? totalRows : count;
+    shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
       (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     if (none) {
       none.hidden = count > 0;
@@ -216,6 +230,7 @@
       button.addEventListener("click", function () {
         set(button.getAttribute(name));
         press(buttons, name, button.getAttribute(name));
+        ensureMore();
         apply();
         write(true);
       });
@@ -225,10 +240,10 @@
   group(bandButtons, "data-band", function (value) { band = value; });
   {# A search starts a new entry in the history, and its typing then refines that entry. #}
   [q, bar].forEach(function (box) {
-    if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); apply(); write(started); });
+    if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); ensureMore(); apply(); write(started); });
   });
-  language.addEventListener("change", function () { apply(); write(true); });
-  if (age) age.addEventListener("change", function () { apply(); write(true); });
+  language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+  if (age) age.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   {# Show any age, in the line that names the age chosen (#418): the board again at any age, with the rest of the view
      kept, as a new entry in the history, as a change of the menu is. The button hides with its line, so the keyboard
      goes to the menu it reset. #}
@@ -251,8 +266,140 @@
       write(false);
     });
   });
-  sort.addEventListener("change", function () { apply(); write(true); });
-  window.addEventListener("popstate", function () { read(); apply(); openFromQuery(false); });
+  sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+  window.addEventListener("popstate", function () { read(); if (needsTail()) ensureMore(); apply(); openFromQuery(false); });
+  {# Build a tail row element from pre-worded more-rows.json data using textContent alone (P5, P6,
+     AndrewGodlewsky/RisingRepos#387). #}
+  function buildTailRow(item, index, explained) {
+    var tr = role(make("tr"), "row");
+    tr.setAttribute("data-o", String(item.o || 0));
+    if (explained && item.l) tr.setAttribute("data-l", item.l);
+    tr.appendChild(role(make("td", "rk", String(item.r)), "cell"));
+    var th = role(make("th", "re"), "rowheader");
+    th.scope = "row";
+    var slash = item.n.indexOf("/");
+    var owner = slash >= 0 ? item.n.slice(0, slash) : "";
+    var repo = slash >= 0 ? item.n.slice(slash + 1) : item.n;
+    var link = make("a");
+    if (NAME.test(item.n)) link.href = "https://github.com/" + item.n;
+    link.target = "_blank";
+    link.title = "Opens on GitHub";
+    link.appendChild(make("span", "ow", owner + "/"));
+    var nm = make("span", "nm", repo.slice(0, -3));
+    nm.appendChild(make("span", "", repo.slice(-3)));
+    link.appendChild(nm);
+    th.appendChild(link);
+    if (item.nw) {
+      th.appendChild(document.createTextNode(" "));
+      th.appendChild(make("b", "new", "New"));
+    }
+    if (countsMade) {
+      th.appendChild(document.createTextNode(" "));
+      th.appendChild(make("span", "often",
+        "on " + (item.o || 0) + " of " + boardsCounted + (boardsCounted === 1 ? " board" : " boards")));
+    }
+    tr.appendChild(th);
+    var de = role(make("td", item.d ? "de" : "de none", item.d || "No description"), "cell");
+    if (item.d) de.dir = "auto";
+    tr.appendChild(de);
+    var daily = -Infinity;
+    if (explained) {
+      var wy = role(make("td", "wy"), "cell");
+      var details = make("details");
+      var summary = make("summary");
+      summary.appendChild(make("span", "sr", "More on " + item.n));
+      details.appendChild(summary);
+      var op = make("div", "op");
+      var rs = make("div", "rs");
+      rs.appendChild(make("p", "ln", item.rs));
+      op.appendChild(rs);
+      details.appendChild(op);
+      wy.appendChild(details);
+      tr.appendChild(wy);
+      var gr = role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell");
+      tr.appendChild(gr);
+      var parsed = parseFloat(String(item.g).replace(/[+,]/g, "").replace("−", "-"));
+      if (!isNaN(parsed)) daily = parsed;
+      var pc = role(make("td", "pc"), "cell");
+      if (item.ps) {
+        item.ps.split(";").forEach(function (part) {
+          var pair = part.split(":");
+          if (pair.length === 2 && /^--[a-z]$/.test(pair[0]) && /^-?[0-9.]+$/.test(pair[1])) {
+            pc.style.setProperty(pair[0], pair[1]);
+          }
+        });
+      }
+      if (item.pm) pc.setAttribute("data-m", item.pm);
+      pc.appendChild(make("span", "sr", item.pt));
+      tr.appendChild(pc);
+    } else {
+      tr.appendChild(role(make("td", "language", item.l), "cell"));
+    }
+    tr.appendChild(role(make("td", "st", item.s), "cell"));
+    var stars = Number(String(item.s).replace(/\D/g, ""));
+    return {
+      element: tr,
+      index: index,
+      name: item.n,
+      band: String(bandOf(stars)),
+      language: item.l,
+      age: ages.charAt(index),
+      text: (item.n + " " + item.d).toLowerCase(),
+      stars: stars,
+      daily: daily,
+      often: Number(item.o) || 0,
+      fresh: !!item.nw
+    };
+  }
+  function needsTail() {
+    return !!(kind || band !== "" || language.value || (age && age.value) || sort.value !== "rank" || q.value.trim());
+  }
+  var disarmMore = null;
+  function ensureMore() {
+    if (tailLoaded) return Promise.resolve();
+    if (disarmMore) { disarmMore(); disarmMore = null; }
+    if (!tailPromise) {
+      tailPromise = fetch(table.getAttribute("data-more"), { credentials: "same-origin" }).then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      }).then(function (payload) {
+        var fragment = document.createDocumentFragment();
+        var start = rows.length;
+        (payload.rows || []).forEach(function (item, offset) {
+          var built = buildTailRow(item, start + offset, !!payload.explained);
+          rows.push(built);
+          fragment.appendChild(built.element);
+        });
+        body.appendChild(fragment);
+        tailLoaded = true;
+        if (moreNote) moreNote.classList.remove("more-failed");
+        if (currentOrder !== "rank") currentOrder = "";
+        apply();
+        if (!openedName) openFromQuery(true);
+      }, function () {
+        tailPromise = null;
+        if (moreNote) moreNote.classList.add("more-failed");
+      });
+    }
+    return tailPromise;
+  }
+  function armMore() {
+    if (tailLoaded) return;
+    function kick() { ensureMore(); }
+    var controls = [q, bar, language, age, sort, kinds, bands].filter(Boolean);
+    window.addEventListener("scroll", kick, { passive: true });
+    document.addEventListener("pointerdown", kick, { passive: true });
+    document.addEventListener("touchstart", kick, { passive: true });
+    document.addEventListener("keydown", kick);
+    controls.forEach(function (el) { el.addEventListener("focusin", kick); });
+    disarmMore = function () {
+      window.removeEventListener("scroll", kick);
+      document.removeEventListener("pointerdown", kick);
+      document.removeEventListener("touchstart", kick);
+      document.removeEventListener("keydown", kick);
+      controls.forEach(function (el) { el.removeEventListener("focusin", kick); });
+    };
+  }
   {# Keyboard shortcuts for the board (#240): / focuses the visible search box, Escape clears or leaves it,
      and [ / ] step to the board day before or after. Ignored while typing in a control or with a modifier held. #}
   document.addEventListener("keydown", function (event) {

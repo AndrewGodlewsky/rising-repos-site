@@ -1,5 +1,9 @@
-  {# An opened row's history, from the board day's history.json, fetched once on first opening. #}
+  {# An opened row's history, from the board day's history.json, fetched once on first hover/touch or opening, and
+     its repository summary from /summaries/<bucket>.json (AndrewGodlewsky/RisingRepos#387). #}
   var history = null;
+  var summaryCache = {};
+  var BUCKET = /^[0-9a-f]{2}$/;
+  var REPO_ID = /^\d+$/;
   function load() {
     if (!history) {
       history = fetch(table.getAttribute("data-history"), { credentials: "same-origin" }).then(function (response) {
@@ -9,6 +13,29 @@
       history.catch(function () { history = null; });
     }
     return history;
+  }
+  function loadSummary(br) {
+    if (!br || !BUCKET.test(br[0]) || !REPO_ID.test(br[1])) return Promise.resolve(null);
+    var bucket = br[0], id = br[1];
+    if (!summaryCache[bucket]) {
+      summaryCache[bucket] = fetch("/summaries/" + bucket + ".json", { credentials: "same-origin" }).then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      });
+      summaryCache[bucket].catch(function () { delete summaryCache[bucket]; });
+    }
+    return summaryCache[bucket].then(function (payload) { return (payload && payload[id]) || null; }, function () { return null; });
+  }
+  var lastPrefetchTr = null;
+  function prefetchRow(tr) {
+    if (!tr || tr === lastPrefetchTr) return;
+    lastPrefetchTr = tr;
+    var row = rows.filter(function (r) { return r.element === tr; })[0];
+    if (!row) return;
+    load().then(function (data) {
+      var entry = data && data.rows && data.rows[row.index];
+      if (entry && entry.br) loadSummary(entry.br);
+    }, function () { if (lastPrefetchTr === tr) lastPrefetchTr = null; });
   }
   {# Every word and figure an opened row shows comes worded in the file, as the board words the same ones
      (sitebuild/__init__.py's history_file): the script places them, and keeps numbers only for the lines it draws. #}
@@ -266,7 +293,7 @@
     return box;
   }
 
-  function draw(row, data, opened) {
+  function draw(row, data, opened, summary) {
     var entry = data.rows[row.index];
     var days = data.days, dates = data.dates;
     var on = entry.on;
@@ -290,7 +317,7 @@
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
-    if (entry.summary) opened.appendChild(brief(entry.summary));
+    if (summary) opened.appendChild(brief(summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers. #}
@@ -435,10 +462,13 @@
     var row = rows.filter(function (r) { return r.element.contains(details); })[0];
     var opened = details.querySelector(".op");
     load().then(function (data) {
-      var stale = opened.querySelector(".more-wait");
-      if (stale) opened.removeChild(stale);
-      draw(row, data, opened);
-      details.setAttribute("data-drawn", "1");
+      var entry = data.rows[row.index];
+      return (entry && entry.br ? loadSummary(entry.br) : Promise.resolve(null)).then(function (summary) {
+        var stale = opened.querySelector(".more-wait");
+        if (stale) opened.removeChild(stale);
+        draw(row, data, opened, summary);
+        details.setAttribute("data-drawn", "1");
+      });
     }, function () {
       if (!opened.querySelector(".more-wait")) {
         opened.appendChild(make("p", "more-wait", "The rest of this row could not be loaded."));
@@ -449,6 +479,20 @@
       if (shown) reveal(details);
     });
   }
+  {# Warm up lean history.json and this row's small summary bucket on hover, focus, or touch intent so clicking opens
+     with minimal wait (AndrewGodlewsky/RisingRepos#387). #}
+  body.addEventListener("pointerenter", function (event) {
+    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+    if (tr) prefetchRow(tr);
+  }, true);
+  body.addEventListener("focusin", function (event) {
+    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+    if (tr) prefetchRow(tr);
+  });
+  body.addEventListener("touchstart", function (event) {
+    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+    if (tr) prefetchRow(tr);
+  }, { passive: true });
   body.addEventListener("click", function (event) {
     var summary = event.target.closest("td.wy summary");
     if (!summary) return;
@@ -492,12 +536,13 @@
      ignore any unknown or hidden value (P22, #238). #}
   function openFromQuery(scroll) {
     var wanted = (new URLSearchParams(location.search).get("open") || "").trim().toLowerCase();
-    if (!wanted) return;
+    if (!wanted) return false;
     var match = rows.filter(function (r) { return r.name.toLowerCase() === wanted; })[0];
-    if (!match || match.element.hidden) return;
+    if (!match || match.element.hidden) return false;
     var details = match.element.querySelector("td.wy details");
-    if (!details) return;
+    if (!details) return false;
     open(details);
     if (scroll) match.element.scrollIntoView({ block: "center" });
+    return true;
   }
   table.classList.add("clickable");

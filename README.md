@@ -64,7 +64,10 @@ design note). The build writes these pages, which `PAGES` in
 | `/` | The newest board day's board |
 | `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories |
 | `/days/<board day>/` | Each board day's board, the newest included, so that a board day keeps one address |
-| `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on the first opening |
+| `/days/<board day>/more/` | Continuation page listing ranks 51+ in static HTML for scripts-off readers on boards longer than 50 rows (AndrewGodlewsky/RisingRepos#387) |
+| `/days/<board day>/more-rows.json` | Pre-worded ranks 51+ for boards longer than 50 rows, fetched seamlessly on first user interaction (`scroll`, pointer, search/filter, or `Ctrl+F`) |
+| `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on hover or first opening, with compact `br` pointers to summary buckets |
+| `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
@@ -142,10 +145,12 @@ What every page holds to, each checked by a test in `tests/`:
   where the page shows it: Jinja2's autoescaping is on for every template, and
   no template marks a value as safe. The language is also a row's `data-l` and
   an option of the language filter, each one attribute value or one option's
-  text. `history.json` holds a licence, an earlier name, and where
-  `site-data/summaries/` holds one, the repository's untrusted README summary
-  and resolved taxonomy group labels (AndrewGodlewsky/RisingRepos#374) as JSON
-  strings, and the script writes every value it reads from the file as text
+  text. `history.json` holds a licence and an earlier name as JSON strings,
+  `more-rows.json` holds pre-worded tail rows past rank 50, and where
+  `site-data/summaries/` holds summaries, `/summaries/<hex>.json` buckets hold
+  each repository's untrusted README summary and resolved taxonomy group labels
+  (AndrewGodlewsky/RisingRepos#374, AndrewGodlewsky/RisingRepos#387) as JSON
+  strings. The script writes every value it reads from those files as text
   (`textContent`), into elements of a fixed set of tags. None of them is made
   a link. A row's name links to `https://github.com/<full_name>`, and the data
   contract lets `full_name` hold only letters, digits, `-`, `_`, `.`, and one
@@ -163,11 +168,13 @@ What every page holds to, each checked by a test in `tests/`:
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   forbids every request but the page itself, and on a board with rows, a
-  fetch from the site's own address, for `history.json`. No page lets scripts
+  same-origin fetch for `more-rows.json`, `history.json`, `/summaries/<hex>.json`,
+  or `/api/repo/`. No page lets scripts
   run through `'unsafe-inline'`, and no element has an event-handler
-  attribute. With scripts turned off a page is whole: the board lists every
-  row, a row opens on its reason line, and no control shows that would do
-  nothing.
+  attribute. With scripts turned off a page is whole: boards up to 50 rows list
+  every row inline, longer boards list ranks 1–50 inline and link their
+  continuation page at `/days/<board day>/more/`, a row opens on its reason
+  line, and no control shows that would do nothing.
 - **Nothing from another site.** The page requests nothing from another
   address. Its type is inside it: the four faces are `data:` addresses in its
   stylesheet, so no font file is fetched or published. Its styles, its script,
@@ -179,17 +186,19 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 9 December 2026, with opened-row
-  summaries in (AndrewGodlewsky/RisingRepos#374), without `--noindex`, on
-  `site-data/`: the heaviest board day, 22 October 2026, is 461,670 bytes,
-  88,330 under the limit; the root is 373,474, History 94,546, Baseline
-  140,014, Languages 65,343, Search 62,775, How it works 71,311, For agents
-  51,756, the heaviest month's page, October 2026's, 79,183 (#320), and the
-  not-found page 50,454, each far under it. On the board the size tests make
-  up, 316 made-up rows, each description the longest the contract allows (350
-  characters) and holding characters that escaping lengthens, and each row's
-  reason the longest the site writes for a formula 3 row, 53 bytes, the
-  heaviest page is 522,876 bytes, 27,124 under the limit. Those rows are
+  2026 (#184). Measured by `sitework weigh` on 9 December 2026, with
+  progressive tail loading past 50 rows and bucketed summaries in
+  (AndrewGodlewsky/RisingRepos#387), without `--noindex`, on `site-data/`: the
+  root is 165,089 bytes (down from 424,200), the heaviest board day is 167,289
+  bytes, the heaviest continuation page (`/days/2026-10-22/more/`) is 372,123
+  bytes, History 94,805, Baseline 153,625, Languages 65,306, Search 62,797, How
+  it works 71,311, For agents 51,756, the heaviest month's page, October
+  2026's, 79,183 (#320), and the not-found page 50,455, each far under it. On
+  the board the size tests make up, 316 made-up rows, each description the
+  longest the contract allows (350 characters) and holding characters that
+  escaping lengthens, and each row's reason the longest the site writes for a
+  formula 3 row, 53 bytes, the heaviest page is 413,044 bytes, 136,956 under
+  the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -222,10 +231,12 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 9 December
-  2026, with opened-row summaries in (AndrewGodlewsky/RisingRepos#374), it came
-  to 152,452 bytes with the zlib-ng that Python 3.14 uses on Windows, 2,548
-  under the budget, and a size measured on Windows reads about
-  2% lower than the workflow's, which packs with zlib 1.3.1. Each invented row
+  2026, with progressive tail loading past 50 rows in
+  (AndrewGodlewsky/RisingRepos#387), it came to 57,318 bytes with the zlib-ng
+  that Python 3.14 uses on Windows (down from 152,452), 97,682 under the
+  budget, and the real root came to 58,214 bytes (down from 102,354). A size
+  measured on Windows reads about 2% lower than the workflow's, which packs
+  with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
   numbers are drawn to the spread of formula 3's rows to 29 November 2026,
@@ -1320,8 +1331,9 @@ against the schema shipped with it before it writes a page:
   `contract/summaries.schema.json`, checks cross-field invariants (sorted unique
   ids, valid dates within each shard's month, canonical group ids or `none_fit`
   alone), resolves canonical group ids to their taxonomy paths, and attaches
-  each repository's summary to `days/<board day>/history.json` as untrusted
-  plain text.
+  each repository's summary once into a shared `/summaries/<hex>.json` bucket
+  (up to 256 buckets total) and stores only a compact `br` bucket reference in
+  `days/<board day>/history.json` (AndrewGodlewsky/RisingRepos#387).
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`

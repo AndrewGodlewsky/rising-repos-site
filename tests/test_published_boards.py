@@ -51,16 +51,21 @@ from sitebuild import (
     DAYS,
     FOR_AGENTS,
     HOW_IT_WORKS,
+    INITIAL_ROWS,
     LANGUAGES,
     MINUS,
     NOT_FOUND,
     SEARCH,
     WINDOW,
     address,
+    board_day_more_page,
     board_day_page,
     day_address,
     day_name,
     repositories,
+    summary_bucket,
+    summary_bucket_path,
+    summary_buckets,
 )
 from sitebuild.agent_copy import BOARD_JSON
 from sitebuild.contract import boards as published_boards
@@ -226,21 +231,47 @@ class EveryPublishedBoard(unittest.TestCase):
         }
         cls.boards = published_boards(DATA)
         cls.summaries = published_summaries(DATA)
+        cls.summary_buckets = (
+            {bucket: read_json(cls.out / summary_bucket_path(bucket)) for bucket in summary_buckets(cls.summaries)}
+            if cls.summaries
+            else {}
+        )
         cls.shows = {BOARD: cls.boards[0], **{board_day_page(board["board_day"]): board for board in cls.boards}}
+        cls.more_shows = {
+            board_day_more_page(board["board_day"]): board for board in cls.boards if len(board["rows"]) > INITIAL_ROWS
+        }
         cls.histories = {
             board["board_day"]: read_json(cls.out / history_file(board["board_day"]))
             for board in cls.boards
             if board["rows"]
+        }
+        cls.more_rows = {
+            board["board_day"]: read_json(
+                cls.out / board_day_page(board["board_day"]).replace("index.html", "more-rows.json")
+            )
+            for board in cls.boards
+            if len(board["rows"]) > INITIAL_ROWS
         }
 
     def with_rows(self) -> list[tuple[str, dict]]:
         """Each page that shows a board with rows, and that board."""
         return [(path, board) for path, board in self.shows.items() if board["rows"]]
 
+    def all_row_lines(self, path: str, board: dict) -> list[Element]:
+        """All `<tr>` elements of `board`, combining the leading inline rows and any continuation page rows."""
+        inline = self.pages[path].rows()
+        if len(board["rows"]) <= INITIAL_ROWS:
+            return inline
+        self.assertEqual(len(inline), INITIAL_ROWS, path)
+        more_lines = self.pages[board_day_more_page(board["board_day"])].rows()
+        self.assertEqual(len(self.more_rows[board["board_day"]]["rows"]), len(board["rows"]) - INITIAL_ROWS)
+        return inline + more_lines
+
     def rows(self, path: str, board: dict) -> list[Row]:
-        """The rows of `board` as the page at `path` shows them, each with its row in the file and its entry in the
-        board day's history. A page or a history that holds another number of rows than the file fails here."""
-        lines, opened = self.pages[path].rows(), self.histories[board["board_day"]]["rows"]
+        """The rows of `board` as the page at `path` (and its continuation page when split) shows them, each with its
+        row in the file and its entry in the board day's history. A page or a history that holds another number of
+        rows than the file fails here."""
+        lines, opened = self.all_row_lines(path, board), self.histories[board["board_day"]]["rows"]
         self.assertEqual((len(lines), len(opened)), (len(board["rows"]), len(board["rows"])))
         return [
             Row(filed, line, cells(line), entry)
@@ -304,8 +335,11 @@ class EveryPublishedBoard(unittest.TestCase):
             board_day_page(day).replace("index.html", name) for day in days for name in ("board.md", "board.json")
         ]
         expected += [board_day_page(day) for day in days]
+        expected += [board_day_more_page(day) for day in self.more_rows]
+        expected += [board_day_page(day).replace("index.html", "more-rows.json") for day in self.more_rows]
         expected += [board_day_page(day).replace("index.html", "share.png") for day in days]
         expected += [history_file(day) for day in self.histories]
+        expected += [summary_bucket_path(bucket) for bucket in self.summary_buckets]
         # Each month that is over by the newest board day has its page, and its text and JSON beside it (#320).
         over = [month for month in {day[:7] for day in days} if days[0] >= month_end(month)]
         expected += [f"months/{month}/{name}" for month in over for name in ("index.html", "month.md", "month.json")]
@@ -355,13 +389,18 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 asked = [href.split("?", 1)[0] for href, _ in page.links() if not href.startswith(GITHUB)]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
+                asked += [table.attrs["data-more"] for table in page.all("table") if "data-more" in table.attrs]
                 self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
     def test_the_only_links_off_the_site_are_each_rows_to_its_own_repository_on_github(self):
-        """On a board and on the Baseline page, which lists the newest board's rows. A month's page links each
-        repository it lists, and each was on one of that month's boards (#320). No other page has one, so no value an
-        owner wrote is made a link."""
-        lists = {**self.shows, BASELINE: self.boards[0]}
+        """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
+        A month's page links each repository it lists, and each was on one of that month's boards (#320). No other
+        page has one, so no value an owner wrote is made a link."""
+        lists = {
+            **{path: board["rows"][:INITIAL_ROWS] for path, board in self.shows.items()},
+            **{path: board["rows"][INITIAL_ROWS:] for path, board in self.more_shows.items()},
+            BASELINE: self.boards[0]["rows"],
+        }
         for path, page in self.pages.items():
             if MONTH_PAGE.fullmatch(path):
                 month = path.split("/")[1]
@@ -373,7 +412,7 @@ class EveryPublishedBoard(unittest.TestCase):
                     self.assertEqual([text for href, text in off if href != GITHUB + text], [])
                 continue
             with self.subTest(path):
-                rows = lists[path]["rows"] if path in lists else []
+                rows = lists.get(path, [])
                 self.assertEqual(
                     [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
                     [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
@@ -831,12 +870,16 @@ class EveryPublishedBoard(unittest.TestCase):
                 day = calendar[day_address(board["board_day"])]
                 (published,) = [p for p in page.all("p") if "published" in p.classes()]
                 (counted,) = [span for span in day.all("span") if "count" in span.classes()]
-                self.assertEqual(len(page.rows()), count)
+                self.assertEqual(len(self.all_row_lines(path, board)), count)
                 self.assertTrue(published.text().startswith(f"{repositories(count)}. "), published.text())
                 self.assertEqual(number(counted.text().split()[0]), count)
                 if count:  # a board with no row has no filter, and so no button
                     self.assertEqual(number(ids["count-all"].text()), count)
-                new = sum(1 for row in page.rows() if any("new" in mark.classes() for mark in row.all("b")))
+                new = sum(
+                    1
+                    for row in self.all_row_lines(path, board)
+                    if any("new" in mark.classes() for mark in row.all("b"))
+                )
                 foot = [strong.text() for strong in ids["new-means"].all("strong")] if "new-means" in ids else []
                 button = [ids["count-new"].text()] if "count-new" in ids else []
                 cell = [span.text() for span in day.all("span") if "fresh" in span.classes()]
@@ -887,9 +930,9 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual(found, [])
 
     def test_each_opened_row_carries_its_published_summary_and_resolved_groups_when_available(self):
-        """AndrewGodlewsky/RisingRepos#374: when site-data/summaries/ holds a summary for a repository, its opened
-        row entry carries the exact headline, what_it_is, how, and resolved group labels (omitting groups on none_fit);
-        otherwise it carries no summary key."""
+        """AndrewGodlewsky/RisingRepos#374 and #387: when site-data/summaries/ holds a summary for a repository, its
+        opened row entry carries a compact `br` bucket pointer resolving to the exact headline, what_it_is, how, and
+        resolved group labels in /summaries/<hex>.json (omitting groups on none_fit); otherwise it carries no `br`."""
         for board in self.boards:
             if not board["rows"]:
                 continue
@@ -897,8 +940,20 @@ class EveryPublishedBoard(unittest.TestCase):
                 faults = []
                 for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
                     source = self.summaries.get(row["github_id"])
-                    if entry.get("summary") != source:
-                        faults.append((row["full_name"], entry.get("summary"), source))
+                    if "summary" in entry:
+                        faults.append((row["full_name"], "inline summary should be decoupled into /summaries/"))
+                    ref = entry.get("br")
+                    if source is None:
+                        if ref is not None:
+                            faults.append((row["full_name"], ref, None))
+                        continue
+                    expected_ref = [summary_bucket(row["github_id"]), str(row["github_id"])]
+                    if ref != expected_ref:
+                        faults.append((row["full_name"], ref, expected_ref))
+                        continue
+                    bucket_entry = self.summary_buckets.get(ref[0], {}).get(ref[1])
+                    if bucket_entry != source:
+                        faults.append((row["full_name"], bucket_entry, source))
                 self.assertEqual(faults, [])
 
 

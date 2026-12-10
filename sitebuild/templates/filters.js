@@ -12,5 +12,9 @@ document.addEventListener("DOMContentLoaded", function () {
 {% include "js/opened-row.js" %}
   read();
   apply();
-  openFromQuery(true);
+  var opened = openFromQuery(true);
+  if (moreUrl) {
+    if (needsTail() || (new URLSearchParams(location.search).get("open") && !opened)) ensureMore();
+    else armMore();
+  }
 });

@@ -11,6 +11,13 @@ DATA = Path(__file__).resolve().parent.parent / "site-data"
 BOARD = "index.html"
 DAYS = "days/index.html"
 BOARD_DAY = "days/{board_day}/index.html"
+BOARD_DAY_MORE = "days/{board_day}/more/index.html"
+INITIAL_ROWS = 50
+"""How many leading rows a board page renders inline; longer boards write ranks 51+ to `more-rows.json` and
+`days/<board day>/more/index.html` (docs/adr/0011, AndrewGodlewsky/RisingRepos#387)."""
+SUMMARY_BUCKETS = 256
+"""Number of static hex-keyed JSON buckets under `/summaries/` so every repository's summary is written once and
+fetched in a small chunk on row hover or open (AndrewGodlewsky/RisingRepos#387)."""
 HOW_IT_WORKS = "how-it-works/index.html"
 FOR_AGENTS = "for-agents/index.html"
 BASELINE = "baseline/index.html"
@@ -30,6 +37,7 @@ PAGES = {
     BOARD: "latest.html",
     DAYS: "days.html",
     BOARD_DAY: "board.html",
+    BOARD_DAY_MORE: "board-more.html",
     HOW_IT_WORKS: "how-it-works.html",
     FOR_AGENTS: "for-agents.html",
     BASELINE: "baseline.html",
@@ -75,6 +83,11 @@ def board_day_page(day: str) -> str:
     return BOARD_DAY.format(board_day=day)
 
 
+def board_day_more_page(day: str) -> str:
+    """The path of a split board day's continuation page: '2026-11-09' as 'days/2026-11-09/more/index.html'."""
+    return BOARD_DAY_MORE.format(board_day=day)
+
+
 def address(path: str) -> str:
     """A page's address on the site, from its path: 'days/index.html' as '/days/'."""
     return "/" + path.removesuffix("index.html")
@@ -83,6 +96,21 @@ def address(path: str) -> str:
 def day_address(day: str) -> str:
     """The address of a board day's page: '2026-11-09' as '/days/2026-11-09/'."""
     return address(board_day_page(day))
+
+
+def more_address(day: str) -> str:
+    """The address of a split board day's continuation page: '2026-11-09' as '/days/2026-11-09/more/'."""
+    return address(board_day_more_page(day))
+
+
+def summary_bucket(github_id: int) -> str:
+    """Two-character lowercase hex bucket for `github_id` under `/summaries/`."""
+    return f"{github_id % SUMMARY_BUCKETS:02x}"
+
+
+def summary_bucket_path(bucket: str) -> str:
+    """Relative output path of a summary bucket JSON file."""
+    return f"summaries/{bucket}.json"
 
 
 def month_page(month: str) -> str:
