@@ -179,6 +179,10 @@ td.pc::before {
 }
 {# The score multiple on a closed row (#236), omitted when the baseline fell under the floor. #}
 td.pc[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--text-2); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+{# In the order "Biggest multiple first" the multiple a row is sorted by is set apart in the accent, the colour of what a
+   repository gained, as the drawing's shaded gain over its usual pace is: the type has no weight above 500, at which
+   the multiple is already set (#445). #}
+.by-multiple td.pc[data-m]::after { color: var(--accent); }
 .drawing svg { display: block; overflow: visible; }
 .drawing .above { fill: var(--gain-soft); stroke: none; }
 .drawing .own { fill: none; stroke: var(--text-3); stroke-width: 1.25; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }

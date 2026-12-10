@@ -562,3 +562,18 @@ Sentence 56 came with #419, and reads a live site as it reads the made-up one.
     which the agents' tests hold. It taps the middle of each line.
 
 Sentence 57 came with #430, and reads a live site as it reads the made-up one.
+
+### The order of the biggest multiple (`test_the_biggest_multiple_order.py`)
+
+58. With "Biggest multiple first" chosen, the newest board's rows go from
+    the biggest multiple of their usual pace to the smallest, any row that
+    gives none after them, and each keeps its rank.
+    `test_with_biggest_multiple_first_chosen_the_rows_go_from_the_biggest_multiple_to_the_smallest_at_their_ranks`
+
+    It does not claim the multiple's colour in that order, the order with a
+    filter, the address's `sort=multiple`, the links to other board days, a
+    board that offers no such order, or the page with scripts off, which the
+    agents' tests hold. It reads each row's multiple among its opened row's
+    facts.
+
+Sentence 58 came with #445, and reads a live site as it reads the made-up one.

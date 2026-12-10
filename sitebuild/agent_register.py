@@ -62,9 +62,11 @@ REGISTER: dict[str, dict[str, str]] = {
             "none: a repository's age is the time since GitHub created it, which GitHub's own API gives an agent for"
             " each full_name the agent copy lists"
         ),
+        # The orders, "Biggest multiple first" among them (#445): a multiple is the recent pace over the usual one, the
+        # two paces of the agent copy's `pace`.
         "sort": (
-            "none: the agent copy lists the rows in rank order with each row's gain, stars, and earlier boards, which"
-            " an agent orders by itself"
+            "none: the agent copy lists the rows in rank order with each row's gain, stars, earlier boards, and the two"
+            " paces its multiple divides, which an agent orders by itself"
         ),
         "q": "query service: q",
         "day-q": "query service: q",

@@ -1,7 +1,7 @@
 """A board's filters, its search, and its order, used together (#41).
 
 A reader narrows a board four ways at once: all rows or the new ones, one star band, one language, and the words
-of a search, and puts what is left in one of five orders. The view is kept in the page's address. The owner's
+of a search, and puts what is left in one of six orders. The view is kept in the page's address. The owner's
 sentences hold each of these by itself, and sentence 16 reopens four addresses of one filter each. Nothing held
 them together, or a board on which no row matches.
 
