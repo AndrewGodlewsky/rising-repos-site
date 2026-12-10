@@ -374,13 +374,19 @@ class TheNotice(BuildTest):
                 self.assertLessEqual(set(keys) - {'"theme"'}, {'"layout"'} if "filters.js" in PARTS[path] else set())
 
     def test_the_one_request_a_board_may_make_is_its_own_board_days_history_from_the_sites_own_address(self):
-        """A reader who opens a row fetches that board day's history.json, once, and may explicitly expand earlier
-        boards from the same-origin /api/repo/ endpoint (#242, amended ADR 0010). The policy lets only boards with rows
-        and the archive search page fetch from the site's own address (connect-src 'self')."""
+        """A board with rows may fetch only same-origin files: its tail rows (more-rows.json) on interaction, its
+        board day's history.json, its bucketed summary chunk (/summaries/<hex>.json) on hover or open, and /api/repo/
+        when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). The policy lets only boards with
+        rows and the archive search page fetch from the site's own address (connect-src 'self')."""
         page = self.pages[BOARD]
         self.assertEqual(
             re.findall(r"\bfetch\(([^,]*),", script_of(page)),
-            ['table.getAttribute("data-history")', '"/api/repo/" + row.name + "?format=json"'],
+            [
+                'table.getAttribute("data-more")',
+                'table.getAttribute("data-history")',
+                '"/summaries/" + bucket + ".json"',
+                '"/api/repo/" + row.name + "?format=json"',
+            ],
         )
         (table,) = page.all("table")
         self.assertEqual(table.attrs["data-history"], f"/days/{NEWEST}/history.json")

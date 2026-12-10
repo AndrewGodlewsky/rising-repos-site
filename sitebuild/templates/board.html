@@ -1,5 +1,6 @@
 {% extends "page.html" %}
 {% from "nav.html" import board_days %}
+{% from "board_parts.html" import board_head, board_notes, board_row %}
 {# A board day's board at the board day's own address; latest.html is the same board at the site's root. The page
    reads top to bottom as: the day bar, whose date is the page's heading; any note that changes how the
    board reads, in the open; the filter bar and the ranked list; and at the foot, the board's plain facts and what
@@ -24,32 +25,7 @@
 {% block band %}
 {# The notes that change how the board reads: an earlier board, a provisional ranking, bands held back, and
    repositories that could not be ranked. Each board that has one shows it here, in the open, above the rows. #}
-{% set notes %}
-{% if board.board_day != newest.board_day %}
-<p class="earlier">An earlier board. The newest is <a href="/">the board for {{ newest.board_day|long_date }}</a>.</p>
-{% endif %}
-{% if board.score_provisional %}
-<p class="provisional"><strong>The ranking is provisional.</strong> The formula that orders this board is still being tested, so the order may change.</p>
-{% endif %}
-{# What the board left off, and why, from the file (AndrewGodlewsky/RisingRepos#13). The star bands it holds back,
-   and the repositories that could not be ranked, left repositories off, so each is a note here. The partial days
-   the ranking merely drew on are plain facts, in the board's foot. The site decides none of them. #}
-{% if held %}
-{% set one = held.bands|length == 1 %}
-<p class="held"><strong>{{ "One star band is" if one else held.bands|length ~ " star bands are" }} held back.</strong> This day's snapshot missed repositories of {{ held.missed|listed }} stars, so the board leaves out every repository of {{ held.bands|listed("or") }} stars rather than rank {{ "that band from part of its" if one else "those bands from part of their" }} repositories.</p>
-{% endif %}
-{% for day in lacked %}
-{% if day.kind == "missing" %}
-<p class="unranked"><strong>No repository could be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and no snapshot was kept that day{% if day.repositories %}, so none of the {{ day.repositories|repositories }} it could otherwise have ranked is on this board{% endif %}.</p>
-{% elif day.kind == "unranked" %}
-<p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and that day's snapshot missed {{ "it" if day.repositories == 1 else "them" }}, so {{ "it is" if day.repositories == 1 else "they are" }} not on this board.</p>
-{% endif %}
-{% endfor %}
-{% endset %}
-{% if notes|trim %}
-<div class="notes">
-{{ notes }}</div>
-{% endif %}
+{{ board_notes(board, newest, held, lacked) }}
 {% endblock %}
 {% block main %}
 {# The growth column gives the stars gained on the board day when the file carries them (RisingRepos#194), and the
@@ -122,47 +98,17 @@
 {% set explained = "score" in board.rows[0] %}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
-<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
-<thead role="rowgroup">
-<tr role="row"><th scope="col" role="columnheader" class="rk">Rank</th><th scope="col" role="columnheader" class="re">Repository</th><th scope="col" role="columnheader" class="de sr">Description</th>{% if explained %}<th scope="col" role="columnheader" class="wy sr">More: why it is on the board</th>{% endif %}{% if not explained %}<th scope="col" role="columnheader" class="language">Language</th>{% endif %}{% if explained %}{% if gains %}<th scope="col" role="columnheader" class="gr">Stars gained<span class="sub"> on the board day</span></th>{% else %}<th scope="col" role="columnheader" class="gr">Stars a day<span class="sub"> over the last 2 days</span></th>{% endif %}<th scope="col" role="columnheader" class="pc">Against its own pace<span class="sub"> {{ formula.PACE_SUBHEADING }}</span></th>{% endif %}<th scope="col" role="columnheader" class="st">Total stars</th></tr>
-</thead>
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
+{{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
-{% for row in board.rows %}
-{% set owner, _, name = row.full_name.partition("/") %}
-{% set mark = history.marks[loop.index0] %}
-<tr role="row" data-o="{{ mark.on }}"{% if explained and row.language %} data-l="{{ row.language }}"{% endif %}>
-<td class="rk{% if loop.index <= 3 %} podium{% endif %}{% if loop.index <= top %} lead{% endif %}" role="cell">{{ row.rank }}</td>
-<th scope="row" class="re" role="rowheader"><a href="https://github.com/{{ row.full_name }}" target="_blank" title="Opens on GitHub"><span class="ow">{{ owner }}/</span><span class="nm">{{ name[:-3] }}<span>{{ name[-3:] }}</span></span></a>{% if mark.status == "new" %} <b class="new">New</b>{% endif %}</th>
-{% if row.description %}
-<td class="de" role="cell" dir="auto">{{ row.description }}</td>
-{% else %}
-<td class="de none" role="cell">No description</td>
-{% endif %}
-{% if explained %}
-{# The row opens on its reason: the chevron is the disclosure's summary, so it opens with scripts off too,
-   on the reason line, which is all the page holds of it. The sum behind it, the multiple, and the
-   language are in history.json with the rest, and filters.js shows them all in one step when the file is in. The
-   row's language is also in data-l, for the language filter. The class names are cut short, since each
-   row repeats them: rk rank, re repository, ow owner, nm name, de description, wy why, op opened, rs reason,
-   ln line, su sum, fa facts, gr growth, pc own pace, st stars, and sr for words only a screen reader reads. A
-   growth cell is also loss for a loss, and nil for 0 or no count. #}
-{% set reason = formula.why(row) %}
-<td class="wy" role="cell"><details><summary><span class="sr">More on {{ row.full_name }}</span></summary>
-<div class="op">
-<div class="rs"><p class="ln">{{ reason.line }}</p></div>
-</div>
-</details></td>
-{% if gains %}<td class="gr g{{ row|gained_class }}" role="cell">{{ row|gained }}</td>{% else %}<td class="gr{{ row|per_day_class }}" role="cell">{{ row|per_day }}</td>{% endif %}
-{% set pace = row|own_pace(formula) %}
-<td class="pc" role="cell" style="{{ pace.style }}"{% if pace.multiple %} data-m="{{ pace.multiple }}"{% endif %}><span class="sr">{{ pace.text }}</span></td>
-{% else %}
-<td class="language" role="cell">{{ row.language or "" }}</td>
-{% endif %}
-<td class="st" role="cell">{{ row.stars|thousands }}</td>
-</tr>
+{% for row in board.rows[:initial_rows] %}
+{{ board_row(row, history.marks[loop.index0], loop.index, top, explained, gains, formula) }}
 {% endfor %}
 </tbody>
 </table>
+{% if more_page_address %}
+<p class="more-link" id="more-rows-note">Showing the top {{ initial_rows }} of {{ board.rows|length }} repositories. <a href="{{ more_page_address }}">View repositories {{ initial_rows + 1 }}–{{ board.rows|length }}</a>.</p>
+{% endif %}
 {# When the view leaves no row: the script names what is chosen in the line, and its button clears the view (#33). #}
 <div class="filtered-none" id="none-shown" hidden><p>No repository on this board matches the search and filters.</p><button type="button">Clear search and filters</button></div>
 {% else %}

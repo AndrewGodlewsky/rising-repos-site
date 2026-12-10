@@ -1,6 +1,6 @@
 """Every page stays light: it carries no script but the site's own, requests nothing from another site, and stays
-within its size limit. A board's opened rows read its history.json, which the page fetches once, on the first opening,
-so that file is not part of the page's weight."""
+within its size limit. A board's opened rows read its history.json and summary buckets, fetched on hover, touch,
+focus, or opening, so those files are not part of the page's initial weight."""
 
 import gzip
 import random
@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from helpers import BuildTest, Page, read_json
 
-from sitebuild import BOARD, board_day_page
+from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitework import limits
 
 SIZE_LIMIT = limits.limit("page_bytes")
@@ -264,8 +264,12 @@ class PageWeight(BuildTest):
         board = read_json(self.board_file())
         self.write_board({**board, "rows": made_up_rows(LARGEST_BOARD)})
         pages = self.build_pages()
-        self.assertEqual(len(pages[BOARD].rows()), LARGEST_BOARD)
-        self.assertEqual(len(pages[board_day_page("2026-11-09")].rows()), LARGEST_BOARD)
+        more_path = board_day_more_page("2026-11-09")
+        more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]
+        self.assertEqual(len(pages[BOARD].rows()), INITIAL_ROWS)
+        self.assertEqual(len(pages[board_day_page("2026-11-09")].rows()), INITIAL_ROWS)
+        self.assertEqual(len(pages[more_path].rows()), LARGEST_BOARD - INITIAL_ROWS)
+        self.assertEqual(len(more_rows), LARGEST_BOARD - INITIAL_ROWS)
         for path, page in pages.items():
             with self.subTest(path):
                 self.assertLessEqual(page_weight(self.out, path, page), SIZE_LIMIT)
@@ -279,7 +283,11 @@ class PageWeight(BuildTest):
         board = read_json(self.board_file())
         self.write_board({**board, "rows": typical_rows(WIRE_ROWS)})
         pages = self.build_pages()
-        self.assertEqual(len(pages[BOARD].rows()), WIRE_ROWS)
+        more_path = board_day_more_page("2026-11-09")
+        more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]
+        self.assertEqual(len(pages[BOARD].rows()), INITIAL_ROWS)
+        self.assertEqual(len(pages[more_path].rows()), WIRE_ROWS - INITIAL_ROWS)
+        self.assertEqual(len(more_rows), WIRE_ROWS - INITIAL_ROWS)
         packed = gzip.compress((self.out / BOARD).read_bytes(), compresslevel=6, mtime=0)
         self.assertLess(len(packed), WIRE_BUDGET)
 

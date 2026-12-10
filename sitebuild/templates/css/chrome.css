@@ -57,9 +57,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
   .strip .wrap { gap: 2px; }
   .strip :is(.wrap, nav) > :is(a, span) { padding: 0 4px; }
 }
+{% if board_table %}
 {% if filtering %}
 {# The bar's search is drawn from 768 px up alone, and never on a page that shows no board (#213). #}
 .strip [role=search], :root[data-withheld] .strip [role=search] { display: none; }
+{% endif %}
 .strip h1.here { margin: 0 4px; padding: 0 4px; font-size: 20px; line-height: 32px; letter-spacing: -0.01em; white-space: nowrap; }
 .strip .end { color: var(--text-3); }
 .strip .latest { margin-left: auto; }
@@ -80,7 +82,7 @@ h1 { margin-top: 4px; font-size: 36px; font-weight: 500; line-height: 1.1; lette
 
 {# Notes that change how the board reads: what it held back, what could not be ranked, a provisional order. Words on
    a raised surface with a rule in the ink, so they read the same to a screen reader. #}
-{% if filtering or template == "how-it-works.html" %}
+{% if board_table or template == "how-it-works.html" %}
 .notes { display: grid; gap: 8px; max-width: 760px; margin-top: 24px; }
 .notes:empty { display: none; }
 .provisional, .held, .unranked, .earlier { padding: 12px 16px; border-left: 2px solid var(--text); border-radius: 0 8px 8px 0; background: var(--raised); color: var(--text-2); }

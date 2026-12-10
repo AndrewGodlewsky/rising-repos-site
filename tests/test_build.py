@@ -17,6 +17,7 @@ from sitebuild import (
     BASELINE,
     BOARD,
     BOARD_DAY,
+    BOARD_DAY_MORE,
     DAYS,
     DESCRIBED_FORMULA,
     FOR_AGENTS,
@@ -37,9 +38,12 @@ from sitebuild import (
     gained,
     per_day,
     signed,
+    summary_bucket_path,
+    summary_buckets,
     times,
     took,
 )
+from sitebuild.contract import summaries as read_summaries
 
 NOINDEX = '<meta name="robots" content="noindex">'
 
@@ -116,12 +120,25 @@ class TheBuild(BuildTest):
                     "latest.json",
                     "repos.tsv",
                     "llms.txt",
+                    *[summary_bucket_path(bucket) for bucket in summary_buckets(read_summaries(self.data))],
                 ]
             ),
         )
         self.assertEqual(
             set(PAGES),
-            {BOARD, DAYS, HOW_IT_WORKS, FOR_AGENTS, BASELINE, LANGUAGES, SEARCH, NOT_FOUND, BOARD_DAY, MONTH},
+            {
+                BOARD,
+                DAYS,
+                HOW_IT_WORKS,
+                FOR_AGENTS,
+                BASELINE,
+                LANGUAGES,
+                SEARCH,
+                NOT_FOUND,
+                BOARD_DAY,
+                BOARD_DAY_MORE,
+                MONTH,
+            },
         )
 
     def test_the_board_shows_the_latest_board_day_which_is_the_first_in_the_index(self):

@@ -11,6 +11,15 @@ document.addEventListener("DOMContentLoaded", function () {
 {% include "js/filter-controls.js" %}
 {% include "js/opened-row.js" %}
   read();
+  if (moreUrl && needsTail()) ensureMore();
   apply();
-  openFromQuery(true);
+  var opened = openFromQuery(true);
+  if (moreUrl) {
+    var wantOpen = !!(new URLSearchParams(location.search).get("open") && !opened);
+    if (wantOpen) pendingOpenScroll = true;
+    if (!tailPromise) {
+      if (wantOpen) ensureMore();
+      else armMore();
+    }
+  }
 });

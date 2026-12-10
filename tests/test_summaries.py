@@ -1,9 +1,10 @@
-"""Repository summaries and canonical taxonomy groups in the contract, history.json, and opened rows
-(AndrewGodlewsky/RisingRepos#374).
+"""Repository summaries and canonical taxonomy groups in the contract, `/summaries/<hex>.json` buckets, `history.json`
+`br` pointers, and opened rows (AndrewGodlewsky/RisingRepos#374, #387).
 
 Validates optional loading when `site-data/summaries/` is absent (P18), strict schema and cross-field validation
-when present (P19), resolution of canonical group identifiers to human-readable paths in `history.json`, and safe
-plain-text rendering in opened rows at phone and desktop widths (P5, P6, P15).
+when present (P19), resolution of canonical group identifiers to human-readable paths in `/summaries/<hex>.json`
+buckets referenced from `history.json`, and safe plain-text rendering in opened rows at phone and desktop widths
+(P5, P6, P15).
 """
 
 import shutil
@@ -15,7 +16,7 @@ from unittest import mock
 from helpers import BuildTest, read_json, write_json
 
 import sitebuild
-from sitebuild import board_day_page
+from sitebuild import board_day_page, summary_bucket_path
 from sitebuild.contract import DataError
 from sitework.layout import chrome, published, served
 
@@ -44,12 +45,21 @@ class TheSummaryContract(BuildTest):
         self.build_pages()
         return read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
 
+    def summary_for(self, entry: dict) -> dict | None:
+        ref = entry.get("br")
+        if ref is None:
+            return None
+        bucket, repo_id = ref
+        return read_json(self.out / summary_bucket_path(bucket))[repo_id]
+
     def test_a_site_without_summaries_builds_unchanged_and_omits_summary_from_history(self):
-        """P18: a site with summaries attaches them only in history.json, and removing summaries/ and its schemas
-        still builds identical HTML pages with no summary key."""
+        """P18: a site with summaries writes bucketed /summaries/<hex>.json files and slim `br` references in
+        history.json; removing summaries/ and its schemas builds identical HTML pages with no `br` key or buckets."""
         with_pages = {path: page.html for path, page in self.build_pages().items()}
         with_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
-        self.assertTrue(any("summary" in entry for entry in with_history["rows"]))
+        self.assertTrue(any("br" in entry for entry in with_history["rows"]))
+        self.assertTrue(all("summary" not in entry for entry in with_history["rows"]))
+        self.assertTrue((self.out / "summaries").is_dir())
         shutil.rmtree(self.out)
         shutil.rmtree(self.data / "summaries")
         self.taxonomy_schema.unlink()
@@ -57,34 +67,36 @@ class TheSummaryContract(BuildTest):
         without_pages = {path: page.html for path, page in self.build_pages().items()}
         without_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertEqual(without_pages, with_pages)
-        self.assertTrue(all("summary" not in entry for entry in without_history["rows"]))
+        self.assertTrue(all("br" not in entry and "summary" not in entry for entry in without_history["rows"]))
+        self.assertFalse((self.out / "summaries").exists())
 
     def test_example_summaries_attach_to_history_with_resolved_group_paths_and_omit_none_fit(self):
-        """Canonical group ids resolve to taxonomy paths, none_fit omits groups, and unsummarised rows omit summary."""
+        """Canonical group ids resolve to taxonomy paths in summary buckets, none_fit omits groups, and unsummarised
+        rows omit `br`."""
         history = self.history()
         rows = read_json(self.board_file())["rows"]
         by_name = {row["full_name"]: entry for row, entry in zip(rows, history["rows"], strict=True)}
 
-        spoon = by_name["octocat/Spoon-Knife"]["summary"]
+        spoon = self.summary_for(by_name["octocat/Spoon-Knife"])
         self.assertIn("practising fork and pull-request workflows", spoon["headline"])
         self.assertIn("trying out GitHub forks, branches, and pull requests", spoon["what_it_is"])
         self.assertIn("clone your fork locally", spoon["how"])
         self.assertEqual(spoon["groups"], ["Git Tools > Git TUIs", "Education > Coding Tutorials"])
 
-        markup = by_name["rising-repos-example/markup-in-description"]["summary"]
+        markup = self.summary_for(by_name["rising-repos-example/markup-in-description"])
         self.assertIn('<script>alert("rr")</script>', markup["headline"])
         self.assertIn("<img src=x onerror=alert(1)>", markup["what_it_is"])
         self.assertIn('<script>alert("how")</script>', markup["how"])
         self.assertEqual(markup["groups"], ["API Tools > API Clients"])
 
-        utf8 = by_name["rising-repos-example/text-beyond-ascii"]["summary"]
+        utf8 = self.summary_for(by_name["rising-repos-example/text-beyond-ascii"])
         self.assertIn("日本語", utf8["headline"])
         self.assertIn("UTF-8 text beyond ASCII", utf8["what_it_is"])
         self.assertIn("Build from source with Cargo", utf8["how"])
         self.assertNotIn("groups", utf8)
 
-        self.assertNotIn("summary", by_name["octocat/Hello-World"])
-        self.assertNotIn("summary", by_name["rising-repos-example/no-description"])
+        self.assertNotIn("br", by_name["octocat/Hello-World"])
+        self.assertNotIn("br", by_name["rising-repos-example/no-description"])
 
     def test_invalid_summary_shard_or_taxonomy_fails_the_build_and_names_the_file(self):
         """P19: schema violations and cross-field contract errors fail before writing any page."""

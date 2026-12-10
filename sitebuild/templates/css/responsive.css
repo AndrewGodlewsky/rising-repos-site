@@ -23,6 +23,7 @@
   .plot .axis.y { top: -24px; }
   .plot .glabel.own { left: var(--x); top: var(--y); transform: var(--t, translate(4px, -100%)); }
   {% endif %}
+  {% if board_table %}
   {% if filtering %}
   {# The search is in the day bar from here up, at the bar's right-hand end, and the filter keeps its row (#213). The
      filter's label goes with its box, which a screen reader would otherwise hear naming nothing. #}
@@ -32,6 +33,7 @@
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
   #bands { display: flex; flex: initial; order: 0; }
   .toolbar select { flex: none; order: 0; }
+  {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
   .op .rs { grid-area: reason; }

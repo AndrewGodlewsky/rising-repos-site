@@ -1,0 +1,43 @@
+{% extends "page.html" %}
+{% from "nav.html" import board_days %}
+{% from "board_parts.html" import board_head, board_notes, board_row %}
+{# Scripts-off continuation page for boards longer than INITIAL_ROWS (docs/adr/0011, AndrewGodlewsky/RisingRepos#387):
+   lists ranks 51+ in static HTML with shared board notices, table markup, and a direct link back to ranks 1–50. #}
+{% block title %}Rising Repos: repositories {{ initial_rows + 1 }}–{{ board.rows|length }} for {{ board.board_day|long_date }}{% endblock %}
+{% block description %}Repositories ranked {{ initial_rows + 1 }} to {{ board.rows|length }} on the daily board for {{ board.board_day|long_date }}.{% endblock %}
+{% block strip %}
+<div class="strip">
+<div class="wrap">
+<nav aria-label="Board days">
+{{ board_days(board, before, after, newest, heading=True) }}
+</nav>
+</div>
+</div>
+{% endblock %}
+{% block band %}
+{{ board_notes(board, newest, held, lacked) }}
+{% endblock %}
+{% block main %}
+{% set gains = board.rows and "gained_1_day" in board.rows[0] %}
+{% set explained = "score" in board.rows[0] %}
+<section class="board" aria-labelledby="list-title">
+<p class="more-back"><a href="{{ board.board_day|day_address }}">Back to ranks 1–{{ initial_rows }}</a> · Showing repositories {{ initial_rows + 1 }}–{{ board.rows|length }} of {{ board.rows|length }}.</p>
+<h2 id="list-title" class="sr">Repositories {{ initial_rows + 1 }} to {{ board.rows|length }}</h2>
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="list-title">
+{{ board_head(explained, gains, formula) }}
+<tbody role="rowgroup">
+{% for row in board.rows[initial_rows:] %}
+{{ board_row(row, history.marks[loop.index0 + initial_rows], loop.index + initial_rows, top, explained, gains, formula) }}
+{% endfor %}
+</tbody>
+</table>
+<footer class="foot">
+<p class="foot-title">End of repositories {{ initial_rows + 1 }}–{{ board.rows|length }} for <time datetime="{{ board.board_day }}">{{ board.board_day|long_date }}</time></p>
+<nav class="foot-links" aria-label="Board days, at the foot">
+<a href="{{ board.board_day|day_address }}">Back to ranks 1–{{ initial_rows }}</a>
+{{ board_days(board, before, after) }}
+<a class="top" href="#top">Back to the top<span aria-hidden="true"> ↑</span></a>
+</nav>
+</footer>
+</section>
+{% endblock %}

@@ -1,0 +1,232 @@
+"""Progressive board tail loading past INITIAL_ROWS and bucketed summary prefetching
+(docs/adr/0011, AndrewGodlewsky/RisingRepos#387).
+
+Checks that boards over 50 rows keep initial load to 1 HTTP request and 50 inline rows while seamlessly loading
+`more-rows.json` on search, filter, Ctrl+F, or deep-linked `?open=`, that hover prefetch debounces pointer sweeps,
+that scripts-off readers get a styled continuation page at `/days/<day>/more/` (at 390 px width with notices), and
+that transient fetch failures retry or degrade gracefully.
+"""
+
+import unittest
+
+from helpers import BuildTest, read_json, write_json
+from test_page_weight import with_redesign_fields
+
+from sitebuild import INITIAL_ROWS, board_day_more_page, board_day_page, summary_bucket, summary_bucket_path
+from sitework.layout import chrome, published, served
+
+NEWEST = "2026-11-09"
+OLDER = "2026-11-08"
+TAIL_COUNT = 65
+PHONE, DESKTOP = 390, 1440
+
+
+def make_rows(count: int) -> list[dict]:
+    """Deterministic scored rows with a hostile-markup description past `INITIAL_ROWS`."""
+    rows = []
+    for rank in range(1, count + 1):
+        desc = (
+            'Tail <script>alert("xss")</script><img src=x onerror=alert(1)> finder-needle'
+            if rank == 60
+            else f"Repository description number {rank} for testing."
+        )
+        rows.append(
+            with_redesign_fields(
+                {
+                    "rank": rank,
+                    "github_id": 880000000 + rank,
+                    "full_name": f"example-org/repo-{rank:03d}",
+                    "description": desc,
+                    "language": "Rust" if rank == 60 else "Python",
+                    "stars": 5000 - rank * 10,
+                    "baseline": 2.0,
+                    "divided_by": 2.0,
+                    "recent_stars": 100,
+                    "recent_days": 2,
+                    "days_left_out": 0,
+                    "excess": 96.0,
+                    "score": 25.0,
+                    "recent_forks": 3,
+                }
+            )
+        )
+    return rows
+
+
+class ProgressiveBoardLoading(BuildTest):
+    def build_split_board(self) -> None:
+        board = read_json(self.board_file())
+        rows = make_rows(TAIL_COUNT)
+        self.write_board({**board, "rows": rows})
+        # Also populate the earlier board day so earlier-board continuation pages (with notices) can be checked.
+        older = read_json(self.board_file(OLDER))
+        self.write_board({**older, "state": "rows", "rows": rows})
+        # Attach summaries to ranks 1-5 and rank 60 so hover debounce and tail-row summary bucket fetching are tested.
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        for rank_idx in (0, 1, 2, 3, 4, 59):
+            item = rows[rank_idx]
+            shard["summaries"].append(
+                {
+                    "github_id": item["github_id"],
+                    "board_day": NEWEST,
+                    "headline": f"Rank {item['rank']} summary headline.",
+                    "what_it_is": f"Explains what rank {item['rank']} does.",
+                    "how": "Streams rows on demand.",
+                    "groups": ["api-tools/api-clients"],
+                    "model": "meta/muse-ember",
+                    "summarised_at": "2026-11-09T12:00:00Z",
+                }
+            )
+        shard["summaries"].sort(key=lambda item: item["github_id"])
+        write_json(shard_path, shard)
+        self.build_pages()
+
+    def test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page(self):
+        self.build_split_board()
+        more_page = self.out / board_day_more_page(NEWEST)
+        more_json = self.out / board_day_page(NEWEST).replace("index.html", "more-rows.json")
+        self.assertTrue(more_page.is_file())
+        self.assertTrue(more_json.is_file())
+        payload = read_json(more_json)
+        self.assertTrue(payload["explained"])
+        self.assertEqual(len(payload["rows"]), TAIL_COUNT - INITIAL_ROWS)
+        self.assertEqual(payload["rows"][0]["r"], INITIAL_ROWS + 1)
+        self.assertEqual(payload["rows"][-1]["r"], TAIL_COUNT)
+
+    def test_idle_load_makes_no_tail_fetch_while_ctrl_f_search_and_open_load_tail_and_bucketed_summary(self):
+        self.build_split_board()
+        rank60_id = 880000060
+        rank60_bucket = summary_bucket(rank60_id)
+        with served(self.out) as site, chrome() as browser:
+            # 1. Idle load stays at 1 request (no more-rows.json or history.json) and keeps All 65 visible.
+            page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            page.clock.set_fixed_time(published(self.out))
+            fetched: list[str] = []
+            page.on("request", lambda req: fetched.append(req.url))
+            page.goto(site, wait_until="networkidle")
+            self.assertEqual(page.locator("table.chart > tbody > tr").count(), INITIAL_ROWS)
+            self.assertEqual(page.locator("#count-all").text_content(), str(TAIL_COUNT))
+            self.assertFalse(any("more-rows.json" in u or "history.json" in u for u in fetched))
+            self.assertFalse(page.locator("#more-rows-note").is_visible())
+
+            # 2. Quick pointer sweep across inline rows does not fire summary bucket fetches (hover dwell debounce).
+            boxes = page.evaluate(
+                "() => [...document.querySelectorAll('table.chart > tbody > tr')].slice(0, 5)"
+                ".map(tr => { const r = tr.getBoundingClientRect();"
+                " return [r.left + r.width / 2, r.top + r.height / 2]; })"
+            )
+            for x, y in boxes:
+                page.mouse.move(x, y)
+            page.mouse.move(0, 0)
+            page.wait_for_timeout(120)
+            self.assertFalse(any("/summaries/" in u for u in fetched))
+
+            # 3. Pressing Ctrl+F seamlessly loads the remaining rows into the DOM with safe text escaping.
+            page.keyboard.press("Control+f")
+            page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for()
+            self.assertEqual(page.locator("table.chart > tbody > tr").count(), TAIL_COUNT)
+            row60 = page.locator("table.chart > tbody > tr").nth(59)
+            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").text_content())
+            self.assertEqual(row60.locator("td.de script, td.de img").count(), 0)
+
+            # 4. Dwelling over rank 60 prefetches lean history.json and its /summaries/<bucket>.json before click.
+            row60.hover()
+            page.wait_for_timeout(150)
+            self.assertTrue(any(f"/{summary_bucket_path(rank60_bucket)}" in u for u in fetched))
+            row60.locator("summary").first.click()
+            row60.locator(".op .brief").wait_for()
+            self.assertIn("Rank 60 summary headline.", row60.locator(".op .brief-head").text_content())
+            self.assertEqual(
+                row60.locator(".op .brief-tags li").all_text_contents(),
+                ["API Tools > API Clients"],
+            )
+            page.close()
+
+            # 5. Filtered deep link holds #none-shown and #shown steady while more-rows.json is in flight,
+            #    then displays exact matches and supports searching tail rows.
+            filt = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            filt.clock.set_fixed_time(published(self.out))
+            checked_in_flight: list[bool] = []
+
+            def check_tail_in_flight(route):
+                self.assertFalse(filt.locator("#none-shown").is_visible())
+                self.assertNotIn("0 of", filt.locator("#shown").text_content())
+                checked_in_flight.append(True)
+                route.continue_()
+
+            filt.route("**/more-rows.json", check_tail_in_flight)
+            filt.goto(f"{site}/?lang=Rust", wait_until="domcontentloaded")
+            filt.locator("table.chart > tbody > tr:not([hidden])").first.wait_for()
+            self.assertEqual(checked_in_flight, [True])
+            self.assertEqual(filt.locator("#count-all").text_content(), "1")
+            self.assertIn("example-org/repo-060", filt.locator("table.chart > tbody > tr:not([hidden])").text_content())
+            filt.locator("#language").select_option("")
+            filt.locator("#day-q").fill("finder-needle")
+            self.assertEqual(filt.locator("table.chart > tbody > tr:not([hidden])").count(), 1)
+            filt.close()
+
+            # 6. Combined ?sort=large&open= past rank 50 loads tail, opens row, and scrolls it into view on phone.
+            phone = browser.new_page(viewport={"width": PHONE, "height": 844})
+            phone.clock.set_fixed_time(published(self.out))
+            phone.goto(f"{site}/?sort=large&open=example-org/repo-060", wait_until="load")
+            opened60 = phone.locator(
+                "table.chart > tbody > tr",
+                has=phone.locator("th.re a[href='https://github.com/example-org/repo-060']"),
+            )
+            opened60.locator(".op .brief").wait_for()
+            self.assertGreater(phone.evaluate("window.scrollY"), 0)
+            self.assertFalse(
+                phone.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+            )
+            phone.close()
+
+            # 7. Scripts-off readers see the continuation link and /days/<day>/more/ renders cleanly at 390 px.
+            ctx = browser.new_context(java_script_enabled=False, viewport={"width": PHONE, "height": 844})
+            nojs = ctx.new_page()
+            nojs.goto(f"{site}/days/{OLDER}/", wait_until="load")
+            self.assertEqual(nojs.locator("table.chart > tbody > tr").count(), INITIAL_ROWS)
+            link = nojs.locator("#more-rows-note a")
+            self.assertTrue(link.is_visible())
+            link.click()
+            nojs.wait_for_load_state("load")
+            self.assertEqual(nojs.locator("table.chart > tbody > tr").count(), TAIL_COUNT - INITIAL_ROWS)
+            self.assertTrue(nojs.locator(".notes .earlier").is_visible())
+            self.assertEqual(nojs.locator(".strip h1.here").evaluate("el => getComputedStyle(el).fontSize"), "20px")
+            self.assertLessEqual(
+                nojs.locator(".strip .latest .when").evaluate("el => el.getBoundingClientRect().width"), 1.5
+            )
+            self.assertFalse(
+                nojs.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+            )
+            ctx.close()
+
+            # 8. Transient more-rows.json failure shows fallback note and retries cleanly on next interaction;
+            #    summary bucket 500 degrades gracefully without breaking row open.
+            fail_page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            fail_page.clock.set_fixed_time(published(self.out))
+            attempts = {"more": 0}
+
+            def fail_once(route):
+                attempts["more"] += 1
+                if attempts["more"] == 1:
+                    route.fulfill(status=500, body="error")
+                else:
+                    route.continue_()
+
+            fail_page.route("**/more-rows.json", fail_once)
+            fail_page.route("**/summaries/*.json", lambda route: route.fulfill(status=500, body="error"))
+            fail_page.goto(site, wait_until="load")
+            fail_page.keyboard.press("Control+f")
+            fail_page.locator("#more-rows-note.more-failed").wait_for()
+            fail_page.keyboard.press("Control+f")
+            fail_page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for()
+            r60 = fail_page.locator("table.chart > tbody > tr").nth(59)
+            r60.locator("summary").first.click()
+            r60.locator(".op table").wait_for()
+            self.assertEqual(r60.locator(".op .brief").count(), 0)
+            fail_page.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
