@@ -28,6 +28,18 @@
       "summarised_at": "2026-12-10T05:40:40Z"
     },
     {
+      "github_id": 593161342,
+      "board_day": "2026-10-22",
+      "headline": "Windows debloat and tweak tool for removing bloatware and changing settings",
+      "what_it_is": "Bloatynosy Origin is a portable Windows app for reviewing and removing Windows bloatware and unwanted settings. It scans your PC, shows available tweaks and installed apps, and lets you choose what to change or uninstall. It helps you apply recommended settings, restore defaults, and get a report on what worked. It needs Windows 10 or 11 and .NET Framework 4.8, and some machine-wide changes need administrator rights.",
+      "how": "It reads current registry settings and installed apps and compares them against a catalogue of documented tweaks stored in plain INI files. You tick the changes you want, and it writes the corresponding registry values, reads them back to verify, and reports successes and failures. Store apps are removed through Windows PowerShell, and classic programs are removed by launching their registered uninstallers.",
+      "groups": [
+        "windows-ecosystem/windows-utilities"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:38Z"
+    },
+    {
       "github_id": 894433723,
       "board_day": "2026-10-19",
       "headline": "Autonomous AI penetration testing platform for authorized infrastructure targets",
@@ -39,6 +51,44 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:41:24Z"
+    },
+    {
+      "github_id": 959050247,
+      "board_day": "2026-10-13",
+      "headline": "AI writing platform for WeChat articles and multi-platform publishing",
+      "what_it_is": "AIWriteX is a Python content creation platform for WeChat Official Accounts and other self-media platforms. It automates topic selection, writing, layout, image generation, and publishing to help creators produce articles. It also supports short drama scripts, novels, and short-form copywriting for platforms such as Xiaohongshu and Toutiao. Use requires a large model provider API key and, for automatic WeChat publishing, WeChat AppID and AppSecret.",
+      "how": "It uses CrewAI multi-agent collaboration with researcher, writer, reviewer, and designer roles to draft and polish content. AIForge provides real-time search and reference articles, while a hot-topic radar aggregates trending data from social platforms to guide topic choice. The system then applies templates and AI-generated images, runs de-AI-flavor polishing, and publishes the finished article to the configured platform.",
+      "groups": [
+        "cms-and-content/blogging-engines",
+        "cms-and-content/ai-writing-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:46Z"
+    },
+    {
+      "github_id": 1022517111,
+      "board_day": "2026-10-20",
+      "headline": "AI ebook to mindmap converter for EPUB and PDF books",
+      "what_it_is": "An AI-powered web and desktop tool that turns ebooks into structured mind maps and text summaries. It helps readers grasp long books by chapter or as a whole. It supports EPUB and PDF files and offers text summary, chapter mind map, and whole-book mind map modes. You can use your own Google Gemini or OpenAI API key, or log in to a Mind Elixir account to use built-in models. It runs as a web app or as a Tauri desktop app for Windows, macOS, and Linux.",
+      "how": "It parses the uploaded EPUB or PDF in the browser and extracts its chapter structure, with optional AI chapter detection and chapter grouping. It then sends the selected chapter text to the configured Gemini or OpenAI model using default or custom prompts. Results are cached for resume and offline viewing, and mind maps are rendered interactively for zooming, dragging, and export.",
+      "groups": [
+        "ai-assistants/reading-assistants",
+        "notes-and-pkm/mind-mapping"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:19Z"
+    },
+    {
+      "github_id": 1131508929,
+      "board_day": "2026-10-10",
+      "headline": "Collection of Claude Code skills for media and automation tasks",
+      "what_it_is": "This repository is a collection of Claude Code skills for practical automation tasks. It groups tools for YouTube, audio, video, images, publishing, and server security in one place. Each skill can be used alone or combined with others to build a workflow. You run a skill directly with Python 3 or invoke it through Claude Code. Each skill has its own dependencies described in its own README.",
+      "how": "Skills are organised as separate folders, each with its own scripts and README. You invoke a skill by name in Claude Code or run its Python script directly with arguments. Skills can call each other, for example downloading a video, filtering audio, changing the voice, and publishing the result as a podcast. Configuration and dependencies vary by skill.",
+      "groups": [
+        "ai-coding/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:13Z"
     },
     {
       "github_id": 1136203389,
@@ -66,6 +116,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:40:13Z"
+    },
+    {
+      "github_id": 1163725218,
+      "board_day": "2026-10-03",
+      "headline": "Skill-based agent orchestration tool built in Go",
+      "what_it_is": "Noodle is a skill-based agent orchestration tool built in Go. It is used to orchestrate agents based on skills. You set it up by giving the installation instructions to your agent or by following the getting started guide.",
+      "how": "The README does not explain how it works.",
+      "groups": [
+        "ai-agents/multi-agent-systems",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:29Z"
     },
     {
       "github_id": 1164195268,
@@ -103,6 +166,31 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:41:31Z"
+    },
+    {
+      "github_id": 1216542069,
+      "board_day": "2026-10-05",
+      "headline": "Image to 3D environment and SFX generator using Claude skills",
+      "what_it_is": "A Claude skills project that turns a single input image into 3D assets and sound effects. It creates 3D models of dynamic objects, a Gaussian splat of the static environment, and ambient and object-specific SFX. You run it from a terminal with Claude and provide API keys for World Labs and FAL. The outputs can be embedded in game engines, DCC software, or web apps.",
+      "how": "It passes the input image through image editing steps to clean the source and create object reference images. World Labs Marble then builds the explorable static environment as a Gaussian splat, while Hunyuan 3D through FAL builds textured meshes for dynamic objects. ElevenLabs generates the ambient loop and object sounds, and the resulting files are ready to import into engines or DCC tools.",
+      "groups": [
+        "3d-graphics/3d-generation",
+        "3d-graphics/gaussian-splatting"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:59Z"
+    },
+    {
+      "github_id": 1217957852,
+      "board_day": "2026-10-18",
+      "headline": "Local web saving library with desktop app and browser extension",
+      "what_it_is": "Pond is a local library app for saving web content on your own computer. It stores posts, images, videos, links, and pages in a library folder. It has no Pond account and no Pond cloud. It is available for macOS, Windows, and Linux with a browser extension for Chrome and Firefox.",
+      "how": "It uses your own browser session to collect saved content from connected sources on your computer. It paces requests and backs off when a site asks it to. It stops a source if the site shows a challenge. Content stays in your local library folder rather than a cloud service.",
+      "groups": [
+        "notes-and-pkm/web-clippers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:54Z"
     },
     {
       "github_id": 1241257629,
@@ -154,6 +242,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:40:03Z"
+    },
+    {
+      "github_id": 1298825209,
+      "board_day": "2026-10-25",
+      "headline": "Enterprise platform for building and managing AI digital employees",
+      "what_it_is": "StaffDeck is an enterprise platform for building and managing digital employees. It turns professional experience, business processes, and decision criteria into digital workers that handle repetitive tasks continuously. It helps organisations preserve individual expertise as reusable and traceable assets that can evolve over time. Source deployment requires Python 3.11 or newer, Node.js, and an OpenAI-compatible model endpoint and API key.",
+      "how": "Users define a digital employee with a position, capabilities, knowledge bases, skills, and standard operating procedures generated from natural language. A state-machine runtime executes those procedures step by step, retrieves information from document-structure-aware indexes, and calls tools through HTTP APIs, MCP, and scheduled tasks. Long-term memory, execution traces, human takeover, and user feedback close the improvement loop.",
+      "groups": [
+        "ai-agents/agent-sdks",
+        "ai-agents/digital-employees"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:40Z"
     },
     {
       "github_id": 1310474846,
@@ -270,6 +371,44 @@
       "summarised_at": "2026-12-10T05:42:36Z"
     },
     {
+      "github_id": 1372648198,
+      "board_day": "2026-10-02",
+      "headline": "Chinese civil service aptitude exam question bank with answers and explanations",
+      "what_it_is": "This repository is a collection of original Chinese civil service aptitude test questions from 2025 to 2026. It is organised by test module and includes question stems, options, answers, and official explanations. It helps candidates practise for the exam and review answers offline. It is intended for personal study and exam preparation only.",
+      "how": "Questions are stored as Markdown notes, one note per module per exam set, ordered by question number. Images are stored locally in a separate folder so the material works without internet access. You open the folder as a vault in Obsidian or preview the Markdown files in VS Code or Typora to read questions and explanations.",
+      "groups": [
+        "education/exam-preparation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:13:09Z"
+    },
+    {
+      "github_id": 1373512346,
+      "board_day": "2026-10-08",
+      "headline": "Linux port for ZTE F50 U30 Air V50 pocket routers",
+      "what_it_is": "This project installs Ubuntu or OpenWrt Linux on ZTE F50, U30 Air and V50 pocket 5G routers. It turns the device into a small Linux computer with SSH, Wi-Fi hotspot, Bluetooth and working 5G modem. Android stays installed and you can switch back to it at any time. It requires a rooted device that can boot a modified boot image and a computer with adb. The README describes it as an experimental hobby project with no warranty.",
+      "how": "The installer detects the exact device model and copies its Wi-Fi and modem files from Android. It writes Linux to unused internal storage or an SD card and a boot image to the unused slot, leaving Android untouched. Linux then boots as a trial, falling back to Android after repeated failures, and can be switched on demand.",
+      "groups": [
+        "operating-systems/router-firmware",
+        "operating-systems/linux-installers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:17:42Z"
+    },
+    {
+      "github_id": 1374933474,
+      "board_day": "2026-10-13",
+      "headline": "Cloud runner for multiple coding agent harnesses with session teleport",
+      "what_it_is": "Cloudroom is a desktop app and cloud service that runs coding agent harnesses such as Claude Code, Codex, Pi, and OpenCode in isolated cloud sandboxes. It solves the problem that command-line agents run on one computer and stop when it sleeps. It lets you start, manage, and move running agent sessions between your Mac and the cloud. It runs on Apple Silicon Macs, Linux x64, and Windows 11, and the core can be self-hosted on Ubuntu 24.04 or hosted for you.",
+      "how": "Each cloud thread gets its own sandbox where Cloudroom core runs next to the agent's own CLI. The harness keeps its agent loop, tools, and login, while the Rust core manages the sandbox, process, queue, recorded history, and recovery. The desktop app talks directly to that core, and teleport freezes a session, moves its recorded history, and resumes it on the other side with the same chat, model, and effort.",
+      "groups": [
+        "ai-coding/desktop-agent-clients",
+        "dev-environments/remote-dev"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:17:16Z"
+    },
+    {
       "github_id": 1378978347,
       "board_day": "2026-10-20",
       "headline": "MCP server driving Google Flow video generation via Chrome automation",
@@ -281,6 +420,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:41:15Z"
+    },
+    {
+      "github_id": 1380002148,
+      "board_day": "2026-10-01",
+      "headline": "Agentic CLI for entire Cloudflare API with JSON interface",
+      "what_it_is": "cf is a command-line tool for the entire Cloudflare API, designed for use by AI agents and developers. It helps users find and run the right Cloudflare command for a task without manual lookup. It uses JSON as its default interface for both human and agent use. You install it globally with npm and run it from anywhere. It requires a supported Node.js version.",
+      "how": "It provides bespoke search and steering so an agent can discover the command needed for a task. It returns JSON by default, formatted for humans and condensed for agents to save context. It uses a TypeScript configuration file, starting with Workers, to bring type safety and LSP support to Cloudflare configuration. It also makes Vite the default for local development and plugins.",
+      "groups": [
+        "api-tools/api-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:14Z"
     },
     {
       "github_id": 1382865521,
@@ -347,6 +498,18 @@
       "summarised_at": "2026-12-10T05:40:39Z"
     },
     {
+      "github_id": 1401115752,
+      "board_day": "2026-10-26",
+      "headline": "Emulation-based unpacker and import resolver for VMProtect Windows binaries",
+      "what_it_is": "A command-line unpacker for Windows VMProtect binaries. It unpacks x64 and x32 binaries and rebuilds imports without attaching a debugger or dumping live. It helps recover restored code and the import table for further work. It is built with the Rust toolchain.",
+      "how": "It maps the binary into a simulated Windows process and emulates execution from the entry point using a purpose-built x86 emulator. During emulation it handles API calls and syscalls while tracking restored code and resolved imports, then stops when execution enters the restored code. It rebuilds the import address table from collected data, patches recognized import stubs, fixes exception tables, and dumps the unpacked process from memory to disk.",
+      "groups": [
+        "reverse-eng/deobfuscation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:12:21Z"
+    },
+    {
       "github_id": 1401753105,
       "board_day": "2026-10-14",
       "headline": "Android launcher with optional Arch Linux desktop and coding agents",
@@ -358,6 +521,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:41:48Z"
+    },
+    {
+      "github_id": 1402218524,
+      "board_day": "2026-10-17",
+      "headline": "Agent skill turning short specs into animated explorable diagrams",
+      "what_it_is": "SeeCode is an agent skill and plugin that creates animated, explorable diagrams from a short description. It helps you explain systems, flows, processes and data without hand-drawing or writing SVG. You ask your coding agent in plain language and get a self-contained HTML diagram you can hover, click and walk through. It also exports to SVG, PNG, GIF and MP4 for slides and documents. It requires Node 20 or later for some installs and works with Claude Code, Cursor, Codex and other Agent Skills hosts.",
+      "how": "Your agent writes a short JSON spec describing the elements, connections and rough positions instead of drawing SVG directly. SeeCode renderers then handle layout, edge routing, labels, typography, accessibility and animation. The result is a single interactive HTML file, with optional import of existing diagram formats and export to static and video formats.",
+      "groups": [
+        "data-viz/architecture-diagrams"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:02Z"
     },
     {
       "github_id": 1402328864,
@@ -487,6 +662,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:41:19Z"
+    },
+    {
+      "github_id": 1431077783,
+      "board_day": "2026-10-28",
+      "headline": "Universal unpacker for Themida-protected Windows binaries",
+      "what_it_is": "A command-line unpacking tool for Themida-protected Windows binaries. It removes runtime protection without running the target binary on the host machine. It supports DLL, EXE, SYS and other binaries in 32-bit and 64-bit forms. After unpacking, it rebuilds the PE so the result is runnable and debuggable. It also identifies Themida and Code Virtualizer virtual machine versions and entry points.",
+      "how": "It statically parses the packed binary without executing it, then unpacks resources and decompresses virtual machines. It decrypts imports and restores the import address table, and locates Themida and Code Virtualizer entry points. It then rebuilds a complete PE file and generates a loader to fix anti-dump protections, producing a runnable and debuggable output.",
+      "groups": [
+        "reverse-eng/deobfuscation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:17:15Z"
     },
     {
       "github_id": 1433612617,

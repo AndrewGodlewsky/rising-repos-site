@@ -65,6 +65,18 @@
       "summarised_at": "2026-12-10T05:46:16Z"
     },
     {
+      "github_id": 460619077,
+      "board_day": "2026-09-04",
+      "headline": "Cross-vendor super resolution SDK for games and applications",
+      "what_it_is": "Streamline is an open-source SDK that simplifies adding super resolution and other graphics effects to applications and games. It lets developers make one integration and enable multiple technologies from different hardware vendors. It solves the problem of integrating each vendor technology separately. It requires Windows 10 or newer and a GPU supporting DirectX 11 or Vulkan 1.2 or higher.",
+      "how": "Developers integrate Streamline once in their application and load vendor plugins for features such as DLSS Super Resolution, Frame Generation, Reflex and NIS. The SDK provides headers, libraries and binaries for development and shipping, with most source available to rebuild locally except the DLSS-G plugin. A single premake-based build generates the project files and DLLs used by the application.",
+      "groups": [
+        "3d-graphics/super-resolution"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:50Z"
+    },
+    {
       "github_id": 552877440,
       "board_day": "2026-09-24",
       "headline": "Composable open-source payments infrastructure with modular routing and vaulting",
@@ -75,6 +87,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:43:57Z"
+    },
+    {
+      "github_id": 689376936,
+      "board_day": "2026-09-17",
+      "headline": "IPTV streaming server converting multicast RTP and RTSP to HTTP",
+      "what_it_is": "rtp2httpd is a streaming forwarding server written in C for IPTV networks. It converts multicast RTP/UDP and RTSP streams into HTTP streams for playback on other devices. It also proxies HLS streams from a private network to a local network or the internet. It is designed for IPTV environments in mainland China and supports fast channel change. It can run on embedded devices such as routers and NAS systems.",
+      "how": "It receives multicast RTP/UDP or RTSP streams and repackages them as HTTP streams for clients. It uses an epoll-based non-blocking IO model with multiple worker processes to handle many concurrent connections. It shares multicast subscriptions and buffers across clients in the same worker and applies packet reordering and FEC recovery to reduce jitter and loss. It also serves converted M3U playlists, a status page, and a built-in web player.",
+      "groups": [
+        "media-servers/live-tv-and-dvr",
+        "video-tools/live-streaming"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:13:46Z"
     },
     {
       "github_id": 793852040,
@@ -89,6 +114,19 @@
       "summarised_at": "2026-12-10T05:45:58Z"
     },
     {
+      "github_id": 832279087,
+      "board_day": "2026-09-06",
+      "headline": "Community-curated Android rooting guides and app database",
+      "what_it_is": "Awesome Android Root is a community-curated knowledge base for rooting Android devices and using root access. It collects rooting guides, tutorials, FAQs, and troubleshooting help in one place. It also provides a searchable database of root apps and modules with source links and license information. It helps users choose a root framework and find tools for tasks such as debloating, ad blocking, and customization.",
+      "how": "Entries are organized by category in Markdown files that serve as the source of truth for the collection. The same content is mirrored on a searchable website that can also be installed as a PWA. Each entry links to its primary source and carries badges for supported root frameworks and license type, so users can check compatibility before installing.",
+      "groups": [
+        "curated-lists/android-root-tools",
+        "curated-lists/awesome-lists"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:01Z"
+    },
+    {
       "github_id": 840672252,
       "board_day": "2026-09-21",
       "headline": "Local generative image models running natively on Mac with MLX",
@@ -99,6 +137,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:44:21Z"
+    },
+    {
+      "github_id": 895942941,
+      "board_day": "2026-09-18",
+      "headline": "Turn Git repositories into LLM prompt-friendly text digests",
+      "what_it_is": "Gitingest is a Python package and command-line tool that turns a Git repository into a text digest for use with large language models. It accepts a repository URL or a local directory and produces a formatted summary, directory tree, and file contents. It also reports statistics on structure, extract size, and token count to help prepare prompts. It requires Python 3.8 or later, and private repositories require a GitHub Personal Access Token.",
+      "how": "It reads the repository from a URL or local directory and collects files while respecting ignore rules by default. It then assembles a summary, directory tree, and file contents into a single formatted text output optimized for LLM prompts. The same ingestion logic is exposed through the command line, Python package, and web service.",
+      "groups": [
+        "prompt-and-context/context-packing"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:52Z"
     },
     {
       "github_id": 897268988,
@@ -165,6 +215,31 @@
       "summarised_at": "2026-12-10T05:46:17Z"
     },
     {
+      "github_id": 1001012484,
+      "board_day": "2026-09-03",
+      "headline": "Open-weights real-time music generation models and inference tools",
+      "what_it_is": "Magenta RealTime is a family of open-weights models for real-time music generation. One model is steered by text, audio prompts, and MIDI, and another generates an accompaniment for an input track. It includes a Python library and a C++ inference engine for running inference and building applications. You can use it to run inference, build a DAW plugin, or embed the model in new applications. Real-time streaming requires Apple Silicon, while offline inference also runs on NVIDIA GPUs via the Python library.",
+      "how": "The Python library runs inference through JAX and MLX backends for offline and streaming use. The C++ engine provides efficient streaming audio generation on Apple Silicon MacBooks. Example applications are built on that engine, including a DAW plugin and standalone apps for live generation and accompaniment.",
+      "groups": [
+        "music-ai/music-generation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:32Z"
+    },
+    {
+      "github_id": 1088809592,
+      "board_day": "2026-09-20",
+      "headline": "Cross-platform Mihomo proxy routing and DNS debugging client",
+      "what_it_is": "Bettbox is a cross-platform network toolbox built around the Mihomo core for proxy routing and DNS debugging. It helps you import, edit, and apply proxy configurations, nodes, and rules across desktop and mobile devices. It also provides built-in tools for rule lookup, streaming unlock checks, speed tests, DNS tracing, routing diagnosis, and STUN/NAT detection. It runs on Windows, macOS, Linux, Android, and Android TV, with minimum versions stated in the README for each platform.",
+      "how": "It uses the Mihomo kernel to handle traffic routing and DNS processing, while the Flutter-based interface manages configuration parsing, validation, and visual editing without blocking the UI. A TUN virtual network interface can capture system traffic for routing, and external JavaScript override scripts can add custom behaviour linked to graphical switches. WebDAV encrypted backup syncs settings and configurations across devices.",
+      "groups": [
+        "vpn-and-tunnels/proxy-clients",
+        "networking/network-management"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:40Z"
+    },
+    {
       "github_id": 1119072163,
       "board_day": "2026-09-25",
       "headline": "AI browser automation framework using CodeAgent and Chrome DevTools Protocol",
@@ -203,6 +278,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:44:49Z"
+    },
+    {
+      "github_id": 1153128230,
+      "board_day": "2026-09-01",
+      "headline": "Learned skin tokens for unified autoregressive 3D character rigging",
+      "what_it_is": "SkinTokens is a research model that automatically rigs 3D meshes for character animation. It learns a compact discrete representation of skinning weights and uses it to generate a full skeleton and skin weights from a single mesh. The output can be imported directly into standard 3D pipelines for animation and simulation. It requires Python 3.11 or later, CUDA 12.1 or later, and an NVIDIA GPU with at least 14 GB of memory.",
+      "how": "An FSQ-CVAE first compresses sparse skinning weights into a compact discrete vocabulary called SkinTokens. A Qwen3-based Transformer then generates the skeleton followed by those tokens as one autoregressive sequence from the input mesh. GRPO reinforcement learning with geometric and semantic rewards further refines the generated rig for unfamiliar assets.",
+      "groups": [
+        "3d-graphics/character-animation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:17:50Z"
     },
     {
       "github_id": 1164477708,
@@ -266,6 +353,32 @@
       "summarised_at": "2026-12-10T05:44:23Z"
     },
     {
+      "github_id": 1202549948,
+      "board_day": "2026-09-23",
+      "headline": "Markdown wiki memory system for AI agents and Obsidian vaults",
+      "what_it_is": "It is a set of markdown skills and an optional Python CLI for building a personal wiki in an Obsidian vault. It solves knowledge loss between AI agent sessions by compiling what you learn into interconnected markdown pages you own. You feed it documents, notes, and conversations and ask it questions with cited answers. It needs no API key for the core skills, and the web viewer needs Python 3.10 or later.",
+      "how": "Your agent reads the markdown skills to ingest new sources, merge them into existing linked pages, and flag duplicates or contradictions. A manifest tracks what was already processed so later runs handle only changes. Session hooks load a profile and open threads at the start and suggest capturing reusable findings at the end. Queries search titles and summaries first, then page bodies, and return answers with wikilink citations.",
+      "groups": [
+        "ai-agents/agent-memory",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:46Z"
+    },
+    {
+      "github_id": 1226088627,
+      "board_day": "2026-09-08",
+      "headline": "Starter kit turning Claude Code and Codex into personal AI OS",
+      "what_it_is": "A free MIT-licensed starter kit that turns Claude Code or Codex into a personal AI operating system for automations and knowledge work. It helps solopreneurs, small business operators, managers, creators and consultants capture business context and run repeatable workflows without being a bottleneck. You set it up through a short onboarding interview and then use it to record decisions, link sources and improve one workflow at a time. It is a collection of skills, templates and operating manuals rather than a standalone application.",
+      "how": "It works by building four layers in order: context about your business, connections to your tools and data, capabilities as reusable workflows, and cadence so work runs without prompting. Skills guide onboarding interviews, context capture, routing new sources, evidence-based audits and weekly improvements. A local 3D explorer visualises saved Markdown notes as a connected globe.",
+      "groups": [
+        "ai-assistants/assistant-skills",
+        "ai-assistants/personal-ai-os"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:07Z"
+    },
+    {
       "github_id": 1236249097,
       "board_day": "2026-09-01",
       "headline": "Agent workflow for researching and optimizing CUDA kernels",
@@ -278,6 +391,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:46:41Z"
+    },
+    {
+      "github_id": 1256070689,
+      "board_day": "2026-09-20",
+      "headline": "Open-source agentic coding harness with terminal, CLI and SDKs",
+      "what_it_is": "MiniMax Code is an open-source agentic coding harness and local runtime. It pairs an interactive terminal coding agent with an in-process runtime for software tasks. You can use it with a MiniMax account or bring your own API key for OpenAI, Anthropic, or Google Gemini protocols. It runs from a terminal, CI pipelines, Node.js and Python applications, or ACP editors, and requires Node.js 22.19 or later.",
+      "how": "All surfaces drive the same local runtime and persisted session store. The agent loop assembles prompts, calls the configured model, and runs file, search, and shell tools in a sandbox. It batches parallel tool calls inside a QuickJS WebAssembly worker and compacts long context to keep turns efficient. Subagents and background tasks handle delegated or long-running work.",
+      "groups": [
+        "ai-coding/coding-agents",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:12:49Z"
     },
     {
       "github_id": 1266884317,
@@ -293,6 +419,45 @@
       "summarised_at": "2026-12-10T05:45:16Z"
     },
     {
+      "github_id": 1303848201,
+      "board_day": "2026-09-29",
+      "headline": "One-screen real-time market dashboard for stocks commodities yields and news",
+      "what_it_is": "It is a web dashboard for financial and industry research. It shows stocks, commodities, Treasury yields, sector heat, money flow and news on one screen. It helps users monitor markets and industry chains in real time. It runs with Node.js and most data endpoints need no API key.",
+      "how": "A Node.js proxy fetches public market data from multiple sources and caches results in memory. The React frontend polls the proxy and shares one quote snapshot across panels. The same proxy also exposes the data through an MCP server for AI agents.",
+      "groups": [
+        "quant-finance/market-data",
+        "quant-finance/market-dashboards"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:17Z"
+    },
+    {
+      "github_id": 1321544757,
+      "board_day": "2026-09-23",
+      "headline": "Local-first desktop AI agent for coding, documents, and workflows",
+      "what_it_is": "Open Vetta is an open-source desktop AI agent for real work in a local-first workspace. It combines models, project files, local tools, and reusable capabilities for coding, documents, data, research, and creative work. It can inspect a workspace, use tools with visible permission boundaries, and produce real files while keeping execution reviewable. It runs on macOS, Windows, and Linux and lets you bring your own models or local inference.",
+      "how": "It connects to supported providers, OpenAI-compatible endpoints, or local inference through BYOK. The agent loop runs inside the desktop app and CLI host, using tools, MCP servers, skills, and plugins to inspect files, run commands, and generate artifacts. Permissions, plans, progress, and results stay visible for review, and tasks can be scheduled or run in batch across folders.",
+      "groups": [
+        "ai-agents/personal-agents",
+        "ai-agents/agent-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:13Z"
+    },
+    {
+      "github_id": 1333399642,
+      "board_day": "2026-09-10",
+      "headline": "AI mobile automation for Android testing via MCP and natural language",
+      "what_it_is": "ARTEMIS is a Python tool for automating Android devices from natural language instructions. It lets AI assistants and test suites operate real phones and emulators like a human across apps. It helps you run testing workflows, reproduce bugs, and collect diagnostics such as Logcat output and screenshots. It requires Python 3.12 or later and a connected Android device with USB debugging enabled or an emulator.",
+      "how": "It uses a multimodal observe-and-act loop that reads the live screen through accessibility hierarchies, OCR, and visual models to locate elements, falling back to coordinates for custom interfaces. A native MCP server exposes device control to AI IDEs, while a web console, CLI, and Python SDK provide other ways to dispatch tasks. Flash mode runs fast reactive steps, and Pro mode adds planning and verification.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "testing/e2e-testing"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:42Z"
+    },
+    {
       "github_id": 1343505908,
       "board_day": "2026-09-17",
       "headline": "Agent skill for maintaining project decision notes for coding AI",
@@ -304,6 +469,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:44:57Z"
+    },
+    {
+      "github_id": 1344862111,
+      "board_day": "2026-09-30",
+      "headline": "Python library analysing trained ML models into structured reports",
+      "what_it_is": "ModelBrief is an open-source Python library for analysing already-trained machine-learning models. It evaluates a model against supplied train, validation, and test data without retraining it. It produces structured reports covering performance, feature importance, errors, and visualisations. It requires Python 3.10 or later and can optionally use a Groq API key for AI-generated explanations.",
+      "how": "It takes a trained model and its data, detects the task, and runs evaluation, feature importance, confusion matrix, and error analyses. Framework-specific adapters handle scikit-learn, XGBoost, LightGBM, CatBoost, PyTorch, and TensorFlow models, with custom adapters for unusual inputs. Results are assembled into console, standalone HTML, and PDF reports, with optional Groq explanations when enabled.",
+      "groups": [
+        "mlops/model-evaluation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:31Z"
     },
     {
       "github_id": 1348349064,
@@ -343,6 +520,19 @@
       "summarised_at": "2026-12-10T05:46:26Z"
     },
     {
+      "github_id": 1354909737,
+      "board_day": "2026-09-11",
+      "headline": "Agent skill for reproducing Chinese official document writing styles",
+      "what_it_is": "This is a skill pack for agents such as Codex and ClaudeCode that are compatible with agents.md. It helps an agent reproduce the writing style of seven Chinese official document types, including research reports, leadership speeches, work plans, and party-building materials. It does not cover statutory documents with fixed templates such as notices, requests, replies, and letters. You install it into your agent skills directory, and its core capability has zero dependencies while its self-check script uses only the Python standard library.",
+      "how": "The skill first routes the request to a document type and loads its quantitative style parameters and structural skeleton. It then requires reading type-specific style documentation and examples before drafting, so the agent follows measured patterns for sentence length, headings, and phrasing rather than generic templates. After drafting, a self-check script compares the text against those parameters and flags genre mismatches for revision.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "office-and-docs/office-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:01Z"
+    },
+    {
       "github_id": 1355349898,
       "board_day": "2026-09-11",
       "headline": "Native Rust email calendar contacts client for desktop and mobile",
@@ -353,6 +543,31 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:45:18Z"
+    },
+    {
+      "github_id": 1356579487,
+      "board_day": "2026-09-07",
+      "headline": "Visual Cloudflare WARP MASQUE registration and client config generator",
+      "what_it_is": "A web-based tool for registering Cloudflare WARP devices and generating MASQUE proxy configurations. It lets you create a native config once in the browser and reuse it to generate multiple client configs. It converts that config for Clash/Mihomo, Shadowrocket, sing-box and other formats with smart routing rules. It can be deployed on Cloudflare Pages or Workers using the free tier, with optional KV storage for QR-code subscriptions.",
+      "how": "The browser generates a P-256 MASQUE key locally with WebCrypto and sends only the public key through a Cloudflare Worker to the WARP registration API. The returned device and endpoint details are combined with the private key into a native config. The panel then combines that credential with selected endpoints and ports to build multi-node client configurations and routing rules.",
+      "groups": [
+        "vpn-and-tunnels/vpn-config-generators",
+        "vpn-and-tunnels/proxy-panels"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:21Z"
+    },
+    {
+      "github_id": 1360317501,
+      "board_day": "2026-09-10",
+      "headline": "Agent skill building games and apps via visual dream critic loop",
+      "what_it_is": "It is an agent skill that builds games, apps, or scenes. It solves the problem of coding without a clear visual target by generating that target first. It helps an AI agent iterate until the live result matches the intended look. It requires an AI agent with image generation and vision input, with subagents strongly preferred.",
+      "how": "It first uses image generation to create a high-quality target screenshot. The agent then builds toward that target while a separate critic agent compares live screenshots against it and gives feedback. The builder revises based on that feedback in a loop until the critic is satisfied, and it can optionally generate an improved target and repeat.",
+      "groups": [
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:38Z"
     },
     {
       "github_id": 1369171633,

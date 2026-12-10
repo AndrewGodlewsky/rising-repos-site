@@ -3,6 +3,19 @@
   "month": "2026-08",
   "summaries": [
     {
+      "github_id": 29219243,
+      "board_day": "2026-08-07",
+      "headline": "Censorship circumvention tutorials and bundled proxy tools collection",
+      "what_it_is": "A collection of tutorials and tools for using proxy software to access the internet. It covers setup guides for Windows, Android, iOS, macOS, Linux, routers, and game consoles. It also provides a Chrome one-click package that bundles several proxy tools with built-in free servers. The Chrome package requires Google Chrome and must be extracted before use.",
+      "how": "The repository is organised by platform, with separate tutorial sections for Windows, iOS, Android, macOS, Linux, routers, and game consoles. Each section links to guides for specific proxy clients and for building personal V2Ray or Shadowsocks servers. The Chrome package bundles multiple proxy tools together so users can try them in order until one works in their network environment.",
+      "groups": [
+        "vpn-and-tunnels/proxy-guides",
+        "vpn-and-tunnels/proxy-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:09Z"
+    },
+    {
       "github_id": 138796422,
       "board_day": "2026-08-27",
       "headline": "Pure Python music downloader for many streaming platforms",
@@ -13,6 +26,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:46:50Z"
+    },
+    {
+      "github_id": 564689243,
+      "board_day": "2026-08-15",
+      "headline": "Serverless DataFrame database for Python time-series data in S3 and LMDB",
+      "what_it_is": "ArcticDB is a serverless DataFrame database for the Python data science ecosystem. It lets you read and write Pandas DataFrames, NumPy arrays and native types to S3 or LMDB without leaving Python. It is built for time-series data and supports versioning, snapshots, filtering and aggregation. Production use requires a paid license.",
+      "how": "It uses a Python API backed by a C++ data-processing and compression engine. Data is stored per symbol as separate versioned entities in S3 or LMDB, so updates create new versions without corrupting prior ones. Clients pull compressed data directly from storage, with no server to overload, and can query across symbols in parallel.",
+      "groups": [
+        "databases/time-series-dbs"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:17:25Z"
     },
     {
       "github_id": 595973037,
@@ -38,6 +63,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:48:48Z"
+    },
+    {
+      "github_id": 731792488,
+      "board_day": "2026-08-15",
+      "headline": "Python portfolio optimization library built on scikit-learn",
+      "what_it_is": "skfolio is a Python library for portfolio optimization and risk models. It addresses sensitivity, concentration, turnover and poor out-of-sample performance in mean-variance optimization. It helps you build, fine-tune, cross-validate and stress-test portfolio and factor models. It requires Python 3.10 or later and is installed with pip.",
+      "how": "It follows the scikit-learn API so models can be fitted, predicted and tuned with standard sklearn pipelines and search tools. It combines estimators for expected returns, covariance, risk measures and distributions with optimization models for allocation. Cross-validation and hyper-parameter tuning then select and validate portfolio models on training data before prediction on test data.",
+      "groups": [
+        "quant-finance/quant-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:55Z"
     },
     {
       "github_id": 741450201,
@@ -67,6 +104,18 @@
       "summarised_at": "2026-12-10T05:49:43Z"
     },
     {
+      "github_id": 798981945,
+      "board_day": "2026-08-05",
+      "headline": "Open SO-101 robot arm hardware for LeRobot teleoperation",
+      "what_it_is": "This repository provides open hardware designs for the SO-101 and SO-100 robot arms. It is intended for building a teleoperation setup for AI robotics with the LeRobot library. You can build the arms yourself from sourced parts and 3D printed components, or buy a kit from listed vendors. It also includes optional hardware designs such as camera mounts and base mounts.",
+      "how": "You source STS3215 servos, motor control boards, power supplies and other listed parts, then 3D print the arm frames from the provided STL files using suggested FDM settings. You assemble the leader and follower arms following the assembly guide. You then set up the arms with the LeRobot library, which can also configure the motors, with optional USB tools available for debugging servos.",
+      "groups": [
+        "robotics/open-robots"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:58Z"
+    },
+    {
       "github_id": 821266090,
       "board_day": "2026-08-16",
       "headline": "GenLayer football bets boilerplate with intelligent contract and frontend",
@@ -89,6 +138,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:47:37Z"
+    },
+    {
+      "github_id": 905697354,
+      "board_day": "2026-08-20",
+      "headline": "Self-hosted ultra-low-latency streaming speech-to-text pipeline with translation and diarization",
+      "what_it_is": "WhisperLiveKit is a self-hosted speech-to-text pipeline for real-time transcription. It addresses the difficulty of transcribing live audio in small chunks without losing context. It helps you transcribe meetings, calls, podcasts and videos as speech happens. It also supports translation and speaker identification. It is installed with pip and runs as a local server on Python 3.11 to 3.13.",
+      "how": "It buffers incoming audio and processes it incrementally instead of waiting for complete utterances. It uses simultaneous speech policies to decide when partial results are stable enough to commit. Voice activity detection skips silence to reduce overhead. A shared transcription engine serves multiple concurrent WebSocket sessions and returns incremental transcripts.",
+      "groups": [
+        "speech-ai/speech-recognition",
+        "speech-ai/meeting-notes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:57Z"
     },
     {
       "github_id": 951958279,
@@ -181,6 +243,20 @@
       "summarised_at": "2026-12-10T05:49:27Z"
     },
     {
+      "github_id": 1091563845,
+      "board_day": "2026-08-20",
+      "headline": "Local-first knowledge base with SAG retrieval and cited agent answers",
+      "what_it_is": "SAG is a local-first, single-user knowledge base application built on a retrieval architecture called SAG. It turns uploaded documents and web sources into searchable, connected knowledge that stays traceable to the original text. You can search across sources, inspect an event-entity graph, and ask questions that return cited answers. It also exposes the same knowledge through REST, OpenAI-compatible, MCP, and Python interfaces. It runs with SQLite and LanceDB by default and needs model credentials for indexing and generation.",
+      "how": "It parses documents into chunks and extracts one event and several entities from each chunk. Those items and their associations are stored in relational storage with vector and full-text indexes. At query time it finds seed events and entities, expands them through SQL joins on shared entities, and creates hyperedges only for the current query. It then returns the original chunks as evidence for search and cited generation.",
+      "groups": [
+        "rag-systems/local-rag",
+        "rag-systems/knowledge-graphs",
+        "rag-systems/citation-grounding"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:11Z"
+    },
+    {
       "github_id": 1092104931,
       "board_day": "2026-08-21",
       "headline": "Curated cybersecurity projects with roadmaps and learning resources",
@@ -218,6 +294,19 @@
       "summarised_at": "2026-12-10T05:49:48Z"
     },
     {
+      "github_id": 1127011907,
+      "board_day": "2026-08-21",
+      "headline": "Local AI SDK and model provider for on-device inference",
+      "what_it_is": "QVAC is a local AI SDK and model provider for running open models on your own device. It solves the need for cloud AI services by keeping inference and data local. You use it to build mobile and desktop apps or to serve local models to compatible AI tools. It supports Linux, macOS, Windows, Android, and iOS with JavaScript/TypeScript and Python clients.",
+      "how": "You load a model through the SDK, which downloads it and runs inference on the device, streaming results back to your app. The HTTP server preloads configured models and exposes them through an OpenAI-compatible API for external tools. Models can also be fetched directly from peers, with relay peers used when direct connections are blocked.",
+      "groups": [
+        "llm-serving/edge-inference",
+        "llm-serving/local-runners"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:50Z"
+    },
+    {
       "github_id": 1131238324,
       "board_day": "2026-08-04",
       "headline": "Local AI coding agent orchestrator with terminal and web dashboards",
@@ -232,6 +321,44 @@
       "summarised_at": "2026-12-10T05:49:54Z"
     },
     {
+      "github_id": 1138555358,
+      "board_day": "2026-08-15",
+      "headline": "Open source desktop Git GUI for fast local workflows",
+      "what_it_is": "GitComet is an open source desktop Git GUI for browsing repositories and performing Git operations locally. It addresses slow or unresponsive tools when working with large repositories and large file diffs. It helps you stage, commit, branch, merge, review diffs, and manage remotes without an account or cloud upload. It runs on Linux, Windows, and macOS and requires a local Git installation of 2.53 or newer.",
+      "how": "It runs as a local desktop application that works directly with your local Git installation and repositories. It presents history, branches, diffs, and staging in a native interface and performs operations such as commits, merges, and background fetches on the local files. It can also be invoked by Git as a difftool or mergetool for headless or interactive use.",
+      "groups": [
+        "git-tools/git-tuis"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:50Z"
+    },
+    {
+      "github_id": 1153579168,
+      "board_day": "2026-08-20",
+      "headline": "Local private AI server installer for GPU inference and chat",
+      "what_it_is": "ODS is a deployment system that sets up a private local AI server on your own hardware. It solves the work of assembling model serving, chat, workflows, and search into one wired stack. It runs on Linux, Apple Silicon macOS, and Windows through WSL2, and needs Docker and Compose. No cloud account or subscription is needed for local use.",
+      "how": "The installer detects your GPU, assigns a tier, and selects a model and context size that fit your memory from a versioned catalog. It then generates local credentials and starts the inference, routing, dashboard, and chat services as containerized components that are already connected. Optional features are added as Docker services through the dashboard or installer menu.",
+      "groups": [
+        "llm-serving/local-runners",
+        "self-hosting/ai-app-deployment"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:59Z"
+    },
+    {
+      "github_id": 1158138526,
+      "board_day": "2026-08-12",
+      "headline": "Terminal network diagnostics for connections packets and latency",
+      "what_it_is": "netwatch is a terminal network diagnostics tool that shows what a machine is doing on the network. It lists every connection and the process behind it where the operating system exposes that information. It also shows latency for each hop on the way out and, with capture permissions, decoded packets up to the application layer. It is a single binary that needs no configuration and runs on Linux, macOS, Windows, and FreeBSD. Packet capture needs elevated access, and Windows needs Npcap.",
+      "how": "It collects live data from the operating system about interfaces, sockets, processes, and traffic, and with capture permissions it decodes packets including TLS traffic. It presents that data in interactive terminal views with tabs for connections, packets, topology, and diagnosis. It can also run headless as a daemon that exports Prometheus metrics, and separate commands report outages and run bounded diagnoses.",
+      "groups": [
+        "networking/packet-analysis",
+        "observability/metrics-stacks"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:16:50Z"
+    },
+    {
       "github_id": 1159938129,
       "board_day": "2026-08-15",
       "headline": "Open-source AI-native vector design tool with agent teams",
@@ -242,6 +369,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:48:36Z"
+    },
+    {
+      "github_id": 1164885639,
+      "board_day": "2026-08-06",
+      "headline": "Agent-optimized toolset for testing and debugging mobile web desktop apps",
+      "what_it_is": "Argent is a toolset that lets coding agents verify, inspect, and diagnose mobile, web, and desktop apps. It helps agents tap through apps and check whether a change works or track down a bug. It also supports end-to-end testing, visual regression, profiling, and debugging. You connect it to agents such as Claude Code, Codex, and Cursor via MCP or CLI.",
+      "how": "It connects to a coding agent through MCP or the CLI and exposes app interaction and inspection actions to that agent. The agent can tap, swipe, type, and navigate the running app, then inspect logs, component trees, network traffic, and performance data. Recorded action sequences can be replayed for deterministic testing, and screenshots can be compared against baselines for visual regression.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "testing/e2e-testing",
+        "testing/snapshot-testing"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:22Z"
     },
     {
       "github_id": 1165361576,
@@ -258,6 +399,19 @@
       "summarised_at": "2026-12-10T05:49:07Z"
     },
     {
+      "github_id": 1175285052,
+      "board_day": "2026-08-22",
+      "headline": "AI coding agent skill scaffolding App Store screenshot editor",
+      "what_it_is": "A skill for AI coding agents that scaffolds a Next.js editor for App Store and Google Play marketing screenshots. It turns raw app captures into ad-style slides with device frames and readable copy. It helps developers create store-ready screenshot decks for many Apple and Android devices and locales. It requires Node.js 20.9 or later and bun, pnpm, yarn, or npm.",
+      "how": "The agent first collects app context, source screenshots, platforms, locales, visual direction, and slide count, then scaffolds the editor project. You run the editor, arrange screens in the sidebar, and edit copy, layout, and elements in the inspector on a connected canvas. You then export a zip bundle of PNGs sized for each platform, device, and locale.",
+      "groups": [
+        "ai-coding/agent-skills",
+        "image-and-photo/screenshot-editors"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:25Z"
+    },
+    {
       "github_id": 1184169426,
       "board_day": "2026-08-19",
       "headline": "Local PHP development environment with Podman containers and web UI",
@@ -268,6 +422,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:47:49Z"
+    },
+    {
+      "github_id": 1186202698,
+      "board_day": "2026-08-09",
+      "headline": "AI agent skill for automated movie narration video creation",
+      "what_it_is": "This repository is a skill file that teaches AI agents to create movie narration videos. It works with the separate narrator-ai-cli tool to automate the full production workflow. You install it into a compatible agent and then request videos in natural language. It requires Python 3.10 or later, the narrator-ai-cli tool, and an API key.",
+      "how": "The skill provides structured instructions and reference tables that guide the agent through two narration workflows. The agent selects a movie, template, background music and voice, then generates a script and composes the video through the CLI. It also covers standalone voice cloning and text-to-speech tasks, error handling and cost checks before creation.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "video-ai/narration-videos"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:10Z"
     },
     {
       "github_id": 1188669909,
@@ -297,6 +464,19 @@
       "summarised_at": "2026-12-10T05:48:22Z"
     },
     {
+      "github_id": 1200600054,
+      "board_day": "2026-08-12",
+      "headline": "Multi-agent collaboration rooms for teams and local coding agents",
+      "what_it_is": "Alook is a collaboration app where people and AI agents share the same rooms. It gives local coding agents persistent identities with a handle, inbox, and memberships so teams can address them like people in servers, channels, and DMs. It lets trusted people talk and work with an agent while the agent keeps running on your own machine. It does not supply or host its own models and requires Node.js 22.12 or later.",
+      "how": "A local daemon connects your machine to the hosted Alook app over WebSocket and detects the coding runtimes already installed. Adapters manage agent sessions in a local workdir and route messages from shared rooms to the right agent. Cloud queues wake agents for queued work, while the web and desktop apps keep the same rooms in sync across devices.",
+      "groups": [
+        "ai-agents/ai-teammates",
+        "team-chat/team-messaging"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:56Z"
+    },
+    {
       "github_id": 1202113460,
       "board_day": "2026-08-23",
       "headline": "Autoresearch orchestrator that optimizes codebases through parallel agent experiments",
@@ -311,6 +491,33 @@
       "summarised_at": "2026-12-10T05:47:29Z"
     },
     {
+      "github_id": 1207639951,
+      "board_day": "2026-08-12",
+      "headline": "Desktop web mobile studio for running multiple AI agents locally",
+      "what_it_is": "Ekko Studio is a desktop, web, and mobile app for running AI agents on your own machine. It connects Ekko Agent, Hermes Agent, Claude Code, Codex and other coding agents in one workspace. It lets you chat with agents, put them in group chats, and connect their steps in visual workflows. It runs on Windows, macOS, and Linux, or self-hosted with npm or Docker, and requires Node.js 23 or newer for npm installs.",
+      "how": "It uses a local backend server that dispatches each chat run to the selected runtime adapter and streams responses back over Socket.IO. The same agent catalog powers single chats, group chats, and visual workflows with approval gates and schedules. Sessions, files, profiles, and model settings are stored locally in SQLite and profile directories, while a companion mobile app connects over LAN or cloud relay.",
+      "groups": [
+        "ai-agents/agent-harnesses",
+        "ai-agents/workflow-builders",
+        "ai-agents/multi-agent-systems"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:41Z"
+    },
+    {
+      "github_id": 1212568469,
+      "board_day": "2026-08-27",
+      "headline": "Self-hosted WhatsApp CRM with shared inbox pipelines automations",
+      "what_it_is": "wacrm is a free, MIT-licensed, self-hosted CRM for WhatsApp built on the official WhatsApp Business API. It gives teams a shared inbox, contacts, sales pipelines, broadcasts, and no-code automations in one place. It helps businesses manage customer conversations and sales without per-seat SaaS fees. You run it yourself with Next.js and Supabase, and you supply Meta and Supabase credentials. An optional AI assistant uses your own OpenAI or Anthropic key.",
+      "how": "It connects to the Meta Cloud API for inbound and outbound WhatsApp messages, stored in Supabase Postgres with row-level security and encrypted tokens. The Next.js app presents the inbox, pipelines, and automations, and routes messages to assigned agents. Automations trigger on messages, contacts, keywords, or schedules, while a public API and MCP server allow external and AI-assistant access.",
+      "groups": [
+        "crm-and-sales/whatsapp-crm",
+        "crm-and-sales/open-crms"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:33Z"
+    },
+    {
       "github_id": 1221249481,
       "board_day": "2026-08-27",
       "headline": "Multi-agent AI studio turning one line into finished short drama",
@@ -323,6 +530,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:47:11Z"
+    },
+    {
+      "github_id": 1221689260,
+      "board_day": "2026-08-31",
+      "headline": "Obsidian plugin turning notes into queryable LLM wiki",
+      "what_it_is": "This is an Obsidian plugin that turns notes and documents into a connected, queryable knowledge base. It solves the problem of notes sitting in folders with forgotten connections between them. It helps you generate interlinked wiki pages from your vault and ask questions answered from those pages with citations. It requires Obsidian 1.11.4 or newer on desktop or mobile, plus your own API key or a local model.",
+      "how": "It reads your original notes without modifying them and sends them to a chosen LLM provider to extract entities and concepts. It writes those as interlinked pages in a dedicated wiki folder with aliases, tags, and source quotes. For queries, it first scores pages lexically, optionally expands terms with the LLM, then runs Personalized PageRank over the wiki-link graph to gather multi-hop context for a cited answer, without embeddings or a vector database.",
+      "groups": [
+        "notes-and-pkm/obsidian-plugins",
+        "rag-systems/local-rag",
+        "rag-systems/knowledge-graphs"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:22Z"
     },
     {
       "github_id": 1233418417,
@@ -427,6 +648,32 @@
       "summarised_at": "2026-12-10T05:50:35Z"
     },
     {
+      "github_id": 1290774731,
+      "board_day": "2026-08-23",
+      "headline": "Coding-agent framework generating game assets and engine-ready code",
+      "what_it_is": "3AGameFactory is an open-source game-generation skill and asset framework driven by a coding agent. It turns a game requirement into production-ready game assets and engine-ready game code. It covers image, 3D, motion, audio, and CG-video generation, plus gameplay and UI generation. It supports game construction with UE5, Blender, Unity, Godot 4, and three.js.",
+      "how": "A coding agent reads the framework's skill files for workflow and engine API context, then calls the generation pipelines for each asset and code task. Pipelines produce images, 3D objects, motion, audio, video, gameplay, and UI, and engine adapters integrate the approved results into the chosen engine. Generated artifacts are organized by game, run, and task for review and reuse.",
+      "groups": [
+        "game-engines/ai-game-generation",
+        "ai-coding/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:45Z"
+    },
+    {
+      "github_id": 1293290940,
+      "board_day": "2026-08-18",
+      "headline": "Autonomous AI penetration testing agent for terminal use",
+      "what_it_is": "PentestCode is an autonomous penetration testing agent that runs in a terminal. It takes a target and goal, runs security tools, and works through scanning, enumeration, exploitation, and reporting. It helps operators conduct authorized pentests and CTFs with structured tracking of hosts, vulnerabilities, and credentials. It is a self-contained binary for Linux and macOS and requires connecting an LLM provider. The README describes it as beta software with rough edges.",
+      "how": "A lead strategist agent plans the engagement and dispatches specialist subagents in parallel for reconnaissance, scanning, enumeration, exploitation, and reporting. All agents read from and write to a shared structured engagement state that records hosts, services, vulnerabilities, credentials, access, and relationships. Mandatory parser tools convert tool output such as nmap and Nuclei results into that state, and the agent uses the state to choose next steps and suggest attack paths.",
+      "groups": [
+        "pentesting/auto-pentest",
+        "ai-agents/multi-agent-systems"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:50Z"
+    },
+    {
       "github_id": 1297269051,
       "board_day": "2026-08-16",
       "headline": "React micro-interaction and card components powered by Motion",
@@ -498,6 +745,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:47:13Z"
+    },
+    {
+      "github_id": 1342930695,
+      "board_day": "2026-08-25",
+      "headline": "Agent skill for building premium scroll-driven websites with design standard",
+      "what_it_is": "scroll-craft is an agent skill and Claude Code plugin for coding agents such as Codex and Claude Code. It solves AI website output that is either forgettable or flashy but poorly crafted. It helps you build distinctive scroll-driven websites with stronger interaction, typography, spacing, and colour. It requires Node 18 or later, a full ffmpeg build, and playwright-core with Chrome. It has only been run on Windows, and generated assets use an optional API key.",
+      "how": "The skill gives the coding agent a design workflow covering brief, page structure, build, and verification, with guides for typography, spacing, colour, and scroll effects. A shared JavaScript and CSS engine provides the scroll mechanism, while each site is themed with its own colours, fonts, and semantic HTML. A headless browser walks the page through each scroll position to check dead scroll, faded copy, contrast, and undecodable clips, and produces a contact sheet for review.",
+      "groups": [
+        "ai-coding/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:16:11Z"
     },
     {
       "github_id": 1344453575,

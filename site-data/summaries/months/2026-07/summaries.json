@@ -40,6 +40,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:50:48Z"
+    },
+    {
+      "github_id": 1222789989,
+      "board_day": "2026-07-30",
+      "headline": "Proxy router selecting LLM model per API request for coding tools",
+      "what_it_is": "Weave Router is a proxy that selects a model for each API request. It works with Anthropic, OpenAI, and Gemini APIs for coding tools or your own application. You can use the hosted router or run it yourself with your own provider keys. The hosted installer needs Node 18 or later. Self-hosting needs Docker, Go 1.26 or later, and a provider API key.",
+      "how": "The router sends each incoming turn to an HMM classifier sidecar for a routing decision. The classifier uses embeddings to choose an enabled model for that request. The router then forwards the request to the configured provider and returns the streamed response. It stores router keys and usage in Postgres and can send traces to an OpenTelemetry collector.",
+      "groups": [
+        "llm-serving/model-gateways"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:47Z"
     }
   ]
 }

@@ -162,6 +162,19 @@
       "summarised_at": "2026-12-10T05:35:23Z"
     },
     {
+      "github_id": 114459569,
+      "board_day": "2026-11-05",
+      "headline": "Cryptocurrency exchange feed handler with normalized market data callbacks",
+      "what_it_is": "A Python library that handles data feeds from multiple cryptocurrency exchanges. It normalizes trades, order books, tickers and other market events into a common format. You register callbacks or backends to receive standardized data without handling each exchange separately. It requires Python 3.13 or later.",
+      "how": "It connects to each exchange over websockets when available and falls back to REST polling when not. Incoming messages are parsed and converted into normalized objects with common fields for symbol, price, size and timestamp. Those objects are then delivered to your callbacks or written through a backend to storage or messaging systems.",
+      "groups": [
+        "crypto-and-web3/exchange-trading",
+        "quant-finance/market-data"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:49Z"
+    },
+    {
       "github_id": 118858739,
       "board_day": "2026-11-30",
       "headline": "Reference collection of laws principles patterns for developers",
@@ -208,6 +221,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:23:22Z"
+    },
+    {
+      "github_id": 179163124,
+      "board_day": "2026-11-09",
+      "headline": "Open-source framework for automated crypto trading bots",
+      "what_it_is": "Hummingbot is an open-source framework for designing and deploying automated trading strategies. It lets you run trading bots on many centralized and decentralized exchanges with minimal changes between venues. You can build custom strategies with Python scripts, reusable controllers, and executors for patterns such as market making and arbitrage. It can be installed from source with Anaconda or Miniconda, or with Docker. Live trading requires exchange API keys, while paper trading does not.",
+      "how": "Exchange connectors standardize REST and WebSocket interfaces across different venues so the same strategy can run with minimal changes. Strategies and executors manage order lifecycles and can be configured, backtested, and tuned while running. The hbot command-line interface and interactive client let you create configs, connect exchanges, and start, stop, and monitor bots.",
+      "groups": [
+        "crypto-and-web3/exchange-trading",
+        "quant-finance/trading-bots"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:21:07Z"
     },
     {
       "github_id": 186309296,
@@ -1766,6 +1792,19 @@
       "summarised_at": "2026-12-10T07:32:37Z"
     },
     {
+      "github_id": 1169890710,
+      "board_day": "2026-11-09",
+      "headline": "Claude Code skills for academic paper review and communication",
+      "what_it_is": "A collection of Claude Code skills for academic research. It gives structured feedback on papers, pre-analysis plans, grant proposals, and analysis code. It also turns finished papers into policy briefs, slide decks, and static websites. Most skills require Claude Code and a LaTeX paper.",
+      "how": "Each skill is a folder with a SKILL.md file installed into Claude Code and invoked with a slash command. Review skills launch several specialised agents in parallel, each checking a different aspect, then consolidate their findings into one prioritised report. Communication skills extract the paper content, draft the new format, check it against the original, and build the final output.",
+      "groups": [
+        "ai-assistants/manuscript-review",
+        "ai-assistants/assistant-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:57Z"
+    },
+    {
       "github_id": 1170459278,
       "board_day": "2026-11-26",
       "headline": "AI shopkeeper skill for sourcing 1688 goods and listing downstream",
@@ -3096,6 +3135,19 @@
       "summarised_at": "2026-12-10T07:37:16Z"
     },
     {
+      "github_id": 1388186965,
+      "board_day": "2026-11-19",
+      "headline": "LibreELEC Kodi build for Dolby Vision and HDR playback",
+      "what_it_is": "A LibreELEC build that adds Dolby Vision and HDR playback to Kodi. It helps you play streaming encodes and UHD Blu-ray remuxes with full FEL reconstruction on compatible TVs and projectors. It also converts between Dolby Vision, HDR10, HDR10+, HLG and SDR and supports Blu-ray menus and 3D playback. It requires supported hardware with a native HDMI port wired to the GPU.",
+      "how": "You choose a playback circuit for your source and display in Kodi. The build reconstructs the Dolby Vision enhancement layer and sends metadata to the TV for TV-led mapping, or converts the picture to HDR10, HDR10+, HLG or SDR as selected. Dynamic tone mapping adjusts highlights as scene brightness changes, and CB1 Studio lets you tune profiles in a browser.",
+      "groups": [
+        "video-tools/video-players",
+        "operating-systems/linux-distros"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:19Z"
+    },
+    {
       "github_id": 1389953007,
       "board_day": "2026-11-29",
       "headline": "Windows desktop Cloudflare IP speed tester and ranker",
@@ -3373,6 +3425,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:19:05Z"
+    },
+    {
+      "github_id": 1412420752,
+      "board_day": "2026-11-04",
+      "headline": "Fork of llama.cpp for running large Qwen MoE models on consumer GPUs",
+      "what_it_is": "Avalon is a fork of llama.cpp for running large Qwen mixture-of-experts models on one consumer GPU. It keeps most model experts in system RAM and caches the hottest ones on the GPU. It helps run models that are larger than GPU memory on older desktop hardware. The installer requires Linux with AVX2, ROCm, an RDNA3 or RDNA4 GPU, at least 16 GB of RAM, and about 98 GiB of disk space.",
+      "how": "It places dense weights and a cache of hot experts on the GPU and leaves the remaining experts in system RAM. The GPU and CPU compute experts in parallel, with missing experts prefetched over PCIe during prompt processing. It also keeps its own RAM cache of experts and uses speculative decoding to speed up generation.",
+      "groups": [
+        "llm-serving/local-runners",
+        "llm-serving/speculative-decoding"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:19:18Z"
     },
     {
       "github_id": 1413906275,
@@ -3653,6 +3718,19 @@
       "summarised_at": "2026-12-10T07:55:43Z"
     },
     {
+      "github_id": 1424484225,
+      "board_day": "2026-11-11",
+      "headline": "Local knowledge base with cited Q&A and agent search",
+      "what_it_is": "A desktop knowledge base and CLI for people and coding agents to search local files. You add a folder of documents, notes, and code and search passages across them. You can ask questions and open the source passage behind each answer. Quick search needs no API key, while semantic retrieval and Q&A need a configured model and possibly an API key. It runs as a macOS and Windows desktop app and as a Linux web service through the CLI.",
+      "how": "It converts supported local documents to text and builds a local SQLite index without embeddings or LLM calls for indexing. At query time it uses Jev evidence scoring and query expansion to find supporting passages across files. A shared Rust service serves both the desktop app and the CLI, and an LLM generates answers only when you ask a question.",
+      "groups": [
+        "rag-systems/citation-grounding",
+        "rag-systems/local-rag"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:01Z"
+    },
+    {
       "github_id": 1425089346,
       "board_day": "2026-11-30",
       "headline": "Android music client for phones tablets foldables and TV",
@@ -3862,6 +3940,19 @@
       "summarised_at": "2026-12-10T07:11:48Z"
     },
     {
+      "github_id": 1432967563,
+      "board_day": "2026-11-01",
+      "headline": "Mobile client for DeepSeek Harness with local Linux runtime",
+      "what_it_is": "DSH Go is a third-party mobile app for DeepSeek Harness, with Android released and iOS still in development and device testing. It provides a chat interface on the phone for switching models, sending images and voice input, handling tool approvals, and sharing or replaying conversations. It can run the DSH engine locally in a built-in Linux environment without root or Termux, or connect to a computer or server running DSH. It requires Android 8.0 or later, and model requests are handled by a model provider you configure and are billed by that provider.",
+      "how": "It installs Ubuntu, Node.js and the DSH runtime inside the app for local use, using PRoot-compatible startup by default. For remote use, it connects over SSH or DSHarness Remote to a host running DSH and continues the same conversation there. The phone app also offers a web mode that stays on the same conversation as the native interface, and optional phone control that can read the screen and tap or type after you grant permissions.",
+      "groups": [
+        "ai-assistants/remote-agent-clients",
+        "ai-assistants/chat-interfaces"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:13:27Z"
+    },
+    {
       "github_id": 1433351392,
       "board_day": "2026-11-07",
       "headline": "Free open-source Android TV desktop launcher with mobile setup assistant",
@@ -3872,6 +3963,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:38:27Z"
+    },
+    {
+      "github_id": 1433377082,
+      "board_day": "2026-11-05",
+      "headline": "AI video creation workflow with runnable pixel animation examples",
+      "what_it_is": "This repository is a workflow and toolkit for making short AI-assisted videos from idea to export. It provides production methods, templates, roles and skills for storyboards, assets, animation, music and delivery. It also includes runnable Python pixel animation examples and an AI comic finished example. You can run the default example locally with Python 3.9 or later without an API key or private assets.",
+      "how": "It organises production into layered workflows, roles, skills and standards that an AI coding assistant reads on demand for the current stage. Local Python tools initialise projects, render pixel scenes with Pillow and FFmpeg, attach audio, and check finished videos. Users start from text story starters or bundled assets, validate a representative segment first, then expand to the full film.",
+      "groups": [
+        "video-tools/ai-video-workflows",
+        "video-ai/ai-filmmaking"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:55Z"
     },
     {
       "github_id": 1433525752,
@@ -3935,6 +4039,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:56:23Z"
+    },
+    {
+      "github_id": 1434365270,
+      "board_day": "2026-11-11",
+      "headline": "Local-first AI video creation harness with agent canvas and timeline",
+      "what_it_is": "OpenDirector is a local-first open-source AI video creation app for desktop and browser. It lets you and an AI agent generate text, images, audio, and video assets, compare versions, and edit them on a shared canvas and timeline. You connect your own model services, including self-hosted vLLM-Omni or commercial cloud APIs. It runs on macOS, Windows, and Linux and exports finished videos as MP4 locally.",
+      "how": "The desktop app, browser, and CLI all connect to a local Project Host that manages shared project state and runs generation jobs. The Host validates commands from users and agents and checks configured hosted or self-hosted model services against the same capability rules. Projects and credentials stay on your machine, with only prompts and reference media sent to the chosen model service for each generation.",
+      "groups": [
+        "video-ai/video-creation-platforms"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:41Z"
     },
     {
       "github_id": 1434676402,
@@ -4034,6 +4150,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:39:33Z"
+    },
+    {
+      "github_id": 1438282469,
+      "board_day": "2026-11-03",
+      "headline": "Prompt library and agent skill for styled code animations",
+      "what_it_is": "A collection of style prompts and reference stills for creating code-driven animations. It helps you choose a visual style and turn a creative idea into an animated video made with code. It is packaged as an installable skill for Claude Code and Codex, with an offline picker for browsing styles. Browsing styles needs no API key or paid image service. Rendering video from HTML needs Playwright, Chromium and FFmpeg.",
+      "how": "It installs the skill into Claude Code or Codex so the assistant can read a chosen style on demand, plan shots and write the animation code. A search script and offline picker let you find styles by number, keyword or series without loading the whole library. A browser renderer then exports HTML animations frame by frame to MP4, optionally mixing in existing audio.",
+      "groups": [
+        "creative-coding/procedural-films"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:18Z"
     },
     {
       "github_id": 1438942860,
@@ -4164,6 +4292,20 @@
       "summarised_at": "2026-12-10T07:56:34Z"
     },
     {
+      "github_id": 1442007099,
+      "board_day": "2026-11-11",
+      "headline": "AI workflow framework for Java Spring development",
+      "what_it_is": "This repository is a workflow and method collection for AI-assisted Java and Spring Boot development. It helps turn requirements into implemented, tested, reviewed, and deliverable changes with clear agent responsibilities. It provides reusable agent roles, skills, standards, and workflow templates plus fictional runnable examples. Running the main example requires JDK 17 or later and Maven 3, and repository checks require Git and Python 3.9 or later.",
+      "how": "Brain routes each task to the appropriate level, from a single agent to a workflow, loop, or graph, and preserves context between rounds. Agents combine reusable skills that draw on standards for rules and tools for execution. Workflows then organize implementation, verification, review, and delivery, with loops and graphs handling repetition and parallel dependencies when needed.",
+      "groups": [
+        "ai-coding/spec-workflows",
+        "ai-coding/agent-skills",
+        "ai-agents/workflow-builders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:14:09Z"
+    },
+    {
       "github_id": 1442373084,
       "board_day": "2026-11-09",
       "headline": "Free low-poly 3D model library for three.js games and web",
@@ -4186,6 +4328,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:03:37Z"
+    },
+    {
+      "github_id": 1443759046,
+      "board_day": "2026-11-21",
+      "headline": "Interactive iPhone simulator in terminal for developers and AI agents",
+      "what_it_is": "A terminal application that shows an iOS simulator or a paired iPhone inside your terminal. It lets you click, type, drag and scroll on the phone while you build and test an iOS app. It also lets AI coding agents drive the same phone to install, tap through and verify apps. It requires an Apple silicon Mac with macOS 15 or later and Xcode 26 or later.",
+      "how": "It boots a dedicated simulator and streams its screen at a size matched to your terminal pane, using terminal graphics protocols for sharp images and text graphics where those are unavailable. Agents observe the screen through accessibility elements and act through a JSON CLI or MCP server with checks that reject stale screens. A paired real iPhone is reached through WebDriverAgent over USB or Wi-Fi.",
+      "groups": [
+        "apple-ecosystem/xcode-tooling",
+        "terminals/in-terminal-apps"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:18:30Z"
     },
     {
       "github_id": 1443784913,
@@ -4289,6 +4444,19 @@
       "summarised_at": "2026-12-10T05:37:21Z"
     },
     {
+      "github_id": 1445112696,
+      "board_day": "2026-11-09",
+      "headline": "WebGL2 player for animated anime characters on web pages",
+      "what_it_is": "LivLiv Player is a small WebGL2 player for animated anime characters on web pages. It lets developers add characters that breathe, blink, look at the pointer, and talk with lip sync. It supports LivLiv, VRM, and PNGTuber characters through one API, including full-body characters. It runs in the browser with no dependencies and requires WebGL2 and ES2023 support.",
+      "how": "It loads a character file into a canvas and renders it with WebGL2. The player applies idle motion, expressions, and actions, and can drive the mouth from microphone, audio, or video input. Optional webcam face tracking copies facial movement in the browser, and the same API also handles VRM and PNGTuber characters.",
+      "groups": [
+        "3d-graphics/character-animation",
+        "3d-graphics/web-3d"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:20:33Z"
+    },
+    {
       "github_id": 1445999531,
       "board_day": "2026-11-30",
       "headline": "OpenCode Desktop rewritten in Rust with native GPU interface",
@@ -4376,6 +4544,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:41:38Z"
+    },
+    {
+      "github_id": 1450492861,
+      "board_day": "2026-11-17",
+      "headline": "Windows automation script for Onmyoji mobile game daily tasks",
+      "what_it_is": "OnmyojiAutoScript is an automation script for the mobile game Onmyoji. It handles daily, weekly, guild, dungeon, and limited-time tasks so players spend less time playing manually. It is written in Python and runs on Windows. It is free and open source under the GNU General Public License v3.0.",
+      "how": "It uses an OCR library and an assets system that manages game images, text, and clicks to locate and act on screen elements. A task scheduler runs daily, weekly, and event tasks in sequence without manual intervention. A Flutter interface and structured configuration let users set up and manage the automated runs.",
+      "groups": [
+        "game-ecosystem/game-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:15:56Z"
     },
     {
       "github_id": 1450525814,
@@ -4632,6 +4812,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T07:28:19Z"
+    },
+    {
+      "github_id": 1456871094,
+      "board_day": "2026-11-16",
+      "headline": "Open-source AI video editor for conversational editing and rendering",
+      "what_it_is": "Scarlet is an open-source native desktop app for macOS, Windows, and Linux that edits video with AI agents. It removes filler words, dead air, retakes, and other tedious work while you make creative decisions. You import footage, ask for edits in text or voice, review proposed cuts, and export the result. It is in active early development and can use an existing Claude Code, Codex, or Gemini plan or local models.",
+      "how": "AI agents work from a local transcript and media analysis to propose a cut list, while you review and approve changes in the workspace. Scarlet then re-renders only the seconds around each change and stitches them with cached footage for fast playback. Local transcription, word alignment, and visual checks help the agent avoid cutting inside spoken words and keep framing and captions accurate.",
+      "groups": [
+        "video-ai/ai-editing",
+        "video-tools/video-editors"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T19:12:22Z"
     },
     {
       "github_id": 1457209605,

@@ -894,6 +894,13 @@
       "description": "WGSL, GLSL, HLSL compilers, live playgrounds, and node editors."
     },
     {
+      "id": "3d-graphics/super-resolution",
+      "domain": "3d-graphics",
+      "name": "Super Resolution",
+      "path": "3D Graphics > Super Resolution",
+      "description": "SDKs and libraries that add super resolution, frame generation, and other GPU-accelerated upscaling effects to games and applications."
+    },
+    {
       "id": "3d-graphics/uv-unwrapping",
       "domain": "3d-graphics",
       "name": "UV Unwrapping",
@@ -1020,6 +1027,13 @@
       "description": "Collections of runnable example projects and tutorials demonstrating agent patterns, LLM integration, and multi-agent communication."
     },
     {
+      "id": "ai-agents/agent-governance",
+      "domain": "ai-agents",
+      "name": "Agent Governance",
+      "path": "AI Agents > Agent Governance",
+      "description": "Platforms that govern AI agents through tool restrictions, human approval gates, and audit trails for compliance and review."
+    },
+    {
       "id": "ai-agents/agent-harnesses",
       "domain": "ai-agents",
       "name": "Agent Harnesses",
@@ -1039,6 +1053,13 @@
       "name": "Agent Memory",
       "path": "AI Agents > Agent Memory",
       "description": "Persistent memory systems that store, retrieve, and inject conversation history, facts, and embeddings into agent context across sessions."
+    },
+    {
+      "id": "ai-agents/agent-monitors",
+      "domain": "ai-agents",
+      "name": "Agent Monitors",
+      "path": "AI Agents > Agent Monitors",
+      "description": "Dashboards and desktop widgets that show live agent status, task activity, usage quotas, and pending approval requests across multiple agents."
     },
     {
       "id": "ai-agents/agent-plugins",
@@ -1088,6 +1109,13 @@
       "name": "AI Teammates",
       "path": "AI Agents > AI Teammates",
       "description": "AI agents that collaborate with humans on shared team boards and workflows to plan sprints and update tasks."
+    },
+    {
+      "id": "ai-agents/digital-employees",
+      "domain": "ai-agents",
+      "name": "Digital Employees",
+      "path": "AI Agents > Digital Employees",
+      "description": "Platforms for building and managing enterprise AI digital workers that automate business processes using organizational knowledge, skills, and procedures."
     },
     {
       "id": "ai-agents/durable-runtimes",
@@ -1160,6 +1188,13 @@
       "description": "Visual or declarative pipelines chaining LLM nodes and tools."
     },
     {
+      "id": "ai-assistants/account-pool-gateways",
+      "domain": "ai-assistants",
+      "name": "Account Pool Gateways",
+      "path": "AI Assistants > Account Pool Gateways",
+      "description": "Gateways that proxy a hosted AI chat interface and distribute pooled upstream accounts among multiple users."
+    },
+    {
       "id": "ai-assistants/ai-companions",
       "domain": "ai-assistants",
       "name": "AI Companions",
@@ -1207,6 +1242,13 @@
       "name": "Manuscript Review",
       "path": "AI Assistants > Manuscript Review",
       "description": "AI assistants and skills that review academic manuscripts and draft structured responses to peer reviewer comments."
+    },
+    {
+      "id": "ai-assistants/personal-ai-os",
+      "domain": "ai-assistants",
+      "name": "Personal AI OS",
+      "path": "AI Assistants > Personal AI OS",
+      "description": "Starter kits and frameworks that turn coding AI assistants into personal operating systems for capturing business context and running repeatable knowledge-work workflows."
     },
     {
       "id": "ai-assistants/personal-memory",
@@ -1263,6 +1305,13 @@
       "name": "Shell Command Assistants",
       "path": "AI Assistants > Shell Command Assistants",
       "description": "AI assistants that translate plain-English requests into Linux shell commands and explain or verify them against local documentation."
+    },
+    {
+      "id": "ai-assistants/voice-vision-interfaces",
+      "domain": "ai-assistants",
+      "name": "Voice Vision Interfaces",
+      "path": "AI Assistants > Voice Vision Interfaces",
+      "description": "AI assistant clients that interact through live voice and camera input from phones or wearable devices."
     },
     {
       "id": "ai-benchmarks/coding-evals",
@@ -1333,6 +1382,13 @@
       "name": "Safety Benchmarks",
       "path": "AI Benchmarks > Safety Benchmarks",
       "description": "Red-teaming suites measuring jailbreaks, bias, and policy compliance."
+    },
+    {
+      "id": "ai-benchmarks/self-improvement-benchmarks",
+      "domain": "ai-benchmarks",
+      "name": "Self-Improvement Benchmarks",
+      "path": "AI Benchmarks > Self-Improvement Benchmarks",
+      "description": "Benchmarks that test whether AI agents can iteratively improve their own research methods or algorithms and generalize to hidden inputs."
     },
     {
       "id": "ai-benchmarks/vision-evals",
@@ -1417,6 +1473,13 @@
       "name": "Codebase Explanation",
       "path": "AI Coding > Codebase Explanation",
       "description": "Tools that explain how codebases, subsystems, and flows work and critique architecture to help developers understand and onboard to unfamiliar code."
+    },
+    {
+      "id": "ai-coding/codebase-minimization",
+      "domain": "ai-coding",
+      "name": "Codebase Minimization",
+      "path": "AI Coding > Codebase Minimization",
+      "description": "Tools that rewrite repositories into smaller, leaner versions while preserving selected behaviors to reduce code bloat, complexity, and agent token use."
     },
     {
       "id": "ai-coding/coding-agent-cleanup",
@@ -2483,6 +2546,13 @@
       "description": "Browser extensions that automatically fill web forms with saved profile or application data."
     },
     {
+      "id": "browser-extensions/cloud-drive-enhancers",
+      "domain": "browser-extensions",
+      "name": "Cloud Drive Enhancers",
+      "path": "Browser Extensions > Cloud Drive Enhancers",
+      "description": "Browser extensions and userscripts that enhance cloud storage interfaces with advanced file management, search, organisation, and media playback features."
+    },
+    {
       "id": "browser-extensions/content-filters",
       "domain": "browser-extensions",
       "name": "Content Filters",
@@ -3069,6 +3139,13 @@
       "name": "Service Proxies",
       "path": "Cloud Native > Service Proxies",
       "description": "Envoy-ecosystem extensions, xDS control planes, and L7 proxies."
+    },
+    {
+      "id": "cms-and-content/ai-writing-tools",
+      "domain": "cms-and-content",
+      "name": "AI Writing Tools",
+      "path": "CMS & Content > AI Writing Tools",
+      "description": "AI-powered tools that generate, edit, and publish articles and short-form content across platforms."
     },
     {
       "id": "cms-and-content/blogging-engines",
@@ -3904,6 +3981,13 @@
       "description": "Architecture guides, interview prep, and scalability case studies."
     },
     {
+      "id": "curated-lists/technical-books",
+      "domain": "curated-lists",
+      "name": "Technical Books",
+      "path": "Curated Lists > Technical Books",
+      "description": "Curated collections of technical books and ebooks organized by topic for learning and reference."
+    },
+    {
       "id": "curated-lists/telegram-directories",
       "domain": "curated-lists",
       "name": "Telegram Directories",
@@ -4324,6 +4408,13 @@
       "description": "High-throughput in-memory and LSM-tree key-value servers."
     },
     {
+      "id": "databases/no-code-databases",
+      "domain": "databases",
+      "name": "No-Code Databases",
+      "path": "Databases > No-Code Databases",
+      "description": "Spreadsheet-like database platforms that let teams manage shared structured data and build apps without writing code."
+    },
+    {
       "id": "databases/relational-dbs",
       "domain": "databases",
       "name": "Relational DBs",
@@ -4455,6 +4546,13 @@
       "name": "Tensor Frameworks",
       "path": "Deep Learning > Tensor Frameworks",
       "description": "General-purpose deep learning libraries with autograd and graph execution."
+    },
+    {
+      "id": "deep-learning/training-toolkits",
+      "domain": "deep-learning",
+      "name": "Training Toolkits",
+      "path": "Deep Learning > Training Toolkits",
+      "description": "Toolkits for training, benchmarking, and evaluating deep learning models at scale."
     },
     {
       "id": "deep-learning/world-models",
@@ -4595,6 +4693,13 @@
       "name": "Document Readers",
       "path": "Desktop Apps > Document Readers",
       "description": "Desktop apps for reading PDFs, e-books, comics, and text files locally with library organization and customizable reading options."
+    },
+    {
+      "id": "desktop-apps/email-cleanup",
+      "domain": "desktop-apps",
+      "name": "Email Cleanup",
+      "path": "Desktop Apps > Email Cleanup",
+      "description": "Desktop applications that analyze email accounts and delete or organize messages to free storage and reduce clutter."
     },
     {
       "id": "desktop-apps/email-clients",
@@ -5288,6 +5393,13 @@
       "name": "Exam & Grading",
       "path": "Education > Exam & Grading",
       "description": "Autograders, rubric runners, and plagiarism checkers for schools."
+    },
+    {
+      "id": "education/exam-preparation",
+      "domain": "education",
+      "name": "Exam Preparation",
+      "path": "Education > Exam Preparation",
+      "description": "Question banks, practice tests, and study materials with answers and explanations that help candidates prepare for standardized or professional exams."
     },
     {
       "id": "education/interactive-demos",
@@ -6767,6 +6879,13 @@
       "description": "Non-destructive RAW photo developers and colour-grading suites."
     },
     {
+      "id": "image-and-photo/screenshot-editors",
+      "domain": "image-and-photo",
+      "name": "Screenshot Editors",
+      "path": "Image & Photo > Screenshot Editors",
+      "description": "Tools that create and edit app store and marketing screenshots with device frames, copy, and layouts sized for different platforms and locales."
+    },
+    {
       "id": "image-and-photo/sticker-creators",
       "domain": "image-and-photo",
       "name": "Sticker Creators",
@@ -7234,6 +7353,13 @@
       "name": "Linux Themes",
       "path": "Linux Desktop > Linux Themes",
       "description": "GTK, Qt, icon themes, and ricing configuration frameworks."
+    },
+    {
+      "id": "linux-desktop/lockscreen-themes",
+      "domain": "linux-desktop",
+      "name": "Lockscreen Themes",
+      "path": "Linux Desktop > Lockscreen Themes",
+      "description": "Custom lockscreen and login screen themes for display managers and desktop shells on Linux."
     },
     {
       "id": "linux-desktop/package-frontends",
@@ -7866,6 +7992,13 @@
       "description": "Spot-instance managers and GPU utilisation trackers for ML teams."
     },
     {
+      "id": "mlops/data-loading",
+      "domain": "mlops",
+      "name": "Data Loading",
+      "path": "MLOps > Data Loading",
+      "description": "Libraries for efficiently loading and fetching curated datasets for machine learning training and evaluation."
+    },
+    {
       "id": "mlops/data-versioning",
       "domain": "mlops",
       "name": "Data Versioning",
@@ -7892,6 +8025,13 @@
       "name": "Model Deployment",
       "path": "MLOps > Model Deployment",
       "description": "Packaging and autoscaling ML endpoints as containers or serverless APIs."
+    },
+    {
+      "id": "mlops/model-evaluation",
+      "domain": "mlops",
+      "name": "Model Evaluation",
+      "path": "MLOps > Model Evaluation",
+      "description": "Libraries that evaluate trained models and generate structured performance, error, and feature importance reports."
     },
     {
       "id": "mlops/model-registries",
@@ -8083,11 +8223,25 @@
       "description": "Frameworks and libraries for building React Native apps with native modules, views, and cross-platform tooling."
     },
     {
+      "id": "mobile-apps/system-ui-customization",
+      "domain": "mobile-apps",
+      "name": "System UI Customization",
+      "path": "Mobile Apps > System UI Customization",
+      "description": "Android modules and apps that customize the appearance of system interfaces such as notifications, lock screen, control center, and launcher."
+    },
+    {
       "id": "mobile-apps/third-party-clients",
       "domain": "mobile-apps",
       "name": "Third-Party Clients",
       "path": "Mobile Apps > Third-Party Clients",
       "description": "Mobile apps that serve as unofficial clients for existing content platforms, offering browsing, reading, search, and account management."
+    },
+    {
+      "id": "mobile-apps/xposed-modules",
+      "domain": "mobile-apps",
+      "name": "Xposed Modules",
+      "path": "Mobile Apps > Xposed Modules",
+      "description": "Android Xposed modules that hook into system services or apps to modify their behavior."
     },
     {
       "id": "multimodal-ai/3d-multimodal",
@@ -8144,6 +8298,13 @@
       "name": "Omni Serving",
       "path": "Multimodal AI > Omni Serving",
       "description": "Runtimes handling mixed image, audio, and text streams in one server."
+    },
+    {
+      "id": "multimodal-ai/video-understanding",
+      "domain": "multimodal-ai",
+      "name": "Video Understanding",
+      "path": "Multimodal AI > Video Understanding",
+      "description": "Tools that convert videos into keyframes, transcripts, and structured data for multimodal models to analyse."
     },
     {
       "id": "multimodal-ai/vision-language",
@@ -9182,6 +9343,13 @@
       "description": "HTTP interceptors, fuzzers, and web vulnerability testing suites."
     },
     {
+      "id": "pentesting/windows-protocol-libraries",
+      "domain": "pentesting",
+      "name": "Windows Protocol Libraries",
+      "path": "Pentesting > Windows Protocol Libraries",
+      "description": "Reusable cross-platform libraries implementing Windows network protocols such as SMB, LDAP, and DCE/RPC for building security tools."
+    },
+    {
       "id": "pentesting/wireless-audit",
       "domain": "pentesting",
       "name": "Wireless Audit",
@@ -9420,6 +9588,13 @@
       "description": "Project hour tracking, client retainers, and timesheet exports."
     },
     {
+      "id": "prompt-and-context/agent-memory",
+      "domain": "prompt-and-context",
+      "name": "Agent Memory",
+      "path": "Prompt & Context > Agent Memory",
+      "description": "Persistent memory systems that let LLM agents store, retrieve, and update learnings across sessions using structured notes or vaults."
+    },
+    {
       "id": "prompt-and-context/context-compaction",
       "domain": "prompt-and-context",
       "name": "Context Compaction",
@@ -9551,6 +9726,13 @@
       "name": "Charting & TA",
       "path": "Quant Finance > Charting & TA",
       "description": "Financial candlestick UIs and technical indicator libraries."
+    },
+    {
+      "id": "quant-finance/market-dashboards",
+      "domain": "quant-finance",
+      "name": "Market Dashboards",
+      "path": "Quant Finance > Market Dashboards",
+      "description": "Real-time dashboards that display stocks, commodities, yields, sector performance, and market news together on a single screen for market monitoring."
     },
     {
       "id": "quant-finance/market-data",
@@ -9754,6 +9936,20 @@
       "name": "Knowledge Graphs",
       "path": "RAG Systems > Knowledge Graphs",
       "description": "Entity extraction and graph-backed memory for multi-hop reasoning."
+    },
+    {
+      "id": "rag-systems/local-rag",
+      "domain": "rag-systems",
+      "name": "Local RAG",
+      "path": "RAG Systems > Local RAG",
+      "description": "Local-first retrieval and question-answering systems that search a user's own documents, notes, and code files on device."
+    },
+    {
+      "id": "rag-systems/multi-hop-retrieval",
+      "domain": "rag-systems",
+      "name": "Multi-Hop Retrieval",
+      "path": "RAG Systems > Multi-Hop Retrieval",
+      "description": "Retrieval systems that iteratively expand queries and gather supporting passages across multiple hops for complex questions."
     },
     {
       "id": "rag-systems/rag-tutorials",
@@ -10134,6 +10330,13 @@
       "description": "Crates for generating pseudo-random numbers, sampling from distributions, and performing random selection and shuffling."
     },
     {
+      "id": "rust-ecosystem/rust-monorepos",
+      "domain": "rust-ecosystem",
+      "name": "Rust Monorepos",
+      "path": "Rust Ecosystem > Rust Monorepos",
+      "description": "Monorepos that collect multiple Rust systems, libraries, and compilers for building software."
+    },
+    {
       "id": "rust-ecosystem/rust-web",
       "domain": "rust-ecosystem",
       "name": "Rust Web",
@@ -10202,6 +10405,13 @@
       "name": "Symbolic Math",
       "path": "Scientific Comp > Symbolic Math",
       "description": "Computer algebra systems, calculus, and symbolic simplification."
+    },
+    {
+      "id": "scientific-comp/uncertainty-quantification",
+      "domain": "scientific-comp",
+      "name": "Uncertainty Quantification",
+      "path": "Scientific Comp > Uncertainty Quantification",
+      "description": "Libraries for quantifying and analyzing uncertainty in models through sampling, sensitivity analysis, calibration, and surrogate modeling."
     },
     {
       "id": "search-engines/academic-search",
@@ -10848,6 +11058,13 @@
       "description": "Curated colour schemes and nerd-font configuration packs."
     },
     {
+      "id": "terminals/in-terminal-apps",
+      "domain": "terminals",
+      "name": "In-Terminal Apps",
+      "path": "Terminals > In-Terminal Apps",
+      "description": "Applications that embed interactive graphical interfaces or device screens inside a terminal window."
+    },
+    {
       "id": "terminals/pty-libraries",
       "domain": "terminals",
       "name": "PTY Libraries",
@@ -11310,6 +11527,13 @@
       "description": "Code-driven and AI-assisted animated explainers and titles."
     },
     {
+      "id": "video-ai/narration-videos",
+      "domain": "video-ai",
+      "name": "Narration Videos",
+      "path": "Video AI > Narration Videos",
+      "description": "Tools and agent skills that automate creation of narrated videos such as movie recaps from generated scripts, voiceover, and background music."
+    },
+    {
       "id": "video-ai/video-creation-platforms",
       "domain": "video-ai",
       "name": "Video Creation Platforms",
@@ -11378,6 +11602,13 @@
       "name": "Live Streaming",
       "path": "Video Tools > Live Streaming",
       "description": "RTMP, SRT, HLS, and WebRTC broadcast and ingest servers."
+    },
+    {
+      "id": "video-tools/screen-casting",
+      "domain": "video-tools",
+      "name": "Screen Casting",
+      "path": "Video Tools > Screen Casting",
+      "description": "Tools that mirror or cast a desktop screen and audio to a TV or other display over a local wireless network."
     },
     {
       "id": "video-tools/screen-recorders",
@@ -11751,6 +11982,13 @@
       "description": "Windows tools for installing Android applications from APK files on Windows devices."
     },
     {
+      "id": "windows-ecosystem/desktop-shells",
+      "domain": "windows-ecosystem",
+      "name": "Desktop Shells",
+      "path": "Windows Ecosystem > Desktop Shells",
+      "description": "Alternative desktop shells and shell replacements that replace the default Windows interface with a custom environment."
+    },
+    {
       "id": "windows-ecosystem/dotnet-and-c",
       "domain": "windows-ecosystem",
       "name": "DotNet & C#",
@@ -11770,6 +12008,13 @@
       "name": "Installers",
       "path": "Windows Ecosystem > Installers",
       "description": "Winget manifests, MSIX/WiX packagers, and update tools."
+    },
+    {
+      "id": "windows-ecosystem/performance-optimizers",
+      "domain": "windows-ecosystem",
+      "name": "Performance Optimizers",
+      "path": "Windows Ecosystem > Performance Optimizers",
+      "description": "Tools that tune CPU affinity, process priorities, and GPU scheduling to keep Windows desktop and input responsive under heavy load."
     },
     {
       "id": "windows-ecosystem/powershell",
