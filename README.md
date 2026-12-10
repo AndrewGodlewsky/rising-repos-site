@@ -313,9 +313,9 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--surface` | `#ffffff` | `#181a17` | A control, a card, an opened row, the notice of an old board |
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
-| `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
+| `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing: 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), and the dates over each row of an opened row's strip of board days on a phone (#443): 5.22:1, 5.84:1 |
-| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), and the dot and the label of the biggest day on an opened row's 30-day line (#419): 5.64:1, 9.01:1 |
+| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), and a row's multiple while the board is in the order by it (#445): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
@@ -442,9 +442,10 @@ reader of the page rather than of its words. The site decides none of this.
 **The filter.** Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); the star bands,
 from the file's `star_bands`; the language; the
-order (by rank, most stars gained, most often on the last 14 boards, fewest
-stars first, most stars first); and a search of the names and the
-descriptions, which on a phone is the filter's first line, full width, and
+order (by rank, biggest multiple first, most stars gained, most often on the
+last 14 boards, fewest stars first, most stars first); and a search of the
+names and the descriptions, which on a phone is the filter's first line, full
+width, and
 from 768 px up is in the day bar (#213). The page holds a box in each place,
 the stylesheet draws one of them by the width, and the script keeps the two
 holding the same words, so that a window made wider or narrower keeps the
@@ -557,7 +558,14 @@ level of its recent days, and the part between in the accent. Under formula 3
 its usual pace is what its score divides by, and its recent days are its last
 two or three, three drawn a day wider; under formula 2 it was its baseline,
 over the last two days (#428). A screen reader hears it in words: "Usual 0.25
-a day, then 48 a day".
+a day, then 48 a day". Under the drawing is the row's multiple, "57×", in
+`--text-2`, which a row whose usual pace formula 2 put under its floor does
+not show. The order "Biggest multiple first" sorts by it as the row shows it,
+so that two rows written alike keep their rank order, as ties do in every
+order, and a row with none comes after every row with one. While that order is
+chosen the multiple is set in the accent, since it is already at 500, the
+type's heavier weight. A board whose file gives its rows no score shows no
+multiple, and its menu does not offer the order (#445).
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it with no

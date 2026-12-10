@@ -38,6 +38,11 @@
     {# The search reads the name, which is the link's text, and the description. The cell's own text would bring
        the New mark with it, and a search for "new" would then show every new row. #}
     var name = row.querySelector(".re a").textContent.trim();
+    {# Its multiple, for the "Biggest multiple first" order (#445): the one its own-pace cell shows, as the build wrote
+       it in data-m, "629×" or "1,286×", so the order is the one a reader reads. A row that shows none, as one under
+       formula 2's floor, reads as -Infinity, so it sorts after every row that shows one. #}
+    var pace = row.querySelector("td.pc");
+    var multiple = pace && pace.getAttribute("data-m");
     return {
       element: row,
       index: i,
@@ -50,6 +55,7 @@
       stars: stars,
       daily: isNaN(parsed) ? -Infinity : parsed,
       often: Number(row.getAttribute("data-o")) || 0,
+      multiple: multiple ? parseFloat(multiple.replace(/,/g, "")) : -Infinity,
       fresh: !!row.querySelector(".re .new")
     };
   }
@@ -77,6 +83,7 @@
   {# Each order; ties keep rank order. #}
   var orders = {
     rank: function () { return 0; },
+    multiple: function (a, b) { return b.multiple - a.multiple; },
     gained: function (a, b) { return b.daily - a.daily; },
     often: function (a, b) { return b.often - a.often; },
     small: function (a, b) { return a.stars - b.stars; },
@@ -128,6 +135,9 @@
       });
     }
     table.classList.toggle("by-often", often);
+    {# In the "Biggest multiple first" order the multiple each row shows under its drawing is set apart, as the count
+       of "Most often" is shown in its order alone (#445). #}
+    table.classList.toggle("by-multiple", sort.value === "multiple");
     {# Only re-sort and re-attach rows when the order actually changes, so typing in the search box or toggling
        filters does not detach and re-insert every row in the table body (#244). #}
     var wanted = orders.hasOwnProperty(sort.value) ? sort.value : "rank";
@@ -207,7 +217,9 @@
       age.value = "";
       [].forEach.call(age.options, function (option) { if (option.value && option.value === chosenAge) age.value = option.value; });
     }
-    sort.value = orders.hasOwnProperty(query.get("sort")) ? query.get("sort") : "rank";
+    {# An order the menu offers: a board whose rows show no multiple offers no "Biggest multiple first" (#445). #}
+    var asked = query.get("sort");
+    sort.value = [].some.call(sort.options, function (option) { return option.value === asked; }) ? asked : "rank";
     say(query.get("q") || "");
     press(kindButtons, "data-kind", kind);
     press(bandButtons, "data-band", band);

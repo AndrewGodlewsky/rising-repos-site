@@ -31,6 +31,10 @@
 {# The growth column gives the stars gained on the board day when the file carries them (RisingRepos#194), and the
    stars a day over the recent days when it does not. #}
 {% set gains = board.rows and "gained_1_day" in board.rows[0] %}
+{# A board whose file gives its rows their numbers (RisingRepos#49): each row then shows its multiple, which the
+   order "Biggest multiple first" sorts by. A file older than the numbers gives no row one, so its menu does not
+   offer that order (#445). #}
+{% set explained = board.rows and "score" in board.rows[0] %}
 <section class="board" aria-labelledby="list-title">
 <div class="toolbar">
 <h2 id="list-title" class="sr">The board</h2>
@@ -66,6 +70,7 @@
 <label class="sr" for="sort">Order</label>
 <select class="js-only" id="sort">
 <option value="rank">By rank</option>
+{% if explained %}<option value="multiple">Biggest multiple first</option>{% endif %}
 <option value="gained">{{ "Most stars gained" if gains else "Most stars a day" }}</option>
 <option value="often">Most often in 14 boards</option>
 <option value="small">Fewest stars first</option>
@@ -95,7 +100,6 @@
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the
    formula the board's file names (sitebuild/formulas.py): each row's reason and own pace are its words, and so is
    the pace column's subheading, which says what its drawings set side by side (#428). #}
-{% set explained = "score" in board.rows[0] %}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
 <table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
