@@ -5,41 +5,41 @@
     {
       "github_id": 370004230,
       "board_day": "2026-07-30",
-      "headline": "FMHY is a curated wiki index that links to guides and site lists for free media, tools, and learning resources. You would use it to find recommended sites and resources across topics such as streaming, music, gaming, books, and privacy.",
-      "what_it_is": "FMHY is a curated wiki index and beginners guide with FAQs, linking to site lists and resources for adblocking and privacy, artificial intelligence chat bots and generators, movies, TV and anime streaming and downloading, music and podcasts, gaming and emulation, books, comics and manga, downloading and torrenting, educational courses and documentaries, internet and system tools, and apps for Android, iOS, Linux and macOS. It also includes non-English and miscellaneous sections, a changelog, backups, and links to search, edit, selfhost, and site hunting guides, plus a Discord for chat, help, and suggestions.",
-      "how": "Organised as linked wiki sections, each heading with short description and link to wiki page. Covers beginners guide, adblocking and privacy, artificial intelligence, streaming, music, gaming, reading, downloading, torrenting, educational, tools, mobile, Linux and macOS, non-English, miscellaneous. Extra links for changelog, backups, more sections, search, edit, selfhost, site hunting. Emoji legend marks third party indexes, section links, community recommendations.",
+      "headline": "Curated wiki index of media software and learning resources",
+      "what_it_is": "This repository is a wiki index that collects links to media, software, and learning resources. It organises guides and site lists by topic such as streaming, music, gaming, books, and tools. It helps users find recommended sites for downloading, torrenting, and accessing content. It also provides a beginners guide, FAQs, search, and options to edit or selfhost the wiki.",
+      "how": "It is organised into topic sections, each with a heading and a short description linking to a wiki page. Sections cover areas such as artificial intelligence, movies and TV, music, gaming, books, downloading, and torrenting. Users browse by section, use the wiki search, or follow links for changelog, backups, and community help.",
       "groups": [
-        "curated-lists/awesome-lists"
+        "curated-lists/awesome-lists",
+        "curated-lists/media-resources"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:02:28Z"
+      "summarised_at": "2026-12-10T05:50:45Z"
     },
     {
       "github_id": 1054793726,
       "board_day": "2026-07-30",
-      "headline": "Chrome DevTools for agents is a Model Context Protocol server and command line tool that lets coding agents control and inspect a live Chrome browser. You would use it to give an AI coding assistant reliable browser automation, in depth debugging and performance analysis through Chrome DevTools.",
-      "what_it_is": "This repository provides chrome-devtools-mcp, an MCP server and CLI for coding agents such as Antigravity, Claude, Cursor and Copilot to automate, debug and analyze web pages in Chrome. You would install it to let an AI coding assistant navigate pages, inspect network requests and console messages, take screenshots and record performance traces with actionable insights. It requires Node.js LTS, npm and Chrome current stable or newer, and officially supports Google Chrome and Chrome for Testing only.",
-      "how": "Server exposes Chrome DevTools tools to MCP clients; CLI exposes same controls from terminal. Browser starts automatically on first tool use needing running instance. Puppeteer drives automation with automatic waiting for results. DevTools frontend records traces and extracts performance insights, plus network, console with source mapped stacks and screenshots. Configuration lives in MCP client JSON and server flags including headless, isolated and slim. Usage statistics enabled by default; CrUX field data fetched for traces unless disabled.",
+      "headline": "MCP server letting coding agents control Chrome DevTools",
+      "what_it_is": "Chrome DevTools for agents is an MCP server and command-line tool that lets a coding agent control and inspect a live Chrome browser. It helps agents automate browser actions, debug pages, and analyse performance. It exposes browser content to MCP clients, so sensitive information should not be shared with them. It requires Node.js LTS, npm, and a current stable version of Chrome or newer.",
+      "how": "It runs as an MCP server configured in your MCP client, or as a standalone CLI from the terminal. When the agent calls a tool, the server starts or connects to Chrome and uses Puppeteer and Chrome DevTools to automate actions, capture traces, screenshots, network requests, and console messages. It waits for action results and returns the findings to the agent for debugging and performance analysis.",
       "groups": [
         "mcp-tools/mcp-servers",
         "browser-agents/browser-agents"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:43:23Z"
+      "summarised_at": "2026-12-10T05:50:48Z"
     },
     {
       "github_id": 1140551365,
       "board_day": "2026-07-30",
-      "headline": "This is a Claude Code plugin containing agents, skills, hooks, commands, rules, and MCP configurations for AI-assisted software development. You would install it for specialized subagents for planning, review, and testing plus workflow automation, described in the README as evolved over 10+ months of intensive daily use.",
-      "what_it_is": "This is a Claude Code plugin, installable directly as a plugin or by copying components manually, providing specialized subagents, workflow skills, slash commands, always-follow rules, trigger-based hooks, and MCP server configurations for building software with Claude Code. It supports Windows, macOS, and Linux, with hooks and scripts rewritten in Node.js, and the README describes it as production-ready and battle-tested across multiple production applications. You would use it to delegate tasks such as planning, architecture, test-driven development, code and security review, E2E testing, and refactoring, and to add session memory, compaction, verification loops, and package manager detection.",
-      "how": "Plugin and marketplace manifests in .claude-plugin/. Agents in agents/ handle delegated tasks including planning, architecture, TDD, review, security, build-error resolution, E2E running, refactoring, and documentation updates. Skills in skills/ define workflows and domain knowledge invoked by commands or agents. Commands in commands/ expose slash commands such as /tdd, /plan, /e2e, /code-review, /build-fix, /refactor-clean, /learn, /checkpoint, /verify, and /setup-pm. Rules in rules/ provide always-follow guidelines for security, coding style, testing, git workflow, agent delegation, and performance.\n\nHooks in hooks/hooks.json fire on tool events including PreToolUse, PostToolUse, and Stop, with Node.js implementations in scripts/hooks/ for session start, session end, pre-compact, compaction suggestions, and session evaluation. Scripts in scripts/lib/ provide shared utilities and package manager detection across npm, pnpm, yarn, and bun via environment variable, project config, package.json, lock files, or global config. Contexts in contexts/ inject dynamic system prompts for development, review, and research modes. MCP configurations in mcp-configs/mcp-servers.json define external servers. Manual installation copies agents, rules, commands, and skills into ~/.claude/, hooks into ~/.claude/settings.json, and MCP servers into ~/.claude.json, with tests runnable via node tests/run-all.js.",
+      "headline": "Claude Code plugin with agents skills hooks commands rules",
+      "what_it_is": "This is a Claude Code plugin containing ready-made agents, skills, hooks, commands, rules, and MCP configurations. It helps you apply tested coding workflows for planning, TDD, code review, security review, and refactoring inside Claude Code. You can install it as a plugin or copy components manually into your Claude configuration. It supports Windows, macOS, and Linux, with hooks and scripts rewritten in Node.js.",
+      "how": "It installs through Claude Code plugin manifests that register its components. Agents handle delegated tasks, skills define workflows invoked by commands, and rules provide always-follow guidelines. Hooks fire on tool and session events to save context, suggest compaction, and enforce checks. MCP configurations connect external services, with package manager detection handled by Node.js scripts.",
       "groups": [
-        "ai-agents/agent-plugins",
         "ai-coding/agent-skills",
-        "ai-coding/coding-agents"
+        "ai-agents/agent-plugins"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:00:55Z"
+      "summarised_at": "2026-12-10T05:50:48Z"
     }
   ]
 }

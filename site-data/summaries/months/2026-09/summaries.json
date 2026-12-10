@@ -5,411 +5,407 @@
     {
       "github_id": 67768325,
       "board_day": "2026-09-27",
-      "headline": "meshoptimizer is a C and C++ library for optimizing triangle meshes for GPU rendering. You would use it to improve vertex cache locality, reduce overdraw, quantize and compress mesh data, build meshlets for mesh shaders, and simplify meshes for levels of detail.",
-      "what_it_is": "meshoptimizer is a C and C++ library for optimizing triangle meshes for GPU rendering, reducing mesh complexity and storage overhead while improving efficiency of vertex processing, vertex fetch, rasterization and related pipeline stages. It provides a C-compatible header and C++ sources that you include in your project via CMake or by adding the source files to your build system, and can be used from other languages via FFI, with Rust and JavaScript interfaces mentioned in the README. Two companion projects are distributed alongside it: gltfpack, a command-line tool that automatically optimizes glTF files, and clusterlod.h, a single-header C/C++ library for continuous level of detail using clustered simplification.",
-      "how": "Core pipeline: generate vertex remap for indexing, reorder triangles for vertex cache, optionally reorder for overdraw, reorder vertices for fetch locality, quantize attributes, filter degenerate or duplicate triangles, optionally generate shadow index buffer for depth-only passes. Clusterization: build meshlets via meshopt_buildMeshlets, meshopt_buildMeshletsScan, meshopt_buildMeshletsFlex or meshopt_buildMeshletsSpatial for raytracing, compute meshlet bounds for culling, partition clusters, cluster points spatially. Compression: encode and decode vertex, index, meshlet and point cloud data losslessly, assuming quantized and reordered input, with optional filters for octahedral normals, quaternions, exponential floats and YCoCg colors. Simplification: reduce triangle count to target count or error with attribute-aware, permissive and vertex-update variants, simplify point clouds, remesh via voxel resolution.",
+      "headline": "C++ library optimizing triangle meshes for GPU rendering",
+      "what_it_is": "It is a C and C++ library for optimizing triangle meshes for GPU rendering. It provides algorithms to improve vertex and index data efficiency and to reduce mesh complexity and storage overhead. It also includes mesh compression, simplification, and clusterization tools for mesh shaders and ray tracing. Companion projects include gltfpack for optimizing glTF files and clusterlod.h for level of detail.",
+      "how": "It processes a mesh through a sequence of optimizations that reorder triangles and vertices for GPU cache locality, remove redundant vertices and triangles, and quantize attributes to smaller formats. It can also split meshes into meshlets for mesh shaders and clustered ray tracing, encode vertex and index data for smaller storage, and simplify meshes to fewer triangles for level of detail.",
       "groups": [
         "3d-graphics/3d-asset-formats"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:54:10Z"
+      "summarised_at": "2026-12-10T05:43:57Z"
     },
     {
       "github_id": 134949638,
       "board_day": "2026-09-08",
-      "headline": "This repository is a Chinese-language online book built as a Docsify documentation site that explains ways to access the internet, configure popular VPN and proxy software, and retrieve information online. You would use it as a step-by-step setup and troubleshooting guide for internet-access methods, DNS and hosts settings, and related software configuration.",
-      "what_it_is": "This repository is the Chinese-language book 《这本书能让你连接互联网》, focused on internet-access methods and information-retrieval skills with brief setup instructions and principle explanations for popular software. The README presents it for overseas Chinese users for research and learning only, allows adaptation and sharing but prohibits commercial use, and warns Chinese residents to close and delete related content within 24 hours. You would fork it for GitHub Pages hosting or run it locally with git and Node.js via docsify-cli to read the guide, table of contents, and postscript in the docs folder, and the README says the project shrank from 30M to 144KB after moving images to postimages support for easier online deployment and download.",
-      "how": "Static Docsify site in docs folder. Config in docs/index.html via window.$docsify repo field. Online deployment: fork repo, set GitHub Pages to master branch docs folder, visit generated site. Local deployment: install git and Node.js, install docsify-cli globally, enter docs folder, run docsify init then docsify serve, read on port 3000.\n\nContent organised as guide, sidebar table of contents, postscript. Covers VPN and proxy setup, git Mac terminal ssh proxy settings, DNS and hosts tools, certificate error fix via Baidu Ali Tencent DNS plus cache flush, Windows system proxy and VPN web-access troubleshooting. No server code; static Markdown and images served by Docsify or GitHub Pages, downloadable offline via Offline Explorer, convertible to GitBook PDF.",
+      "headline": "Chinese Docsify book on internet access methods and proxy setup",
+      "what_it_is": "This is a Chinese-language online book about ways to access the internet and techniques for finding information. It gives brief setup instructions for common software and explains the underlying principles. It also covers proxy, VPN, DNS, and hosts settings and related troubleshooting. It is built with Docsify and requires Git and Node.js for local deployment.",
+      "how": "The book is written as Markdown pages rendered by Docsify. For online reading, you fork the repository and publish the docs folder through GitHub Pages. For local reading, you install Docsify CLI with Git and Node.js and serve the same docs folder in a browser.",
       "groups": [
-        "documentation/technical-books",
-        "vpn-and-tunnels/proxy-clients",
-        "vpn-and-tunnels/vpn-clients"
+        "vpn-and-tunnels/proxy-guides"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:56:33Z"
+      "summarised_at": "2026-12-10T05:45:47Z"
     },
     {
       "github_id": 224426273,
       "board_day": "2026-09-13",
-      "headline": "mpc_python is a Python iterative model predictive control tracking controller built with CVXPY and paired with MuJoCo for vehicle path following. Use it to learn and experiment with real-time convex optimization for vehicle control, including static and moving obstacle avoidance in simulation.",
-      "what_it_is": "An easy-to-follow iterative MPC tracking controller designed to help transition from basic control to real-time convex optimization, using CVXPY in a strict quadratic programming framework instead of a non-linear solver such as CasADi. It includes a MuJoCo demo with the mushr car model, a headless toy demo with a dummy car, and notebooks on model derivation, MPC variants and obstacle avoidance, with the original MPC notebooks preserved for historical context and described as a bit outdated and obstacle avoidance work still in progress. It runs with Python via a Nix flake reproducible shell or a Conda environment.",
-      "how": "Main implementation in mpc_python/cvxpy_mpc/cvxpy_mpc.py with utils.py, vehicle model under models/mushr/, entry points mpc_demo_mujoco.py and mpc_demo_nosim.py. Configuration in config/mpc.yaml and config/simulation.yaml. Controller maintains QP formulation via CVXPY, handles nonlinear kinematics through iterative linearization.\n\nNotebooks cover analytical and numerical model derivation, parametrized path curves, differential and motion models, MPC implementation tweaks, and obstacle avoidance using halfplane constraints. Run demos via nix run targets or Conda-activated Python scripts; MuJoCo GUI demo requires nixGL, headless demo does not.",
+      "headline": "Iterative MPC vehicle tracking controller with CVXPY and MuJoCo",
+      "what_it_is": "This is a Python implementation of an iterative model predictive control tracking controller for a vehicle. It helps users move from basic control to real-time convex optimization. It demonstrates path following and obstacle avoidance for a car model. It can run with MuJoCo physics simulation or as a headless demo without physics simulation.",
+      "how": "It formulates vehicle control as a quadratic program solved with CVXPY instead of a nonlinear solver. It handles nonlinear vehicle kinematics by repeatedly linearizing the model around the current trajectory. At each step it optimizes future controls to follow the path while respecting constraints, including halfplane constraints for obstacle avoidance.",
       "groups": [
-        "robotics/robot-control",
-        "robotics/robot-simulators"
+        "robotics/robot-control"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:51:34Z"
+      "summarised_at": "2026-12-10T05:45:20Z"
     },
     {
       "github_id": 406346103,
       "board_day": "2026-09-08",
-      "headline": "HAMi is a Kubernetes middleware for GPU virtualization and heterogeneous AI accelerator scheduling. You would use it to share expensive GPUs across Kubernetes workloads with isolated device memory and compute and device-aware pod scheduling without changing application code.",
-      "what_it_is": "HAMi stands for Heterogeneous AI Computing Virtualization Middleware and was formerly known as k8s-vGPU-scheduler. It is a CNCF Incubating project licensed under Apache License 2.0 that helps platform teams share GPUs and other AI accelerators across Kubernetes workloads. You would install it to isolate device memory and compute and to schedule pods with device-aware policies for AI infrastructure, with documentation covering supported devices, NVIDIA scheduling, Volcano and Kueue integration, monitoring, and a separate WebUI.",
-      "how": "Shares GPUs and other AI accelerators across Kubernetes pods. Isolates device memory and compute per workload. Schedules pods using device-aware policies, including NVIDIA scheduling policies and dynamic MIG, without application code changes. Integrates with Volcano and Kueue. Exposes device allocation and usage metrics for Grafana dashboards and WebUI. Configuration via Helm chart values.",
+      "headline": "Kubernetes GPU virtualization and heterogeneous accelerator scheduling middleware",
+      "what_it_is": "HAMi is a Kubernetes middleware for sharing GPUs and other AI accelerators across workloads. It helps platform teams use expensive accelerator hardware more efficiently. It isolates device memory and compute between workloads. It schedules pods with device-aware policies without requiring application code changes. It is a CNCF Incubating project.",
+      "how": "HAMi virtualizes GPUs and other AI accelerators for Kubernetes workloads. It shares device memory and compute across pods while isolating each workload's allocation. It uses device-aware scheduling policies to place pods on appropriate hardware. Workloads run without application code changes on the virtualized devices.",
       "groups": [
-        "gpu-computing/cluster-schedulers",
-        "gpu-computing/gpu-virtualization"
+        "gpu-computing/gpu-virtualization",
+        "gpu-computing/cluster-schedulers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:00:08Z"
+      "summarised_at": "2026-12-10T05:45:49Z"
     },
     {
       "github_id": 432476753,
       "board_day": "2026-09-07",
-      "headline": "This is an open-source PHP shop system for automatic card-key delivery and personal stores. You would use it to sell digital goods with plugin payments, member pricing, sub-stations, and automatic fulfilment.",
-      "what_it_is": "It is a self-hosted e-commerce application for selling products with automatic card-key delivery, manual delivery, SKU specifications, wholesale and member-level pricing, coupons, flash sales, and purchase limits. It needs PHP 8.0 or above with MySQL 5.7 or above, or Docker with MariaDB and Redis included, and offers plugin-based payment gateways, balance payment and recharge, sub-stations with independent domains, promotion commissions, shop docking, an app store for plugins and templates, and multi-language and multi-currency support. The README states it is MIT-licensed for developer learning and research and prohibits commercial use without legal qualifications, especially building a platform to sell products.",
-      "how": "Storefront plus admin backend. Order placed, paid via plugin gateway or balance, card key auto-delivered or manual delivery, email notification sent. Supports card preselection, SKU specs, custom order controls, forced login purchase.\n\nSub-stations: members bind independent domains, list own products or resell main products, earn commission from price difference. Shop docking: backend connects other shops, auto-purchases with balance, auto-delivers. App store installs plugins and templates, one-click core upgrade, 80 plus hooks allow plugins to take over ordering, delivery, payment. Docker: MariaDB and Redis included, data in /data volume, install wizard pre-fills database. Manual: PHP 8.0 plus, MySQL 5.7 plus, extensions gd, curl, pdo, pdo_mysql, date, json, session, zip, bcmath, writable config, runtime, kernel/Install, assets/cache, pseudo-static required.",
+      "headline": "PHP automatic card delivery and personal shop system",
+      "what_it_is": "A PHP 8 open-source shop system for automatic delivery of card secrets and digital goods. It lets you run a personal store with products, member pricing, coupons, flash sales, and automatic or manual fulfillment after payment. It also supports plugin-based payments, sub-stores, reseller commissions, and shop-to-shop docking. It runs via Docker or manually with PHP 8.0 or later and MySQL 5.7 or later. The README states it is intended for learning and research and prohibits commercial use without legal qualifications.",
+      "how": "It stores products and card secrets in MySQL and delivers them automatically when an order is paid. Payment gateways, templates, and extensions are installed as plugins through the built-in app store, and hooks let plugins take over ordering, payment, and delivery flows. Members can open sub-stores on separate domains and resell main-store products, with commissions calculated from member-level pricing differences.",
       "groups": [
         "e-commerce/digital-downloads",
         "e-commerce/storefront-engines"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:25:03Z"
+      "summarised_at": "2026-12-10T05:46:16Z"
     },
     {
       "github_id": 552877440,
       "board_day": "2026-09-24",
-      "headline": "Hyperswitch is a modular open-source payments infrastructure built as a Rust app server that routes, retries, vaults and observes payment transactions across multiple processors. You would use it to replace a single payment gateway with multi-processor routing or to add only selected payment modules to an existing stack without vendor lock-in.",
-      "what_it_is": "Hyperswitch is a commercial open-source payments stack and modular payments infrastructure for businesses that want to own their payment processing instead of relying on a single gateway. You would install it to connect to Stripe, Adyen, Braintree, Worldpay, Checkout.com and 120+ other processors through one system, using independent modules for intelligent routing, revenue recovery retries, PCI-compliant vaulting, cost observability, reconciliation, and alternate payment methods such as PayPal, Apple Pay, Google Pay, Samsung Pay, Pay by Bank and Klarna. It can run locally via Docker or Podman using scripts/setup.sh, in a hosted sandbox with no setup, or on AWS, GCP or Azure via Helm Charts, and is licensed under Apache 2.0.",
-      "how": "Rust app server core. Depends on card-vault for PCI-compliant card storage and encryption-service for encryption, decryption, KMS. Control Center configures connectors, routing rules, retry strategies, API keys.\n\nOn payment: selects processor via intelligent routing, applies retry logic, stores payment methods in vault, exposes observability and reconciliation outputs. Local setup via scripts/setup.sh with Docker/Podman profiles; cloud deployment via Helm Charts on AWS, GCP, Azure.",
+      "headline": "Composable open-source payments infrastructure with modular routing and vaulting",
+      "what_it_is": "Hyperswitch is a modular open-source payments infrastructure built in Rust. It lets businesses add payment modules to an existing payment stack without vendor lock-in. It helps route transactions across multiple payment processors and manage vaulting, retries, reconciliation, and payment costs. You can run it locally with Docker, deploy it to a cloud with Helm charts, or use a hosted sandbox.",
+      "how": "The core Rust app server connects to many payment processors through connectors and exposes routing and retry logic. Independent modules handle vaulting, intelligent routing, revenue recovery, reconciliation, and cost observability, and can be used alone or together. A Control Center dashboard lets merchants configure connectors, routing rules, and retry strategies and view transactions.",
       "groups": [
-        "e-commerce/payment-sdks",
         "e-commerce/payment-infrastructure"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:10:25Z"
+      "summarised_at": "2026-12-10T05:43:57Z"
     },
     {
       "github_id": 793852040,
       "board_day": "2026-09-08",
-      "headline": "bex is an open-source, self-hostable PaaS platform that deploys applications from Git to HTTPS on infrastructure you own. You would use it to run web services, workers, cron jobs, static sites, and managed Postgres and Key Value through a dashboard, CLI, REST, GraphQL, MCP, or Kubernetes resources, with the same control plane for developers and coding agents.",
-      "what_it_is": "bex is an open-source, Apache-2.0 licensed PaaS platform described as an AI-native alternative to Render, for deploying Dockerfiles or native Go, Node.js, Python, Ruby, Rust, and Elixir projects from Git and getting HTTPS URLs without operating Kubernetes by hand. It provides web and private services, workers, cron jobs, static sites, managed PostgreSQL and Valkey-compatible Key Value, logs, metrics, deploy history, rollbacks, custom domains with TLS, and SSH, plus workspaces, roles, OAuth 2.1, API keys, and audit logs. The README describes it as a working public alpha in active development and not ready for production workloads, with APIs and configuration that can change. Local setup needs Docker or OrbStack, Go 1.25 or later, kubectl, kind, and clusterctl.",
-      "how": "Blueprint API compiles render.yaml into App and Database resources. bex-api stores durable intent in control-plane Postgres, projects desired state into App, Database, KeyValue Kubernetes objects. Operator watches and reconciles objects, builds source, pushes images to Zot registry, rolls out workloads, configures routing and TLS, reports structured status through every interface.\n\nDashboard, CLI, REST, GraphQL, MCP, Kubernetes CRDs act as thin adapters over same Go core. Cluster API provisions worker machines beneath workloads: Docker-container machines locally, Hetzner machines in production-shaped clusters. Configuration lives in render.yaml Blueprints and Kubernetes resources.",
+      "headline": "Open-source self-hostable PaaS deploying Git apps via Kubernetes",
+      "what_it_is": "A self-hostable open-source PaaS that deploys applications from Git to HTTPS on infrastructure you own. It provides a Render-like workflow for web services, workers, cron jobs, static sites, and managed Postgres and Key Value data. Developers and coding agents share the same control plane through a dashboard, CLI, REST, GraphQL, MCP, and Kubernetes resources. It is in active development as a public alpha and is not ready for production workloads.",
+      "how": "The bex-api stores declared service intent in Postgres and projects it into Kubernetes App, Database, and KeyValue resources. A Go operator watches those resources, builds and pushes container images, and reconciles workloads on worker machines. Cluster API provisions those machines, while routing and TLS expose running services through the same interfaces used to deploy them.",
       "groups": [
-        "cloud-native/platform-eng",
         "cloud-native/paas-platforms"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:46:45Z"
+      "summarised_at": "2026-12-10T05:45:58Z"
     },
     {
       "github_id": 840672252,
       "board_day": "2026-09-21",
-      "headline": "MFLUX is a Python library and command-line tool that runs generative image models locally on Mac in native MLX. You would use it to generate, edit, and upscale images on your own machine across many model families in a single package.",
-      "what_it_is": "MFLUX is a Python library and CLI tool for running state-of-the-art generative image models locally on Mac using MLX, installed with uv tool install mflux and used via per-model CLI commands or a Python API. It covers text-to-image and image-to-image generation, in-context and multi-image editing, LoRA finetuning and loading, ControlNet and depth conditioning, fill and inpainting, upscaling, and depth map extraction across model families including FLUX.1, FLUX.2, Z-Image, Qwen Image, Krea 2, FIBO, SeedVR2, and Depth Pro, with models downloaded automatically on first run.",
-      "how": "Line-by-line MLX port of models from Huggingface Diffusers and Huggingface Transformers, implemented from scratch in MLX, using only tokenizers from Huggingface Transformers. Kept minimal and explicit.\n\nPer-model CLI commands take prompt, width, height, seed, steps and quantization flags, download model on first run, generate image. Python API instantiates model class, calls generate_image with prompt, seed, steps, width and height, then saves image file.",
+      "headline": "Local generative image models running natively on Mac with MLX",
+      "what_it_is": "MFLUX is a Python library and command-line tool for running generative image models locally on a Mac. It ports models from Hugging Face Diffusers and Transformers to MLX and implements them from scratch in MLX. It lets you generate, edit, upscale, and fine-tune images with models such as FLUX, Z-Image, and Qwen Image. You install it with uv and models download automatically on first use.",
+      "how": "It reimplements each model directly in MLX, using only tokenizers from Hugging Face Transformers. You run it through model-specific command-line commands or a Python API that loads a model, applies your prompt and settings, and saves the output image. It also supports quantization, LoRA adapters, ControlNet, and schedulers to control generation.",
       "groups": [
         "image-gen/diffusion-engines"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:25:57Z"
+      "summarised_at": "2026-12-10T05:44:21Z"
     },
     {
       "github_id": 897268988,
       "board_day": "2026-09-09",
-      "headline": "OpenUI is a full-stack, framework-agnostic Generative UI framework built around OpenUI Lang, a compact streaming-first language for model-generated UI. You would use it to build assistants, copilots, and interactive product flows that render charts, forms, tables, and layouts progressively as model output streams.",
-      "what_it_is": "OpenUI is a framework and set of libraries for Generative UI, centred on OpenUI Lang for structured, streaming model output, with built-in component libraries for charts, forms, tables, and layouts, prompt generation from an allowed component set, and ready-to-use React chat interfaces. You would install packages such as @openuidev/lang-core for framework-agnostic parsing and prompt generation, @openuidev/react-lang and @openuidev/react-ui for React, framework bindings for Vue, Svelte, and Angular, SwiftUI and Jetpack Compose renderers, @openuidev/channels for Slack, Microsoft Teams, Discord, Telegram, and WhatsApp, or openui-server from PyPI for Python servers, and scaffold a starting app with the @openuidev/cli create command. The README describes OpenUI Lang as using up to 67% fewer tokens than JSON, and its install examples show version 1.3.0 for SwiftUI and Jetpack Compose, under an MIT license badge.",
-      "how": "Define or reuse component library. Generate system prompt from library. Send prompt to LLM. Stream OpenUI Lang output back to client. Renderer parses and renders progressively as tokens arrive. Lang-core provides parser, prompt generation, runtime evaluation, and type layer with no React, Angular, Vue, or Svelte dependency. Component props and structure defined up front with Zod schemas, restricting output to registered components.\n\nFramework runtimes render same stream in React, Vue, Svelte, Angular, SwiftUI, and Jetpack Compose. Channels package compiles OpenUI Lang to native interactive messages for Slack, Microsoft Teams, Discord, Telegram, and WhatsApp. CLI scaffolds app and generates system prompts or JSON schema from library definition. Server packages provide server utilities for OpenUI and OpenUI Gateway.",
+      "headline": "Framework-agnostic generative UI framework for streaming model output",
+      "what_it_is": "OpenUI is a framework-agnostic generative UI framework built around OpenUI Lang, a compact streaming language for model-generated interfaces. It solves the problem of turning LLM text output into structured, interactive UI instead of plain text or markdown. It helps developers build assistants, copilots, and interactive apps with controlled components across web, mobile, and chat platforms. It provides runtimes and component libraries for React, Vue, Svelte, Angular, SwiftUI, and Jetpack Compose, plus native message rendering for Slack, Teams, Discord, Telegram, and WhatsApp.",
+      "how": "You define or reuse a component library, and OpenUI generates a system prompt from the allowed components. That prompt is sent to the model, which streams back OpenUI Lang output. A renderer parses the stream incrementally and builds live UI in the target framework or chat platform as tokens arrive.",
       "groups": [
         "frontend-frameworks/generative-ui"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:54:18Z"
+      "summarised_at": "2026-12-10T05:45:28Z"
     },
     {
       "github_id": 903700733,
       "board_day": "2026-09-18",
-      "headline": "GitDiagram is a web application that turns any public or private GitHub repository into an interactive AI-generated architecture diagram with a streamed explanation and an optional one-minute narrated explainer video. You would use it to explore an unfamiliar codebase, jump from diagram components to linked files, export the diagram as PNG or Mermaid, or let AI agents query the architecture through its remote MCP server.",
-      "what_it_is": "GitDiagram is a web app for visualizing codebase architecture, aimed at developers who want to understand a GitHub repository without reading it top to bottom. It supports private repositories via a GitHub token, lets users click diagram components to jump to linked files or directories, and offers a Markdown version of any diagram for agent consumption. Running it locally requires Bun, Cloudflare R2, Upstash Redis, and an OpenAI or OpenRouter API key, with explainer video creation described as early access and off by default locally.",
-      "how": "Reads a GitHub repository, public or private. AI generates architecture diagram, components, connections, streamed explanation. UI links components to files/directories, exports PNG, copies Mermaid source, serves Markdown version. Remote MCP server with no key or sign-in exposes explanation, components, connections, Mermaid source, stored-diagram search, explainer videos to AI agents. Video pipeline: Claude or GPT for script/scenes, OpenRouter Gemini 3.8 Flash TTS for voice, captioned MP4 landscape or vertical. Local config in .env, run via Bun. Stack: Next.js, React, TypeScript, Tailwind CSS, Mermaid. Deployed on Cloudflare Workers.",
+      "headline": "Turn GitHub repositories into interactive architecture diagrams and videos",
+      "what_it_is": "GitDiagram is a web service that visualizes GitHub repositories as interactive architecture diagrams. It helps you understand an unfamiliar codebase quickly without reading files one by one. You can also watch a short narrated video explaining a repository. It supports private repositories with a GitHub token. Running it locally requires Bun, Cloudflare R2, Upstash Redis, and an OpenAI or OpenRouter API key.",
+      "how": "It analyzes a repository and uses AI to generate an architecture explanation and Mermaid diagram. The web interface streams that explanation and links each component to its files and directories. Diagrams can be exported as PNG or copied as Mermaid source. A remote MCP server exposes the same explanations, components, connections, and videos to AI agents.",
       "groups": [
-        "mcp-tools/mcp-servers",
-        "data-viz/architecture-diagrams"
+        "documentation/diagramming",
+        "mcp-tools/mcp-servers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:58:37Z"
+      "summarised_at": "2026-12-10T05:44:39Z"
     },
     {
       "github_id": 932010353,
       "board_day": "2026-09-03",
-      "headline": "A curated list of penetration testing and ethical hacking tools organized by category, including Kali Linux tools and other notable utilities. Use it to discover tools for information gathering, vulnerability analysis, exploitation, reverse engineering, and other security work.",
-      "what_it_is": "This repository is a curated list, not a runnable tool, collecting penetration testing and ethical hacking tools organized by category for security researchers and practitioners. It covers areas such as information gathering, dark web and OSINT, threat intelligence, wireless and network security, vulnerability and web application analysis, mobile, cloud, container and supply chain security, password attacks, social engineering, exploitation, binary exploitation, and reverse engineering, plus a Top 10 Tools of 2026 section and cybersecurity professional development resources.",
-      "how": "Markdown document organised by category sections linked from table of contents. Each entry: tool name, link, short description. Some tools appear in multiple categories. No code, runtime, or configuration; browsing README intended.",
+      "headline": "Curated list of penetration testing and ethical hacking tools",
+      "what_it_is": "This repository is a curated list of penetration testing and ethical hacking tools. It organises tools by category to help practitioners find utilities for security work. It includes Kali Linux tools and other notable utilities. It is a reference collection rather than a single software product.",
+      "how": "The README organises entries into category sections covering areas such as information gathering, network security, vulnerability analysis, exploitation, and reverse engineering. Each entry names a tool and gives a short description with a link to its project or site. Readers browse the table of contents to jump to a category and follow links to individual tools.",
       "groups": [
         "curated-lists/awesome-lists"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:02:18Z"
+      "summarised_at": "2026-12-10T05:46:33Z"
     },
     {
       "github_id": 989082703,
       "board_day": "2026-09-09",
-      "headline": "Darwin Gödel Machine is a research system that iteratively modifies its own code to improve its ability to modify its own codebase. You would use it to run open-ended evolution of self-improving coding agents and validate each change empirically using coding benchmarks.",
-      "what_it_is": "This repository implements Darwin Gödel Machine, a self-improving system that iteratively modifies its own code and empirically validates each change using coding benchmarks, for running open-ended evolution of self-improving agents. It requires Python, Docker, and API keys for OpenAI and Anthropic, plus setup of SWE-bench and Polyglot evaluation code, and the README warns that it executes untrusted model-generated code that may behave destructively.",
-      "how": "Entry point DGM_outer.py, run with python. coding_agent.py implements initial coding agent. prompts/ holds prompts for foundation models. tools/ holds tools available to foundation models. swe_bench/ and polyglot/ hold evaluation code for SWE-bench and Polyglot. analysis/ holds plotting and analysis scripts. initial/ and initial_polyglot/ hold logs and performance of initial agent. tests/ holds tests for DGM system. Outputs saved in output_dgm/. System iteratively modifies own code, empirically validates each change using coding benchmarks.",
+      "headline": "Darwin Gödel Machine self-improving coding agents evolving own code",
+      "what_it_is": "This repository implements the Darwin Gödel Machine, a self-improving system for coding agents. It iteratively modifies its own code to improve its ability to modify its own codebase. Each change is empirically validated using coding benchmarks. Running it requires Python, Docker, and OpenAI and Anthropic API keys.",
+      "how": "Starting from an initial coding agent, foundation models use prompts and tools to propose modifications to the agent's own code. The system evaluates each proposed change on coding benchmarks. Validated changes become the basis for further iterations, creating open-ended evolution of self-improving agents.",
       "groups": [
         "ai-agents/self-improving-agents",
         "ai-coding/coding-agents"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:25:23Z"
+      "summarised_at": "2026-12-10T05:45:31Z"
     },
     {
       "github_id": 995029641,
       "board_day": "2026-09-07",
-      "headline": "Ruflo is an agent meta-harness, CLI tool and plugin set for Claude Code and Codex that adds specialized agents, swarms, memory, hooks and an MCP server around those coding assistants. You would use it to run coordinated agent teams on coding tasks such as reviewing a repository, writing tests for the riskiest module, and checking the diff and test results.",
-      "what_it_is": "Ruflo is an agent meta-harness delivered as a CLI tool, Claude Code plugins and an MCP server for Claude Code and Codex, installed in a project folder with npx ruflo@latest init or via Claude Code plugins, with the plugin and console route needing Claude Code 2.1.287 or later and the CLI route also supporting macOS, Linux, WSL, Git-Bash and native Windows through the npx wizard. The CLI install adds the full loop described in the README as 98 agents, 60+ commands, 30 skills, an MCP server, hooks and a daemon, plus project files in .claude/, .claude-flow/, CLAUDE.md, helpers and settings, while the plugin route adds slash commands, skills and agent definitions with zero files in the workspace. You would use it to delegate real tasks to agent swarms, for example reviewing a repo, finding the riskiest module, writing tests for it and summarising changes, then verifying the chosen module, added test and test result.",
-      "how": "Init writes agents, hooks, memory and MCP server into project. Claude Code picks them up on next start. Codex and other MCP clients point at mcp start command. Runtime: orchestration layer (MCP server, router, hooks) -> swarm coordination (queen, topology, consensus) -> specialized agents -> memory and learning (AgentDB, HNSW, SONA, ReasoningBank) -> LLM providers (Claude, GPT, Gemini, Cohere, Ollama).\n\nConsole at /ruflo monitors workflows, agents, models, token use and cost, inspects logs, replays runs, compares outcomes. Federation lets agents on different machines discover each other, authenticate via mTLS and ed25519, exchange work with PII filtering, trust scoring and audit records. Learning loop: recall, execute, evaluate, store, adapt, reuse trajectories for future runs.",
+      "headline": "Agent meta-harness for Claude Code and Codex with swarms and memory",
+      "what_it_is": "Ruflo is an agent meta-harness for Claude Code and Codex. It adds specialized agents, coordinated swarms, persistent memory, and security controls around those coding tools. It helps teams run multi-agent coding, testing, and review tasks with shared context and monitoring. It installs through npm and works with Claude Code, Codex, and other MCP clients.",
+      "how": "It installs agents, hooks, memory, and an MCP server into a project so Claude Code or Codex can use them on next start. An orchestration layer routes work to specialized agents coordinated as swarms, while vector memory and learning components store trajectories for reuse. A console and federation layer let users monitor runs, control permissions, and let agents on different machines exchange work with identity checks and PII filtering.",
       "groups": [
         "ai-agents/agent-harnesses",
-        "ai-agents/multi-agent-systems",
-        "ai-coding/coding-agents"
+        "ai-coding/parallel-swarms",
+        "ai-agents/agent-memory"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:07:16Z"
+      "summarised_at": "2026-12-10T05:46:17Z"
     },
     {
       "github_id": 1119072163,
       "board_day": "2026-09-25",
-      "headline": "OpenBrowser is a Python framework and command-line tool for AI-powered browser automation using a CodeAgent that writes Python code over Chrome DevTools Protocol. You would use it to automate web tasks such as scraping, form filling, research and testing through its Python API, CLI daemon, or MCP server for AI assistants.",
-      "what_it_is": "OpenBrowser is a Python framework, library and CLI for intelligent browser automation where an LLM writes Python code in a persistent namespace to navigate, interact with and extract information from web pages, also providing batch scraping, web search, workflow recording and video recording. You would install it to automate tasks such as product scraping, flight booking, form filling, deep research and end-to-end testing from Python, the CLI daemon, or an MCP server connected to AI assistants. It requires Python 3.12 or newer, auto-detects an installed Chromium-based browser or installs Chromium on first run when uvx is available, and CodeAgent runs need a provider key for hosted models while local models and direct browser or CLI use need no separate hosted key. The README references version 0.1.93 and an MIT license.",
-      "how": "CodeAgent sends task and page state to selected LLM provider, receives Python code, executes code in persistent Jupyter-like namespace. Code calls navigation, interaction, evaluate, download and tab actions over raw CDP against Chromium-based browser, returns result and executed cells. BrowserSession gives direct navigate and screenshot control without LLM. CLI daemon holds browser and variables over local socket, auto-shutdown after 10 minutes idle. MCP server exposes context creation, code execution, status, reset, close, web search and no-browser scrape tools, each modern context using isolated managed profile.\n\nConfig loaded from config.json via OPENBROWSER_CONFIG_PATH, OPENBROWSER_CONFIG_DIR, or XDG_CONFIG_HOME path, created once with defaults, invalid file blocks startup. Provider keys, headless, proxy, viewport and render mode set via environment variables and BrowserProfile. No-browser scrape and web-search use HTTP without Chrome, Blink or V8. Browser paths support full, lightweight and no-render modes.",
+      "headline": "AI browser automation framework using CodeAgent and Chrome DevTools Protocol",
+      "what_it_is": "OpenBrowser is a Python framework for AI-powered browser automation. It lets an LLM navigate, interact with, and extract information from web pages autonomously. It supports tasks such as web scraping, form filling, and web research through code, a CLI, or an MCP server. It requires Python 3.12 or newer and a hosted LLM provider key for CodeAgent runs, while local models need no hosted key.",
+      "how": "An LLM writes Python code that runs in a persistent namespace and controls the browser through direct Chrome DevTools Protocol communication. The agent can navigate pages, interact with elements, run JavaScript, and use screenshots for visual understanding. The same browser session is exposed through a CLI daemon and an MCP server for use by other AI assistants.",
       "groups": [
         "browser-agents/browser-agents",
-        "mcp-tools/mcp-servers"
+        "web-scraping/browser-drivers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:06:05Z"
+      "summarised_at": "2026-12-10T05:43:55Z"
     },
     {
       "github_id": 1141782198,
       "board_day": "2026-09-15",
-      "headline": "Voicebox is a local-first open-source AI voice studio desktop app that clones voices, generates speech, and provides dictation. You would use it to run text-to-speech and speech-to-text locally in 23 languages across nine TTS engines without sending voice data to the cloud.",
-      "what_it_is": "Voicebox is a free open-source desktop app (MIT source, version 0.7) described as a local-first alternative to ElevenLabs and WisprFlow, combining voice cloning and text-to-speech generation with global dictation and Whisper speech-to-text. You would install it on macOS, Windows, Linux, or Docker to generate speech from cloned or preset voices, dictate into any text field, edit multi-voice stories and audiobooks, and give MCP-aware AI agents a cloned voice, with models and voice data staying on your machine and GPU acceleration via MLX/Metal, CUDA, or ROCm where available, or CPU otherwise.",
-      "how": "Tauri Rust shell plus React frontend. FastAPI Python backend on 127.0.0.1:17493. SQLite storage. On generate: text plus profile sent to selected of 9 TTS engines via MLX or PyTorch, auto-chunked and crossfaded, optional pedalboard effects, queued serially with SSE status. On dictate: global hotkey captures mic, Whisper transcribes, optional Qwen3 LLM refines, macOS accessibility paste into focused field. Captures, profiles, generations stored locally. REST API plus MCP server at /mcp expose speak, transcribe, list profiles and captures. Config in app Settings, per-profile defaults, per-client MCP voice bindings, VOICEBOX_MODELS_DIR for model location.",
+      "headline": "Local AI voice studio for cloning, speech generation and dictation",
+      "what_it_is": "Voicebox is a free and open-source local-first AI voice studio for desktop use. It clones voices from a few seconds of audio and generates speech in 23 languages across nine text-to-speech engines. It also provides global dictation into any text field and speech-to-text transcription. It lets MCP-aware AI agents speak in a cloned voice. It runs on macOS, Windows, Linux, and Docker, with models and voice data kept on your machine.",
+      "how": "A Tauri desktop app talks to a local Python backend that runs the selected text-to-speech and speech-to-text models on MLX or PyTorch depending on platform. Voice profiles store reference samples for cloning, and a bundled local language model refines dictation and applies voice personalities. A REST API and built-in MCP server expose generation, transcription, and agent speech to other apps and agents.",
       "groups": [
         "speech-ai/text-to-speech",
         "speech-ai/voice-cloning",
         "speech-ai/speech-recognition"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:16:26Z"
+      "summarised_at": "2026-12-10T05:45:07Z"
     },
     {
       "github_id": 1152014383,
       "board_day": "2026-09-18",
-      "headline": "ArcReel is an open-source, self-hosted AI video production workbench that turns novels, finished scripts, or product assets into short videos with consistent characters and controllable, cost-tracked production. You would use it for narration, story dramatisation, or advertising and short-film projects where an agent orchestrates production and you can review, edit, or regenerate each stage in the workbench.",
-      "what_it_is": "ArcReel is an open-source, self-hosted AI video production workbench for turning novels, finished scripts, or product assets into short videos. It supports narration/commentary, story dramatisation, and advertising/short-film projects, with agent-orchestrated production plus workbench review, editing, and regeneration at each stage. It reuses character, scene, and prop reference assets across shots, keeps generation history for comparison and rollback, and lets each project configure text, image, video, and voiceover capabilities with pre-generation cost estimates and post-call usage tracking. Finished output is a playable video or a 剪映 draft for further editing, with CapCut compatibility not yet verified. Deployment requires Docker and Docker Compose, and the project is licensed under AGPL-3.0.",
-      "how": "Runs via Docker Compose. Open browser workbench, log in, configure ArcReel Agent and text, image, video, voice capabilities in Settings. Narration/drama: confirm script planning first. Ads/short films: generate formal script directly. Storyboard image-to-video: storyboard image as starting frame. Reference-to-video: video units plus reference assets generate shots. Edit video and audio, output finished video or 剪映 draft. Configuration in deploy/.env; empty AUTH_PASSWORD triggers random password generation on first start, written back to deploy/.env.",
+      "headline": "Self-hosted AI video production workbench for short videos",
+      "what_it_is": "ArcReel is an open-source, self-hosted AI video production workbench. It turns novels, finished scripts, or product materials into short videos for narration, plot performance, and ads or short films. It helps creators keep characters consistent across shots, review or regenerate each stage, and track generation costs. It runs with Docker and Docker Compose and requires configuring text, image, video, and voiceover generation capabilities in settings.",
+      "how": "An agent can orchestrate production, or creators can review and revise each stage in the workbench. Projects confirm script planning before generating shots, reusing character, scene, and prop references across shots while keeping generation history for comparison and rollback. Storyboard images or reference materials start video generation, then video and audio are edited into a playable film or an exportable draft for further editing.",
       "groups": [
-        "video-ai/ai-filmmaking",
-        "video-ai/ai-editing"
+        "video-ai/video-creation-platforms",
+        "video-ai/ai-filmmaking"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:50:54Z"
+      "summarised_at": "2026-12-10T05:44:49Z"
     },
     {
       "github_id": 1164477708,
       "board_day": "2026-09-07",
-      "headline": "Context Mode is a free local plugin for 11 coding agents that keeps large tool output out of the agent context window by running work in a sandbox and indexing full output locally. You would use it to reduce context consumption during file reads, commands and web fetches while keeping results searchable, with zero telemetry and data stored on your machine.",
-      "what_it_is": "Context Mode is a free local plugin for 11 coding agents including Claude Code, Codex, Gemini CLI, Qwen Code, Pi, OMP, OpenCode, Copilot CLI, Kiro, VS Code and ZCode, installed as npm package context-mode and requiring Node 24.15.0 or later, plus Git for Windows on Windows. It runs hooks, sandbox and search as local processes, keeps indexes in ~/.context-mode with one context.db per project, uses zero telemetry and works offline after install, under Elastic License 2.0 source-available terms. You would install it to keep file reads, command output and fetched pages out of context while retaining searchable full output, and use ctx_stats to see savings. A separate hosted Context Mode Gateway with subscription is described in README for cross-session recall and memory, distinct from free local plugin.",
-      "how": "Hooks intercept tool calls. PreToolUse redirects large Read, WebFetch, curl, wget, inline HTTP, build commands and shell dumps over OUTPUT_CAP 16,384 B to ctx_execute or ctx_index. PostToolUse indexes host output over REPLACE_TRIGGER_BYTES 4,096 B. SessionStart opens project database.\n\nMCP server runs ctx_execute in sandbox, returns only printed output capped at OUTPUT_CAP. ctx_index chunks output at MAX_CHUNK_BYTES 4,096 B into SQLite FTS5 in ~/.context-mode/context.db per project, Porter-stemmed and trigram tables. ctx_search ranks with BM25 plus Reciprocal Rank Fusion, returns snippets up to 800 B. Hooks journal prompts, edits, commands, tool errors and decisions; after compaction ctx_resume returns state block up to 2,048 B. context-mode setup writes hooks, MCP server and skills ctx-doctor, ctx-stats, ctx-upgrade into each agent config folder.",
+      "headline": "Local plugin that keeps coding agent tool output out of context",
+      "what_it_is": "A local plugin for coding agents that keeps large tool output out of the agent context window. It solves the problem of file reads, command results and fetched pages filling the context. It helps the agent get only the part it asks for while the full output stays searchable on your machine. It is free, works offline after install, and requires Node 24.15.0 or later.",
+      "how": "Hooks intercept large tool calls and redirect them to a local sandbox instead of returning the full output to the agent. The agent runs a short script there and receives only what the script prints. The full output is stored in a local SQLite index and can be searched later for the relevant parts.",
       "groups": [
         "prompt-and-context/context-compaction"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:12:18Z"
+      "summarised_at": "2026-12-10T05:46:21Z"
     },
     {
       "github_id": 1168481509,
       "board_day": "2026-09-21",
-      "headline": "OpenPencil is an open-source design editor that opens Figma, Pen and Sketch design files and includes built-in AI and a programmable toolkit. You would use it to edit designs locally, script and automate design files, and build custom editors with its headless Vue SDK.",
-      "what_it_is": "OpenPencil is an open-source MIT-licensed design editor and programmable toolkit for opening, editing, converting and exporting Figma, Pen and Sketch design files, with components, variants, auto layout, design-to-code export, linting and token extraction. You would install it to work on design files locally without a closed platform, automate them from a CLI or MCP server, or embed its headless Vue SDK in custom editors. It ships as Tauri v2 desktop apps for macOS 13 or later, Windows 10 or later and Linux with WebKitGTK 2.40 or later, and as a web PWA needing Chrome 111, Edge 111, Firefox 128 or Safari 16.4 or later, with optional Cloud hosting and bring-your-own-key AI providers.",
-      "how": "Editor renders via Skia CanvasKit WASM, layout via Taffy WASM flex and grid, UI via Vue 3 with Reka UI and Tailwind CSS 4. Reads and writes native Figma files plus Pen and Sketch documents, stored as Kiwi binary with Zstd and ZIP. Desktop shell Tauri v2, also runs as browser PWA.\n\nCLI and MCP server inspect node trees, XPath query, export, convert, import HTML/CSS, lint and analyze tokens, and run Figma Plugin API JavaScript via eval against files or live document. AI chat uses 100+ tools to create and modify nodes with bring-your-own-key providers, coding agents reach canvas through editor MCP server. Collaboration uses Trystero WebRTC peer-to-peer plus Yjs CRDT, or optional Cloud documents. MCP file access limited by OPENPENCIL_MCP_ROOT, default current working directory.",
+      "headline": "Open-source design editor for Figma Sketch and pen files",
+      "what_it_is": "OpenPencil is an open-source design editor that opens Figma, pen.dev, and Sketch design files. It lets you edit designs locally, collaborate in real time, and export designs to code and other formats. It also provides a CLI, an MCP server, and a Vue SDK for scripting and building custom editors. It runs as a desktop app on macOS, Windows, and Linux, or as a web app in a browser. Its built-in AI chat requires your own API key for a supported provider.",
+      "how": "It reads native design file formats and renders the canvas with Skia, using Taffy for flex and grid layout. A headless core exposes the document through a CLI, scripting APIs, and an MCP server so external tools and AI agents can inspect and modify it. Collaboration syncs edits peer to peer over WebRTC, and the same core powers the desktop app, web app, and Vue SDK.",
       "groups": [
         "vector-design/design-tools"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:06:01Z"
+      "summarised_at": "2026-12-10T05:44:14Z"
     },
     {
       "github_id": 1174551714,
       "board_day": "2026-09-24",
-      "headline": "This repository is a modification and installer for Audi MHI2Q factory MMI systems that adds wireless CarPlay, Virtual Cockpit and HUD navigation, and multichannel surround sound. You would use it to run iPhone CarPlay without a dongle, show maps and turn guidance behind the steering wheel, and play Spatial Audio or upmixed stereo through a compatible external amplifier.",
-      "what_it_is": "This is a car infotainment modification for Audi vehicles with MHI2Q factory MMI, installed via an M.I.B. SD card and the Green Engineering Menu, for owners who want wireless CarPlay without a dongle while keeping wired USB CarPlay available. It adds CarPlay maps, turn-by-turn directions, lane guidance and album art to the Virtual Cockpit, turn arrows and lane guidance to a head-up display where fitted, calls and Siri controls on the cluster, and 5.1 Spatial Audio plus stereo UpMix through compatible external B&O or Bose amplifiers. Availability depends on MMI firmware version, Virtual Cockpit, head-up display and amplifier equipment, with specific firmware versions listed for US, Europe, Japan and China regions.",
-      "how": "Installer runs from M.I.B. SD card via Green Engineering Menu Run Custom Script. Reads MMI firmware ID, checks listed versions, backs up and replaces system files, adds CarPlay components, requests reboot. Uninstaller restores saved files. Logging package collects session logs to SD card carplay_logs folder.\n\nRuntime uses MMI Bluetooth pairing then MMI Wi-Fi for wireless CarPlay session, USB as alternative. Navigation data from Apple Maps, Google Maps or AMap feeds cluster and HUD rendering. Audio processing routes multichannel or upmixed stereo to external amplifier. Configuration in MMI CarPlay settings: Connection, Audio, Cluster and Navigation, Controls for touchpad cursor and console keys.",
+      "headline": "Audi MHI2Q mod adding wireless CarPlay cluster maps and surround sound",
+      "what_it_is": "This is an installer mod for Audi cars with the factory MHI2Q MMI system. It adds wireless CarPlay without a dongle. It adds CarPlay maps and turn guidance in the Virtual Cockpit and head-up display. It adds 5.1 surround sound and stereo UpMix through compatible external amplifiers. Installation requires a compatible MMI firmware version, an SD card with M.I.B. installed, and access to the Green Engineering Menu.",
+      "how": "The installer runs as a custom script from the M.I.B. SD card and patches the MMI system software, saving backups of replaced files. It enables wireless CarPlay over the car's own Bluetooth and Wi-Fi, sends navigation and call information to the Virtual Cockpit and head-up display, and routes audio through the external amplifier for 5.1 playback and UpMix.",
       "groups": [
         "automotive/infotainment"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:38:17Z"
+      "summarised_at": "2026-12-10T05:44:22Z"
     },
     {
       "github_id": 1191052193,
       "board_day": "2026-09-09",
-      "headline": "Locally Uncensored is a free and open source desktop app that runs AI chat, image and video generation, and a coding agent locally on your own machine. You would use it to run local models without a terminal, Docker, or config files, with an optional hosted cloud for larger models.",
-      "what_it_is": "It is a desktop and Android app (version 3.1.6, AGPL-3.0) for local AI use without an account, terminal, Docker, or config files, aimed at anyone wanting chat, coding, image, and video generation on their own hardware. Chat needs 8 GB RAM, images need a GPU with 6 to 8 GB VRAM, and larger video models need 12 GB or more, with Windows 10 and 11, Linux, macOS 14 or newer on Apple Silicon, and Android 7.0 or newer supported. Voice and computer control are in beta, and an optional paid LU Cloud runs larger models on hosted GPUs from the same app.",
-      "how": "First launch wizard detects existing engine (Ollama, LM Studio, Jan, GPT4All, KoboldCpp, llama.cpp, vLLM, LocalAI, text-generation-webui, TabbyAPI, Aphrodite, SGLang) or installs LU Engine, same for ComfyUI. Model manager marks hardware fit, downloads models, links models already stored by other tools without copying.\n\nChat, Create, Code, Agent tabs share models in one window. Create runs text to image, edit, inpainting, background removal, video, animate, extend, motion control, talking character, music, character training via ComfyUI, output to gallery. Code agent maps repo, edits requested lines only, shows diff before applying, runs tests, reads failures, uses .lurules. Agent adds web search and fetch, file and shell tools, code execution, screenshots, MCP servers, background jobs, permission gate per tool call. Local API exposes loaded models on OpenAI compatible address, remote access via LAN or Cloudflare tunnel paired by QR code and passcode.",
+      "headline": "All-in-one local AI desktop studio for chat, images, video and coding",
+      "what_it_is": "A free and open source desktop app that runs AI models on your own machine. It combines chat, a coding agent, image generation and video generation in one window. It is for people who want local AI without a terminal, Docker or config files. It runs on Windows, macOS, Linux and Android, and chat needs 8 GB of RAM while images need a graphics card with 6 to 8 GB of VRAM. An optional paid cloud service runs larger models on hosted GPUs from the same app.",
+      "how": "It installs or detects a local AI engine and ComfyUI on first launch. A model manager marks which models fit your hardware and downloads them in one click, reusing models already stored by other local tools. Chat, Create, Code and Agent then run as tabs in one window using those local models, with an optional cloud switch for hosted models.",
       "groups": [
-        "llm-serving/local-runners",
-        "ai-assistants/private-workspaces"
+        "ai-assistants/private-workspaces",
+        "image-gen/diffusion-engines"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:42:56Z"
+      "summarised_at": "2026-12-10T05:45:50Z"
     },
     {
       "github_id": 1202240800,
       "board_day": "2026-09-21",
-      "headline": "Skwd-wall is a Linux wallpaper manager and daemon that displays images, videos and Wallpaper Engine scenes across multiple displays and Wayland compositors. You would use it to browse, schedule and theme large wallpaper libraries with GPU-rendered pickers, transitions and colour extraction, and the README describes v2 as a performant beta still adding large features.",
-      "what_it_is": "Skwd-wall v2 is a beta wallpaper manager and daemon for most Linux distributions and window managers, excluding GNOME and Cinnamon for now, that displays images, videos and Wallpaper Engine scenes and browses Steam Workshop, Wallhaven, YouTube and Bing Daily from its picker. It is aimed at people with large wallpaper collections who want per-display wallpapers, playlists, schedules based on time, weather, battery and power, filtering and local visual search, and colour theming for applications such as KDE Plasma. Installation is documented for Arch-based distros, NixOS, Fedora, Bazzite, Debian-based systems and Void Linux, with optional Steamcmd or Steam Client access for Wallpaper Engine items.",
-      "how": "Daemon skwd-walld keeps wallpapers applied; skwd-wall-v2 opens GPU-rendered pickers Slices, Geometric, Wall, Sandy. Default library: Wallpapers folder inside Pictures, configurable in settings. Per-display wallpaper, placement, audio, playlists, schedules, favourites, tags, saved palettes stored in settings. Shares Vulkan devices and video decoders across displays, pauses idle playback, stops rendering when idle, exits when closed.\n\nRenders Wallpaper Engine scenes via Vulkan, exposes switches and sliders. Derives colours via Iris, Matugen, Wallust, Pywal, Caelestia, Noctalia, DMS, end-4. Local semantic search via SigLIP2 8/16, indexes saved per model. Launch via .desktop file, launcher or compositor keybinding; skwd-helm adds scripting, history, playlists, audio and event hooks.",
+      "headline": "Linux wallpaper manager for images, videos and Wallpaper Engine scenes",
+      "what_it_is": "Skwd-wall is a wallpaper manager for most Linux distributions and window managers. It displays images, videos and supported Wallpaper Engine scenes and lets you browse and manage large wallpaper libraries. It also provides colour theming derived from the chosen wallpaper and per-display playback controls. It does not support GNOME or Cinnamon yet, according to the README. The current v2 release is described as beta.",
+      "how": "It runs as a background daemon that renders the selected wallpaper on each display and pauses playback when idle. It uses GPU rendering and shared video decoding across displays to show images, videos and Wallpaper Engine scenes. It indexes wallpapers locally for visual search and derives desktop colours from the selected image for supported applications.",
       "groups": [
-        "linux-desktop/linux-themes",
         "linux-desktop/wallpaper-managers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:53:57Z"
+      "summarised_at": "2026-12-10T05:44:23Z"
     },
     {
       "github_id": 1236249097,
       "board_day": "2026-09-01",
-      "headline": "Kernel Design Agents is an agent-centric workflow and documentation prototype for using coding agents to research, implement, verify, and iterate on performance-sensitive CUDA kernel tasks. You would use it to structure agent sessions for kernel optimization, with prompt templates, skills, and a community wishlist for requesting kernels for NVIDIA B200 and B300 GPUs.",
-      "what_it_is": "Kernel Design Agents is an early research prototype, under active development, documenting a workflow, prompts, agent instructions, and skills for coding agents working on CUDA kernels. You would install it as reference material, link its KernelWiki and ncu-report-skill skills into the Claude skills directory, and install the humanize Claude Code plugin, then run implementation work in a separate workspace. It also hosts a community wishlist where kernel optimization requests for NVIDIA B200 and B300 GPUs are submitted as pull requests with reproducible definitions, workloads, and baselines.",
-      "how": "Create separate task workspace. Define contract: objective, constraints, validation command, promotion criteria. Start agent session in workspace, supply prompts/basic-flow.md filled with task details. Agent writes draft plan to docs/draft.md, convert to executable plan manually or with Humanize. Implement in small iterations, verify after each meaningful change.\n\nRecord candidates, benchmark results, profiling evidence, promotion decisions in runs, outputs, profile, benchmark.csv, candidates.jsonl. Workflow independent of benchmark harness or hardware target; downstream adds evaluator, datasets, profiling tools, domain references. Validated CuTe candidates exportable as Hugging Face kernels.",
+      "headline": "Agent workflow for researching and optimizing CUDA kernels",
+      "what_it_is": "Kernel Design Agents is a workflow for using coding agents to work on CUDA kernel tasks. It helps research, implement, verify, and iterate on performance-sensitive kernels. It provides prompt templates, agent instructions, and a step-by-step process for recording results. The repository documents an early research prototype and remains under active development.",
+      "how": "You define a task contract with objective, constraints, validation, and promotion criteria in a separate workspace. You then give the agent a starter prompt to draft a plan, which is converted into an executable plan. The agent implements in small iterations, verifies each change, and records candidates, benchmark results, and profiling evidence for the final selection.",
       "groups": [
-        "ai-agents/agent-skills",
-        "ai-agents/workflow-builders"
+        "ai-coding/agent-skills",
+        "ai-coding/spec-workflows",
+        "gpu-computing/cuda-kernels"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:08:57Z"
+      "summarised_at": "2026-12-10T05:46:41Z"
     },
     {
       "github_id": 1266884317,
       "board_day": "2026-09-14",
-      "headline": "firstmate is an agent distro, a portable directory of instructions, skills, tooling, policies and state conventions, that turns a general-purpose terminal coding agent into a supervisor for a crew of autonomous coding agents. You would use it to talk to one first mate agent that spawns parallel workers in isolated git worktrees and returns finished pull requests, local merges or investigation reports.",
-      "what_it_is": "firstmate is an agent distro for running a crew of coding agents from a single chat session, intended for developers who want several project tasks done in parallel without juggling multiple agent sessions. There is no app to install and it is not a model, harness, skill, MCP server or CLI; you clone the repository, launch a supported terminal coding harness inside it, and the bundled AGENTS.md, skills and helper scripts make that session the first mate that dispatches and supervises the rest. It requires macOS or Linux, Git, an authenticated GitHub CLI, a verified primary harness such as Claude Code, Grok, Pi, Oh My Pi, Codex, OpenCode, Cursor Agent CLI or Antigravity CLI, and the CLI and dependencies for the chosen session backend, with tmux as the reference default.",
-      "how": "Captain chats with first mate. First mate reads projects plus firstmate routes, writes guarded backlog, briefs and state, dispatches each task to crewmate in own tmux window or other backend tab, each with clean treehouse git worktree. Bash watcher sleeps on fleet, wakes first mate only when action needed. Ship tasks deliver PR or approved local merge per project mode; scout tasks write report at data/<id>/report.md. Teardown after completion.\n\nState persists on disk and in session backend, reconciled after restart. Optional secondmates run from isolated FM_HOME homes locally or via SSH. Optional Relay uses one local .env pairing token for X and Discord mentions. Configuration documented in docs/configuration.md, supervisor contract in AGENTS.md.",
+      "headline": "Single agent orchestrates crew of coding agents in parallel",
+      "what_it_is": "firstmate is an agent distro that lets you direct one coding agent while it manages a crew of other coding agents. It solves the problem of juggling multiple parallel tasks, sessions, and repositories by hand. Each task runs in its own visible session and clean git worktree, and the first mate supervises it to completion. You receive finished pull requests, approved local merges, or standalone investigation reports. It runs on macOS and Linux and requires a supported coding agent harness, Git, and the GitHub CLI.",
+      "how": "You chat with the first mate, which routes each request to a crewmate in its own session and git worktree. A zero-token event-driven watcher supervises the fleet and wakes the first mate only when action or a decision is needed. Crewmates deliver changes as pull requests or local merges under configured project modes, or investigation reports for scout tasks. State on disk lets supervision reconcile after a restart.",
       "groups": [
         "ai-coding/parallel-swarms",
         "ai-agents/multi-agent-systems"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:14:31Z"
+      "summarised_at": "2026-12-10T05:45:16Z"
     },
     {
       "github_id": 1343505908,
       "board_day": "2026-09-17",
-      "headline": "This repository is an installable Agent Skill that teaches coding agents to record architectural and design decisions as structured notes inside the project repository. You would use it to preserve decision context across AI sessions and prevent rejected approaches and boundary violations from recurring.",
-      "what_it_is": "This is an Agent Skill for projects maintained with AI coding agents, installed with npx skills add and run with Node.js and npx tsx, that defines when to write a decision note, how to structure it, and how to verify it. It is intended for non-trivial changes affecting behaviour, architecture, cross-file contracts, process and toolchain, testing strategy, or persisted, network, and configuration formats, while mechanical local changes need no note. Installing it adds templates, references, verification and archiving scripts, and an optional decision board to the host project under .agents.",
-      "how": "Skill contract in SKILL.md plus templates and references. Before change: draft note in proposed with problem, decision, alternatives, consequences, acceptance criteria. After landing: move to implemented, present tense only. When superseded: archive script adds Archived line, records SHA-256 seal in manifest.json, lists inbound links for repair.\n\nVerification scripts check note tree, categories, filenames, links, required sections, alternatives, and archived seals, exiting non-zero on failure. Notes live in .agents/notes under proposed, implemented, rejected, archived and six fixed categories, with no central index. Rules copied into AGENTS.md or CLAUDE.md, checks wired via npm scripts and optional CI template. Board script reads notes directory and generates single-file board.html for browsing, with local refresh or bundled distribution.",
+      "headline": "Agent skill for maintaining project decision notes for coding AI",
+      "what_it_is": "This is an installable agent skill that helps coding AI maintain project decision notes inside a repository. It addresses the problem that each new AI session cannot see why past architectural choices were made. It helps teams record non-trivial decisions, rejected alternatives, and their reasons alongside the code. It includes templates and local verification scripts that run with Node.js and npx tsx.",
+      "how": "Before coding, the AI writes a proposal note that records the problem, alternatives considered, and acceptance criteria. After implementation, the note is updated to describe what was done and submitted with the code change. Verification scripts check note structure and seal archived notes against tampering, while a generated board lets users browse decisions and rejected options.",
       "groups": [
         "ai-coding/agent-skills",
         "ai-coding/coding-memory"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:03:22Z"
+      "summarised_at": "2026-12-10T05:44:57Z"
     },
     {
       "github_id": 1348349064,
       "board_day": "2026-09-17",
-      "headline": "ModelTrace is a locally run active model attribution tool that extracts output fingerprints from language models to identify model family and specific version. You would use it to verify whether a tested model matches a known GPT or Claude version in its fingerprint library, with automatic rejection for models outside the library.",
-      "what_it_is": "ModelTrace is a local attribution tool with a Python backend web version and a pure static browser version for manual testing. It supports manual testing by pasting model outputs and automatic API testing by supplying a Base URL, API Key, model name and concurrency, and it can create and extend fingerprint libraries. Its library covers 22 models across two families, GPT and Claude, and the README states results are reference only and not decisive evidence, with rejection when a model is outside the library or confidence is insufficient.",
-      "how": "Sends three independent long-integer generation challenges to same model. Extracts dual-precision multi-view features from complete outputs. Compares features against unified candidate library for open-set family and version attribution. Rejects attribution for out-of-library models or low confidence. Builder trains, calibrates and compactly quantizes fingerprint library.\n\nManual mode: copy challenges, send separately, paste complete outputs. API mode: tries OpenAI Chat Completions and Anthropic Messages formats, targets three valid responses at concurrency default 3. Static browser mode performs feature extraction, attribution calculation and library reading locally. API Key used only for current page requests, not written to disk.",
+      "headline": "Local active LLM model attribution via output fingerprinting",
+      "what_it_is": "ModelTrace is a locally running tool for identifying which language model produced a set of outputs. It helps you determine the model family and specific version from model responses. It refuses attribution when a model is not in its fingerprint library or confidence is low. It runs as a Python web app or as a static browser page, and automatic testing needs a Base URL, API key, and model name. The API key is used only for requests from the current page and is not written to disk.",
+      "how": "It sends three independent long-integer generation challenges to the target model and extracts multi-view fingerprints from the outputs. It compares those fingerprints against a unified candidate library to infer the model family and version, or rejects the result if confidence is low. In automatic mode it calls the model through OpenAI or Anthropic compatible APIs, while manual mode lets you paste the three responses for local comparison.",
       "groups": [
         "ai-benchmarks/model-attribution"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:15:08Z"
+      "summarised_at": "2026-12-10T05:44:56Z"
     },
     {
       "github_id": 1349898907,
       "board_day": "2026-09-01",
-      "headline": "headcount is a collection of 173 installable agent skills organized as 16 company departments under a chief executive, for use in Claude Code, ChatGPT, Codex, GitHub Copilot CLI, Cursor, and Gemini CLI. You would install only the departments a project needs so matching skills load on demand and a shared company profile shapes answers without retyping context.",
-      "what_it_is": "headcount is a MIT-licensed plugin and skill collection that gives AI coding and chat tools specialist skills across executive, technology, security, finance, marketing, product, operations, people, legal and other business functions. You would install individual departments as plugins in Claude Code, ChatGPT and Codex, GitHub Copilot CLI, Cursor, or Gemini CLI, then ask questions in a department's area or invoke a skill directly by name to get practitioner guidance for that function, with security and legal-risk departments acting as reviewer-class departments that can block work.",
-      "how": "Organized as plugins/<department>/ with per-tool manifests, skills/<skill>/SKILL.md plus references including sources, marketplace files, sources catalog in TOML, one charter per department in .claude/agents. Same SKILL.md tree generates manifests for Claude Code, ChatGPT and Codex, Copilot, Cursor, Gemini.\n\nUp front: only skill names and descriptions loaded. On matching request: full instructions, references, templates, calculators load for that skill only. executive:company-onboarding writes company profile once; every skill reads it. Skills addressed as department:skill, invoked automatically or directly by name.",
+      "headline": "Company-structured AI agent skills as installable department plugins",
+      "what_it_is": "A collection of AI agent skills organized as company departments. It gives AI agents specialist instructions for business, technology, security, finance, marketing, and other functions. You install only the departments your project needs. Skills load automatically when a request matches their topic, or you can invoke one directly by name. It works as plugins for Claude Code, ChatGPT, Codex, Copilot CLI, Cursor, and Gemini CLI.",
+      "how": "Each department is packaged as a separate plugin with tool-specific manifests generated from one shared skill tree. Only skill names and descriptions load up front, so full instructions load only when a request matches. A company profile created once is then read by every skill to tailor answers to the same context.",
       "groups": [
         "ai-agents/agent-skills",
         "ai-agents/agent-plugins"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:24:27Z"
+      "summarised_at": "2026-12-10T05:46:39Z"
     },
     {
       "github_id": 1352176972,
       "board_day": "2026-09-06",
-      "headline": "Hell's Gate is a PC port of Dante's Inferno created by statically recompiling its Xbox 360 PowerPC executable into portable C++ with the ReXGlue SDK. You would use it to play the game natively on PC at any resolution and up to 240 FPS with a custom Vulkan renderer, provided you supply your own dumped Xbox 360 ISO.",
-      "what_it_is": "Hell's Gate is a fan-made PC port and launcher for Dante's Inferno, currently at 0.8.0-beta, that lets you play the Xbox 360 game from start to finish with saves, DLC installed from STFS packages, mouse and keyboard or Xbox and PlayStation controller input via SDL3, and a native renderer supporting ultrawide resolutions, SMAA, and 60 to 240 FPS. It contains no game files, so you must provide your own legally obtained Xbox 360 ISO dumped yourself, and a working Vulkan driver is required on every platform, with Windows as the main release path and Linux x86-64 via source build or Proton and ARM64 via a Qt launcher and AppImage.",
-      "how": "Static recompilation via ReXGlue SDK: Xbox 360 PowerPC executable translated ahead of time into portable C++ and compiled into native program. No emulator, no JIT at runtime. Direct3D layer replaced by project-owned renderer on DiligentCore (Vulkan); fallback to emulated Xenos/D3D12 path via renderer_override in dantes_inferno.toml. Launcher installer extracts user-supplied ISO, writes dantes_inferno.toml next to game, checks GitHub Releases for updates, exposes settings, keybinds, DLC folder. DLC STFS packages copied into DLC folder install automatically on launch. Settings also available as command-line flags.",
+      "headline": "Dante's Inferno Xbox 360 game recompiled as native PC port",
+      "what_it_is": "Hell's Gate is a PC port of the Xbox 360 game Dante's Inferno. It lets you play the full game on PC without an emulator. You must provide your own dumped Xbox 360 ISO because the project contains no game files. It runs on Windows and Linux and requires a working Vulkan driver.",
+      "how": "The Xbox 360 PowerPC executable is translated ahead of time into portable C++ and compiled into a native program, so there is no emulator or runtime translation. The original Direct3D layer is replaced by a custom renderer built on DiligentCore with Vulkan. A launcher installs the game from your ISO, handles settings and DLC, and starts the native executable.",
       "groups": [
         "open-games/decompilations"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:12:44Z"
+      "summarised_at": "2026-12-10T05:46:26Z"
     },
     {
       "github_id": 1355349898,
       "board_day": "2026-09-11",
-      "headline": "Flectar Mail is a native Rust email client for mail, calendars, and contacts on Windows, macOS, Linux, Android, and iOS. The README presents it as a lightweight, local-first alternative to browser-based mail clients with about 20 MB of private memory at idle.",
-      "what_it_is": "Flectar Mail is a native, open-source (AGPLv3) email client app in development and not yet stable, with preview builds for Windows, macOS 14+, Linux, Android 8.0+, and sideloaded iOS 17+, built in Rust and requiring a Secret Service keyring on Linux. It combines mail, calendar, contacts, and files in one local-first app for offline use, supports Gmail, Outlook and Microsoft 365, and standards-based IMAP, POP3, SMTP, JMAP, CalDAV, and CardDAV accounts, and adds conversation threads, tabs, profiles with account colors, signatures, and OpenPGP signing and encryption on desktop through GnuPG. It blocks remote images by default and imports mail from Thunderbird, K-9 Mail, mbox, .eml, maildir, Apple Mail, and ZIP archives.",
-      "how": "Native Rust interface built with Slint. Email HTML and CSS rendered by Blitz on CPU or GPU, without WebView or browser engine, without running email scripts. Mail, calendar, and contacts stored locally; synced via IMAP, POP3, SMTP, JMAP, CalDAV, CardDAV, and WebDAV. Remote images blocked until allowed.",
+      "headline": "Native Rust email calendar contacts client for desktop and mobile",
+      "what_it_is": "Flectar Mail is a native email client that also handles calendars, contacts, and files in one app. It aims to open instantly and use less memory than typical web-based mail clients. It works with Gmail, Outlook and Microsoft 365, and with IMAP, POP3, SMTP, JMAP, CalDAV, and CardDAV accounts. It stores mailbox and calendar data locally for offline use. It is in development and not yet stable, with preview builds for Windows, macOS, Linux, Android, and iOS.",
+      "how": "It is built as a native Rust application using the Slint UI toolkit rather than a browser wrapper. It syncs mail, calendar, contacts, and files through standard protocols and stores them locally for offline access. Email HTML and CSS are rendered by Blitz, a Rust renderer, without running email scripts in a WebView.",
       "groups": [
         "desktop-apps/email-clients"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:31:40Z"
+      "summarised_at": "2026-12-10T05:45:18Z"
     },
     {
       "github_id": 1369171633,
       "board_day": "2026-09-21",
-      "headline": "KVMem is a local LLM inference runtime that virtualizes long-context KV cache history in system RAM and optional SSD while bounding the GPU working set on consumer GPUs with 6 to 16 GB VRAM. You would use it to run large local models at up to 256K context through one console and an OpenAI-compatible API for chat, reasoning, and coding agents.",
-      "what_it_is": "KVMem is a local LLM serving application for Windows and Linux on NVIDIA CUDA and AMD ROCm/HIP GPUs, released as standalone packages with latest release v0.20.poly1 described as pre-release preview and model weights supplied separately. You would install it to run models such as Qwen4-35B-A3B, Inkling 2 Mini, Qwen3.6-35B-A3B, and Gemma 4 26B-A4B in GGUF, ninfer, or rad formats at long context on 6 GB and larger GPUs, using Speed and Quality presets, optional GPU Overlay vision, and OpenAI-compatible endpoints for OpenCode, Cline, and coding agents.",
-      "how": "Keeps full native KV history in system RAM and optional SSD. Recalls only relevant KV blocks into bounded GPU working set, avoiding WDDM RAM spillovers and keeping VRAM free for MoE routed experts. Recycles GPU generation space as tokens stream, with Gen Reserve as reusable workspace. Unifies PolyStrata, NInfer, Radiance, and llama.cpp behind one console. Serves streaming /v1/chat/completions and /v1/responses with prefix reuse and 10K pinned system-prompt sink in Quality preset. Launch via START-HERE-EN.bat or START-HERE-CN.bat, choose local model, preset, and GPU, check configuration, start service, then use Chat or Monitor.",
+      "headline": "Virtualized long-context LLM inference for consumer GPUs with bounded VRAM",
+      "what_it_is": "KVMem is a local inference system for running large language models with very long context on consumer GPUs. It solves the problem of KV cache memory exceeding limited VRAM during long conversations and deep reasoning. It keeps full history in system RAM and optional SSD while keeping only a bounded working set on the GPU. It runs on Windows and Linux with NVIDIA CUDA or AMD ROCm and HIP GPUs. Model weights are supplied separately.",
+      "how": "KVMem stores the full native KV history outside GPU memory and recalls only relevant KV blocks into GPU memory as needed. This bounds the active GPU working set and leaves VRAM free for model experts and generation. It unifies PolyStrata, NInfer, Radiance, and llama.cpp behind one console and an OpenAI-compatible API for local agents.",
       "groups": [
         "llm-serving/local-runners",
         "llm-serving/inference-engines"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:51:56Z"
+      "summarised_at": "2026-12-10T05:44:32Z"
     },
     {
       "github_id": 1375069862,
       "board_day": "2026-09-21",
-      "headline": "Kev is a family of small decision models built on Qwen base models that answer yes/no, multiple-choice and rating questions about a text with calibrated probabilities. You would use it to route, classify or score documents and tickets locally or through your own endpoint, and fine-tune it on your own labelled examples.",
-      "what_it_is": "Kev is a family of small decision models with training, serving and evaluation code, released as Kev 1.0 in four sizes from 0.8B to 27B built on Qwen3.5 and Qwen3.8, with an API matching TypeSafe System One so the TypeSafe Python SDK can point at a local server. You would install it from source with Python 3.12 or 3.13 and uv to run pretrained weights locally on CUDA or ROCm, on Apple Silicon through MLX, or on CPU, to fine-tune on your own labelled examples, or to deploy your own HTTPS endpoint on Modal, for tasks such as routing support tickets, escalation and rating decisions where calibrated probabilities let your code automate confident cases and send the rest to a person.",
-      "how": "Checkpoint = rank-16 LoRA adapter plus pointer head on Qwen base, Kev-27B full weights. Server reads state plus noul, choice and score questions, runs each question as independent row after state, reuses cached state, scores options via pointer head, applies fitted temperature, returns probabilities and confidence. Training reads JSONL requests with labels, trains adapter and head with cross-entropy on correct answer, base frozen except Kev-27B.\n\nLocal serving via kev.serve, device auto probes CUDA then MPS then CPU, MLX on Apple Silicon. Fine-tune via kev.train starting from released checkpoint, benchmark via kev.benchmark against frozen suites, deploy via Modal script scaling to zero. Configuration via CLI flags and KEV_ environment variables for temperature, dtype, API key, date facts and truncation.",
+      "headline": "Small trainable decision models for yes-no choice and rating questions",
+      "what_it_is": "Kev is a family of small decision models built on Qwen3.5 and Qwen3.8 that you can run locally or train yourself. It answers yes-or-no, multiple-choice and rating questions about a piece of text in one request and returns calibrated probabilities for each answer. You can use the pretrained weights through a local server that matches TypeSafe's System One API, or fine-tune a checkpoint on your own labelled examples. It runs on CUDA and on Apple Silicon through MLX, and needs Python 3.12 or 3.13.",
+      "how": "Each model combines an adapter and a pointer head on top of a frozen Qwen base model. The state is processed once and shared, while each question is kept separate so it cannot read the other questions. The pointer head compares each option against the question and a softmax converts those scores into calibrated probabilities. Training fits the adapter and head to the correct answer, leaving the base weights fixed for most models.",
       "groups": [
         "llm-training/lora-fine-tuning",
-        "llm-serving/local-runners"
+        "llm-serving/decision-models"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:04:14Z"
+      "summarised_at": "2026-12-10T05:44:41Z"
     },
     {
       "github_id": 1385946301,
       "board_day": "2026-09-29",
-      "headline": "Strata is a free open-source desktop and terminal application for running AI models locally on your own computer for chat, coding and image work. You would use it to run recommended models without an account and connect them to coding tools through OpenAI- and Anthropic-compatible APIs.",
-      "what_it_is": "Strata is a desktop app for Windows, Linux and Mac and a terminal app run with strata launch, with version 0.2.29 listed for Windows and Linux and 0.2.28 for macOS, for running models including Qwen4-35B-A3B, Qwen3.8-Flash-Next, Tencent Hy4-Flash, Qwen3.6-35B-A3B, Ornith-1.5-35B-A3B and Inkling 2 Mini locally with no account needed, on supported hardware including NVIDIA GeForce RTX 20, 30, 40 and 50 series, AMD Radeon RX 7700, 7800, 7900, 9060 and 9070 and AI PRO R9700, Intel Arc on Linux, Apple Silicon M1 or newer, AMD Ryzen AI Max Strix Halo and NVIDIA DGX Spark on Linux, for chat, coding and working with images and for use with Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent and OpenClaw.",
-      "how": "Desktop app: install, choose model, start chatting. First start downloads engine for graphics card. Terminal: install, run strata launch, follow prompts to download and start model. strata connect shows setup instructions for external tools via OpenAI- and Anthropic-compatible APIs. Terminal monitor shows model activity, speed, memory and recent requests.",
+      "headline": "Local AI desktop and terminal app for chat coding images",
+      "what_it_is": "Strata is a free open source desktop and terminal app for running AI models locally on your own computer. It lets you chat, code and work with images without an account. It also serves local models to coding tools through OpenAI and Anthropic compatible APIs. It runs on Windows, Linux and Mac with supported graphics hardware.",
+      "how": "You install the desktop app or terminal app and choose a model pack sized for your graphics card and memory. On first start it downloads the engine for your graphics card and the selected model. It then runs the model locally and exposes it through compatible APIs for external coding tools.",
       "groups": [
-        "llm-serving/local-runners"
+        "llm-serving/local-runners",
+        "llm-serving/model-gateways",
+        "ai-assistants/private-workspaces"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:00:58Z"
+      "summarised_at": "2026-12-10T05:43:39Z"
     },
     {
       "github_id": 1388482474,
       "board_day": "2026-09-29",
-      "headline": "Jevgrep is a command-line tool and agent skill that finds code in a repository from a natural-language question and returns relevant files and verbatim source excerpts. You would use it to give coding agents a starting point in unfamiliar code, with the README reporting about 30 percent lower cost in its ten-task SWE-bench comparison at the same 8 of 10 tasks solved.",
-      "what_it_is": "Jevgrep is a Node.js command-line tool with an installable agent skill for helping coding agents find relevant code in unfamiliar repositories. You install it globally with npm, run jg auth with a key for Vercel AI Gateway, TypeSafe, OpenRouter, OpenCode Zen or a custom TypeSafe-compatible endpoint, and run jg skill so agents learn to invoke it. It requires Node.js 22 or later on macOS, Linux or Windows and needs no separate Python, Bun or ripgrep installation.",
-      "how": "On search: explores repository hierarchy, follows qualifying branches, selects files from content previews, identifies source units plus surrounding context. Returns summary and compact file list first, then selected source with line references, then declaration and call locations. Python, TypeScript/JavaScript, Go, Rust get declaration parsing; extensionless Python, Node, Bun, Deno scripts recognised by shebang; other text uses fallback. Output is evidence for calling agent, not generated answer.\n\nSends eligible source to Jev via provider saved by jg auth in owner-only config file. Default filtering respects ignore files, excludes hidden, dependency/build, binary, credential files including .env variants, plus whole files matching conservative credential heuristic. Best-effort detection, not redaction or guarantee. Evaluation answers cached locally by default; output to stdout, no report files. jg files counts readable files without provider key or network; jg doctor checks saved key with synthetic input.",
+      "headline": "Natural language code search CLI for coding agents",
+      "what_it_is": "Jevgrep is a command-line tool that finds code by describing what it does. It helps coding agents locate relevant files in unfamiliar repositories without manual searching. You ask a question in natural language and receive files, reading leads, and source excerpts with line references. It requires Node.js 22 or later on macOS, Linux, or Windows, plus an API key for a supported provider.",
+      "how": "It explores the repository hierarchy and follows branches that qualify as relevant. It selects files from content previews, then identifies useful declarations and surrounding context, with dedicated parsing for Python, TypeScript, JavaScript, Go, and Rust. It returns a summary, file list, and source excerpts with line references for the calling agent to use.",
       "groups": [
-        "ai-coding/agent-skills",
         "ai-coding/repo-indexing",
-        "search-engines/code-search"
+        "cli-tools/file-search"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:11:33Z"
+      "summarised_at": "2026-12-10T05:43:45Z"
     }
   ]
 }
