@@ -370,9 +370,10 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(unquoted(page), encoding="utf-8", newline="\n")
     shutil.copytree(STATIC, out / "static")
-    # Each board day's share image, which a link's card shows, and its history of its rows, which its expanded rows
-    # fetch on first opening. Share images are drawn in parallel because Pillow releases the GIL while encoding PNGs
-    # (#253); layouts are computed upfront so the cached FreeType font objects stay on the main thread.
+    # Each board day's share image, which a link's card shows, its history.json (prefetched on row hover, touch, focus,
+    # or opening), any split tail rows, and shared summary buckets. Share images are drawn in parallel because Pillow
+    # releases the GIL while encoding PNGs (#253); layouts are computed upfront so the cached FreeType font objects
+    # stay on the main thread.
     if share_images:
         planned = [(out / board_day_page(board["board_day"]), share.render(share_lines(board))) for board in boards]
 

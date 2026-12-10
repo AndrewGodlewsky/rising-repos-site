@@ -139,11 +139,13 @@
         .forEach(function (row) { fragment.appendChild(row.element); });
       body.appendChild(fragment);
     }
-    {# Said to a screen reader only: the buttons carry the counts on the screen. #}
-    var shownTotal = !tailLoaded && unfiltered ? totalRows : rows.length;
-    var shownCount = !tailLoaded && unfiltered ? totalRows : count;
-    shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
-      (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
+    {# Said to a screen reader only: the buttons carry the counts on the screen. Held steady while tail is in flight. #}
+    if (!tailPending) {
+      var shownTotal = !tailLoaded && unfiltered ? totalRows : rows.length;
+      var shownCount = !tailLoaded && unfiltered ? totalRows : count;
+      shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
+        (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
+    }
     if (none) {
       none.hidden = count > 0 || tailPending;
       if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);

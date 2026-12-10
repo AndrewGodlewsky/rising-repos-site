@@ -189,7 +189,7 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Measured by `sitework weigh` on 9 December 2026, with
   progressive tail loading past 50 rows and bucketed summaries in
   (AndrewGodlewsky/RisingRepos#387), without `--noindex`, on `site-data/`: the
-  root is 165,924 bytes (down from 424,200), the heaviest board day is 168,124
+  root is 166,001 bytes (down from 424,200), the heaviest board day is 168,201
   bytes, the heaviest continuation page (`/days/2026-10-22/more/`) is 373,513
   bytes, History 94,805, Baseline 153,625, Languages 65,306, Search 62,797, How
   it works 71,311, For agents 51,756, the heaviest month's page, October
@@ -206,7 +206,7 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  43,801 on a board with rows, with its filters, progressive tail loading, and
+  43,878 on a board with rows, with its filters, progressive tail loading, and
   opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build, with repository summaries stored once
@@ -233,9 +233,9 @@ What every page holds to, each checked by a test in `tests/`:
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 9 December
   2026, with progressive tail loading past 50 rows in
-  (AndrewGodlewsky/RisingRepos#387), it came to 57,541 bytes with the zlib-ng
-  that Python 3.14 uses on Windows (down from 152,452), 97,459 under the
-  budget, and the real root came to 58,452 bytes (down from 102,354). A size
+  (AndrewGodlewsky/RisingRepos#387), it came to 57,549 bytes with the zlib-ng
+  that Python 3.14 uses on Windows (down from 152,452), 97,451 under the
+  budget, and the real root came to 58,460 bytes (down from 102,354). A size
   measured on Windows reads about 2% lower than the workflow's, which packs
   with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse

@@ -14,12 +14,12 @@ document.addEventListener("DOMContentLoaded", function () {
   if (moreUrl && needsTail()) ensureMore();
   apply();
   var opened = openFromQuery(true);
-  if (moreUrl && !tailPromise) {
-    if (new URLSearchParams(location.search).get("open") && !opened) {
-      pendingOpenScroll = true;
-      ensureMore();
-    } else {
-      armMore();
+  if (moreUrl) {
+    var wantOpen = !!(new URLSearchParams(location.search).get("open") && !opened);
+    if (wantOpen) pendingOpenScroll = true;
+    if (!tailPromise) {
+      if (wantOpen) ensureMore();
+      else armMore();
     }
   }
 });

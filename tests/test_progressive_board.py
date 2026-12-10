@@ -111,9 +111,13 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertFalse(page.locator("#more-rows-note").is_visible())
 
             # 2. Quick pointer sweep across inline rows does not fire summary bucket fetches (hover dwell debounce).
-            for idx in range(5):
-                page.locator("table.chart > tbody > tr").nth(idx).hover()
-                page.wait_for_timeout(15)
+            boxes = page.evaluate(
+                "() => [...document.querySelectorAll('table.chart > tbody > tr')].slice(0, 5)"
+                ".map(tr => { const r = tr.getBoundingClientRect();"
+                " return [r.left + r.width / 2, r.top + r.height / 2]; })"
+            )
+            for x, y in boxes:
+                page.mouse.move(x, y)
             page.mouse.move(0, 0)
             page.wait_for_timeout(120)
             self.assertFalse(any("/summaries/" in u for u in fetched))
@@ -139,16 +143,22 @@ class ProgressiveBoardLoading(BuildTest):
             )
             page.close()
 
-            # 5. Filtered deep link with delayed more-rows.json does not flash #none-shown, and search finds rank 60.
+            # 5. Filtered deep link holds #none-shown and #shown steady while more-rows.json is in flight,
+            #    then displays exact matches and supports searching tail rows.
             filt = browser.new_page(viewport={"width": DESKTOP, "height": 900})
             filt.clock.set_fixed_time(published(self.out))
-            filt.route(
-                "**/more-rows.json",
-                lambda route: (filt.wait_for_timeout(120), route.continue_()),
-            )
+            checked_in_flight: list[bool] = []
+
+            def check_tail_in_flight(route):
+                self.assertFalse(filt.locator("#none-shown").is_visible())
+                self.assertNotIn("0 of", filt.locator("#shown").text_content())
+                checked_in_flight.append(True)
+                route.continue_()
+
+            filt.route("**/more-rows.json", check_tail_in_flight)
             filt.goto(f"{site}/?lang=Rust", wait_until="domcontentloaded")
-            self.assertFalse(filt.locator("#none-shown").is_visible())
             filt.locator("table.chart > tbody > tr:not([hidden])").first.wait_for()
+            self.assertEqual(checked_in_flight, [True])
             self.assertEqual(filt.locator("#count-all").text_content(), "1")
             self.assertIn("example-org/repo-060", filt.locator("table.chart > tbody > tr:not([hidden])").text_content())
             filt.locator("#language").select_option("")
@@ -156,15 +166,16 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertEqual(filt.locator("table.chart > tbody > tr:not([hidden])").count(), 1)
             filt.close()
 
-            # 6. Deep-linking ?open= works seamlessly for rows past rank 50 on phone too.
+            # 6. Combined ?sort=large&open= past rank 50 loads tail, opens row, and scrolls it into view on phone.
             phone = browser.new_page(viewport={"width": PHONE, "height": 844})
             phone.clock.set_fixed_time(published(self.out))
-            phone.goto(f"{site}/?open=example-org/repo-060", wait_until="load")
+            phone.goto(f"{site}/?sort=large&open=example-org/repo-060", wait_until="load")
             opened60 = phone.locator(
                 "table.chart > tbody > tr",
                 has=phone.locator("th.re a[href='https://github.com/example-org/repo-060']"),
             )
             opened60.locator(".op .brief").wait_for()
+            self.assertGreater(phone.evaluate("window.scrollY"), 0)
             self.assertFalse(
                 phone.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
             )

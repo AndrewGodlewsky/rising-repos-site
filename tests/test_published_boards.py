@@ -986,6 +986,13 @@ class EveryPublishedBoard(unittest.TestCase):
                             faults.append((filed["full_name"], "rs", item.get("rs"), reason_p.text()))
                         if item.get("g") != row_cells["gr"].text():
                             faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
+                        gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")
+                        if (item.get("gc") or "") != gr_extra:
+                            faults.append((filed["full_name"], "gc", item.get("gc"), gr_extra))
+                        if item.get("ps") != row_cells["pc"].attrs.get("style"):
+                            faults.append(
+                                (filed["full_name"], "ps", item.get("ps"), row_cells["pc"].attrs.get("style"))
+                            )
                         if item.get("pt") != row_cells["pc"].text():
                             faults.append((filed["full_name"], "pt", item.get("pt"), row_cells["pc"].text()))
                         if item.get("pm") != row_cells["pc"].attrs.get("data-m"):

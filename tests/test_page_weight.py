@@ -1,6 +1,6 @@
 """Every page stays light: it carries no script but the site's own, requests nothing from another site, and stays
-within its size limit. A board's opened rows read its history.json, which the page fetches once, on the first opening,
-so that file is not part of the page's weight."""
+within its size limit. A board's opened rows read its history.json and summary buckets, fetched on hover, touch,
+focus, or opening, so those files are not part of the page's initial weight."""
 
 import gzip
 import random
