@@ -186,18 +186,17 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 9 December 2026, with
-  progressive tail loading past 50 rows and bucketed summaries in
-  (AndrewGodlewsky/RisingRepos#387), without `--noindex`, on `site-data/`: the
-  root is 166,001 bytes (down from 424,200), the heaviest board day is 168,201
-  bytes, the heaviest continuation page (`/days/2026-10-22/more/`) is 373,513
-  bytes, History 94,805, Baseline 153,625, Languages 65,306, Search 62,797, How
-  it works 71,311, For agents 51,756, the heaviest month's page, October
-  2026's, 79,183 (#320), and the not-found page 50,455, each far under it. On
+  2026 (#184). Measured by `sitework weigh` on 10 December 2026, without
+  `--noindex`, on `site-data/`: the root is 166,797 bytes, the heaviest board
+  day is 168,997 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,131 bytes, History 94,805, Baseline
+  153,625, Languages 65,306, Search 62,797, How it works 71,311, For agents
+  51,756, the heaviest month's page, October 2026's, 79,183 (#320), and the
+  not-found page 50,455, each far under it. On
   the board the size tests make up, 316 made-up rows, each description the
   longest the contract allows (350 characters) and holding characters that
   escaping lengthens, and each row's reason the longest the site writes for a
-  formula 3 row, 53 bytes, the heaviest page is 414,710 bytes, 135,290 under
+  formula 3 row, 53 bytes, the heaviest page is 415,328 bytes, 134,672 under
   the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -206,7 +205,7 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  43,878 on a board with rows, with its filters, progressive tail loading, and
+  44,056 on a board with rows, with its filters, progressive tail loading, and
   opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build, with repository summaries stored once
@@ -231,13 +230,11 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 9 December
-  2026, with progressive tail loading past 50 rows in
-  (AndrewGodlewsky/RisingRepos#387), it came to 57,549 bytes with the zlib-ng
-  that Python 3.14 uses on Windows (down from 152,452), 97,451 under the
-  budget, and the real root came to 58,460 bytes (down from 102,354). A size
-  measured on Windows reads about 2% lower than the workflow's, which packs
-  with zlib 1.3.1. Each invented row
+  zlib that packed them, so a change measures it there (#120). On 10 December
+  2026 it came to 57,708 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 97,292 under the budget, and the real root came to 58,628 bytes.
+  A size measured on Windows reads about 2% lower than the workflow's, which
+  packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
   numbers are drawn to the spread of formula 3's rows to 29 November 2026,
@@ -317,7 +314,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order: 7.21:1, 8.30:1 |
-| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), and the line under History's month in progress (#432): 5.22:1, 5.84:1 |
+| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), and the dates over each row of an opened row's strip of board days on a phone (#443): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), and the dot and the label of the biggest day on an opened row's 30-day line (#419): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
@@ -740,6 +737,21 @@ to do. The query service's README says what it answers, and how the card carries
 the site's faces and colours (AndrewGodlewsky/rising-repos-api). The design,
 with what was decided after it was approved, is
 `docs/superpowers/specs/2026-11-29-readme-badge-design.md`.
+
+The strip of its last 30 board days is one row of cells from 768 px up, with
+the first board day under its left end and the newest under its right. On a
+phone it wraps, and an axis under the bottom row alone made that row read as
+the whole span (#443). So there each row starts with the board day of its
+first cell, over that cell, in the axis's 11 px Rising Mono and `--text-3`,
+and only the newest board day stands under the strip, under its last cell.
+The labels are the build's words, `dates` in `history.json`, so a calendar
+day with no board moves none of them. A row holds ten cells from 375 px, and
+six below it: on a 390 px phone the strip is 276 px wide, so a label beside
+each row would leave a cell under 24 px, and below 375 px ten cells a row
+are under 24 px too, and at 320 px narrower than a rank of three figures.
+The script puts a label before each cell that can start a row of ten or of
+six, and the stylesheet draws those of the rows it lays out. The strip and
+its labels are hidden from a screen reader, which has the table under it.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not

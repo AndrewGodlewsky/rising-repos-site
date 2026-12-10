@@ -329,13 +329,19 @@
     if (summary) opened.appendChild(brief(summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
-       board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers. #}
+       board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers.
+       On a phone the strip wraps into rows of ten, or of six on the narrowest, and each row starts with the board
+       day of its first cell, as the build words it, so a day with no board moves no label. So each cell that can
+       start a row of either has one before it, which the stylesheet draws for the rows it lays out (#443). #}
     var run = figureOf("run", "Its rank on the last " + days.length + " board days");
     var strip = make("div", "run-days");
     strip.setAttribute("aria-hidden", "true");
     days.forEach(function (day, place) {
       var e = listed[place];
       var cell;
+      if (place % 10 === 0 || place % 6 === 0) {
+        strip.appendChild(make("span", "rd" + (place % 10 ? "" : " ten") + (place % 6 ? "" : " six"), dates[place][0]));
+      }
       if (e) {
         cell = make("a", e[1] <= 10 ? "on top" : "on", String(e[1]));
         cell.href = "/days/" + day + "/";

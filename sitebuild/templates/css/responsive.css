@@ -52,6 +52,8 @@
   .more-days td::before { content: none; }
   .drawing-plot { height: 180px; }
   .run-days { grid-template-columns: repeat(30, minmax(0, 1fr)); }
+  .run-days > .rd { display: none; }
+  .run .run-axis > :first-child { display: block; }
   .chart thead {
     position: sticky;
     top: var(--bar);

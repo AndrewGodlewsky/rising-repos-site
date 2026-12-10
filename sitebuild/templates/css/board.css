@@ -248,13 +248,29 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .month-line .best { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
 {# The running 30 board days: a day on a board is green and carries its rank; a top-ten day is the full green. #}
-.run-days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+.run-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
 .run-days > * { display: flex; align-items: center; justify-content: center; height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 11px/1 var(--mono); font-variant-numeric: tabular-nums; text-decoration: none; }
 .run-days a.on { background: var(--shade-3); box-shadow: none; transition: box-shadow 150ms var(--ease); }
 .run-days a.on.top { background: var(--accent); color: var(--on-accent); }
 .run-days a.on:hover { box-shadow: inset 0 0 0 1px var(--text); color: var(--text); }
 .run-days a.on.top:hover { color: var(--on-accent); }
 .run-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-3); font: 400 11px/1 var(--mono); }
+{# On a phone the strip wraps, and its axis named only its two ends, under the bottom row, which then read as the
+   whole span (#443). So each row starts with the board day of its first cell, over it, in the axis's type, and only
+   the newest board day stands under the strip, under its last cell. A label beside each row would leave a cell
+   under 24 px on a 390 px phone; below 375 px ten cells a row are under 24 px too, and at 320 px narrower than a
+   rank of three figures, so there a row holds six. The script puts a label before each cell that can start a row of
+   either, and these rules draw the ones the rows need. From 768 px up responsive.css draws none, and both ends. #}
+.run-days > .rd { display: none; grid-column: 1 / -1; justify-content: flex-start; height: auto; padding: 6px 0 2px; box-shadow: none; color: var(--text-3); font-weight: 400; }
+.run-days > .rd:first-child { padding-top: 0; }
+.run-days > .six { display: flex; }
+.run .run-axis > :first-child { display: none; }
+.run .run-axis > :last-child { margin-left: auto; }
+@media (min-width: 375px) {
+  .run-days { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .run-days > .six { display: none; }
+  .run-days > .ten { display: flex; }
+}
 
 {# The boards it was on. Its five columns do not fit an opened row's box on a phone, where they were cut at the edge
    of the part that holds them, with the last out of sight (#27). So on a phone each board day is stacked: its date,
