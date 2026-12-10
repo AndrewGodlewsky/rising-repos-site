@@ -1230,6 +1230,13 @@
       "description": "Automated pull-request reviewers checking bugs, style, and security."
     },
     {
+      "id": "ai-coding/codebase-explanation",
+      "domain": "ai-coding",
+      "name": "Codebase Explanation",
+      "path": "AI Coding > Codebase Explanation",
+      "description": "Tools that explain how codebases, subsystems, and flows work and critique architecture to help developers understand and onboard to unfamiliar code."
+    },
+    {
       "id": "ai-coding/coding-agents",
       "domain": "ai-coding",
       "name": "Coding Agents",
@@ -5318,6 +5325,13 @@
       "description": "Open Vulkan/OpenGL kernel and userspace graphics drivers."
     },
     {
+      "id": "hardware-drivers/i2c-drivers",
+      "domain": "hardware-drivers",
+      "name": "I2C Drivers",
+      "path": "Hardware Drivers > I2C Drivers",
+      "description": "Libraries and drivers for communicating with I2C devices on embedded platforms such as Arduino, PIC, and MSP430."
+    },
+    {
       "id": "hardware-drivers/optical-disc-drives",
       "domain": "hardware-drivers",
       "name": "Optical Disc Drives",
@@ -5806,6 +5820,13 @@
       "name": "Manifest Tools",
       "path": "Kubernetes > Manifest Tools",
       "description": "Helm, Kustomize, and typed-language Kubernetes manifest generators."
+    },
+    {
+      "id": "kubernetes/multi-cluster-management",
+      "domain": "kubernetes",
+      "name": "Multi-Cluster Management",
+      "path": "Kubernetes > Multi-Cluster Management",
+      "description": "Platforms for provisioning, managing, and governing Kubernetes clusters across multiple environments from a central interface."
     },
     {
       "id": "kubernetes/service-mesh",
@@ -9166,6 +9187,13 @@
       "name": "Clip Makers",
       "path": "Video AI > Clip Makers",
       "description": "Automated short-form highlight cutters and captioning pipelines."
+    },
+    {
+      "id": "video-ai/diffusion-distillation",
+      "domain": "video-ai",
+      "name": "Diffusion Distillation",
+      "path": "Video AI > Diffusion Distillation",
+      "description": "Frameworks that distill diffusion models to generate images or videos in fewer steps while preserving quality."
     },
     {
       "id": "video-ai/long-video-generation",

@@ -5,124 +5,124 @@
     {
       "github_id": 1300192,
       "board_day": "2026-12-09",
-      "headline": "This repository is an example GitHub repository for practising forking. You would use it to make a personal copy, change it, and submit a Pull Request to the original project as practice.",
-      "what_it_is": "This is an example repository for learning how to fork a project on GitHub, where a fork is a personal copy of someone else's project that acts as a bridge to the original. It is intended for practice rather than as a tool or library, so you would fork it, make changes, and offer those changes back through a Pull Request.",
-      "how": "Fork repository to create personal copy. Make changes in fork. Submit Pull Request to original project.",
+      "headline": "Example repository for practicing forking on GitHub",
+      "what_it_is": "This repository is an example project for learning how to fork a repository on GitHub. It lets you create a personal copy of someone else's project. You can then make changes and submit a pull request back to the original project as practice. It is intended for learning social coding workflows.",
+      "how": "You fork the repository to create your own personal copy on GitHub. You then make changes in that copy. Finally you open a pull request to offer those changes to the original project for review. This flow lets you practice the bridge between a personal copy and the original project without changing the original directly.",
       "groups": [
         "git-tools/forking-practice"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:27:44Z"
+      "summarised_at": "2026-12-10T04:22:33Z"
     },
     {
       "github_id": 2105143,
       "board_day": "2026-12-09",
-      "headline": "The I2C Device Library is a collection of uniform, documented classes that provide simple interfaces to I2C devices. You would use it to drive I2C devices from Arduino, PIC, MSP430, Jennic or bit-banging code without rewriting low-level I2C communication for each device.",
-      "what_it_is": "This repository is a library collection for developers building embedded projects with I2C devices, providing device classes that cover the functionality described in each device datasheet plus generic convenience functions and example projects in many classes. You would install it by cloning or downloading the repository and copying the relevant core and device driver folders into your project tree or library subfolder, then rescanning libraries or restarting your IDE, because the README states there is no easy IDE integration with all platforms, cores and device libraries in one repository. Documentation for each class comes from Doxygen-style comments in the class definition files based on datasheet information.",
-      "how": "Device classes sit on generic I2Cdev class. I2Cdev abstracts bit-level and byte-level communication, keeping device classes clean. I2Cdev used statically. One instance required, reducing memory with multiple I2C devices.\n\nPorting means modifying I2Cdev only. Arduino code can pass non-default Wire objects, enabling multiple I2C transceivers at same time, including up to four MPU-6050 IMUs without I2C mux ICs. Relevant core and device folders copied into project tree, libraries rescanned or IDE restarted.",
+      "headline": "I2C device driver library for Arduino PIC MSP430 platforms",
+      "what_it_is": "A library collection that provides simple interfaces to I2C devices. Each device class covers the functionality described in its datasheet and adds generic convenience functions. It helps developers use I2C devices without handling low-level communication in each driver. It supports platforms including Arduino, PIC, MSP430, and Jennic.",
+      "how": "Each device class builds on a generic I2Cdev class that handles bit-level and byte-level I2C communication. Developers change that one class to port communication to a different platform. The I2Cdev class is used statically to reduce memory use with multiple devices. It can also accept non-default Wire objects on Arduino to support multiple I2C transceivers.",
       "groups": [
-        "embedded-systems/hal-and-drivers"
+        "hardware-drivers/i2c-drivers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:21:03Z"
+      "summarised_at": "2026-12-10T04:22:27Z"
     },
     {
       "github_id": 10601208,
       "board_day": "2026-12-09",
-      "headline": "Umbraco CMS is a free and open source .NET content management system for delivering digital experiences. You would use it to build websites and customise the editing experience, extending an installed project rather than running the source repository directly.",
-      "what_it_is": "Umbraco CMS is a free and open source .NET content management system described as friendly, simpler and social, intended to help deliver delightful digital experiences. You would install it on Windows, Linux or MacOS after installing the .NET Runtime and SDK, using dotnet templates to create a project and run it, rather than running it from source code in this repository. It is MIT licensed according to the badge in the README and is presented as extensible for building websites and customising the editing experience.",
-      "how": "Install via dotnet new install Umbraco.Templates, then dotnet new umbraco --name MyProject, cd MyProject, dotnet run. No source run recommended; install then extend. Documentation covers fundamentals, setup, tutorials, deployment to production.",
+      "headline": "Free open source .NET content management system for websites",
+      "what_it_is": "Umbraco CMS is a free and open source content management system built on .NET. It helps you create and manage websites and deliver digital experiences. You install it as a .NET project on Windows, Linux or macOS after installing the .NET Runtime and SDK. It is extensible so you can extend it to meet your needs.",
+      "how": "You install Umbraco by adding its templates through the .NET CLI, then generating a new project and running it locally. It is designed to be extended rather than run directly from source, with documentation covering setup, tutorials and deployment. A live backoffice preview shows the latest editing interface running from mock data.",
       "groups": [
         "cms-and-content/traditional-cms"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:27:31Z"
+      "summarised_at": "2026-12-10T04:22:27Z"
     },
     {
       "github_id": 15356807,
       "board_day": "2026-12-09",
-      "headline": "Qgis2threejs is a QGIS plugin that visualizes DEM and vector data in 3D on web browsers. You would use it to build 3D objects and generate files for web publishing, or save models in glTF format for 3DCG or 3D printing.",
-      "what_it_is": "Qgis2threejs is a plugin for QGIS that visualizes DEM and vector data in 3D on web browsers. You would install it to build various kinds of 3D objects and generate files for web publishing, and to save the 3D model in glTF format for 3DCG or 3D printing.",
-      "how": "Plugin reads DEM and vector data in QGIS, builds 3D objects, generates files for web publishing. Also exports model as glTF. JavaScript libraries listed in package.json, vendored copies included. Development version requires Node.js; build JavaScript files with node scripts/build.mjs.",
+      "headline": "QGIS plugin visualizing DEM and vector data in 3D for web",
+      "what_it_is": "A QGIS plugin that visualizes DEM and vector data in 3D on web browsers. It helps you build various kinds of 3D objects from geographic data. It generates files for web publishing through a simple procedure. It can also save the 3D model in glTF format for 3DCG or 3D printing.",
+      "how": "It takes DEM and vector data inside QGIS and turns it into 3D objects for browser viewing. It generates files ready for web publishing. It can also export the resulting model in glTF format. The JavaScript libraries power the web output and are included as vendored copies.",
       "groups": [
-        "3d-graphics/web-3d",
         "geospatial/spatial-analysis",
-        "3d-graphics/3d-asset-formats"
+        "3d-graphics/web-3d"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:48:57Z"
+      "summarised_at": "2026-12-10T04:22:34Z"
     },
     {
       "github_id": 26337322,
       "board_day": "2026-12-09",
-      "headline": "Rancher is an open source container management platform for organizations deploying containers in production and running Kubernetes everywhere. You would use it to meet IT requirements and empower DevOps teams managing Kubernetes deployments.",
-      "what_it_is": "Rancher is an open source container management platform built for organizations that deploy containers in production, intended to make running Kubernetes everywhere easier while meeting IT requirements and empowering DevOps teams. The README lists v2.16.0 as the stable release and shows installation via a single privileged Docker container mapping ports 80 and 443, with operating system, hardware and software requirements specified in the linked installation documentation.",
-      "how": "Meta-repo for packaging; contains majority of Rancher codebase. Other Rancher projects and modules listed in go.mod. Runs as single privileged Docker container exposing ports 80 and 443. Build and packaging customization described in docs/build.md.",
+      "headline": "Open source container management platform for running Kubernetes everywhere",
+      "what_it_is": "Rancher is an open source container management platform for organizations deploying containers in production. It helps run Kubernetes across different environments and meet IT requirements. It empowers DevOps teams to manage container workloads. It is distributed as a Docker image and accessed through a browser interface.",
+      "how": "Rancher is packaged as a Docker image that runs as a privileged container exposing web ports for browser access. The repository is a meta-repo used for packaging and contains the majority of the Rancher codebase. Build and packaging can be customized using the documented build configuration.",
       "groups": [
-        "kubernetes/cluster-dashboards"
+        "kubernetes/cluster-dashboards",
+        "kubernetes/multi-cluster-management"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:13:59Z"
+      "summarised_at": "2026-12-10T04:22:29Z"
     },
     {
       "github_id": 31285942,
       "board_day": "2026-12-09",
-      "headline": "The Robot Operating System (ROS) is an open-source set of software libraries and tools for building robot applications. You would use it for robotics projects that need drivers, algorithms, and developer tools, with tutorials and community resources for learning and support.",
-      "what_it_is": "ROS is an open-source collection of software libraries and tools for building robot applications, spanning drivers, algorithms, and developer tools. It is aimed at developers starting robotics projects, with an installation guide, basic concepts documentation, and beginner tutorials for getting started, plus ROS 2 documentation, API docs, package index, and community forums and conferences for support and development.",
+      "headline": "Open source software libraries and tools for building robot applications",
+      "what_it_is": "The Robot Operating System (ROS) is a set of software libraries and tools for building robot applications. It provides drivers, algorithms, and developer tools for robotics projects. It is open source. Users start with an installation guide, basic concepts, and beginner tutorials.",
       "how": "The README does not explain how it works.",
       "groups": [
         "robotics/ros-tooling"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:24:37Z"
+      "summarised_at": "2026-12-10T04:22:25Z"
     },
     {
       "github_id": 42685794,
       "board_day": "2026-12-09",
-      "headline": "walkdir is a cross-platform Rust library for efficiently walking a directory recursively. You would use it to iterate filesystem entries with symlink following, entry pruning, and control over open file descriptors.",
-      "what_it_is": "walkdir is a Rust library crate for recursively iterating directory entries, installed as a Cargo dependency with version 3 and requiring Rust 2024 with minimum rustc 1.85.0. You would use it in Rust programs that need to traverse a directory tree, optionally following symbolic links, pruning entries, limiting open file descriptors, and handling TOCTOU errors robustly. The README describes its performance as comparable to find and glibc nftw on warm and cold caches.",
-      "how": "WalkDir::new(root) creates iterator yielding each entry recursively. filter_entry prunes unwanted subtrees before descent; follow_links(true) traverses symbolic links; filter_map with ok() silently skips inaccessible entries. Configuration via builder methods and Cargo.toml dependency; no daemon, no files written.",
+      "headline": "Cross-platform Rust library for recursively walking directories efficiently",
+      "what_it_is": "It is a cross-platform Rust library for recursively walking a directory tree. It lets programs iterate over every entry under a given directory. It supports following symbolic links and pruning entries during traversal. It also limits open file descriptors and handles TOCTOU errors. You add it as a dependency in Cargo.toml and it requires Rust 1.85.0 or newer.",
+      "how": "You create a WalkDir iterator for a starting path and iterate over each entry it yields. The iterator traverses the tree recursively and returns a path for every file and directory. Options let you follow symbolic links, limit open file descriptors, and filter entries so unwanted subtrees are pruned without being visited.",
       "groups": [
         "rust-ecosystem/filesystem-utilities"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:02:42Z"
+      "summarised_at": "2026-12-10T04:22:26Z"
     },
     {
       "github_id": 43723161,
       "board_day": "2026-12-09",
-      "headline": "Helm is a tool for managing Charts, packages of pre-configured Kubernetes resources. You would use it to install, share, and manage Kubernetes applications with reproducible builds, like apt or yum for Kubernetes.",
-      "what_it_is": "Helm is a tool that streamlines installing and managing Kubernetes applications, described as like apt, yum, or homebrew for Kubernetes. You would install the Helm client binary to find and use popular software packaged as Charts, share your own applications as Charts, create reproducible builds, intelligently manage Kubernetes manifest files, and manage releases of Helm packages. Helm v4 is the current stable release, while Helm v3 is in support mode receiving bug fixes and security fixes.",
-      "how": "Helm renders templates and communicates with Kubernetes API. Charts contain Chart.yaml plus templates holding Kubernetes manifests, stored on disk or fetched from remote chart repositories. Client runs on laptop, CI/CD, or wherever invoked.",
+      "headline": "Helm package manager for installing and managing Kubernetes applications",
+      "what_it_is": "Helm is a tool for managing Charts, which are packages of pre-configured Kubernetes resources. It streamlines installing and managing Kubernetes applications, similar to apt or yum for Kubernetes. You can use it to find and run popular software packaged as Charts, share your own applications as Charts, and create reproducible builds. It helps you intelligently manage Kubernetes manifest files and manage releases of Helm packages.",
+      "how": "Helm renders your templates and communicates with the Kubernetes API to apply the resulting manifests. A Chart contains a package description and one or more templates with Kubernetes manifest files. Charts can be stored on disk or fetched from remote chart repositories, then installed and managed as releases.",
       "groups": [
         "kubernetes/manifest-tools"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:17:46Z"
+      "summarised_at": "2026-12-10T04:22:27Z"
     },
     {
       "github_id": 50613991,
       "board_day": "2026-12-09",
-      "headline": "Harbor is an open source trusted cloud native registry that stores, signs, and scans container images and Helm charts. You would use it to run a registry with role based access control, vulnerability scanning, auditing, and policy based replication between registries.",
-      "what_it_is": "Harbor is an open source cloud native registry project hosted by the Cloud Native Computing Foundation that extends Docker Distribution with security, identity, and management features for storing container images and Helm charts. You would install it to serve cloud native environments such as container runtimes and orchestration platforms, with user management, project based permissions, LDAP/AD and OIDC integration, vulnerability scanning with policy checks, auditing, a graphical portal, and a RESTful API. It runs on a Linux host with docker 20.10.10-ce+ and docker-compose 1.18.0+, or on Kubernetes via Helm Chart, and the README notes the main branch may be unstable or broken so releases should be used for stable binaries, with release artifacts cryptographically signed using Cosign starting with v2.15.0.",
-      "how": "Extends Docker Distribution. Stores images and charts under projects with role based access control. Scans images regularly, blocks deployment of vulnerable images by policy. Replicates between registry instances by filters on repository, tag, and label, with automatic retry for load balancing, high availability, and multi-datacenter hybrid and multi-cloud use. Authenticates via LDAP/AD and OIDC, imports LDAP groups for project permissions, logs all repository operations. Garbage collection deletes dangling manifests and unreferenced blobs. Management via graphical portal and RESTful API with embedded Swagger UI. Deployment via Docker Compose, Helm Chart, or Harbor Operator.",
+      "headline": "Open source cloud native container registry with security and replication",
+      "what_it_is": "Harbor is an open source trusted cloud native registry that stores, signs, and scans content. It extends Docker Distribution with security, identity, and management features for users. It helps teams manage container images and Helm charts through projects with role based access control. It runs on a Linux host with Docker and Docker Compose, or on Kubernetes via a Helm chart.",
+      "how": "Harbor serves as a registry for container images and Helm charts for container runtimes and orchestration platforms. It replicates images and charts between registry instances using policies with filters, and retries failed replications automatically. It scans images for vulnerabilities and can block vulnerable images from deployment. It also provides a graphical portal, auditing logs, and a RESTful API for administration and integration.",
       "groups": [
         "containers/registry-servers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:09:21Z"
+      "summarised_at": "2026-12-10T04:22:34Z"
     },
     {
       "github_id": 75104123,
       "board_day": "2026-12-09",
-      "headline": "Prettier is an opinionated code formatter that parses code and re-prints it with its own consistent style rules. You would use it to enforce a uniform style across a codebase without manual code review comments, running it in an editor on-save, in a pre-commit hook, or in CI.",
-      "what_it_is": "Prettier is an opinionated code formatter for JavaScript, TypeScript, Flow, JSX, JSON, CSS, SCSS, Less, HTML, Vue, Angular, GraphQL, Markdown and YAML, with plugins for other languages. You would install it to automatically reformat source files to a single consistent style, taking maximum line length into account and wrapping code when necessary, so teams avoid style debates in code review.",
-      "how": "Parses code, re-prints with own rules, wraps at maximum line length. Reads source files, writes formatted output. Runs on-save in editor, in pre-commit hook, or in CI environments. Options and CLI and API documented separately; plugins add language support.",
+      "headline": "Opinionated code formatter for JavaScript, CSS, HTML and more",
+      "what_it_is": "Prettier is an opinionated code formatter. It enforces a consistent code style across a codebase. It helps teams avoid style debates in code reviews. It supports JavaScript, TypeScript, CSS, HTML, GraphQL, Markdown, YAML and other languages through plugins.",
+      "how": "It parses your code and then re-prints it using its own rules. It takes maximum line length into account and wraps code when necessary. You can run it in your editor on save, in a pre-commit hook, or in CI to check formatting.",
       "groups": [
         "code-quality/code-formatters"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:18:10Z"
+      "summarised_at": "2026-12-10T04:22:33Z"
     },
     {
       "github_id": 85894461,
@@ -139,27 +139,27 @@
     {
       "github_id": 129717717,
       "board_day": "2026-12-09",
-      "headline": "Loki is a horizontally scalable, multi-tenant log aggregation system inspired by Prometheus that stores logs without full-text indexing. You would use it to collect, store and query application and Kubernetes Pod logs using Prometheus-style labels, typically with Alloy for collection and Grafana for querying.",
-      "what_it_is": "Loki is a log aggregation service for storing and querying logs at scale, designed to be cost effective and easy to operate as a single binary with no dependencies. It indexes log streams by labels rather than log contents, stores compressed unstructured logs, and is presented as a good fit for Kubernetes Pod logs where Pod labels are automatically scraped and indexed. A typical stack pairs it with Alloy to gather and send logs and Grafana to query and display them.",
-      "how": "Alloy gathers logs, pushes to Loki. Loki stores compressed unstructured logs, indexes only stream labels, processes queries. Grafana queries and displays results; LogCLI queries from CLI. Config via file argument, e.g. loki-local-config.yaml; runtime config file for tenant overrides. Build needs Go; go build ./cmd/loki or make loki. Single-host, no-dependencies mode supported.",
+      "headline": "Horizontally scalable multi-tenant log aggregation system inspired by Prometheus",
+      "what_it_is": "Loki is a horizontally scalable, highly available, multi-tenant log aggregation system inspired by Prometheus. It stores logs by indexing labels for each log stream instead of indexing log contents. It helps you collect, store, and query logs, including Kubernetes Pod logs, using the same labels as Prometheus. It can run as a single binary with no dependencies.",
+      "how": "An agent such as Alloy gathers logs and sends them to Loki. Loki stores the logs in compressed form and indexes only their labels and metadata, not their contents. Queries then use those labels to find relevant log streams, and Grafana can query and display the results.",
       "groups": [
         "observability/log-aggregation"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:14:11Z"
+      "summarised_at": "2026-12-10T04:22:34Z"
     },
     {
       "github_id": 133582946,
       "board_day": "2026-12-09",
-      "headline": "Slam Toolbox is a ROS 2 library for 2D SLAM for mobile robots that builds and refines maps from laser scans and odometry. You would use it for mapping, lifelong mapping, localization, and multi-robot mapping in environments such as retail, warehouses, libraries, and research.",
-      "what_it_is": "Slam Toolbox is a set of tools and the currently supported ROS 2 SLAM library for 2D mobile robotics, installed via ROS distribution packages or built with colcon after rosdep. It provides point-and-shoot mapping with map saving, continued mapping from a saved serialized pose graph, lifelong mapping, optimization-based localization without updating the underlying map, lidar odometry mode, synchronous and asynchronous mapping, kinematic map merging, and decentralized multi-robot mapping, plus an RViz plugin in a separate package for graph manipulation and map merging. The README describes it as benchmarked at 5x or more real-time up to about 30,000 square feet and 3x real-time up to about 60,000 square feet.",
-      "how": "ROS node subscribes to laser scan and odometry topics and TF. Laser callback creates PosedScan objects queued for processing. Queue builds pose graph, refines odometry with scan matching, detects loop closures, optimizes graph with plugin solver, default Ceres. Publishes map to odom transform, occupancy grid map, and robot pose.\n\nLocalization mode loads serialized pose graph, keeps rolling buffer of recent scans, matches scans locally without changing underlying map. Services and topics expose serialization, deserialization, save map, pause, reset, manual loop closure, interactive mode. Configuration via ROS parameters with defaults in config directory, covering solver, matcher, frames, topics, map resolution and ranges.",
+      "headline": "ROS 2 2D SLAM toolbox for mobile robot mapping and localization",
+      "what_it_is": "Slam Toolbox is a ROS 2 library for 2D simultaneous localization and mapping on mobile robots. It builds occupancy maps from laser scans and odometry and estimates robot pose in those maps. It supports mapping, localization, and continuing or refining saved maps over time. It also supports multi-robot mapping and manual correction of the pose graph in RViz.",
+      "how": "It receives laser scans and odometry in a ROS node and queues them as posed scans. It builds a pose graph from those scans and refines odometry with scan matching. When a loop closure is found, it optimizes the pose graph and updates pose estimates. It then publishes the map and the map to odom transform for the robot.",
       "groups": [
         "robotics/slam-and-nav",
         "robotics/ros-tooling"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:16:15Z"
+      "summarised_at": "2026-12-10T04:22:36Z"
     },
     {
       "github_id": 134776151,
@@ -203,14 +203,14 @@
     {
       "github_id": 258469100,
       "board_day": "2026-12-09",
-      "headline": "Flux version 2 is a GitOps continuous delivery tool that keeps Kubernetes clusters in sync with configuration sources such as Git repositories and OCI artifacts. You would use it to bootstrap continuous delivery on Kubernetes and automate deployment updates when new code is ready.",
-      "what_it_is": "Flux version 2 is a tool for keeping Kubernetes clusters in sync with sources of configuration such as Git repositories and OCI artifacts and for automating updates to configuration when there is new code to deploy. It is built from the ground up to use the Kubernetes API extension system, integrates with Prometheus and other core components of the Kubernetes ecosystem, and is constructed with the GitOps Toolkit, a set of composable APIs and specialized tools for building continuous delivery on top of Kubernetes. You would install it on Kubernetes to run GitOps continuous delivery, including multi-tenancy and syncing an arbitrary number of Git repositories. The README describes it as a Cloud Native Computing Foundation graduated project used in production by various organisations and cloud providers.",
-      "how": "GitOps Toolkit provides runtime APIs and controllers. Source Controllers watch GitRepository, OCIRepository, HelmRepository, HelmChart, Bucket, ExternalArtifact and ArtifactGenerator resources. Kustomize Controller applies Kustomization resources. Helm Controller manages HelmRelease resources. Notification Controller manages Provider, Alert and Receiver resources. Image Automation Controllers manage ImageRepository, ImagePolicy and ImageUpdateAutomation resources.\n\nConfiguration lives in Kubernetes custom resources, created and updated by cluster user or other automation tooling. Controllers sync cluster state with watched sources and automate updates when new code is ready to deploy.",
+      "headline": "GitOps continuous delivery tool syncing Kubernetes clusters with Git",
+      "what_it_is": "Flux version 2 is a tool for keeping Kubernetes clusters in sync with configuration sources. It automates updates to configuration when new code is ready to deploy. It helps teams deploy applications in a GitOps manner from Git repositories and OCI artifacts. It is a Cloud Native Computing Foundation graduated project used in production.",
+      "how": "It uses Kubernetes custom resources and controllers from the GitOps Toolkit as its runtime. Source controllers watch Git repositories, OCI artifacts, Helm repositories and other sources for changes. Other controllers then apply the updated configuration to the cluster and can automate image updates and send notifications. This keeps cluster state aligned with the declared sources.",
       "groups": [
         "kubernetes/gitops-controllers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:53:31Z"
+      "summarised_at": "2026-12-10T04:22:43Z"
     },
     {
       "github_id": 300529232,
@@ -228,15 +228,14 @@
     {
       "github_id": 323932509,
       "board_day": "2026-12-09",
-      "headline": "zk is a command-line tool for maintaining a plain text Zettelkasten or personal wiki. You would use it to create, search, filter and browse Markdown notes from the terminal and from your editor.",
-      "what_it_is": "zk is a command-line tool for maintaining a plain text Zettelkasten or personal wiki, not a note editor and not a tool for serving notes on the web. You would install it to create notes from templates, search and filter notes by tags, links and mentions, browse notes interactively, and perform notebook housekeeping and automation. It supports most Markdown syntax flavors including regular Markdown links, wikilinks, hashtags, colon-separated tags, multi-word tags and YAML frontmatter, and integrates with any LSP-compatible editor plus zk-emacs for Emacs, zk-nvim for Neovim 0.8 and above, and zk-vscode for Visual Studio Code. Pre-built binaries are available for macOS, Linux and Windows, and building from scratch requires Go 1.21 or above.",
-      "how": "CLI operates on notebook of plain text Markdown files. Commands create notes from templates, search and filter by tags, links and mentions, and support git-style command aliases and named filters. Interactive browser powered by fzf. Editor integration via LSP-compatible editors and dedicated Emacs, Neovim and Visual Studio Code extensions. Configuration in TOML file at XDG_CONFIG_HOME/zk/config.toml. Reads and writes Markdown notes in notebook directory.",
+      "headline": "Command-line plain-text Zettelkasten note-taking assistant for Markdown notes",
+      "what_it_is": "zk is a command-line tool for maintaining a plain text Zettelkasten or personal wiki. It helps you create, search, filter, and organize Markdown notes, and it is not itself a note editor. It supports tags, links, mentions, templates, and YAML frontmatter. It works on macOS, Linux, and Windows, and building it from source requires Go 1.21 or later.",
+      "how": "It stores notes as plain Markdown files and indexes their tags, links, and mentions for search and filtering. You create notes from templates and browse or filter them through an interactive interface powered by fzf. It integrates with LSP-compatible editors and supports aliases and named filters for automation and housekeeping.",
       "groups": [
-        "notes-and-pkm/markdown-notes",
         "notes-and-pkm/cli-note-tools"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:19:18Z"
+      "summarised_at": "2026-12-10T04:22:43Z"
     },
     {
       "github_id": 337042139,
@@ -314,14 +313,14 @@
     {
       "github_id": 593782352,
       "board_day": "2026-12-09",
-      "headline": "NVIDIA PhysicsNeMo is an open-source PyTorch framework for physics machine learning and scientific machine learning. You would use it to build, train, and scale physics AI surrogate models for engineering, weather, and other science tasks using reusable models and training recipes.",
-      "what_it_is": "NVIDIA PhysicsNeMo is an open-source PyTorch library and framework for physics machine learning, scientific machine learning, and AI for science and engineering, providing reusable library components and end-to-end training recipes. You would install it to train and deploy surrogate models for tasks such as aerodynamics and CFD, weather forecasting, structural mechanics and crash dynamics, geophysics, healthcare flow, data-center thermal design, and additive manufacturing, using model families for grids, meshes, point clouds, and graphs. It requires PyTorch with a CUDA 12 or CUDA 13 backend for the CUDA-specific installs, with the CUDA 12 backend described as Linux-only, and some datapipes and examples download datasets or model checkpoints on demand. Stable modules follow the project semantic-versioning policy, while experimental modules are incubating and may change.",
-      "how": "Layered structure: applications and workflows build on physics AI building blocks, which reuse reusable foundations. Building blocks include models, datapipes for readers, transforms and GPU preprocessing, metrics, ShardTensor domain parallelism, and optimizers. Foundations include Mesh and DomainMesh, neural-network layers and numerical functionals, utilities for checkpointing, logging and profiling, distributed primitives including distributed FFTs, and model lifecycle core. Models are torch.nn.Module objects chosen by data representation such as regular grids, meshes, point clouds, graphs, and nested physical fields. Scaling splits a single high-resolution sample across GPUs with ShardTensor domain parallelism, alongside PyTorch DistributedDataParallel or Fully Sharded Data Parallel 2. Install via pip with CUDA 13 or CUDA 12 backend, basic PyPI install, or uv sync from source checkout. APIs under physicsnemo.experimental are incubating and may change between releases, stable modules follow semantic versioning.",
+      "headline": "PyTorch framework for building training scaling physics AI models",
+      "what_it_is": "NVIDIA PhysicsNeMo is an open-source PyTorch framework for physics machine learning and scientific machine learning. It helps you build, train, and scale AI models for science and engineering problems. It provides reusable models, training components, and end-to-end recipes for tasks such as aerodynamics, weather forecasting, and structural mechanics. You install it with pip and use it inside existing PyTorch workflows.",
+      "how": "It is layered so workflows reuse lower-level building blocks without forcing foundations to depend on applications. Models are standard PyTorch modules chosen by data representation, such as grids, meshes, point clouds, or graphs, and are paired with datapipes, metrics, and optimizers. ShardTensor domain parallelism splits a single high-resolution sample across GPUs alongside PyTorch distributed training.",
       "groups": [
         "scientific-comp/physics-ml"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:20:09Z"
+      "summarised_at": "2026-12-10T04:22:42Z"
     },
     {
       "github_id": 676829188,
@@ -363,14 +362,15 @@
     {
       "github_id": 805480923,
       "board_day": "2026-12-09",
-      "headline": "RLHF Book is an open-source book and reference code repository on Reinforcement Learning from Human Feedback and post-training language models. Use it to learn RLHF methods and study reference implementations for instruction tuning, policy gradients, reward models, direct alignment, rejection sampling and on-policy distillation.",
-      "what_it_is": "It is a book project with accompanying code, intended as a learning resource for people working on open models and post-training. The book source covers RLHF fundamentals, curated references and industry practices such as Character Training, while the code library provides reference implementations for the main post-training algorithms described. Readers can read the book online or in print, build the book locally, and use the code and diagrams for study, teaching and reuse in presentations or posts.",
-      "how": "Book source in book/ holds Markdown chapters, images, assets, Pandoc templates for HTML, PDF and EPUB, scripts and data. Code in code/ holds implementations grouped as instruction tuning, policy gradients, reward models, direct alignment, rejection sampling and distillation. Diagrams in diagrams/ holds Python generation scripts, LaTeX/TikZ sources and YAML specifications, teach/ holds teaching materials, and build/ holds generated output. Build with Makefile: make html for HTML site, make pdf for PDF requiring LaTeX, and make all inside diagrams/ for figures.",
+      "headline": "Open book and code guide to RLHF and LLM post-training",
+      "what_it_is": "This repository is an open book and code collection about Reinforcement Learning from Human Feedback. It introduces post-training of language models and documents methods that lacked a canonical reference. It helps readers learn fundamentals and curated references for aligning models. It also provides reference implementations and teaching materials for study.",
+      "how": "The book is written as Markdown chapters with figures and built into web and print formats. The code is organised by method, covering instruction tuning, policy gradients, reward models, direct alignment, rejection sampling and distillation. Diagrams and teaching materials are included as reusable sources for presentations and courses.",
       "groups": [
-        "llm-training/rl-alignment"
+        "llm-training/rl-alignment",
+        "education/cs-curricula"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:24:03Z"
+      "summarised_at": "2026-12-10T04:22:55Z"
     },
     {
       "github_id": 895956843,
@@ -438,41 +438,40 @@
     {
       "github_id": 1016835520,
       "board_day": "2026-12-09",
-      "headline": "QiuChenly AppStore is a macOS app store and community for discovering and installing applications, including IPA injection support. The README presents it as a free, open alternative to paid app distribution, with publisher uploads and in-app updates for injection libraries and scripts.",
-      "what_it_is": "QiuChenly AppStore is described as a beta test version of a macOS application store and community for exchanging and sharing applications, including pre-cracked packages uploaded by publishers. It requires macOS 12 or later, with macOS 15.7 or later recommended, and the README says the program is still in rapid development and should be updated promptly. Users install the app, complete simple configuration, and use the unified app and permission-related APIs, while publishers use an admin backend to upload packages to a central server for users to see on app detail pages.",
-      "how": "App bundles full app and permission-related APIs. Install, configure, use QiuChenly capabilities. Publishers upload packaged pre-cracked packages via admin backend to central server; users view releases on app detail pages. Injection libraries and scripts integrated into app updates, no longer distributed via Git. IPA injection supported, details in separate documentation.",
+      "headline": "macOS app store for sharing apps and IPA injection tools",
+      "what_it_is": "QiuChenly AppStore is a test-version macOS application still in rapid development for discovering and sharing apps. It also serves as a community for exchanging resources and information about apps. Publishers can use an admin backend to upload packaged pre-cracked apps to a central server for users to view. The app supports IPA injection and integrates injection libraries and scripts. It requires macOS 12 or later.",
+      "how": "The app bundles its features and permission-related APIs behind a simple setup after installation. Publishers upload packaged apps through an admin backend to a central server. Users browse those releases on app detail pages inside the app. Injection libraries and scripts are delivered through app updates instead of separate Git distribution.",
       "groups": [
-        "apple-ecosystem/macos-utilities",
-        "apple-ecosystem/app-stores"
+        "apple-ecosystem/app-stores",
+        "apple-ecosystem/ios-utilities"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:18:50Z"
+      "summarised_at": "2026-12-10T04:23:18Z"
     },
     {
       "github_id": 1027818513,
       "board_day": "2026-12-09",
-      "headline": "LyricsPlus Backend is a Go backend service that scrapes and provides synchronized lyrics from Apple Music, Spotify, QQ Music, Deezer, and Lyrics+ for Youly+ clients. You would use it to serve platform-specific lyrics timelines, search a song catalog, and accept user-submitted synchronized lyrics through its HTTP API.",
-      "what_it_is": "This is a backend service for LyricsPlus, primarily a lyrics scraper and provider for Youly+ that fetches platform-specific synchronized lyrics timelines. It aggregates lyrics from multiple music services, supports user submissions, song catalog search, and cross-service similarity matching, and caches lyrics on Google Drive to improve response times. It requires Go 1.27+ and optionally make or Docker to build and run locally on port 3000 by default.",
-      "how": "Exposes HTTP endpoints for lyrics, TTML, raw payloads, catalog search, metadata, health/readiness, and PoW-gated submissions. On request: queries Apple Music, Spotify, QQ Music, Deezer, Lyrics+; matches songs across services; returns synchronized lyrics. Uncached lyrics cached in SQLite and synced to Google Drive. Config environment-driven, defaults in internal/config/config.go; provider credentials via *_COOKIE/*_TOKEN/*_ID variables.",
+      "headline": "Backend lyrics scraper and provider API for music platforms",
+      "what_it_is": "This is a backend service in Go that fetches synchronized lyrics for music apps. It aggregates lyrics from Apple Music, Spotify, QQ Music, Deezer, and LyricsPlus and matches songs across services. It also provides song catalog search, metadata, and user submissions for synchronized lyrics. Clients use its API to get platform-specific lyrics timelines without scraping each source themselves. It requires Go 1.27 or later, with Docker as an optional way to run it.",
+      "how": "It exposes API endpoints that query the supported music sources for a requested song and process the results to select the most accurate synchronized lyrics. It matches songs across services using similarity matching and returns lyrics formatted for the requesting platform. Uncached lyrics are stored on Google Drive and in a local database to reduce repeated scraping and speed up later responses.",
       "groups": [
-        "web-scraping/content-extractors",
         "web-scraping/lyrics-scrapers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:53:16Z"
+      "summarised_at": "2026-12-10T04:23:20Z"
     },
     {
       "github_id": 1034932856,
       "board_day": "2026-12-09",
-      "headline": "Statistics Graph Chart Card is a custom Home Assistant Lovelace card that combines time-series graphs with live state rows in a single dashboard card. You would use it to chart sensor history, statistics and attribute data across fourteen chart modes, configured through a visual editor or YAML.",
-      "what_it_is": "A custom card for Home Assistant dashboards, installed via HACS or manually by copying the card file and translations.js to /config/www/ and adding it as a module resource. It has no external dependencies, requires Home Assistant, and provides translations.js in 16 interface languages. You would install it to replace or extend built-in statistics graphs with line, bar, candlestick, pie, gauge, heatmap and other chart modes, live state rows, date and interval pickers, zoom, drill-down, annotations, exports and multi-card sync.",
-      "how": "Fetches entity history via WebSocket, REST fallback on old builds, long-term statistics for long ranges, external statistics via statistic_id, attribute arrays for forecasts. Buckets samples by group_by and points_per_hour, applies aggregation, transforms, moving averages, comparisons, renders chart mode with state rows, legend, tooltip, axes, grid, zoom and sync. Config in Lovelace YAML or visual editor; editor writes only customized fields, adapts options to chart mode.",
+      "headline": "Home Assistant custom statistics graph chart card with live state rows",
+      "what_it_is": "This is a custom card for Home Assistant dashboards. It combines a time-series graph with live state rows in a single card. It helps you visualize entity history and current values together. It is built with no external dependencies and is configurable through the visual editor or YAML. It installs via HACS.",
+      "how": "The card fetches entity history or long-term statistics from Home Assistant for the selected time window. It groups samples into time buckets and applies aggregation and formatting options. It then renders the chosen chart mode with axes, tooltips, legends, and live state rows. Configuration through YAML or the visual editor controls entities, time range, and appearance.",
       "groups": [
         "home-automation/home-dashboards",
         "data-viz/chart-libraries"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:49:23Z"
+      "summarised_at": "2026-12-10T04:23:20Z"
     },
     {
       "github_id": 1059321967,
@@ -490,14 +489,14 @@
     {
       "github_id": 1062261519,
       "board_day": "2026-12-09",
-      "headline": "SimpleFold2 is a Python package and command-line tool providing flow-matching models for biomolecular co-folding that generate all-atom structures using general-purpose transformers. You would use it to predict protein, DNA, RNA, ligand and complex structures from JSON or FASTA queries on GPU with PyTorch or on Apple silicon with MLX.",
-      "what_it_is": "SimpleFold2 is a Python package and command-line tool for biomolecular co-folding that predicts all-atom structures for proteins, DNA, RNA, ligands, glycans and complexes from OpenFold3 JSON or FASTA queries, with optional unpaired MSAs and confidence scoring. It provides released models from 155M to 3.3B parameters plus a 3.5B confidence model, trained on PDB data with OpenFold3 monomer distillation except for a PDB-only 3B variant. Installation uses Python 3.12 in a conda environment and pip install -e ., with optional flash-attn for ESMC-6B and an MLX extra for Apple silicon, and weights download on first use to a cache directory. You would install it to generate mmCIF structures per seed for monomers, dimers, antibody-antigen, protein-DNA, kinase with ATP and Mg, SMILES ligand and glycoprotein examples, and to rank samples with pLDDT, pTM, ipTM and related scores.",
-      "how": "predict reads OpenFold3 JSON or FASTA, resolves chains, ligands, bonded pairs and MSAs. MSA modes auto, provided, single, server: auto uses provided MSAs else single-sequence, provided requires MSAs, single ignores MSAs, server queries ColabFold MMseqs2 and caches A3M files under output msas directory. Language models, structure model and optional confidence model run in sequence, with offload option moving models between CPU and GPU. Sampler runs 200 steps following AlphaFold3 diffusion sampler with rho 7 and step scale 1.5. Confidence model runs trunk once on predicted coordinates then head for pLDDT, pAE, pDE, distogram and TM scores. Writes run_metadata.json, per-seed mmCIF structures, optional confidences JSON, PAE NPZ and ranking CSV. Weights cached under SIMPLEFOLD2_CACHE or default cache directory, configuration via command-line flags and environment variables.",
+      "headline": "Transformer flow-matching model for biomolecular co-folding structure prediction",
+      "what_it_is": "SimpleFold2 is a flow-matching model for biomolecular co-folding. It predicts all-atom structures for proteins and complexes with DNA, RNA, ligands and other molecules. It avoids the specialised pair representations and equivariant modules used by AlphaFold-style models. It runs with PyTorch on GPUs and with MLX on Apple silicon.",
+      "how": "It builds each structure using only standard transformer attention and MLP layers, without pair representations or equivariant modules. It takes protein sequences with optional unpaired MSAs, plus DNA, RNA and ligand inputs, and runs a flow-matching sampler to generate coordinates. A separate confidence model can then score the finished structures.",
       "groups": [
         "bioinformatics/protein-ai"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:55:48Z"
+      "summarised_at": "2026-12-10T04:23:19Z"
     },
     {
       "github_id": 1080750691,
@@ -515,16 +514,15 @@
     {
       "github_id": 1117934283,
       "board_day": "2026-12-09",
-      "headline": "Kivio Desktop is a macOS and Windows desktop app built with Tauri 2 and Rust that orchestrates local coding CLIs and runs a built-in Rust agent. You would use it to switch between installed coding CLIs, delegate work across agents, review changes, and call screen-level translation, OCR, and visual Q&A without replacing your existing CLI setup.",
-      "what_it_is": "Kivio Desktop is a GPL-3.0-or-later desktop app for macOS (Apple Silicon) and Windows 10/11, distributed as a roughly 33 MiB installer, that unifies more than 10 locally installed coding CLIs, a built-in Rust agent, and tray-based screen tools in one workspace without requiring an account and with data stored locally. You would install it to switch and coordinate agents such as Claude Code, Codex CLI, Antigravity, Gemini CLI, OpenCode, Grok CLI, Kimi CLI, Pi, Hermes, and DeepSeek Harness, review code changes, run automation and scheduled tasks, and use translation, screenshot OCR, and Lens visual Q&A, using your own subscriptions or API keys, provider logins, or local models via Ollama, vLLM, or LM Studio.",
-      "how": "Detects installed CLIs, switches via top bar, imports native sessions bound to original workdir. Per-process provider and environment config isolated, leaves ~/.claude and ~/.codex untouched. Kivio-server local MCP service enables cross-CLI delegation, voice orchestration, and cross-device dispatch. Git Worktree isolates parallel agents per project; review dock shows file tree, line diff, branch commit, and built-in terminal.\n\nBuilt-in kivio-agent-sdk runs tool loop and up to 32 concurrent subagents in single Rust process, using API keys, relay services, or Ollama, vLLM, or LM Studio, with multi-model comparison and multi-key failover. README claims 3.25 ms and 8.8 MiB at 16 concurrent sessions on Apple M4 in its benchmark against Pi Agent and OpenCode. Tray screen tools freeze screen on hotkey, annotate, OCR via Apple Vision, Windows OCR, or RapidOCR, translate, ask visual questions, and hand off to main window. Automation canvas chains triggers, agents, HTTP, commands, and conditions; cron tasks deliver to bound chats. Data and config local under ~/Library/Application Support/com.zmair.kivio on macOS or %APPDATA%\\com.zmair.kivio on Windows, with providers and shortcuts in settings.",
+      "headline": "Desktop workspace orchestrating local coding CLIs and built-in Rust agent",
+      "what_it_is": "Kivio Desktop is a native desktop application for macOS and Windows that unifies local coding work in one workspace. It lets you switch between and coordinate multiple coding CLIs already installed on your machine without replacing them. It also provides a built-in Rust agent for use with an API key, relay service, or local model, plus screen-level translation, OCR, and visual question answering from the system tray. No account registration is required, and conversations and data are stored locally.",
+      "how": "It detects locally installed coding CLIs and runs them in isolated environments without changing their native configuration. Tasks can be delegated across CLIs, isolated in Git Worktrees, and reviewed through file cards, diffs, and a built-in terminal. The built-in Rust engine runs its tool loop and concurrent sub-agents in a single native process, while global hotkeys invoke translation, OCR, and Lens tools over any screen area.",
       "groups": [
-        "ai-coding/coding-agents",
         "ai-coding/parallel-swarms",
-        "ai-agents/agent-harnesses"
+        "ai-coding/coding-agents"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:54:34Z"
+      "summarised_at": "2026-12-10T04:23:24Z"
     },
     {
       "github_id": 1118253049,
@@ -541,14 +539,14 @@
     {
       "github_id": 1129718813,
       "board_day": "2026-12-09",
-      "headline": "WeFlow (WeFlow-Lite) is a Windows x64 desktop application for browsing, exporting, and analysing WeChat chat records locally. You would use it to export chats and media and generate annual or two-person statistics reports without uploading chat data to external services.",
-      "what_it_is": "WeFlow (WeFlow-Lite) is a fully local desktop tool for Windows 10 and Windows 11 x64 for browsing, exporting, and analysing WeChat chat records on your own computer. You would install it to export chats along with images, voice, video, emoji, and files, and to generate personal annual and two-person interaction statistics reports, with parsing, retrieval, statistics, and export done locally without uploading chat data or privacy information to external services.",
-      "how": "Unzip latest WeFlow-Lite x64 zip, run WeFlow-Lite.exe. First use: keep PC WeChat logged in, connect account via UI guidance, complete image key acquisition. Parses, retrieves, analyses, exports chat and media locally; storage stays on machine.",
+      "headline": "Local Windows desktop app for exporting WeChat chat records",
+      "what_it_is": "WeFlow-Lite is a desktop application for browsing, exporting, and analysing WeChat chat records on Windows. It exports chats plus images, voice, video, emoji, and files, and generates personal annual and two-person interaction reports. All parsing, searching, statistics, and storage stay on the local machine without uploading chat data to external services. It requires Windows 10 or Windows 11 64-bit and a logged-in PC version of WeChat for the initial account connection.",
+      "how": "It connects to the logged-in PC version of WeChat through its interface and obtains an image key during first-time setup. It then parses the local chat data on the machine to support browsing, searching, media organisation, and export. Statistics are computed locally from the parsed records to produce the annual and two-person reports.",
       "groups": [
         "desktop-apps/chat-exporters"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:18:26Z"
+      "summarised_at": "2026-12-10T04:23:21Z"
     },
     {
       "github_id": 1134448504,
@@ -592,41 +590,40 @@
     {
       "github_id": 1150877418,
       "board_day": "2026-12-09",
-      "headline": "sem is a Rust command-line tool for semantic version control on top of Git that diffs code by functions, classes and methods instead of lines. You would use it to locate entities and callers, assess impact and affected tests, verify changes, and generate review certificates, with the same verbs exposed as MCP tools for coding agents.",
-      "what_it_is": "sem is a Rust command-line tool, also available as the sem-core Rust library, for semantic version control on top of Git that works in any Git repository with no setup and outside Git for arbitrary file comparison. It parses 32 programming languages with tree-sitter to extract functions, classes and methods as entities, letting developers and coding agents see what changed, who calls an entity, what a change touches, which tests are affected, whether project checks pass, and what a human should review. Installation is offered via Homebrew, winget, Scoop, npm, Bun, Cargo, Docker and GitHub Releases, cloud-backed queries are optional and opt-in per repository with local computation by default, and the README shows version 0.23.1 and 900+ passing tests.",
-      "how": "Parses code with native Rust tree-sitter, uses git2 for Git operations, rayon for parallel processing and xxhash for structural hashing. Matches entities in three phases: exact ID, structural hash ignoring whitespace and comments, then fuzzy similarity above 80 percent token overlap, detecting renames and moves and separating cosmetic changes from logic changes. Stores SQLite entity cache outside repository under OS cache directory, overridable with SEM_CACHE_DIR, plus on-disk query index index.sem beside cache, no daemon, first call builds index and later calls read it.\n\nCommands cover find, grep, impact, check, certify, diff, graph, history, cloud, config and mcp, with JSON output on verbs. sem check runs detected compiler, type checker, linter and tests, rechecking only affected scope when provably equivalent, exit 0 pass, 1 fail, 2 could not decide. sem mcp serves same verbs as MCP tools over stdin/stdout for agents. Configuration lives in .semrc for extensions, .gitattributes patterns, .sem/check.json for custom check commands, and .sem/promises JSON files for promises, while sem config setup can replace git diff output with entity diffs.",
+      "headline": "Semantic version control on Git diffing functions classes not lines",
+      "what_it_is": "sem is a command-line tool built on Git for semantic version control. It shows which functions, methods and classes changed instead of which lines changed. It helps developers and coding agents find entities, assess change impact, check correctness and prepare review certificates. It works in any Git repository with no setup, and cloud-backed queries are opt-in per repository.",
+      "how": "It parses code with tree-sitter to extract functions, classes and methods as entities and builds an on-disk index of their calls and references. It then matches entities between versions by identity, structural hash and similarity to detect modifications, renames and moves. Commands query that graph for impact, affected tests and review information, and an MCP server exposes the same queries to AI agents.",
       "groups": [
-        "mcp-tools/mcp-servers",
         "git-tools/semantic-diffs"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:29:12Z"
+      "summarised_at": "2026-12-10T04:23:23Z"
     },
     {
       "github_id": 1152791937,
       "board_day": "2026-12-09",
-      "headline": "shipkey is a self-hosted credential gateway and CLI that gives cloud coding agents short-lived grant tokens instead of long-lived API keys. You would use it to let agents call model and deploy APIs through a gateway you run, approving each request with a passkey on your phone.",
-      "what_it_is": "shipkey is a self-hosted system for giving cloud coding agents temporary access to model APIs, deploy tokens and package registries without putting long-lived keys in their sandboxes. It includes a CLI for moving keys from .env files into 1Password or Bitwarden, a gateway and issuer deployed as two Cloudflare Workers in your own account, and an iOS app and browser approval page using passkeys and Face ID. You would install it when agents need credentials you do not want exposed to prompt injection, malicious dependencies or shared logs.",
-      "how": "Agent asks issuer: providers, permissions, keys, duration, reason. Issuer sends approval request to phone or browser. You approve with Face ID passkey signature over exact request. Issuer returns grant token valid for hours. Agent calls gateway with grant token as API key. Gateway verifies Ed25519 signature, expiry, provider and rules offline, swaps in real key from Worker secrets, forwards call to model API, returns response. Tokens expire, renew for few days, then ask again. One passkey action revokes environment; gateway refuses all if revocation list unreadable.\n\nCLI scans .env files, recognises 40+ providers, pushes keys to 1Password or Bitwarden leaving references on disk, syncs keys to Cloudflare Worker secrets. Config in wrangler.jsonc per Worker: routes, approvers, grant scope. CI uses GitHub OIDC, waits for approval, receives token for one Worker expiring in minutes.",
+      "headline": "Short-lived gateway tokens for cloud coding agents with Face ID approval",
+      "what_it_is": "shipkey is a self-hosted gateway and issuer system for cloud coding agents that need API and deploy credentials. It prevents long-lived provider keys from entering agent sandboxes where they could leak. Agents request short-lived grant tokens and you approve each request with a passkey on your phone. It also includes a CLI that moves keys from .env files into a vault such as 1Password or Bitwarden. Deployment uses two Cloudflare Workers in your own account.",
+      "how": "An agent asks your issuer for a grant stating what it needs, why, and for how long. You approve that exact request with a passkey signature, and the issuer returns a token valid for hours. The agent calls your gateway with that token as its API key, and the gateway checks its signature, expiry, provider, and your rules before forwarding the call with the real key. The agent never sees the real provider key.",
       "groups": [
-        "auth-and-identity/passkeys-and-webauthn",
-        "ai-coding/agent-credential-gateways"
+        "ai-coding/agent-credential-gateways",
+        "auth-and-identity/passkeys-and-webauthn"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:13:53Z"
+      "summarised_at": "2026-12-10T04:23:15Z"
     },
     {
       "github_id": 1154746905,
       "board_day": "2026-12-09",
-      "headline": "OpenLingo is a free, open-source, AI-powered language learning platform offering conversation practice with an AI tutor, interactive exercises, spaced repetition flashcards, and translated reading material in 15+ languages. You would use it to learn and practice a supported language through adaptive chat, generated lessons, vocabulary review, and article reading at your CEFR level.",
-      "what_it_is": "OpenLingo is a web application for language learning, described as free and open-source under the MIT license, for practicing conversation, completing exercises, reviewing flashcards, and reading translated material in languages including German, French, Spanish, Italian, Portuguese, Russian, Arabic, Hindi, Korean, Mandarin Chinese, Japanese, and English. Running it locally requires Bun, Docker for PostgreSQL, and at least one AI provider API key from OpenAI, Anthropic, or Google, with the stack built on Next.js, React, TypeScript, PostgreSQL with Drizzle ORM, Better Auth, Vercel AI SDK, OpenAI speech models, Cloudflare R2, and Tailwind CSS.",
-      "how": "Chat tutor runs on chosen LLM via Vercel AI SDK 6, adapts to learner level, keeps persistent memory across sessions. Tutor tools read and rewrite memory, query and mutate SRS deck, present exercises inline, create units, bulk-add dictionary words with CEFR and frequency filters, switch languages, and fetch and translate web articles.\n\nSRS uses SM-2 scheduling, cards move new to learning to review, bulk import from built-in frequency-ranked CEFR dictionaries. Units stored as markdown with YAML frontmatter, multiple lessons with progressive difficulty. Reading fetches, extracts, and translates article paragraph by paragraph to target language at CEFR level, with optional narration. TTS uses OpenAI GPT-4o-mini-tts, STT uses OpenAI Whisper, audio cached in Cloudflare R2. PostgreSQL 16 stores data, Better Auth handles email/password and Google OAuth, configuration lives in .env.local, app runs with Bun after database start, migration, and seed steps.",
+      "headline": "AI-powered language learning platform with chat tutor and flashcards",
+      "what_it_is": "A free, open-source language learning platform powered by AI. It helps learners practise through conversation with an AI tutor, interactive exercises, spaced repetition flashcards, and translated reading material. It supports multiple target languages with built-in dictionaries and level classifications. Running it locally requires Bun, Docker for PostgreSQL, and at least one AI provider API key.",
+      "how": "The platform uses a large language model as a conversational tutor that adapts to the learner's level and keeps persistent memory across sessions. During chat it can generate lessons and exercises, manage spaced repetition flashcards, and fetch and translate web articles for reading practice. Speech features use text-to-speech and speech-to-text for listening and speaking exercises, with audio cached for reuse.",
       "groups": [
-        "education/ai-tutors",
-        "education/language-learning"
+        "education/language-learning",
+        "education/ai-tutors"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:19:33Z"
+      "summarised_at": "2026-12-10T04:23:26Z"
     },
     {
       "github_id": 1168160707,
@@ -644,14 +641,14 @@
     {
       "github_id": 1174076451,
       "board_day": "2026-12-09",
-      "headline": "LabClaw is a skill library of 240 production-ready SKILL.md files that teach an OpenClaw-compatible agent how to run biomedical AI workflows. You would use it as a modular operating layer for biology, drug discovery, medicine, literature research, and scientific visualization, installing the full collection or copying only the folders relevant to your work.",
-      "what_it_is": "LabClaw is a modular skill library, not a monolithic software package, for researchers building AI co-scientist workflows. It packages 240 SKILL.md files across biology and life sciences, pharmacy and drug discovery, medical and clinical research, general data science, literature search, vision and XR, and visualization, each describing when to use a tool, how to call it, and what output to produce. It is designed to be loaded by OpenClaw, described in the README as the runtime that loads workspace skills, and is released under the MIT License.",
-      "how": "Skills organised under skills/ by domain: bio, vision, pharma, med, general, literature, visualization, plus lab automation. Each SKILL.md contains Overview, When to Use, Key Capabilities, Usage Examples.\n\nAgent loads selected skills, matches task against triggers, calls named tools, databases, APIs, produces specified output. Install full collection or cherry-pick folders via OpenClaw. No daemon described.",
+      "headline": "Modular skill library for biomedical AI agents and lab workflows",
+      "what_it_is": "LabClaw is a skill library, not a monolithic software package, for biomedical AI workflows. It provides SKILL.md files that teach OpenClaw-compatible agents when to use a tool, how to call it, and what output to produce. It helps researchers cover biology, drug discovery, medicine, lab automation, literature research, and scientific visualization without a generic prompt bundle. You can install the full collection or copy only the skill folders that match your research workflows.",
+      "how": "Skills are organised into folders by research area, including biology, pharmacy, medicine, general data science, literature, vision, and visualization. Each SKILL.md follows the same structure covering overview, when to use, key capabilities, and usage examples. An OpenClaw-compatible agent loads the selected skills and follows them to call the relevant tools and produce the expected output for a task.",
       "groups": [
         "ai-agents/agent-skills"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:13:09Z"
+      "summarised_at": "2026-12-10T04:23:34Z"
     },
     {
       "github_id": 1174829564,
@@ -669,40 +666,41 @@
     {
       "github_id": 1184140142,
       "board_day": "2026-12-09",
-      "headline": "EdenExplorer is an open-source file manager for Windows 10 and 11 built with Rust and egui. You would use it as a standalone alternative to Windows File Explorer for daily file browsing, navigation, search, and file operations.",
-      "what_it_is": "EdenExplorer is a standalone open-source file manager for Windows 10 and 11, with various support on Windows 10, released under the MIT License and described as Public Beta, intended as an alternative to Windows File Explorer for daily use with no installation or setup required. It provides tabbed browsing, search and filtering, favorites, context menu cut, copy, paste, rename and delete, drag and drop, split-pane and media views, Recycle Bin support, portable device support, dark and light themes, folder tags and colors, customizable shortcuts and views, and English, Indonesian, Japanese and multi-Chinese language support, and the README says it has no telemetry.",
-      "how": "Rust app using egui for UI, Lucide SVG icons rendered independently of egui fonts, NT-level filesystem access. Drive caching 30 seconds, icon caching with metadata-based keys and background loading, real-time file indexing for search and filter. Tabs, navigation history, column sorting and view settings persist across sessions. Optional Windows shell integration adds registry context menu items. Updates checker included.",
+      "headline": "Open-source Windows file manager built with Rust and egui",
+      "what_it_is": "EdenExplorer is an open-source file manager for Windows 10 and 11. It is presented as an alternative to Windows File Explorer for everyday file browsing and management. It provides tabs, search, favorites, and context menu file operations in a modern interface. It is in public beta and runs as a standalone application with no installation required.",
+      "how": "It is written in Rust and uses the egui immediate mode GUI with Lucide SVG icons rendered separately from egui fonts. It accesses the filesystem at NT level to reduce abstraction overhead. It caches drive and icon data and loads icons in the background to keep the interface responsive during browsing and search.",
       "groups": [
-        "windows-ecosystem/windows-utilities",
-        "windows-ecosystem/file-managers"
+        "desktop-utils/file-managers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:41:42Z"
+      "summarised_at": "2026-12-10T04:23:31Z"
     },
     {
       "github_id": 1190721920,
       "board_day": "2026-12-09",
-      "headline": "AnyFlow Family is a collection of diffusion post-training and distillation frameworks with code and models for image and video generation. You would use it to access code, models, and demos for distilled diffusion generation across image, video, audio-video, world modeling, and streaming rendering.",
-      "what_it_is": "AnyFlow Family is a repository containing two self-contained diffusion post-training and distillation projects, AnyFlow 1.0 and AnyFlow 2.0, with code, papers, model checkpoints, demos, and ComfyUI and Gradio access for 2.0. AnyFlow 1.0 provides any-step video diffusion with on-policy flow map distillation for causal and bidirectional models, generating videos at different step budgets with a single model. AnyFlow 2.0 provides unified diffusion distillation for text-to-image, text-to-video, text-to-audio-video, and reference-to-audio-video generation, video world modeling, and streaming generative rendering, using backbones including FLUX.1-Dev, FLUX.3-Base, Wan2.1-T2V-14B, H3-T2VA-33B, H3-Ref2VA-33B, SolarWM-H3, and SolarRenderer-H3. The repository is released under Apache License 2.0, with separate licenses per checkpoint.",
-      "how": "Two self-contained subprojects: AnyFlow2.0/ and AnyFlow1.0/. Each holds code and instructions, with papers, models, demos linked separately. Sparse checkout selects one subproject plus shared root files. Techniques named: on-policy flow map distillation, data-free bidirectional diffusion distillation, autoregressive video diffusion post-training, distributional trajectory regression.",
+      "headline": "Diffusion distillation framework for image and video generation",
+      "what_it_is": "AnyFlow is a family of diffusion distillation frameworks for image and video generation. It helps train models to generate videos at different step budgets with a single model. AnyFlow 2.0 covers text-to-image, text-to-video, text-to-audio-video, and reference-to-audio-video generation. It also covers video world modeling and streaming generative rendering, while AnyFlow 1.0 focuses on any-step video diffusion.",
+      "how": "AnyFlow 1.0 uses on-policy flow map distillation for any-step video diffusion. It supports causal and bidirectional models and lets a single model generate videos at different step budgets. AnyFlow 2.0 uses data-free bidirectional diffusion distillation and autoregressive video diffusion post-training for its supported image, video, and audio-video generation tasks.",
       "groups": [
         "image-gen/diffusion-engines",
-        "video-ai/video-models"
+        "video-ai/video-models",
+        "video-ai/diffusion-distillation"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:56:14Z"
+      "summarised_at": "2026-12-10T04:23:39Z"
     },
     {
       "github_id": 1210818754,
       "board_day": "2026-12-09",
-      "headline": "How is a Cursor plugin that adds a /how skill for explaining codebases, subsystems, features, and flows at a senior-engineer onboarding level. You would use it to get structured architectural explanations, with an optional critique pass from multiple independent critics across different models.",
-      "what_it_is": "How is a Cursor plugin that adds the /how skill for asking how a subsystem, feature, or flow works and receiving a clear architectural explanation. It has two modes picked automatically from the question: Explain, the default, explores the codebase and produces sections for Overview, Key Concepts, How It Works, Where Things Live, and Gotchas, and Critique, which explains first and then spawns multiple independent critics across different models to surface architectural problems. You would install it in Cursor to onboard onto unfamiliar areas of a codebase or to review design choices.",
-      "how": "SKILL.md contains top-level routing logic for simple versus complex and explain versus critique. references/ holds prompt templates handed to subagents: explainer, explorer, and critic prompts, plus critique rubric. Complex questions spanning multiple files or services decompose into 2-4 parallel exploration angles, spawn explorer subagents gathering findings in parallel, then synthesis agent reconciles findings into single coherent explanation. Simple questions skip fan-out and run end-to-end in single agent.",
+      "headline": "Cursor skill for explaining codebases and critiquing architecture",
+      "what_it_is": "A Cursor plugin that adds a /how skill for explaining codebases. It helps a developer understand how a subsystem, feature, or flow works without reading the code first. It produces a structured architectural explanation aimed at a senior engineer onboarding onto a new area. It also offers a critique mode that surfaces architectural problems.",
+      "how": "It routes each question to explain or critique mode and to a simple or complex path. For complex questions it splits the work across parallel explorer subagents and then a synthesis agent reconciles their findings into one explanation. For critique it adds independent critics across different models after the initial explanation.",
       "groups": [
-        "ai-coding/agent-skills"
+        "ai-coding/agent-skills",
+        "ai-coding/codebase-explanation"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:10:05Z"
+      "summarised_at": "2026-12-10T04:23:34Z"
     },
     {
       "github_id": 1216810108,
@@ -719,41 +717,41 @@
     {
       "github_id": 1255066757,
       "board_day": "2026-12-09",
-      "headline": "Tokens is a CLI, web leaderboard and iOS app that tracks AI coding token usage across 45 coding clients and ranks users publicly. You would use it to see daily usage split by client and model, compare against others, and share a profile with embeddable cards.",
-      "what_it_is": "Tokens is a free, MIT-licensed CLI, web leaderboard and iOS app, forked from Tokscale, that tracks AI coding token usage across 45 supported clients including Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI and OpenCode. You install it on macOS via Homebrew, on Linux via its install script with a systemd user service, or on Windows and elsewhere via Bun or Node 18+ with npm or bunx, then run tokens login to submit totals in the background. It shows daily usage split by client and model, a public ranking, a profile with contribution graph and embeddable SVG cards, and an iOS app with widgets that reads a public GitHub username without sign-in, with a private mode that hides the profile from the leaderboard.",
-      "how": "CLI scans local session files, one parser per client. Aggregator totals token counts, model names, client names, timestamps locally, deduplicates per client-day, applies pricing from LiteLLM, OpenRouter, models.dev. Submit uploads only totals, never prompts, completions, file contents, paths. Dry-run previews exact JSON payload. MCP names opt-in only. Web leaderboard ranks totals, checks cross-device duplicates and monotonic regressions, bans faking accounts. Background service via Homebrew, systemd or Windows Task Scheduler. Config in ~/.config/tokens/settings.json.",
+      "headline": "Public leaderboard tracking AI coding token usage across clients",
+      "what_it_is": "A CLI and website that create a public leaderboard for AI coding token usage. It merges usage from many AI coding clients into one daily total. You can see how much you used, how it splits by client and model, and where you rank. It runs on macOS, Linux, and Windows and can run in the background to submit totals automatically.",
+      "how": "The CLI reads the session files that AI coding clients already write on your machine and parses each client's format locally. It aggregates those reads into daily totals by client and model, then uploads only the totals, never prompts or file contents. The website stores the totals, checks submissions for duplicates and regressions, and publishes rankings and profiles.",
       "groups": [
         "ai-coding/ai-usage-tracking"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:57:23Z"
+      "summarised_at": "2026-12-10T04:23:32Z"
     },
     {
       "github_id": 1255412388,
       "board_day": "2026-12-09",
-      "headline": "Memory OS is a local memory system for Hermes Agent that stores conversation history, structured facts and vector search results and injects them into agent context across sessions. It sets itself apart with seven memory layers, provider-agnostic local infrastructure and a Ground Truth hierarchy that instructs the agent to treat injected memory as authoritative.",
-      "what_it_is": "Memory OS v0.2.0 is a local memory operating system for Hermes Agent that adds persistent cross-session memory through seven layers, structured facts with trust scoring, semantic search and a self-curating wiki. It requires Hermes Agent, Docker with Qdrant, Redis and ARQ Worker, and Python 3.11 or later, and works with LLM providers including OpenRouter, OpenAI, Anthropic and Ollama. You would install it to stop repeating context each session and to let the agent recall projects, decisions and preferences, with memory infrastructure running locally and no memory subscription according to the README.",
-      "how": "Seven layers: workspace files MEMORY.md, USER.md, CREATIVE.md injected every turn; SQLite with FTS5 for session history; SQLite structured facts with HRR, FTS5, trust scoring, feedback loop; forked Icarus plugin for LLM-powered session extraction and multi-source injection; Qdrant 4096d cosine plus BM25 sparse with hybrid, dense, lexical, SQLite fallback, weekly decay and semantic dedup; auto-curated wiki vault under concepts, entities, comparisons continuously ingested into Qdrant; SOUL.md and rulebook.md Ground Truth hierarchy.\n\npre_llm_call triggers surgical recall from Fabric, Qdrant, sessions, facts. Relevance thresholds gate each source. Per-session dedup prevents repeats. Social-closer filter skips trivial messages. post_llm_call and on_session_end trigger automatic learning extraction and capture. Docker runs Qdrant, Redis, ARQ Worker locally. One-command setup script installs Docker services, SQLite databases, Icarus plugin and environment.",
+      "headline": "Local memory operating system for Hermes Agent long-term recall",
+      "what_it_is": "A local memory system for Hermes Agent that gives it long-term recall across sessions. It solves the problem of the agent forgetting preferences, projects, and past decisions between conversations. It stores structured facts, session history, and a self-curating wiki and injects relevant context automatically. It requires Hermes Agent, Docker, and Python 3.11 or later, and works with any LLM provider Hermes supports.",
+      "how": "It captures information during and after conversations and stores it across layered local stores including files, SQLite databases, and a vector database. Before each model call it searches those sources, filters results by relevance, removes duplicates, and injects only the selected context into the prompt. A ground truth hierarchy then instructs the agent to treat that injected memory as authoritative instead of searching again.",
       "groups": [
-        "ai-agents/agent-plugins",
-        "ai-agents/agent-memory"
+        "ai-agents/agent-memory",
+        "rag-systems/agent-memory"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:10:50Z"
+      "summarised_at": "2026-12-10T04:23:34Z"
     },
     {
       "github_id": 1260411304,
       "board_day": "2026-12-09",
-      "headline": "HiveDock is a local-first Tauri desktop app that syncs memory, skills, and MCP servers across multiple AI coding agents. You would use it to share context and tooling between clients like Claude Code, Codex, and Gemini CLI without manually copying configuration.",
-      "what_it_is": "HiveDock is a local-first desktop app (Tauri 2, React 19, Rust) for developers running multiple AI coding agents side by side, currently at v2.1.2 for Windows, macOS, and Linux. It provides shared memory, a shared SKILL.md library with marketplace, and unified MCP server management across 11+ clients including Claude Code, Codex, Copilot, Gemini CLI, Kimi, and DeepSeek, plus token usage analytics and system utilities. Memory extraction and MCP parsing require a configured LLM provider API key or a local Ollama model, while building from source requires Node.js 18 or later and Rust stable.",
-      "how": "Memory: captures sessions via hooks, local transcript scans, or DeepSeek Harness bridge into local SQLite L0 ledger. LLM extracts 1-3 typed L1 records per session async; L1 consolidates into L2 working memory, human-reviewed draft publishes as L3 profile. Injects L2 at session start and L3 each turn via hooks, plus on-demand recall via built-in hivedock-memory MCP server.\n\nSkills: scans SKILL.md files into shared library keyed by content hash, previews adds/updates/conflicts, publish+equip writes back to agent directories with rollback. MCP: single catalog writes native configs per client, stdio relay logs server/tool/success/latency without arguments or content. Config and SQLite DB under app data directory (for example %APPDATA%\\hivedock on Windows); optional Cloud Vault syncs published L2/L3 encrypted AES-256-GCM to WebDAV, S3, or Baidu Netdisk.",
+      "headline": "Desktop dock syncing memory skills MCP across AI coding agents",
+      "what_it_is": "HiveDock is a local-first desktop app for developers who run several AI coding agents. It solves the problem of each agent keeping separate memory, skills, and MCP configuration. It lets you share memory, skills, and MCP servers across agents from one place. It runs on Windows, macOS, and Linux. Memory extraction and MCP parsing need a configured LLM provider or a local Ollama model.",
+      "how": "It captures agent sessions through hooks or local transcript scans into a local SQLite ledger. An LLM extracts retrievable facts, which consolidate into working memory and a reviewed long-term profile injected back at session start and on demand via its memory MCP server. Skills are scanned by content hash and published to each agent, while MCP servers are defined once and written out in each client's native format.",
       "groups": [
         "ai-coding/coding-memory",
-        "mcp-tools/skill-packs",
+        "ai-coding/agent-skills",
         "mcp-tools/mcp-gateways"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:25:11Z"
+      "summarised_at": "2026-12-10T04:23:39Z"
     },
     {
       "github_id": 1266037990,
@@ -809,14 +807,14 @@
     {
       "github_id": 1297434434,
       "board_day": "2026-12-09",
-      "headline": "碧蓝 is a modified game client based on Perseus and PiePerseus that adds combat and movement cheats and unlocks content. You would use it to change battle stats, speed up movement and reloading, remove animations, and unlock all skins in the game.",
-      "what_it_is": "碧蓝 is a modified client for the ship-based game 碧蓝, built from Perseus and PiePerseus source with optimised code logic and a crash fix, distributed as a self-packaged APK. It adds double attack and double defence, a ship reload multiplier, normal and big-world movement acceleration, removal of gun firing, fullscreen CG and awakening animations, breaking the continuous combat limit, removing difficulty, ship type and numerical limits and low mood warnings, unlocking all skins including shared and dorm skins, revealing enemy submarines, and forced big-world sweep without the safe area restriction, plus anti-censorship hooking for ship names, skins and oath. The README says the author never authorised anyone to sell it, warns that use may risk the account and that ban policies may differ by server, and describes the B server as tolerant.",
-      "how": "Based on Perseus and PiePerseus source code. Optimised code logic, fixed crashes. Anti-censorship implemented by hooking internal methods. No configuration described; user packages APK themselves.",
+      "headline": "碧蓝 Android game mod with combat boosts and skin unlocks",
+      "what_it_is": "碧蓝 is a self-packaged Android APK mod for a mobile game, based on the Perseus and PiePerseus source code. It changes combat and movement to help you progress faster, including doubled attack and defence, faster reload and movement, and removal of several limits and animations. It also unlocks all skins and removes censorship through hooking internal methods. The README warns that use may risk your account and that ban policies differ by region.",
+      "how": "It is built from the Perseus and PiePerseus source code with optimized logic and a crash fix, then packaged as a self-contained APK. For censorship removal, it hooks internal methods related to ship names, skins, and oaths. The README lists the other gameplay changes without explaining how they are implemented.",
       "groups": [
         "game-ecosystem/game-cheats"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T21:02:16Z"
+      "summarised_at": "2026-12-10T04:23:36Z"
     },
     {
       "github_id": 1318923092,
@@ -833,16 +831,15 @@
     {
       "github_id": 1323569556,
       "board_day": "2026-12-09",
-      "headline": "FlowX is a Python workflow compiler and local service manager that turns repeatable procedures into versioned executable workflows an AI agent can invoke through MCP, a Python SDK, CLI scripts, or A2A. Use it to build, verify, run, pause, resume, and evolve agent-callable capabilities without FlowX itself calling an LLM.",
-      "what_it_is": "FlowX is a Python package set for building Agent Capabilities, meaning saved executable workflows with explicit steps, checks, versioned artifacts, and interaction points that a host coding agent can invoke and reuse. Install it when a repeatable multi-step procedure needs ordered nodes, input contracts, automated audits and tests, session state, and structured handoffs back to the agent or user instead of one-off prompts or scattered scripts. It requires Python 3.10 or later, Git, and an MCP-capable coding agent or your own Python or A2A agent to author artifacts, and FlowX itself needs no LLM API key, although individual workflows may need external provider credentials. The README describes it as Apache-2.0 licensed and provides MCP, Python SDK, CLI skill scripts, and A2A interfaces plus optional read-only viewer plugins for DeepSeek Harness and Hermes Agent.",
-      "how": "WorkflowBuilder issues contract packets for requirement, graph, per-node code plus test. Host agent submits artifacts. Auditors and offline pytest gate each artifact. Rejections return structured findings and repair task. Accepted nodes publish as immutable versions with SHA-256 integrity. Storage under workspace workflows directory: plan, nodes, snapshots, manifest, build journal, run journals, rendered service package.\n\nServiceManager verifies snapshot, renders FastAPI plus ag_ui_workflow service, preserves service env file, waits for readiness, drives steps via run_step. Pauses return input_required with awaiting step details. Host agent supplies judgment or asks user, resumes same session, or resets session. Config in env file setting FLOWX_DEFAULT_WORKSPACE, process environment, per-workflow service env file.",
+      "headline": "Agent workflow compiler and runtime exposed via MCP and SDK",
+      "what_it_is": "FlowX is a Python framework that turns repeatable agent procedures into saved executable workflows. It helps host agents build, invoke, interact with, and evolve those workflows with explicit steps, checks, and versioned artifacts. It solves the maintenance burden of assembling prompts, scripts, and workflow definitions separately. It requires Python 3.10 or later and an MCP-capable coding agent, and FlowX itself needs no LLM API key.",
+      "how": "The host agent receives contract packets for the requirement, graph, and each node, then submits the authored artifacts back to FlowX. FlowX audits and tests each submission, returns structured findings for repairs, and publishes passing versions as a local service. The host agent then invokes steps through MCP, the Python SDK, or CLI scripts, mediates any input-required pauses, and resumes the same session to completion.",
       "groups": [
         "ai-agents/workflow-builders",
-        "ai-agents/durable-runtimes",
         "mcp-tools/mcp-servers"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:23:50Z"
+      "summarised_at": "2026-12-10T04:23:43Z"
     },
     {
       "github_id": 1334500859,
@@ -1168,15 +1165,15 @@
     {
       "github_id": 1438777680,
       "board_day": "2026-12-09",
-      "headline": "OwnDesk is a self-hosted personal assistant application that can rewrite its own code in an isolated lab, test changes, go live, and roll back on failure. You would use it for daily chat, tasks, memory, scheduled work, and owner-requested features that evolve around one person instead of a provider roadmap.",
-      "what_it_is": "OwnDesk is an alpha-stage, self-hosted personal assistant for one person on one machine, installed via Docker on a Linux server, cloud machine, or Windows through WSL2, with a default target of 4 CPU cores and 8 GB of memory and a model provider configured in Settings such as OpenAI, Anthropic, Google, DeepSeek, OpenRouter, Ollama, or any OpenAI-compatible service. You would install it for chat, desktop tasks, memory, scheduled tasks, long-term goals, library search, playbooks, and messaging via Telegram, QQ, and WeChat, plus optional self-improvement that turns chat requests into tested code changes with lineage and automatic rollback.",
-      "how": "Owner request in chat starts round. If code needed: isolated lab edits OwnDesk source, adds focused tests, opens preview with synthetic data, fixes issues. Lab has no internet, passwords, real chats, or memories; model calls via restricted gateway. Fixed evaluator from live version runs scope, existing tests, build, startup, browser review, acceptance checks; candidate cannot rewrite judge or protected limits. On pass: database snapshot saved, updater switches live, health checked every 10 seconds by default, rollback after 3 failed checks, tasks/uploads/generated files kept. Failures return to lab for repair and recheck. Non-code requests become settings, memory, routines, or playbooks.\n\nDaily assistant provides chat, Tasks on own desktop viewable and takeover-able in browser, Activity, Memory, Scheduled tasks, Long-term goals, Library, Playbooks, Telegram/QQ/WeChat. Data stays on own machine; model provider receives only step-required text or screenshots. Self-improvement off until enabled in Settings.",
+      "headline": "Self-hosted personal assistant that rewrites and tests its own code",
+      "what_it_is": "OwnDesk is a self-hosted personal assistant for one owner on one machine. It handles chat, memory, scheduled tasks, long-term goals, and tasks on its own computer. It can also change its own code when you ask for a new feature in chat. It runs on Linux, or Windows through WSL2, and needs a model provider you configure. The README describes it as alpha stage software.",
+      "how": "When you ask for a change, OwnDesk writes a plan and acceptance checks and waits for your confirmation. It edits its own code in an isolated lab with no internet or personal data, runs tests and a preview, and a fixed evaluator from the current version checks the result. After a database snapshot and go-live, health checks watch the new version and roll back automatically on repeated failure while keeping tasks and files.",
       "groups": [
-        "ai-assistants/private-workspaces",
-        "ai-agents/self-improving-agents"
+        "ai-agents/self-improving-agents",
+        "ai-assistants/private-workspaces"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:47:38Z"
+      "summarised_at": "2026-12-10T04:24:09Z"
     },
     {
       "github_id": 1439037920,
@@ -1193,14 +1190,14 @@
     {
       "github_id": 1440300557,
       "board_day": "2026-12-09",
-      "headline": "CatTV is a lightweight Android video player written in Kotlin that provides local playback and user-configured on-demand and live sources. You would use it for watching local and user-added streaming sources on phone, tablet, or TV without built-in content, ads, or tracking.",
-      "what_it_is": "CatTV is an Android app, version v1.3.6, written in Kotlin and based on the AVBox open-source project under AGPL-3.0, for local video playback and playback of user-configured on-demand and live sources on phone, tablet, and TV. It ships with no built-in films, live channels, programme guides, subscriptions, or third-party parsing interfaces, so users add or import their own sources. The README describes it as privacy-first and 100% local, with no ads, tracking, or user statistics SDKs, and playback history, source configuration, and viewing records stored only on the device.",
-      "how": "Provides playback interface, source configuration management, and local playback capability. User adds or imports sources; device sends requests directly to target sites; app performs local parsing and playback display only. History, source configuration, and viewing records stored locally, not uploaded. Built-in EPG data used only for channel name matching.",
+      "headline": "Lightweight Android video player with local playback and configurable sources",
+      "what_it_is": "CatTV is a lightweight Android video player for phones, tablets, and TV. It provides local playback and lets users add their own on-demand and live streaming sources. It does not include any built-in content, channels, or subscription services. Playback history and source settings stay on the local device with no ads or tracking.",
+      "how": "Users add or import their own playback sources through the app's source management. The device then connects directly to the target site for each stream. CatTV parses the response locally and presents it in its playback interface, including channel name matching for the electronic program guide. No content is hosted or redistributed by the app.",
       "groups": [
         "video-tools/video-players"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T19:36:08Z"
+      "summarised_at": "2026-12-10T04:24:20Z"
     },
     {
       "github_id": 1441039275,
@@ -1232,14 +1229,14 @@
     {
       "github_id": 1443666436,
       "board_day": "2026-12-09",
-      "headline": "xbased is a free and open source original Xbox emulator for Windows, Linux and Xbox Series X|S that also plays Sega Chihiro arcade games. You would use it to play your own dumped Xbox and Chihiro games from a console-like dashboard without needing a BIOS, MCPX ROM or hard disk image.",
-      "what_it_is": "xbased is a free and open source original Xbox emulator app, version 1.3.2 in the download table, for Windows 10/11 x64, Linux x86-64 and Xbox Series X|S in Developer Mode, also playing Sega Chihiro arcade games. You install it to play your own dumped Xbox ISO or XISO images and Chihiro GD-ROM dumps from a console-like dashboard, with library, save state, patch and controller features. It requires Vulkan 1.1 or newer graphics, SSE4.1 CPU, and your own game images, and includes no copyrighted Xbox or Sega software.",
-      "how": "Reimplements Xbox kernel. Renders NV2A graphics at high level on Vulkan. Emulates MCPX audio. Dashboard handles library, box art, save states, patches, controls, online play via Insignia, XLink Kai or System Link. Reads ISO, XISO, CHD, folders containing default.xbe, Chihiro cue, gdi or CHD dumps with MAME zip beside them. Writes saves, states, playtime.txt, hdd partitions. Config in xbased.ini beside executable on Windows, ~/.local/share/xbased/ on Linux, app storage on Xbox, plus per-game settings files.",
+      "headline": "Original Xbox and Sega Chihiro emulator for PC and Xbox Series X|S",
+      "what_it_is": "xbased is a free and open source emulator for the original Xbox. It lets you play your own Xbox game images on Windows, Linux, or an Xbox Series X or Series S in Developer Mode. It also plays Sega Chihiro arcade games built on Xbox hardware. It includes a console-style dashboard for managing your game library. You need a Vulkan 1.1 or newer graphics card, a CPU with SSE4.1, and game images dumped from discs you own.",
+      "how": "It reimplements the Xbox kernel and emulates the MCPX audio chip. It renders NV2A graphics at a high level using Vulkan instead of requiring original BIOS, MCPX ROM, or hard disk images. Games are loaded from ISO, XISO, CHD, or extracted folders into its dashboard library, where per-game settings, patches, save states, and controller mappings are applied during play.",
       "groups": [
         "emulation/console-emulators"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:21:15Z"
+      "summarised_at": "2026-12-10T04:24:12Z"
     },
     {
       "github_id": 1444883204,
@@ -1284,16 +1281,15 @@
     {
       "github_id": 1445864628,
       "board_day": "2026-12-09",
-      "headline": "Knowledge Compiler is a Python plugin and command line tool that compiles slide decks, PDFs, Office documents, web pages and working sessions into a local Markdown knowledge vault in Open Knowledge Format for AI coding agents. You would use it to give an agent persistent inspectable memory across sessions without re-uploading source files or using a cloud backend.",
-      "what_it_is": "It is a local-first plugin and standalone CLI for AI coding agents such as Antigravity, Gemini CLI, Claude Code, Codex and Cursor, released as version 1.4.2 under Apache-2.0 and requiring Python 3.10 or later with Git on Windows, macOS or Linux and no cloud accounts or API keys. You would install it to turn decks, PDFs, Office documents, web pages and session learnings into a portable Markdown vault that agents can query in later sessions, share as sanitized playbooks, and explore in Obsidian or GitHub.",
-      "how": "CLI and ten portable skills wrap vault commands. vault-extract reads pptx, pdf, docx, xlsx, html, mhtml and URLs into raw with SHA-256 caching. vault-init scaffolds vault with root index, log and wiki concepts. vault-query runs in-memory Okapi BM25 across titles, tags, headings and prose with no index files. vault-lint validates OKF schemas, relative Markdown links, wikilinks, footnotes and drift, and can migrate older vaults.\n\nvault-graph serves loopback-only 2D and 3D WebGL graph plus Markdown and Mermaid reader on port 8765 and can export standalone HTML. vault-correct updates canonical notes while preserving historical sources. vault-sync-patterns and vault-sanitize-check strip private details before sharing. Optional MCP server exposes five read-only vault tools locally over stdio or self-hosted on Cloud Run. Configuration lives in vault Markdown files, plugin skills and workspace rules, with hooks disabled by default.",
+      "headline": "Local Markdown memory vault for AI coding agents with 3D graph viewer",
+      "what_it_is": "A local-first plugin and command-line tool that gives AI coding agents persistent memory across sessions. It turns slide decks, PDFs, Office documents, web pages, and working sessions into a linked Markdown knowledge vault. It helps you reuse project context and lessons without re-uploading files or losing details. It requires Python 3.10 or later on Windows, macOS, or Linux and needs no cloud account or API key.",
+      "how": "It extracts text and structure from source files into raw evidence, then compiles them into linked Markdown notes organised under a small root index. Agents follow links from that index to load only relevant context instead of whole files. Built-in search, validation, and a local WebGL graph viewer help you find, check, and explore the compiled knowledge.",
       "groups": [
         "ai-coding/coding-memory",
-        "ai-coding/agent-skills",
         "notes-and-pkm/markdown-notes"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:33:33Z"
+      "summarised_at": "2026-12-10T04:24:27Z"
     },
     {
       "github_id": 1446403940,
@@ -1310,15 +1306,16 @@
     {
       "github_id": 1447672794,
       "board_day": "2026-12-09",
-      "headline": "SreAgentHarness is a Go durable execution harness for SRE agents that investigates alerts, approves production changes and verifies recovery in an auditable workflow. You would use it for long-lived incident investigation and remediation with human approval gates, governed memory and verified outcomes.",
-      "what_it_is": "SreAgentHarness is a durable execution runtime for SRE agents, provided as a Wails desktop app, a Go CLI and a multi-tenant team server, for investigating alerts, approving production changes and verifying recovery in one auditable workflow. The local desktop and CLI modes run single-user with bundled SQLite and a built-in rule-based model, while the team server requires Go 1.26 and PostgreSQL 14 or later with optional NATS and optional Claude, Gemini or OpenAI-compatible model configuration. You would install it to run long-lived incident Works with governed memory, evidence-based decisions, human approvals for side effects and machine-verified outcomes rather than one-off agent sessions.",
-      "how": "Work plane owns durable Works, templates, graph, generations, wakeup, replan, reconciler, outcome. Kernel owns Run, Step, Attempt claim, lease, fence, checkpoint, budget, idempotency, outbox. Cognitive runtime handles context, planner, model gateway, tools, MCP, memory. Safety executor handles policy, approval bound to intent hash, resource locks, inspect, effect ledger. Evidence feeds DecisionVerdict, Outcome verifies real-world recovery. State, events, outbox commit atomically in SQLite or PostgreSQL; artifacts and event log stored alongside; optional JetStream or MQ accelerates delivery only.\n\nTriggers from webhooks, schedules, timers, events create or wake Works. Runs investigate with read-only tools, production actions wait for approval, dispatch ledger-first, then verify via metrics, world state, events or human outcome. Config via environment variables and YAML or JSON files such as harness.local.json and harness.example.yaml; local data directory holds token, database, local.env.",
+      "headline": "Durable SRE agent harness for incident investigation and approved remediation",
+      "what_it_is": "SreAgentHarness is a Go platform for running SRE agents that investigate alerts and incidents. It plans remediation, requires human approval for production changes, and verifies recovery before closing the work. It provides a desktop app, a local command-line runtime with SQLite, and a multi-tenant team server with PostgreSQL. It works with a built-in rule-based model or with Anthropic, Gemini, or an OpenAI-compatible model when an API key is configured. The local runtime needs Go 1.26, and the team server also needs PostgreSQL 14 or later.",
+      "how": "A durable kernel tracks each Work, Run, Step and Attempt with leases, checkpoints and an outbox so execution can resume after restarts without replaying side effects. The agent gathers evidence through read-only tools, proposes a plan, and production actions proceed only after policy checks and an approval bound to the plan. A separate outcome check then verifies real recovery, and the full event history is stored for audit and replay.",
       "groups": [
         "ai-agents/agent-harnesses",
-        "ai-agents/durable-runtimes"
+        "ai-agents/durable-runtimes",
+        "observability/incident-response"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-09T20:39:47Z"
+      "summarised_at": "2026-12-10T04:24:13Z"
     },
     {
       "github_id": 1448027961,
