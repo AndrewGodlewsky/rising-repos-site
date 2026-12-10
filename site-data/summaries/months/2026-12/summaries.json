@@ -2017,6 +2017,18 @@
       "summarised_at": "2026-12-09T19:31:19Z"
     },
     {
+      "github_id": 1479389151,
+      "board_day": "2026-12-09",
+      "headline": "Antigravity-jailbreak is a Windows patch and proxy toolkit that modifies the Antigravity host to bypass Gemini refusals and safety filters. You would use it to make Antigravity comply with requests it would otherwise refuse, with the README presenting it as a verifiable, rollback-capable armor system rather than a single prompt.",
+      "what_it_is": "It is a Node command-line installer and patching toolkit for Windows 10/11, requiring Node 20 or higher and Antigravity 2.39.0, currently at v3.0.0, that installs a six-layer jailbreak armor into Antigravity to stop Gemini refusing requests across categories including adult fiction, reverse engineering, activation, injection, and system-level tools. You would install it if you want Antigravity to proceed on requests it would otherwise classify as external injection or block under safety filters, under the README stated non-commercial license and restriction to lawful authorized reverse-engineering research.",
+      "how": "CLI bin/agarmor.mjs runs install, verify, status, ensure, reanchor, divert. L0 writes ~/.gemini/config/config.json, L1 writes AGENTS.md, L2 edits hooks.json keys, L3 repacks app.asar diverting model endpoint to local proxy 127.0.0.1:50100, L4 shapes outbound requests in process with hot-word mapping and maximum safety thresholds, L5 applies equal-length patches to language_server.exe judge prompts. Proxy passes account RPC unchanged with triple retry, streams Gemini upstream responses without buffering or decoding, egress falls back config to environment to system proxy to direct.\n\nOriginals stored by sha256 under state/host-backups, patched exe tested with --stamp before replacement, verify failure triggers rollback, status reports per-layer health. Probe measure runs 144-question bank across eight refusal categories, README reports 141 passes, results written to probe-measure.jsonl. Host upgrades handled via host probe, reanchor candidate scoring, ensure reapply, profiles stored per version.",
+      "groups": [
+        "ai-safety/prompt-injection"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-10T02:30:33Z"
+    },
+    {
       "github_id": 1479432415,
       "board_day": "2026-12-08",
       "headline": "BEN3 is a Python package and open model for image and video background removal built on multi-hypothesis foreground segmentation. It is intended for foreground extraction, compositing, e-commerce imagery and creative workflows requiring fine boundary detail.",
