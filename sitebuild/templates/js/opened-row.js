@@ -26,16 +26,24 @@
     }
     return summaryCache[bucket].then(function (payload) { return (payload && payload[id]) || null; }, function () { return null; });
   }
+  var expandable = !table.classList.contains("plain");
+  function rowOf(tr) { return tr && typeof tr._rrIndex === "number" ? rows[tr._rrIndex] : null; }
   var lastPrefetchTr = null;
+  var hoverTimer = null;
+  var hoverTr = null;
   function prefetchRow(tr) {
-    if (!tr || tr === lastPrefetchTr) return;
+    if (!expandable || !tr || tr === lastPrefetchTr) return;
     lastPrefetchTr = tr;
-    var row = rows.filter(function (r) { return r.element === tr; })[0];
+    var row = rowOf(tr);
     if (!row) return;
     load().then(function (data) {
       var entry = data && data.rows && data.rows[row.index];
       if (entry && entry.br) loadSummary(entry.br);
     }, function () { if (lastPrefetchTr === tr) lastPrefetchTr = null; });
+  }
+  function cancelHover() {
+    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+    hoverTr = null;
   }
   {# Every word and figure an opened row shows comes worded in the file, as the board words the same ones
      (sitebuild/__init__.py's history_file): the script places them, and keeps numbers only for the lines it draws. #}
@@ -60,9 +68,10 @@
   {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
      put into an address, of the query service's or of a README's card (P5, #242, #333). #}
   var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# Plain-text summary and canonical taxonomy groups for a repository, from history.json (AndrewGodlewsky/RisingRepos#374).
-     Every field is untrusted text derived from a repository's README and is placed through make()/textContent alone
-     with no links created (P5, P6). Multi-paragraph `how` text splits on blank lines into separate paragraphs. #}
+  {# Plain-text summary and canonical taxonomy groups for a repository, fetched from /summaries/<bucket>.json
+     (AndrewGodlewsky/RisingRepos#374, #387). Every field is untrusted text derived from a repository's README and is
+     placed through make()/textContent alone with no links created (P5, P6). Multi-paragraph `how` text splits on
+     blank lines into separate paragraphs. #}
   function brief(s) {
     var box = make("div", "brief");
     [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"]].forEach(function (r) {
@@ -459,7 +468,8 @@
     if (details.getAttribute("data-drawn")) { details.open = true; if (shown) reveal(details); return; }
     if (details.getAttribute("aria-busy")) return;
     details.setAttribute("aria-busy", "true");
-    var row = rows.filter(function (r) { return r.element.contains(details); })[0];
+    var row = rowOf(details.closest("tr"));
+    if (!row) { details.removeAttribute("aria-busy"); return; }
     var opened = details.querySelector(".op");
     load().then(function (data) {
       var entry = data.rows[row.index];
@@ -479,20 +489,27 @@
       if (shown) reveal(details);
     });
   }
-  {# Warm up lean history.json and this row's small summary bucket on hover, focus, or touch intent so clicking opens
-     with minimal wait (AndrewGodlewsky/RisingRepos#387). #}
-  body.addEventListener("pointerenter", function (event) {
-    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
-    if (tr) prefetchRow(tr);
-  }, true);
-  body.addEventListener("focusin", function (event) {
-    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
-    if (tr) prefetchRow(tr);
-  });
-  body.addEventListener("touchstart", function (event) {
-    var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
-    if (tr) prefetchRow(tr);
-  }, { passive: true });
+  {# Warm up lean history.json and this row's small summary bucket on hover dwell (75 ms), keyboard focus, or touch
+     intent so sweeping the pointer across rows never causes a fetch storm, while clicking opens with minimal wait
+     (AndrewGodlewsky/RisingRepos#387). #}
+  if (expandable) {
+    body.addEventListener("pointerover", function (event) {
+      var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+      if (!tr || tr === hoverTr) return;
+      cancelHover();
+      hoverTr = tr;
+      hoverTimer = setTimeout(function () { hoverTimer = null; prefetchRow(tr); }, 75);
+    });
+    body.addEventListener("pointerleave", cancelHover);
+    body.addEventListener("focusin", function (event) {
+      var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+      if (tr) prefetchRow(tr);
+    });
+    body.addEventListener("touchstart", function (event) {
+      var tr = event.target && event.target.closest && event.target.closest("tbody > tr");
+      if (tr) prefetchRow(tr);
+    }, { passive: true });
+  }
   body.addEventListener("click", function (event) {
     var summary = event.target.closest("td.wy summary");
     if (!summary) return;
@@ -518,7 +535,7 @@
   body.addEventListener("toggle", function (event) {
     var details = event.target;
     if (!details || details.tagName !== "DETAILS") return;
-    var row = rows.filter(function (r) { return r.element.contains(details); })[0];
+    var row = rowOf(details.closest("tr"));
     if (!row) return;
     if (details.open) {
       openedName = row.name;

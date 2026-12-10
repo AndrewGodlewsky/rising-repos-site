@@ -358,9 +358,11 @@ def history_file(
     summaries: Mapping[int, dict] | None = None,
 ) -> dict:
     """What a board's opened rows show beyond their line, as the file `days/<board day>/history.json`, which the
-    board's script fetches from the site's own address when a reader first opens a row. Every word and figure the row
-    shows is written here, as the board writes the same ones, and the script places it: it keeps numbers only where it
-    draws a line.
+    board's script fetches from the site's own address on row hover, touch, focus, or opening. Every word and figure
+    the row shows is written here, as the board writes the same ones, and the script places it: it keeps numbers only
+    where it draws a line. When `summaries` holds an entry for a repository, its row carries a compact `br` pair
+    `[bucket, github_id]` resolving to `/summaries/<bucket>.json` instead of inlining summary prose
+    (AndrewGodlewsky/RisingRepos#387).
 
     `days` are the last `HISTORY_WINDOW` board days, oldest first, ending with this one, for the addresses of their
     boards, and `dates` name each as [its short name, its long name]. `rows`, in the board's order, give in `on` one

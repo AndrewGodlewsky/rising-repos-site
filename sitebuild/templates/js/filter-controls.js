@@ -23,7 +23,8 @@
   var below = bandButtonsByNumber.map(function (b) { return b.getAttribute("data-below") ? Number(b.getAttribute("data-below")) : Infinity; });
   var bandWords = bandButtonsByNumber.map(function (b) { return b.getAttribute("data-word"); });
   function bandOf(stars) { var band = 0; while (stars >= below[band]) band++; return band; }
-  var rows = [].slice.call(table.querySelectorAll("tbody tr")).map(function (row, i) {
+  function indexRow(row, i) {
+    row._rrIndex = i;
     var stars = Number(row.querySelector(".st").textContent.replace(/\D/g, ""));
     {# Its gain, read back from its growth cell for the "Most stars gained" order: a loss is written with the true
        minus, which parseFloat does not read, so it becomes the hyphen first, and the dash of no count reads as
@@ -51,7 +52,8 @@
       often: Number(row.getAttribute("data-o")) || 0,
       fresh: !!row.querySelector(".re .new")
     };
-  });
+  }
+  var rows = [].slice.call(table.querySelectorAll("tbody tr")).map(indexRow);
   var body = table.tBodies[0];
   var moreUrl = table.getAttribute("data-more");
   var moreNote = document.getElementById("more-rows-note");
@@ -59,6 +61,7 @@
   var initialNew = (document.getElementById("count-new") || {}).textContent || "";
   var tailLoaded = !moreUrl;
   var tailPromise = null;
+  var pendingOpenScroll = false;
   {# How many boards the "Most often" order counted, which the build writes on the table: 14, or fewer on the site's
      first board days (#186). #}
   var boardsCounted = Number(table.getAttribute("data-w"));
@@ -97,14 +100,17 @@
       if (fits) count++;
       if (others) { all++; if (row.fresh) fresh++; }
     });
-    {# The buttons say what the search and the other filters leave: with Rust chosen, the Rust rows and the new ones. #}
+    {# The buttons say what the search and the other filters leave: with Rust chosen, the Rust rows and the new ones.
+       While a split board's tail is still in flight, hold the filter counts and empty-board notice steady so filtered
+       views never flash 0 matches before more-rows.json resolves (AndrewGodlewsky/RisingRepos#387). #}
     var countAll = document.getElementById("count-all");
     var countNew = document.getElementById("count-new");
     var unfiltered = !kind && band === "" && !language.value && !kept && !words.length;
+    var tailPending = !tailLoaded && !!tailPromise;
     if (!tailLoaded && unfiltered) {
       if (countAll) countAll.textContent = totalRows;
       if (countNew) countNew.textContent = initialNew;
-    } else {
+    } else if (!tailPending) {
       if (countAll) countAll.textContent = all;
       if (countNew) countNew.textContent = fresh;
     }
@@ -139,8 +145,8 @@
     shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
       (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     if (none) {
-      none.hidden = count > 0;
-      if (!count) none.firstElementChild.textContent = nothing(words.length);
+      none.hidden = count > 0 || tailPending;
+      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
     }
     {# The root's mark of the age chosen, from which the stylesheet draws the line that names it (#418). #}
     if (age) {
@@ -267,9 +273,21 @@
     });
   });
   sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  window.addEventListener("popstate", function () { read(); if (needsTail()) ensureMore(); apply(); openFromQuery(false); });
-  {# Build a tail row element from pre-worded more-rows.json data using textContent alone (P5, P6,
-     AndrewGodlewsky/RisingRepos#387). #}
+  window.addEventListener("popstate", function () {
+    read();
+    if (!tailLoaded && needsTail()) {
+      pendingOpenScroll = false;
+      ensureMore();
+    }
+    apply();
+    var openHit = openFromQuery(false);
+    if (!tailLoaded && !tailPromise && new URLSearchParams(location.search).get("open") && !openHit) {
+      pendingOpenScroll = false;
+      ensureMore();
+    }
+  });
+  {# Build a tail row element from pre-worded more-rows.json data using textContent alone, then index it with the
+     shared indexRow helper so inline and tail rows share one model (P5, P6, C17, AndrewGodlewsky/RisingRepos#387). #}
   function buildTailRow(item, index, explained) {
     var tr = role(make("tr"), "row");
     tr.setAttribute("data-o", String(item.o || 0));
@@ -302,7 +320,6 @@
     var de = role(make("td", item.d ? "de" : "de none", item.d || "No description"), "cell");
     if (item.d) de.dir = "auto";
     tr.appendChild(de);
-    var daily = -Infinity;
     if (explained) {
       var wy = role(make("td", "wy"), "cell");
       var details = make("details");
@@ -316,10 +333,7 @@
       details.appendChild(op);
       wy.appendChild(details);
       tr.appendChild(wy);
-      var gr = role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell");
-      tr.appendChild(gr);
-      var parsed = parseFloat(String(item.g).replace(/[+,]/g, "").replace("−", "-"));
-      if (!isNaN(parsed)) daily = parsed;
+      tr.appendChild(role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell"));
       var pc = role(make("td", "pc"), "cell");
       if (item.ps) {
         item.ps.split(";").forEach(function (part) {
@@ -336,20 +350,7 @@
       tr.appendChild(role(make("td", "language", item.l), "cell"));
     }
     tr.appendChild(role(make("td", "st", item.s), "cell"));
-    var stars = Number(String(item.s).replace(/\D/g, ""));
-    return {
-      element: tr,
-      index: index,
-      name: item.n,
-      band: String(bandOf(stars)),
-      language: item.l,
-      age: ages.charAt(index),
-      text: (item.n + " " + item.d).toLowerCase(),
-      stars: stars,
-      daily: daily,
-      often: Number(item.o) || 0,
-      fresh: !!item.nw
-    };
+    return indexRow(tr, index);
   }
   function needsTail() {
     return !!(kind || band !== "" || language.value || (age && age.value) || sort.value !== "rank" || q.value.trim());
@@ -372,13 +373,17 @@
         });
         body.appendChild(fragment);
         tailLoaded = true;
+        tailPromise = null;
         if (moreNote) moreNote.classList.remove("more-failed");
         if (currentOrder !== "rank") currentOrder = "";
         apply();
-        if (!openedName) openFromQuery(true);
+        if (!openedName) openFromQuery(pendingOpenScroll);
+        pendingOpenScroll = false;
       }, function () {
         tailPromise = null;
         if (moreNote) moreNote.classList.add("more-failed");
+        apply();
+        armMore();
       });
     }
     return tailPromise;

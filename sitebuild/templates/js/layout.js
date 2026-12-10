@@ -1,11 +1,13 @@
-{# The board's search, filters, order, and opened rows. Without this script the page is the whole board, by rank,
-   and a row's chevron opens it on its reason line. It reads the page: each row's name, description, total stars,
-   growth figure, and New mark from its own cells, and its language and how many of the last 14 boards listed it from
-   its data- attributes. The All and New buttons count what the search and the other filters leave. When a reader
-   first opens a row it fetches the board day's history.json from the site's own address, once, and opens the row
-   only when the file is in, so its detail arrives in one step and nothing under it moves twice: the sum behind its
-   reason, the drawing of its own pace against what it gained, its facts, its last 30 board days, and the boards it
-   was on. If the file cannot be had, the row opens on its reason line and says the rest could not be loaded. It
+{# The board's search, filters, order, progressive tail loading, and opened rows. Without this script a board of up to
+   50 rows is whole inline, a longer board lists ranks 1–50 inline and links ranks 51+ on its continuation page, and a
+   row's chevron opens it on its reason line. With the script, boards over 50 rows fetch more-rows.json on first user
+   interaction (scroll, pointer, filter/search, or Ctrl+F) and append ranks 51+ seamlessly. It reads each row's name,
+   description, total stars, growth figure, and New mark from its cells, and its language and how many of the last 14
+   boards listed it from its data- attributes. The All and New buttons count what the search and the other filters
+   leave. Hover dwell (75 ms), focus, touch, or opening a row fetches the board day's lean history.json once, and where
+   a row carries a summary bucket pointer (`br`), fetches `/summaries/<hex>.json` once per bucket, opening the row
+   only when its detail is in so nothing under it moves twice. If history.json cannot be had, the row opens on its
+   reason line and says the rest could not be loaded; if a summary bucket fails, the rest of the row still renders. It
    writes only text, elements, classes, and attributes, keeps the view in the address and the board's layout in this
    browser too, and a new order moves rows without renumbering one: each keeps the rank its file gives it. In the "Most
    often" order each row says after its name the count it is sorted by, from the two numbers the build wrote (#186).

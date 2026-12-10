@@ -57,12 +57,12 @@
    legend keeps the page's colours, as its chart's dots do; and the cells of History's calendar, which lose their
    shades, keep an edge, the newest one's in the highlight. An empty board's edge is dashed in grey, and a day with no
    board keeps its hatch in grey, so that the three are told apart without the shades (#91). #}
-{% if filtering or template in ("baseline.html", "days.html") %}
+{% if board_table or template in ("baseline.html", "days.html") %}
 @media (forced-colors: active) {
   {% if template == "baseline.html" %}
   .legend i { forced-color-adjust: none; }
   {% endif %}
-  {% if filtering %}
+  {% if board_table %}
   td.pc::before { forced-color-adjust: none; --accent: Highlight; --gain-soft: GrayText; --text-3: CanvasText; --dot: CanvasText; }
   {% endif %}
   {% if template == "days.html" %}

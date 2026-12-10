@@ -209,10 +209,8 @@ def site_wrote(element: Element, row: str = "") -> Iterator[tuple[str, str, str]
 
 
 def own_strings(entry: dict) -> list[str]:
-    """Every string of an opened row that the site wrote: all but the values of the facts an owner wrote and the
-    untrusted repository summary text derived from a README."""
-    cleaned = {key: value for key, value in entry.items() if key != "summary"}
-    return strings({**cleaned, "facts": [fact for fact in entry["facts"] if fact[0] not in OWNERS_FACTS]})
+    """Every string of an opened row that the site wrote: all but the values of the facts an owner wrote."""
+    return strings({**entry, "facts": [fact for fact in entry["facts"] if fact[0] not in OWNERS_FACTS]})
 
 
 class EveryPublishedBoard(unittest.TestCase):
@@ -954,6 +952,46 @@ class EveryPublishedBoard(unittest.TestCase):
                     bucket_entry = self.summary_buckets.get(ref[0], {}).get(ref[1])
                     if bucket_entry != source:
                         faults.append((row["full_name"], bucket_entry, source))
+                self.assertEqual(faults, [])
+
+    def test_each_split_boards_more_rows_json_matches_its_continuation_page_rows(self):
+        """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#387): every field in each published board's more-rows.json
+        matches the corresponding static row rendered on its continuation page."""
+        for path, board in self.more_shows.items():
+            day = board["board_day"]
+            with self.subTest(day):
+                payload = self.more_rows[day]
+                html_rows = self.pages[path].rows()
+                self.assertEqual(len(payload["rows"]), len(html_rows))
+                faults = []
+                for filed, item, line in zip(board["rows"][INITIAL_ROWS:], payload["rows"], html_rows, strict=True):
+                    row_cells = cells(line)
+                    expected = {
+                        "r": int(row_cells["rk"].text()),
+                        "n": filed["full_name"],
+                        "d": filed.get("description") or "",
+                        "l": filed.get("language") or "",
+                        "o": int(line.attrs["data-o"]),
+                        "s": row_cells["st"].text(),
+                    }
+                    for key, value in expected.items():
+                        if item.get(key) != value:
+                            faults.append((filed["full_name"], key, item.get(key), value))
+                    is_new = any("new" in mark.classes() for mark in row_cells["re"].all("b"))
+                    if bool(item.get("nw")) != is_new:
+                        faults.append((filed["full_name"], "nw", item.get("nw"), is_new))
+                    if payload["explained"]:
+                        (reason_p,) = [p for p in row_cells["wy"].all("p") if "ln" in p.classes()]
+                        if item.get("rs") != reason_p.text():
+                            faults.append((filed["full_name"], "rs", item.get("rs"), reason_p.text()))
+                        if item.get("g") != row_cells["gr"].text():
+                            faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
+                        if item.get("pt") != row_cells["pc"].text():
+                            faults.append((filed["full_name"], "pt", item.get("pt"), row_cells["pc"].text()))
+                        if item.get("pm") != row_cells["pc"].attrs.get("data-m"):
+                            faults.append(
+                                (filed["full_name"], "pm", item.get("pm"), row_cells["pc"].attrs.get("data-m"))
+                            )
                 self.assertEqual(faults, [])
 
 

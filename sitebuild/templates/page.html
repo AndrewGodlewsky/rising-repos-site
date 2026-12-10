@@ -11,7 +11,7 @@
 {# The ages a board's Age menu offers, by their words in the address, which the script's part in the head compares the
    address with before the board is parsed (#418). #}
 <!doctype html>
-<html lang="en"{% if ages is defined and ages %} data-ages="{{ ages|map(attribute='word')|join(' ') }}"{% endif %}>
+<html lang="en"{% if filtering and ages is defined and ages %} data-ages="{{ ages|map(attribute='word')|join(' ') }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1,9 +1,10 @@
-"""Repository summaries and canonical taxonomy groups in the contract, history.json, and opened rows
-(AndrewGodlewsky/RisingRepos#374).
+"""Repository summaries and canonical taxonomy groups in the contract, `/summaries/<hex>.json` buckets, `history.json`
+`br` pointers, and opened rows (AndrewGodlewsky/RisingRepos#374, #387).
 
 Validates optional loading when `site-data/summaries/` is absent (P18), strict schema and cross-field validation
-when present (P19), resolution of canonical group identifiers to human-readable paths in `history.json`, and safe
-plain-text rendering in opened rows at phone and desktop widths (P5, P6, P15).
+when present (P19), resolution of canonical group identifiers to human-readable paths in `/summaries/<hex>.json`
+buckets referenced from `history.json`, and safe plain-text rendering in opened rows at phone and desktop widths
+(P5, P6, P15).
 """
 
 import shutil
