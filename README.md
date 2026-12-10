@@ -186,18 +186,17 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 9 December 2026, with
-  progressive tail loading past 50 rows and bucketed summaries in
-  (AndrewGodlewsky/RisingRepos#387), without `--noindex`, on `site-data/`: the
-  root is 166,001 bytes (down from 424,200), the heaviest board day is 168,201
-  bytes, the heaviest continuation page (`/days/2026-10-22/more/`) is 373,513
-  bytes, History 94,805, Baseline 153,625, Languages 65,306, Search 62,797, How
-  it works 71,311, For agents 51,756, the heaviest month's page, October
-  2026's, 79,183 (#320), and the not-found page 50,455, each far under it. On
+  2026 (#184). Measured by `sitework weigh` on 10 December 2026, without
+  `--noindex`, on `site-data/`: the root is 166,797 bytes, the heaviest board
+  day is 168,997 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,131 bytes, History 94,805, Baseline
+  153,625, Languages 65,306, Search 62,797, How it works 71,311, For agents
+  51,756, the heaviest month's page, October 2026's, 79,183 (#320), and the
+  not-found page 50,455, each far under it. On
   the board the size tests make up, 316 made-up rows, each description the
   longest the contract allows (350 characters) and holding characters that
   escaping lengthens, and each row's reason the longest the site writes for a
-  formula 3 row, 53 bytes, the heaviest page is 414,710 bytes, 135,290 under
+  formula 3 row, 53 bytes, the heaviest page is 415,328 bytes, 134,672 under
   the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -206,7 +205,7 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  43,878 on a board with rows, with its filters, progressive tail loading, and
+  44,056 on a board with rows, with its filters, progressive tail loading, and
   opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build, with repository summaries stored once
@@ -231,13 +230,11 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 9 December
-  2026, with progressive tail loading past 50 rows in
-  (AndrewGodlewsky/RisingRepos#387), it came to 57,549 bytes with the zlib-ng
-  that Python 3.14 uses on Windows (down from 152,452), 97,451 under the
-  budget, and the real root came to 58,460 bytes (down from 102,354). A size
-  measured on Windows reads about 2% lower than the workflow's, which packs
-  with zlib 1.3.1. Each invented row
+  zlib that packed them, so a change measures it there (#120). On 10 December
+  2026 it came to 57,708 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 97,292 under the budget, and the real root came to 58,628 bytes.
+  A size measured on Windows reads about 2% lower than the workflow's, which
+  packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
   than a real description's words, so the test errs on the heavy side. Its
   numbers are drawn to the spread of formula 3's rows to 29 November 2026,
