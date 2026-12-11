@@ -9,12 +9,14 @@ not here takes it. It then says in its pull request what it added and why
 what was here did not serve, and adds it to this guide in that pull request,
 so that the next change finds it.
 
-Two documents sit beside this one. The design note, in README.md under "The
+Three documents sit beside this one. The design note, in README.md under "The
 design note", records what each part of a page is today, and why. Part 2 of
 [STANDARDS.md](STANDARDS.md) holds what a page promises its reader. Those
 promises hold for whatever a change adds, and this guide loosens none of
 them. "What a part still has to do", below, names the ones a new part meets
-first.
+first. [The chart guide](docs/charts.md) says how a drawing of figures
+chooses its form and what it shows beside a figure, and this guide gives the
+values it is drawn in.
 
 ## What the look is for
 

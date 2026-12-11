@@ -170,6 +170,7 @@ work reaches `main` through a pull request.
 | Build against how the site is made, or wonder why it is made so | The record in [docs/adr/](docs/adr/README.md). A change that goes against a record waits for the owner |
 | Name a thing in an issue, a comment, or the code: a board, a row, a part of a page | [GLOSSARY.md](GLOSSARY.md) |
 | Change how a page looks: its markup, `site.css`, a colour, a size, a face | [STYLE.md](STYLE.md), the style guide, for what a new part reaches for. It guides, and does not bind. Then README.md, "The design note". A change to the look rewrites the note in the same PR, and `tests/test_colour.py` holds every colour pair the note lists |
+| Add or change a drawing of figures: a chart, a line, a strip of days, a ramp of shades, or a figure set out to be compared | [docs/charts.md](docs/charts.md), the chart guide: the reader's question first, the form that answers it, and what a figure needs beside it. It guides, as the style guide does |
 | Change what a page says or shows, what its script does, or add a page | README.md, "The pages" |
 | Show text a repository's owner wrote, or read a value from the address or the browser's storage | [STANDARDS.md](STANDARDS.md), P5, P21, and P22: that text and those values are not trusted. P1 and P2 hold what a page may run and request |
 | Change how the data files are read or checked | README.md, "The data" |
