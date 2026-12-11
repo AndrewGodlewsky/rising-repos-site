@@ -187,18 +187,26 @@ another project's tools would do.
 
 ## Where to read more
 
-- [The Financial Times' Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary):
-  chart forms grouped by what they show, such as change over time, ranking,
-  distribution, and part of a whole, with notes on choosing among them.
-- [Nielsen Norman Group on visual design](https://www.nngroup.com/articles/principles-visual-design/),
-  [on cognitive load](https://www.nngroup.com/articles/minimize-cognitive-load/),
-  and [on recognition and recall](https://www.nngroup.com/articles/recognition-and-recall/):
+- [The Financial Times' Visual Vocabulary][ft]: chart forms grouped by what
+  they show, such as change over time, ranking, distribution, and part of a
+  whole, with notes on choosing among them.
+- Nielsen Norman Group on [visual design][nng-design], on
+  [cognitive load][nng-load], and on [recognition and recall][nng-recall]:
   hierarchy, grouping, and keeping what a reader needs in view rather than in
   memory.
-- [Storytelling with Data on preattentive attributes](https://www.storytellingwithdata.com/blog/2011/10/google-example-preattentive-attributes):
-  colour, size, and place used on purpose to direct the eye.
-- [Tableau's visual best practices](https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm):
-  context, the choice of chart, and the reader.
+- [Storytelling with Data on preattentive attributes][swd]: colour, size, and
+  place used on purpose to direct the eye.
+- [Tableau's visual best practices][tableau]: context, the choice of chart,
+  and the reader.
 - [research/2026-12-11-showing-data.md](research/2026-12-11-showing-data.md):
   what this guide was drawn from, and the agent skills and chart tools that
   were looked at, with what each is good for.
+
+[ft]:
+  https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary
+[nng-design]: https://www.nngroup.com/articles/principles-visual-design/
+[nng-load]: https://www.nngroup.com/articles/minimize-cognitive-load/
+[nng-recall]: https://www.nngroup.com/articles/recognition-and-recall/
+[swd]: https://www.storytellingwithdata.com/blog/2011/10/google-example-preattentive-attributes
+[tableau]:
+  https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm

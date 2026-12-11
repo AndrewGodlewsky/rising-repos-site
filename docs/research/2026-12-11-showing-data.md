@@ -20,15 +20,27 @@ went into the guide.
 
 Its design principles rest on these sources, which the guide links:
 
-- [The Financial Times' Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary):
-  chart forms by what they show.
-- [Nielsen Norman Group: 5 principles of visual design](https://www.nngroup.com/articles/principles-visual-design/),
-  [minimising cognitive load](https://www.nngroup.com/articles/minimize-cognitive-load/),
-  and [recognition and recall](https://www.nngroup.com/articles/recognition-and-recall/).
-- [Storytelling with Data on preattentive attributes](https://www.storytellingwithdata.com/blog/2011/10/google-example-preattentive-attributes).
-- Tableau's [visual best practices](https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm),
-  [chart guidance](https://www.tableau.com/visualization/data-visualization-best-practices),
-  and [dashboard refinement](https://help.tableau.com/current/pro/desktop/en-gb/dashboards_refine.htm).
+- [The Financial Times' Visual Vocabulary][ft]: chart forms by what they
+  show.
+- Nielsen Norman Group: [5 principles of visual design][nng-design],
+  [minimising cognitive load][nng-load], and
+  [recognition and recall][nng-recall].
+- [Storytelling with Data on preattentive attributes][swd].
+- Tableau's [visual best practices][tableau], [chart guidance][tableau-tips],
+  and [dashboard refinement][tableau-refine].
+
+[ft]:
+  https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary
+[nng-design]: https://www.nngroup.com/articles/principles-visual-design/
+[nng-load]: https://www.nngroup.com/articles/minimize-cognitive-load/
+[nng-recall]: https://www.nngroup.com/articles/recognition-and-recall/
+[swd]: https://www.storytellingwithdata.com/blog/2011/10/google-example-preattentive-attributes
+[tableau]:
+  https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm
+[tableau-tips]:
+  https://www.tableau.com/visualization/data-visualization-best-practices
+[tableau-refine]:
+  https://help.tableau.com/current/pro/desktop/en-gb/dashboards_refine.htm
 
 The principles as the brief put them are a synthesis of those sources, and
 the guide is a synthesis of the brief and of this site. No rule in either is
@@ -86,7 +98,7 @@ size limit?
 | [nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer) | A plugin for explanatory HTML pages and slides, rendered by Node, with libraries from CDNs | MIT | Good for an explainer, not a dashboard | Poor |
 | [markdown-viewer/skills](https://github.com/markdown-viewer/skills), documd-visuals | Routes a figure to a Vega, ECharts, PlantUML, or infographic block in a Markdown document | CC-BY-4.0 | Weak, for Markdown documents | None |
 | [TingxiYu/academic-figure-skill](https://github.com/TingxiYu/academic-figure-skill) | Figures for scientific journals, with matplotlib and R. Its own description says it is not for dashboards | Apache-2.0 | None | None |
-| [Financial-Times/chart-doctor](https://github.com/Financial-Times/chart-doctor), visual-vocabulary | Not a skill: the poster's text, nine relationships, each with its chart forms and when to use them | MIT for the repository | Good | Good: plain text, no runtime |
+| [Financial-Times/chart-doctor](https://github.com/Financial-Times/chart-doctor), visual-vocabulary | Not a skill: the poster's text, nine relationships, each with its chart forms and when to use them | The repository's LICENSE is MIT, but the README's own licence section reserves all rights in its text to the Financial Times | Good, as ideas to rewrite and a source to link | Good: plain text, no runtime |
 
 The brief listed others that were not read for this note. Some were chart
 libraries, such as evilcharts and TanStack Charts. Others were the AntV
@@ -95,16 +107,18 @@ noncommercial use only. Several more were for financial charting. None of
 them could be a dependency here, and only their galleries could serve as
 ideas.
 
-What the reading suggested for the owner's own setup, outside this
-repository:
+What the reading led to in the owner's own setup, outside this repository,
+on 11 December 2026:
 
-1. Copy ztd-charts' `skills/ztd-charts/` folder into the user's skills, for
-   its question-to-chart table and its list of mistakes.
-2. Write a short skill from the Visual Vocabulary's text, which is MIT and
-   needs nothing installed, keeping its copyright notice and none of the FT's
-   branding.
-3. Keep diagram-design, and bring it up to date, setting its font source to
-   `system` for any page that may make no outside request.
+1. ztd-charts' `skills/ztd-charts/` folder was copied into the user's skills,
+   with its MIT licence, for its question-to-chart table and its list of
+   mistakes, and with a note that outside a project using the library only its
+   guidance applies.
+2. A short skill on choosing a chart was written in new words around the
+   Visual Vocabulary's nine relationships, linking to the FT for the original,
+   since the README's text is the FT's with all rights reserved.
+3. diagram-design was kept and brought up to date. Its font source is to be
+   set to `system` for any page that may make no outside request.
 
 ## Limits
 
@@ -114,6 +128,7 @@ repository:
   11 December 2026, and may change.
 - A repository's place on a board says that it was rising, not that it is
   sound, safe, or right for a project.
-- Unverified: whether the MIT licence of chart-doctor was meant to cover the
-  poster's artwork and the FT's name. The note above assumes it covers the
-  text only.
+- chart-doctor's LICENSE file and its visual-vocabulary README disagree. The
+  README's closing section says that its content is the Financial Times'
+  with all rights reserved, so its text, the poster, and the FT's name are
+  treated as not free to copy, and its ideas are restated instead.
