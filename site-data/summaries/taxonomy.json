@@ -908,6 +908,13 @@
       "description": "Repositories implementing real-time ambient occlusion techniques, including screen space ambient occlusion, for use in rendering engines."
     },
     {
+      "id": "3d-graphics/animated-3d-generation",
+      "domain": "3d-graphics",
+      "name": "Animated 3D Generation",
+      "path": "3D Graphics > Animated 3D Generation",
+      "description": "Repositories that generate time-varying animated 3D meshes or assets from video, images, or prompts."
+    },
+    {
       "id": "3d-graphics/animation-engines",
       "domain": "3d-graphics",
       "name": "Animation Engines",
@@ -4072,6 +4079,13 @@
       "description": "Apps that display scripts with speech tracking or timed scrolling to help presenters read text while looking at the camera."
     },
     {
+      "id": "apple-ecosystem/tvos-sideloading",
+      "domain": "apple-ecosystem",
+      "name": "tvOS Sideloading",
+      "path": "Apple Ecosystem > tvOS Sideloading",
+      "description": "Tools that sign, install, and automatically refresh sideloaded IPA apps on Apple TV devices running tvOS."
+    },
+    {
       "id": "apple-ecosystem/virtual-displays",
       "domain": "apple-ecosystem",
       "name": "Virtual Displays",
@@ -7089,6 +7103,13 @@
       "description": "Preprocessors that expand custom variables, mixins, and shortcuts in stylesheet code into standard CSS."
     },
     {
+      "id": "compilers/ir-extractors",
+      "domain": "compilers",
+      "name": "IR Extractors",
+      "path": "Compilers > IR Extractors",
+      "description": "Tools that extract compiler intermediate representations and program declarations into portable formats for downstream analysis and verification."
+    },
+    {
       "id": "compilers/ir-frameworks",
       "domain": "compilers",
       "name": "IR Frameworks",
@@ -8158,6 +8179,13 @@
       "name": "Bug Bounty Writeups",
       "path": "Curated Lists > Bug Bounty Writeups",
       "description": "Curated collections of bug bounty writeups organized by vulnerability type for learning how real vulnerabilities were found and exploited."
+    },
+    {
+      "id": "curated-lists/build-your-own",
+      "domain": "curated-lists",
+      "name": "Build Your Own",
+      "path": "Curated Lists > Build Your Own",
+      "description": "Curated collections of step-by-step tutorials for building systems such as databases, operating systems, and programming languages from scratch."
     },
     {
       "id": "curated-lists/capstone-project-ideas",
@@ -9887,6 +9915,13 @@
       "name": "Training Toolkits",
       "path": "Deep Learning > Training Toolkits",
       "description": "Toolkits for training, benchmarking, and evaluating deep learning models at scale."
+    },
+    {
+      "id": "deep-learning/weight-space-learning",
+      "domain": "deep-learning",
+      "name": "Weight Space Learning",
+      "path": "Deep Learning > Weight Space Learning",
+      "description": "Repositories that learn latent representations of neural network weights to encode, decode, generate, or optimize models."
     },
     {
       "id": "deep-learning/world-models",
@@ -15032,6 +15067,13 @@
       "name": "Paper Figure Galleries",
       "path": "Image Gen > Paper Figure Galleries",
       "description": "Repositories that provide searchable galleries of research paper figures for layout and design inspiration."
+    },
+    {
+      "id": "image-gen/picture-book-generators",
+      "domain": "image-gen",
+      "name": "Picture Book Generators",
+      "path": "Image Gen > Picture Book Generators",
+      "description": "Tools that generate illustrated children's picture books or storybooks from story ideas, characters, and scene text."
     },
     {
       "id": "image-gen/portrait-reference-galleries",
@@ -21934,6 +21976,13 @@
       "name": "Deobfuscation",
       "path": "Reverse Eng > Deobfuscation",
       "description": "Tools that undo obfuscation, virtualization, and control-flow flattening to recover readable code from binaries and scripts."
+    },
+    {
+      "id": "reverse-eng/device-rooting",
+      "domain": "reverse-eng",
+      "name": "Device Rooting",
+      "path": "Reverse Eng > Device Rooting",
+      "description": "Tools that root embedded devices, back up and restore firmware partitions, and load custom on-device modifications for interoperability and repair."
     },
     {
       "id": "reverse-eng/dynamic-hooking",
