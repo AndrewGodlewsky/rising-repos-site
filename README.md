@@ -186,13 +186,13 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 10 December 2026, without
-  `--noindex`, on `site-data/`: the root is 167,289 bytes, the heaviest board
-  day is 169,489 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,191 bytes, History 94,805, Baseline
-  153,625, Languages 65,306, Search 62,797, How it works 71,311, For agents
-  51,756, the heaviest month's page, October 2026's, 79,183 (#320), and the
-  not-found page 50,455, each far under it. On
+  2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
+  `--noindex`, on `site-data/`: the root is 166,804 bytes, the heaviest board
+  day is 169,656 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,194 bytes, History 95,586, Baseline
+  97,425, Languages 65,331, Search 62,798, How it works 71,312, For agents
+  51,758, the heaviest month's page, October 2026's, 79,183 (#320), and the
+  not-found page 50,481, each far under it. On
   the board the size tests make up, 316 made-up rows, each description the
   longest the contract allows (350 characters) and holding characters that
   escaping lengthens, and each row's reason the longest the site writes for a
@@ -205,7 +205,7 @@ What every page holds to, each checked by a test in `tests/`:
 
   The four faces are about 35,000 bytes of every page. The script is 1,264
   bytes where it is the theme alone, 2,948 with the notice of an old board, and
-  44,434 on a board with rows, with its filters, progressive tail loading, and
+  44,598 on a board with rows, with its filters, progressive tail loading, and
   opened rows. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build, with repository summaries stored once
@@ -230,9 +230,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 10 December
-  2026 it came to 57,826 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 97,174 under the budget, and the real root came to 58,744 bytes.
+  zlib that packed them, so a change measures it there (#120). On 12 December
+  2026 it came to 57,885 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 97,115 under the budget, and the real root came to 58,710 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -645,7 +645,14 @@ where `site-data/summaries/` holds one for the repository, its README summary
 (AndrewGodlewsky/RisingRepos#374, AndrewGodlewsky/RisingRepos#387); its last 30
 board days, each a link to that board, carrying its rank there; and a table of
 the boards it was on among those, which its caption says: "The boards it was
-on, of the last 30", or fewer on the site's first board days.
+on, of the last 30", or fewer on the site's first board days. Each board day
+of the strip and the table, and each that "Show all earlier boards" lists,
+links to its board with the repository's row opened by `?open=`, under the
+name that board listed it by, so the board brings the row into view (#462). A
+repository renamed since is listed on its earlier boards by its earlier name,
+so `history.json` gives, in `named`, each board day that listed it under
+another name, older than the 30 as well: the query service's history, which
+"Show all earlier boards" reads, gives a board day and a rank and no name.
 Under formula 3 the dashed line ends as far under the board day's count as
 the row's stars above its own trend, so that the shading's height there is
 the file's `excess`: it starts from the count its recent days start from, or,

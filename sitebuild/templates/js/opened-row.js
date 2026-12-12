@@ -308,6 +308,14 @@
     var on = entry.on;
     var listed = {};
     on.forEach(function (e) { listed[e[0]] = e; });
+    {# A board day it links to opens with its row opened by ?open=, under the name that board listed it by: the file's
+       `named` gives it where a board listed it under another, as a repository renamed since is listed on its earlier
+       boards (#462). Only a name held to owner/name goes into the address, as a search result's does, and a board
+       that lists no row by it opens at its top (P5, P22). #}
+    function dayAddress(day) {
+      var name = (entry.named && entry.named[day]) || row.name;
+      return "/days/" + day + "/" + (NAME.test(name) ? "?open=" + name : "");
+    }
 
     {# The sum behind its reason, under the reason line, and its facts, each a term and its value, and a loss's class. #}
     opened.querySelector(".rs").appendChild(make("p", "su", entry.sum));
@@ -344,7 +352,7 @@
       }
       if (e) {
         cell = make("a", e[1] <= 10 ? "on top" : "on", String(e[1]));
-        cell.href = "/days/" + day + "/";
+        cell.href = dayAddress(day);
         cell.tabIndex = -1;
         cell.title = dates[place][1] + ": rank " + e[1];
       } else {
@@ -377,7 +385,7 @@
       var tr = role(rowsBody.insertRow(), "row");
       var th = role(make("th"), "rowheader"); th.scope = "row";
       var link = make("a", "", dates[e[0]][1]);
-      link.href = "/days/" + days[e[0]] + "/";
+      link.href = dayAddress(days[e[0]]);
       th.appendChild(link);
       tr.appendChild(th);
       var figures = [make("td", "num", String(e[1])), make("td", "num", e[2]), make("td", "num gain " + e[4], e[3]), make("td", "num", e[5])];
@@ -424,7 +432,7 @@
                 items.forEach(function (h) {
                   var li = make("li");
                   var link = make("a", "", h.board_day);
-                  link.href = "/days/" + h.board_day + "/";
+                  link.href = dayAddress(h.board_day);
                   li.appendChild(link);
                   li.appendChild(document.createTextNode(" (#" + String(h.rank) + ")"));
                   ul.appendChild(li);

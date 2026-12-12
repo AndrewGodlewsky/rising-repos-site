@@ -577,3 +577,18 @@ Sentence 57 came with #430, and reads a live site as it reads the made-up one.
     facts.
 
 Sentence 58 came with #445, and reads a live site as it reads the made-up one.
+
+### A board day an opened row was on (`test_a_board_day_an_opened_row_was_on.py`)
+
+59. In an opened row's table of the boards it was on, a board day before
+    this one leads to that board day's board, with the row of that
+    repository opened and in view.
+    `test_a_board_day_in_an_opened_rows_table_leads_to_that_board_with_the_repositorys_row_opened_and_in_view`
+
+    It does not claim where the cells of the strip of its last 30 board days
+    or the earlier boards behind "Show all earlier boards" lead, the name a
+    renamed repository is linked by, a row past the first 50 of that board,
+    the cards, or a phone, which the agents' tests hold. It follows the first
+    row that was on an earlier board.
+
+Sentence 59 came with #462, and reads a live site as it reads the made-up one.

@@ -157,7 +157,11 @@ class TheSearchPage(BuildTest):
             row.locator(".earlier-list li").first.wait_for()
             self.assertEqual(row.locator("button.more-before").count(), 0)
             self.assertEqual(row.locator(".earlier-list a").all_text_contents(), ["2026-10-07"])
-            self.assertEqual(row.locator(".earlier-list a").first.get_attribute("href"), "/days/2026-10-07/")
+            # Each opens that board with the row named by ?open=, as the board day lists it (#462).
+            self.assertEqual(
+                row.locator(".earlier-list a").first.get_attribute("href"),
+                f"/days/2026-10-07/?open={target['full_name']}",
+            )
             page.close()
 
 
