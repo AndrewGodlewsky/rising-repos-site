@@ -1791,7 +1791,8 @@ fresh for 26 hours from then, and as too old after that. The age is a number
 of hours since that moment, and the calendar date plays no part in it.
 
 **When it runs.** At 15:41 UTC every day. The daily publish starts at 12:01 am
-New York time and has a day's board on the site by 8:00 am: 12:00 UTC while
+New York time, and a day's board is due on the site by 8:00 am
+(AndrewGodlewsky/RisingRepos#399): 12:00 UTC while
 daylight time is in force, 13:00 UTC otherwise. A board that made it is 26
 hours old by 14:00 or 15:00 UTC the day after. The check runs after both, so a
 missed day is reported that same morning (10:41 am in New York in winter,

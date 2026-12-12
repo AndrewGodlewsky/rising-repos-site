@@ -485,8 +485,8 @@ decides.
    from the site fails its read-back, though its data still reaches the site,
    and the daily job then raises `failed at publish`. The daily job's times are in RisingRepos's `architecture.md`, in its
    list of what runs on the machine. So both merges, and the update of the copy
-   of RisingRepos that the scheduled task runs, fall between one evening's
-   starts and the next.
+   of RisingRepos that the scheduled task runs, fall between one day's
+   runs and the next.
 
 **If check 2 or check 3 goes unanswered.** Only the user can take these two
 readings, since both live in the dashboard. In a run, the agent sends its
