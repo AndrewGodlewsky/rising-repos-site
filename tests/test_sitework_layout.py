@@ -297,6 +297,10 @@ PAGE = """<!doctype html>
 """
 WIDE = '<h2>The wide part</h2><table class="chart wide"><tr><td>A table that is 600 pixels wide</td></tr></table>'
 BOXED = '<div class="box"><p>A line 900 pixels wide in a box of 200</p></div>'
+ROW = (
+    '<table><tbody><tr><th>one/repo</th><td class="wy"><details><summary>More on one/repo</summary>'
+    "<p>What the row holds</p></details></td></tr></tbody></table>"
+)
 
 
 class TheBrowser(FolderTest):
@@ -374,6 +378,44 @@ class TheBrowser(FolderTest):
         with mock.patch.object(layout, "opened", reading):
             layout.take_pictures(head, layout.choose(base, head), self.folder / "pictures", ["view=cards"])
         self.assertEqual(searched, ["", "", "?view=cards", "?view=cards"])
+
+    def seen_when_taken(self, more: str, seen: str, **views) -> tuple[list[str], list]:
+        """The name of each picture of a made-up page, and what `seen` reads in the page at the moment each is
+        taken."""
+        base, head = self.sites({}, {"index.html": PAGE.format(more=more)})
+        states, opened = [], layout.opened
+
+        def reading(*arguments):
+            page = opened(*arguments)
+            screenshot = page.screenshot
+
+            def taken(**options):
+                states.append(page.evaluate(seen))
+                return screenshot(**options)
+
+            page.screenshot = taken
+            return page
+
+        with mock.patch.object(layout, "opened", reading):
+            written = layout.take_pictures(head, layout.choose(base, head), self.folder / "pictures", **views)
+        return [path.name for path in written], states
+
+    def test_with_open_a_picture_is_taken_with_the_first_row_of_the_board_opened(self):
+        names, opened = self.seen_when_taken(ROW, "document.querySelector('td.wy details').open", opens=True)
+        self.assertEqual(names, ["root-390.png", "root-1440.png", "root-open-390.png", "root-open-1440.png"])
+        self.assertEqual(opened, [False, False, True, True])
+
+    def test_with_hover_a_picture_is_taken_with_the_pointer_over_the_first_element_the_selector_finds(self):
+        names, over = self.seen_when_taken("", "document.querySelector('h1').matches(':hover')", hover="h1")
+        self.assertEqual(names, ["root-390.png", "root-1440.png", "root-hover-390.png", "root-hover-1440.png"])
+        self.assertEqual(over, [False, False, True, True])
+
+    def test_with_forced_colours_a_picture_is_taken_with_the_page_in_forced_colours(self):
+        names, forced = self.seen_when_taken("", "matchMedia('(forced-colors: active)').matches", forced_colours=True)
+        self.assertEqual(
+            names, ["root-390.png", "root-1440.png", "root-forced-colours-390.png", "root-forced-colours-1440.png"]
+        )
+        self.assertEqual(forced, [False, False, True, True])
 
 
 class Stand:

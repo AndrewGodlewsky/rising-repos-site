@@ -2,10 +2,16 @@
 
 A module is imported only when its command is asked for, so that a command which needs nothing but git still runs
 where a browser, or GitHub's CLI, is missing.
+
+A git or gh command that fails ends the command that ran it with `fails:` and what it printed, and not with a
+traceback, also where that command does not catch it itself. So a spent GitHub rate limit reaches the run as the
+one line `shell.gh` makes of it (#326).
 """
 
 import importlib
 import sys
+
+from sitework import shell
 
 COMMANDS = {
     "pickup": ("sitework.pickup", "Choose the issue this run works on, and claim it"),
@@ -55,7 +61,11 @@ def main(argv: list[str]) -> int:
         print(usage())
         return 2
     module, _ = COMMANDS[argv[1]]
-    return importlib.import_module(module).main(argv[1], argv[2:])
+    try:
+        return importlib.import_module(module).main(argv[1], argv[2:])
+    except shell.Failed as error:
+        print(f"fails: {error}", file=sys.stderr)
+        return error.code or 1
 
 
 if __name__ == "__main__":
