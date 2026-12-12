@@ -268,6 +268,16 @@ class TheTestsOfAChange(unittest.TestCase):
         agents, _ = check.touched_tests(["sitebuild/templates/css/board.css"])
         self.assertIn("test_cards", agents)
 
+    def test_a_change_to_a_stylesheet_runs_the_tests_that_open_a_page_in_the_browser_and_not_the_rest(self):
+        # A test opens a page in Chrome through `sitework.layout.chrome`, or through the class of another file of
+        # tests that does.
+        self.write("test_measured", "from sitework.layout import chrome, served\n")
+        self.write("test_shared", "from test_measured import PhoneTest\n")
+        self.write("test_unopened", "from sitework.layout import served\n")
+        agents, _ = check.touched_tests(["sitebuild/templates/css/cards.css"])
+        self.assertLessEqual({"test_measured", "test_shared"}, set(agents))
+        self.assertNotIn("test_unopened", agents)
+
     def test_a_change_to_a_template_also_runs_the_tests_that_build_and_read_every_page(self):
         agents, _ = check.touched_tests(["sitebuild/templates/days.html"])
         pages = {"test_build", "test_owner_text", "test_published_boards", "test_old_board"}
