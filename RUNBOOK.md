@@ -196,12 +196,12 @@ after this repository's:
 
 ## What the site depends on in Cloudflare
 
-Seven settings of the zone are not in this repository's files. The site's
+Eight settings of the zone are not in this repository's files. The site's
 crawlers (#170) depend on the first two, the owner's reports from Google and
 Bing on the third (#159), and the query service that `/llms.txt` names on the
-fourth and fifth (#180). The sixth and seventh close what a security review
-found open (#349, #351), and trendingrepos.com, which redirects here, holds
-the same two. Each is recorded here with where it is set, how it is checked,
+fourth and fifth (#180). The last three close what a security review found
+open (#349, #351, #350), and trendingrepos.com, which redirects here, holds
+the same three. Each is recorded here with where it is set, how it is checked,
 and how it is undone.
 
 ### The `www` redirect
@@ -329,7 +329,9 @@ Set on 3 December 2026, through Cloudflare's API at the owner's request
 answered over plain HTTP: Pages redirects its own pages to HTTPS, and a
 Worker's route answers whatever reaches it, so
 `http://risingrepos.com/api/search?q=pdf` answered 200. No answer told a
-browser to ask for HTTPS the next time.
+browser to ask for HTTPS the next time. HSTS began at an age of a day, to see
+that nothing broke, and was raised to a year on 11 December 2026, at the
+owner's request, on both zones, when eight days had passed without a fault.
 
 - **Where:** SSL/TLS, Overview, for the encryption mode, and SSL/TLS, Edge
   Certificates, for the other three. Through the API they are the zone
@@ -339,9 +341,9 @@ browser to ask for HTTPS the next time.
   - **Always Use HTTPS**, on. A request over plain HTTP is answered 301 to the
     same address over HTTPS, before the Worker or Pages sees it.
   - **HSTS**, on. Every answer carries
-    `Strict-Transport-Security: max-age=86400`, so a browser that has visited
-    asks for HTTPS by itself for the next day. It names no subdomains and asks
-    for no preloading.
+    `Strict-Transport-Security: max-age=31536000`, so a browser that has
+    visited asks for HTTPS by itself for the next year. It names no subdomains
+    and asks for no preloading.
   - **Minimum TLS version**, 1.2. Cloudflare says that a Pages custom domain is
     served with a certificate Pages manages, which the zone's setting does not
     reach
@@ -355,20 +357,22 @@ browser to ask for HTTPS the next time.
   `curl -sI "http://risingrepos.com/api/search?q=pdf"` answers 301 with
   `Location: https://risingrepos.com/api/search?q=pdf`,
   `curl -sI https://risingrepos.com/` answers 200 with
-  `Strict-Transport-Security: max-age=86400`, and
+  `Strict-Transport-Security: max-age=31536000`, and
   `curl -sI --tls-max 1.1 https://trendingrepos.com/` fails to connect. All
   three were seen so after the change, and the pages, `/llms.txt`, and the
-  query service still answered 200 over HTTPS.
-- **What is left:** the age is a day, to see that nothing breaks. Raise it to
-  a year (31536000 seconds) once nothing has. Subdomains wait until every name
-  under the domain answers over HTTPS, and preloading is left alone, since a
-  domain is slow to take off the browsers' list.
+  query service still answered 200 over HTTPS. The year's age was seen on the
+  home page, `/days/`, the query service, and trendingrepos.com's redirect
+  after it was raised.
+- **What is left:** subdomains wait until every name under the domain answers
+  over HTTPS, and preloading is left alone, since a domain is slow to take off
+  the browsers' list.
 - **How it is undone:** put each setting back in the same place. HSTS is
   undone by setting its age to 0, and not by turning it off alone: a browser
   keeps asking for HTTPS until the age it was last given runs out, and an age
   of zero tells it to stop
   ([RFC 6797](https://www.rfc-editor.org/rfc/rfc6797), section 6.1.1). So HSTS
-  goes to 0 before HTTPS is ever taken away, and waits out the old age.
+  goes to 0 before HTTPS is ever taken away, and waits out the old age, which
+  is now a year.
 
 ### The records that say the domain sends no mail
 
@@ -396,6 +400,63 @@ claims to come from either domain.
   were added, and the same for trendingrepos.com.
 - **How it is undone:** delete the three under DNS, Records. Google's
   verification record is a fourth TXT record on the same name, and stays.
+
+### Signed DNS, and the certificate authorities that may issue
+
+Made on 11 December 2026, through Cloudflare's API at the owner's request
+(#350), on this zone and on trendingrepos.com. Until then a resolver had no way
+to tell a forged answer for either domain from the real one, and any
+certificate authority could issue a certificate for either.
+
+- **Where:** DNS, Settings, DNSSEC, for the signing, and DNS, Records, for the
+  CAA records. Through the API they are `/zones/<zone>/dnssec` and the zone's
+  records of type `CAA`.
+- **DNSSEC:** Cloudflare signs every answer of the zone (algorithm 13, ECDSA
+  P-256), and a DS record for the domain in `.com` tells a validating resolver
+  to expect it. Both domains are registered with Cloudflare Registrar, which
+  adds that DS record by itself
+  ([DNSSEC](https://developers.cloudflare.com/learning-paths/application-security/default-traffic-security/dnssec/)).
+  So the zone's DNSSEC status reads `pending` from the moment signing is turned
+  on until `.com` holds the DS record, and `active` after.
+- **The registrations:** both domains are locked against transfer and renew
+  themselves. The security review said that trendingrepos.com was registered
+  elsewhere: the account's list of registered domains gives 30 a page, and
+  trendingrepos.com is on the second. Both registrar and registry say it is
+  with Cloudflare (IANA registrar 1910).
+- **CAA:** eight records on each domain, an `issue` and an `issuewild` for each
+  of the four certificate authorities Cloudflare names for its certificates
+  ([Certificate authorities](https://developers.cloudflare.com/ssl/reference/certificate-authorities/)):
+  `letsencrypt.org`, `pki.goog; cansignhttpexchanges=yes`, `ssl.com`, and
+  `sectigo.com`. Once a zone holds any CAA record, Cloudflare adds records of
+  its own, which the dashboard does not list
+  ([CAA records](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/)).
+  On 11 December 2026 those also named `comodoca.com` and `digicert.com`. A
+  certificate authority may issue when any one record names it, so Cloudflare's
+  own records can widen the list and never narrow it.
+- **What the CAA records bind:** every certificate the site serves comes from a
+  named authority: the Pages certificate from Google Trust Services, and the
+  zone's Universal certificates from Google Trust Services with a backup from
+  Let's Encrypt. A certificate from any other authority, an uploaded one say,
+  needs that authority's record added first, or it is refused, and a renewal
+  with it fails
+  ([Pages custom domains, "CAA records"](https://developers.cloudflare.com/pages/configuration/custom-domains/#caa-records)).
+- **How it is checked:** Windows' `nslookup` knows neither type, so ask
+  Cloudflare's resolver over HTTPS.
+  `curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=risingrepos.com&type=CAA"`
+  lists the twelve values, and the same with `type=DNSKEY` lists the zone's
+  two keys. The same with `type=DS` lists the DS record once `.com` holds it,
+  and from then on every answer for the domain reads `"AD":true`, which says
+  the resolver checked its signature. All but the DS record were seen so after
+  the change, and the pages, `/llms.txt`, and the query service still answered
+  200.
+- **How it is undone:** for DNSSEC, the order matters. Set the status to
+  `disabled` first: Cloudflare goes on signing while the DS record leaves
+  `.com`. Once the `type=DS` query answers empty, wait one and a half times
+  the DS record's TTL before deleting the zone's DNSSEC with
+  `DELETE /zones/<zone>/dnssec`, since keys removed while `.com` still points
+  at them break every lookup of the domain
+  ([DNSSEC troubleshooting](https://developers.cloudflare.com/dns/dnssec/troubleshooting/)).
+  For CAA, delete the eight records under DNS, Records.
 
 ## What was built after this runbook was written
 
