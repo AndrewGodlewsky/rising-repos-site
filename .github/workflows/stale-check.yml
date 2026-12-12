@@ -24,11 +24,12 @@ name: Stale check
 
 on:
   schedule:
-    # 04:41 UTC. The daily publish aims to have a day's board up by 8:00 pm New
-    # York time (00:00 UTC under daylight time, 01:00 UTC otherwise), and a
-    # board that made it is 26 hours old by 02:00 or 03:00 UTC the night after.
+    # 15:41 UTC. A day's board is due by 8:00 am New York time
+    # (AndrewGodlewsky/RisingRepos#399; 12:00 UTC under daylight time, 13:00
+    # UTC otherwise), and a board that made it is 26 hours old by 14:00 or
+    # 15:00 UTC the day after.
     # Not on the hour, when GitHub delays scheduled runs most, and drops some.
-    - cron: "41 4 * * *"
+    - cron: "41 15 * * *"
   workflow_dispatch:
     inputs:
       address:
