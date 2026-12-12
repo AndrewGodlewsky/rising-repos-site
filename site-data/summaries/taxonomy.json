@@ -1335,6 +1335,13 @@
       "description": "Adapters that translate between agent client protocols and underlying agent SDKs or runtimes so compatible clients can use those agents."
     },
     {
+      "id": "ai-agents/agent-app-control",
+      "domain": "ai-agents",
+      "name": "Agent App Control",
+      "path": "AI Agents > Agent App Control",
+      "description": "Interfaces that let coding agents inspect, modify, and hot-patch live applications through their component trees and runtime state."
+    },
+    {
       "id": "ai-agents/agent-audit-trails",
       "domain": "ai-agents",
       "name": "Agent Audit Trails",
@@ -5484,6 +5491,13 @@
       "name": "Extension Testing",
       "path": "Browser Extensions > Extension Testing",
       "description": "Automated harnesses testing browser extensions end to end."
+    },
+    {
+      "id": "browser-extensions/free-game-claimers",
+      "domain": "browser-extensions",
+      "name": "Free Game Claimers",
+      "path": "Browser Extensions > Free Game Claimers",
+      "description": "Browser extensions that automatically claim free games and redeem promotional codes from game stores using the user's signed-in browser sessions."
     },
     {
       "id": "browser-extensions/gif-pickers",
@@ -14586,6 +14600,13 @@
       "description": "Integrations that monitor home automation system performance, maintenance status, and provide health scores or repair recommendations."
     },
     {
+      "id": "home-automation/universal-remotes",
+      "domain": "home-automation",
+      "name": "Universal Remotes",
+      "path": "Home Automation > Universal Remotes",
+      "description": "Open firmware and local control software for universal remote hubs and remotes that provide infrared, RF, and Bluetooth control without cloud dependency."
+    },
+    {
       "id": "home-automation/vehicle-integrations",
       "domain": "home-automation",
       "name": "Vehicle Integrations",
@@ -20270,6 +20291,13 @@
       "description": "Agentic and automated penetration-testing orchestrators."
     },
     {
+      "id": "pentesting/browser-data-extraction",
+      "domain": "pentesting",
+      "name": "Browser Data Extraction",
+      "path": "Pentesting > Browser Data Extraction",
+      "description": "Tools that decrypt and export passwords, cookies, history, and other data stored in web browsers."
+    },
+    {
       "id": "pentesting/brute-force-tools",
       "domain": "pentesting",
       "name": "Brute Force Tools",
@@ -24930,6 +24958,13 @@
       "name": "Motion Graphics Preview",
       "path": "Video Tools > Motion Graphics Preview",
       "description": "Tools that preview motion-graphics concepts alongside reference footage with synchronized section drafts or storyboards for review, study, and pitching."
+    },
+    {
+      "id": "video-tools/multistreaming-tools",
+      "domain": "video-tools",
+      "name": "Multistreaming Tools",
+      "path": "Video Tools > Multistreaming Tools",
+      "description": "Apps that broadcast a single live stream simultaneously to multiple streaming platforms and RTMP destinations."
     },
     {
       "id": "video-tools/remote-screen-sharing",
