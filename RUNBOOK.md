@@ -202,7 +202,8 @@ Bing on the third (#159), and the query service that `/llms.txt` names on the
 fourth and fifth (#180). The last three close what a security review found
 open (#349, #351, #350), and trendingrepos.com, which redirects here, holds
 the same three. Each is recorded here with where it is set, how it is checked,
-and how it is undone.
+and how it is undone. Last comes which of the Pages project's deployments are
+kept (#352), which no setting holds.
 
 ### The `www` redirect
 
@@ -330,7 +331,7 @@ answered over plain HTTP: Pages redirects its own pages to HTTPS, and a
 Worker's route answers whatever reaches it, so
 `http://risingrepos.com/api/search?q=pdf` answered 200. No answer told a
 browser to ask for HTTPS the next time. HSTS began at an age of a day, to see
-that nothing broke, and was raised to a year on 11 December 2026, at the
+that nothing broke, and was raised to a year on 12 December 2026, at the
 owner's request, on both zones, when eight days had passed without a fault.
 
 - **Where:** SSL/TLS, Overview, for the encryption mode, and SSL/TLS, Edge
@@ -403,7 +404,7 @@ claims to come from either domain.
 
 ### Signed DNS, and the certificate authorities that may issue
 
-Made on 11 December 2026, through Cloudflare's API at the owner's request
+Made on 12 December 2026, through Cloudflare's API at the owner's request
 (#350), on this zone and on trendingrepos.com. Until then a resolver had no way
 to tell a forged answer for either domain from the real one, and any
 certificate authority could issue a certificate for either.
@@ -430,7 +431,7 @@ certificate authority could issue a certificate for either.
   `sectigo.com`. Once a zone holds any CAA record, Cloudflare adds records of
   its own, which the dashboard does not list
   ([CAA records](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/)).
-  On 11 December 2026 those also named `comodoca.com` and `digicert.com`. A
+  On 12 December 2026 those also named `comodoca.com` and `digicert.com`. A
   certificate authority may issue when any one record names it, so Cloudflare's
   own records can widen the list and never narrow it.
 - **What the CAA records bind:** every certificate the site serves comes from a
@@ -457,6 +458,44 @@ certificate authority could issue a certificate for either.
   at them break every lookup of the domain
   ([DNSSEC troubleshooting](https://developers.cloudflare.com/dns/dnssec/troubleshooting/)).
   For CAA, delete the eight records under DNS, Records.
+
+### The deployments the project keeps
+
+Cleared on 12 December 2026, through Cloudflare's API at the owner's request
+(#352). Every upload stays a deployment, served at its own
+`https://<id>.risingrepos.pages.dev` with the pages, the data, and the headers
+it was uploaded with. The project held 217: 186 production deployments, back
+to 7 August 2026, the oldest of them without the security headers of #247, and
+31 preview deployments, the newest of which held the alias
+`preview.risingrepos.pages.dev`.
+
+- **What is kept:** the ten newest production deployments, the live one among
+  them, for a rollback to an upload of the last few days, and the production
+  deployment of 16 October 2026 from commit `4b5d97e`, `8a58f980`, which
+  "Going back" below rolls back to. The 206 others were deleted.
+- **The preview address:** deleting the preview deployment that held the alias
+  took the alias with it, so `https://preview.risingrepos.pages.dev/` answers
+  404. Going back's step 5 makes a new preview with its first upload, so the
+  way back does not need the old one.
+- **How it is checked:** the project's deployments, read through the API, are
+  those eleven. After the deletions, `https://risingrepos.com/`,
+  `https://risingrepos.pages.dev/`, and `https://8a58f980.risingrepos.pages.dev/`
+  answered 200, and the preview address and a deleted deployment's own address
+  answered 404.
+- **How it is done again:** the deployments grow by one with each push to
+  `main`, so the clearing is repeated now and then, by hand. List the project's
+  deployments (`GET /accounts/<account>/pages/projects/risingrepos/deployments`,
+  25 a page), keep the ten newest production deployments and `8a58f980`, and
+  delete each of the rest
+  (`DELETE /accounts/<account>/pages/projects/risingrepos/deployments/<id>`;
+  the one that held the preview's alias was sent with `force=true`). Check
+  first that the deployment holding the alias `https://risingrepos.com` is
+  among those kept. It is done by hand, and not by a scheduled workflow,
+  because such a workflow would be one more job holding a Cloudflare token
+  that can delete.
+- **How it is undone:** it is not. A deleted deployment is gone, and an upload
+  of the commit it came from is a new deployment. The tag `legacy-site` keeps
+  the earlier site's source in any case.
 
 ## What was built after this runbook was written
 
@@ -677,7 +716,8 @@ this repository's deploy workflow off and on again.
    Go to **Workers & Pages** › `risingrepos` › **Deployments** › **All
    deployments**. Find the production deployment recorded in check 1
    before the switch: on 2026-11-12 that is the one uploaded on 2026-10-16 at
-   18:38 UTC from commit `4b5d97e`. Open its three-dot menu, choose
+   18:38 UTC from commit `4b5d97e`, `8a58f980`, which the clearing of old
+   deployments keeps (#352). Open its three-dot menu, choose
    **Rollback to this deployment**, and confirm.
 3. **Check it.**
    Who: the agent, or the user.

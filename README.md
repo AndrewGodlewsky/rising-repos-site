@@ -17,7 +17,7 @@ that switch is on
 | Address | Serves | Source |
 | --- | --- | --- |
 | <https://risingrepos.com> | This site, uploaded again on every push to `main` | `main` |
-| <https://preview.risingrepos.pages.dev> | The last upload made before go-live. No push reaches it now | `main` as it stood before go-live |
+| `https://preview.risingrepos.pages.dev` | Nothing since 12 December 2026, when its deployment was deleted with the project's other old ones (#352). It answers 404. It served the last upload made before go-live | None now |
 
 - Each push to `main` is uploaded to the Cloudflare Pages branch `main`. That
   is the project's production branch, so every upload is a production
