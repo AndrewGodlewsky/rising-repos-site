@@ -73,9 +73,9 @@ agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
   that a board is not hidden for its age. Keep it outside the repository,
   and run it from the top of the checkout with
   `PYTHONPATH=. uv run --locked python -X utf8 <file>`, since a pipe is
-  written in cp1252 otherwise (#101). Read and write the checkout's files as
-  bytes, or with `newline=""`, to keep their CRLF endings (#113), and sort
-  with `LC_ALL=C sort` (#130).
+  written in cp1252 otherwise (#101). Sort with `LC_ALL=C sort` (#130).
+  Git commits either line ending alike, and the files here differ in theirs:
+  write a file as you read it, bytes or text, or each CR doubles (#362).
 - Keep a file, outside the repository, of each fault of the workflow's own
   that the run meets: a command that failed or misled, an instruction that
   was wrong or missing, a check that held back right work. Write a line as

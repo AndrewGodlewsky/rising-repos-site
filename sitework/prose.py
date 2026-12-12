@@ -9,6 +9,10 @@ that the change did not add. Only the lines the change added are read, so that a
 a change that did not write them. A paragraph is a run of lines between blank lines, outside a fenced block of
 code. A table's row, a heading, and a line that holds a word longer than 80 characters, as a long link or a
 path does, are never read for the wrap: none of them can be wrapped to fit.
+
+With no head named, the change is this checkout as it stands, what is not yet committed with it, as `layout` reads
+it: a check run before the first commit had read only what was committed, and said all was well of lines that
+were not (#362). With a head named, the all-clear says which commit it read.
 """
 
 import argparse
@@ -38,10 +42,25 @@ HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 are."""
 
 
-def added_lines(base: str, head: str, path: str) -> set[int]:
-    """The number of each line, counted from 1, that the change added to the file as the head has it. A line
-    reworded is one taken and one added, and is read as added."""
-    printed = shell.git("diff", "--unified=0", "--no-renames", base, head, "--", path)
+UNTRACKED = "?"
+"""The letter for a file this checkout holds and git does not yet track, all of whose lines the change added."""
+
+
+def changed(base: str, head: str | None) -> dict[str, str]:
+    """Each path the change touches, with git's letter for how, as `guard.changed` gives them. With no head, the
+    change ends at this checkout as it stands, and a file git does not yet track is one it added."""
+    if head:
+        return guard.changed(base, head)
+    printed = shell.git("diff", "--name-status", "--no-renames", "-z", base)
+    fields = printed.split("\0")[:-1]
+    untracked = shell.git("ls-files", "--others", "--exclude-standard", "-z").split("\0")[:-1]
+    return {**dict(zip(fields[1::2], fields[::2], strict=True)), **dict.fromkeys(untracked, UNTRACKED)}
+
+
+def added_lines(base: str, head: str | None, path: str) -> set[int]:
+    """The number of each line, counted from 1, that the change added to the file as the head has it, or as this
+    checkout has it when no head is named. A line reworded is one taken and one added, and is read as added."""
+    printed = shell.git("diff", "--unified=0", "--no-renames", base, *([head] if head else []), "--", path)
     added = set()
     for start, count in HUNK.findall(printed):
         added.update(range(int(start), int(start) + (1 if count == "" else int(count))))
@@ -99,13 +118,27 @@ def main(command: str, arguments: list[str]) -> int:
         "writes a size as 12px. Exit 0 when it names none, and 1 when it names one. Only the lines the change "
         "added are read (#131).",
     )
-    guard.add_change(parser)
+    parser.add_argument(
+        "--base", metavar="REF", help="the commit the change began from (default: where the head left origin/main)"
+    )
+    parser.add_argument(
+        "--head",
+        metavar="REF",
+        help="the commit the change ends at (default: this checkout as it stands: HEAD, and what is not yet committed)",
+    )
     options = parser.parse_args(arguments)
-    base = guard.base_of(options)
+    base = options.base or shell.git("merge-base", "origin/main", options.head or "HEAD")
     named = []
-    for path, how in sorted(guard.changed(base, options.head).items()):
+    for path, how in sorted(changed(base, options.head).items()):
         if how != "D" and path.endswith(".md"):
-            added = added_lines(base, options.head, path)
-            named += [f"{path}:{number}: {what}" for number, what in faults(guard.read(options.head, path), added)]
-    print("\n".join(named) or "no line of prose the change adds breaks its wrap or writes a size without its space")
+            text = guard.read(options.head, path) if options.head else (shell.ROOT / path).read_text(encoding="utf-8")
+            added = (
+                set(range(1, len(text.splitlines()) + 1)) if how == UNTRACKED else added_lines(base, options.head, path)
+            )
+            named += [f"{path}:{number}: {what}" for number, what in faults(text, added)]
+    read = f"as committed at {options.head}" if options.head else "committed or not"
+    print(
+        "\n".join(named)
+        or f"no line of prose the change adds, {read}, breaks its wrap or writes a size without its space"
+    )
     return 1 if named else 0

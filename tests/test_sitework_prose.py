@@ -12,7 +12,7 @@ from test_sitework_guard import RepositoryTest, said
 from sitework import prose, shell
 
 DOC = "docs/a.md"
-NONE = "no line of prose the change adds breaks its wrap or writes a size without its space"
+NONE = "no line of prose the change adds, committed or not, breaks its wrap or writes a size without its space"
 
 
 def line(width: int, start: str = "A line") -> str:
@@ -87,3 +87,11 @@ class TheProse(RepositoryTest):
         broken = line(95) + " At 12px."
         after = broken + "\nAn added line.\n"
         self.assertEqual(self.prose(broken + "\n", after), (0, [NONE]))
+
+    def test_prose_reads_a_line_not_yet_committed(self):
+        # Run before the first commit, the check read only what was committed, and said all was well of a
+        # document whose new lines were not (#362).
+        self.on_main({DOC: "Before.\n"})
+        (self.root / DOC).write_text("Before.\n\nA gap of 12px here.\n", encoding="utf-8", newline="\n")
+        named = [f"{DOC}:3: writes 12px, where the design note writes 12 px"]
+        self.assertEqual(said(prose.main, "prose"), (1, named))
