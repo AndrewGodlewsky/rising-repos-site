@@ -139,7 +139,7 @@ class TheWorkflow(unittest.TestCase):
         # No pull request can start it, so no change that is not yet on main runs where the webhook is.
         self.assertEqual(set(self.workflow["on"]), {"schedule", "workflow_dispatch"})
 
-    def test_it_runs_once_a_day_after_a_board_due_by_8pm_eastern_has_passed_26_hours(self):
+    def test_it_runs_once_a_day_after_a_board_due_by_8am_eastern_has_passed_26_hours(self):
         (entry,) = self.workflow["on"]["schedule"]
         minute, hour, *days = entry["cron"].split()
         self.assertEqual(days, ["*", "*", "*"])
@@ -147,10 +147,10 @@ class TheWorkflow(unittest.TestCase):
         self.assertRegex(hour, r"^[0-9]+$")
         # Not on the hour, when GitHub delays scheduled runs most, and drops some.
         self.assertNotEqual(int(minute), 0)
-        # 8:00 pm in US Eastern daylight time (UTC-4) and standard time (UTC-5), 26 hours on, is 02:00 and 03:00
-        # UTC the night after. The check runs once a day after both.
+        # 8:00 am in US Eastern daylight time (UTC-4) and standard time (UTC-5), 26 hours on, is 14:00 and 15:00
+        # UTC the day after. The check runs once a day after both.
         for behind_utc in (4, 5):
-            stale = (20 + behind_utc + 26) % 24
+            stale = (8 + behind_utc + 26) % 24
             self.assertGreater(int(hour) * 60 + int(minute), stale * 60)
 
     def test_its_token_has_no_permission(self):

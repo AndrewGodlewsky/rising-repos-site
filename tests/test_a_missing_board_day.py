@@ -143,7 +143,7 @@ class AMissingBoardDay(BuildTest):
             self.shown("/days/2026-11-12/"),
             (
                 "No board for 12 November 2026 yet",
-                "Each day's board is published that evening, at about 6:30 pm New York time.",
+                "Each day's board is published in the early hours of that day, by 8:00 am New York time.",
                 [("/days/2026-11-11/", "the newest board, for 11 November 2026"), ("/days/", "every board day")],
             ),
         )
@@ -156,7 +156,7 @@ class AMissingBoardDay(BuildTest):
                     self.shown(path),
                     (
                         "No board for this day yet",
-                        "Each day's board is published that evening, at about 6:30 pm New York time.",
+                        "Each day's board is published in the early hours of that day, by 8:00 am New York time.",
                         [
                             ("/days/2026-11-11/", "the newest board, for 11 November 2026"),
                             ("/days/", "every board day"),

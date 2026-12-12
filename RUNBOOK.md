@@ -558,7 +558,7 @@ result is recorded on
    Its log says the board is fresh and names `https://risingrepos.com/` as the
    address it read. A run with `max_age_hours` set to `0` forces an alarm,
    which shows that the message reaches Discord with the new address. The next
-   scheduled run, at 04:41 UTC, reads the same address, and its log shows it.
+   scheduled run, at 15:41 UTC, reads the same address, and its log shows it.
 4. **The site eval measured the live address.**
    Who: the agent, in a run; outside one, the user or an agent they ask.
    The run that followed the switch's deploy measured

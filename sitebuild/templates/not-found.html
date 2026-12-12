@@ -10,8 +10,9 @@
    other address, the page's own text is all it shows. A message names a day only where the page holds its words, as
    the address's day never enters the page (P22), so the days after the next are "this day".
 
-   The publish time is RisingRepos's: its daily job starts at 6:30 pm New York time, following daylight saving, and
-   puts the day's board on the site minutes later. #}
+   The publish time is RisingRepos's: its daily job starts collecting at 12:01 am New York time, following daylight
+   saving, and puts the day's board on the site about three and a half hours later. It raises its alarm when the board
+   is not up by 8:00 am. #}
 {% block title %}Rising Repos: page not found{% endblock %}
 {% macro head(heading, lede) %}
 <div class="head">
@@ -21,7 +22,7 @@
 </div>
 {% endmacro %}
 {% macro not_yet(heading) %}
-{{ head(heading, "Each day's board is published that evening, at about 6:30 pm New York time.") }}
+{{ head(heading, "Each day's board is published in the early hours of that day, by 8:00 am New York time.") }}
 <div class="message">
 <p>Go to <a href="{{ newest.board_day|day_address }}">the newest board, for {{ newest.board_day|long_date }}</a>, or find a day in <a href="{{ days_address }}">every board day</a>.</p>
 </div>

@@ -1790,13 +1790,14 @@ board day was first published (see "The pages"): the board counts as
 fresh for 26 hours from then, and as too old after that. The age is a number
 of hours since that moment, and the calendar date plays no part in it.
 
-**When it runs.** At 04:41 UTC every day. The daily publish aims to have a
-day's board on the site by 8:00 pm New York time: 00:00 UTC while daylight
-time is in force, 01:00 UTC otherwise. A board that made it is 26 hours old by
-02:00 or 03:00 UTC the night after. The check runs after both, so a missed day
-is reported that same night (11:41 pm in New York in winter, 12:41 am in
-summer), as long as the board before it was up by 9:41 pm in winter or
-10:41 pm in summer. It runs at 41 minutes past the hour because GitHub delays
+**When it runs.** At 15:41 UTC every day. The daily publish starts at 12:01 am
+New York time and has a day's board on the site by 8:00 am: 12:00 UTC while
+daylight time is in force, 13:00 UTC otherwise. A board that made it is 26
+hours old by 14:00 or 15:00 UTC the day after. The check runs after both, so a
+missed day is reported that same morning (10:41 am in New York in winter,
+11:41 am in summer), as long as the board before it was up by 8:41 am in
+winter or 9:41 am in summer. It ran at 04:41 UTC while the board was due by
+8:00 pm. It runs at 41 minutes past the hour because GitHub delays
 scheduled runs most, and drops some, at the start of an hour.
 
 **At most one alarm a day.** The schedule starts it once a day, and a run
