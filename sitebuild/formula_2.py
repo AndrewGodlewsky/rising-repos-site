@@ -166,7 +166,8 @@ def drawing_words(row: dict) -> tuple[list, list[str]]:
     A row whose recent pace kept one day, the board day, adds a fifth word: the clause the note under the drawing
     adds, which names the loss of the day before that the ranking set aside, and tells the script to draw from the
     board day (#267). The file does not say which day was kept, but its counts do: one of the two recent steps is
-    the gain, so where the day before's step is not, that day was set aside. Where it is, the drawing is as it was."""
+    the gain, so where the day before's step is not, that day was set aside. Where it is, or where a day of it has no
+    count, which the contract allows, so that there is no step to tell (#329), the drawing is as it was."""
     baseline = float(rounded(row["baseline"], 2))
     gained_stars, days = row["recent_stars"], row["recent_days"]
     reason = why(row)
@@ -178,7 +179,7 @@ def drawing_words(row: dict) -> tuple[list, list[str]]:
     )
     words = [reason["gained"], f"At its own pace: {signed(own)}", f"Usual pace, {usual} a day", sentence]
     counts = row.get("star_history")
-    if days == 1 and counts and counts[29] - counts[28] != gained_stars:
+    if days == 1 and counts and None not in counts[28:30] and counts[29] - counts[28] != gained_stars:
         loss = figure(counts[28] - counts[29], 0)
         words.append(f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it.")
     return [baseline, gained_stars, days], words
