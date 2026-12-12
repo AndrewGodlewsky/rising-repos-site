@@ -18,6 +18,9 @@ name: Stale check
 #   checked values.
 # - the webhook's address is in the one step's environment, and the script
 #   never prints it.
+# - the webhook is a secret of the alerts environment, which GitHub gives only
+#   to a run on main, and not a secret of the repository, which a workflow on
+#   any branch could read (#347).
 #
 # tests/test_stale_check.py checks each of these and runs the script.
 # README.md ("The stale check") explains them.
@@ -58,6 +61,9 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # Its one secret, the webhook, is held by this environment, which allows
+    # main alone (#347).
+    environment: alerts
     steps:
       - name: Read the page, and post an alarm when it is stale
         env:
