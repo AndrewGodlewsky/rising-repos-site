@@ -83,10 +83,8 @@ has asks the keeper once it has tried to fit.
   (#182).
 - **The docs, in the same change**: README.md on the part that changed, the
   design note when the look changes, and STYLE.md for a value or a kind of
-  part it lacks. A change to a page's weight replaces the measurements under
-  README.md's "Its size" and "The root on the wire" with what
-  `sitework weigh` prints, and the date, and adds nothing about the feature
-  (#121).
+  part it lacks. The figures of the pages' weight change as README.md's "Its
+  size" says, with nothing added about the feature (#121, #329).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>`, each read before
   it is pushed.
 - **Measure** once the change is committed: `sitework weigh --base

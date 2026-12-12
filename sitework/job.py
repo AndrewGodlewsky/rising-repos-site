@@ -9,7 +9,8 @@ have not been listed. That call fits inside the harness's foreground limit, and 
 waited for by running this again (#395).
 
 It judges by the rule `ship` merges by, which is `ship.checks`, so that a job this calls passed is one `ship`
-takes. It prints one JSON object, and its progress goes to the error stream.
+takes. It prints one JSON object, last, and its progress before it on the same stream: a harness that showed the
+two streams one after the other put the result above the lines that came while it waited (#423).
 
 Run straight after a push, GitHub can still show the commit before as the pull request's head (#111). So when the
 pull request is the one of the branch the checkout is on, by its number or with none, this waits for GitHub to show
@@ -55,7 +56,7 @@ sleep = time.sleep
 
 
 def say(progress: str) -> None:
-    print(progress, file=sys.stderr, flush=True)
+    print(progress, flush=True)
 
 
 def ended(rollup: list[dict]) -> bool:
@@ -144,8 +145,8 @@ def job(number: int | None) -> int:
         if look % SAID == 0:
             say(f"The job of pull request #{pull['number']} has not ended for {head[:7]}.")
         sleep(WAIT)
-    print(json.dumps({"pull": pull["number"], "commit": pull["headRefOid"], "result": "not finished"}, indent=2))
     say("The job is still running. Run sitework job again to go on waiting for it.")
+    print(json.dumps({"pull": pull["number"], "commit": pull["headRefOid"], "result": "not finished"}, indent=2))
     return 1
 
 

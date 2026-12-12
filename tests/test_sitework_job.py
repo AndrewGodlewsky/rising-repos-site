@@ -84,12 +84,28 @@ class Job(unittest.TestCase):
         self.enterContext(mock.patch.object(job, "sleep", self.slept.append))
 
     def run_command(self, *arguments: str) -> tuple[int, dict | None, str]:
-        """Run `job`, and give its exit code, the JSON object it printed, and everything it printed."""
+        """Run `job`, and give its exit code, the JSON object that ends what it printed, and everything it printed.
+        A JSON object followed by anything is not the result, and fails to load."""
         printed, progress = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(progress):
             code = job.main("job", list(arguments))
         text = printed.getvalue()
-        return code, json.loads(text) if text.lstrip().startswith("{") else None, text + progress.getvalue()
+        lines = text.splitlines(keepends=True)
+        start = next((at for at, line in enumerate(lines) if line.startswith("{")), None)
+        result = None if start is None else json.loads("".join(lines[start:]))
+        return code, result, text + progress.getvalue()
+
+    def test_the_jobs_result_is_printed_after_its_waiting_lines(self):
+        # #423: the result went to standard output and the waiting lines to the error stream, so a harness that
+        # showed one stream after the other put the result first, and the waiting under it.
+        self.answers[VIEW] = InTurn(pull(check("build", "")), pull(check("build", "SUCCESS")))
+        printed, progress = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(progress):
+            job.main("job", [])
+        text = printed.getvalue()
+        self.assertEqual(progress.getvalue(), "")
+        self.assertLess(text.index("has not ended"), text.index("{"))
+        self.assertEqual(json.loads(text[text.index("{") :])["result"], "passed")
 
     def test_a_job_that_passed_exits_0_and_names_each_check_that_was_not_skipped(self):
         code, report, _ = self.run_command()
@@ -124,7 +140,7 @@ class Job(unittest.TestCase):
         self.run_command()
         self.assertLess(sum(self.slept), 600)
 
-    def test_the_waiting_lines_go_to_the_error_stream_only_once_a_minute(self):
+    def test_the_waiting_lines_are_written_only_once_a_minute(self):
         # A line at each look of 20 seconds was read again by every message after it (#395).
         self.answers[VIEW] = pull(check("build", ""))
         _, _, printed = self.run_command()
