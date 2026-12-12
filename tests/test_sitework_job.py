@@ -112,11 +112,31 @@ class Job(unittest.TestCase):
         self.assertEqual(report["checks"][0]["run"], 45489207264)
         self.assertIn("build (failure)", report["why"])
 
-    def test_a_job_that_has_not_ended_after_20_minutes_exits_1_and_says_it_has_not_finished(self):
+    def test_a_job_that_has_not_ended_after_its_looks_exits_1_and_says_to_run_it_again(self):
         self.answers[VIEW] = pull(check("build", ""))
-        code, report, _ = self.run_command()
+        code, report, printed = self.run_command()
         self.assertEqual((code, report["result"]), (1, "not finished"))
-        self.assertEqual(sum(self.slept), 20 * 60)
+        self.assertIn("again", printed)
+
+    def test_the_job_waits_no_longer_than_one_foreground_call(self):
+        # The harness moves a call to the background at 600 seconds, and the job waited 20 minutes (#395).
+        self.answers[VIEW] = pull(check("build", ""))
+        self.run_command()
+        self.assertLess(sum(self.slept), 600)
+
+    def test_the_waiting_lines_go_to_the_error_stream_only_once_a_minute(self):
+        # A line at each look of 20 seconds was read again by every message after it (#395).
+        self.answers[VIEW] = pull(check("build", ""))
+        _, _, printed = self.run_command()
+        self.assertLessEqual(printed.count("has not ended"), sum(self.slept) // 60 + 1)
+
+    def test_a_pull_request_in_conflict_with_main_is_named_at_once(self):
+        # Its checks never start, so a wait for them was a wait for nothing (#395).
+        self.answers[VIEW] = {**pull(), "mergeable": "CONFLICTING"}
+        code, report, printed = self.run_command()
+        self.assertEqual((code, report), (1, None))
+        self.assertIn("conflict", printed)
+        self.assertEqual(self.slept, [])
 
     def test_a_checkout_whose_commit_was_not_pushed_is_told_to_push_and_no_job_is_waited_for(self):
         # The pull request's head is the commit before, whose job passed, and that says nothing of this commit.

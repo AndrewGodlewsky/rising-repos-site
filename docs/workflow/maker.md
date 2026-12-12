@@ -19,7 +19,8 @@ the stop's words in place of the pull request. For Needs the keeper, ask it
 first, as "The verdict" says. When the run sends you a failed job, a review
 that asks for changes, a branch behind `main`, or the keeper's answer, carry
 it out on the branch, run `sitework submit <issue>` again, and hand back the
-same things.
+same things. You may hold a fault the branch brought in with a new
+`stays the same:` row in the plan's proof, before the next review (#395).
 
 ## Before any code
 
@@ -46,8 +47,8 @@ same things.
 8. Grade the idea ("The grade") and post it:
    `sitework comment <issue> graded --file <file>` (#296).
 9. Write the plan and post it: `sitework comment <issue> plan --file <file>`,
-   which edits it when it changes. Write its Budget and Files once the change
-   is measured on the branch. A verdict that is not Go ends your work here.
+   which edits it when it changes. Its Budget and Files read `to be measured`
+   until the branch is measured (#370). Any verdict but Go ends your work here.
 
 ## Build
 

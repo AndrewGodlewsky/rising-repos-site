@@ -4,8 +4,9 @@ A run pushes a commit and then has to know whether the pull request's job passed
 review, before the reviewer writes its verdict, and before `ship`. Waiting with `gh pr checks --watch` ended at
 once with "no checks reported" when it was asked before GitHub had listed the job, and a wait left in the
 background brought a message that only read the whole context again (#62). So this waits in one call, in the
-foreground, as `confirm` waits for the deploy: it looks until every check of the head has ended, and a head with
-no check yet is one whose checks have not been listed.
+foreground: it looks until every check of the head has ended, and a head with no check yet is one whose checks
+have not been listed. That call fits inside the harness's foreground limit, and a job that has not ended by then is
+waited for by running this again (#395).
 
 It judges by the rule `ship` merges by, which is `ship.checks`, so that a job this calls passed is one `ship`
 takes. It prints one JSON object, and its progress goes to the error stream.
@@ -30,8 +31,14 @@ import time
 from sitework import shell, ship
 
 WAIT = 20
-LOOKS = 60
-"""The job is looked at every 20 seconds, 60 times, which is 20 minutes. The build job gives up after 10."""
+LOOKS = 24
+"""The job is looked at every 20 seconds, 24 times, which is 8 minutes. The harness moves a call still running after
+10 minutes to the background, so the looks and the `gh` calls between them stay inside one foreground call, and a
+job still running after them is waited for by running this again (#395)."""
+
+SAID = 60 // WAIT
+"""A line of progress is written at every third look, once a minute: each line is read again by every message after
+it (#395)."""
 
 PUSHED = 7
 """GitHub is looked at 7 times for the checkout's commit as the pull request's head, which is two minutes of waits
@@ -96,9 +103,11 @@ def job(number: int | None) -> int:
     pull = None
     mine = None
     failed = unpushed = 0
-    for _ in range(LOOKS):
+    for look in range(LOOKS):
         try:
-            pull = shell.gh_json("pr", "view", *which, "--json", "number,headRefName,headRefOid,statusCheckRollup")
+            pull = shell.gh_json(
+                "pr", "view", *which, "--json", "number,headRefName,headRefOid,mergeable,statusCheckRollup"
+            )
         except shell.Failed as error:
             failed += 1
             if failed == FAILURES:
@@ -118,27 +127,37 @@ def job(number: int | None) -> int:
                     "another commit. Push first: the job of another commit says nothing of this one."
                 )
                 return 1
-            say(f"GitHub shows {head[:7]} as the head of pull request #{pull['number']}, and not the checkout's.")
+            if look % SAID == 0:
+                say(f"GitHub shows {head[:7]} as the head of pull request #{pull['number']}, and not the checkout's.")
             sleep(WAIT)
             continue
+        if pull.get("mergeable") == "CONFLICTING":
+            print(
+                f"Pull request #{pull['number']} is in conflict with main, so its checks never start. Merge main "
+                "into the branch, push, and wait again (#395)."
+            )
+            return 1
         if ended(pull["statusCheckRollup"]):
             said = report(pull)
             print(json.dumps(said, indent=2))
             return 0 if said["result"] == "passed" else 1
-        say(f"The job of pull request #{pull['number']} has not ended for {head[:7]}.")
+        if look % SAID == 0:
+            say(f"The job of pull request #{pull['number']} has not ended for {head[:7]}.")
         sleep(WAIT)
     print(json.dumps({"pull": pull["number"], "commit": pull["headRefOid"], "result": "not finished"}, indent=2))
+    say("The job is still running. Run sitework job again to go on waiting for it.")
     return 1
 
 
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
-        description="Wait for a pull request's own job, for up to 20 minutes, and print how each check ended as "
-        "one JSON object. Exit 0 when every check passed, and 1 when one failed or none has ended. When the pull "
-        "request is the one of the checkout's branch, wait first, for up to two minutes, for GitHub to show the "
-        "checkout's commit as its head, and refuse after that. Look again after a failed gh pr view, and end on the "
-        "third failure in a row. Run it in the foreground, once, after the push.",
+        description="Wait for a pull request's own job, for up to 8 minutes, and print how each check ended as "
+        "one JSON object. Exit 0 when every check passed, and 1 when one failed or none has ended, or the pull "
+        "request is in conflict with main. When the pull request is the one of the checkout's branch, wait first, "
+        "for up to two minutes, for GitHub to show the checkout's commit as its head, and refuse after that. Look "
+        "again after a failed gh pr view, and end on the third failure in a row. Run it in the foreground after the "
+        "push, and again while it prints not finished.",
     )
     parser.add_argument(
         "pull",

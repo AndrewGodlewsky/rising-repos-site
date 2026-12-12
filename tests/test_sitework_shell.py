@@ -56,6 +56,41 @@ class RunningACommand(unittest.TestCase):
         self.assertEqual(shell.run(sys.executable, "-c", read, stdin=file), held.hex())
 
 
+class ASpentRateLimit(unittest.TestCase):
+    """A run that met the account's spent GitHub limit read a traceback where one line would have named the cause
+    and when to run the command again (#326). `run` is replaced, so that no test reaches GitHub."""
+
+    SPENT = "gh: API rate limit exceeded for user ID 1. (HTTP 403)"
+
+    def answer(self, *command, **_):
+        if command[:3] == ("gh", "api", "rate_limit"):
+            if isinstance(self.limits, Exception):
+                raise self.limits
+            return self.limits
+        raise shell.Failed(f"{' '.join(command)}: exit 1\n{self.SPENT}")
+
+    def setUp(self):
+        # The core limit is spent, and resets at 18:01 UTC on 29 November 2026.
+        self.limits = '{"resources": {"core": {"remaining": 0, "reset": 1795975260}, "graphql": {"remaining": 9}}}'
+        self.enterContext(mock.patch.object(shell, "run", self.answer))
+
+    def test_a_spent_rate_limit_is_one_line_with_its_reset(self):
+        with self.assertRaises(shell.Failed) as raised:
+            shell.gh("issue", "view", "266", "--json", "comments")
+        said = str(raised.exception)
+        self.assertEqual(len(said.splitlines()), 1)
+        self.assertIn("rate limit", said)
+        self.assertIn("18:01 UTC", said)
+        self.assertNotIn(self.SPENT, said)
+
+    def test_a_spent_rate_limit_whose_reset_cannot_be_read_is_one_line_without_it(self):
+        self.limits = shell.Failed("gh api rate_limit: exit 1")
+        with self.assertRaises(shell.Failed) as raised:
+            shell.gh("issue", "view", "266")
+        self.assertEqual(len(str(raised.exception).splitlines()), 1)
+        self.assertIn("rate limit", str(raised.exception))
+
+
 class ATemporaryWorktree(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

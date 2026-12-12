@@ -55,16 +55,16 @@ agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
 - Write each file a command is given outside the repository's folder, in a
   folder of the run's scratch folder for each stage and agent (#222):
   `sitework ship` merges only from a checkout with nothing uncommitted.
-- `sitework check --issue` takes minutes, and `sitework confirm` seven or
-  more. Start each in the background, with its output in a file, and wait
-  once for it to end, without looking at the file: each look reads the
-  whole context again. Wait for a pull request's job with `sitework job`,
-  once, in the foreground: it waits up to 20 minutes (#205).
-- A command the harness cut short, for low memory or its time limit,
-  measured nothing: wait a minute and run it again. This document is the
-  asking that the harness's notice waits for (#233). Never end your turn to
-  ask whether to. When the same command is stopped three times in a row,
-  stop for the owner.
+- `sitework check --issue` and `sitework confirm` take minutes. Start each
+  in the background, its output then `exit $?` in a file, and wait with one
+  `Monitor` until-loop on that line, without looking at the file; stop each
+  waiting task (#370). Run `sitework job` in the foreground, and again while
+  it prints `not finished` (#395).
+- A command the harness cut short, for low memory or its time limit, or that
+  met a spent GitHub rate limit, measured nothing: wait a minute, or for the
+  reset its line names (#326), and run it again. This document is the asking
+  that the harness's notice waits for (#233), so never end your turn to ask.
+  At the same command's third stop in a row, stop for the owner.
 - Read round the lines a search finds, not the whole file: what is read is
   read again by every message after it.
 - A script of your own that opens a built page imports from
@@ -106,11 +106,10 @@ issue's number, the checkout's folder on the feature's branch,
 [its brief](maker.md), this document's "What the run trusts" and "For every
 stage", and none of your own reasoning. It shapes and grades the idea and
 posts the plan, then builds, checks, and opens the pull request (#287). It
-hands back the verdict, the plan's address, the pull request's number, the
-branch's head, the check's last lines, and its file of faults. For Needs
-data and Needs the owner it hands back the stop's words instead: stop the
-issue with `sitework stop`, as its brief's "The verdict" has it. For Needs
-the keeper it has posted its request: start the keeper.
+hands back what its brief's "What you were handed" lists. For Needs data and
+Needs the owner it hands back the stop's words instead: stop the issue with
+`sitework stop`, as its brief's "The verdict" has it. For Needs the keeper
+it has posted its request: start the keeper.
 
 Keep the maker for the run, and send it with SendMessage whatever it has to
 mend: a failed job, a review that asks for changes, a branch behind `main`,

@@ -75,7 +75,7 @@ found it. With nothing to find, say so in one line under the commit.
 
 - **The second look.** Asked to read the changes since your review, read
   only `git diff <the commit you reviewed>..<the new head>` and the check's
-  new lines.
+  new lines. A read after a fix for a failed job is not that look (#395).
 - **A mend.** The feature is live, and something in it failed there. You
   were handed what `sitework confirm` printed, and the mend's base and head.
   Read only `git diff <base>...<head>`, and see that the fix stays inside
