@@ -38,7 +38,8 @@ same things. You may hold a fault the branch brought in with a new
    [docs/adr/](../adr/README.md).
 5. Search `owner_tests/` for the tests that read the part the idea changes.
    One the idea would make fail is a reason under "Needs the owner" (#143).
-   Run them on the branch once the change is built.
+   Run them on the branch once it is built, and against its build of
+   `site-data/`, served, with `SITE` set to its address (#401).
 6. Search the guarded paths ([README.md](README.md), "The guarded paths")
    for each line the change would make untrue, and list each by its path and
    lines under "Guarded lines it makes untrue", so that the owner's
@@ -113,10 +114,11 @@ every test.
 2. `sitework submit <issue> --title "<the change, as one sentence>"` checks
    once more, pushes, opens the pull request with `Refs #<issue>` and the
    plan's address, and prints its number (#301). Run again, it opens no
-   second one. A view reached by a query, such as `?view=cards`, goes in the
-   body: `sitework pictures --query <query> --out <folder>`, outside the
-   checkout, then commit the pictures to a prototype branch and give their
-   links, by the commit's whole name, in a file to `--body-file` (#229).
+   second one. A view the pull request's pictures miss, `sitework pictures`
+   takes with `--query <query>`, `--open`, `--hover <selector>`, or
+   `--forced-colours`, into `--out <folder>`, made by `git worktree add
+   --orphan -b prototype/<issue> <folder>`: commit and push it, and give the
+   links, by the commit's whole name, in a file to `--body-file` (#229, #401).
 3. Hand back.
 
 ## A mend, and a retry
