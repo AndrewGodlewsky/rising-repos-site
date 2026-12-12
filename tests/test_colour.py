@@ -56,12 +56,14 @@ LINES_ON_BACKGROUND = [
     ("--accent", "--surface"),
     ("--text-3", "--surface"),
     ("--text-3", "--bg"),
+    ("--new", "--bg"),
 ]
 """What carries meaning without being text, each at WCAG's 3:1 for a graphic: the focus ring, what the board gained in
 its drawings, and the line under the site bar's link to the page it is on (#385), in the accent, and the dashed line of
 a repository's own pace and the rule from a line's biggest day's label down to its dot (#419), in the third ink, on a
-card; and How it works's spine, its arrows, and each branch, which carry the flow's direction, in the third ink on the
-page (#214)."""
+card; How it works's spine, its arrows, and each branch, which carry the flow's direction, in the third ink on the
+page (#214); and History's ring round the newest board, in the accent, and dot on a held board, in amber, each drawn
+against an edge of the page's colour, since on the darkest shade alone they were 2.14:1 and 2.38:1 (#389)."""
 
 INKS = {f"var({token})" for token in (*TEXT, "--accent", "--new", "--loss", "--on-accent")}
 
@@ -173,6 +175,20 @@ class TheColours(BuildTest):
                     style,
                 )
                 self.assertRegex(style, r'input\[type="search"\]:focus-visible \{ outline: 2px solid var\(--accent\);')
+
+    def test_historys_newest_ring_and_held_dot_are_drawn_against_the_pages_colour_and_not_the_shade(self):
+        """The ring round the newest board and the dot on a held board meet 3:1 against the page's colour, which
+        LINES_ON_BACKGROUND holds, and not against the darkest shade under them, so each is drawn on an edge of the
+        page's colour, in its cell and in the legend's key (#389)."""
+        style = self.styles["days/index.html"]
+        ring = "box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--bg);"
+        dot = "background: var(--new); box-shadow: 0 0 0 2px var(--bg);"
+        for rule, edge in [(".cal a.newest {", ring), (".ramp-legend i.newest-key {", ring)]:
+            with self.subTest(rule):
+                self.assertIn(f"{rule} {edge} }}", style)
+        for rule in (".cal a.held::after {", ".ramp-legend i.held-key::after {"):
+            with self.subTest(rule):
+                self.assertIn(dot, style.split(rule, 1)[1].split("}", 1)[0])
 
     def test_the_page_sets_text_only_in_those_colours(self):
         for path, style in self.styles.items():

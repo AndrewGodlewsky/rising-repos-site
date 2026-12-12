@@ -315,9 +315,9 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing: 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), and the dates over each row of an opened row's strip of board days on a phone (#443): 5.22:1, 5.84:1 |
-| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), and a row's multiple while the board is in the order by it (#445): 5.64:1, 9.01:1 |
+| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
-| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter: 6.79:1 on a control, 9.50:1 |
+| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
 | `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories, and an opened row's days on a board, in the third: each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
 
@@ -326,10 +326,15 @@ amber at 8% to 20%, and `--line`, `--line-strong`, and `--dot` the ink at 10%
 to 32%. Every text colour meets WCAG AA, 4.5:1, against each background it is
 set on, tints included, as the browser paints them; the lines and the focus
 ring that carry meaning meet 3:1; and `tests/test_colour.py` holds each pair,
-in both themes. The lowest is `--text-3` on a row under the pointer, 4.66:1. A
-visited repository dims from the ink to `--text-3`, 3.09:1 apart, so a reader
-who comes back each day sees which ones they have opened. No colour but the
-three hues and the neutrals is set, and the test holds that too.
+in both themes. History's ring round the newest board and dot on a held board
+each have an edge of `--bg` between them and the cell's shade, a ring inside
+the one and round the other, so that each is drawn against the page's colour:
+on the darkest shade alone the ring was 2.14:1 and the dot 2.38:1 in the
+light theme, and the ring 2.74:1 in the dark (#389). The lowest is `--text-3`
+on a row under the pointer, 4.66:1. A visited repository dims from the ink to
+`--text-3`, 3.09:1 apart, so a reader who comes back each day sees which ones
+they have opened. No colour but the three hues and the neutrals is set, and the
+test holds that too.
 
 **The README card.** The query service draws each repository's README card in
 copies of this look (AndrewGodlewsky/rising-repos-api, `src/card.rs` and
