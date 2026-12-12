@@ -627,3 +627,40 @@ class TheBiggestDay(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheActivity(Boards):
+    """AndrewGodlewsky/RisingRepos#405: an opened row's calendar of its last 30 days of activity, which the build
+    carries in history.json so that the board page itself carries none of it."""
+
+    def test_a_row_carries_its_five_arrays_in_order(self):
+        self.build_pages()
+        read = self.newest_rows()[0]["activity"]
+        names = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
+        self.assertEqual(self.history()["rows"][0]["act"], [read[name] for name in names])
+
+    def test_a_row_whose_activity_is_null_carries_null(self):
+        self.build_pages()
+        nulls = [n for n, row in enumerate(self.newest_rows()) if row["activity"] is None]
+        self.assertTrue(nulls)
+        for n in nulls:
+            self.assertIn("act", self.history()["rows"][n])
+            self.assertIsNone(self.history()["rows"][n]["act"])
+
+    def test_a_board_file_without_activity_adds_nothing(self):
+        self.drop_row_fields("activity")
+        self.build_pages()
+        history = self.history()
+        self.assertNotIn("activity", history)
+        self.assertFalse([entry for entry in history["rows"] if "act" in entry])
+
+    def test_the_words_name_the_windows_thirty_utc_days_from_its_first_weekday(self):
+        self.build_pages()
+        words = self.history()["activity"]
+        self.assertEqual(words["first"], 5)  # 10 Oct 2026, the first of the 30 days before 9 Nov, is a Saturday
+        self.assertEqual(len(words["days"]), 30)
+        self.assertEqual((words["days"][0], words["days"][-1]), ("Sat 10 Oct", "Sun 8 Nov"))
+        self.assertEqual(
+            [view[0] for view in words["views"][1:]], ["Commits", "PRs merged", "Issues opened", "Issues closed"]
+        )
+        self.assertIn("UTC", words["key"])
