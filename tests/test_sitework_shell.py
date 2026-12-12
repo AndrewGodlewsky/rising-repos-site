@@ -7,12 +7,15 @@ A script that commits, or that needs the code of another commit, works in a temp
 agent's own tree is left as it is. The tests of that make a git repository of their own in a temporary folder.
 """
 
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from sitework import __main__ as entry
 from sitework import shell
 
 
@@ -89,6 +92,16 @@ class ASpentRateLimit(unittest.TestCase):
             shell.gh("issue", "view", "266")
         self.assertEqual(len(str(raised.exception).splitlines()), 1)
         self.assertIn("rate limit", str(raised.exception))
+
+    def test_a_spent_rate_limit_reaches_the_run_as_one_line_from_a_command_that_does_not_catch_it(self):
+        # `sitework check --issue` reads the owner's comments before its first step, in no `try` (#326).
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+            code = entry.main(["sitework", "check", "--issue", "266"])
+        lines = printed.getvalue().strip().splitlines()
+        self.assertEqual(code, 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("rate limit is spent", lines[0])
 
 
 class ATemporaryWorktree(unittest.TestCase):

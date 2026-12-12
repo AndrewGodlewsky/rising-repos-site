@@ -56,10 +56,11 @@ agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
   folder of the run's scratch folder for each stage and agent (#222):
   `sitework ship` merges only from a checkout with nothing uncommitted.
 - `sitework check --issue` and `sitework confirm` take minutes. Start each
-  in the background, its output then `exit $?` in a file, and wait with one
-  `Monitor` until-loop on that line, without looking at the file; stop each
-  waiting task (#370). Run `sitework job` in the foreground, and again while
-  it prints `not finished` (#395).
+  in the background as `<command> > <file> 2>&1; echo "exit $?" >> <file>`,
+  and wait for that last line with one `Monitor` until-loop, its
+  `timeout_ms` above the command's length, without looking at the file; stop
+  each waiting task (#370). Run `sitework job` in the foreground, and again
+  while it prints `not finished` (#395).
 - A command the harness cut short, for low memory or its time limit, or that
   met a spent GitHub rate limit, measured nothing: wait a minute, or for the
   reset its line names (#326), and run it again. This document is the asking
@@ -113,9 +114,8 @@ it has posted its request: start the keeper.
 
 Keep the maker for the run, and send it with SendMessage whatever it has to
 mend: a failed job, a review that asks for changes, a branch behind `main`,
-the keeper's answer. It mends on the branch, submits again, and hands back
-the same things. When it is gone, a fresh one with the same brief reads the
-plan from its comment and the change from the branch.
+the keeper's answer. When it is gone, a fresh one with the same brief reads
+the plan from its comment and the change from the branch.
 
 ## Review
 
