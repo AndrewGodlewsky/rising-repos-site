@@ -166,10 +166,14 @@ class TheWorkflow(unittest.TestCase):
         # runs in.
         self.assertEqual(self.step["shell"], "python3 -I {0}")
 
-    def test_it_has_a_time_limit_and_no_deployment_environment(self):
+    def test_it_has_a_time_limit(self):
         self.assertLessEqual(self.job["timeout-minutes"], 10)
-        self.assertNotIn("environment", self.job)
         self.assertEqual(self.job["runs-on"], "ubuntu-24.04")
+
+    def test_the_webhook_is_held_by_an_environment_that_allows_main_alone(self):
+        # A repository secret reaches a workflow on any branch, and an environment's only the branches it allows
+        # (#347). The alerts environment allows main, and is set in GitHub, not in a file.
+        self.assertEqual(self.job["environment"], "alerts")
 
     def test_the_webhook_reaches_only_the_step_that_posts_through_its_environment(self):
         self.assertEqual(

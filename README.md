@@ -1846,8 +1846,12 @@ Before it, both named the preview.
 
 **What the job can reach, and what it reads.** Its token has no permission
 (`permissions: {}`): it reads nothing from this repository. It holds one
-secret, `DISCORD_WEBHOOK_URL`, in the environment of its one step, and no
-deployment environment's secrets. No pull request starts it. It checks out
+secret, `DISCORD_WEBHOOK_URL`, in the environment of its one step. The secret
+belongs to the `alerts` deployment environment, which GitHub gives only to a
+run on `main`, and not to the repository, whose secrets reach a workflow on any
+branch (#347). No other secret is in that environment. A run started by hand
+from another branch therefore has no webhook, and fails. No pull request starts
+it. It checks out
 nothing and uses no action. All it runs is the script written in the workflow
 file, with the runner image's own `python3 -I`. None of this repository's other
 files, which the daily data push can change, is ever run beside the webhook.
