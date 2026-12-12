@@ -291,8 +291,9 @@ def activity_words(board_day: str) -> dict:
     that the calendar's first week starts with blank days and every day sits under its weekday; `days` names each of
     the 30 days, oldest first; `views` gives the combined view and each measure's button, each as [its label, the
     measure's name for one and for more than one, the sentence that says what its shade means, and what it says when
-    the row has no counts of it]; `key` says what a white box is and that the days are UTC days; `none` is what a row
-    with no reading says; and `table` captions the screen reader's table of the days and names its columns."""
+    the row has no counts of it]; `pick` names the buttons together; `quiet` is what a measure with none on any day
+    says; `key` says what an unshaded box is and that the days are UTC days; `none` is what a row with no
+    reading says; and `list` names the screen reader's list of the days, each with its counts in words."""
     start = date.fromisoformat(board_day) - timedelta(days=ACTIVITY_WINDOW)
     window = [start + timedelta(days=n) for n in range(ACTIVITY_WINDOW)]
     busiest = "against its own busiest day of the 30, so its shades are its own and not another repository's."
@@ -335,11 +336,12 @@ def activity_words(board_day: str) -> dict:
                 issues_off,
             ],
         ],
+        "pick": "Show one measure alone",
         "quiet": "None on any of the 30 days.",
-        "key": f"A white box is a day with none. Days are UTC days, {short_date(window[0].isoformat())} to "
+        "key": f"An unshaded box is a day with none. Days are UTC days, {short_date(window[0].isoformat())} to "
         f"{short_date(window[-1].isoformat())}.",
         "none": "Its activity on GitHub was not read for this board day.",
-        "table": ["Its activity, day by day", "Day", "Commits", "PRs merged", "Issues opened", "Issues closed"],
+        "list": "Its activity, day by day",
     }
 
 

@@ -302,6 +302,75 @@
     return box;
   }
 
+  {# Its activity on GitHub over the 30 UTC days before the board day, as a calendar of small boxes, a week to a line,
+     Monday first, from the board's history.json (AndrewGodlewsky/RisingRepos#405). `act` gives the day's combined level
+     and the four counts, each 30 numbers or null; `words` gives every word, once for the board. With no button
+     pressed each day is shaded by its level, on one scale for every repository; a button shades its measure alone,
+     each day against the row's own busiest day of it, and pressing the pressed button again goes back. A view with no
+     counts, a row not read and a measure GitHub has none of, draws no days and says why, so that it is never read as
+     days with none. A screen reader hears each day's counts in a list, in the words a box's title gives on hover:
+     a list and not a table, so that the opened row's one table stays the boards it was on. #}
+  function activity(act, words) {
+    var box = figureOf("activity", words.title);
+    if (!act) {
+      box.appendChild(make("p", "act-note", words.none));
+      return box;
+    }
+    var views = role(make("div", "segments act-views"), "group");
+    views.setAttribute("aria-label", words.pick);
+    var grid = make("div", "act-days");
+    grid.setAttribute("aria-hidden", "true");
+    words.weekdays.forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
+    for (var blank = 0; blank < words.first; blank++) grid.appendChild(make("span", "blank"));
+    var list = make("ul", "sr");
+    list.setAttribute("aria-label", words.list);
+    var cells = words.days.map(function (day, n) {
+      var said = [];
+      for (var view = 1; view < act.length; view++) {
+        var count = act[view] && act[view][n];
+        if (count === null || count === undefined) continue;
+        said.push(count + " " + words.views[view][count === 1 ? 1 : 2]);
+      }
+      var cell = make("span", "act");
+      cell.title = day + ": " + said.join(", ");
+      grid.appendChild(cell);
+      list.appendChild(make("li", "", cell.title));
+      return cell;
+    });
+    var note = make("p", "act-note");
+    var key = make("p", "act-key");
+    var buttons = [];
+    var shown = 0;
+    function show(view) {
+      shown = view;
+      buttons.forEach(function (button, n) { button.setAttribute("aria-pressed", String(n + 1 === view)); });
+      var counts = act[view];
+      var none = counts === null || counts[0] === null;
+      var high = none || !view ? 4 : Math.max.apply(null, counts);
+      grid.hidden = key.hidden = none;
+      note.hidden = !none && high > 0;
+      note.textContent = none ? words.views[view][4] : words.quiet;
+      key.textContent = words.views[view][3] + " " + words.key;
+      if (none) return;
+      cells.forEach(function (cell, n) {
+        var count = counts[n];
+        cell.className = "act a-" + (!view ? count : count ? Math.ceil(4 * count / high) : 0);
+      });
+    }
+    words.views.slice(1).forEach(function (view, n) {
+      var button = make("button", "", view[0]);
+      button.type = "button";
+      button.addEventListener("click", function () { show(shown === n + 1 ? 0 : n + 1); });
+      buttons.push(button);
+      views.appendChild(button);
+    });
+    {# Its level has no days when GitHub gave no count of any measure, so the list would name 30 days and no counts. #}
+    list.hidden = act[0] === null || act[0][0] === null;
+    [views, grid, note, key, list].forEach(function (part) { box.appendChild(part); });
+    show(0);
+    return box;
+  }
+
   function draw(row, data, opened, summary) {
     var entry = data.rows[row.index];
     var days = data.days, dates = data.dates;
@@ -334,6 +403,7 @@
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
+    if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, data.activity));
     if (summary) opened.appendChild(brief(summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
