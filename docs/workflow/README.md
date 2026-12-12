@@ -106,11 +106,10 @@ issue's number, the checkout's folder on the feature's branch,
 [its brief](maker.md), this document's "What the run trusts" and "For every
 stage", and none of your own reasoning. It shapes and grades the idea and
 posts the plan, then builds, checks, and opens the pull request (#287). It
-hands back the verdict, the plan's address, the pull request's number, the
-branch's head, the check's last lines, and its file of faults. For Needs
-data and Needs the owner it hands back the stop's words instead: stop the
-issue with `sitework stop`, as its brief's "The verdict" has it. For Needs
-the keeper it has posted its request: start the keeper.
+hands back what its brief's "What you were handed" names, and for Needs data
+and Needs the owner the stop's file, which you post as "Stopping for the
+owner" has it. For Needs the keeper it has posted its request: start the
+keeper.
 
 Keep the maker for the run, and send it with SendMessage whatever it has to
 mend: a failed job, a review that asks for changes, a branch behind `main`,
@@ -340,13 +339,16 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 
 To stop, push the work. Write one file whose first lines say what is asked
 of the owner, and after the keeper, that it refused, answered `owner`, or
-reached the fifth round, and why, with a link to its answer. Then the
-stage, what was seen, what was tried, and what the run would choose. A stop
-reverts nothing: the work stays where it is, live or on its branch.
+reached the fifth round, and why, with a link to its answer. Then the stage,
+what was seen, what was tried, and what the run would choose. The run posts
+every stop, and the maker none (#449). A stop reverts nothing: the work
+stays where it is, live or on its branch.
 `sitework stop <issue> --stage <stage> --file <file>` posts it, swaps
 `in-progress` for `needs-owner`, takes the owner off the issue, and sets it
-back to Backlog. Go on to the look back, and end the run there. The issue's
-comment and label are the notice, and no message is sent (#53).
+back to Backlog. For Needs data, `--data <its number> --field <the field>`
+takes the place of `--stage`, and `blocked-on-data` of `needs-owner`. Go on
+to the look back, and end the run there. The issue's comment and label are
+the notice, and no message is sent (#53).
 
 The owner answers on the issue and removes `needs-owner`, and the next run
 carries on from the stage that stopped. An answered stop at Shape goes to a

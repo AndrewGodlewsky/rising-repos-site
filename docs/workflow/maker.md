@@ -15,11 +15,11 @@ stage.
 Hand back, and no more: the verdict, the plan's address, the pull request's
 number, the branch's head, the last lines `sitework check` printed, and your
 file of the workflow's faults. For Needs data or Needs the owner, hand back
-the stop's words in place of the pull request. For Needs the keeper, ask it
-first, as "The verdict" says. When the run sends you a failed job, a review
-that asks for changes, a branch behind `main`, or the keeper's answer, carry
-it out on the branch, run `sitework submit <issue>` again, and hand back the
-same things.
+the stop's file ([README.md](README.md), "Stopping for the owner") in place
+of the pull request. For Needs the keeper, ask it first, as "The verdict"
+says. When the run sends you a failed job, a review that asks for changes, a
+branch behind `main`, or the keeper's answer, carry it out on the branch,
+run `sitework submit <issue>` again, and hand back the same things.
 
 ## Before any code
 
@@ -221,9 +221,8 @@ For the rows of "How each is proven":
 - **Needs data.** A figure is not in the data the site receives. File an
   issue in RisingRepos that says what the page needs to show, which field
   would carry it, and which issue here waits on it, and hand back its number
-  and the field's exact key. The run stops the issue with
-  `sitework stop <issue> --data <its number> --field <the field> --file <file>`,
-  which refuses a key the daily schema and the newest board already hold.
+  and the field's exact key, which the daily schema and the newest board do
+  not hold yet.
 - **Needs the keeper.** The change does not fit a number of `limits.json`,
   though you tried at least once to fit it on the branch, and measured the
   try. Write the request as [README.md](README.md), "The keeper", has it,
@@ -232,9 +231,8 @@ For the rows of "How each is proven":
   grant into `limits.json` as "The keeper" says, edit the plan's Verdict to
   Go with the answer named under Budget, and build on. After `try`, measure
   each way it named on the branch, revise the plan, and ask again.
-- **Needs the owner**, when any of these is so. The run stops the issue with
-  `sitework stop <issue> --stage shape --file <file>` before any code, or
-  `--stage build` once there is code.
+- **Needs the owner**, at Shape before any code or at Build once there is
+  code, when any of these is so.
   - The idea is already true, or no longer applies.
   - It cannot meet a standard, or it goes against a decision record.
   - It needs something the idea does not show.

@@ -39,8 +39,9 @@
        the New mark with it, and a search for "new" would then show every new row. #}
     var name = row.querySelector(".re a").textContent.trim();
     {# Its multiple, for the "Biggest multiple first" order (#445): the one its own-pace cell shows, as the build wrote
-       it in data-m, "629×" or "1,286×", so the order is the one a reader reads. A row that shows none, as one under
-       formula 2's floor, reads as -Infinity, so it sorts after every row that shows one. #}
+       it in data-m, "629×" or "1,286×", so the order is the one a reader reads. One below 0 is written with the true
+       minus, which becomes the hyphen first, as a gain's does, so that it sorts below 0 (#455). A row that shows none,
+       as one under formula 2's floor, reads as -Infinity, so it sorts after every row that shows one. #}
     var pace = row.querySelector("td.pc");
     var multiple = pace && pace.getAttribute("data-m");
     return {
@@ -55,7 +56,7 @@
       stars: stars,
       daily: isNaN(parsed) ? -Infinity : parsed,
       often: Number(row.getAttribute("data-o")) || 0,
-      multiple: multiple ? parseFloat(multiple.replace(/,/g, "")) : -Infinity,
+      multiple: multiple ? parseFloat(multiple.replace(/,/g, "").replace("−", "-")) : -Infinity,
       fresh: !!row.querySelector(".re .new")
     };
   }

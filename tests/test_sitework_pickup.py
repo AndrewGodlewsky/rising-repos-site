@@ -144,6 +144,7 @@ class PickupTest(unittest.TestCase):
             ],
             "gh pr list": [pull(31, "agent/212-agent-instructions", "MERGED")],
             "git ls-remote --heads origin agent/*": "",
+            "git rev-list --count origin/main..origin/": "0",
             "git worktree list --porcelain": worktree("/work/site", "main"),
             "gh issue edit": "",
             "gh issue comment": "https://github.com/the-owner/the-site/issues/27#issuecomment-7099",
@@ -216,6 +217,32 @@ class IsTheSiteHealthy(PickupTest):
         self.assertEqual(list(printed), ["why"])
         self.assertIn("actions/runs/61", printed["why"])
         self.assertEqual(self.shell.changes(), [])
+
+    def test_a_wait_on_the_deploy_says_the_site_eval_follows_it(self):
+        self.answers[DEPLOYS] = [run(139, conclusion="")]
+        _, printed = self.run_command()
+        self.assertIn("actions/runs/139", printed["why"])
+        self.assertIn("site eval follows it", printed["why"])
+
+    def test_a_wait_on_the_site_eval_names_both_the_deploy_it_follows_and_the_eval(self):
+        self.answers[EVALS] = [run(61, conclusion="", made="23:32:26", done="23:32:26")]
+        _, printed = self.run_command()
+        self.assertIn("actions/runs/138", printed["why"])
+        self.assertIn("actions/runs/61", printed["why"])
+
+    def test_pick_up_refuses_while_an_issue_stands_stopped_at_confirm_and_names_it(self):
+        # The owner's tests can fail on the live site for a fault already on main, which the deploy and its eval do
+        # not see, and a feature built on that site could only stop at Confirm again (#455).
+        self.label(29, "site-idea", "approved", "needs-owner")
+        stop = said("Site workflow: stopped\n\nStage: confirm\n\nThe owner's tests fail on the live site.", number=2)
+        self.answers[COMMENTS % 29] = [said("Site workflow: picked up\n\nBranch: agent/29-baseline-chart"), stop]
+        for asked in (["--claim"], ["--claim", "--issue", "27"]):
+            with self.subTest(asked=asked):
+                code, printed = self.run_command(*asked)
+                self.assertEqual((code, list(printed)), (4, ["why"]))
+                self.assertIn("#29", printed["why"])
+                self.assertIn(stop["html_url"], printed["why"])
+                self.assertEqual(self.shell.changes(), [])
 
 
 class IsARunStillAtWork(PickupTest):
@@ -372,6 +399,17 @@ class IsSomethingInFlight(PickupTest):
         ]
         code, _ = self.run_command()
         self.assertEqual(code, 4)
+
+    def test_a_claim_with_nothing_behind_it_is_said_so(self):
+        # A run claimed it and left no plan, no stop, and no commit, so there is nothing of it to carry on (#449).
+        self.answers["orca worktree ps --json"] = orca("/work/Site-Feature", "done")
+        _, printed = self.run_command()
+        self.assertEqual(printed["take_up"], "resume")
+        self.assertIn("left no plan, no stop, and no commit", printed["why"])
+        self.assertIn(self.answers[COMMENTS % 28][0]["html_url"], printed["why"])
+        self.answers["git rev-list --count origin/main..origin/agent/28-latest-jump"] = "2"
+        _, printed = self.run_command()
+        self.assertNotIn("left no plan", printed["why"])
 
     def test_an_issue_in_progress_with_no_worktree_on_its_branch_is_taken_up_again(self):
         self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
@@ -888,6 +926,15 @@ class ANamedIdea(PickupTest):
         one["author"]["login"] = "a-stranger"
         code, printed = self.run_command("--claim", "--issue", "29")
         self.assertEqual((code, list(printed)), (1, ["why"]))
+        self.assertEqual(self.shell.changes(), [])
+
+    def test_an_answered_stop_named_with_issue_is_told_to_use_the_plain_claim(self):
+        # The route of --issue takes only an idea nothing has been done on, and an answered stop is the plain
+        # route's (#359).
+        self.answers[COMMENTS % 29] = HasAStoppedIssueBeenAnswered.STOPPED
+        code, printed = self.run_command("--claim", "--issue", "29")
+        self.assertEqual((code, list(printed)), (1, ["why"]))
+        self.assertIn("the plain `sitework pickup --claim`", printed["why"])
         self.assertEqual(self.shell.changes(), [])
 
     def test_a_named_idea_is_refused_while_another_issue_is_in_flight(self):
