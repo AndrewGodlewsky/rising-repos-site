@@ -173,6 +173,17 @@ class History:
             if github_id in self.by_id[at]
         ]
 
+    def listed_as(self, number: int, row: dict) -> dict[str, str]:
+        """Each board older than the one at `number` that listed `row`'s repository under another name, by its board
+        day, with that name: what an opened row's links to those board days name it by in `?open=`, which a board
+        matches against its own rows, in any case (#462)."""
+        github_id, name = row["github_id"], row["full_name"].lower()
+        return {
+            self.boards[at]["board_day"]: self.by_id[at][github_id]["full_name"]
+            for at in range(number + 1, len(self.boards))
+            if github_id in self.by_id[at] and self.by_id[at][github_id]["full_name"].lower() != name
+        }
+
     def known(self, number: int) -> bool:
         """Whether what is new on the board at `number` can be told: there is a board before it, and it is
         comparable."""
@@ -379,7 +390,9 @@ def history_file(
     alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
     none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
-    A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309)."""
+    A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
+    A row whose repository an earlier board listed under another name gives `named`, each such board day with that
+    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462)."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
@@ -419,6 +432,9 @@ def history_file(
         if older:
             best = min([rank for _, rank in older] + [seen[1] for seen in on])
             entry["before"] = before_words(older, days[0], best)
+        named = history.listed_as(number, row)
+        if named:
+            entry["named"] = named
         if "score" in row:
             entry["sum"] = formula.why(row)["detail"]
             entry["pace"], entry["said"] = formula.drawing_words(row)

@@ -645,7 +645,14 @@ where `site-data/summaries/` holds one for the repository, its README summary
 (AndrewGodlewsky/RisingRepos#374, AndrewGodlewsky/RisingRepos#387); its last 30
 board days, each a link to that board, carrying its rank there; and a table of
 the boards it was on among those, which its caption says: "The boards it was
-on, of the last 30", or fewer on the site's first board days.
+on, of the last 30", or fewer on the site's first board days. Each board day
+of the strip and the table, and each that "Show all earlier boards" lists,
+links to its board with the repository's row opened by `?open=`, under the
+name that board listed it by, so the board brings the row into view (#462). A
+repository renamed since is listed on its earlier boards by its earlier name,
+so `history.json` gives, in `named`, each board day that listed it under
+another name, older than the 30 as well: the query service's history, which
+"Show all earlier boards" reads, gives a board day and a rank and no name.
 Under formula 3 the dashed line ends as far under the board day's count as
 the row's stars above its own trend, so that the shading's height there is
 the file's `excess`: it starts from the count its recent days start from, or,
