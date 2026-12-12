@@ -202,12 +202,12 @@ For the rows of "How each is proven":
 - A criterion can be sharpened, split, and added to, and is never dropped
   or weakened.
 - A criterion that keeps something as it was, that something new is absent,
-  or that holds what is already so, has a test of its own like any other,
-  not folded into the test of something new, and its row begins
-  `stays the same:`. Its test passes on the commit before, where every other
-  new test fails, and `sitework new-tests` holds it to that (#52). Mark it
-  so only after its test, as written, was run on the commit before and
-  passed on the board it builds itself (#109).
+  or that holds what is already so, has a row that begins `stays the same:`.
+  When a test already there fails once the criterion's condition is taken
+  away, the row names it, and no new one is written (#311). Else it names a
+  test of its own, not folded into another, that passes on the commit
+  before, as `sitework new-tests` holds (#52). Mark it so only once that
+  test, as written, passed there on the board it builds itself (#109).
 - A test that is only renamed, since the change made its old name untrue,
   is read as new, and is held by a `stays the same:` row of its own whose
   criterion says what the test keeps (#222).
