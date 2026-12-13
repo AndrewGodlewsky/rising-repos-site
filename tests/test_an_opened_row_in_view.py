@@ -169,6 +169,21 @@ class TheOpenedRowInView(BuildTest):
                 self.assertEqual(page.evaluate("scrolls"), [])
                 self.assertEqual(opened["scrollY"], 0)
 
+    def test_a_row_opened_a_second_time_is_brought_into_view_as_the_first_opening_is(self):
+        """A row whose detail is drawn already opens at once, by another way through the script than its first
+        opening, and is brought into view the same (#373). It is opened, closed by a click in the page, as the test
+        of closing a row has it, set again at the foot of the window, and opened once more."""
+        for cards in (False, True):
+            with self.subTest(cards=cards):
+                page = self.board(cards=cards)
+                n = self.place(page)
+                self.open(page, n)
+                row = page.locator(ROWS).nth(n)
+                row.locator("td.wy summary").evaluate("part => part.click()")
+                row.locator("td.wy details:not([open])").wait_for(state="attached")
+                page.evaluate(SETTLE)
+                self.assertRestsUnderTheTop(page)
+
     def test_under_reduced_motion_the_page_moves_to_an_opened_row_in_a_single_scroll(self):
         for cards in (False, True):
             with self.subTest(cards=cards):
