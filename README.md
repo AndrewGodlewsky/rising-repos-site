@@ -187,17 +187,17 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
-  `--noindex`, on `site-data/`: the root is 166,804 bytes, the heaviest board
-  day is 169,656 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,194 bytes, History 95,586, Baseline 97,425,
+  `--noindex`, on `site-data/`: the root is 169,878 bytes, the heaviest board
+  day is 172,730 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,216 bytes, History 95,586, Baseline 97,425,
   Languages 65,331, Search 62,798, How it works 71,312, For agents 51,758, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each far under it. The root's script is 44,598 bytes, and the largest
-  `history.json`, the board of 22 October 2026's, 672,123. On the board the size
+  50,481, each far under it. The root's script is 46,800 bytes, and the largest
+  `history.json`, the board of 22 October 2026's, 676,656. On the board the size
   tests make up, 316 made-up rows, each description the longest the contract
   allows (350 characters) and holding characters that escaping lengthens, and
   each row's reason the longest the site writes for a formula 3 row, 53 bytes,
-  the heaviest page is 415,388 bytes, 134,612 under the limit. Those rows are
+  the heaviest page is 415,410 bytes, 134,590 under the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -232,8 +232,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 12 December
-  2026 it came to 57,885 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 97,115 under the budget, and the real root came to 58,710 bytes.
+  2026 it came to 58,639 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 96,361 under the budget, and the real root came to 59,474 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -645,7 +645,8 @@ file's `activity`, as a calendar a week to a line, Monday first, each day
 shaded by `level`, the file's one scale for every repository, and four
 buttons that show its commits, pull requests merged, issues opened, or issues
 closed alone, shaded against its own busiest day of that one, with a list of
-each day's counts for a screen reader; a row whose activity was not read, or a
+each day's counts for a screen reader, in words the build writes as the row's
+`act_said`, which a box's title gives too; a row whose activity was not read, or a
 measure GitHub gave no counts for, says so and draws no days, never a quiet
 month (AndrewGodlewsky/RisingRepos#405); where `site-data/summaries/` holds
 one for the repository, its README summary
@@ -1406,14 +1407,16 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `0a914e21a61de4c3adaef7f7ad0a2616afb9201f`, whose schema
+RisingRepos commit `a1d0114c4a06ce5cb82995e443ceac8439c83b95`, whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking
 lacked. It also carries the fields added for the redesign (above),
 formula 3's pace for size and forks gained, and the canonical two-level
 taxonomy and monthly repository summary schemas and examples
-(AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382). Both its
+(AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382), and each
+row's activity on GitHub with each day's level
+(AndrewGodlewsky/RisingRepos#405). Both its
 board days were ranked by formula 3. Its newest board is held and its
 older one empty, so the tests render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
