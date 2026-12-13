@@ -187,18 +187,19 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
-  `--noindex`, on `site-data/`: the root is 169,907 bytes, the heaviest board
-  day is 172,759 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,216 bytes, History 95,706, Baseline 97,425,
-  Languages 65,331, Search 62,798, How it works 71,312, For agents 51,758, the
+  2026 (#184). Measured by `sitework weigh` on 13 December 2026, without
+  `--noindex`, on `site-data/`: the root is 178,967 bytes, the heaviest board
+  day is 186,476 bytes, the heaviest continuation page
+  (`/days/2026-10-19/more/`) is 468,497 bytes, History 95,964, Baseline 99,756,
+  Languages 65,448, Search 62,798, How it works 71,312, For agents 51,884, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each far under it. The root's script is 46,829 bytes, and the largest
+  50,481, each under it. The root's script is 47,126 bytes, and the largest
   `history.json`, the board of 22 October 2026's, 676,656. On the board the size
   tests make up, 316 made-up rows, each description the longest the contract
-  allows (350 characters) and holding characters that escaping lengthens, and
-  each row's reason the longest the site writes for a formula 3 row, 53 bytes,
-  the heaviest page is 415,410 bytes, 134,590 under the limit. Those rows are
+  allows (350 characters) and holding characters that escaping lengthens, each
+  row's reason the longest the site writes for a formula 3 row, 53 bytes, and
+  each star history the one whose line is the longest a row draws, the heaviest
+  page is 525,973 bytes, 24,027 under the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -232,13 +233,14 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 12 December
-  2026 it came to 58,640 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 96,360 under the budget, and the real root came to 59,476 bytes.
+  zlib that packed them, so a change measures it there (#120). On 13 December
+  2026 it came to 60,191 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 94,809 under the budget, and the real root came to 60,277 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
-  than a real description's words, so the test errs on the heavy side. Its
+  than a real description's words, so the test errs on the heavy side, and a
+  star history that varies as the published rows' do. Its
   numbers are drawn to the spread of formula 3's rows to 29 November 2026,
   which `typical_numbers` in the test gives. The count is formula 2's longest
   board so far, 475 rows, raised by half for boards still to come
