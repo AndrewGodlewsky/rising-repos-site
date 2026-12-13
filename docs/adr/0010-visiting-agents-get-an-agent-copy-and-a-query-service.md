@@ -12,7 +12,9 @@ says: no page depends on the service to render, and static pages may
 progressively enhance through the same-origin `/api/` endpoints on explicit
 reader interaction (such as submitting a search on `/search/` or expanding
 earlier boards inside an opened row), sending zero `/api/` requests on initial
-load (#242).
+load (#242) but one: the Search page sends one on load when its address
+already holds a search, since a search that was shared or kept as a bookmark
+is run when it is opened (#425, #337).
 
 ## Status
 
