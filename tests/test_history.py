@@ -638,7 +638,7 @@ class TheBiggestDay(unittest.TestCase):
 
 
 class TheActivity(Boards):
-    """AndrewGodlewsky/RisingRepos#405: an opened row's calendar of its last 30 days of activity, which the build
+    """AndrewGodlewsky/RisingRepos#405: an opened row's activity calendar of its last 30 days, which the build
     carries in history.json so that the board page itself carries none of it."""
 
     def test_a_row_carries_its_five_arrays_in_order(self):

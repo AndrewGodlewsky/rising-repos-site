@@ -1,14 +1,14 @@
-"""An opened row's calendar of its last 30 days of activity on GitHub (AndrewGodlewsky/RisingRepos#405).
+"""An opened row's activity calendar: its last 30 days of activity on GitHub (AndrewGodlewsky/RisingRepos#405).
 
-A row opened on a board, as a row of the list or as a card, shows its activity over the 30 UTC days before the board
-day as a calendar of small boxes, a week to a line, Monday first. With no button pressed each day is shaded by its
+A row opened on a board, as a row of the list or as a card, shows its activity over the 30 UTC days before the board day
+as an activity calendar of small boxes, a week to a line, Monday first. Until a button is chosen, a day's shade is its
 combined level, on one scale for every repository; each of four buttons shows one measure alone, shaded against the
-row's own busiest day of it, and pressing the pressed button again goes back to the combined view. A row whose
-activity was not read says so and draws no boxes, and a measure with no counts says so when its button is pressed:
-neither is ever drawn as a quiet day.
+row's own busiest day of it, and a second press of the same button returns to the combined view. A row whose activity
+was not read says so and draws no boxes, and a measure with no counts says so once its button is chosen: neither is ever
+drawn as a quiet day.
 
-The calendar is drawn by the page's script from the board day's history.json, so these open a row in the Chrome the
-machine already has, through Playwright, as tests/test_the_opened_drawing.py does, and hand the page a made-up `act`
+The activity calendar is drawn by the page's script from the board day's history.json, so these open a row in the Chrome
+the machine already has, through Playwright, as tests/test_the_opened_drawing.py does, and hand the page a made-up `act`
 for the newest board's first row, so that each case holds the very counts it needs, with made-up words for its days,
 which the build writes and the script only places (tests/test_history.py words them).
 """
@@ -81,7 +81,7 @@ class TheCalendar(BuildTest):
 
     def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False):
         """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
-        card; the page, the calendar's figure, and the file's words."""
+        card; the page, the activity calendar's figure, and the file's words."""
         words = {}
 
         def hand_over(route) -> None:
@@ -169,7 +169,7 @@ class TheCalendar(BuildTest):
         self.assertEqual((seen["said"], seen["titles"]), (SAID, SAID))
         self.assertEqual(seen["tables"], 0)
 
-    def test_an_opened_card_holds_the_calendar_and_a_phone_scrolls_no_wider_than_its_screen(self):
+    def test_an_opened_card_holds_the_activity_calendar_and_a_phone_scrolls_no_wider_than_its_screen(self):
         for width, cards in ((DESKTOP, True), (PHONE, False), (PHONE, True)):
             with self.subTest(width=width, cards=cards):
                 page, figure, _ = self.opened(BUSY, said=SAID, width=width, cards=cards)
