@@ -346,6 +346,20 @@ class Close(IssueTest):
         self.run_command("close", "27")
         self.assertEqual([line for line in self.shell.ran if line.startswith("git push")], [])
 
+    def test_a_close_prints_that_it_closed_the_issue_removed_in_progress_and_deleted_the_branch_on_github(self):
+        self.answers["git ls-remote origin refs/heads/agent/27-stop-clipping"] = (
+            f"{40:040x}\trefs/heads/agent/27-stop-clipping"
+        )
+        self.answers["git push origin --delete"] = ""
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0)
+        for line in ("closed #27", "removed in-progress from #27", "deleted the feature's branch on GitHub"):
+            self.assertIn(line, printed)
+
+    def test_a_close_prints_that_github_no_longer_had_the_branch_when_it_is_already_gone(self):
+        _, printed = self.run_command("close", "27")
+        self.assertIn("GitHub no longer had the feature's branch", printed)
+
     def test_a_close_refuses_an_issue_whose_pull_request_has_not_merged_and_changes_nothing(self):
         self.answers["gh pr list --state merged"] = [pull(38, "agent/2-other")]
         code, printed = self.run_command("close", "27")

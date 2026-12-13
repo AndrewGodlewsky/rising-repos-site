@@ -284,6 +284,18 @@ class TheSearchPagesMenus(BuildTest):
                         self.assertEqual(look["height"], "38px", menu)
                         self.assertEqual(look, board, menu)
 
+    def test_a_menus_edge_fades_under_the_pointer_as_the_search_boxs_beside_it_does(self):
+        page = self.search_page(1440, 900)
+        box = page.evaluate(LOOK_OF, ["#archive-q", ["transitionProperty", "transitionDuration"]])
+        fades = dict(zip(box["transitionProperty"].split(", "), box["transitionDuration"].split(", "), strict=True))
+        self.assertIn("border-color", fades)
+        for menu in ("#archive-lang", "#archive-since"):
+            look = page.evaluate(LOOK_OF, [menu, ["transitionProperty", "transitionDuration"]])
+            menu_fades = dict(
+                zip(look["transitionProperty"].split(", "), look["transitionDuration"].split(", "), strict=True)
+            )
+            self.assertEqual(menu_fades.get("border-color"), fades["border-color"], menu)
+
     def test_on_a_phone_the_two_menus_share_one_row_and_the_search_button_is_full_width_under_them(self):
         for width, height in ((360, 780), (390, 844), (430, 932)):
             with self.subTest(width=width):
