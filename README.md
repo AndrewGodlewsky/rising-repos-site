@@ -533,27 +533,27 @@ may have been kept off, and About this board says so. `History` in
 `sitebuild/__init__.py` works it out at build time by comparing lists: the
 site computes no score and no rank.
 
-**A row.** On a phone a row is stacked: the rank and the name on the first
-line; the description at the row's full width, cut to one line; then the day's
-gain with "on the day" after it, the line of its stars, and the total stars
-at the right; and the chevron under the rank. From 768 px up a row has five
-columns, under headings that stay in view under the day bar: the rank, 48 px;
-the name with the description under it; the day's gain, 112 px; its stars
-over the last 30 days, 120 px; and the total stars, 96 px. The top three ranks are set on the accent,
-the top ten in it, and the rest in `--text-3`. A New repository has an amber
-"New" after its name. With "Most often in 14 boards" chosen, the count that
-order sorts by follows, "on 8 of 14 boards", set as the New mark is but
-neutral: in `--text-2` inside a 1 px `--line-strong` line, with no fill, so
-that it does not read as New's amber. On the site's first 13 board days it says
-how many boards there were, "on 3 of 5 boards". The script makes it, so a page
-with scripts off has none (#186). The owner and the name are one run of text,
+**A row.** On a phone a row is stacked: the rank and the name on the first line;
+the description at the row's full width, cut to one line; then the day's gain
+with "on the day" after it, the line of its stars, and the total stars at the
+right; and the chevron under the rank. From 768 px up a row has five columns,
+under headings that stay in view under the day bar: the rank, 48 px; the name
+with the description under it; the day's gain, 112 px; its stars over the last
+30 days, 120 px; and the total stars, 96 px. The top three ranks are set on the
+accent, the top ten in it, and the rest in `--text-3`. A New repository has an
+amber "New" after its name. With "Most often in 14 boards" chosen, the count
+that order sorts by follows, "on 8 of 14 boards", set as the New mark is but
+neutral: in `--text-2` inside a 1 px `--line-strong` line, with no fill, so that
+it does not read as New's amber. On the site's first 13 board days it says how
+many boards there were, "on 3 of 5 boards". The script makes it, so a page with
+scripts off has none (#186). The owner and the name are one run of text,
 `owner/name`, so that a search of the page finds a row by it. The table, its
 rows, and its cells name their roles (`role="table"`, `row`, `columnheader`,
 `rowheader`, and `cell`), because some browsers stop telling assistive
 technology that a table is one once its parts' display changes, as a stacked
-row's does, and every cell keeps its column's heading, the description's and
-the reason's for a screen reader only. A file older than the rows' numbers
-gives no row a reason, and the board then shows the language in their place.
+row's does, and every cell keeps its column's heading, the description's and the
+reason's for a screen reader only. A file older than the rows' numbers gives no
+row a reason, and the board then shows the language in their place.
 
 The day's gain is `gained_1_day`, signed: "+147" in the accent, "0" in
 `--text-2`, "−600" for a loss in `--loss`, with the true minus, which the
@@ -831,41 +831,40 @@ the table and each of its parts names its role, as the board's do. From
 board with rows between the list and the cards (#227). On a phone it is at the
 right-hand end of All and New's line, above the star bands, rather than on a
 line of its own under the menus, which pushed the board down by a line: the
-stylesheet draws the bands and the menus after it there, and the keyboard and
-a screen reader still meet it after the menus, in the markup's order (#270).
-The cards are the same rows, each
-drawn as a box in a grid. The owner chose this design, design A, from three
-prototypes, kept in `docs/research/2026-11-28-card-view-prototype/` on the
-branch `prototype/card-view`, for two reasons: a grid is easier to look across
-and choose from on a wide screen than a long, dense list, and it is the view
-that readers of other trending sites expect. The list stays the first view,
-and the board with scripts off. As many cards lie to a line as fit at 280 px or
-wider, 16 px apart: three in the site's column of 1,200 px, two at a 768 px
-window, and one on a phone. A card is a box in the flow of the page, as an
-opened row is: `--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px
-inside. It holds its row's own cells, and no other, from top to bottom: the
-rank as a chip that reads "#1", the top three on the accent as in the list,
-the top ten in it, and the rest in the third ink, each but the top three's on
-the raised surface, with the row's language at the right of that line, from
-its `data-l`, and the chevron at the card's top right; the name, with its New
-mark, and in the "Most often" order its count; the description, cut to three
-lines; and under a rule, the day's gain with "on the day" after it, the
-line of its stars, and the total stars with "stars" after them, since the
-column headings are kept for a screen reader alone. A board whose file
-predates the rows' numbers has no chevron, gain, or line of its stars, and its card holds
-the rank, the name, the description, the language, and the stars. The cards of
-a line are of one height, so their lines of figures line up. A click on a card,
-or on its chevron, opens it as a row opens, and the opened card takes the whole
-width of the grid, with its edge in the accent. What it opens fills the card's
-inside, as its line of figures does, where an opened row's detail in the list
-stops at 960 px, under the Repository column: its facts keep their 280 px, and
-its drawings take the rest, about 140 px more than in the list at a 1440 px
-window (#386). Its table of the boards it was on is laid out as in
-the list, at every width: the cards' rules reach the board's own headings,
-body, and rows, and not those of a table inside an opened card (#266). The
-cards before it keep their places, which can leave the end of the line above it
-empty, and those after it follow on below. The filters, the order, and the
-search act on the cards as they do on the list.
+stylesheet draws the bands and the menus after it there, and the keyboard and a
+screen reader still meet it after the menus, in the markup's order (#270). The
+cards are the same rows, each drawn as a box in a grid. The owner chose this
+design, design A, from three prototypes, kept in
+`docs/research/2026-11-28-card-view-prototype/` on the branch
+`prototype/card-view`, for two reasons: a grid is easier to look across and
+choose from on a wide screen than a long, dense list, and it is the view that
+readers of other trending sites expect. The list stays the first view, and the
+board with scripts off. As many cards lie to a line as fit at 280 px or wider,
+16 px apart: three in the site's column of 1,200 px, two at a 768 px window, and
+one on a phone. A card is a box in the flow of the page, as an opened row is:
+`--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px inside. It holds
+its row's own cells, and no other, from top to bottom: the rank as a chip that
+reads "#1", the top three on the accent as in the list, the top ten in it, and
+the rest in the third ink, each but the top three's on the raised surface, with
+the row's language at the right of that line, from its `data-l`, and the chevron
+at the card's top right; the name, with its New mark, and in the "Most often"
+order its count; the description, cut to three lines; and under a rule, the
+day's gain with "on the day" after it, the line of its stars, and the total
+stars with "stars" after them, since the column headings are kept for a screen
+reader alone. A board whose file predates the rows' numbers has no chevron,
+gain, or line of its stars, and its card holds the rank, the name, the
+description, the language, and the stars. The cards of a line are of one height,
+so their lines of figures line up. A click on a card, or on its chevron, opens
+it as a row opens, and the opened card takes the whole width of the grid, with
+its edge in the accent. What it opens fills the card's inside, as its line of
+figures does, where an opened row's detail in the list stops at 960 px, under
+the Repository column: its facts keep their 280 px, and its drawings take the
+rest, about 140 px more than in the list at a 1440 px window (#386). Its table
+of the boards it was on is laid out as in the list, at every width: the cards'
+rules reach the board's own headings, body, and rows, and not those of a table
+inside an opened card (#266). The cards before it keep their places, which can
+leave the end of the line above it empty, and those after it follow on below.
+The filters, the order, and the search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:
 the rows are already grids of named areas, and the stylesheet lays the same
