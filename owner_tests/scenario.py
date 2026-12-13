@@ -82,7 +82,10 @@ def rows_that_open(page: Page) -> Locator:
 
 
 def names(page: Page) -> list[str]:
-    """The name of each row shown, in the order shown."""
+    """The name of each row shown, in the order shown. A long board that is fetching its later rows, for a filter or
+    an order chosen, says it is busy until they are in, and shows only the matches among its first rows till then, so
+    the names are read once it is busy no longer (#479)."""
+    expect(board(page)).not_to_have_attribute("aria-busy", "true", timeout=WAIT)
     return [name.strip() for name in _repository(board(page).get_by_role("rowheader")).all_inner_texts()]
 
 
