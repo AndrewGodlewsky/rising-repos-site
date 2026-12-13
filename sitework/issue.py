@@ -394,11 +394,19 @@ def close(options: argparse.Namespace, text: str) -> int:
     if told:
         print(told)
     print(post(options.issue, "shipped", text))
+    # Each step after the comment says it was done, so that a run reads the close from what it printed and does not
+    # check the issue and the branch by hand (#340). Only a local branch that is left names the branch.
     shell.gh("issue", "close", number)
+    print(f"closed #{number}")
     shell.gh("issue", "edit", number, "--remove-label", rules.IN_PROGRESS)
-    if shell.git("ls-remote", "origin", f"refs/heads/{pull['headRefName']}"):
-        shell.git("push", "origin", "--delete", pull["headRefName"])
-    left = delete_local(pull["headRefName"])
+    print(f"removed {rules.IN_PROGRESS} from #{number}")
+    branch = pull["headRefName"]
+    if shell.git("ls-remote", "origin", f"refs/heads/{branch}"):
+        shell.git("push", "origin", "--delete", branch)
+        print("deleted the feature's branch on GitHub")
+    else:
+        print("GitHub no longer had the feature's branch, so nothing was deleted there")
+    left = delete_local(branch)
     if left:
         print(left)
     return 0
