@@ -302,6 +302,69 @@
     return box;
   }
 
+  {# Its activity on GitHub over the 30 UTC days before the board day, as an activity calendar of small boxes, a week to
+     a line, Monday first, from the board's history.json (AndrewGodlewsky/RisingRepos#405). `act` gives the day's
+     combined level and the four counts, each 30 numbers or 30 nulls, `said` each day in the build's words, and `words`
+     every other word, once for the board. Until a button is chosen, a day's shade is its level, on one scale for every
+     repository; a button shades its measure alone, each day against the row's own busiest day of it, and a second press
+     of the same button returns: one formula, since the level's own scale is 4. A view with no counts, a row not read
+     and a measure GitHub has none of, draws no days and says why, so that it is never read as days with none; a view
+     with none on every day, the combined view of a row that did nothing among them, says that under its days. A screen
+     reader hears each day in a list, in the words a box's title gives on hover: a list and not a table, so that the
+     opened row's one table stays the boards it was on. #}
+  function activity(act, said, words) {
+    var box = figureOf("activity", words.title);
+    if (!act) {
+      box.appendChild(make("p", "act-note", words.none));
+      return box;
+    }
+    var views = role(make("div", "segments act-views"), "group");
+    views.setAttribute("aria-label", words.pick);
+    var grid = make("div", "act-days");
+    grid.setAttribute("aria-hidden", "true");
+    words.weekdays.forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
+    for (var blank = 0; blank < words.first; blank++) grid.appendChild(make("span", "blank"));
+    var list = make("ul", "sr");
+    list.setAttribute("aria-label", words.list);
+    var cells = act[0].map(function (_, n) {
+      var cell = grid.appendChild(make("span", "act"));
+      if (said) {
+        cell.title = said[n];
+        list.appendChild(make("li", "", said[n]));
+      }
+      return cell;
+    });
+    list.hidden = !said;
+    var note = make("p", "act-note");
+    var key = make("p", "act-key");
+    var buttons = [];
+    var shown = 0;
+    function show(view) {
+      shown = view;
+      buttons.forEach(function (button, n) { button.setAttribute("aria-pressed", String(n + 1 === view)); });
+      var counts = act[view];
+      var none = counts[0] === null;
+      var busiest = view ? Math.max.apply(null, counts) : 4;
+      grid.hidden = key.hidden = none;
+      note.hidden = !none && counts.some(Boolean);
+      note.textContent = none ? words.nothing[view] : words.quiet;
+      key.textContent = words.legends[view] + " " + words.key;
+      if (none) return;
+      cells.forEach(function (cell, n) {
+        cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / busiest));
+      });
+    }
+    words.labels.forEach(function (label, n) {
+      var button = views.appendChild(make("button", "", label));
+      button.type = "button";
+      button.addEventListener("click", function () { show(shown === n + 1 ? 0 : n + 1); });
+      buttons.push(button);
+    });
+    [views, grid, note, key, list].forEach(function (part) { box.appendChild(part); });
+    show(0);
+    return box;
+  }
+
   function draw(row, data, opened, summary) {
     var entry = data.rows[row.index];
     var days = data.days, dates = data.dates;
@@ -334,6 +397,7 @@
       opened.classList.add("m");
       opened.appendChild(month(entry.stars, entry.month, entry.best));
     }
+    if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
     if (summary) opened.appendChild(brief(summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that

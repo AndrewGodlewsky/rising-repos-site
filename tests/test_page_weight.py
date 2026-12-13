@@ -134,8 +134,9 @@ def with_redesign_fields(row: dict) -> dict:
     """`row` with the fields that AndrewGodlewsky/RisingRepos#193 to #197 added to a row: the star history of a
     repository that gained its recent pace on each of the 31 days, as far as its stars allow, the gains that history
     gives, a license, and when the repository was created and last pushed to; and its pace for size, which formula 3
-    added (#428), from its count where its recent days start. The page shows the day's gain; the rest is in the board
-    day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
+    added (#428), from its count where its recent days start; and no activity, as a row of a board published before
+    AndrewGodlewsky/RisingRepos#405 read it carries. The page shows the day's gain; the rest is in the board day's
+    history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
     before them."""
     per_day = min(row["recent_stars"] // row["recent_days"], row["stars"] // 31)
     history = [row["stars"] - per_day * (30 - day) for day in range(31)]
@@ -149,6 +150,7 @@ def with_redesign_fields(row: dict) -> dict:
         "gained_7_days": history[30] - history[23],
         "gained_30_days": history[30] - history[0],
         "pace_for_size": row["recent_stars"] / row["recent_days"] / max(history[30 - row["recent_days"]], 1) ** 0.75,
+        "activity": None,
     }
 
 

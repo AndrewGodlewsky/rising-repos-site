@@ -6,6 +6,7 @@ from types import ModuleType
 from typing import NamedTuple
 
 from sitebuild.formatting import (
+    WEEKDAYS,
     day_name,
     figure,
     gain_class,
@@ -16,6 +17,7 @@ from sitebuild.formatting import (
     per_day_class,
     short_date,
     signed,
+    weekday_date,
 )
 from sitebuild.formulas import formula_of
 from sitebuild.paths import INITIAL_ROWS, summary_bucket
@@ -275,6 +277,88 @@ def facts(
     return told
 
 
+ACTIVITY = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
+"""The arrays of a row's `activity` (AndrewGodlewsky/RisingRepos#405), in the order an opened row's `act` gives them:
+the day's combined level, then the four counts."""
+
+ACTIVITY_WINDOW = 30
+"""The days a row's activity covers: the 30 UTC days that end the day before its board day."""
+
+MEASURES = (
+    ("Commits", "commit", "commits", "No commits to count: the repository is empty or has no default branch."),
+    (
+        "PRs merged",
+        "pull request merged",
+        "pull requests merged",
+        "No merged pull requests to count: the repository is empty or has no default branch.",
+    ),
+    ("Issues opened", "issue opened", "issues opened", "No issues to count: the repository has issues turned off."),
+    ("Issues closed", "issue closed", "issues closed", "No issues to count: the repository has issues turned off."),
+)
+"""Each of the four counts of `ACTIVITY` after the level: its button's label, its name for one and for more than one,
+and what its view says when GitHub gave no counts of it."""
+
+
+def activity_words(board_day: str, read: bool) -> dict:
+    """The words of every opened row's activity calendar on the board of `board_day`, once for the board's history.json
+    (AndrewGodlewsky/RisingRepos#405). `title` heads the activity calendar and `none` is what a row with no reading
+    says. On a board where some row was `read`, the rest follows: `first` is the weekday of the window's first day, 0
+    for Monday, so that the activity calendar's first week starts with blank days and every day sits under its weekday;
+    `weekdays` heads its columns; `labels` names the four buttons and `pick` the buttons together; `legends` says what a
+    shade means in the combined view and in each measure's, and `nothing` what each says when the row has no counts of
+    it; `quiet` is what a view with none on any day says; `key` says what an unshaded box is and that the days are UTC
+    days; and `list` names the screen reader's list of the days, which each row's `act_said` words."""
+    words = {
+        "title": "Its activity on GitHub over the last 30 days",
+        "none": "Its activity on GitHub was not read for this board day.",
+    }
+    if not read:
+        return words
+    window = activity_window(board_day)
+    busiest = "against its own busiest day of the 30, so its shades are its own and not another repository's."
+    return words | {
+        "first": date.fromisoformat(window[0]).weekday(),
+        "weekdays": [name[0] for name in WEEKDAYS],
+        "labels": [label for label, _, _, _ in MEASURES],
+        "pick": "Show one measure alone",
+        "legends": [
+            "Each day is shaded by its commits and pull requests merged, with issues opened and closed at half, on one "
+            "scale for every repository.",
+            *(f"Each day is shaded by its {many}, {busiest}" for _, _, many, _ in MEASURES),
+        ],
+        "nothing": ["No counts to shade: GitHub gave none for it.", *(none for _, _, _, none in MEASURES)],
+        "quiet": "None on any of the 30 days.",
+        "key": f"An unshaded box is a day with none. Days are UTC days, {short_date(window[0])} to "
+        f"{short_date(window[-1])}.",
+        "list": "Its activity, day by day",
+    }
+
+
+def activity_window(board_day: str) -> list[str]:
+    """The 30 UTC days a row's activity covers, oldest first: those that end the day before `board_day`."""
+    start = date.fromisoformat(board_day) - timedelta(days=ACTIVITY_WINDOW)
+    return [(start + timedelta(days=n)).isoformat() for n in range(ACTIVITY_WINDOW)]
+
+
+def activity_said(activity: dict, board_day: str) -> list[str] | None:
+    """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
+    GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
+    for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
+    counted = [
+        (name, words) for name, words in zip(ACTIVITY[1:], MEASURES, strict=True) if activity[name][0] is not None
+    ]
+    if not counted:
+        return None
+    return [
+        weekday_date(day)
+        + ": "
+        + ", ".join(
+            f"{activity[name][n]:,} {one if activity[name][n] == 1 else many}" for name, (_, one, many, _) in counted
+        )
+        for n, day in enumerate(activity_window(board_day))
+    ]
+
+
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
     """The words of an opened row's line of its stars over the 31 days `counts` gives, to the board day `day`: [its
     first count and the day of it, its last count and the board day, and the whole of it in a sentence for a screen
@@ -392,7 +476,11 @@ def history_file(
     none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
     A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
     A row whose repository an earlier board listed under another name gives `named`, each such board day with that
-    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462)."""
+    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).
+    From a file that carries it (AndrewGodlewsky/RisingRepos#405), `act` is the row's activity over the 30 days before
+    the board day, its arrays in `ACTIVITY`'s order, or null where it was not read, and `act_said` each day in words,
+    from `activity_said`, where it has a count; the file gives the activity calendar's words once, as `activity`, from
+    `activity_words`; the board page itself carries none of it."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
@@ -448,13 +536,22 @@ def history_file(
                 entry["best"] = best
         if summaries and row["github_id"] in summaries:
             entry["br"] = [summary_bucket(row["github_id"]), str(row["github_id"])]
+        if "activity" in row:
+            activity = row["activity"]
+            entry["act"] = None if activity is None else [activity[name] for name in ACTIVITY]
+            said = None if activity is None else activity_said(activity, days[-1])
+            if said:
+                entry["act_said"] = said
         rows.append(entry)
-    return {
+    made = {
         "formula": formula.VERSION,
         "days": days,
         "dates": [[short_date(day), day_name(day)] for day in days],
         "rows": rows,
     }
+    if any("act" in entry for entry in rows):
+        made["activity"] = activity_words(days[-1], any(entry.get("act") for entry in rows))
+    return made
 
 
 def summary_buckets(summaries: Mapping[int, dict]) -> dict[str, dict[str, dict]]:

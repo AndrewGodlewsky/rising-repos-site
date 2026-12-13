@@ -159,6 +159,22 @@ A repository's star counts day by day, up to the board day. A day with no
 count is a gap, never 0.
 _Avoid_: trend, sparkline
 
+**Activity**:
+A repository's work on GitHub on each of the 30 UTC days before its board
+day: its commits to its default branch, its pull requests merged into it, and
+its issues opened and closed, as RisingRepos read them
+(AndrewGodlewsky/RisingRepos#405). A measure GitHub gave no counts for, such
+as the issues of a repository with issues turned off, is said to have none,
+never drawn as days of 0. An opened row draws it as its activity calendar, a
+week to a line; History's month calendars are another thing.
+_Avoid_: contributions, commits (for the four together), calendar (alone)
+
+**Level**:
+A day's activity on one scale for every repository, 0 to 4, which RisingRepos
+works out from its four counts and an opened row's activity calendar shades
+the day by. The site works out no level of its own.
+_Avoid_: heat, intensity
+
 **Formula version**:
 The number of the formula that ranked a board: a whole number that goes up by
 one when the formula changes.

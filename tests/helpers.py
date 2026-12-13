@@ -33,6 +33,9 @@ a formula 2 row is worded builds from it (#428)."""
 FORMULA_3_FIELDS = ("pace_for_size", "recent_forks")
 """The fields of a row that AndrewGodlewsky/RisingRepos#339 added with formula 3, which formula 2's files lack."""
 
+ACTIVITY_FIELDS = ("activity",)
+"""The field of a row that AndrewGodlewsky/RisingRepos#405 added after formula 3, which formula 2's files lack too."""
+
 WORKFLOWS = ROOT / ".github" / "workflows"
 FULL_SHA = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 SECRET = re.compile(r"\bsecrets\b")
@@ -185,7 +188,7 @@ class BuildTest(unittest.TestCase):
         """Make the copy's board days ones that formula 2 ranked, for a test that writes formula 2's rows into them:
         the daily schema without formula 3's fields, and each board day's file naming formula 2. The rows of a board
         day that site-data/ holds until it is published again with formula 3 are such rows (#428)."""
-        self.drop_row_fields(*FORMULA_3_FIELDS)
+        self.drop_row_fields(*FORMULA_3_FIELDS, *ACTIVITY_FIELDS)
         for path in (self.data / "boards" / "days").glob("*/daily.json"):
             write_json(path, {**read_json(path), "formula_version": 2})
 

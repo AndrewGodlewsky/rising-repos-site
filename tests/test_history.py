@@ -6,6 +6,7 @@ goes by name: a repository whose name, in any case, was on no earlier board is n
 new name and still lists the boards it was on before. The site computes no score and no rank: it compares lists, and
 words each figure as the page's own cells word it."""
 
+import shutil
 import unittest
 
 from helpers import FORMULA_2, BuildTest, read_json, write_json
@@ -634,6 +635,85 @@ class TheBiggestDay(unittest.TestCase):
             biggest_day({"star_history": counts, "gained_1_day": None}, "2026-12-02"),
             [3, "+355 on 5 Nov, its biggest day", sentence],
         )
+
+
+class TheActivity(Boards):
+    """AndrewGodlewsky/RisingRepos#405: an opened row's activity calendar of its last 30 days, which the build
+    carries in history.json so that the board page itself carries none of it."""
+
+    def test_a_row_carries_its_five_arrays_in_order(self):
+        self.build_pages()
+        read = self.newest_rows()[0]["activity"]
+        names = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
+        self.assertEqual(self.history()["rows"][0]["act"], [read[name] for name in names])
+
+    def test_a_row_whose_activity_is_null_carries_null(self):
+        self.build_pages()
+        nulls = [n for n, row in enumerate(self.newest_rows()) if row["activity"] is None]
+        self.assertTrue(nulls)
+        for n in nulls:
+            self.assertIn("act", self.history()["rows"][n])
+            self.assertIsNone(self.history()["rows"][n]["act"])
+            self.assertNotIn("act_said", self.history()["rows"][n])
+
+    def test_each_day_is_worded_by_the_build_with_every_count_github_gave_and_its_thousands_parted(self):
+        """P6 and P12: the build words each day, with each count's thousands parted by a comma and its name for one or
+        for more than one, and leaves out a measure GitHub gave no counts for."""
+        board = read_json(self.board_file())
+        board["rows"][0]["activity"]["commits"][2] = 2144
+        write_json(self.board_file(), board)
+        self.build_pages()
+        rows = self.history()["rows"]
+        self.assertEqual(len(rows[0]["act_said"]), 30)
+        self.assertEqual(
+            rows[0]["act_said"][:3],
+            [
+                "Sat 10 Oct: 0 commits, 0 pull requests merged, 1 issue opened, 0 issues closed",
+                "Sun 11 Oct: 1 commit, 0 pull requests merged, 0 issues opened, 0 issues closed",
+                "Mon 12 Oct: 2,144 commits, 2 pull requests merged, 3 issues opened, 1 issue closed",
+            ],
+        )
+        self.assertEqual(rows[1]["act_said"][0], "Sat 10 Oct: 0 commits, 0 pull requests merged")  # issues turned off
+
+    def test_a_row_with_no_count_of_any_measure_is_not_worded(self):
+        board = read_json(self.board_file())
+        board["rows"][1]["activity"] = {name: [None] * 30 for name in board["rows"][1]["activity"]}
+        write_json(self.board_file(), board)
+        self.build_pages()
+        entry = self.history()["rows"][1]
+        self.assertEqual(entry["act"], [[None] * 30] * 5)
+        self.assertNotIn("act_said", entry)
+
+    def test_the_words_come_with_a_board_whose_rows_carry_activity_and_not_with_one_whose_rows_do_not(self):
+        """A board day published before RisingRepos read activity has no `activity` on its rows: the site reads
+        it, and its history.json gives no row an `act` and the board no words, so that no activity calendar is drawn."""
+        self.build_pages()
+        self.assertIn("activity", self.history())
+        shutil.rmtree(self.out)
+        self.drop_row_fields("activity")
+        self.build_pages()
+        history = self.history()
+        self.assertNotIn("activity", history)
+        self.assertFalse([entry for entry in history["rows"] if "act" in entry])
+
+    def test_a_board_on_which_no_row_was_read_carries_only_the_words_its_rows_say(self):
+        """P4: a board day published again with `activity` null on every row, as each before the stage ran was,
+        carries the activity calendar's title and its note alone, which is all its opened rows draw."""
+        board = read_json(self.board_file())
+        for row in board["rows"]:
+            row["activity"] = None
+        write_json(self.board_file(), board)
+        self.build_pages()
+        self.assertEqual(sorted(self.history()["activity"]), ["none", "title"])
+
+    def test_the_words_name_the_windows_utc_days_from_its_first_weekday_and_each_view(self):
+        self.build_pages()
+        words = self.history()["activity"]
+        self.assertEqual(words["first"], 5)  # 10 Oct 2026, the first of the 30 days before 9 Nov, is a Saturday
+        self.assertEqual(words["weekdays"], ["M", "T", "W", "T", "F", "S", "S"])
+        self.assertEqual(words["labels"], ["Commits", "PRs merged", "Issues opened", "Issues closed"])
+        self.assertEqual((len(words["legends"]), len(words["nothing"])), (5, 5))
+        self.assertIn("UTC days, 10 Oct to 8 Nov", words["key"])
 
 
 if __name__ == "__main__":

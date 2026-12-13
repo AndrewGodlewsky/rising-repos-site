@@ -77,6 +77,12 @@ def short_date(day: str) -> str:
     return f"{value.day} {SHORT_MONTHS[value.month - 1]}"
 
 
+def weekday_date(day: str) -> str:
+    """'2026-11-12' as 'Thu 12 Nov': a day of an opened row's activity calendar
+    (AndrewGodlewsky/RisingRepos#405)."""
+    return f"{WEEKDAYS[date.fromisoformat(day).weekday()][:3]} {short_date(day)}"
+
+
 def day_name(day: str) -> str:
     """A day as an opened row names it: '2026-11-09' as '9 Nov 2026'. The Search page's script words a result's
     board day in this form too, from `SHORT_MONTHS`, since the query service names the day only once the page is

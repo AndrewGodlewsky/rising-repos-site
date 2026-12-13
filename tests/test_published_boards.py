@@ -71,6 +71,13 @@ from sitebuild.agent_copy import BOARD_JSON
 from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
 
+MEASURES = ("commits", "prs_merged", "issues_opened", "issues_closed")
+"""The four counts of a row's activity, in the order its file and its opened row give them
+(AndrewGodlewsky/RisingRepos#405)."""
+
+COUNT = re.compile(r"\d[\d,]*(?= )")
+"""A count as a day's words write it, before the name of what it counts."""
+
 FIGURE = r"(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)(?:\.[0-9]*[1-9])?"
 """A figure as the site writes one, without its sign: its thousands parted by commas, and no 0 at the end of its
 decimal places. "None", "nan", "1e+16", and "12.50" are not figures."""
@@ -953,6 +960,41 @@ class EveryPublishedBoard(unittest.TestCase):
                     if bucket_entry != source:
                         faults.append((row["full_name"], bucket_entry, source))
                 self.assertEqual(faults, [])
+
+    def test_each_opened_rows_activity_words_each_day_with_its_own_counts_and_their_thousands_parted(self):
+        """AndrewGodlewsky/RisingRepos#405, P6 and P12: a row whose file carries its activity is worded by the build,
+        each of its 30 days as that UTC day, oldest first, then each count GitHub gave for it in the file's order, with
+        its thousands parted by commas; a row with no count of any measure is not worded, and a board on which no row
+        was read carries no more of the activity calendar's words than its rows' note. Every board day in site-data/ is
+        tried, whatever its rows' counts."""
+        for board in self.boards:
+            if not board["rows"] or "activity" not in board["rows"][0]:
+                continue
+            history = self.histories[board["board_day"]]
+            first = date.fromisoformat(board["board_day"]) - timedelta(days=30)
+            with self.subTest(history_file(board["board_day"])):
+                faults = []
+                for row, entry in zip(board["rows"], history["rows"], strict=True):
+                    read = row["activity"]
+                    measures = [] if read is None else [read[name] for name in MEASURES if read[name][0] is not None]
+                    said = entry.get("act_said")
+                    if not measures:
+                        if said is not None:
+                            faults.append((row["full_name"], "worded with no count"))
+                        continue
+                    for n, words in enumerate(said or [None] * 30):
+                        day = first + timedelta(days=n)
+                        label = f"{day:%a} {day.day} {day:%b}: "
+                        counts = [measure[n] for measure in measures]
+                        if words is None or not words.startswith(label):
+                            faults.append((row["full_name"], n, words))
+                        elif [int(figure.replace(",", "")) for figure in COUNT.findall(words[len(label) :])] != counts:
+                            faults.append((row["full_name"], n, words, counts))
+                        elif re.search(r"\d{4}", words[len(label) :]):
+                            faults.append((row["full_name"], n, words, "thousands not parted"))
+                if not any(row.get("activity") for row in board["rows"]):
+                    self.assertEqual(sorted(history["activity"]), ["none", "title"])
+                self.assertEqual(faults[:5], [])
 
     def test_each_split_boards_more_rows_json_matches_its_continuation_page_rows(self):
         """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#387): every field in each published board's more-rows.json

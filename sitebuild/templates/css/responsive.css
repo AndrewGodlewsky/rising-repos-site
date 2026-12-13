@@ -39,8 +39,13 @@
   .op .rs { grid-area: reason; }
   .op .fa { grid-area: facts; grid-template-columns: 1fr; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
   .op .drawing { grid-area: drawing; }
-  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts"; grid-template-rows: auto auto 1fr; }
+  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "activity facts"; grid-template-rows: auto auto auto 1fr; }
   .op .month-line { grid-area: month; }
+  {% if filtering %}
+  {# The activity calendar stands under its line of stars, beside the facts (AndrewGodlewsky/RisingRepos#405). #}
+  .op .activity { grid-column: 1; }
+  .op.m .activity { grid-area: activity; }
+  {% endif %}
   .op .brief, .op .run, .op .more-days-wrap, .op .readme { grid-column: 1 / -1; }
   .more-days { display: table; }
   .more-days caption { display: table-caption; }

@@ -1,4 +1,5 @@
-{# Segmented controls, shared by a board's filter bar and How it works's examples. #}
+{# Segmented controls, shared by a board's filter bar, How it works's examples, and the buttons of an opened row's
+   activity calendar, which the pages with a filter bar draw (AndrewGodlewsky/RisingRepos#405). #}
 {% if filtering or template == "how-it-works.html" %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
@@ -250,6 +251,24 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .month-mark + .month-plot { margin-top: 0; }
 .month-line .rule { stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .month-line .best { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+{% if filtering %}
+{# Its activity calendar of the 30 days, a week to a line, Monday first: History's four shades, and an unshaded
+   box with a solid edge for a day with none (AndrewGodlewsky/RisingRepos#405). Its buttons are the filter bar's
+   segments. In forced colours the boxes keep their shades, since a shade is the figure, and each takes the system's
+   edge. Only the pages with a filter bar run the script that draws it. #}
+.act-views { display: inline-flex; margin: 8px 0 12px; }
+.act-days { display: grid; grid-template-columns: repeat(7, 18px); gap: 4px; }
+.act-days .wd { color: var(--text-3); font: 500 11px/18px var(--mono); text-align: center; }
+.act-days .act { width: 18px; height: 18px; border-radius: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.act-days .a-1 { background: var(--shade-1); }
+.act-days .a-2 { background: var(--shade-2); }
+.act-days .a-3 { background: var(--shade-3); }
+.act-days .a-4 { background: var(--shade-4); }
+.act-key, .act-note { margin: 10px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.4; }
+@media (forced-colors: active) {
+  .act-days .act { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
+}
+{% endif %}
 
 {# The running 30 board days: a day on a board is green and carries its rank; a top-ten day is the full green. #}
 .run-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
