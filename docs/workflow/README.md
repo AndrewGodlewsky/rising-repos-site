@@ -108,9 +108,8 @@ issue's number, the checkout's folder on the feature's branch,
 stage", and none of your own reasoning. It shapes and grades the idea and
 posts the plan, then builds, checks, and opens the pull request (#287). It
 hands back what its brief's "What you were handed" lists, and for Needs data
-and Needs the owner the stop's file, which you post as "Stopping for the
-owner" has it. For Needs the keeper it has posted its request: start the
-keeper.
+and Needs the owner the stop's file, posted as "Stopping for the owner" has
+it. For Needs the keeper it has posted its request: start the keeper.
 
 Keep the maker for the run, and send it with SendMessage whatever it has to
 mend: a failed job, a review that asks for changes, a branch behind `main`,
@@ -341,8 +340,7 @@ To stop, push the work. Write one file whose first lines say what is asked
 of the owner, and after the keeper, that it refused, answered `owner`, or
 reached the fifth round, and why, with a link to its answer. Then the stage,
 what was seen, what was tried, and what the run would choose. The run posts
-every stop, and the maker none (#449). A stop reverts nothing: the work
-stays where it is, live or on its branch.
+every stop, and the maker none (#449). A stop reverts nothing.
 `sitework stop <issue> --stage <stage> --file <file>` posts it, swaps
 `in-progress` for `needs-owner`, takes the owner off the issue, and sets it
 back to Backlog. For Needs data, `--data <its number> --field <the field>`
