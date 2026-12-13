@@ -187,12 +187,12 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
-  `--noindex`, on `site-data/`: the root is 166,804 bytes, the heaviest board
-  day is 169,656 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,194 bytes, History 95,586, Baseline 97,425,
+  `--noindex`, on `site-data/`: the root is 166,824 bytes, the heaviest board
+  day is 169,676 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,194 bytes, History 95,706, Baseline 97,425,
   Languages 65,331, Search 62,798, How it works 71,312, For agents 51,758, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each far under it. The root's script is 44,598 bytes, and the largest
+  50,481, each far under it. The root's script is 44,618 bytes, and the largest
   `history.json`, the board of 22 October 2026's, 672,123. On the board the size
   tests make up, 316 made-up rows, each description the longest the contract
   allows (350 characters) and holding characters that escaping lengthens, and
@@ -233,7 +233,7 @@ What every page holds to, each checked by a test in `tests/`:
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 12 December
   2026 it came to 57,885 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 97,115 under the budget, and the real root came to 58,710 bytes.
+  Windows, 97,115 under the budget, and the real root came to 58,712 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
