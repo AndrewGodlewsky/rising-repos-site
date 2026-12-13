@@ -15,18 +15,18 @@ from sitebuild import BOARD
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "cfa9c3cf7445a907568cccf0ea4db089cd9a6a47a15516d310e5ac467561f6c2",
+    "contract/daily.schema.json": "22f8e0c7edefe754de78d87c8b8e4472d0e5f7ae5bced10d7dbdb3f516fad52e",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
     "contract/summaries.schema.json": "18636bb615cfe7db9af8e55556bb2688aaea72730f3a96d2b1d672003e1fb7d8",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
-    "boards/days/2026-11-09/daily.json": "09ea761ec4ae4347fa00e1211cbf28f786fa9f4a5588b829056917b33dbe4763",
+    "boards/days/2026-11-09/daily.json": "559c12aea5bdacbd71fbe41d1e338bb9c4fcca412ac39d1468a115c47bb768fb",
     "boards/days/2026-11-08/daily.json": "535effdb442c29d066a231e73e1fb97a6dc65c998d3dbaccad3b5c6e1d507a99",
     "summaries/taxonomy.json": "06b9579a803f842ff423d9d2dee4760ebf5de59c3ff9a2bc89f3ee18ded26955",
     "summaries/months/2026-11/summaries.json": "39e2dd4b09be69a2c88b92b0d0154db4f533bd2c179b408bf9c318066cc13a4f",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 6eb5a7a5f7f7c25611d3f8ee5041f330d34677fd, which gives a board
+RisingRepos's src/risingrepos/publishing/contract/ at 3809f6fe8fea3defed41def1f4f59c20536d1dde, which gives a board
 the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
 for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
 bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
