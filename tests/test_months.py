@@ -436,6 +436,48 @@ class TheMonthInProgressInABrowser(MonthTest):
         self.assertEqual(tops[0], tops[1])
 
 
+LINES = """line => {
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    return new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size;
+}"""
+"""How many lines a paragraph's text takes in the browser: the count of the heights its pieces of text start at."""
+
+
+class TheLongestMonthInProgressInABrowser(MonthTest):
+    """History in the Chrome the machine already has, with September in progress and alone: its name is the longest
+    of the twelve, so its line under the name is the longest a month in progress has (#439)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome. Its one board day is 15 September, so that September
+        is the newest month and is not over."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        board = {**read_json(shared.board_file(NEWEST)), "board_day": "2026-09-15"}
+        board.update(daily_job_started_at="2026-09-16T00:28:44Z", published_at="2026-09-16T00:41:07Z")
+        write_json(shared.board_file("2026-09-15"), board)
+        index = read_json(shared.index)
+        entry = {"board_day": "2026-09-15", "row_count": len(board["rows"])}
+        write_json(shared.index, {**index, "board_days": [entry]})
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    history = TheMonthInProgressInABrowser.history
+
+    def test_at_1440_px_the_line_under_september_in_progress_stays_on_one_line(self):
+        """September's line, the longest a month in progress has, fits its column on one line at 1440 px, as
+        November's does (#439)."""
+        line = self.history().locator("section.month").nth(0).locator("p.month-page")
+        self.assertEqual(
+            line.inner_text(), "On the most boards in September 2026 · comes with its last board, on 30 September"
+        )
+        self.assertEqual(line.evaluate(LINES), 1)
+
+
 class TheMarkAtEveryWidth(MonthTest):
     def test_no_names_mark_begins_a_line_without_its_last_letters_at_any_width(self):
         """October's one board lists names of real boards whose mark dropped onto a line of its own, since a line may
