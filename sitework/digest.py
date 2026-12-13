@@ -69,7 +69,11 @@ SITEWORK = r"-m\s+sitework\s+"
 """How every command of the workflow is run. A command is read as a call only in this form, so that a sentence
 which names one is not taken for it."""
 STAGE_CALL = re.compile(SITEWORK + r"stage\s+[\"']?(" + "|".join(name.replace(" ", r"\s+") for name in STAGES) + r")\b")
-SITEWORK_CHECK = re.compile(SITEWORK + r"(check|submit|guard|new-tests|criteria|ship|confirm)\b")
+SITEWORK_CHECK = re.compile(
+    SITEWORK + r"(check|submit|guard|new-tests|criteria|ship|confirm)\b(?![^&|;\n]*\s(?:--help|-h)\b)"
+)
+"""A call of one of the workflow's checks. One that only asks for its help checks nothing, and was listed as a run of
+the whole suite that passed in a second (#413)."""
 STOP = re.compile(SITEWORK + r"stop\b([^&|;\n]*)")
 STEP = re.compile(r"^([A-Za-z' ]+): failed after [\d.]+ s\s*$", re.MULTILINE)
 """The line `sitework check` prints for the step it stopped at. A step's name is plain words, so a line that
@@ -79,6 +83,9 @@ RUFF = re.compile(r"\bruff\s+(check|format)\b")
 WRITTEN = re.compile(r"<<-?\s*([\"']?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
 """A file's text given to a command in the shell, from the word that opens it to the same word on a line of its
 own. It is what a command writes, and not what it runs."""
+GOES_ON = re.compile(r"-m\s+(?:unittest|sitework\s+(?:check|submit))\b(?:[^&|;\n]|&\d)*[;\n]\s*\S")
+"""A command that goes on after a run of tests, past a `;` or a line's end. It ends as its last part does, so the
+record says that it ended and not how the tests did."""
 REDIRECT = re.compile(r"\d*>>?\s*(?:&\d|\S+)|<\s*\S+")
 QUIET = {"-v", "--verbose", "-q", "--quiet", "-f", "--failfast", "-b", "--buffer", "-c", "--catch"}
 """The options of unittest that change what it prints or when it gives up, and not which tests it runs."""
@@ -86,6 +93,9 @@ CHOOSES = {"-s", "--start-directory", "-p", "--pattern", "-k", "-t", "--top-leve
 """The options of unittest that choose its tests, each followed by its value."""
 NAMEABLE = re.compile(r"[\w.*?\[\]-]+")
 """A value that can be written in the digest: the name of a test or a pattern for one, with no part of a path."""
+STARTED = re.compile(r"Command running in background with ID: ([\w-]+)")
+"""What the result of a command left to run in the background says. A fresh agent's record keeps these words alone,
+without the `toolUseResult` that the run's own record names the command in (#413)."""
 ENDED = re.compile(r"<task-id>([^<]+)</task-id>")
 STATUS = re.compile(r"<status>([^<]+)</status>")
 
@@ -123,6 +133,12 @@ class Call:
     @property
     def command(self) -> str:
         return shell_command(self.given)
+
+    @property
+    def untold(self) -> bool:
+        """Whether the record holds that the command ended and not how its tests did. A maker's
+        `sitework check > file; echo "exit $?" >> file` ends well whatever the check found (#413)."""
+        return self.failed is False and bool(GOES_ON.search(self.command))
 
 
 @dataclass
@@ -242,6 +258,20 @@ def stage_of_start(record: Path, calls: dict[str, Call]) -> str | None:
     return start.stage if start else None
 
 
+def ended_notice(line: dict) -> str:
+    """The text of the notice that a command left in the background ended, or "" when the line is not one. The
+    run's own record keeps it as a line put on the queue. A fresh agent's record, such as the maker's, keeps it
+    as a line attached before the agent's next message, which is why a suite the maker ran in the background
+    read "no result" (#413)."""
+    if line.get("type") == "queue-operation" and line.get("operation") == "enqueue":
+        notice = line.get("content")
+    elif line.get("type") == "attachment" and isinstance(line.get("attachment"), dict):
+        notice = line["attachment"].get("prompt") if line["attachment"].get("type") == "queued_command" else ""
+    else:
+        notice = ""
+    return notice if isinstance(notice, str) else ""
+
+
 def read_run(records: list[Path]) -> Run:
     """Read each record once. The first is the record of the agent that ran the feature. Each one after it is a
     fresh agent's. What it did before its first stage call belongs to that stage. When it made no such call, it
@@ -288,15 +318,16 @@ def read_run(records: list[Path]) -> Run:
                     if call:
                         call.ended = when(line["timestamp"])
                         call.size = len(printed(block))
+                        begun = STARTED.match(printed(block))
                         call.background = kept.get("backgroundTaskId", "") if isinstance(kept, dict) else ""
+                        call.background = call.background or (begun[1] if begun else "")
                         stopped = STEP.search(printed(block)) if SUITE[1] in check_names(call.command) else None
                         call.step = stopped[1] if stopped else ""
                         # A command that ends in a pipe exits as the pipe's last command does. A check
                         # run as `... sitework check | tail -30` exits 0 when it failed, so a check that
                         # printed the step it stopped at failed, whatever its call exited with (#56).
                         call.failed = bool(block.get("is_error")) or bool(stopped)
-            elif kind == "queue-operation" and line.get("operation") == "enqueue":
-                notice = line.get("content") if isinstance(line.get("content"), str) else ""
+            elif notice := ended_notice(line):
                 named, status = ENDED.search(notice), STATUS.search(notice)
                 for call in calls.values():
                     if named and status and call.background == named[1]:
@@ -387,7 +418,7 @@ def failed_checks(calls: list[Call]) -> list[str]:
     found = []
     for call in calls:
         name = " and ".join(check_names(call.command))
-        if not name or call.failed is None or call.background:
+        if not name or call.failed is None or call.background or call.untold:
             continue
         if call.failed and name not in failing:
             failing[name] = {"name": name, "stage": call.stage, "failed": 0, "passed": False, "steps": []}
@@ -416,6 +447,7 @@ def took(call: Call) -> list[str]:
         return [call.stage, "-", "no result"]
     seconds = round((call.ended - call.at).total_seconds())
     result = "passed" if not call.failed else f"failed at {call.step}" if call.step else "failed"
+    result = "ended, and the record does not say how" if call.untold else result
     return [call.stage, f"{seconds // 60}m {seconds % 60:02}s", result]
 
 

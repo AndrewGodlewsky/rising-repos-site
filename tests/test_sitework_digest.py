@@ -85,10 +85,25 @@ def result(call_id: str, at: str = "2026-11-02T10:00:01.000Z", failed: bool = Fa
     return line
 
 
+def left_running(call_id: str, background: str, at: str) -> dict:
+    """The line that holds the result of a command left to run in the background, as a fresh agent's record keeps it:
+    the words that name the command, and no `toolUseResult` (#413)."""
+    words = f"Command running in background with ID: {background}. Output is being written to: a file."
+    line = result(call_id, at=at, printed=words)
+    del line["toolUseResult"]
+    return line
+
+
 def ended(background: str, at: str, status: str = "completed") -> dict:
     """The notice the record keeps when a command that ran in the background ends."""
     notice = f"<task-notification><task-id>{background}</task-id><status>{status}</status></task-notification>"
     return {"type": "queue-operation", "operation": "enqueue", "timestamp": at, "content": notice}
+
+
+def ended_in_an_agent(background: str, at: str, status: str = "completed") -> dict:
+    """The same notice as a fresh agent's record keeps it: a line put before the agent's next message (#413)."""
+    notice = f"<task-notification><task-id>{background}</task-id><status>{status}</status></task-notification>"
+    return {"type": "attachment", "timestamp": at, "attachment": {"type": "queued_command", "prompt": notice}}
 
 
 class RecordTest(unittest.TestCase):
@@ -491,6 +506,43 @@ class TheSuite(RecordTest):
             ended("task9", at="2026-11-02T10:04:40.000Z", status="failed"),
         )
         self.assertEqual(self.rows(text, "The whole suite"), [["pick up", "4m 40s", "failed"]])
+
+    def test_a_suite_run_in_the_background_shows_its_time_and_outcome_in_the_digests_table(self):
+        first = self.record("first", stage("build"))
+        maker = self.record(
+            "maker",
+            stage("build"),
+            said("a", shell_call("1", SUITE), at="2026-11-02T10:00:00.000Z"),
+            result("1", at="2026-11-02T10:00:01.000Z", background="task9"),
+            ended_in_an_agent("task9", at="2026-11-02T10:06:15.000Z"),
+            said("b", shell_call("2", SUITE), at="2026-11-02T10:10:00.000Z"),
+            left_running("2", "task10", at="2026-11-02T10:10:01.000Z"),
+            ended_in_an_agent("task10", at="2026-11-02T10:13:20.000Z", status="failed"),
+        )
+        text = digest.digest([first, maker])
+        self.assertEqual(
+            self.rows(text, "The whole suite"), [["build", "6m 15s", "passed"], ["build", "3m 20s", "failed"]]
+        )
+
+    def test_a_check_whose_exit_the_command_wrote_to_a_file_is_not_said_to_have_passed(self):
+        # Each check of the run on #501 ran in the background as this one does, and ended well whatever it found (#413).
+        kept = 'uv run --locked python -m sitework check --issue 7 > check.txt 2>&1; echo "exit $?" >> check.txt'
+        text = self.digest(
+            stage("build"),
+            said("a", shell_call("1", kept), at="2026-11-02T10:00:00.000Z"),
+            left_running("1", "task9", at="2026-11-02T10:00:01.000Z"),
+            ended_in_an_agent("task9", at="2026-11-02T10:04:43.000Z"),
+        )
+        self.assertEqual(
+            self.rows(text, "The whole suite"), [["build", "4m 43s", "ended, and the record does not say how"]]
+        )
+
+    def test_a_call_that_asks_a_check_for_its_help_is_not_a_run_of_the_suite(self):
+        # The digest of the run on #501 listed such a call as a pass within a second (#413).
+        text = self.digest(
+            said("a", shell_call("1", "uv run --locked python -m sitework submit --help 2>&1 | head -20")), result("1")
+        )
+        self.assertEqual(self.section(text, "The whole suite"), "It did not run.")
 
     def test_a_run_whose_result_the_record_does_not_hold_is_said_to_have_none(self):
         text = self.digest(
