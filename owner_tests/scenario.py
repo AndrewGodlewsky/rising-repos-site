@@ -134,13 +134,15 @@ def boards_it_was_on(row: Locator) -> Locator:
 
 
 def open_rows(shown: Locator) -> None:
-    """Open each of the rows `shown`, and wait until the last shows what the history gives it. Each is opened from
-    the keyboard, with Enter on its disclosure: over the hundreds of rows of a real board that is several times as
-    quick as the pointer, which waits for the page to stop moving before each press. The disclosures are found
-    once, and not once for each row, for the same reason."""
-    for disclosure in shown.locator("summary").element_handles():
+    """Open each of the rows `shown`, and wait until every one shows what the history gives it. A row with a summary
+    is drawn only once its summary has arrived as well, and those arrive in no set order, so the last row can be
+    drawn before an earlier one (#479). Each is opened from the keyboard, with Enter on its disclosure: over the
+    hundreds of rows of a real board that is several times as quick as the pointer, which waits for the page to stop
+    moving before each press. The disclosures are found once, and not once for each row, for the same reason."""
+    disclosures = shown.locator("summary").element_handles()
+    for disclosure in disclosures:
         disclosure.press("Enter")
-    expect(boards_it_was_on(shown.last)).to_be_visible()
+    expect(boards_it_was_on(shown)).to_have_count(len(disclosures))
 
 
 def facts(row: Locator) -> dict[str, str]:
