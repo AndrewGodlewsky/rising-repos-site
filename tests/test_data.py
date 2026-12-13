@@ -26,17 +26,18 @@ COPIED = {
     "summaries/months/2026-11/summaries.json": "39e2dd4b09be69a2c88b92b0d0154db4f533bd2c179b408bf9c318066cc13a4f",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 147853fac27a5d7e3742f961d9fd05d2d6180454, which gives a board
-the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
-for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
-bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
-(AndrewGodlewsky/RisingRepos#13). For the redesign (AndrewGodlewsky/RisingRepos#192) it also gives the star bands,
-and for each row its star history, its gains over 1, 7, and 30 days, its license, and when its repository was created
-and last pushed to; since AndrewGodlewsky/RisingRepos#339, each row's pace for size and the forks it gained, with both
-board days ranked by formula 3 (#428); since AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382,
-the two-level canonical taxonomy and monthly repository summary shards; and since AndrewGodlewsky/RisingRepos#405,
-each row's activity on GitHub over the 30 days before its board day, with each day's level. A change to the contract
-reaches this copy by a pull request here that changes these too."""
+RisingRepos's src/risingrepos/publishing/contract/ at a1d0114c4a06ce5cb82995e443ceac8439c83b95, the merge of
+AndrewGodlewsky/RisingRepos#409, which gives a board the start time of the update behind it (RisingRepos#51), the number
+of the formula that ranked it (RisingRepos#47), for each row, its score and the figures behind it
+(AndrewGodlewsky/RisingRepos#49), and the board's state, the star bands it holds back with the counts its own day's
+snapshot missed, and the earlier days its ranking lacked (AndrewGodlewsky/RisingRepos#13). For the redesign
+(AndrewGodlewsky/RisingRepos#192) it also gives the star bands, and for each row its star history, its gains over 1, 7,
+and 30 days, its license, and when its repository was created and last pushed to; since AndrewGodlewsky/RisingRepos#339,
+each row's pace for size and the forks it gained, with both board days ranked by formula 3 (#428); since
+AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382, the two-level canonical taxonomy and monthly
+repository summary shards; and since AndrewGodlewsky/RisingRepos#405, each row's activity on GitHub over the 30 days
+before its board day, with each day's level. A change to the contract reaches this copy by a pull request here that
+changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)
