@@ -166,7 +166,7 @@ its issues opened and closed, as RisingRepos read them
 (AndrewGodlewsky/RisingRepos#405). A measure GitHub gave no counts for, such
 as the issues of a repository with issues turned off, is said to have none,
 never drawn as days of 0. An opened row draws it as its activity calendar, a
-week to a line; the Days page's calendars are another thing.
+week to a line; History's month calendars are another thing.
 _Avoid_: contributions, commits (for the four together), calendar (alone)
 
 **Level**:

@@ -300,14 +300,14 @@ and what its view says when GitHub gave no counts of it."""
 
 
 def activity_words(board_day: str, read: bool) -> dict:
-    """The words of every opened row's activity calendar on the board of `board_day`, once for the board's
-    history.json (AndrewGodlewsky/RisingRepos#405). `title` heads the calendar and `none` is what a row with no reading
+    """The words of every opened row's activity calendar on the board of `board_day`, once for the board's history.json
+    (AndrewGodlewsky/RisingRepos#405). `title` heads the activity calendar and `none` is what a row with no reading
     says. On a board where some row was `read`, the rest follows: `first` is the weekday of the window's first day, 0
-    for Monday, so that the calendar's first week starts with blank days and every day sits under its weekday;
-    `weekdays` heads its columns; `labels` names the four buttons and `pick` the buttons together; `legends` says what
-    a shade means in the combined view and in each measure's, and `nothing` what each says when the row has no counts
-    of it; `quiet` is what a measure with none on any day says; `key` says what an unshaded box is and that the days
-    are UTC days; and `list` names the screen reader's list of the days, which each row's `act_said` words."""
+    for Monday, so that the activity calendar's first week starts with blank days and every day sits under its weekday;
+    `weekdays` heads its columns; `labels` names the four buttons and `pick` the buttons together; `legends` says what a
+    shade means in the combined view and in each measure's, and `nothing` what each says when the row has no counts of
+    it; `quiet` is what a view with none on any day says; `key` says what an unshaded box is and that the days are UTC
+    days; and `list` names the screen reader's list of the days, which each row's `act_said` words."""
     words = {
         "title": "Its activity on GitHub over the last 30 days",
         "none": "Its activity on GitHub was not read for this board day.",
@@ -340,17 +340,21 @@ def activity_window(board_day: str) -> list[str]:
     return [(start + timedelta(days=n)).isoformat() for n in range(ACTIVITY_WINDOW)]
 
 
-def activity_said(read: dict, board_day: str) -> list[str] | None:
+def activity_said(activity: dict, board_day: str) -> list[str] | None:
     """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
     GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
     for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
-    counted = [(name, words) for name, words in zip(ACTIVITY[1:], MEASURES, strict=True) if read[name][0] is not None]
+    counted = [
+        (name, words) for name, words in zip(ACTIVITY[1:], MEASURES, strict=True) if activity[name][0] is not None
+    ]
     if not counted:
         return None
     return [
         weekday_date(day)
         + ": "
-        + ", ".join(f"{read[name][n]:,} {one if read[name][n] == 1 else many}" for name, (_, one, many, _) in counted)
+        + ", ".join(
+            f"{activity[name][n]:,} {one if activity[name][n] == 1 else many}" for name, (_, one, many, _) in counted
+        )
         for n, day in enumerate(activity_window(board_day))
     ]
 
@@ -475,7 +479,7 @@ def history_file(
     name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).
     From a file that carries it (AndrewGodlewsky/RisingRepos#405), `act` is the row's activity over the 30 days before
     the board day, its arrays in `ACTIVITY`'s order, or null where it was not read, and `act_said` each day in words,
-    from `activity_said`, where it has a count; the file gives the calendar's words once, as `activity`, from
+    from `activity_said`, where it has a count; the file gives the activity calendar's words once, as `activity`, from
     `activity_words`; the board page itself carries none of it."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
@@ -533,9 +537,9 @@ def history_file(
         if summaries and row["github_id"] in summaries:
             entry["br"] = [summary_bucket(row["github_id"]), str(row["github_id"])]
         if "activity" in row:
-            read = row["activity"]
-            entry["act"] = None if read is None else [read[name] for name in ACTIVITY]
-            said = None if read is None else activity_said(read, days[-1])
+            activity = row["activity"]
+            entry["act"] = None if activity is None else [activity[name] for name in ACTIVITY]
+            said = None if activity is None else activity_said(activity, days[-1])
             if said:
                 entry["act_said"] = said
         rows.append(entry)

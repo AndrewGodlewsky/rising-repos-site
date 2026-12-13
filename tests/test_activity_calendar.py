@@ -39,6 +39,9 @@ ISSUES_OFF = [LEVEL, COMMITS, PRS, [None] * 30, [None] * 30]
 NOTHING = [[None] * 30] * 5
 """A row read, whose repository GitHub gave no count of any measure for."""
 
+QUIET = [[0] * 30] * 5
+"""A row read, whose repository did nothing on GitHub on any of the 30 days."""
+
 SAID = [f"Day {n}: in the build's words" for n in range(30)]
 """Made-up words for each day of a row with counts."""
 
@@ -50,6 +53,7 @@ SEEN = """(figure) => ({
   grid: !figure.querySelector(".act-days") || figure.querySelector(".act-days").hidden,
   key: figure.querySelector(".act-key") ? figure.querySelector(".act-key").textContent : null,
   note: figure.querySelector(".act-note") ? figure.querySelector(".act-note").textContent : null,
+  noted: !!figure.querySelector(".act-note") && !figure.querySelector(".act-note").hidden,
   pressed: [...figure.querySelectorAll(".act-views button")].map((b) => [b.textContent, b.ariaPressed]),
   said: [...figure.querySelectorAll("ul.sr li")].map((li) => li.textContent),
   list: figure.querySelector("ul.sr") ? figure.querySelector("ul.sr").ariaLabel : null,
@@ -129,6 +133,13 @@ class TheCalendar(BuildTest):
         seen = figure.evaluate(SEEN)
         self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
         self.assertEqual(seen["note"], words["quiet"])
+        self.assertTrue(seen["noted"])
+
+    def test_a_row_with_nothing_on_any_day_says_so_with_no_button_pressed(self):
+        _, figure, words = self.opened(QUIET, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
+        self.assertEqual((seen["note"], seen["noted"]), (words["quiet"], True))
 
     def test_a_measure_github_has_no_counts_for_says_so_and_draws_no_days(self):
         _, figure, words = self.opened(ISSUES_OFF, said=SAID)

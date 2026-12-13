@@ -308,7 +308,8 @@
      word, once for the board. With no button pressed each day is shaded by its level, on one scale for every
      repository; a button shades its measure alone, each day against the row's own busiest day of it, and pressing the
      pressed button again goes back: one formula, since the level's own scale is 4. A view with no counts, a row not
-     read and a measure GitHub has none of, draws no days and says why, so that it is never read as days with none. A
+     read and a measure GitHub has none of, draws no days and says why, so that it is never read as days with none; a
+     view with none on every day, the combined view of a row that did nothing among them, says that under its days. A
      screen reader hears each day in a list, in the words a box's title gives on hover: a list and not a table, so that
      the opened row's one table stays the boards it was on. #}
   function activity(act, said, words) {
@@ -345,7 +346,7 @@
       var none = counts[0] === null;
       var busiest = view ? Math.max.apply(null, counts) : 4;
       grid.hidden = key.hidden = none;
-      note.hidden = !none && busiest > 0;
+      note.hidden = !none && counts.some(Boolean);
       note.textContent = none ? words.nothing[view] : words.quiet;
       key.textContent = words.legends[view] + " " + words.key;
       if (none) return;

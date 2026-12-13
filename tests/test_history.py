@@ -675,7 +675,7 @@ class TheActivity(Boards):
 
     def test_the_words_come_with_a_board_whose_rows_carry_activity_and_not_with_one_whose_rows_do_not(self):
         """A board day published before RisingRepos read activity has no `activity` on its rows: the site reads
-        it, and its history.json gives no row an `act` and the board no words, so that no calendar is drawn."""
+        it, and its history.json gives no row an `act` and the board no words, so that no activity calendar is drawn."""
         self.build_pages()
         self.assertIn("activity", self.history())
         shutil.rmtree(self.out)
@@ -687,7 +687,7 @@ class TheActivity(Boards):
 
     def test_a_board_on_which_no_row_was_read_carries_only_the_words_its_rows_say(self):
         """P4: a board day published again with `activity` null on every row, as each before the stage ran was,
-        carries the calendar's title and its note alone, which is all its opened rows draw."""
+        carries the activity calendar's title and its note alone, which is all its opened rows draw."""
         board = read_json(self.board_file())
         for row in board["rows"]:
             row["activity"] = None

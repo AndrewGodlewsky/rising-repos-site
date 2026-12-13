@@ -1364,6 +1364,11 @@ against the schema shipped with it before it writes a page:
   facts. A board is ordered by `pace_for_size`, and the site keeps the file's
   order, as it always has. Formula 2's files lack both, and their schema, which
   ships with them, does not name them.
+- `activity` (AndrewGodlewsky/RisingRepos#405), each row's work on GitHub over
+  the 30 days before the board day with each day's level, is optional to the
+  pages the same way: a file whose rows lack it builds as before, and its
+  opened rows draw no activity calendar. A row whose `activity` is null was not
+  read, and its opened row says so and draws no days.
 - `summaries/taxonomy.json` and `summaries/months/<YYYY-MM>/summaries.json`
   (AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#374,
   AndrewGodlewsky/RisingRepos#382) are optional when absent so older data

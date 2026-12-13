@@ -963,9 +963,9 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_opened_rows_activity_words_each_day_with_its_own_counts_and_their_thousands_parted(self):
         """AndrewGodlewsky/RisingRepos#405, P6 and P12: a row whose file carries its activity is worded by the build,
-        each of its 30 days as that UTC day, oldest first, then each count GitHub gave for it in the file's order,
-        with its thousands parted by commas; a row with no count of any measure is not worded, and a board on which no
-        row was read carries no more of the calendar's words than its rows' note. Every board day in site-data/ is
+        each of its 30 days as that UTC day, oldest first, then each count GitHub gave for it in the file's order, with
+        its thousands parted by commas; a row with no count of any measure is not worded, and a board on which no row
+        was read carries no more of the activity calendar's words than its rows' note. Every board day in site-data/ is
         tried, whatever its rows' counts."""
         for board in self.boards:
             if not board["rows"] or "activity" not in board["rows"][0]:
