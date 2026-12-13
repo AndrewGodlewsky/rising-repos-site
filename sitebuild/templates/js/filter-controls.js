@@ -386,6 +386,9 @@
     if (tailLoaded) return Promise.resolve();
     if (disarmMore) { disarmMore(); disarmMore = null; }
     if (!tailPromise) {
+      {# While the later rows are on their way the table shows only the matches among its first rows, so it says it
+         is busy until they are in or the fetch fails: a screen reader, and the owner's tests, wait for it (#479). #}
+      table.setAttribute("aria-busy", "true");
       tailPromise = fetch(table.getAttribute("data-more"), { credentials: "same-origin" }).then(function (response) {
         if (!response.ok) throw new Error(response.status);
         return response.json();
@@ -403,6 +406,7 @@
         {# The table names no file still to fetch once every row is in it, which is how the owner's tests know the
            board is whole (#479). #}
         table.removeAttribute("data-more");
+        table.removeAttribute("aria-busy");
         if (moreNote) moreNote.classList.remove("more-failed");
         if (currentOrder !== "rank") currentOrder = "";
         apply();
@@ -410,6 +414,7 @@
         pendingOpenScroll = false;
       }, function () {
         tailPromise = null;
+        table.removeAttribute("aria-busy");
         if (moreNote) moreNote.classList.add("more-failed");
         apply();
         armMore();

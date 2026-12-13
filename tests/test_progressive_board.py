@@ -112,6 +112,27 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertEqual(page.locator("#shown").text_content(), f"All {TAIL_COUNT} shown")
             page.close()
 
+    def test_while_its_later_rows_are_on_their_way_the_boards_table_is_busy_and_not_once_they_are_in(self):
+        """A filter chosen in the address fetches a long board's later rows. While they are on their way the board
+        shows only the matches among its first rows, so its table says it is busy, and a screen reader, or the owner's
+        tests, wait for the rest; once they are in, it is busy no longer (#479)."""
+        self.build_split_board()
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            page.clock.set_fixed_time(published(self.out))
+            busy_in_flight: list[str | None] = []
+
+            def check_busy(route):
+                busy_in_flight.append(page.locator("table.chart").get_attribute("aria-busy"))
+                route.continue_()
+
+            page.route("**/more-rows.json", check_busy)
+            page.goto(f"{site}/?lang=Rust", wait_until="domcontentloaded")
+            page.locator("table.chart:not([data-more])").wait_for(state="attached", timeout=5000)
+            self.assertEqual(busy_in_flight, ["true"])
+            self.assertIsNone(page.locator("table.chart").get_attribute("aria-busy"))
+            page.close()
+
     def test_idle_load_makes_no_tail_fetch_while_ctrl_f_search_and_open_load_tail_and_bucketed_summary(self):
         self.build_split_board()
         rank60_id = 880000060
