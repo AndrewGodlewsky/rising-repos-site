@@ -38,12 +38,13 @@
     {# The search reads the name, which is the link's text, and the description. The cell's own text would bring
        the New mark with it, and a search for "new" would then show every new row. #}
     var name = row.querySelector(".re a").textContent.trim();
-    {# Its multiple, for the "Biggest multiple first" order (#445): the one its own-pace cell shows, as the build wrote
-       it in data-m, "629×" or "1,286×", so the order is the one a reader reads. One below 0 is written with the true
-       minus, which becomes the hyphen first, as a gain's does, so that it sorts below 0 (#455). A row that shows none,
-       as one under formula 2's floor, reads as -Infinity, so it sorts after every row that shows one. #}
-    var pace = row.querySelector("td.pc");
-    var multiple = pace && pace.getAttribute("data-m");
+    {# Its multiple, for the "Biggest multiple first" order (#445): the one the cell of its stars shows in that order,
+       as the build wrote it in data-m, "629×" or "1,286×", so the order is the one a reader reads (#477). One below 0
+       is written with the true minus, which becomes the hyphen first, as a gain's does, so that it sorts below 0
+       (#455). A row that shows none, as one under formula 2's floor, reads as -Infinity, so it sorts after every row
+       that shows one. #}
+    var month = row.querySelector("td.mo");
+    var multiple = month && month.getAttribute("data-m");
     return {
       element: row,
       index: i,
@@ -303,7 +304,7 @@
   });
   {# Build a tail row element from pre-worded more-rows.json data using textContent alone, then index it with the
      shared indexRow helper so inline and tail rows share one model (P5, P6, C17, AndrewGodlewsky/RisingRepos#387). #}
-  function buildTailRow(item, index, explained) {
+  function buildTailRow(item, index, explained, box) {
     var tr = role(make("tr"), "row");
     tr.setAttribute("data-o", String(item.o || 0));
     if (explained && item.l) tr.setAttribute("data-l", item.l);
@@ -349,23 +350,31 @@
       wy.appendChild(details);
       tr.appendChild(wy);
       tr.appendChild(role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell"));
-      var pc = role(make("td", "pc"), "cell");
-      if (item.ps) {
-        item.ps.split(";").forEach(function (part) {
-          var pair = part.split(":");
-          if (pair.length === 2 && /^--[a-z]$/.test(pair[0]) && /^-?[0-9.]+$/.test(pair[1])) {
-            pc.style.setProperty(pair[0], pair[1]);
-          }
-        });
-      }
-      if (item.pm) pc.setAttribute("data-m", item.pm);
-      pc.appendChild(make("span", "sr", item.pt));
-      tr.appendChild(pc);
+      tr.appendChild(stars(item, box));
     } else {
       tr.appendChild(role(make("td", "language", item.l), "cell"));
     }
     tr.appendChild(role(make("td", "st", item.s), "cell"));
     return indexRow(tr, index);
+  }
+  {# A tail row's line of its stars over 30 days (#477), as the continuation page's row draws it: the build drew its
+     paths in the box `box` gives, and the script sets them as they are, each only when it is made of the commands
+     and numbers a path of the line is written in, and places the words as text. #}
+  var PATH = /^[MmlVHZh0-9 -]*$/;
+  function stars(item, box) {
+    var cell = role(make("td", "mo"), "cell");
+    if (item.pm) cell.setAttribute("data-m", item.pm);
+    if (item.ml && PATH.test(item.ml) && PATH.test(item.mf) && /^[0-9 ]+$/.test(box)) {
+      var drawing = shape("svg", { viewBox: box, "aria-hidden": "true" });
+      drawing.appendChild(shape("path", { d: item.mf }));
+      drawing.appendChild(shape("path", { d: item.ml }));
+      cell.appendChild(drawing);
+      cell.appendChild(make("span", "sr", item.mt));
+      var gained = make("p", "", item.mg + " ");
+      gained.appendChild(make("span", "", item.md));
+      cell.appendChild(gained);
+    }
+    return cell;
   }
   function needsTail() {
     return !!(kind || band !== "" || language.value || (age && age.value) || sort.value !== "rank" || q.value.trim());
@@ -382,7 +391,7 @@
         var fragment = document.createDocumentFragment();
         var start = rows.length;
         (payload.rows || []).forEach(function (item, offset) {
-          var built = buildTailRow(item, start + offset, !!payload.explained);
+          var built = buildTailRow(item, start + offset, !!payload.explained, String(payload.box || ""));
           rows.push(built);
           fragment.appendChild(built.element);
         });

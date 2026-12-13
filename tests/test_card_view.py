@@ -103,7 +103,7 @@ ROWS = """() => {
         inside: parseFloat(look.paddingRight) + parseFloat(look.borderRightWidth),
         rank: box(row.querySelector('td.rk')), repository: box(row.querySelector('th.re')),
         description: box(row.querySelector('td.de')), chevron: box(row.querySelector('td.wy summary')),
-        gain: box(row.querySelector('td.gr')), pace: box(row.querySelector('td.pc')),
+        gain: box(row.querySelector('td.gr')), month: box(row.querySelector('td.mo')),
         stars: box(row.querySelector('td.st')),
       };
     }),
@@ -428,10 +428,10 @@ class TheCards(CardTest):
                 self.assertTrue(all(len(line) <= across for line in laid))
                 self.assertLessEqual(seen["sideways"], 0)
                 for row in seen["rows"]:
-                    for part in ("gain", "pace", "stars"):
+                    for part in ("gain", "month", "stars"):
                         self.assertTrue(row[part]["fits"], (row["name"], part, width))
-                    self.assertLessEqual(row["gain"]["right"], row["pace"]["left"] + 0.5, row["name"])
-                    self.assertLessEqual(row["pace"]["right"], row["stars"]["left"] + 0.5, row["name"])
+                    self.assertLessEqual(row["gain"]["right"], row["month"]["left"] + 0.5, row["name"])
+                    self.assertLessEqual(row["month"]["right"], row["stars"]["left"] + 0.5, row["name"])
                     self.assertLessEqual(row["stars"]["right"], row["right"] - row["inside"] + 0.5, row["name"])
                 page.close()
 
@@ -459,13 +459,13 @@ class TheCards(CardTest):
         news = 0
         for row, card in zip(seen["rows"], drawn, strict=True):
             with self.subTest(row["name"]):
-                self.assertEqual(card["cells"], ["rk", "re", "de", "wy", "gr", "pc", "st"])
+                self.assertEqual(card["cells"], ["rk", "re", "de", "wy", "gr", "mo", "st"])
                 self.assertEqual(card["rank"], str(by_name[row["name"]]["rank"]))
                 self.assertIn('"#"', card["hash"])
                 self.assertLessEqual(row["rank"]["bottom"], row["repository"]["top"] + 0.5)
                 self.assertLessEqual(row["repository"]["bottom"], row["description"]["top"] + 0.5)
                 self.assertLessEqual(row["description"]["bottom"], row["gain"]["top"] + 0.5)
-                self.assertAlmostEqual(row["gain"]["top"], row["pace"]["top"], delta=1)
+                self.assertAlmostEqual(row["gain"]["top"], row["month"]["top"], delta=1)
                 self.assertAlmostEqual(row["gain"]["top"], row["stars"]["top"], delta=1)
                 self.assertLess(row["chevron"]["bottom"], row["repository"]["top"] + 0.5)
                 self.assertAlmostEqual(row["chevron"]["right"], row["right"] - 10, delta=2)

@@ -40,8 +40,8 @@ class TheAgentCopy(BuildTest):
         return [text for part in self.parts_of(day) for text in part.split("\n") if ROW_LINE.match(text)]
 
     def row_fields(self, text: str) -> list[str]:
-        """A row's line as its seven fields: the sixth is followed by the description, which may hold the bar."""
-        return text.split(" | ", 6)
+        """A row's line as its eight fields: the seventh is followed by the description, which may hold the bar."""
+        return text.split(" | ", 7)
 
     def long_board(self, rows: int = 400) -> list[dict]:
         """Write the newest board with `rows` rows of 350-character descriptions, and give back them."""
@@ -117,7 +117,24 @@ class TheAgentCopy(BuildTest):
             with self.subTest(text=text):
                 self.assertEqual(fields[2], "gained " + cells["gr"])
                 self.assertEqual(fields[3], "stars " + cells["st"])
-                self.assertEqual(fields[4], "pace: " + cells["pc"])
+
+    def test_a_rows_line_gives_what_it_gained_over_the_last_30_days_as_the_page_does(self):
+        """#477: under a row's line of its stars over the last 30 days the page shows what it gained over the days
+        drawn, and the agent copy gives the same, in the page's words, as text and as JSON, with what the mark means
+        (STANDARDS.md P23)."""
+        pages = self.build_pages()
+        cells = [
+            [cell for cell in row.all("td") if "mo" in cell.classes()][0]
+            for row in pages[board_day_page(NEWEST)].rows()
+        ]
+        under = [cell.all("p")[0].text() for cell in cells]
+        self.assertEqual(under[0], "+102 in 20 days")
+        self.assertEqual(
+            [self.row_fields(text)[5] for text in self.lines_of()], [f"last 30 days {said}" for said in under]
+        )
+        copy = read_json(self.out / (folder(NEWEST) + "board.json"))
+        self.assertEqual([row["last_30_days"] for row in copy["rows"]], under)
+        self.assertIn("\n- last 30 days: the stars it gained from its first count", self.parts_of()[0])
 
     def test_a_row_names_its_language_or_says_it_has_none(self):
         self.build_pages()
@@ -127,14 +144,14 @@ class TheAgentCopy(BuildTest):
     def test_a_row_on_earlier_boards_gives_how_many_the_first_and_its_best_rank(self):
         self.earlier_boards()
         self.build_pages()
-        said = {text.split(". ", 1)[0]: self.row_fields(text)[5] for text in self.lines_of()}
+        said = {text.split(". ", 1)[0]: self.row_fields(text)[6] for text in self.lines_of()}
         self.assertEqual(said["1"], "earlier 2 boards from 2026-11-07, best #2")
         self.assertEqual(said["2"], "earlier 1 board from 2026-11-08, best #7")
 
     def test_a_row_new_to_the_boards_says_new(self):
         self.earlier_boards()
         self.build_pages()
-        said = {text.split(". ", 1)[0]: self.row_fields(text)[5] for text in self.lines_of()}
+        said = {text.split(". ", 1)[0]: self.row_fields(text)[6] for text in self.lines_of()}
         self.assertEqual([said[rank] for rank in "345"], ["new"] * 3)
 
     def test_a_row_new_by_its_name_that_was_on_earlier_boards_under_another_says_which(self):
@@ -144,7 +161,7 @@ class TheAgentCopy(BuildTest):
             renamed = {**board["rows"][0], "full_name": "rising-repos-example/the-old-name"}
             self.write_board({**board, "rows": [renamed, *board["rows"][1:]]})
         self.build_pages()
-        said = {text.split(". ", 1)[0]: self.row_fields(text)[5] for text in self.lines_of()}
+        said = {text.split(". ", 1)[0]: self.row_fields(text)[6] for text in self.lines_of()}
         self.assertEqual(said["1"], "new, earlier 2 boards from 2026-11-07, best #2")
         self.assertEqual(said["2"], "earlier 1 board from 2026-11-08, best #7")
         self.assertEqual(said["3"], "new")
@@ -175,7 +192,7 @@ class TheAgentCopy(BuildTest):
         self.build_pages()
         text = self.parts_of()[0]
         (found,) = [text for text in text.split("\n") if text.startswith("1. ")]
-        description = self.row_fields(found)[6]
+        description = self.row_fields(found)[7]
         self.assertTrue(description.startswith('"') and description.endswith('"'))
         self.assertEqual(json.loads(description), re.sub("[\t\n\r ]", " ", awkward))
         self.assertEqual(len([row for row in text.split("\n") if ROW_LINE.match(row)]), 5)
@@ -250,7 +267,7 @@ class TheAgentCopy(BuildTest):
     def test_the_json_holds_every_row_its_format_and_the_names_of_the_owner_written_fields(self):
         self.build_pages()
         copy = read_json(self.out / (folder(NEWEST) + "board.json"))
-        self.assertEqual(copy["format"], 1)
+        self.assertEqual(copy["format"], 2)
         self.assertEqual(copy["board_day"], NEWEST)
         self.assertEqual(copy["owner_written"], ["full_name", "language", "description"])
         self.assertEqual([row["rank"] for row in copy["rows"]], [1, 2, 3, 4, 5])

@@ -17,10 +17,6 @@ REACH = 14
 measured over, at most, and the days in which a higher count than the one its recent days start from makes the stars up
 to it not new (AndrewGodlewsky/RisingRepos#339)."""
 
-PACE_SUBHEADING = "usual, then recent"
-"""What the board's own-pace column sets side by side, under its heading: its usual pace, then its recent days, which
-are two or three."""
-
 PACE_MARK = "its new stars a day over its last 2 or 3 days"
 """What the agent copy's mark for a row's pace says its recent pace is."""
 
@@ -135,12 +131,6 @@ def usual_pace(row: dict) -> float:
     """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
     against: what its score divides by, `divided_by`."""
     return row["divided_by"]
-
-
-def recent_run(days: int) -> str:
-    """Where a row's small drawing of 14 days starts its recent run, as the stylesheet's `--s`, for a row read over
-    three recent days, which starts a day sooner than two; nothing for two, the stylesheet's own place."""
-    return f";--s:{(14 - days) / 14:.3f}" if days > 2 else ""
 
 
 def extra_facts(row: dict) -> list[list[str]]:

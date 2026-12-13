@@ -31,9 +31,6 @@ VERSION = 2
 """The formula these words are for. A board day's history.json names it, so that its script draws each opened row as
 this formula's drawing (templates/js/opened-row.js)."""
 
-PACE_SUBHEADING = "the last 14 days"
-"""What the board's own-pace column sets side by side, under its heading: the last 14 days."""
-
 PACE_MARK = "its stars a day over the last 2 days"
 """What the agent copy's mark for a row's pace says its recent pace is."""
 
@@ -132,12 +129,6 @@ def usual_pace(row: dict) -> float:
     """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
     against: its baseline, which can be under the floor its score was divided by, or falling."""
     return row["baseline"]
-
-
-def recent_run(days: int) -> str:
-    """Where a row's small drawing of 14 days ends its recent run, as the stylesheet's `--e`, for a row whose recent
-    pace kept one day after the loss rule left the other out; nothing for two, the stylesheet's own place."""
-    return "" if days == 2 else f";--e:{(12 + days) / 14:.3f}"
 
 
 def extra_facts(row: dict) -> list[list[str]]:

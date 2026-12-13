@@ -153,7 +153,7 @@ class TheReason(BuildTest):
             opened,
         )
 
-    def test_closed_rows_carry_the_score_multiple_on_the_pace_cell(self):
+    def test_closed_rows_carry_the_score_multiple_on_the_stars_cell(self):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], which every formula 3 row has."""
         rows = self.newest()["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])
@@ -219,8 +219,9 @@ class TheReason(BuildTest):
 
 
 def pace_multiples(page) -> list[str | None]:
-    """The multiple each closed row's pace cell carries, in `data-m`, in the board's order (#236)."""
-    return [[cell for cell in row.all("td") if "pc" in cell.classes()][0].attrs.get("data-m") for row in page.rows()]
+    """The multiple each closed row carries, in `data-m`, in the board's order (#236), on the cell of its stars over 30
+    days, which took the place of its own pace (#477)."""
+    return [[cell for cell in row.all("td") if "mo" in cell.classes()][0].attrs.get("data-m") for row in page.rows()]
 
 
 class AFormula2Board(BuildTest):
@@ -257,7 +258,7 @@ class AFormula2Board(BuildTest):
         written out where the line gives no multiple, and naming the multiple as the score where it does."""
         self.assertEqual(self.shown(), FORMULA_2_REASONS)
 
-    def test_closed_rows_carry_the_score_multiple_on_the_pace_cell_when_baseline_meets_the_floor(self):
+    def test_closed_rows_carry_the_score_multiple_on_the_stars_cell_when_baseline_meets_the_floor(self):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], omitting it below the floor."""
         rows = read_json(self.board_file())["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])

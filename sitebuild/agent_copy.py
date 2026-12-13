@@ -12,14 +12,24 @@ import re
 from types import ModuleType
 from typing import NamedTuple
 
-from sitebuild.formatting import NEW_UNTOLD, gained, long_date, new_means, own_pace, per_day, repositories
+from sitebuild.formatting import (
+    NEW_UNTOLD,
+    gained,
+    long_date,
+    new_means,
+    own_pace,
+    per_day,
+    repositories,
+    stars_line,
+)
 from sitebuild.formulas import formula_of
 from sitebuild.history import History
 from sitebuild.paths import HOW_IT_WORKS, SITE, address, board_day_page, day_address
 
-AGENT_FORMAT = 1
+AGENT_FORMAT = 2
 """The version of the agent copy's layout, which each part and the JSON state. It rises when a line changes what it
-holds, so that an agent that read one layout is told when it is reading another."""
+holds, so that an agent that read one layout is told when it is reading another. It rose to 2 when each row gave what
+it gained over the last 30 days, which a row's line of its stars shows a reader (#477)."""
 
 LIMIT = 35_000
 """The most characters a part holds, header included: under the 40,000 that the smallest reading window takes in word
@@ -67,7 +77,9 @@ def entry(
     file gives them, and the stars a day over the recent days when it does not, as the page chooses its column. A file
     from before the rows' numbers (`explained` false) has neither that column nor the pace, as the page has neither,
     and they are None. The pace is worded by `formula`, the module of the formula that ranked the board, as the page's
-    is (#428)."""
+    is (#428). `last_30_days` is what the row's line of its stars over the last 30 days says under it, "+5,148 in 30
+    days" (#477), and None where the page draws no line."""
+    drawn = stars_line(row) if explained else None
     return {
         "rank": row["rank"],
         "full_name": row["full_name"],
@@ -75,6 +87,7 @@ def entry(
         "growth": (gained(row) if gains else per_day(row) + " a day") if explained else None,
         "stars": "{:,}".format(row["stars"]),
         "pace": own_pace(row, formula)["text"] if explained else None,
+        "last_30_days": f"{drawn['gained']} {drawn['days']}" if drawn else None,
         "new": new,
         "earlier": earlier and earlier._asdict(),
         "description": row["description"],
@@ -97,6 +110,7 @@ def line(
     description = json.dumps(one_line(said["description"] or ""), ensure_ascii=False)
     figures = (
         f" | gained {said['growth']} | stars {said['stars']} | pace: {said['pace']}"
+        + (f" | last 30 days {said['last_30_days']}" if said["last_30_days"] else "")
         if explained
         else (f" | stars {said['stars']}")
     )
@@ -140,6 +154,14 @@ def marks(*, gains: bool, new: str | None, explained: bool = True, formula: Modu
         *([f"- gained: {growth}"] if explained else []),
         "- stars: the total stars on the board day.",
         *([f"- pace: its usual stars a day, then {formula.PACE_MARK}."] if explained else []),
+        *(
+            [
+                "- last 30 days: the stars it gained from its first count in the last 30 days to the board day, and"
+                " over how many days."
+            ]
+            if explained
+            else []
+        ),
         f"- new: {new or 'not told on this board.'}",
         "- earlier: how many earlier boards it was on, the first board day, and its best rank there.",
     ]

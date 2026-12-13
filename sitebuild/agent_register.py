@@ -28,9 +28,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "Language": "agent copy: language",
         "Stars gained on the board day": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
-        # The board's own-pace column and Baseline's column of usual paces, each headed in the words of the formula
-        # that ranked the board, so each formula's headings are named here from its own words (#428).
-        **{f"Against its own pace {formula.PACE_SUBHEADING}": PACE_FIGURES for formula in FORMULAS},
+        # A row's stars over the last 30 days, which took the place of its own pace (#477): the agent copy gives what
+        # the line shows a reader in figures, what it gained over the days drawn.
+        "Stars last 30 days": "agent copy: last_30_days",
+        # Baseline's column of usual paces, headed in the words of the formula that ranked the board, so each
+        # formula's heading is named here from its own words (#428).
         **{f"{formula.BASELINE_COLUMN}, a day": PACE_FIGURES for formula in FORMULAS},
         "Total stars": "agent copy: stars",
         "Recent, a day": PACE_FIGURES,
