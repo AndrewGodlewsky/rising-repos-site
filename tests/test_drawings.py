@@ -273,8 +273,7 @@ class TheStarsLine(unittest.TestCase):
             stars_line({"star_history": [None] * 28 + [12, 30, 75]})["said"], "From 12 to 75 stars over 2 days"
         )
 
-    def test_a_row_with_no_star_history_or_one_count_alone_has_no_line(self):
-        self.assertIsNone(stars_line({}))
+    def test_a_row_with_one_count_alone_has_no_line_and_no_figure(self):
         self.assertIsNone(stars_line({"star_history": [None] * 30 + [480]}))
 
 

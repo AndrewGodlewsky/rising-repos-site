@@ -11,7 +11,7 @@ from unittest import mock
 from helpers import EXAMPLE, BuildTest, read_json, write_json
 
 import sitebuild
-from sitebuild import BOARD
+from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
@@ -152,6 +152,39 @@ class TheDataFiles(BuildTest):
         )
         self.assertTrue(all("stars" in entry for entry in history_with_them["rows"]))
         self.assertEqual({fact[0] for entry in history_with_them["rows"] for fact in entry["facts"]} & untold, untold)
+
+    def test_a_long_board_day_file_from_before_the_fields_for_the_redesign_builds_and_its_later_rows_show_no_line(self):
+        """#477: a board from a file with no `star_history` builds, and its rows show no line and no figure. A board
+        longer than `INITIAL_ROWS` also writes its later rows into its continuation page and into more-rows.json, for
+        the script to draw, so those give no row a line either, and more-rows.json gives no box to draw one in."""
+        self.as_formula_2()
+        board = read_json(self.board_file())
+        first = board["rows"]
+        rows = [
+            {
+                **first[(rank - 1) % len(first)],
+                "rank": rank,
+                "github_id": 990000000 + rank,
+                "full_name": f"example-org/before-{rank:03d}",
+            }
+            for rank in range(1, INITIAL_ROWS + 11)
+        ]
+        self.write_board({**board, "rows": rows})
+        self.drop_fields(*REDESIGN_FIELDS)
+        self.drop_row_fields(*REDESIGN_ROW_FIELDS)
+        self.assertNotIn("star_history", self.board_file().read_text(encoding="utf-8"))
+        day = board["board_day"]
+        pages = self.build_pages()
+        more = read_json(self.out / board_day_page(day).replace("index.html", "more-rows.json"))
+        self.assertEqual(len(more["rows"]), 10)
+        self.assertNotIn("box", more)
+        for item in more["rows"]:
+            self.assertEqual({"ml", "mf", "mt", "mg", "md"} & set(item), set(), item["r"])
+        later = pages[board_day_more_page(day)].rows()
+        self.assertEqual(len(later), 10)
+        for row in later:
+            cell = row.all("td")[-2]
+            self.assertEqual((cell.all("svg"), cell.all("p")), ([], []), row.all("td")[0].text())
 
     def test_every_board_days_file_is_checked_and_an_older_one_that_does_not_match_fails_the_build(self):
         board = read_json(self.board_file("2026-11-08"))
