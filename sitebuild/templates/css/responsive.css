@@ -86,12 +86,12 @@
   .chart thead .rk { grid-area: rank; }
   .chart thead .re { grid-area: repository; }
   .chart thead .language { grid-area: language; }
-  .chart thead .pc { grid-area: own; }
+  .chart thead .mo { grid-area: own; }
   .chart thead .gr { grid-area: growth; }
   td.gr { margin-top: 0; padding-top: 1px; align-self: start; font-size: 15px; }
   td.gr::after, td.gr.g::after { content: none; }
-  td.pc { align-self: start; margin-top: 0; padding-top: 4px; }
-  td.pc { --w: 96px; --h: 32px; }
+  td.mo { align-self: start; margin-top: 0; padding-top: 4px; }
+  td.mo svg { width: 96px; }
   .chart thead .st { grid-area: stars; text-align: right; }
   .chart tbody tr { padding: 12px 0; transition: background-color 400ms var(--ease), box-shadow 400ms var(--ease); }
   .chart tbody tr:first-child { border-top: 0; }

@@ -22,8 +22,8 @@ A reader comes back each day to see what is rising. So a page is quick to
 take in, quiet, and plain about what each thing on it does. The figures are
 what the reader came for, and everything round them is a quiet logbook: paper
 and ink, with colour kept for meaning. The dashed line of a repository's own
-pace is the one mark that recurs, in a row, in an opened row, and on
-Baseline.
+pace is the one mark that recurs, in an opened row and on Baseline, and as the
+dashed floor under each row's line of its stars.
 
 A new part earns its place the same way. It says what it has to say in words
 and figures first, and takes a colour, a box, or a drawing only where that

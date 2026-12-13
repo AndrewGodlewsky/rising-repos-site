@@ -95,7 +95,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .chart tbody tr {
   position: relative;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 64px auto;
+  grid-template-columns: 40px minmax(0, 1fr) 116px auto;
   grid-template-areas: "rank repository repository repository" ". description description description" ". growth own stars" ". language language language" ". why why why";
   column-gap: 8px;
   padding: 10px 0;
@@ -163,27 +163,29 @@ td.gr.g::after { content: " on the day"; }
    second ink, and is the one place to change for another. #}
 td.gr.loss, .more-days td.gain.loss, .fa dd.loss { color: var(--loss); }
 td.gr.nil, .more-days td.gain.nil { color: var(--text-2); }
-{# The row's own pace against what it gained, small: the dashed level of its usual pace, the level of its recent
-   days, and the part between in the green, on one log scale for every row. The recent run is the last 2 of 14 days
-   wide, or from `--s` when a formula 3 row's recent days are three, or to `--e` when a formula 2 row's recent pace
-   kept one day, which each formula's `recent_run` writes; `--e` goes with sitebuild/formula_2.py (#428). #}
-td.pc { --w: 64px; --h: 24px; grid-area: own; align-self: center; margin-top: 6px; }
-td.pc::before {
-  content: "";
-  display: block;
-  width: var(--w);
-  height: var(--h);
-  background:
-    linear-gradient(var(--accent), var(--accent)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h) - 1px) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) 2px no-repeat,
-    linear-gradient(var(--gain-soft), var(--gain-soft)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h)) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) calc((var(--u) - var(--r)) * var(--h)) no-repeat,
-    repeating-linear-gradient(90deg, var(--text-3) 0 3px, transparent 3px 5px) 0 calc(var(--u) * var(--h)) / var(--w) 1px no-repeat;
-}
-{# The score multiple on a closed row (#236), omitted when the baseline fell under the floor. #}
-td.pc[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--text-2); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-{# In the order "Biggest multiple first" the multiple a row is sorted by is set apart in the accent, the colour of what a
-   repository gained, as the drawing's shaded gain over its usual pace is: the type has no weight above 500, at which
-   the multiple is already set (#445). #}
-.by-multiple td.pc[data-m]::after { color: var(--accent); }
+{# The row's stars over the last 30 days (#477), in place of its own pace: the line through its counts in the accent,
+   with the soft green under it, over a dashed floor along the foot of the box, the mark that the drawing of its own
+   pace had under it. The box is three times as wide as it is high at every width, as its viewBox is
+   (sitebuild/formatting.py, STARS_BOX), so that the line is never stretched and its dot stays round. The dot on the
+   board day's count is the marker the column's heading holds once a page, which the end of every row's line takes,
+   so that no row carries a dot of its own. The line may reach a little past the box, where its dot stands. #}
+td.mo { grid-area: own; align-self: center; min-width: 0; margin-top: 6px; }
+td.mo svg { display: block; width: 72px; overflow: visible; background: repeating-linear-gradient(90deg, var(--text-3) 0 3px, transparent 3px 5px) 0 100% / 100% 1px no-repeat; }
+td.mo path { fill: var(--gain-soft); }
+td.mo path + path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; marker-end: url(#dot); }
+.chart thead svg { position: absolute; width: 0; height: 0; }
+#dot { fill: var(--accent); }
+{# Under the line, what the row gained over the days drawn: the figure in the type's figures, and the days in its
+   words, in the third ink, as " on the day" is beside the day's gain. The column is wide enough for a gain of five
+   figures, "+12,345 in 30 days"; a wider one, or a narrow card, puts the days on a line of their own under it rather
+   than cut it. #}
+td.mo p { margin: 2px 0 0; color: var(--text-2); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: normal; }
+td.mo p span { color: var(--text-3); font: 400 12px/1.2 var(--sans); white-space: nowrap; }
+{# In the order "Biggest multiple first" the row shows the multiple it is sorted by in the figure's place (#236, #477),
+   set apart in the accent, the colour of what a repository gained: the type has no weight above 500, at which the
+   multiple is set (#445). A row with no multiple, whose usual pace formula 2 put under its floor, keeps its figure. #}
+.by-multiple td.mo[data-m] p { display: none; }
+.by-multiple td.mo[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--accent); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .drawing svg { display: block; overflow: visible; }
 .drawing .above { fill: var(--gain-soft); stroke: none; }
 .drawing .own { fill: none; stroke: var(--text-3); stroke-width: 1.25; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }

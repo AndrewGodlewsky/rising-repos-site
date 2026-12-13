@@ -22,7 +22,8 @@ Four more places serve only a row with no multiple or a chart with a floor, whic
 then too, so that `growth` is left a plain multiple: the words after `grew["multiple"] or` in sitebuild/history.py;
 in templates/baseline.html, the `or "—"` of the table's Growth cell and the caption that `floor_note` fills, with
 sitebuild/formula_3.py's `floor_note`, which is there only to leave it empty; and the `if pace.multiple` of
-templates/board.html, with the stylesheet's note at `td.pc[data-m]` that the mark is left off under the floor.
+templates/board_parts.html, with the stylesheet's note at `td.mo[data-m]` that a row with no multiple keeps its
+figure.
 """
 
 from sitebuild.formatting import figure, rounded, signed, times
@@ -30,9 +31,6 @@ from sitebuild.formatting import figure, rounded, signed, times
 VERSION = 2
 """The formula these words are for. A board day's history.json names it, so that its script draws each opened row as
 this formula's drawing (templates/js/opened-row.js)."""
-
-PACE_SUBHEADING = "the last 14 days"
-"""What the board's own-pace column sets side by side, under its heading: the last 14 days."""
 
 PACE_MARK = "its stars a day over the last 2 days"
 """What the agent copy's mark for a row's pace says its recent pace is."""
@@ -129,15 +127,9 @@ def growth(row: dict) -> dict:
 
 
 def usual_pace(row: dict) -> float:
-    """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
-    against: its baseline, which can be under the floor its score was divided by, or falling."""
+    """The usual pace a row's agent copy gives it, as its own cell did until #477:
+    its baseline, which can be under the floor its score was divided by, or falling."""
     return row["baseline"]
-
-
-def recent_run(days: int) -> str:
-    """Where a row's small drawing of 14 days ends its recent run, as the stylesheet's `--e`, for a row whose recent
-    pace kept one day after the loss rule left the other out; nothing for two, the stylesheet's own place."""
-    return "" if days == 2 else f";--e:{(12 + days) / 14:.3f}"
 
 
 def extra_facts(row: dict) -> list[list[str]]:

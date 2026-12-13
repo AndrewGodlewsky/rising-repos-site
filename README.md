@@ -35,7 +35,8 @@ that switch is on
 
 A daily board is one ranked list. Each row shows its rank, the repository's
 name linked to GitHub, its description, the stars it gained on the board day,
-a small drawing of that pace against its own, and its total stars, in the
+a small line of its stars over the last 30 days with what it gained over them
+under it, and its total stars, in the
 order the data file gives them. Its chevron opens it on the reason it is on the
 board, which a reader can set against its stars, and, once the page's script
 has the board day's `history.json`, on its score and the sum behind it, its
@@ -76,7 +77,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
-| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
+| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
 | `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `description`), and each row (#176) |
 | `/latest.md` | The newest board day's `board.md`, at an address that does not change (#176) |
@@ -186,18 +187,19 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
-  `--noindex`, on `site-data/`: the root is 169,907 bytes, the heaviest board
-  day is 172,759 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,216 bytes, History 95,706, Baseline 97,425,
-  Languages 65,331, Search 62,798, How it works 71,312, For agents 51,758, the
+  2026 (#184). Measured by `sitework weigh` on 13 December 2026, without
+  `--noindex`, on `site-data/`: the root is 179,025 bytes, the heaviest board
+  day is 186,534 bytes, the heaviest continuation page
+  (`/days/2026-10-19/more/`) is 468,497 bytes, History 95,964, Baseline 99,756,
+  Languages 65,448, Search 62,798, How it works 71,312, For agents 51,884, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each far under it. The root's script is 46,829 bytes, and the largest
+  50,481, each under it. The root's script is 47,126 bytes, and the largest
   `history.json`, the board of 22 October 2026's, 676,656. On the board the size
   tests make up, 316 made-up rows, each description the longest the contract
-  allows (350 characters) and holding characters that escaping lengthens, and
-  each row's reason the longest the site writes for a formula 3 row, 53 bytes,
-  the heaviest page is 415,410 bytes, 134,590 under the limit. Those rows are
+  allows (350 characters) and holding characters that escaping lengthens, each
+  row's reason the longest the site writes for a formula 3 row, 53 bytes, and
+  each star history the one whose line is the longest a row draws, the heaviest
+  page is 525,973 bytes, 24,027 under the limit. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -231,13 +233,14 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 12 December
-  2026 it came to 58,640 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 96,360 under the budget, and the real root came to 59,476 bytes.
+  zlib that packed them, so a change measures it there (#120). On 13 December
+  2026 it came to 60,195 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 94,805 under the budget, and the real root came to 60,284 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
-  than a real description's words, so the test errs on the heavy side. Its
+  than a real description's words, so the test errs on the heavy side, and a
+  star history that varies as the published rows' do. Its
   numbers are drawn to the spread of formula 3's rows to 29 November 2026,
   which `typical_numbers` in the test gives. The count is formula 2's longest
   board so far, 475 rows, raised by half for boards still to come
@@ -269,8 +272,9 @@ dashed diagonal of its own pace a repository sits is its score. Around that, the
 chrome is a quiet logbook: warm paper and graphite ink in the light theme,
 graphite paper and light ink in the dark, one evergreen pen, amber kept for
 what is new, and a deep red kept for a loss. The dashed line of a
-repository's own pace is the one recurring mark: in the site's mark, in each
-row's small drawing, in an opened row's drawing, and on Baseline.
+repository's own pace is the one recurring mark: in the site's mark, in an
+opened row's drawing, and on Baseline, and each row's line of its stars runs
+over a dashed floor, the mark it had under the drawing of its pace (#477).
 
 **Type.** Two families, Rising Sans and Rising Mono, at 400 and 500, inside
 each page. They are IBM Plex Sans and IBM Plex Mono, by IBM Corp., under the
@@ -529,27 +533,27 @@ may have been kept off, and About this board says so. `History` in
 `sitebuild/__init__.py` works it out at build time by comparing lists: the
 site computes no score and no rank.
 
-**A row.** On a phone a row is stacked: the rank and the name on the first
-line; the description at the row's full width, cut to one line; then the day's
-gain with "on the day" after it, the drawing of its pace, and the total stars
-at the right; and the chevron under the rank. From 768 px up a row has five
-columns, under headings that stay in view under the day bar: the rank, 48 px;
-the name with the description under it; the day's gain, 112 px; its pace,
-120 px; and the total stars, 96 px. The top three ranks are set on the accent,
-the top ten in it, and the rest in `--text-3`. A New repository has an amber
-"New" after its name. With "Most often in 14 boards" chosen, the count that
-order sorts by follows, "on 8 of 14 boards", set as the New mark is but
-neutral: in `--text-2` inside a 1 px `--line-strong` line, with no fill, so
-that it does not read as New's amber. On the site's first 13 board days it says
-how many boards there were, "on 3 of 5 boards". The script makes it, so a page
-with scripts off has none (#186). The owner and the name are one run of text,
+**A row.** On a phone a row is stacked: the rank and the name on the first line;
+the description at the row's full width, cut to one line; then the day's gain
+with "on the day" after it, the line of its stars, and the total stars at the
+right; and the chevron under the rank. From 768 px up a row has five columns,
+under headings that stay in view under the day bar: the rank, 48 px; the name
+with the description under it; the day's gain, 112 px; its stars over the last
+30 days, 120 px; and the total stars, 96 px. The top three ranks are set on the
+accent, the top ten in it, and the rest in `--text-3`. A New repository has an
+amber "New" after its name. With "Most often in 14 boards" chosen, the count
+that order sorts by follows, "on 8 of 14 boards", set as the New mark is but
+neutral: in `--text-2` inside a 1 px `--line-strong` line, with no fill, so that
+it does not read as New's amber. On the site's first 13 board days it says how
+many boards there were, "on 3 of 5 boards". The script makes it, so a page with
+scripts off has none (#186). The owner and the name are one run of text,
 `owner/name`, so that a search of the page finds a row by it. The table, its
 rows, and its cells name their roles (`role="table"`, `row`, `columnheader`,
 `rowheader`, and `cell`), because some browsers stop telling assistive
 technology that a table is one once its parts' display changes, as a stacked
-row's does, and every cell keeps its column's heading, the description's and
-the reason's for a screen reader only. A file older than the rows' numbers
-gives no row a reason, and the board then shows the language in their place.
+row's does, and every cell keeps its column's heading, the description's and the
+reason's for a screen reader only. A file older than the rows' numbers gives no
+row a reason, and the board then shows the language in their place.
 
 The day's gain is `gained_1_day`, signed: "+147" in the accent, "0" in
 `--text-2`, "−600" for a loss in `--loss`, with the true minus, which the
@@ -557,21 +561,47 @@ site's type draws as wide as the plus, and "–" in `--text-2` when the file has
 no count for the day before. A file from before the field gives the stars a
 day over the recent days instead, "+148", as the board did before. Every
 figure below 0 on the site takes the true minus, a pace that was falling as
-well as a loss, and only a loss takes the red. The
-drawing is the row's own pace against what it gained, on one log scale for
-every row, so that two rows compare: the dashed level of its usual pace, the
-level of its recent days, and the part between in the accent. Under formula 3
-its usual pace is what its score divides by, and its recent days are its last
-two or three, three drawn a day wider; under formula 2 it was its baseline,
-over the last two days (#428). A screen reader hears it in words: "Usual 0.25
-a day, then 48 a day". Under the drawing is the row's multiple, "57×", in
-`--text-2`, which a row whose usual pace formula 2 put under its floor does
-not show. The order "Biggest multiple first" sorts by it as the row shows it,
-so that two rows written alike keep their rank order, as ties do in every
-order, and a row with none comes after every row with one. While that order is
-chosen the multiple is set in the accent, since it is already at 500, the
-type's heavier weight. A board whose file gives its rows no score shows no
-multiple, and its menu does not offer the order (#445).
+well as a loss, and only a loss takes the red.
+
+The column headed "Stars", with "last 30 days" under it, is the row's star
+history drawn as a line (#477), which took the place of the drawing of its own
+pace against what it gained, a drawing the owner found hard to read. The line
+runs through each count of the file's `star_history`, its 31 counts from 30 days
+before the board day to the board day, in the accent, 1.5 px, with `--gain-soft`
+under each stretch of it down to the foot of the box, and a dot in the accent on
+the board day's count at its end. A dashed line in `--text-3` runs along the
+foot of the box across all 30 days. Each day is one equal step across, the same
+31 steps in every row, so a repository counted for fewer days, as most of a
+board's top rows are, starts part way across, with the dashed floor before it; a
+day with no count is a gap in the line, never 0, and a count with no count on
+either side has no stretch to draw, as in an opened row's line of the same
+counts. Each line has its own scale, from its lowest count near the foot to its
+highest near the top, so it shows the shape of the rise and not its size. The
+size is the figure under it: its last count less its first, as a gain is
+written, in Rising Mono at 500 in `--text-2`, and the days between them in words
+in `--text-3`, "+5,148 in 30 days" or "+5,502 in 3 days"; where the column is
+too narrow for both on one line, the days go under the figure, whole, and in a
+card they always do, so that the lines of figures of a line of cards stand
+level. The box is 72 by 24 px on a phone and in a card, and 96 by 32 px from 768
+px up, three times as wide as it is high, as its viewBox is, so the drawing is
+never stretched; on a phone the column is 116 px, room for a gain of five
+figures beside its days. A screen reader hears the line in words, "From 18,968
+to 24,116 stars over 30 days", and the drawing itself is hidden from it. The
+build draws every line into the page, so a row is whole with scripts off; the
+dot is one SVG marker that the column's heading holds once a page, and the end
+of every row's line takes it, so that no row carries a dot of its own. A row
+whose file gives no star history shows no line and no figure.
+
+Each row carries its multiple in the cell's `data-m`, "57×", which a row whose
+usual pace formula 2 put under its floor does not have, and the row shows it
+only while the order "Biggest multiple first" is chosen, in the figure's place,
+in the accent, at 500, the type's heavier weight. A row with no multiple keeps
+its figure then. The order sorts by the multiple as the build wrote it, so that
+two rows written alike keep their rank order, as ties do in every order, and a
+row with none comes after every row with one. A board whose file gives its rows
+no score carries no multiple, and its menu does not offer the order (#445). An
+opened row still draws its own pace against what it gained and names its
+multiple, and the row's reason still words its pace.
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it with no
@@ -801,41 +831,40 @@ the table and each of its parts names its role, as the board's do. From
 board with rows between the list and the cards (#227). On a phone it is at the
 right-hand end of All and New's line, above the star bands, rather than on a
 line of its own under the menus, which pushed the board down by a line: the
-stylesheet draws the bands and the menus after it there, and the keyboard and
-a screen reader still meet it after the menus, in the markup's order (#270).
-The cards are the same rows, each
-drawn as a box in a grid. The owner chose this design, design A, from three
-prototypes, kept in `docs/research/2026-11-28-card-view-prototype/` on the
-branch `prototype/card-view`, for two reasons: a grid is easier to look across
-and choose from on a wide screen than a long, dense list, and it is the view
-that readers of other trending sites expect. The list stays the first view,
-and the board with scripts off. As many cards lie to a line as fit at 280 px or
-wider, 16 px apart: three in the site's column of 1,200 px, two at a 768 px
-window, and one on a phone. A card is a box in the flow of the page, as an
-opened row is: `--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px
-inside. It holds its row's own cells, and no other, from top to bottom: the
-rank as a chip that reads "#1", the top three on the accent as in the list,
-the top ten in it, and the rest in the third ink, each but the top three's on
-the raised surface, with the row's language at the right of that line, from
-its `data-l`, and the chevron at the card's top right; the name, with its New
-mark, and in the "Most often" order its count; the description, cut to three
-lines; and under a rule, the day's gain with "on the day" after it, the
-drawing of its pace, and the total stars with "stars" after them, since the
-column headings are kept for a screen reader alone. A board whose file
-predates the rows' numbers has no chevron, gain, or pace, and its card holds
-the rank, the name, the description, the language, and the stars. The cards of
-a line are of one height, so their lines of figures line up. A click on a card,
-or on its chevron, opens it as a row opens, and the opened card takes the whole
-width of the grid, with its edge in the accent. What it opens fills the card's
-inside, as its line of figures does, where an opened row's detail in the list
-stops at 960 px, under the Repository column: its facts keep their 280 px, and
-its drawings take the rest, about 140 px more than in the list at a 1440 px
-window (#386). Its table of the boards it was on is laid out as in
-the list, at every width: the cards' rules reach the board's own headings,
-body, and rows, and not those of a table inside an opened card (#266). The
-cards before it keep their places, which can leave the end of the line above it
-empty, and those after it follow on below. The filters, the order, and the
-search act on the cards as they do on the list.
+stylesheet draws the bands and the menus after it there, and the keyboard and a
+screen reader still meet it after the menus, in the markup's order (#270). The
+cards are the same rows, each drawn as a box in a grid. The owner chose this
+design, design A, from three prototypes, kept in
+`docs/research/2026-11-28-card-view-prototype/` on the branch
+`prototype/card-view`, for two reasons: a grid is easier to look across and
+choose from on a wide screen than a long, dense list, and it is the view that
+readers of other trending sites expect. The list stays the first view, and the
+board with scripts off. As many cards lie to a line as fit at 280 px or wider,
+16 px apart: three in the site's column of 1,200 px, two at a 768 px window, and
+one on a phone. A card is a box in the flow of the page, as an opened row is:
+`--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px inside. It holds
+its row's own cells, and no other, from top to bottom: the rank as a chip that
+reads "#1", the top three on the accent as in the list, the top ten in it, and
+the rest in the third ink, each but the top three's on the raised surface, with
+the row's language at the right of that line, from its `data-l`, and the chevron
+at the card's top right; the name, with its New mark, and in the "Most often"
+order its count; the description, cut to three lines; and under a rule, the
+day's gain with "on the day" after it, the line of its stars, and the total
+stars with "stars" after them, since the column headings are kept for a screen
+reader alone. A board whose file predates the rows' numbers has no chevron,
+gain, or line of its stars, and its card holds the rank, the name, the
+description, the language, and the stars. The cards of a line are of one height,
+so their lines of figures line up. A click on a card, or on its chevron, opens
+it as a row opens, and the opened card takes the whole width of the grid, with
+its edge in the accent. What it opens fills the card's inside, as its line of
+figures does, where an opened row's detail in the list stops at 960 px, under
+the Repository column: its facts keep their 280 px, and its drawings take the
+rest, about 140 px more than in the list at a 1440 px window (#386). Its table
+of the boards it was on is laid out as in the list, at every width: the cards'
+rules reach the board's own headings, body, and rows, and not those of a table
+inside an opened card (#266). The cards before it keep their places, which can
+leave the end of the line above it empty, and those after it follow on below.
+The filters, the order, and the search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:
 the rows are already grids of named areas, and the stylesheet lays the same
@@ -1180,7 +1209,9 @@ protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
 so does Search's status line when the script puts the keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
-backgrounds take system colours, Baseline's legend keeps the page's, as its
+backgrounds take system colours, each row's line of its stars and its dot take
+the text's, `CanvasText`, over its dashed floor, with no fill under it (#477),
+Baseline's legend keeps the page's, as its
 chart's dots do, and History's cells, which lose their shades, keep an edge,
 the newest one's in the highlight. There a board with no repository has a
 dashed edge in the system's grey text where a board's is solid, and a day with

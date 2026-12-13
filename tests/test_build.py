@@ -169,9 +169,9 @@ class TheBuild(BuildTest):
 
     def test_the_boards_column_headings_name_each_figure_and_say_the_last_is_total_stars(self):
         """The description and the reason have no heading on the screen, since a row's name heads them, and keep
-        one a screen reader reads, so that every cell of a row has its column's heading. The own pace's says what its
-        drawings set side by side: under formula 3 its usual pace and then its recent days, two or three, and under
-        formula 2 the last 14 days (#428)."""
+        one a screen reader reads, so that every cell of a row has its column's heading. The row's stars over the
+        last 30 days are headed "Stars", with "last 30 days" under it, as the other headings carry a second line,
+        under either formula, where "Against its own pace" was (#477)."""
         page = self.build_pages()[BOARD]
         headings = page.one("thead").all("th")
         self.assertEqual(
@@ -182,16 +182,16 @@ class TheBuild(BuildTest):
                 "Description",
                 "More: why it is on the board",
                 "Stars gained on the board day",
-                "Against its own pace usual, then recent",
+                "Stars last 30 days",
                 "Total stars",
             ],
         )
         shutil.rmtree(self.out)
         self.as_formula_2()
-        own = [
-            heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "pc" in heading.classes()
+        month = [
+            heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "mo" in heading.classes()
         ]
-        self.assertEqual(own, ["Against its own pace the last 14 days"])
+        self.assertEqual(month, ["Stars last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
             ["Description", "More: why it is on the board"],
@@ -1162,7 +1162,9 @@ class TheSigns(BuildTest):
         found = [(where, match) for where, text in texts for match in wrong_signs(text)]
         self.assertEqual(found, [])
         shown = " ".join(self.words(pages[BOARD]) + self.words(pages[BASELINE]))
-        self.assertIn("Usual \N{MINUS SIGN}0.02 a day", shown)
+        # The board's rows no longer write a pace, which their stars over 30 days took the place of (#477), and the
+        # agent copy of the board, which still does, writes the falling one with the true minus.
+        self.assertIn("Usual \N{MINUS SIGN}0.02 a day", (self.out / "days" / NEWEST / "board.md").read_text("utf-8"))
         self.assertIn("\N{MINUS SIGN}600", shown)
         own = [entry["said"][1] for entry in histories[0]["rows"]]
         self.assertEqual([own[0], own[rows.index(falling)]], ["At its own pace: 0", "At its own pace: 0"])

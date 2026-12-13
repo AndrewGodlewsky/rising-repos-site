@@ -291,7 +291,8 @@ reach in a table beside it.
 Held by
 `tests/test_history.py::TheHistoryFile::test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file`,
 `tests/test_build.py::TheBaseline::test_it_draws_and_lists_every_row_of_the_newest_board_in_its_order`,
-`tests/test_history.py::TheHistoryFile::test_the_rows_own_pace_cell_and_its_opened_table_write_its_paces_alike`,
+`tests/test_drawings.py::TheStarsLine::test_a_screen_reader_hears_the_line_as_its_first_and_last_counts_and_the_days_they_span`,
+for each row's line of its stars,
 `tests/test_history.py::TheHistoryFile::test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts`,
 and the reviewer, for a new drawing, for the worked example of How it works,
 and for what the script places in an opened row.
@@ -358,7 +359,8 @@ figure one way and give it one sign. A review of the redesign found 13,444
 rows that wrote one pace two ways (#26).
 
 Held by
-`tests/test_history.py::TheHistoryFile::test_the_rows_own_pace_cell_and_its_opened_table_write_its_paces_alike`,
+`tests/test_history.py::TheHistoryFile::test_the_agent_copys_pace_and_the_opened_table_write_a_rows_paces_alike`,
+`tests/test_history.py::TheHistoryFile::test_a_rows_line_and_its_opened_line_give_its_first_and_last_counts_and_its_gain_alike`,
 `tests/test_build.py::TheGrowthColumn::test_an_opened_row_writes_and_marks_a_gain_as_the_board_does`,
 and the reviewer, for a figure a change newly shows.
 
@@ -565,7 +567,8 @@ that any row passes it whatever its data.
 
 Held by
 `tests/test_published_boards.py::EveryPublishedBoard::test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each`,
-`tests/test_published_boards.py::EveryPublishedBoard::test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_cell_and_in_its_opened_view`,
+`tests/test_published_boards.py::EveryPublishedBoard::test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_view`,
+`tests/test_published_boards.py::EveryPublishedBoard::test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them`,
 `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_and_no_opened_row_shows_a_templates_marks_or_a_value_that_was_never_filled_in`,
 for what a row shows today, and the reviewer, for whether a change to a row
 added its check there.

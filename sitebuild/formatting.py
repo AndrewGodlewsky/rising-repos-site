@@ -1,9 +1,9 @@
 """Dates, figures, signs, board notes, and row paces, worded once for every page and agent copy (#252). A row's
 reason is worded by the formula that ranked its board, in sitebuild/formula_2.py and sitebuild/formula_3.py (#428)."""
 
-import math
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
+from functools import cache
 from types import ModuleType
 
 MONTHS = (
@@ -35,9 +35,17 @@ MINUS = "\N{MINUS SIGN}"
 """What a figure below 0 is written with (AndrewGodlewsky/RisingRepos#199): the true minus, which the site's type
 draws as wide as the plus and the figures, not the hyphen. A loss takes it, and so does a pace that was falling."""
 
-PACE_SCALE = (0.5, 5000)
-"""The stars a day the row's small chart spans, bottom to top, on a log scale: the same for every row of every board,
-so that two rows' charts compare. A pace under the bottom, a falling one among them, sits on the bottom."""
+STARS_BOX = (90, 30)
+"""The box a row's line of its stars over 30 days is drawn in (#477), in the drawing's own units: 3 across for each of
+the 30 days, and 30 down, so that every point is a whole number. It is three times as wide as it is high, the shape
+the stylesheet gives the box at every width, so that the drawing is never stretched and its dot stays round."""
+
+STARS_VIEWBOX = f"0 0 {STARS_BOX[0]} {STARS_BOX[1]}"
+"""`STARS_BOX` as the viewBox of a row's drawing, which the page's rows and the script's rows are drawn in alike."""
+
+STARS_TOP, STARS_FOOT = 2, 28
+"""How far down the box a row's highest count and its lowest are drawn: a little inside its top, and a little above
+its foot, where the dashed floor runs, so that the line never runs along the floor."""
 
 MADE_LATE = 2
 """How many days after its board day, by the date in UTC, a board's publish time must fall for its page to say that
@@ -277,30 +285,94 @@ def per_day_class(row: dict) -> str:
 
 
 def own_pace(row: dict, formula: ModuleType) -> dict:
-    """A row's own pace against what it gained, small, as How it works once drew it (#214): across 14 days, the dashed
-    level of its usual pace, as it would have gone on; over its recent days, the level of its recent pace; and the
-    part between shaded. Both levels are stars a day on one log scale, `PACE_SCALE`, shared by every row, so the gap
-    reads as its multiple and the height as its size. The file gives averages, not a count for each day, so each is
-    one level. `formula` is the module of the formula that ranked the row's board (`formulas.formula_of`), which says
-    what its usual pace is and where its recent run starts or ends (#428).
-
-    The stylesheet draws it from `style`, two custom properties of the cell: `--u` and `--r`, how far down the box
-    each level sits, from 0 to 1, and the formula's place for a recent run that is not the last 2 of the 14 days. Two
-    numbers cost a row about a sixth of what an SVG of the same drawing does. Its `text` gives the usual pace to two
-    places, and the recent pace as the growth column writes stars a day, so an opened row's table of days says the
-    same."""
+    """A row's own pace against what it gained, in words: its `text`, the usual pace to two places and the recent pace
+    as the growth column writes stars a day, which the agent copy gives and an opened row's table of days says alike;
+    and its `multiple`, which a closed row carries for the order "Biggest multiple first" (#445) and shows while that
+    order is chosen. The row's cell drew the two paces until #477 drew its stars over 30 days there instead. `formula`
+    is the module of the formula that ranked the row's board (`formulas.formula_of`), which says what its usual pace
+    is (#428)."""
     usual = formula.usual_pace(row)
     gained_stars, days = row["recent_stars"], row["recent_days"]
-    low, high = (math.log10(value) for value in PACE_SCALE)
-
-    def down(pace: float) -> str:
-        at = (math.log10(min(max(pace, PACE_SCALE[0]), PACE_SCALE[1])) - low) / (high - low)
-        return f"{0.05 + (1 - at) * 0.9:.2f}"
-
     return {
-        "style": f"--u:{down(usual)};--r:{down(gained_stars / days)}" + formula.recent_run(days),
         "text": f"Usual {figure(usual, 2)} a day, then {times(gained_stars / days)} a day",
         "multiple": formula.growth(row)["multiple"] if "score" in row else None,
+    }
+
+
+def stars_line(row: dict) -> dict | None:
+    """A row's stars over the last 30 days, as its cell draws them in place of its own pace (#477): a line through
+    each count of its `star_history`, its 31 counts to the board day, oldest first, in a box of `STARS_BOX`.
+
+    Each day is one equal step across, the same 31 in every row, so a repository counted for fewer days starts part
+    way across, and a day with no count is a gap, never 0 (GLOSSARY.md, "Star history"). A count with no count on
+    either side of it has no stretch of line to draw, as an opened row's line of the same counts draws none, but for
+    the board day's, which ends the line with a stretch of no length, so that the dot the stylesheet puts at the
+    line's end stands on it. Each row has its own scale, from its lowest count at the foot to its highest at the top,
+    so that the line shows the shape of its rise and not its size, and the figure under it gives the size.
+
+    `box` is the box's viewBox. `line` is the line's path: its first move is from the box's corner, and each point
+    after it from the one before, which keeps the numbers of a row's 31 points short, since every row carries them.
+    `fill` is the soft fill under it, each stretch of the line closed down to the floor. `gained` is its last count
+    less its first, as the growth column writes a gain, `days` the days between them in words, and `said` what a
+    screen reader hears of the drawing. None when the row's file has no star history, or fewer than two days have a
+    count, and there is no line to draw.
+
+    The build asks for a row's line more than once: for its cell, twice for its agent copy, and for its entry in
+    more-rows.json where it has one. Drawing it each time made the build of site-data/ about a fifth slower, past the
+    minute that `tests/test_published_boards.py` gives it on GitHub's runner. So a line is drawn once for each star
+    history, and every caller reads the same dict, which none of them changes."""
+    counts = row.get("star_history")
+    return drawn_line(tuple(counts)) if counts else None
+
+
+@cache
+def drawn_line(counts: tuple[int | None, ...]) -> dict | None:
+    """The line `stars_line` gives for the star history `counts`."""
+    known = [(day, count) for day, count in enumerate(counts) if count is not None]
+    if len(known) < 2:
+        return None
+    width, foot = STARS_BOX
+    step = width // (len(counts) - 1)
+    low, high = min(count for _, count in known), max(count for _, count in known)
+
+    def down(count: int) -> int:
+        if high == low:
+            return foot // 2
+        return int(STARS_FOOT - (count - low) / (high - low) * (STARS_FOOT - STARS_TOP) + 0.5)
+
+    def pair(across: int, up: int) -> str:
+        return f"{across}{'' if up < 0 else ' '}{up}"
+
+    stretches: list[list[tuple[int, int]]] = []
+    previous = None
+    for day, count in known:
+        point = (day * step, down(count))
+        if previous is not None and day == previous + 1:
+            stretches[-1].append(point)
+        else:
+            stretches.append([point])
+        previous = day
+    line, fill, pen = "", "", None
+    for at, stretch in enumerate(stretches):
+        if len(stretch) == 1 and at < len(stretches) - 1:
+            continue
+        (x, y), steps = stretch[0], ""
+        for (x0, y0), (x1, y1) in zip(stretch, stretch[1:], strict=False):
+            steps += " " + pair(x1 - x0, y1 - y0)
+        line += "m" + (pair(x, y) if pen is None else pair(x - pen[0], y - pen[1])) + (steps or "h0")
+        if steps:
+            fill += f"M{x} {y}l{steps.lstrip()}V{foot}H{x}Z"
+        pen = stretch[-1]
+    (first_day, first), (last_day, last) = known[0], known[-1]
+    days = last_day - first_day
+    span = f"{days} {'day' if days == 1 else 'days'}"
+    return {
+        "box": STARS_VIEWBOX,
+        "line": line,
+        "fill": fill,
+        "gained": signed(figure(last - first, 0)),
+        "days": f"in {span}",
+        "said": f"From {first:,} to {last:,} stars over {span}",
     }
 
 

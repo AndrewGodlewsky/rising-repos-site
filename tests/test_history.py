@@ -6,6 +6,7 @@ goes by name: a repository whose name, in any case, was on no earlier board is n
 new name and still lists the boards it was on before. The site computes no score and no rank: it compares lists, and
 words each figure as the page's own cells word it."""
 
+import re
 import shutil
 import unittest
 
@@ -170,15 +171,16 @@ class TheHistoryFile(Boards):
         self.assertEqual(notes, [start, start, start, high, high])
         self.assertEqual([entry["said"][5:] for entry in entries][3], ["17 days before", "The last 3 days"])
 
-    def test_the_rows_own_pace_cell_and_its_opened_table_write_its_paces_alike(self):
-        """The closed row's own-pace cell, which a screen reader reads, gives the usual pace as the drawing does and the
-        recent pace as the table of days and the growth column write stars a day, whole from 10."""
+    def test_the_agent_copys_pace_and_the_opened_table_write_a_rows_paces_alike(self):
+        """The agent copy gives a row's usual pace as its opened drawing does and its recent pace as the table of days
+        and the growth column write stars a day, whole from 10. The row's own cell wrote them so too, until its stars
+        over 30 days took its place (#477)."""
         rows = self.newest_rows()
-        page = self.build_pages()[BOARD]
-        cells = [[cell for cell in row.all("td") if "pc" in cell.classes()][0].text() for row in page.rows()]
+        self.build_pages()
+        copy = read_json(self.out / board_day_page(NEWEST).replace("index.html", "board.json"))
         entries = self.history()["rows"]
         self.assertEqual(
-            cells,
+            [row["pace"] for row in copy["rows"]],
             [f"Usual {figure(row['divided_by'], 2)} a day, then {per_day(row).lstrip('+')} a day" for row in rows],
         )
         self.assertEqual(
@@ -186,6 +188,23 @@ class TheHistoryFile(Boards):
             [f"Usual pace, {figure(row['divided_by'], 2)} a day" for row in rows],
         )
         self.assertEqual([entry["on"][-1][3] for entry in entries], [per_day(row) for row in rows])
+
+    def test_a_rows_line_and_its_opened_line_give_its_first_and_last_counts_and_its_gain_alike(self):
+        """STANDARDS.md P20 (#477): a row's line of its stars over 30 days and its opened row's line of the same counts
+        write its first and last counts one way, and what the row shows it gained over the days drawn is, for a row
+        counted all 30 days, its opened row's "Gained in 30 days"."""
+        rows = self.newest_rows()
+        page = self.build_pages()[BOARD]
+        cells = [[cell for cell in row.all("td") if "mo" in cell.classes()][0] for row in page.rows()]
+        entries = self.history()["rows"]
+        self.assertTrue(any(row["star_history"][0] is not None for row in rows))
+        for row, cell, entry in zip(rows, cells, entries, strict=True):
+            with self.subTest(row["full_name"]):
+                (said,) = [span.text() for span in cell.all("span") if "sr" in span.classes()]
+                ends = re.fullmatch(r"From ([\d,]+) to ([\d,]+) stars over \d+ days?", said).groups()
+                self.assertEqual(ends, tuple(label.split(": ")[1] for label in entry["month"][:2]))
+                if row["star_history"][0] is not None:
+                    self.assertEqual(cell.all("p")[0].text(), told(entry)["Gained in 30 days"] + " in 30 days")
 
     def test_noassertion_licence_is_plain_prose_and_missing_language_uses_sentence_case(self):
         """#239: NOASSERTION becomes plain prose and missing Language matches sentence-case fallbacks."""

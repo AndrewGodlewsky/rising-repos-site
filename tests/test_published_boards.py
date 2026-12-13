@@ -117,7 +117,7 @@ def month_end(month: str) -> str:
 
 
 PACES = re.compile(rf"Usual ({MINUS}?{FIGURE}) a day, then ({MINUS}?{FIGURE}) a day")
-"""What a row's own-pace cell says for a screen reader: its usual pace, then its recent pace, in stars a day."""
+"""What a row's agent copy says of its pace: its usual pace, then its recent pace, in stars a day."""
 
 MULTIPLE = re.compile(rf"{MINUS}?{FIGURE}×")
 """A row's recent pace as a multiple of its usual pace, as the site writes one: "26×"."""
@@ -153,19 +153,21 @@ def colour(written: str) -> str:
 
 def cells(line: Element) -> dict[str, Element]:
     """A row's cells, in order, each by the first of its classes, which names its column: rk its rank, re its
-    repository, de its description, wy why it is on the board, gr its growth, pc its own pace, and st its stars."""
+    repository, de its description, wy why it is on the board, gr its growth, mo its stars over the last 30 days, and
+    st its stars."""
     return {cell.classes()[0]: cell for cell in line.children if isinstance(cell, Element)}
 
 
 class Row(NamedTuple):
     """A row of a published board, in each place that gives it: `filed`, as its board day's file has it; `line`, its
-    <tr> on the page, and `cells`, that row's cells; and `opened`, its entry in the board day's history.json, which
-    the page shows once a reader opens the row."""
+    <tr> on the page, and `cells`, that row's cells; `opened`, its entry in the board day's history.json, which the
+    page shows once a reader opens the row; and `copied`, its entry in the board day's agent copy, as JSON."""
 
     filed: dict
     line: Element
     cells: dict[str, Element]
     opened: dict
+    copied: dict
 
     @property
     def name(self) -> str:
@@ -177,8 +179,9 @@ class Row(NamedTuple):
         return line.text()
 
     def paces(self) -> tuple[str, str]:
-        """The row's usual pace and its recent pace, as its own-pace cell writes them."""
-        return PACES.fullmatch(self.cells["pc"].text()).groups()
+        """The row's usual pace and its recent pace, as its agent copy writes them. Its own cell wrote them until its
+        stars over the last 30 days took its place (#477)."""
+        return PACES.fullmatch(self.copied["pace"]).groups()
 
 
 def owner_wrote(element: Element) -> bool:
@@ -277,10 +280,11 @@ class EveryPublishedBoard(unittest.TestCase):
         row in the file and its entry in the board day's history. A page or a history that holds another number of
         rows than the file fails here."""
         lines, opened = self.all_row_lines(path, board), self.histories[board["board_day"]]["rows"]
+        copied = read_json(self.out / board_day_page(board["board_day"]).replace("index.html", BOARD_JSON))["rows"]
         self.assertEqual((len(lines), len(opened)), (len(board["rows"]), len(board["rows"])))
         return [
-            Row(filed, line, cells(line), entry)
-            for filed, line, entry in zip(board["rows"], lines, opened, strict=True)
+            Row(filed, line, cells(line), entry, copy)
+            for filed, line, entry, copy in zip(board["rows"], lines, opened, copied, strict=True)
         ]
 
     def opened(self) -> Iterator[tuple[str, list[tuple[str, dict]]]]:
@@ -592,18 +596,18 @@ class EveryPublishedBoard(unittest.TestCase):
                     faults.append((board["board_day"], row["full_name"], entry["sum"], entry["facts"][:4]))
         self.assertEqual(faults, [])
 
-    def test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_cell_and_in_its_opened_view(self):
-        """The usual pace is in the row's own-pace cell, in the label and the sentence of its opened drawing, where
-        the drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without
-        its minus. The recent pace is in the cell and in the opened row's table of boards, which signs it. A board
+    def test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_view(self):
+        """The usual pace is in the row's agent copy, in the label and the sentence of its opened drawing, where the
+        drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without its
+        minus. The recent pace is in the agent copy and in the opened row's table of boards, which signs it. A board
         that formula 2 ranked words its drawing's sentence one way and one that formula 3 ranked another, so either
-        holds (#428)."""
+        holds (#428). The row's own cell gave both until its stars over 30 days took its place (#477)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    if not PACES.fullmatch(row.cells["pc"].text()):
-                        faults.append((row.name, row.cells["pc"].text()))
+                    if not PACES.fullmatch(row.copied["pace"] or ""):
+                        faults.append((row.name, row.copied["pace"]))
                         continue
                     (usual, recent), opened = row.paces(), row.opened
                     sentence = (f"its usual pace was {usual} stars a day", f"Its usual pace is {usual} stars a day")
@@ -617,6 +621,35 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not agree:
                         faults.append((row.name, usual, recent, opened["said"], opened["sum"], opened["on"][-1]))
                 self.assertEqual(faults, [])
+
+    def test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them(self):
+        """STANDARDS.md C19 (#477): every row of every published board draws its stars over the last 30 days, and
+        under the line gives its last count less its first, with the days between them, as a gain is written, and a
+        screen reader hears its first and last counts and those days. Its agent copy gives what the line gives."""
+        for path, board in self.with_rows():
+            with self.subTest(path):
+                faults = []
+                for row in self.rows(path, board):
+                    counts = [(day, count) for day, count in enumerate(row.filed["star_history"]) if count is not None]
+                    (first_day, first), (last_day, last) = counts[0], counts[-1]
+                    days = last_day - first_day
+                    span = f"{days} {'day' if days == 1 else 'days'}"
+                    gain = f"{last - first:,}".replace("-", MINUS)
+                    gain = gain if gain == "0" or gain.startswith(MINUS) else "+" + gain
+                    cell = row.cells["mo"]
+                    said = [part.text() for part in cell.all("span") if "sr" in part.classes()]
+                    under = [p.text() for p in cell.all("p")]
+                    paths = [shape.attrs.get("d") for shape in cell.all("path")]
+                    right = (
+                        said == [f"From {first:,} to {last:,} stars over {span}"]
+                        and under == [f"{gain} in {span}"]
+                        and len(paths) == 2
+                        and all(paths)
+                        and row.copied["last_30_days"] == under[0]
+                    )
+                    if not right:
+                        faults.append((row.name, said, under, paths, row.copied["last_30_days"]))
+                self.assertEqual(faults[:5], [])
 
     def test_a_one_day_row_names_the_loss_set_aside_the_day_before_exactly_when_its_counts_show_one(self):
         """#267: a row whose ranking kept one recent day, the board day, whose step is its gain where the step of
@@ -733,8 +766,9 @@ class EveryPublishedBoard(unittest.TestCase):
         self.assertLessEqual({"named", "untold"}, kinds)
 
     def test_the_baseline_page_lists_the_newest_boards_rows_with_the_rank_usual_pace_and_multiple_of_each(self):
-        """As the row on the board gives them. Its table's columns are the rank, the repository, the baseline a day,
-        the recent pace a day, which it writes to two places where a board writes it whole from 10, and the growth."""
+        """As the row on the board, and its agent copy, give them. Its table's columns are the rank, the repository,
+        the baseline a day, the recent pace a day, which it writes to two places where a board writes it whole from
+        10, and the growth."""
         newest = self.boards[0]
         listed = []
         for line in self.pages[BASELINE].rows():
@@ -1031,16 +1065,23 @@ class EveryPublishedBoard(unittest.TestCase):
                         gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")
                         if (item.get("gc") or "") != gr_extra:
                             faults.append((filed["full_name"], "gc", item.get("gc"), gr_extra))
-                        if item.get("ps") != row_cells["pc"].attrs.get("style"):
-                            faults.append(
-                                (filed["full_name"], "ps", item.get("ps"), row_cells["pc"].attrs.get("style"))
-                            )
-                        if item.get("pt") != row_cells["pc"].text():
-                            faults.append((filed["full_name"], "pt", item.get("pt"), row_cells["pc"].text()))
-                        if item.get("pm") != row_cells["pc"].attrs.get("data-m"):
-                            faults.append(
-                                (filed["full_name"], "pm", item.get("pm"), row_cells["pc"].attrs.get("data-m"))
-                            )
+                        month = row_cells["mo"]
+                        (fill, line) = month.all("path")
+                        (said,) = [span.text() for span in month.all("span") if "sr" in span.classes()]
+                        (under,) = month.all("p")
+                        drawn = {
+                            "ml": line.attrs["d"],
+                            "mf": fill.attrs["d"],
+                            "mt": said,
+                            "mg": under.children[0].strip(),
+                            "md": under.all("span")[0].text(),
+                            "pm": month.attrs.get("data-m"),
+                        }
+                        for key, value in drawn.items():
+                            if item.get(key) != value:
+                                faults.append((filed["full_name"], key, item.get(key), value))
+                        if payload["box"] != month.all("svg")[0].attrs["viewbox"]:
+                            faults.append((filed["full_name"], "box", payload["box"]))
                 self.assertEqual(faults, [])
 
 
