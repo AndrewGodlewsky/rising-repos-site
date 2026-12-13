@@ -242,6 +242,20 @@ def stage_of_start(record: Path, calls: dict[str, Call]) -> str | None:
     return start.stage if start else None
 
 
+def ended_notice(line: dict) -> str:
+    """The text of the notice that a command left in the background ended, or "" when the line is not one. The
+    run's own record keeps it as a line put on the queue. A fresh agent's record, such as the maker's, keeps it
+    as a line attached before the agent's next message, which is why a suite the maker ran in the background
+    read "no result" (#413)."""
+    if line.get("type") == "queue-operation" and line.get("operation") == "enqueue":
+        notice = line.get("content")
+    elif line.get("type") == "attachment" and isinstance(line.get("attachment"), dict):
+        notice = line["attachment"].get("prompt") if line["attachment"].get("type") == "queued_command" else ""
+    else:
+        notice = ""
+    return notice if isinstance(notice, str) else ""
+
+
 def read_run(records: list[Path]) -> Run:
     """Read each record once. The first is the record of the agent that ran the feature. Each one after it is a
     fresh agent's. What it did before its first stage call belongs to that stage. When it made no such call, it
@@ -295,8 +309,7 @@ def read_run(records: list[Path]) -> Run:
                         # run as `... sitework check | tail -30` exits 0 when it failed, so a check that
                         # printed the step it stopped at failed, whatever its call exited with (#56).
                         call.failed = bool(block.get("is_error")) or bool(stopped)
-            elif kind == "queue-operation" and line.get("operation") == "enqueue":
-                notice = line.get("content") if isinstance(line.get("content"), str) else ""
+            elif notice := ended_notice(line):
                 named, status = ENDED.search(notice), STATUS.search(notice)
                 for call in calls.values():
                     if named and status and call.background == named[1]:

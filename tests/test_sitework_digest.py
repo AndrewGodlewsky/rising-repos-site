@@ -91,6 +91,12 @@ def ended(background: str, at: str, status: str = "completed") -> dict:
     return {"type": "queue-operation", "operation": "enqueue", "timestamp": at, "content": notice}
 
 
+def ended_in_an_agent(background: str, at: str, status: str = "completed") -> dict:
+    """The same notice as a fresh agent's record keeps it: a line put before the agent's next message (#413)."""
+    notice = f"<task-notification><task-id>{background}</task-id><status>{status}</status></task-notification>"
+    return {"type": "attachment", "timestamp": at, "attachment": {"type": "queued_command", "prompt": notice}}
+
+
 class RecordTest(unittest.TestCase):
     def setUp(self):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -491,6 +497,23 @@ class TheSuite(RecordTest):
             ended("task9", at="2026-11-02T10:04:40.000Z", status="failed"),
         )
         self.assertEqual(self.rows(text, "The whole suite"), [["pick up", "4m 40s", "failed"]])
+
+    def test_a_suite_run_in_the_background_shows_its_time_and_outcome_in_the_digests_table(self):
+        first = self.record("first", stage("build"))
+        maker = self.record(
+            "maker",
+            stage("build"),
+            said("a", shell_call("1", SUITE), at="2026-11-02T10:00:00.000Z"),
+            result("1", at="2026-11-02T10:00:01.000Z", background="task9"),
+            ended_in_an_agent("task9", at="2026-11-02T10:06:15.000Z"),
+            said("b", shell_call("2", SUITE), at="2026-11-02T10:10:00.000Z"),
+            result("2", at="2026-11-02T10:10:01.000Z", background="task10"),
+            ended_in_an_agent("task10", at="2026-11-02T10:13:20.000Z", status="failed"),
+        )
+        text = digest.digest([first, maker])
+        self.assertEqual(
+            self.rows(text, "The whole suite"), [["build", "6m 15s", "passed"], ["build", "3m 20s", "failed"]]
+        )
 
     def test_a_run_whose_result_the_record_does_not_hold_is_said_to_have_none(self):
         text = self.digest(
