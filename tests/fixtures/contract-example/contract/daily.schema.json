@@ -353,7 +353,7 @@
                 ]
               },
               "level": {
-                "description": "Each day's combined shade, 0 to 4, which RisingRepos works out as it publishes the file, on one fixed scale for every repository: each measure's count takes a step, 0 for none and else 1 to 4 by that measure's fixed bounds (the upper bounds of steps 1, 2, and 3: commits 3, 10, 31; pull requests merged 2, 6, 22; issues opened 1, 3, 11; issues closed 1, 3, 13); the steps are summed with issues opened and issues closed at half; and the level is 0 for a sum of 0, else the sum divided by 3, rounded up, at most 4. A measure that is null adds nothing, so a day with any count is never 0. Null on every day, never 0, when every measure is null. The bounds change only with every board day published again.",
+                "description": "Each day's combined shade, 0 to 4, which RisingRepos works out as it publishes the file, on one fixed scale for every repository: each measure's count takes a step, 0 for none and else 1 to 4 by that measure's fixed bounds (the upper bounds of steps 1, 2, and 3: commits 3, 10, 31; pull requests merged 2, 6, 22; issues opened 1, 3, 11; issues closed 1, 3, 13); the steps are summed with issues opened and issues closed at half; and the level is 0 for a sum of 0, else the sum divided by 3, rounded up, at most 4. A measure that is null adds nothing, so a day with any count above 0 is never 0. Null on every day, never 0, when every measure is null. The bounds change only with every board day published again.",
                 "type": "array",
                 "minItems": 30,
                 "maxItems": 30,
