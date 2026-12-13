@@ -194,6 +194,13 @@ class TheCriteria(RepositoryTest):
             ),
         )
 
+    def test_a_plan_that_names_a_test_under_the_wrong_class_is_told_the_class_it_is_in(self):
+        # The plan of #270 named a test under a class of its file that does not hold it, and the words said only
+        # that the test was not at HEAD, so the maker looked for a missing test (#334).
+        misplaced = f"{SUMS}::Idle::test_two_and_two_make_four"
+        code, lines = self.criteria({**PROVEN, 1: f"`{misplaced}`"})
+        self.assertEqual((code, lines[0]), (1, f"1: not proven: {misplaced} is not at HEAD; the file has it as {FOUR}"))
+
     def test_a_row_that_names_no_test_and_nothing_that_was_looked_at_is_not_proven(self):
         # The row of #35 put words between "looked at" and its colon, and the refusal did not say the form it reads.
         unproven = 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'

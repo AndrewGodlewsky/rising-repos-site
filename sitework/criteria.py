@@ -72,7 +72,14 @@ def judged(proof: str | None, passed: dict[str, bool]) -> tuple[bool, str]:
         return False, "no row of the table says how it is proven"
     tests = TEST.findall(proof)
     for test in tests:
-        if test not in altered.tests_at("HEAD", test.split("::")[0]):
+        path, _, method = test.split("::")
+        held = altered.tests_at("HEAD", path)
+        if test not in held:
+            # A test of that name under another class of the file is named, since the plan of #270 named the wrong
+            # class and these words alone sent the maker to look for a missing test (#334).
+            elsewhere = [other for other in held if other.split("::")[2] == method]
+            if elsewhere:
+                return False, f"{test} is not at HEAD; the file has it as {', '.join(elsewhere)}"
             return False, f"{test} is not at HEAD"
         if test not in passed:
             passed[test] = newtests.passes(test)
