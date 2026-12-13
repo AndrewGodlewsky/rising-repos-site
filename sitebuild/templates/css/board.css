@@ -1,5 +1,5 @@
 {# Segmented controls, shared by a board's filter bar, How it works's examples, and the buttons of an opened row's
-   calendar of activity, which the pages with a filter bar draw (AndrewGodlewsky/RisingRepos#405). #}
+   activity calendar, which the pages with a filter bar draw (AndrewGodlewsky/RisingRepos#405). #}
 {% if filtering or template == "how-it-works.html" %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
@@ -252,7 +252,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .month-line .rule { stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .month-line .best { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 {% if filtering %}
-{# Its activity, as a calendar of the 30 days, a week to a line, Monday first: History's four shades, and an unshaded
+{# Its activity calendar of the 30 days, a week to a line, Monday first: History's four shades, and an unshaded
    box with a solid edge for a day with none (AndrewGodlewsky/RisingRepos#405). Its buttons are the filter bar's
    segments. In forced colours the boxes keep their shades, since a shade is the figure, and each takes the system's
    edge. Only the pages with a filter bar run the script that draws it. #}

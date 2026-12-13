@@ -78,7 +78,7 @@ def short_date(day: str) -> str:
 
 
 def weekday_date(day: str) -> str:
-    """'2026-11-12' as 'Thu 12 Nov': a day of an opened row's calendar of its activity
+    """'2026-11-12' as 'Thu 12 Nov': a day of an opened row's activity calendar
     (AndrewGodlewsky/RisingRepos#405)."""
     return f"{WEEKDAYS[date.fromisoformat(day).weekday()][:3]} {short_date(day)}"
 
