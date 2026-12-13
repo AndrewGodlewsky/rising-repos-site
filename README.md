@@ -566,31 +566,31 @@ well as a loss, and only a loss takes the red.
 The column headed "Stars", with "last 30 days" under it, is the row's star
 history drawn as a line (#477), which took the place of the drawing of its own
 pace against what it gained, a drawing the owner found hard to read. The line
-runs through each count of the file's `star_history`, its 31 counts from 30
-days before the board day to the board day, in the accent, 1.5 px, with
-`--gain-soft` under each stretch of it down to the foot of the box, and a dot
-in the accent on the board day's count at its end. A dashed line in
-`--text-3` runs along the foot of the box across all 30 days. Each day is one
-equal step across, the same 31 steps in every row, so a repository counted
-for fewer days, as most of a board's top rows are, starts part way across,
-with the dashed floor before it; a day with no count is a gap in the line,
-never 0, and a count with no count on either side has no stretch to draw, as
-in an opened row's line of the same counts. Each line has its own scale, from
-its lowest count near the foot to its highest near the top, so it shows the
-shape of the rise and not its size. The size is the figure under it: its last
-count less its first, as a gain is written, in Rising Mono at 500 in
-`--text-2`, and the days between them in words in `--text-3`, "+5,148 in 30
-days" or "+5,502 in 3 days"; where the column is too narrow for both on one
-line, the days go under the figure, whole. The box is 72 by 24 px on a phone
-and in a card, and 96 by 32 px from 768 px up, three times as wide as it is
-high, as its viewBox is, so the drawing is never stretched; on a phone the
-column is 116 px, room for a gain of five figures beside its days. A screen
-reader hears the line in words, "From 18,968 to 24,116 stars over 30 days",
-and the drawing itself is hidden from it. The build draws every line into the
-page, so a row is whole with scripts off; the dot is one SVG marker that the
-column's heading holds once a page, and the end of every row's line takes it,
-so that no row carries a dot of its own. A row whose file gives no star history
-shows no line and no figure.
+runs through each count of the file's `star_history`, its 31 counts from 30 days
+before the board day to the board day, in the accent, 1.5 px, with `--gain-soft`
+under each stretch of it down to the foot of the box, and a dot in the accent on
+the board day's count at its end. A dashed line in `--text-3` runs along the
+foot of the box across all 30 days. Each day is one equal step across, the same
+31 steps in every row, so a repository counted for fewer days, as most of a
+board's top rows are, starts part way across, with the dashed floor before it; a
+day with no count is a gap in the line, never 0, and a count with no count on
+either side has no stretch to draw, as in an opened row's line of the same
+counts. Each line has its own scale, from its lowest count near the foot to its
+highest near the top, so it shows the shape of the rise and not its size. The
+size is the figure under it: its last count less its first, as a gain is
+written, in Rising Mono at 500 in `--text-2`, and the days between them in words
+in `--text-3`, "+5,148 in 30 days" or "+5,502 in 3 days"; where the column is
+too narrow for both on one line, the days go under the figure, whole, and in a
+card they always do, so that the lines of figures of a line of cards stand
+level. The box is 72 by 24 px on a phone and in a card, and 96 by 32 px from 768
+px up, three times as wide as it is high, as its viewBox is, so the drawing is
+never stretched; on a phone the column is 116 px, room for a gain of five
+figures beside its days. A screen reader hears the line in words, "From 18,968
+to 24,116 stars over 30 days", and the drawing itself is hidden from it. The
+build draws every line into the page, so a row is whole with scripts off; the
+dot is one SVG marker that the column's heading holds once a page, and the end
+of every row's line takes it, so that no row carries a dot of its own. A row
+whose file gives no star history shows no line and no figure.
 
 Each row carries its multiple in the cell's `data-m`, "57×", which a row whose
 usual pace formula 2 put under its floor does not have, and the row shows it

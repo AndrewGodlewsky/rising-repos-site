@@ -22,7 +22,8 @@ Four more places serve only a row with no multiple or a chart with a floor, whic
 then too, so that `growth` is left a plain multiple: the words after `grew["multiple"] or` in sitebuild/history.py;
 in templates/baseline.html, the `or "—"` of the table's Growth cell and the caption that `floor_note` fills, with
 sitebuild/formula_3.py's `floor_note`, which is there only to leave it empty; and the `if pace.multiple` of
-templates/board.html, with the stylesheet's note at `td.pc[data-m]` that the mark is left off under the floor.
+templates/board_parts.html, with the stylesheet's note at `td.mo[data-m]` that a row with no multiple keeps its
+figure.
 """
 
 from sitebuild.formatting import figure, rounded, signed, times
@@ -126,8 +127,8 @@ def growth(row: dict) -> dict:
 
 
 def usual_pace(row: dict) -> float:
-    """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
-    against: its baseline, which can be under the floor its score was divided by, or falling."""
+    """The usual pace a row's agent copy gives it, as its own cell did until #477:
+    its baseline, which can be under the floor its score was divided by, or falling."""
     return row["baseline"]
 
 

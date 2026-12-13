@@ -9,7 +9,8 @@
    right of that line; its chevron at its top right; then its name, its description cut to three lines, and under a
    rule its line of figures, which say again in words what the list's headings say. The line of its stars takes at
    most the width its column has (cqi), since a wide gain beside a wide count of stars leaves less than its 72 px on
-   a card of 280 px, and what it gained under it may then take two lines (#477). An opened card takes the whole
+   a card of 280 px, and the days of what it gained go on a line of their own under the figure in every card, so
+   that the lines of figures of a line of cards stand level (#477). An opened card takes the whole
    width of the grid, and its edge is in the accent, as its chevron is. What it opens fills the card's inside, as its
    line of figures and the rule above them do, and drops the cap of 960 px that an opened row's detail keeps in the
    list, where it lies under the Repository column: at a 1440 px window the cap left it 159 px short of the card's
@@ -44,6 +45,7 @@
 :root[data-layout=cards] td.gr.g::after { content: " on the day"; }
 :root[data-layout=cards] td.mo { padding-top: 10px; container-type: inline-size; }
 :root[data-layout=cards] td.mo svg { width: min(72px, 100cqi); }
+:root[data-layout=cards] td.mo p span { display: block; }
 :root[data-layout=cards] td.st::after { content: " stars"; color: var(--text-3); font-family: var(--sans); }
 :root[data-layout=cards] td.language { margin-top: 12px; }
 :root[data-layout=cards] td.wy summary { left: auto; right: 10px; top: 10px; }

@@ -128,8 +128,8 @@ def growth(row: dict) -> dict:
 
 
 def usual_pace(row: dict) -> float:
-    """The usual pace a row's own-pace cell and the Baseline page's table give it, and its small drawing is drawn
-    against: what its score divides by, `divided_by`."""
+    """The usual pace a row's agent copy gives it, as its own cell did until #477:
+    what its score divides by, `divided_by`."""
     return row["divided_by"]
 
 
