@@ -187,12 +187,12 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 12 December 2026, without
-  `--noindex`, on `site-data/`: the root is 169,878 bytes, the heaviest board
-  day is 172,730 bytes, the heaviest continuation page
-  (`/days/2026-10-22/more/`) is 374,216 bytes, History 95,586, Baseline 97,425,
+  `--noindex`, on `site-data/`: the root is 169,907 bytes, the heaviest board
+  day is 172,759 bytes, the heaviest continuation page
+  (`/days/2026-10-22/more/`) is 374,216 bytes, History 95,706, Baseline 97,425,
   Languages 65,331, Search 62,798, How it works 71,312, For agents 51,758, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each far under it. The root's script is 46,800 bytes, and the largest
+  50,481, each far under it. The root's script is 46,829 bytes, and the largest
   `history.json`, the board of 22 October 2026's, 676,656. On the board the size
   tests make up, 316 made-up rows, each description the longest the contract
   allows (350 characters) and holding characters that escaping lengthens, and
@@ -232,8 +232,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 12 December
-  2026 it came to 58,639 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 96,361 under the budget, and the real root came to 59,474 bytes.
+  2026 it came to 58,640 bytes with the zlib-ng that Python 3.14 uses on
+  Windows, 96,360 under the budget, and the real root came to 59,476 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
