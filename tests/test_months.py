@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, read_json, write_json
+from test_repository_link import MARKED, UNDER
 
 from sitebuild import DAYS, SITE
 from sitework.layout import chrome, published, served
@@ -289,23 +290,6 @@ class TheMonthPages(MonthTest):
 
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
-
-MARKED = (
-    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
-)
-"""Run on a name's link: the part of it that the stylesheet draws the mark after, which follows the name's last
-letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
-
-UNDER = """(link) => {
-  const lines = [...link.getClientRects()].filter((box) => box.width > 0);
-  const text = document.createRange();
-  text.selectNodeContents(link);
-  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
-  return lines.at(-1).top - letters.at(-1).top;
-}"""
-"""Run on a name's link: how far the link's last line lies below the line of its last letters, in pixels. The link's
-own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters alone, so a
-mark that begins a line of its own leaves the first a line below the second."""
 
 WRAPPING = [
     "antigravity-cn-community/Antigravity-Chinese-Localization",
