@@ -535,8 +535,9 @@ def astray(chart: dict, nearest: bool) -> list[str]:
         ]
         if not beside:
             faults.append(f'"{mark["text"]}" sits beside no dot it names')
+        # A mark that names every top dot leaves none it does not name, and so none that can be nearer (#436).
         others = [dot for rank, dot in enumerate(chart["dots"], start=1) if rank not in mark["ranks"]]
-        if nearest and min(gap(box, dot) for dot in others) < min(gap(box, dot) for dot in named):
+        if nearest and others and min(gap(box, dot) for dot in others) < min(gap(box, dot) for dot in named):
             faults.append(f'"{mark["text"]}" is nearer a dot it does not name than one it names')
     return faults
 
@@ -695,6 +696,16 @@ class TheRanksMarks(ChartTest):
                 page.wait_for_timeout(300)
                 chart = page.evaluate(MARKS)
                 self.assertEqual(covered(chart) + astray(chart, nearest=True) + misnamed(chart) + crowded(chart), [])
+
+
+class AMarkThatNamesEveryDot(unittest.TestCase):
+    """A mark may name all ten dots, where they lie closer together than 12 px (#436). Such a mark leaves no dot it
+    does not name, and the check that one is nearer it than the dots it names has nothing to weigh."""
+
+    def test_a_mark_that_names_all_ten_dots_beside_the_first_of_them_is_found_in_no_fault(self):
+        dots = [{"x": 100.0, "y": 50.0 + 2 * rank} for rank in range(TOP)]
+        mark = {"text": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10", "ranks": list(range(1, TOP + 1)), "box": [110, 44, 200, 56]}
+        self.assertEqual(astray({"dots": dots, "marks": [mark]}, nearest=True), [])
 
 
 class WithoutTheScript(ChartTest):
