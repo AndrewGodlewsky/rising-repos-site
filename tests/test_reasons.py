@@ -219,9 +219,9 @@ class TheReason(BuildTest):
 
 
 def pace_multiples(page) -> list[str | None]:
-    """The multiple each closed row carries, in `data-m`, in the board's order (#236), on the cell of its stars over 30
-    days, which took the place of its own pace (#477)."""
-    return [[cell for cell in row.all("td") if "mo" in cell.classes()][0].attrs.get("data-m") for row in page.rows()]
+    """The multiple each closed row carries, in `data-m`, in the board's order (#236), on its cell before its total
+    stars: the cell of its stars over 30 days, which took the place of the cell of its own pace (#477)."""
+    return [row.all("td")[-2].attrs.get("data-m") for row in page.rows()]
 
 
 class AFormula2Board(BuildTest):

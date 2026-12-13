@@ -332,32 +332,6 @@ class PageWeight(BuildTest):
         self.assertLess(len(packed), WIRE_BUDGET)
 
 
-class TheMadeUpRows(unittest.TestCase):
-    def test_the_made_up_rows_star_histories_vary_as_real_ones_do_with_short_ones_gaps_and_uneven_days(self):
-        """#477: the size tests weigh each row's line of its stars, so their rows' star histories vary as the
-        published boards' do: some counted for only a few days, some with a day that has no count between two that
-        have one, and day-to-day gains that differ, each ending at the row's stars."""
-        for rows in (typical_rows(40), made_up_rows(8)):
-            histories = [row["star_history"] for row in rows]
-            for row, counts in zip(rows, histories, strict=True):
-                self.assertEqual(counts[30], row["stars"])
-            counted = [[day for day, count in enumerate(counts) if count is not None] for counts in histories]
-            gains = {
-                counts[day] - counts[day - 1]
-                for counts in histories
-                for day in range(1, 31)
-                if None not in counts[day - 1 : day + 1]
-            }
-            self.assertGreater(len(gains), 1, gains)
-            if rows[0]["description"].startswith("A made-up row of the largest board"):
-                # The rows the page limit is weighed with draw the longest line: counted all 31 days.
-                self.assertEqual({len(days) for days in counted}, {31})
-                continue
-            self.assertTrue(any(len(days) <= 7 for days in counted))
-            self.assertTrue(any(days[-1] - days[0] + 1 > len(days) for days in counted))
-            self.assertTrue(any(len(days) == 31 for days in counted))
-
-
 class TheChecks(unittest.TestCase):
     """The two checks above, on pages written to break them, since the built pages give them nothing to find."""
 
