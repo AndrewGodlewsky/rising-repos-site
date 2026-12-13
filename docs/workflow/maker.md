@@ -46,8 +46,8 @@ plan's proof, before the next review (#395).
    lines under "Guarded lines it makes untrue", so that the owner's
    `Allowed:` question names every one (#192).
 7. Check that every figure it would show is in the data the site receives.
-8. Grade the idea ("The grade") and post it:
-   `sitework comment <issue> graded --file <file>` (#296).
+8. Grade the idea ("The grade") and post it, edited when it changes:
+   `sitework comment <issue> graded --file <file>` (#296, #392).
 9. Write the plan and post it: `sitework comment <issue> plan --file <file>`,
    which edits it when it changes. Its Budget and Files read `to be measured`
    until the branch is measured (#370). Any verdict but Go ends your work here.

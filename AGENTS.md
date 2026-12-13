@@ -128,7 +128,8 @@ tests, show three things (#48, #51):
 - **It names the behaviour.** Its name is the sentence of the issue or the
   plan that it holds, and the value it expects comes from that sentence,
   never from a run of the new code.
-- **It can fail.** Take away the one condition it is about, see it fail for
+- **It can fail.** Take away the one condition it is about, or both together
+  where two conditions each hold the outcome alone (#392), see it fail for
   that reason, and put the condition back. Take the condition away, and do
   not only turn it round: most tests notice a condition that was turned
   round, and only the test that holds a refusal notices one that is gone.

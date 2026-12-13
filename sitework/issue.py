@@ -154,10 +154,11 @@ def holds(value, key: str) -> bool:
 
 def post(number: int, kind: str, text: str) -> str:
     """Post the workflow's comment of this kind on the issue, and say what was done. A plan is rewritten as the
-    owner's answers come in, so the plan comment that is already there is edited in place: an issue then holds
-    one plan, and a script that reads the plan reads the current one."""
+    owner's answers come in, and a grade is posted again to mend a slip in it, so the plan or graded comment that
+    is already there is edited in place: an issue then holds one of each, and a script that reads one reads the
+    current one (#392)."""
     body = f"{rules.first_line(kind)}\n\n{text.strip()}\n"
-    if kind == "plan":
+    if kind in ("plan", "graded"):
         there = of_kind(comments(number, owner()), kind)
         if there:
             path = f"{REPOSITORY}/issues/comments/{there[-1]['id']}"
