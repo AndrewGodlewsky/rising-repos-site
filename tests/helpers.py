@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Callable
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -35,6 +37,14 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 FULL_SHA = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 SECRET = re.compile(r"\bsecrets\b")
 """A reference to the repository's secrets, anywhere in a workflow."""
+
+
+def window(newest: str, count: int, without: tuple[str, ...] = ()) -> list[str]:
+    """The `count` calendar days that end on `newest`, newest first, less each day of `without` on which no board
+    was made: the board days of a window, as the index lists them. Each test that drew a strip or a month of board
+    days counted them out by hand in its own way (#452)."""
+    days = [(date.fromisoformat(newest) - timedelta(days=offset)).isoformat() for offset in range(count)]
+    return [day for day in days if day not in without]
 
 
 def load_workflow(name: str) -> dict:
@@ -115,6 +125,28 @@ class BuildTest(unittest.TestCase):
             for entry in index["board_days"]
         ]
         write_json(self.index, {**index, "board_days": entries})
+
+    def write_window(self, days: list[str], rows: Callable[[int, str], list[dict]]) -> None:
+        """Write a window of board days, `days` newest first, as `window` gives them, and make the index list them
+        alone. The newest stays as the copy has it. Each other is made from the newest's file, holds
+        `rows(place, day)` for its rows, where `place` counts back from the newest at 0, and was published the day
+        after it, so that a test writes only the rows its window is about (#452)."""
+        newest = read_json(self.board_file(days[0]))
+        counts = {days[0]: len(newest["rows"])}
+        for place, day in enumerate(days[1:], 1):
+            following = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+            held = rows(place, day)
+            board = {
+                **newest,
+                "board_day": day,
+                "rows": held,
+                "daily_job_started_at": f"{following}T00:28:44Z",
+                "published_at": f"{following}T00:41:07Z",
+            }
+            write_json(self.board_file(day), board)
+            counts[day] = len(held)
+        entries = [{"board_day": day, "row_count": counts[day]} for day in days]
+        write_json(self.index, {**read_json(self.index), "board_days": entries})
 
     def drop_fields(self, *names: str) -> None:
         """Make the copy as a publish before the contract had `names` made it: the daily schema without them, and

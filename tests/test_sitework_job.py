@@ -84,12 +84,28 @@ class Job(unittest.TestCase):
         self.enterContext(mock.patch.object(job, "sleep", self.slept.append))
 
     def run_command(self, *arguments: str) -> tuple[int, dict | None, str]:
-        """Run `job`, and give its exit code, the JSON object it printed, and everything it printed."""
+        """Run `job`, and give its exit code, the JSON object that ends what it printed, and everything it printed.
+        A JSON object followed by anything is not the result, and fails to load."""
         printed, progress = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(progress):
             code = job.main("job", list(arguments))
         text = printed.getvalue()
-        return code, json.loads(text) if text.lstrip().startswith("{") else None, text + progress.getvalue()
+        lines = text.splitlines(keepends=True)
+        start = next((at for at, line in enumerate(lines) if line.startswith("{")), None)
+        result = None if start is None else json.loads("".join(lines[start:]))
+        return code, result, text + progress.getvalue()
+
+    def test_the_jobs_result_is_printed_after_its_waiting_lines(self):
+        # #423: the result went to standard output and the waiting lines to the error stream, so a harness that
+        # showed one stream after the other put the result first, and the waiting under it.
+        self.answers[VIEW] = InTurn(pull(check("build", "")), pull(check("build", "SUCCESS")))
+        printed, progress = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(progress):
+            job.main("job", [])
+        text = printed.getvalue()
+        self.assertEqual(progress.getvalue(), "")
+        self.assertLess(text.index("has not ended"), text.index("{"))
+        self.assertEqual(json.loads(text[text.index("{") :])["result"], "passed")
 
     def test_a_job_that_passed_exits_0_and_names_each_check_that_was_not_skipped(self):
         code, report, _ = self.run_command()
@@ -112,11 +128,31 @@ class Job(unittest.TestCase):
         self.assertEqual(report["checks"][0]["run"], 45489207264)
         self.assertIn("build (failure)", report["why"])
 
-    def test_a_job_that_has_not_ended_after_20_minutes_exits_1_and_says_it_has_not_finished(self):
+    def test_a_job_that_has_not_ended_after_its_looks_exits_1_and_says_to_run_it_again(self):
         self.answers[VIEW] = pull(check("build", ""))
-        code, report, _ = self.run_command()
+        code, report, printed = self.run_command()
         self.assertEqual((code, report["result"]), (1, "not finished"))
-        self.assertEqual(sum(self.slept), 20 * 60)
+        self.assertIn("again", printed)
+
+    def test_the_job_waits_no_longer_than_one_foreground_call(self):
+        # The harness moves a call to the background at 600 seconds, and the job waited 20 minutes (#395).
+        self.answers[VIEW] = pull(check("build", ""))
+        self.run_command()
+        self.assertLess(sum(self.slept), 600)
+
+    def test_the_waiting_lines_are_written_only_once_a_minute(self):
+        # A line at each look of 20 seconds was read again by every message after it (#395).
+        self.answers[VIEW] = pull(check("build", ""))
+        _, _, printed = self.run_command()
+        self.assertLessEqual(printed.count("has not ended"), sum(self.slept) // 60 + 1)
+
+    def test_a_pull_request_in_conflict_with_main_is_named_at_once(self):
+        # Its checks never start, so a wait for them was a wait for nothing (#395).
+        self.answers[VIEW] = {**pull(), "mergeable": "CONFLICTING"}
+        code, report, printed = self.run_command()
+        self.assertEqual((code, report), (1, None))
+        self.assertIn("conflict", printed)
+        self.assertEqual(self.slept, [])
 
     def test_a_checkout_whose_commit_was_not_pushed_is_told_to_push_and_no_job_is_waited_for(self):
         # The pull request's head is the commit before, whose job passed, and that says nothing of this commit.

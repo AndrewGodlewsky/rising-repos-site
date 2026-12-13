@@ -13,14 +13,17 @@ published, its rows at their longest, for a page's limit, and the 713-row board,
 budget binds. In #33 the Build agent wrote a script and a second worktree of its own to weigh that board before and
 after, and Shape's plan could only work it out from README.md (#120). Each side's own size test makes the 713-row
 root's rows, so that a change to the made-up rows shows up here as it does in the test. The keeper and the run that
-asks it measure with this command, so that they measure what the merge is held to (#261). It informs and judges
-nothing: the tests are what a change has to pass.
+asks it measure with this command, so that they measure what the merge is held to (#261). It gives the root's
+script and the largest `history.json` too, which README.md's size paragraph gives and an opened row's words fill, so
+that every figure there comes from one run (#329, #423). It informs and judges nothing: the tests are what a change
+has to pass.
 """
 
 import argparse
 import contextlib
 import gzip
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -43,6 +46,9 @@ NEWEST = "2026-11-09"
 they make up, so that it is the root."""
 
 ROOT_PAGE = "index.html"
+SCRIPT = re.compile(r"<script>(.*?)</script>", re.DOTALL)
+"""A page's one script, which is written in it with no attribute, as `tests/test_page_weight.py` holds."""
+HISTORIES = "days/*/history.json"
 GZIP_LEVEL = 6
 """The level the size test packs the root at. A server packs a little tighter."""
 
@@ -84,6 +90,20 @@ def packed(site: Path) -> int | None:
     """The root's bytes once gzipped, or None for a site with no root."""
     root = site / ROOT_PAGE
     return len(gzip.compress(root.read_bytes(), compresslevel=GZIP_LEVEL, mtime=0)) if root.is_file() else None
+
+
+def script(site: Path) -> int | None:
+    """The bytes of the root's script, which on a site whose newest board has rows is the board's, or None for a root
+    with no script."""
+    root = site / ROOT_PAGE
+    found = SCRIPT.search(root.read_text(encoding="utf-8")) if root.is_file() else None
+    return len(found[1].encode("utf-8")) if found else None
+
+
+def largest_history(site: Path) -> tuple[str, int] | None:
+    """The largest `history.json` of a built site, by its path and its bytes, or None for a site with none."""
+    sizes = [(path.stat().st_size, path.relative_to(site).as_posix()) for path in site.glob(HISTORIES)]
+    return max(sizes)[::-1] if sizes else None
 
 
 def largest() -> list[dict]:
@@ -177,6 +197,19 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
             "",
             f"The root gzipped at level {GZIP_LEVEL}: {before} before, {now:,} after ({change(was, now)}).",
         ]
+    was, now = script(base), script(head)
+    if now is not None:
+        before = "-" if was is None else f"{was:,}"
+        lines += ["", f"The root's script: {before} bytes before, {now:,} after ({change(was, now)})."]
+    history = largest_history(head)
+    if history is not None:
+        path, now = history
+        was = (base / path).stat().st_size if (base / path).is_file() else None
+        before = "-" if was is None else f"{was:,}"
+        lines += [
+            "",
+            f"The largest history.json, `/{path}`: {before} bytes before, {now:,} after ({change(was, now)}).",
+        ]
     base_files, base_bytes = inventory(base)
     head_files, head_bytes = inventory(head)
     lines += [
@@ -223,9 +256,10 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
 def main(command: str, arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=f"python -m sitework {command}",
-        description="Build the site before a change and after it, and print the heaviest page of each kind and "
-        "the root's gzipped weight, and, on the boards the size tests make up, the heaviest page of the largest and "
-        "the 713-row root gzipped, in bytes. It informs: it exits 1 only when a build fails.",
+        description="Build the site before a change and after it, and print the heaviest page of each kind, "
+        "the root's gzipped weight, the root's script, and the largest history.json, and, on the boards the size "
+        "tests make up, the heaviest page of the largest and the 713-row root gzipped, in bytes. It informs: it "
+        "exits 1 only when a build fails.",
     )
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"

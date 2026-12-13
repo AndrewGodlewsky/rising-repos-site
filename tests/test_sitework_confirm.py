@@ -29,6 +29,24 @@ DOWNLOAD = "gh run download"
 LIMITS = "gh api -H Accept: application/vnd.github.raw repos/{owner}/{repo}/contents/limits.json"
 HEAD = "git ls-remote origin refs/heads/main"
 """The line that asks GitHub itself for the head of main, which the checkout's own `origin/main` may be behind."""
+BEFORE = {
+    "git fetch origin main": "",
+    "git worktree add --detach": "",
+    f"{sys.executable} -m sitebuild": "",
+    "git worktree remove --force": "",
+}
+"""The answers to the commands that build the commit before the merge, in a worktree of its own (#355)."""
+
+
+def failing(*tests: str) -> shell.Failed:
+    """The owner's tests' runner, failing each of `tests` with an AssertionError that names it, as it prints them."""
+    printed = []
+    for test in tests:
+        printed += ["=" * 70, f"FAIL: {test} (owner_tests.test_it.Sentence.{test})", "-" * 70]
+        printed += ["Traceback (most recent call last):", '  File "test_it.py", line 9, in test', "    self.fail()"]
+        printed += [f"AssertionError: {test} found nothing", ""]
+    printed += ["-" * 70, "Ran 37 tests in 31.512s", "", f"FAILED (failures={len(tests)})"]
+    return shell.Failed("\n".join(printed))
 
 
 def head(commit: str) -> str:
@@ -143,6 +161,8 @@ class ConfirmTest(unittest.TestCase):
             f"{EVALS} --commit {MERGE}": [run(600, made="12:02:03", done="12:04:30")],
             OWNERS_TESTS: "",
             DOWNLOAD: shell.Failed("no artifact found"),
+            DEPLOYS: [],
+            **BEFORE,
         }
         self.shell = Shell(self.answers)
         self.enterContext(mock.patch.object(shell, "run", self.shell))
@@ -178,6 +198,11 @@ class TheRuns(ConfirmTest):
     def test_no_eval_followed_a_deploy_when_each_one_for_its_commit_was_made_before_it_finished(self):
         self.answers[f"{EVALS} --commit {MERGE}"] = [run(601, made="12:01:10", done="12:01:40")]
         self.assertIsNone(confirm.eval_after(run(500)))
+
+    def test_a_deploy_run_not_listed_by_its_commit_is_found_among_the_newest_by_its_head_sha(self):
+        self.answers[f"{DEPLOYS} --commit {MERGE}"] = []
+        self.answers[DEPLOYS] = [run(502, NEWER), run(501, MERGE)]
+        self.assertEqual(confirm.deploy_run(MERGE), run(501, MERGE))
 
 
 class Confirm(ConfirmTest):
@@ -280,22 +305,64 @@ class Confirm(ConfirmTest):
         self.assertNotIn("SITE", os.environ)
 
     def test_owners_tests_that_fail_while_a_cache_serves_the_old_page_are_tried_again_each_minute(self):
+        # The second answer is the run on the commit before the merge, which the old page passes.
         stale = shell.Failed("FAIL: test_the_table_wraps\nAssertionError")
-        self.answers[OWNERS_TESTS] = InTurn(stale, stale, "")
+        self.answers[OWNERS_TESTS] = InTurn(stale, "", stale, "")
         code, report, _ = self.run_command("27")
         self.assertEqual(code, 0)
         self.assertEqual(report["live"], {"result": "passed", "tries": 3})
         self.assertEqual(self.slept, [60, 60])
 
-    def test_owners_tests_that_still_fail_after_ten_minutes_fail_and_what_they_printed_is_shown(self):
-        self.answers[OWNERS_TESTS] = shell.Failed("FAIL: test_the_table_wraps\nAssertionError")
+    def test_a_failure_only_the_change_has_still_tries_again_for_ten_minutes_and_still_fails(self):
+        # The second answer is the run on the commit before the merge, which passes, so the failure is the change's.
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_the_table_wraps"), "", failing("test_the_table_wraps"))
         code, report, printed = self.run_command("27")
         self.assertEqual(code, 1)
         self.assertEqual(self.slept, [60] * 10)
-        self.assertEqual(self.shell.count(OWNERS_TESTS), 11)
-        self.assertEqual(report["live"], {"result": "failed", "tries": 11})
+        self.assertEqual(self.shell.count(OWNERS_TESTS), 12)
+        self.assertEqual(report["live"], {"result": "failed", "tries": 11, "tests": 37})
         self.assertEqual(report["failed"], ["live"])
         self.assertIn("FAIL: test_the_table_wraps", printed)
+
+    def test_a_failure_the_commit_before_shares_stops_at_once_as_the_sites_own(self):
+        shared = failing("test_the_table_wraps")
+        self.answers[OWNERS_TESTS] = InTurn(shared, shared)
+        code, report, printed = self.run_command("27")
+        self.assertEqual(code, 1)
+        self.assertEqual(self.slept, [])
+        self.assertEqual(self.shell.count(OWNERS_TESTS), 2)
+        self.assertEqual(
+            report["live"],
+            {
+                "result": "failed",
+                "tries": 1,
+                "tests": 37,
+                "failed before": ["test_the_table_wraps (owner_tests.test_it.Sentence.test_the_table_wraps)"],
+            },
+        )
+        self.assertEqual(report["failed"], ["live"])
+        self.assertTrue(self.shell.env[OWNERS_TESTS]["SITE"].startswith("http://127.0.0.1:"))
+        (added,) = [line for line in self.shell.ran if line.startswith("git worktree add")]
+        self.assertTrue(added.endswith(f" {MERGE}^"), added)
+
+    def test_the_summary_lists_each_failing_test_after_the_whole_failure_and_says_which_failed_before_the_change_too(
+        self,
+    ):
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_a", "test_b"), failing("test_a"), failing("test_a", "test_b"))
+        _, _, printed = self.run_command("27")
+        lines = printed.splitlines()
+        heading = f"The owner's tests that failed on {DEPLOYED_SITE}, 2 of them:"
+        self.assertIn(heading, lines)
+        self.assertGreater(lines.index(heading), max(at for at, line in enumerate(lines) if line.startswith("FAILED")))
+        self.assertEqual(
+            lines[lines.index(heading) : lines.index(heading) + 3],
+            [
+                heading,
+                "test_a (owner_tests.test_it.Sentence.test_a): AssertionError: test_a found nothing. It failed "
+                "before the change too.",
+                "test_b (owner_tests.test_it.Sentence.test_b): AssertionError: test_b found nothing.",
+            ],
+        )
 
     def test_how_many_of_the_owners_tests_ran_on_the_live_site_is_printed(self):
         self.answers[OWNERS_TESTS] = "\n".join(["....", "-" * 70, "Ran 37 tests in 31.512s", "", "OK"])

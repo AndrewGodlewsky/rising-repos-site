@@ -18,10 +18,11 @@ import concurrent.futures
 import fnmatch
 import functools
 import os
+import re
 import sys
 import threading
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from sitework import issue, loop, newtests, rules, shell, ship
 
@@ -60,7 +61,7 @@ TESTS = (
     "the agents' tests",
     "the agents' tests, but for the workflow's own",
     "the owner's tests",
-    "the agents' tests the change touches",
+    "the agents' tests the change touches, and those of the files it edits",
     "the owner's tests the change touches",
 )
 """The steps that run tests, which run side by side when more than one job is asked for. Every step before them
@@ -173,10 +174,65 @@ DIFF = ("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD")
 is left out, since it has no tests to run."""
 
 
+PAGES = ("test_build", "test_owner_text", "test_published_boards", "test_old_board")
+"""The files of the agents' tests that build every page and read it, which a change to any template runs too. A
+template reaches every page that includes it, and a test of one of those pages need not name it (#311)."""
+
+
+CHROME = re.compile(r"^from sitework\.layout import (?:\([^)]*|[^\n(]*)\bchrome\b", re.MULTILINE)
+"""How a file of the agents' tests that opens a built page in the machine's Chrome begins to do so."""
+
+
+def browsers(texts: dict[str, str]) -> set[str]:
+    """The files of the agents' tests, given by name with their text, that open a built page in the browser: each
+    that imports `chrome` from `sitework.layout`, and each that imports from one of those, as a file that takes
+    another's class of tests does. They measure what a stylesheet lays out and what a script does, which no test
+    names by the stylesheet's or the script's file (#311). They are found from what they import, so that a new
+    one is found without a list kept by hand."""
+    found = {name for name, text in texts.items() if CHROME.search(text)}
+    while more := {
+        name
+        for name, text in texts.items()
+        if name not in found and any(re.search(rf"^from {other} import", text, re.MULTILINE) for other in found)
+    }:
+        found |= more
+    return found
+
+
+def names(path: str) -> list[re.Pattern[str]]:
+    """How a file of the agents' tests names a file under `sitebuild/`: a module of Python by its dotted name, or
+    as a name its package's import lists, and any other file, a template, a stylesheet, or a script, by its file
+    name. The package's own `__init__.py` is named by none: nearly every test imports from it, so its tests would
+    be half the suite, which the owner chose on 26 November 2026 to run once, on GitHub."""
+    file = PurePosixPath(path)
+    if file.suffix != ".py":
+        return [re.compile(rf"(?<![\w-]){re.escape(file.name)}(?![\w-])")]
+    if file.name == "__init__.py":
+        return []
+    package = re.escape(".".join(file.parent.parts))
+    return [
+        re.compile(rf"\b{package}\.{file.stem}\b"),
+        re.compile(rf"\bfrom {package} import (?:\([^)]*|[^\n(]*)\b{file.stem}\b"),
+    ]
+
+
 def touched_tests(touched: list[str]) -> tuple[list[str], list[str]]:
-    """The files of the agents' tests and of the owner's tests among the files a change touches: the first as
-    unittest names a file in `tests`, the second by its dotted name from the top of the checkout."""
-    agents = sorted(Path(path).stem for path in touched if fnmatch.fnmatch(path, "tests/test*.py"))
+    """The files of the agents' tests and of the owner's tests that a change's check runs: the first as unittest
+    names a file in `tests`, the second by its dotted name from the top of the checkout. They are the files of
+    tests among the files the change touches, each file of the agents' tests that names a file it touches under
+    `sitebuild/`, `PAGES` when one of those is a template, and the tests that open a page in the browser when one
+    is a stylesheet or a script among the templates (#311)."""
+    built = [path for path in touched if path.startswith("sitebuild/")]
+    patterns = [pattern for path in built for pattern in names(path)]
+    texts = {path.stem: path.read_text(encoding="utf-8") for path in (shell.ROOT / "tests").glob("test*.py")}
+    neighbours = {name for name, text in texts.items() if any(pattern.search(text) for pattern in patterns)}
+    templates = [PurePosixPath(path) for path in built if path.startswith("sitebuild/templates/")]
+    if templates:
+        neighbours.update(PAGES)
+    if any(path.suffix in (".css", ".js") for path in templates):
+        neighbours.update(browsers(texts))
+    edited = {Path(path).stem for path in touched if fnmatch.fnmatch(path, "tests/test*.py")}
+    agents = sorted(edited | neighbours)
     owners = sorted(
         f"owner_tests.{Path(path).stem}" for path in touched if fnmatch.fnmatch(path, "owner_tests/test*.py")
     )
@@ -203,10 +259,11 @@ def steps(
     None when every test runs.
 
     `touched` is the files a feature's change adds or edits, given for a feature's check alone. The tests of those
-    files run, and no others: the pull request's job runs every test, and on 25 November 2026 a run's check took
-    eight minutes on the machine to run the suite that the job then ran again in seven. The owner chose on 26
-    November 2026 to run it once, on GitHub, which also spares the machine the browser that its low memory had
-    stopped twice that night.
+    files run, and their neighbours, the tests that name them, build every page, or open one in the browser
+    (`touched_tests`, #311). That is still not the whole suite: the pull request's job runs every test, and on 25
+    November 2026 a run's check took eight minutes on the machine to run the suite that the job then ran again in
+    seven. The owner chose on 26 November 2026 to run it once, on GitHub, which also spares the machine the
+    browser that its low memory had stopped twice that night.
 
     With `loop`, the change is the feedback loop's, which has no feature's issue: the guard holds it to what the
     loop may change alone and what the owner allowed for its group, and there is no plan's criteria to check
@@ -229,8 +286,9 @@ def steps(
     ]
     if touched is not None and not suite:
         agents, owners = touched_tests(touched)
+        near = "the agents' tests the change touches, and those of the files it edits"
         tests = [
-            *([("the agents' tests the change touches", [sys.executable, "-c", NAMED, *agents])] if agents else []),
+            *([(near, [sys.executable, "-c", NAMED, *agents])] if agents else []),
             *([("the owner's tests the change touches", [*python, "unittest", *owners])] if owners else []),
         ]
     if suite:

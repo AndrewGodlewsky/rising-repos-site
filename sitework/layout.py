@@ -447,25 +447,87 @@ def report(base: Path, head: Path, base_stylesheet: str, head_stylesheet: str) -
     return "\n".join(lines)
 
 
-def take_pictures(head: Path, chosen: list[Chosen], out: Path, queries: list[str] | None = None) -> list[Path]:
+OPENS = "td.wy summary"
+"""What opens a board's row: the mark at the end of its line (sitebuild/templates/board_parts.html)."""
+
+
+@dataclass(frozen=True)
+class View:
+    """One view of a page that a picture is taken of: the page at its own address, or with a query, a row opened,
+    the pointer over an element, or forced colours."""
+
+    name: str
+    """What the view adds to the name of each of its files, or nothing for the page as it opens."""
+    query: str = ""
+    opens: bool = False
+    hover: str = ""
+    """A selector, whose first element the pointer is put over."""
+    forced_colours: bool = False
+
+
+def views(queries: list[str], opens: bool, hover: str, forced_colours: bool) -> list[View]:
+    """Each view a picture is taken of: the page as it opens, then a view for each query and each flag given."""
+    named = [View(""), *(View(re.sub(r"[^A-Za-z0-9_.]+", "-", query).strip("-"), query=query) for query in queries)]
+    if opens:
+        named.append(View("open", opens=True))
+    if hover:
+        named.append(View("hover", hover=hover))
+    if forced_colours:
+        named.append(View("forced-colours", forced_colours=True))
+    return named
+
+
+def shown(page, view: View) -> bool:
+    """Bring `page` to `view`, and say whether it could be: a page with no row to open, or with nothing the
+    selector finds, has no such view, and no picture is taken of it. A row is opened as a reader opens it, by its
+    mark, and is waiting no more once the script has drawn what it holds, or said that it could not."""
+    if view.opens:
+        mark = page.locator(OPENS).first
+        if not mark.count():
+            return False
+        mark.click()
+        page.wait_for_selector("td.wy details[open]:not([aria-busy])")
+    if view.hover:
+        over = page.locator(view.hover).first
+        if not over.count():
+            return False
+        over.hover()
+    if view.forced_colours:
+        page.emulate_media(forced_colors="active")
+    return True
+
+
+def take_pictures(
+    head: Path,
+    chosen: list[Chosen],
+    out: Path,
+    queries: list[str] | None = None,
+    opens: bool = False,
+    hover: str = "",
+    forced_colours: bool = False,
+) -> list[Path]:
     """Write a picture of the whole of each chosen page, as the head lays it out on each screen, and give the
     files. A file is named for its page's address and its screen's width. Each of `queries`, such as `view=cards`,
     is a second view of every chosen page, opened at the page's address with `?` and the query, and its files are
     named for the query too, as `root-view-cards-390.png`. The pull request's job names no query, so its pictures
-    are what they were, and a run takes a view's pictures itself (#229)."""
+    are what they were, and a run takes a view's pictures itself (#229). The flags are views a query cannot reach:
+    `opens` opens the first row of each board, `hover` puts the pointer over the first element a selector finds,
+    and `forced_colours` lays the page out as a reader's forced colours do, each named for its view, as
+    `root-open-390.png` (#401)."""
     out.mkdir(parents=True, exist_ok=True)
     clock = published(head)
     written = []
     with served(head) as site, chrome() as browser:
         for chosen_page in chosen:
             name = chosen_page.path.removesuffix("index.html").removesuffix(".html").strip("/").replace("/", "-")
-            for query in ["", *(queries or [])]:
-                at = site + address(chosen_page.path) + (f"?{query}" if query else "")
-                named = [name or "root", re.sub(r"[^A-Za-z0-9_.]+", "-", query).strip("-")]
+            for view in views(queries or [], opens, hover, forced_colours):
+                at = site + address(chosen_page.path) + (f"?{view.query}" if view.query else "")
                 for width in SCREENS:
                     page = opened(browser, at, width, clock)
-                    written.append(out / ("-".join(part for part in [*named, str(width)] if part) + ".png"))
-                    page.screenshot(path=written[-1], full_page=True)
+                    if shown(page, view):
+                        named = [name or "root", view.name, str(width)]
+                        written.append(out / ("-".join(part for part in named if part) + ".png"))
+                        page.screenshot(path=written[-1], full_page=True)
                     page.close()
     return written
 
@@ -521,6 +583,14 @@ def main(command: str, arguments: list[str]) -> int:
             metavar="QUERY",
             help="a second view of each page, opened with ?QUERY, such as view=cards; it may be given more than once",
         )
+        parser.add_argument("--open", action="store_true", help="a view of each board with its first row opened")
+        parser.add_argument(
+            "--hover",
+            default="",
+            metavar="SELECTOR",
+            help="a view with the pointer over the first element SELECTOR finds",
+        )
+        parser.add_argument("--forced-colours", action="store_true", help="a view laid out in forced colours")
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"
     )
@@ -538,7 +608,18 @@ def main(command: str, arguments: list[str]) -> int:
             if command == "pictures":
                 chosen = choose(base, head)
                 said = (
-                    "\n".join(str(path) for path in take_pictures(head, chosen, options.out, options.query))
+                    "\n".join(
+                        str(path)
+                        for path in take_pictures(
+                            head,
+                            chosen,
+                            options.out,
+                            options.query,
+                            options.open,
+                            options.hover,
+                            options.forced_colours,
+                        )
+                    )
                     if chosen
                     else NO_PAGE
                 )

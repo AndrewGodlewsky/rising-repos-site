@@ -16,9 +16,8 @@ has no board, so that a label counted from the calendar would name another day t
 """
 
 import unittest
-from datetime import date, timedelta
 
-from helpers import BuildTest, read_json, write_json
+from helpers import BuildTest, read_json, window
 
 from sitework.layout import chrome, published, served
 
@@ -26,9 +25,7 @@ NEWEST = "2026-11-09"
 MISSING = "2026-10-15"
 """The calendar day among the 30 board days on which no board was made."""
 
-DAYS = [
-    day for offset in range(31) if (day := (date.fromisoformat(NEWEST) - timedelta(days=offset)).isoformat()) != MISSING
-]
+DAYS = window(NEWEST, 31, without=(MISSING,))
 """The 30 board days, newest first, as the index gives them: 10 October to 9 November 2026, without 15 October."""
 
 THREE_FIGURES = 713
@@ -80,24 +77,10 @@ class TheRankStrip(BuildTest):
         shared = cls()
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
-        newest = read_json(shared.board_file(NEWEST))
-        first = newest["rows"][0]
-        for place, day in enumerate(DAYS[1:], 1):
-            following = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
-            rank = THREE_FIGURES if day == "2026-10-13" else 1 + place % 20
-            write_json(
-                shared.board_file(day),
-                {
-                    **newest,
-                    "board_day": day,
-                    "rows": [{**first, "rank": rank}],
-                    "daily_job_started_at": f"{following}T00:28:44Z",
-                    "published_at": f"{following}T00:41:07Z",
-                },
-            )
-        entries = [{"board_day": NEWEST, "row_count": len(newest["rows"])}]
-        entries += [{"board_day": day, "row_count": 1} for day in DAYS[1:]]
-        write_json(shared.index, {**read_json(shared.index), "board_days": entries})
+        first = read_json(shared.board_file(NEWEST))["rows"][0]
+        shared.write_window(
+            DAYS, lambda place, day: [{**first, "rank": THREE_FIGURES if day == "2026-10-13" else 1 + place % 20}]
+        )
         shared.build_pages()
         cls.built = shared.out
         cls.site = cls.enterClassContext(served(cls.built))

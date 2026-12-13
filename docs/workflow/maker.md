@@ -19,7 +19,9 @@ the stop's file ([README.md](README.md), "Stopping for the owner") in place
 of the pull request. For Needs the keeper, ask it first, as "The verdict"
 says. When the run sends you a failed job, a review that asks for changes, a
 branch behind `main`, or the keeper's answer, carry it out on the branch,
-run `sitework submit <issue>` again, and hand back the same things.
+run `sitework submit <issue>` again, and hand back the same things. You may
+hold a fault the branch brought in with a new `stays the same:` row in the
+plan's proof, before the next review (#395).
 
 ## Before any code
 
@@ -37,7 +39,8 @@ run `sitework submit <issue>` again, and hand back the same things.
    [docs/adr/](../adr/README.md).
 5. Search `owner_tests/` for the tests that read the part the idea changes.
    One the idea would make fail is a reason under "Needs the owner" (#143).
-   Run them on the branch once the change is built.
+   Run them on the branch once it is built, and against its build of
+   `site-data/`, served, with `SITE` set to its address (#401).
 6. Search the guarded paths ([README.md](README.md), "The guarded paths")
    for each line the change would make untrue, and list each by its path and
    lines under "Guarded lines it makes untrue", so that the owner's
@@ -46,8 +49,8 @@ run `sitework submit <issue>` again, and hand back the same things.
 8. Grade the idea ("The grade") and post it:
    `sitework comment <issue> graded --file <file>` (#296).
 9. Write the plan and post it: `sitework comment <issue> plan --file <file>`,
-   which edits it when it changes. Write its Budget and Files once the change
-   is measured on the branch. A verdict that is not Go ends your work here.
+   which edits it when it changes. Its Budget and Files read `to be measured`
+   until the branch is measured (#370). Any verdict but Go ends your work here.
 
 ## Build
 
@@ -82,10 +85,8 @@ has asks the keeper once it has tried to fit.
   (#182).
 - **The docs, in the same change**: README.md on the part that changed, the
   design note when the look changes, and STYLE.md for a value or a kind of
-  part it lacks. A change to a page's weight replaces the measurements under
-  README.md's "Its size" and "The root on the wire" with what
-  `sitework weigh` prints, and the date, and adds nothing about the feature
-  (#121).
+  part it lacks. The figures of the pages' weight change as README.md's "Its
+  size" says, with nothing added about the feature (#121, #329).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>`, each read before
   it is pushed.
 - **Measure** once the change is committed: `sitework weigh --base
@@ -114,10 +115,11 @@ every test.
 2. `sitework submit <issue> --title "<the change, as one sentence>"` checks
    once more, pushes, opens the pull request with `Refs #<issue>` and the
    plan's address, and prints its number (#301). Run again, it opens no
-   second one. A view reached by a query, such as `?view=cards`, goes in the
-   body: `sitework pictures --query <query> --out <folder>`, outside the
-   checkout, then commit the pictures to a prototype branch and give their
-   links, by the commit's whole name, in a file to `--body-file` (#229).
+   second one. A view the pull request's pictures miss, `sitework pictures`
+   takes with `--query <query>`, `--open`, `--hover <selector>`, or
+   `--forced-colours`, into `--out <folder>`, made by `git worktree add
+   --orphan -b prototype/<issue> <folder>`: commit and push it, and give the
+   links, by the commit's whole name, in a file to `--body-file` (#229, #401).
 3. Hand back.
 
 ## A mend, and a retry
@@ -202,12 +204,12 @@ For the rows of "How each is proven":
 - A criterion can be sharpened, split, and added to, and is never dropped
   or weakened.
 - A criterion that keeps something as it was, that something new is absent,
-  or that holds what is already so, has a test of its own like any other,
-  not folded into the test of something new, and its row begins
-  `stays the same:`. Its test passes on the commit before, where every other
-  new test fails, and `sitework new-tests` holds it to that (#52). Mark it
-  so only after its test, as written, was run on the commit before and
-  passed on the board it builds itself (#109).
+  or that holds what is already so, has a row that begins `stays the same:`.
+  When a test already there fails once the criterion's condition is taken
+  away, the row names it, and no new one is written (#311). Else it names a
+  test of its own, not folded into another, that passes on the commit
+  before, as `sitework new-tests` holds (#52). Mark it so only once that
+  test, as written, passed there on the board it builds itself (#109).
 - A test that is only renamed, since the change made its old name untrue,
   is read as new, and is held by a `stays the same:` row of its own whose
   criterion says what the test keeps (#222).

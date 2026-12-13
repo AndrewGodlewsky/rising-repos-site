@@ -7,8 +7,10 @@ A script that needs a checkout of its own makes it with `worktree`, which is the
 """
 
 import contextlib
+import datetime
 import json
 import os
+import re
 import subprocess
 import tempfile
 from collections.abc import Iterator
@@ -70,8 +72,36 @@ def git(*arguments: str, cwd: Path | None = None, check: bool = True) -> str:
     return run("git", *arguments, cwd=cwd, check=check)
 
 
+SPENT = re.compile(r"rate limit.*\(HTTP (403|429)\)|HTTP (403|429).*rate limit", re.IGNORECASE)
+"""How `gh` says that GitHub refused it for the account's rate limit: a 403 or a 429 whose message names the limit.
+The limit is the account's, and shared with every tool that uses its login, so a run meets it spent by others
+(#326)."""
+
+
 def gh(*arguments: str, stdin: str | None = None, check: bool = True) -> str:
-    return run("gh", *arguments, stdin=stdin, check=check)
+    """Run GitHub's CLI. A refusal for the spent rate limit raises `Failed` with one line that says so and when the
+    limit resets, so that a script that catches `Failed` prints that line and no traceback, and the run waits for
+    the reset and runs the command again, as docs/workflow/README.md, "For every stage", says (#326)."""
+    try:
+        return run("gh", *arguments, stdin=stdin, check=check)
+    except Failed as error:
+        if not SPENT.search(str(error)):
+            raise
+        words = " ".join(argument for argument in arguments[:2] if not argument.startswith("-"))
+        raise Failed(f"gh {words}: the account's GitHub rate limit is spent{resets()}.", error.code) from None
+
+
+def resets() -> str:
+    """When the spent part of the account's limit is whole again, as `, until HH:MM UTC`, or nothing when that
+    cannot be read. `gh api rate_limit` does not count against the limit, and still answers once it is spent."""
+    try:
+        resources = json.loads(run("gh", "api", "rate_limit"))["resources"].values()
+    except Failed, ValueError, KeyError, AttributeError:
+        return ""
+    spent = [part["reset"] for part in resources if part.get("remaining") == 0 and "reset" in part]
+    if not spent:
+        return ""
+    return f", until {datetime.datetime.fromtimestamp(max(spent), datetime.UTC):%H:%M} UTC"
 
 
 def gh_json(*arguments: str):

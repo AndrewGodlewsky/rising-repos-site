@@ -227,7 +227,8 @@ and the reviewer, for a colour set on a background that the test's list does
 not pair it with.
 
 **P8. Each colour has one job, and no hue is set but the three.** The accent
-is for what a repository gained and for the board's top, amber for what is
+is for what a repository gained, for the board's top, and for the line under
+the site bar's link to the page the reader is on (#385), amber for what is
 new, and the red for a loss and nothing else. The neutrals do the rest.
 
 Held by

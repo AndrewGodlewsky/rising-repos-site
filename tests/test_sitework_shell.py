@@ -7,12 +7,15 @@ A script that commits, or that needs the code of another commit, works in a temp
 agent's own tree is left as it is. The tests of that make a git repository of their own in a temporary folder.
 """
 
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from sitework import __main__ as entry
 from sitework import shell
 
 
@@ -54,6 +57,51 @@ class RunningACommand(unittest.TestCase):
         file.write_bytes(held)
         read = "import sys; print(sys.stdin.buffer.read().hex())"
         self.assertEqual(shell.run(sys.executable, "-c", read, stdin=file), held.hex())
+
+
+class ASpentRateLimit(unittest.TestCase):
+    """A run that met the account's spent GitHub limit read a traceback where one line would have named the cause
+    and when to run the command again (#326). `run` is replaced, so that no test reaches GitHub."""
+
+    SPENT = "gh: API rate limit exceeded for user ID 1. (HTTP 403)"
+
+    def answer(self, *command, **_):
+        if command[:3] == ("gh", "api", "rate_limit"):
+            if isinstance(self.limits, Exception):
+                raise self.limits
+            return self.limits
+        raise shell.Failed(f"{' '.join(command)}: exit 1\n{self.SPENT}")
+
+    def setUp(self):
+        # The core limit is spent, and resets at 18:01 UTC on 29 November 2026.
+        self.limits = '{"resources": {"core": {"remaining": 0, "reset": 1795975260}, "graphql": {"remaining": 9}}}'
+        self.enterContext(mock.patch.object(shell, "run", self.answer))
+
+    def test_a_spent_rate_limit_is_one_line_with_its_reset(self):
+        with self.assertRaises(shell.Failed) as raised:
+            shell.gh("issue", "view", "266", "--json", "comments")
+        said = str(raised.exception)
+        self.assertEqual(len(said.splitlines()), 1)
+        self.assertIn("rate limit", said)
+        self.assertIn("18:01 UTC", said)
+        self.assertNotIn(self.SPENT, said)
+
+    def test_a_spent_rate_limit_whose_reset_cannot_be_read_is_one_line_without_it(self):
+        self.limits = shell.Failed("gh api rate_limit: exit 1")
+        with self.assertRaises(shell.Failed) as raised:
+            shell.gh("issue", "view", "266")
+        self.assertEqual(len(str(raised.exception).splitlines()), 1)
+        self.assertIn("rate limit", str(raised.exception))
+
+    def test_a_spent_rate_limit_reaches_the_run_as_one_line_from_a_command_that_does_not_catch_it(self):
+        # `sitework check --issue` reads the owner's comments before its first step, in no `try` (#326).
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+            code = entry.main(["sitework", "check", "--issue", "266"])
+        lines = printed.getvalue().strip().splitlines()
+        self.assertEqual(code, 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("rate limit is spent", lines[0])
 
 
 class ATemporaryWorktree(unittest.TestCase):
