@@ -3,6 +3,7 @@ reason is worded by the formula that ranked its board, in sitebuild/formula_2.py
 
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
+from functools import cache
 from types import ModuleType
 
 MONTHS = (
@@ -314,9 +315,20 @@ def stars_line(row: dict) -> dict | None:
     `fill` is the soft fill under it, each stretch of the line closed down to the floor. `gained` is its last count
     less its first, as the growth column writes a gain, `days` the days between them in words, and `said` what a
     screen reader hears of the drawing. None when the row's file has no star history, or fewer than two days have a
-    count, and there is no line to draw."""
+    count, and there is no line to draw.
+
+    The build asks for a row's line more than once: for its cell, twice for its agent copy, and for its entry in
+    more-rows.json where it has one. Drawing it each time made the build of site-data/ about a fifth slower, past the
+    minute that `tests/test_published_boards.py` gives it on GitHub's runner. So a line is drawn once for each star
+    history, and every caller reads the same dict, which none of them changes."""
     counts = row.get("star_history")
-    known = [(day, count) for day, count in enumerate(counts or []) if count is not None]
+    return drawn_line(tuple(counts)) if counts else None
+
+
+@cache
+def drawn_line(counts: tuple[int | None, ...]) -> dict | None:
+    """The line `stars_line` gives for the star history `counts`."""
+    known = [(day, count) for day, count in enumerate(counts) if count is not None]
     if len(known) < 2:
         return None
     width, foot = STARS_BOX
