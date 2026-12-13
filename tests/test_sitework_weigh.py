@@ -61,6 +61,25 @@ class TheWeights(unittest.TestCase):
         report = self.report({"index.html": before}, {"index.html": after})
         self.assertIn(f"The root gzipped at level 6: {was:,} before, {now:,} after ({now - was:+,}).", report)
 
+    def test_weigh_prints_the_boards_script_and_the_largest_history_json(self):
+        """#329, #423: README.md's size paragraph gives both, and no command measured them, so a run measured them by
+        hand or left them stale."""
+        base = {
+            "index.html": "<p>row</p><script>let a = 1;</script>",
+            "days/2026-11-22/history.json": "h" * 300,
+            "days/2026-11-23/history.json": "h" * 200,
+        }
+        head = {
+            "index.html": "<p>row</p><script>let a = 1; let b = 2;</script>",
+            "days/2026-11-22/history.json": "h" * 340,
+            "days/2026-11-23/history.json": "h" * 200,
+        }
+        report = self.report(base, head)
+        self.assertIn("The root's script: 10 bytes before, 21 after (+11).", report)
+        self.assertIn(
+            "The largest history.json, `/days/2026-11-22/history.json`: 300 bytes before, 340 after (+40).", report
+        )
+
     def test_the_two_limits_it_names_are_the_size_tests_own(self):
         self.assertEqual(
             (weigh.PAGE_LIMIT, weigh.WIRE_BUDGET), (test_page_weight.SIZE_LIMIT, test_page_weight.WIRE_BUDGET)

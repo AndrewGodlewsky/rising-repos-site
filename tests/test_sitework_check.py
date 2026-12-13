@@ -9,8 +9,10 @@ import io
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from helpers import ROOT
@@ -180,7 +182,7 @@ class TheCheck(unittest.TestCase):
                 "white space",
                 "the prose",
                 "the guarded paths",
-                "the agents' tests the change touches",
+                "the agents' tests the change touches, and those of the files it edits",
                 "the owner's tests the change touches",
                 "the new tests",
                 "the criteria",
@@ -245,6 +247,48 @@ class TheCheck(unittest.TestCase):
         with mock.patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
             check.main("check", ["--suite", "--issue", "12"])
         self.assertEqual((stopped.exception.code, self.ran), (2, []))
+
+
+class TheTestsOfAChange(unittest.TestCase):
+    """A feature's check runs, beside the files of tests its change edits, the agents' tests that name a file it
+    edits under `sitebuild/`, and still not the whole suite (#311). Each test here reads a `tests` folder of its
+    own, made in a temporary directory."""
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "tests").mkdir()
+        self.enterContext(mock.patch.object(shell, "ROOT", root))
+        self.tests = root / "tests"
+
+    def write(self, name: str, text: str) -> None:
+        (self.tests / f"{name}.py").write_text(text, encoding="utf-8")
+
+    def test_a_change_to_a_stylesheet_under_sitebuild_runs_the_tests_that_name_that_stylesheet(self):
+        self.write("test_cards", 'STYLES = "sitebuild/templates/css/board.css"\n')
+        agents, _ = check.touched_tests(["sitebuild/templates/css/board.css"])
+        self.assertIn("test_cards", agents)
+
+    def test_a_change_to_a_stylesheet_runs_the_tests_that_open_a_page_in_the_browser_and_not_the_rest(self):
+        # A test opens a page in Chrome through `sitework.layout.chrome`, or through the class of another file of
+        # tests that does.
+        self.write("test_measured", "from sitework.layout import chrome, served\n")
+        self.write("test_shared", "from test_measured import PhoneTest\n")
+        self.write("test_unopened", "from sitework.layout import served\n")
+        agents, _ = check.touched_tests(["sitebuild/templates/css/cards.css"])
+        self.assertLessEqual({"test_measured", "test_shared"}, set(agents))
+        self.assertNotIn("test_unopened", agents)
+
+    def test_a_change_to_a_template_also_runs_the_tests_that_build_and_read_every_page(self):
+        agents, _ = check.touched_tests(["sitebuild/templates/days.html"])
+        pages = {"test_build", "test_owner_text", "test_published_boards", "test_old_board"}
+        self.assertLessEqual(pages, set(agents))
+
+    def test_a_change_to_a_module_under_sitebuild_runs_the_tests_that_import_it(self):
+        self.write("test_dotted", "from sitebuild.history import History\n")
+        self.write("test_listed", "from sitebuild import (\n    board_day_page,\n    history,\n)\n")
+        self.write("test_history_file", "from sitebuild import history_file\n")
+        agents, _ = check.touched_tests(["sitebuild/history.py"])
+        self.assertEqual(agents, ["test_dotted", "test_listed"])
 
 
 class TestsSideBySide(unittest.TestCase):
