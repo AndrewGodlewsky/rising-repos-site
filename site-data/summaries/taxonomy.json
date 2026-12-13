@@ -9406,6 +9406,13 @@
       "description": "Canvas, SVG, and WebGL charts for line, bar, and statistical plots."
     },
     {
+      "id": "data-viz/color-palettes",
+      "domain": "data-viz",
+      "name": "Color Palettes",
+      "path": "Data Viz > Color Palettes",
+      "description": "Libraries that provide curated color palettes and scales for use in data visualizations and plots."
+    },
+    {
       "id": "data-viz/data-grids",
       "domain": "data-viz",
       "name": "Data Grids",
@@ -12036,6 +12043,13 @@
       "name": "Wrong Question Notebooks",
       "path": "Education > Wrong Question Notebooks",
       "description": "Tools that help students collect, organize, and review incorrect exam questions with explanations and additional practice."
+    },
+    {
+      "id": "electronics-and-pcb/breadboard-tools",
+      "domain": "electronics-and-pcb",
+      "name": "Breadboard Tools",
+      "path": "Electronics & PCB > Breadboard Tools",
+      "description": "Tools that turn schematics or netlists into breadboard layouts and step-by-step prototyping guides."
     },
     {
       "id": "electronics-and-pcb/circuit-sim",
@@ -14908,6 +14922,13 @@
       "description": "Tools that generate diagrams, plots, and figures for research papers from paper text and captions."
     },
     {
+      "id": "image-gen/agentic-image-editing",
+      "domain": "image-gen",
+      "name": "Agentic Image Editing",
+      "path": "Image Gen > Agentic Image Editing",
+      "description": "Tools that use vision-language agents to iteratively inspect generated or edited images and write code to correct defects or apply edits without fine-tuning the underlying model."
+    },
+    {
       "id": "image-gen/ai-canvas-workspaces",
       "domain": "image-gen",
       "name": "AI Canvas Workspaces",
@@ -15095,6 +15116,13 @@
       "name": "Picture Book Generators",
       "path": "Image Gen > Picture Book Generators",
       "description": "Tools that generate illustrated children's picture books or storybooks from story ideas, characters, and scene text."
+    },
+    {
+      "id": "image-gen/pixel-space-models",
+      "domain": "image-gen",
+      "name": "Pixel Space Models",
+      "path": "Image Gen > Pixel Space Models",
+      "description": "Image generation models that generate and edit images directly in RGB pixel space without a latent autoencoder."
     },
     {
       "id": "image-gen/portrait-reference-galleries",
@@ -18896,6 +18924,13 @@
       "name": "Chat Messaging",
       "path": "Notifications > Chat Messaging",
       "description": "Gateways and services that deliver notifications through chat and messaging applications such as WeChat, Telegram, and WhatsApp."
+    },
+    {
+      "id": "notifications/email-sending",
+      "domain": "notifications",
+      "name": "Email Sending",
+      "path": "Notifications > Email Sending",
+      "description": "Platforms for sending transactional and bulk email via API or SMTP with contact and subscription management, scheduling, and delivery and engagement tracking."
     },
     {
       "id": "notifications/email-templates",
@@ -23448,6 +23483,13 @@
       "description": "ASR models and local dictation tools transcribing spoken audio."
     },
     {
+      "id": "speech-ai/speech-tool-calling",
+      "domain": "speech-ai",
+      "name": "Speech Tool Calling",
+      "path": "Speech AI > Speech Tool Calling",
+      "description": "Models that convert spoken commands directly into structured function or tool calls without an intermediate transcript."
+    },
+    {
       "id": "speech-ai/speech-translation",
       "domain": "speech-ai",
       "name": "Speech Translation",
@@ -23938,6 +23980,13 @@
       "description": "HTTP recorders, test doubles, and ephemeral container test fixtures."
     },
     {
+      "id": "testing/model-testing",
+      "domain": "testing",
+      "name": "Model Testing",
+      "path": "Testing > Model Testing",
+      "description": "Tools that explore modeled actions, states, and interleavings to find concurrency, state, and protocol bugs."
+    },
+    {
       "id": "testing/property-testing",
       "domain": "testing",
       "name": "Property Testing",
@@ -24167,6 +24216,13 @@
       "name": "Trip Planners",
       "path": "Travel & Transit > Trip Planners",
       "description": "Self-hosted itineraries, packing lists, and travel logs."
+    },
+    {
+      "id": "ui-components/agent-avatars",
+      "domain": "ui-components",
+      "name": "Agent Avatars",
+      "path": "UI Components > Agent Avatars",
+      "description": "Reusable components that render interactive avatars for AI agents and bots with expressive states, moods, and gaze movement."
     },
     {
       "id": "ui-components/ai-chat-components",
@@ -24547,6 +24603,13 @@
       "description": "Procedural logo makers, badge generators, and icon editors."
     },
     {
+      "id": "vector-design/icon-search",
+      "domain": "vector-design",
+      "name": "Icon Search",
+      "path": "Vector Design > Icon Search",
+      "description": "Tools that retrieve icons or vector graphics by matching freehand sketches or images based on visual similarity."
+    },
+    {
       "id": "vector-design/image-slicing",
       "domain": "vector-design",
       "name": "Image Slicing",
@@ -24846,6 +24909,13 @@
       "name": "Video Upscalers",
       "path": "Video AI > Video Upscalers",
       "description": "Frame interpolation, restoration, and video super-resolution tools."
+    },
+    {
+      "id": "video-ai/virtual-try-on",
+      "domain": "video-ai",
+      "name": "Virtual Try-On",
+      "path": "Video AI > Virtual Try-On",
+      "description": "Tools that replace clothing in videos with a target garment while preserving the person's motion, appearance, and scene."
     },
     {
       "id": "video-tools/ad-skippers",
