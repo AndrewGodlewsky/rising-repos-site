@@ -284,6 +284,28 @@ class OnAFormula2Board(ABrowserOnOneBuild):
         self.assertEqual(page.evaluate(SEEN)["shown"], [2, 3, 5, 1, 4])
 
 
+class OnABoardWithAMultipleBelowZero(ABrowserOnOneBuild):
+    """The board before the newest, made of the newest board's five rows with the second one's score below 0, which
+    the row shows with the true minus, as `times` writes it: −12×. Its other rows show 74×, 25×, 15×, and 7.9×. None
+    of the published rows is below 0 yet, and a score has no floor in the daily schema (#455). The board is an earlier
+    one because the Baseline page's chart, which the newest board draws, places each row on a log scale and has no
+    place for a pace below 0."""
+
+    DAY = "2026-11-08"
+
+    @classmethod
+    def write(cls, shared: BuildTest) -> None:
+        rows = read_json(shared.board_file())["rows"]
+        rows[1]["score"] = -12.34
+        shared.write_board({**read_json(shared.board_file(cls.DAY)), "state": "rows", "rows": rows})
+
+    def test_a_multiple_below_zero_sorts_below_zero(self):
+        page = self.open(board_day_page(self.DAY), f"?sort={ORDER}")
+        facts = page.evaluate(FACTS)
+        self.assertEqual([fact["multiple"] for fact in facts if fact["rank"] == 2], ["−12×"])
+        self.assertEqual(page.evaluate(SEEN)["shown"], [1, 3, 4, 5, 2])
+
+
 class OnABoardWithNoScores(ABrowserOnOneBuild):
     """The newest board as a file from before the rows' numbers gives it: no row has a score, and so none a multiple."""
 
