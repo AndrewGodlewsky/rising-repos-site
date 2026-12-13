@@ -197,6 +197,19 @@ class Comment(IssueTest):
             self.shell.stdin["gh issue comment 27 --body-file -"], "Site workflow: graded\n\nWhat the comment says.\n"
         )
 
+    def test_a_graded_comment_that_is_already_there_is_edited_in_place_and_never_posted_a_second_time(self):
+        self.answers["gh api repos/{owner}/{repo}/issues/27/comments"] = [
+            said("Site workflow: graded\n\nNine of fourteen figures break.", number=1)
+        ]
+        self.answers["gh api --method PATCH"] = {"id": 7001}
+        code, _ = self.run_command("comment", "27", "graded")
+        self.assertEqual(code, 0)
+        edit = "gh api --method PATCH repos/{owner}/{repo}/issues/comments/7001 --input -"
+        self.assertEqual(self.shell.changes(), [edit])
+        self.assertEqual(
+            json.loads(self.shell.stdin[edit]), {"body": "Site workflow: graded\n\nWhat the comment says.\n"}
+        )
+
     def test_a_sorted_joined_or_released_comment_cannot_be_posted_by_hand(self):
         # Each of these goes with a change of labels that only `sort` and `release` make, so a comment of one
         # posted alone would say an idea is in a group, or out of one, when its labels say otherwise.

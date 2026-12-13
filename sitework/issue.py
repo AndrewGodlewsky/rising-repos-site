@@ -154,10 +154,11 @@ def holds(value, key: str) -> bool:
 
 def post(number: int, kind: str, text: str) -> str:
     """Post the workflow's comment of this kind on the issue, and say what was done. A plan is rewritten as the
-    owner's answers come in, so the plan comment that is already there is edited in place: an issue then holds
-    one plan, and a script that reads the plan reads the current one."""
+    owner's answers come in, and a grade is posted again to mend a slip in it, so the plan or graded comment that
+    is already there is edited in place: an issue then holds one of each, and a script that reads one reads the
+    current one (#392)."""
     body = f"{rules.first_line(kind)}\n\n{text.strip()}\n"
-    if kind == "plan":
+    if kind in ("plan", "graded"):
         there = of_kind(comments(number, owner()), kind)
         if there:
             path = f"{REPOSITORY}/issues/comments/{there[-1]['id']}"
@@ -415,8 +416,8 @@ def close(options: argparse.Namespace, text: str) -> int:
 def main(command: str, arguments: list[str]) -> int:
     what = {
         "comment": "Post one of the workflow's comments on an issue. The command writes the comment's first line, "
-        "`Site workflow: <kind>`, itself, so the file holds only what follows it. A plan that is already there is "
-        "edited in place.",
+        "`Site workflow: <kind>`, itself, so the file holds only what follows it. A plan or a grade that is already "
+        "there is edited in place.",
         "stop": "Stop an issue for the owner, or with --data for a field it waits on.",
         "close": "Post what shipped, close the issue, and remove its branch from origin and from this repository.",
     }
