@@ -72,19 +72,38 @@ class Taken(NamedTuple):
     said: list[dict]
 
 
-def healthy() -> None:
-    """End the run unless the newest deploy to main succeeded and the site eval that followed it passed. One
-    that has not finished is not a failure: the next run looks again."""
+def healthy(opened: list[dict], comments: Comments) -> None:
+    """End the run unless the newest deploy to main succeeded, the site eval that followed it passed, and no issue
+    stands stopped at Confirm. A run that has not finished is not a failure: the next run looks again. A wait
+    names the deploy and the eval together, since the eval follows the deploy, so that one wait serves for both
+    (#359).
+
+    A stop at Confirm can be for a failure of the live site that the deploy and its eval do not see, such as the
+    owner's tests failing for a fault already on main. A feature built on that site could then only stop at
+    Confirm for the same reason, so nothing starts until the owner answers the stop (#455)."""
     deploy = confirm.deploy_run()
+    commit = deploy["headSha"][:7]
     if deploy["status"] != "completed":
-        raise End(NOTHING, f"The deploy of {deploy['headSha'][:7]} to main has not finished: {deploy['url']}")
+        raise End(
+            NOTHING, f"The deploy of {commit} to main has not finished, and the site eval follows it: {deploy['url']}"
+        )
     if deploy["conclusion"] != "success":
         raise unhealthy(f"The newest deploy to main ended in {deploy['conclusion']}: {deploy['url']}")
     measured = confirm.eval_after(deploy)
     if measured is None or measured["status"] != "completed":
-        raise End(NOTHING, f"The site eval that follows the deploy of {deploy['headSha'][:7]} has not finished.")
+        started = f"has not finished: {measured['url']}" if measured else "has not started"
+        raise End(NOTHING, f"The site eval that follows the deploy of {commit}, {deploy['url']}, {started}.")
     if measured["conclusion"] != "success":
         raise unhealthy(f"The site eval after the newest deploy ended in {measured['conclusion']}: {measured['url']}")
+    for one in sorted(opened, key=lambda one: one["number"]):
+        if rules.NEEDS_OWNER not in issue.labels(one):
+            continue
+        last = issue.newest(comments(one["number"]))
+        if last and rules.kind_of(last["body"]) == "stopped" and issue.value(last["body"], "Stage") == "confirm":
+            raise unhealthy(
+                f"#{one['number']} stands stopped at Confirm, and nothing starts until the owner answers it: "
+                f"{last['html_url']}"
+            )
 
 
 def unhealthy(why: str) -> End:
@@ -224,12 +243,24 @@ def same(path: str) -> str:
 
 def in_flight(opened: list[dict], comments: Comments) -> Taken | None:
     """The issue that carries `in-progress`, which a run began and did not end. No agent is at work on it, or
-    `pickup` would have ended before it asked, so the run that asks takes it up again."""
+    `pickup` would have ended before it asked, so the run that asks takes it up again.
+
+    A run that claimed it may have left nothing: no plan, no stop, and no commit on the feature's branch past
+    main. Then why says so, and names that run's claim, since there is nothing of it to carry on (#449). The
+    branch is read as origin holds it, which the run fetched before it asked."""
     held = sorted((one for one in opened if rules.IN_PROGRESS in issue.labels(one)), key=lambda one: one["number"])
     if not held:
         return None
     said = comments(held[0]["number"])
-    return Taken(held[0], "resume", "It is in progress, and no agent is at work on its branch.", said)
+    taken = Taken(held[0], "resume", "It is in progress, and no agent is at work on its branch.", said)
+    claims = issue.of_kind(said, "picked up")
+    if not claims or issue.of_kind(said, "plan") or issue.of_kind(said, "stopped"):
+        return taken
+    ahead = shell.git("rev-list", "--count", f"origin/main..origin/{branch(taken)}", check=False)
+    if ahead.isdigit() and int(ahead) > 0:
+        return taken
+    left = f"The run that claimed it, {claims[-1]['html_url']}, left no plan, no stop, and no commit."
+    return taken._replace(why=f"{taken.why} {left}")
 
 
 def answered(opened: list[dict], comments: Comments) -> Taken | None:
@@ -315,6 +346,13 @@ def named(number: int, opened: list[dict], owner: str, comments: Comments, pulls
     if rules.IN_PROGRESS in marks:
         raise End(REFUSED, f"#{number} is in progress already.")
     if all(found != number for _, found, _, _ in ideas_waiting(opened, owner, comments, pulls)):
+        # An answered stop is taken up by the plain route, and the refusal says so (#359).
+        if answered([one], comments):
+            raise End(
+                REFUSED,
+                f"#{number} is a stop that can go on, and not an idea that waits for a run: the plain "
+                "`sitework pickup --claim` takes it up.",
+            )
         raise End(REFUSED, f"#{number} is not an approved idea of the owner's that waits for a run.")
     return Taken(one, "named by the owner", "The owner named it for this run.", comments(number))
 
@@ -470,12 +508,12 @@ def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
             flying = in_flight(opened, comments)
             if flying and flying.issue["number"] != number:
                 raise End(REFUSED, f"#{flying.issue['number']} is in flight, and is carried on before #{number}.")
-            healthy()
+            healthy(opened, comments)
             taken = named(number, opened, owner, comments, pulls)
         else:
             taken = in_flight(opened, comments)
             if not (taken and issue.standing_among(pulls, taken.issue["number"])):
-                healthy()
+                healthy(opened, comments)
                 taken = taken or answered(opened, comments) or new_idea(opened, owner, comments, pulls)
     except End as end:
         return end.code, {"why": str(end)}

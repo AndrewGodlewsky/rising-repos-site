@@ -232,6 +232,17 @@ class TheHistoryFile(Boards):
                     [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
                 )
 
+    def test_a_day_with_no_count_adds_nothing_to_the_change(self):
+        """#329: the data contract lets a count of `star_history` be empty, as for a day RisingRepos missed. A one-day
+        row with no count on the day before the board day, or on the day before that, gives no step to tell which day
+        was set aside, so its drawing is worded as it was, with no clause, and the build does not fail."""
+        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
+        for empty in (28, 29):
+            counts = list(row["star_history"])
+            counts[empty] = None
+            with self.subTest(empty=empty):
+                self.assertEqual(len(formula_2.drawing_words({**row, "star_history": counts})[1]), 4)
+
     def test_a_two_day_row_and_a_one_day_row_whose_loss_was_on_the_board_day_add_no_clause(self):
         """#267: only a row whose ranking set aside the day before the board day names a loss under its drawing. The
         formula 2 example's one-day row lost its stars on the board day, and kept the day before, so it and every
