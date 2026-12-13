@@ -163,6 +163,15 @@ class TheCriteria(RepositoryTest):
         code, lines = self.criteria({**PROVEN, 1: f"`{FOUR}` and `{FIVE}`"})
         self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
 
+    def test_every_row_of_a_criterion_that_has_two_is_judged_and_a_later_row_replaces_none(self):
+        # The plan of #495 had two rows for one criterion, and the tests of the first were never run (#334).
+        row = f"| 1 | `{FIVE}` |"
+        (self.root / "plan.md").write_text(
+            plan(PROVEN).replace("| 1 |", f"{row}\n| 1 |"), encoding="utf-8", newline="\n"
+        )
+        code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+        self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
+
     def test_a_test_that_proves_two_criteria_is_run_once(self):
         with mock.patch.object(newtests, "passes", return_value=True) as passes:
             code, _ = self.criteria({1: f"`{FOUR}`", 2: f"`{FOUR}`", 3: LOOKED_AT})
@@ -193,6 +202,13 @@ class TheCriteria(RepositoryTest):
                 ],
             ),
         )
+
+    def test_a_plan_that_names_a_test_under_the_wrong_class_is_told_the_class_it_is_in(self):
+        # The plan of #270 named a test under a class of its file that does not hold it, and the words said only
+        # that the test was not at HEAD, so the maker looked for a missing test (#334).
+        misplaced = f"{SUMS}::Idle::test_two_and_two_make_four"
+        code, lines = self.criteria({**PROVEN, 1: f"`{misplaced}`"})
+        self.assertEqual((code, lines[0]), (1, f"1: not proven: {misplaced} is not at HEAD; the file has it as {FOUR}"))
 
     def test_a_row_that_names_no_test_and_nothing_that_was_looked_at_is_not_proven(self):
         # The row of #35 put words between "looked at" and its colon, and the refusal did not say the form it reads.
