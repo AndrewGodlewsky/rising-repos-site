@@ -9,7 +9,8 @@ neither is ever drawn as a quiet day.
 
 The calendar is drawn by the page's script from the board day's history.json, so these open a row in the Chrome the
 machine already has, through Playwright, as tests/test_the_opened_drawing.py does, and hand the page a made-up `act`
-for the newest board's first row, so that each case holds the very counts it needs.
+for the newest board's first row, so that each case holds the very counts it needs, with made-up words for its days,
+which the build writes and the script only places (tests/test_history.py words them).
 """
 
 import math
@@ -37,6 +38,9 @@ ISSUES_OFF = [LEVEL, COMMITS, PRS, [None] * 30, [None] * 30]
 
 NOTHING = [[None] * 30] * 5
 """A row read, whose repository GitHub gave no count of any measure for."""
+
+SAID = [f"Day {n}: in the build's words" for n in range(30)]
+"""Made-up words for each day of a row with counts."""
 
 SEEN = """(figure) => ({
   caption: figure.querySelector("figcaption").textContent,
@@ -71,15 +75,16 @@ class TheCalendar(BuildTest):
     def setUp(self):
         """Every test reads the one build that `setUpClass` made."""
 
-    def opened(self, act, *, width: int = DESKTOP, cards: bool = False):
-        """The newest board's first row, given `act`, opened at `width`, as a row or as a card; the page, the
-        calendar's figure, and the file's words."""
+    def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False):
+        """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
+        card; the page, the calendar's figure, and the file's words."""
         words = {}
 
         def hand_over(route) -> None:
             response = route.fetch()
             history = response.json()
-            history["rows"][0] = {**history["rows"][0], "act": act}
+            entry = {key: value for key, value in history["rows"][0].items() if key != "act_said"}
+            history["rows"][0] = entry | {"act": act} | ({"act_said": said} if said else {})
             words.update(history["activity"])
             route.fulfill(response=response, json=history)
 
@@ -96,41 +101,41 @@ class TheCalendar(BuildTest):
         return page, figure, words
 
     def test_it_draws_thirty_days_after_the_star_line_shaded_by_level_from_the_first_days_weekday(self):
-        _, figure, words = self.opened(BUSY)
+        _, figure, words = self.opened(BUSY, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["caption"], words["title"])
         self.assertIn("month-line", seen["after"])
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual(seen["blanks"], words["first"])
-        self.assertEqual(seen["key"], words["views"][0][3] + " " + words["key"])
+        self.assertEqual(seen["key"], words["legends"][0] + " " + words["key"])
         self.assertEqual([state for _, state in seen["pressed"]], ["false"] * 4)
 
     def test_a_button_shows_its_measure_alone_against_the_rows_busiest_day_and_pressing_it_again_goes_back(self):
-        _, figure, words = self.opened(BUSY)
+        _, figure, words = self.opened(BUSY, said=SAID)
         figure.get_by_role("button", name="Commits").click()
         seen = figure.evaluate(SEEN)
         expected = [f"a-{math.ceil(4 * count / max(COMMITS))}" for count in COMMITS]
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], expected)
         self.assertEqual(seen["pressed"][0], ["Commits", "true"])
-        self.assertEqual(seen["key"], words["views"][1][3] + " " + words["key"])
+        self.assertEqual(seen["key"], words["legends"][1] + " " + words["key"])
         figure.get_by_role("button", name="Commits").click()
         seen = figure.evaluate(SEEN)
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual([state for _, state in seen["pressed"]], ["false"] * 4)
 
     def test_a_measure_with_no_day_counted_is_all_unshaded_and_says_so(self):
-        _, figure, words = self.opened(BUSY)
+        _, figure, words = self.opened(BUSY, said=SAID)
         figure.get_by_role("button", name="Issues closed").click()
         seen = figure.evaluate(SEEN)
         self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
         self.assertEqual(seen["note"], words["quiet"])
 
     def test_a_measure_github_has_no_counts_for_says_so_and_draws_no_days(self):
-        _, figure, words = self.opened(ISSUES_OFF)
+        _, figure, words = self.opened(ISSUES_OFF, said=SAID)
         figure.get_by_role("button", name="Issues opened").click()
         seen = figure.evaluate(SEEN)
         self.assertTrue(seen["grid"])
-        self.assertEqual(seen["note"], words["views"][3][4])
+        self.assertEqual(seen["note"], words["nothing"][3])
 
     def test_a_row_whose_activity_was_not_read_says_so_and_draws_no_days_and_no_buttons(self):
         _, figure, words = self.opened(None)
@@ -142,23 +147,21 @@ class TheCalendar(BuildTest):
         _, figure, words = self.opened(NOTHING)
         seen = figure.evaluate(SEEN)
         self.assertTrue(seen["grid"])
-        self.assertEqual(seen["note"], words["views"][0][4])
+        self.assertEqual(seen["note"], words["nothing"][0])
         self.assertFalse(seen["listed"])
 
-    def test_each_days_four_counts_can_be_read_in_words(self):
-        _, figure, words = self.opened(ISSUES_OFF)
+    def test_each_day_is_read_in_the_builds_words_in_a_list_and_a_boxs_title(self):
+        _, figure, words = self.opened(BUSY, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["list"], words["list"])
-        self.assertEqual(seen["said"], seen["titles"])
-        self.assertEqual(seen["tables"], 0)
         self.assertTrue(seen["listed"])
-        self.assertEqual(seen["titles"][1], f"{words['days'][1]}: 3 commits, 0 pull requests merged")
-        self.assertEqual(seen["titles"][4], f"{words['days'][4]}: 1 commit, 2 pull requests merged")
+        self.assertEqual((seen["said"], seen["titles"]), (SAID, SAID))
+        self.assertEqual(seen["tables"], 0)
 
     def test_an_opened_card_holds_the_calendar_and_a_phone_scrolls_no_wider_than_its_screen(self):
         for width, cards in ((DESKTOP, True), (PHONE, False), (PHONE, True)):
             with self.subTest(width=width, cards=cards):
-                page, figure, _ = self.opened(BUSY, width=width, cards=cards)
+                page, figure, _ = self.opened(BUSY, said=SAID, width=width, cards=cards)
                 self.assertEqual(len(figure.evaluate(SEEN)["cells"]), 30)
                 wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 self.assertLessEqual(wide, 0)

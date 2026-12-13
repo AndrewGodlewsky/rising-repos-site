@@ -41,9 +41,11 @@
   .op .drawing { grid-area: drawing; }
   .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts" "activity facts"; grid-template-rows: auto auto auto 1fr; }
   .op .month-line { grid-area: month; }
+  {% if filtering %}
   {# The calendar of its activity stands under its line of stars, beside the facts (AndrewGodlewsky/RisingRepos#405). #}
   .op .activity { grid-column: 1; }
   .op.m .activity { grid-area: activity; }
+  {% endif %}
   .op .brief, .op .run, .op .more-days-wrap, .op .readme { grid-column: 1 / -1; }
   .more-days { display: table; }
   .more-days caption { display: table-caption; }
