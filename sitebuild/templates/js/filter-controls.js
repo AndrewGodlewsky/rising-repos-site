@@ -151,10 +151,12 @@
         .forEach(function (row) { fragment.appendChild(row.element); });
       body.appendChild(fragment);
     }
-    {# Said to a screen reader only: the buttons carry the counts on the screen. Held steady while tail is in flight. #}
+    {# Said to a screen reader only: the buttons carry the counts on the screen. Held steady while tail is in flight.
+       Until a split board's later rows arrive it holds only its first rows, so it says "50 of 131 shown" and never
+       that all are (#479). #}
     if (!tailPending) {
       var shownTotal = !tailLoaded && unfiltered ? totalRows : rows.length;
-      var shownCount = !tailLoaded && unfiltered ? totalRows : count;
+      var shownCount = count;
       shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
         (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     }
@@ -398,6 +400,9 @@
         body.appendChild(fragment);
         tailLoaded = true;
         tailPromise = null;
+        {# The table names no file still to fetch once every row is in it, which is how the owner's tests know the
+           board is whole (#479). #}
+        table.removeAttribute("data-more");
         if (moreNote) moreNote.classList.remove("more-failed");
         if (currentOrder !== "rank") currentOrder = "";
         apply();
