@@ -140,8 +140,8 @@ it, and is left out of a run against a live site.
 
 ### For every reader (`test_for_every_reader.py`)
 
-21. With scripts off, every row is listed, and no control shows that would do
-    nothing.
+21. With scripts off, every row is listed, a long board's later rows on the
+    page its link leads to, and no control shows that would do nothing.
     `test_with_scripts_off_every_row_is_listed_and_no_control_shows_that_would_do_nothing`
 22. The theme switch turns the page light or dark, and the choice is kept.
     `test_the_theme_switch_turns_the_page_light_or_dark_and_the_choice_is_kept`

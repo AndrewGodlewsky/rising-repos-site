@@ -94,6 +94,24 @@ class ProgressiveBoardLoading(BuildTest):
         self.assertEqual(payload["rows"][0]["r"], INITIAL_ROWS + 1)
         self.assertEqual(payload["rows"][-1]["r"], TAIL_COUNT)
 
+    def test_until_its_later_rows_arrive_a_board_says_how_many_of_its_rows_are_shown_and_then_that_it_has_no_more(self):
+        """Before the first scroll a board over 50 rows holds its first 50, so a screen reader hears "50 of 65 shown"
+        and not that all 65 are. Once its later rows arrive the board says "All 65 shown", and its table no longer
+        names a file of rows still to fetch, which is how the owner's tests know that the board has every row (#479)."""
+        self.build_split_board()
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            page.clock.set_fixed_time(published(self.out))
+            page.goto(site, wait_until="networkidle")
+            table = page.locator("table.chart")
+            self.assertEqual(page.locator("#shown").text_content(), f"{INITIAL_ROWS} of {TAIL_COUNT} shown")
+            self.assertIsNotNone(table.get_attribute("data-more"))
+            page.mouse.wheel(0, 300)
+            page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for(state="attached")
+            page.locator("table.chart:not([data-more])").wait_for(state="attached", timeout=5000)
+            self.assertEqual(page.locator("#shown").text_content(), f"All {TAIL_COUNT} shown")
+            page.close()
+
     def test_idle_load_makes_no_tail_fetch_while_ctrl_f_search_and_open_load_tail_and_bucketed_summary(self):
         self.build_split_board()
         rank60_id = 880000060

@@ -205,8 +205,24 @@ class Scenario(unittest.TestCase):
         return context.new_page()
 
     def visit(self, page: Page, path: str = "/") -> Response:
-        """Take the reader to the site's address `path`, and give what the site answered."""
-        return page.goto(self.site.address + path)
+        """Take the reader to the site's address `path`, and give what the site answered.
+
+        A board of more than 50 rows holds its first 50 until the reader first scrolls, and then fetches the rest; its
+        table names the file of rows still to fetch, in `data-more`, until they are in (#479). So with scripts on the
+        reader scrolls once, as a reader does, and the scenario waits until the table names no such file, so that it
+        reads the whole board, or until the board says it shows only its top rows, as it does when the rest could not
+        be fetched. With scripts off the root, which the script marks with `data-js`, has no mark, and the board stays
+        as its page gives it."""
+        answer = page.goto(self.site.address + path)
+        table = board(page)
+        if page.locator("html[data-js]").count() and table.count() and table.get_attribute("data-more") is not None:
+            page.mouse.wheel(0, 1)
+            whole = table.and_(page.locator(":not([data-more])"))
+            only_the_top = page.get_by_text(re.compile(r"^Showing the top \d+ of \d+ repositories"))
+            # The note is in the page, hidden, once the rows are in too. The table stands before it, so the first of
+            # the two is the table once it is whole, and the note only while the table still waits.
+            expect(whole.or_(only_the_top).first).to_be_visible(timeout=WAIT)
+        return answer
 
     def given(self, there: object, missing: str) -> None:
         """Hold a scenario to what it starts from: a board that tells which rows are new, a language to choose. The
