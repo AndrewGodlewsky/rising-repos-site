@@ -63,6 +63,21 @@ class TheHeadline(BuildTest):
         more = [line(row) for row in pages[board_day_more_page(NEWEST)].rows()]
         self.assertEqual(more[59 - 50], HEADLINES[59])
 
+    def test_a_headline_longer_than_a_description_may_be_is_cut_to_350_characters_ending_in_an_ellipsis(self):
+        """A description holds 350 characters at most, as daily.schema.json says, and a headline up to 1,000, as
+        summaries.schema.json says. The line is cut to a description's most, so that a long headline makes no page
+        heavier than a long description made it."""
+        long = ("A pangolin library whose headline runs on. " * 24)[:1000]
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        for item in shard["summaries"]:
+            if item["github_id"] == self.rows[2]["github_id"]:
+                item["headline"] = long
+        write_json(shard_path, shard)
+        root = [line(row) for row in self.build_pages()[board_day_page(NEWEST)].rows()]
+        self.assertEqual(len(root[2]), 350)
+        self.assertEqual(root[2], long[:349] + "\N{HORIZONTAL ELLIPSIS}")
+
     def test_a_tail_rows_line_is_its_headline_and_its_own_description_is_kept_for_the_search(self):
         self.build_pages()
         tail = read_json(self.out / board_day_page(NEWEST).replace("index.html", "more-rows.json"))["rows"]

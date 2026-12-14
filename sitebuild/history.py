@@ -478,15 +478,15 @@ def history_file(
     stars, its stars a day over its recent days, the class that colours those (AndrewGodlewsky/RisingRepos#199), and
     its multiple], each figure as the board writes it and '—' where that board gave none. A day it was off the board has
     no entry, so the strip leaves it quiet, never a zero. Each figure is worded by the formula that ranked its own
-    board (#428). Each row gives its `facts`, as `facts` words them, and a row with a score gives `sum`, the sum behind
-    its reason, and the numbers and the words of its drawing, from its formula's `drawing_words`, as `pace` and `said`.
-    `formula` names that formula, the version of the module `formulas.formula_of` gave the board, so that the script
-    draws each row's drawing as that formula does and never tells it from the numbers themselves (#428). A row whose
+    board (#428). Each row gives its `facts`, as `facts` words them. Until #487 a row with a score gave the sum behind
+    its reason and the words of its drawing of its own pace, and the file named the formula that drew it; the redesign
+    of the opened row took those out. A row whose
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
     many, the first, and its best rank on any board, from `before_words`, since the table lists those board days
     alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
+    none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
+    (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
     A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
     A row whose repository an earlier board listed under another name gives `named`, each such board day with that
     name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).

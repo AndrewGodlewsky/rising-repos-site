@@ -10,18 +10,16 @@ import re
 import shutil
 import unittest
 
-from helpers import FORMULA_2, BuildTest, read_json, write_json
+from helpers import BuildTest, read_json, write_json
 
 from sitebuild import (
     BOARD,
     HISTORY_WINDOW,
-    MINUS,
     History,
     biggest_day,
     board_day_page,
     day_name,
     figure,
-    formula_2,
     formula_3,
     gain_class,
     history_file,
@@ -29,7 +27,6 @@ from sitebuild import (
     month_words,
     per_day,
     short_date,
-    times,
 )
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -51,12 +48,6 @@ class Boards(BuildTest):
     def new_marks(self, page) -> list[str]:
         """The repositories the board marks New, by name."""
         return [row.all("a")[0].text() for row in page.rows() if any("new" in mark.classes() for mark in row.all("b"))]
-
-
-def formula_2_rows() -> list[dict]:
-    """The rows of the example's newest board as formula 2 ranked it, which a board day of site-data/ still holds
-    until every board day is published again with formula 3 (#428)."""
-    return read_json(FORMULA_2)["rows"]
 
 
 def told(entry: dict) -> dict[str, str]:
@@ -205,56 +196,6 @@ class TheHistoryFile(Boards):
         self.assertEqual(told(entries[0])["Licence"], "Other (not identified)")
         self.assertEqual(told(entries[1])["Licence"], "None given")
         self.assertEqual(told(entries[2])["Licence"], "MIT")
-
-    def test_a_falling_pace_is_written_with_the_true_minus_and_its_own_pace_takes_no_plus(self):
-        """AndrewGodlewsky/RisingRepos#199: every figure below 0 takes the true minus. Only formula 2 gave a falling
-        baseline, which formula 3 takes as 0, so a formula 2 row holds it (#428)."""
-        (row,) = [row for row in formula_2_rows() if row["baseline"] < 0]
-        pace, said = formula_2.drawing_words(row)
-        usual, own = figure(-pace[0], 2), times(-pace[2] * pace[0])
-        self.assertEqual(said[1:3], [f"At its own pace: {MINUS}{own}", f"Usual pace, {MINUS}{usual} a day"])
-        self.assertIn(f"its usual pace was {MINUS}{usual} stars a day", said[3])
-        self.assertTrue(said[3].endswith(f"would have given {MINUS}{own}."), said[3])
-        _, said = formula_2.drawing_words({**row, "recent_stars": -13})
-        self.assertEqual(said[0], f"{MINUS}13 in {row['recent_days']} days")
-        self.assertIn(f"it gained {MINUS}13,", said[3])
-
-    def test_a_one_day_row_whose_day_before_was_set_aside_words_that_loss_for_its_drawings_note(self):
-        """#267: the ranking set aside the day before the board day, which lost 563 stars, and kept the board day's
-        216, as it did for deeplethe/sandstorm on the board of 27 November 2026. The drawing's note names that loss,
-        worded by the build as every figure is, so a loss of 1,938, as Orkas-AI/Orkas's that day, parts its
-        thousands."""
-        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
-        for before, kept, loss in ((6111, 216, "563"), (20000, 332, "1,938")):
-            fell = before - int(loss.replace(",", ""))
-            counts = [*row["star_history"][:28], before, fell, fell + kept]
-            with self.subTest(loss=loss):
-                said = formula_2.drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts})[
-                    1
-                ]
-                self.assertEqual(
-                    said[4:],
-                    [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
-                )
-
-    def test_a_day_with_no_count_adds_nothing_to_the_change(self):
-        """#329: the data contract lets a count of `star_history` be empty, as for a day RisingRepos missed. A one-day
-        row with no count on the day before the board day, or on the day before that, gives no step to tell which day
-        was set aside, so its drawing is worded as it was, with no clause, and the build does not fail."""
-        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
-        for empty in (28, 29):
-            counts = list(row["star_history"])
-            counts[empty] = None
-            with self.subTest(empty=empty):
-                self.assertEqual(len(formula_2.drawing_words({**row, "star_history": counts})[1]), 4)
-
-    def test_a_two_day_row_and_a_one_day_row_whose_loss_was_on_the_board_day_add_no_clause(self):
-        """#267: only a row whose ranking set aside the day before the board day names a loss under its drawing. The
-        formula 2 example's one-day row lost its stars on the board day, and kept the day before, so it and every
-        two-day row give the four words of a drawing as they did."""
-        for row in formula_2_rows():
-            with self.subTest(row["full_name"], days=row["recent_days"]):
-                self.assertEqual(len(formula_2.drawing_words(row)[1]), 4)
 
     def test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts(self):
         counts = [None] * 10 + [380, 381] + [None] + list(range(382, 400))

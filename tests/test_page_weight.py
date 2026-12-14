@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from helpers import BuildTest, Page, read_json
+from helpers import BuildTest, Page, read_json, write_json
 
 from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitework import limits
@@ -212,6 +212,34 @@ def made_up_rows(count: int) -> list[dict]:
     ]
 
 
+def summarise_at_length(data: Path, rows: list[dict]) -> None:
+    """Give every row a summary whose headline is as long as the contract lets one be, 1,000 characters, with
+    characters that escaping makes longer, in the example's month of summaries (#487). A row with a summary shows its
+    headline, cut to 350 characters, in place of its description, and a page its script runs keeps the description
+    beside it for the search, so a summarised row carries both."""
+    headline = ("A made-up headline of the largest board, with <markup> & characters escaping lengthens. " * 12)[:1000]
+    shard_path = data / "summaries" / "months" / "2026-11" / "summaries.json"
+    shard = read_json(shard_path)
+    ids = {row["github_id"] for row in rows}
+    # The example summarises two of the made-up board's ids already, and each id is summarised once.
+    shard["summaries"] = [item for item in shard["summaries"] if item["github_id"] not in ids]
+    for row in rows:
+        shard["summaries"].append(
+            {
+                "github_id": row["github_id"],
+                "board_day": "2026-11-09",
+                "headline": headline,
+                "what_it_is": "What it is.",
+                "how": "How it works.",
+                "groups": ["none_fit"],
+                "model": "meta/muse-ember",
+                "summarised_at": "2026-11-09T12:00:00Z",
+            }
+        )
+    shard["summaries"].sort(key=lambda item: item["github_id"])
+    write_json(shard_path, shard)
+
+
 def typical_numbers(draw: random.Random) -> dict:
     """A rising row's numbers as formula 3 works them out (AndrewGodlewsky/RisingRepos#339), drawn at random to the
     spread its 32,178 rows from 29 July to 29 November 2026 had. They were drawn to formula 2's until the owner let
@@ -302,7 +330,9 @@ class PageWeight(BuildTest):
 
     def test_each_page_of_the_largest_board_published_is_within_the_size_limit(self):
         board = read_json(self.board_file())
-        self.write_board({**board, "rows": made_up_rows(LARGEST_BOARD)})
+        rows = made_up_rows(LARGEST_BOARD)
+        self.write_board({**board, "rows": rows})
+        summarise_at_length(self.data, rows)
         pages = self.build_pages()
         more_path = board_day_more_page("2026-11-09")
         more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]

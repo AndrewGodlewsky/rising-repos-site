@@ -215,6 +215,18 @@ __all__ = [
 ]
 
 
+LINE_MOST = 350
+"""The most characters a row's line under its name holds: the most a repository's description may, as
+site-data/contract/daily.schema.json says, so that a headline, which may run to 1,000, makes no page heavier than a
+description made it (#487)."""
+
+
+def shown_headline(headline: str) -> str:
+    """A summary's headline as a row's line shows it: whole where it fits in `LINE_MOST` characters, and otherwise cut
+    to one short of that and ended with an ellipsis, as RisingRepos ends a description it cut."""
+    return headline if len(headline) <= LINE_MOST else headline[: LINE_MOST - 1] + "\N{HORIZONTAL ELLIPSIS}"
+
+
 def share_lines(board: dict) -> list[share.Line]:
     """The lines of a board day's share image: its board day in words, and the full names of its first three rows,
     in the file's order (B1)."""
@@ -359,7 +371,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "newest_month": found[0].month if found else None,
         # Each summarised repository's headline, by its id, which a row shows under its name in place of its own
         # description (#487).
-        "headlines": {github_id: summary["headline"] for github_id, summary in repo_summaries.items()},
+        "headlines": {github_id: shown_headline(summary["headline"]) for github_id, summary in repo_summaries.items()},
     }
     history = History(boards)
     guide = agent_copy.guide(boards, history)
