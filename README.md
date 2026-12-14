@@ -698,19 +698,22 @@ its gain, in Rising Mono at 500, 10 px, in `--text-2`, since a figure wears the
 text's colours and its candle carries its sign: in full under 1,000, to one
 place of thousands under 10,000 with a nought after the point left off, "+1.3k"
 or "+2k", and in whole thousands from there, "+12k", with the true minus for a
-loss. The chart is drawn at about the width it is shown at, 760 units across
-from 768 px up and 340 on a phone, so its type keeps the page's size; on a
-phone, where a candle has about 10 px, the gains turn on end. The candles share
-one scale, from the row's lowest count to its highest, marked by three rules in
-`--line` with their counts in the right margin, and the dates of the first, the
-middle, and the last candle stand under them in `--text-3`. Pointing at a day
-lights its column and shows, over the chart, its date, its two counts, and its
-gain, "Tue 13 Oct: 1,118 to 1,115 stars, −3", from the 31 days `history.json`
-names once, in `spans`. A screen reader hears the sentence of the chart, "From
-380 stars on 20 Oct 2026 to 399 on 9 Nov 2026", its biggest day, and each day in
-a list in the same words, and the chart itself is hidden from it. A row with no
-two counts on days side by side says there are no candles to draw, and a row
-whose file gives no star history has no chart.
+loss. The chart is drawn once its row has opened, at the width it is shown at, a
+unit to a pixel, so that its type keeps the size the stylesheet sets at any
+width of window, and its right margin is as wide as its longest count; where a
+candle has under 20 px, as on a phone or a tablet held upright, the gains turn
+on end. Until the review of #487 it was drawn at 760 units from 768 px up, which
+a column narrower than that shrank to type of 4 px. The candles share one scale,
+from the row's lowest count to its highest, marked by three rules in `--line`
+with their counts in the right margin, and the dates of the first, the middle,
+and the last candle stand under them in `--text-3`. Pointing at a day lights its
+column and shows, over the chart, its date, its two counts, and its gain, "Tue
+13 Oct: 1,118 to 1,115 stars, −3", from the 31 days `history.json` names once,
+in `spans`. A screen reader hears the sentence of the chart, "From 380 stars on
+20 Oct 2026 to 399 on 9 Nov 2026", its biggest day, and each day in a list in
+the same words, and the chart itself is hidden from it. A row with no two counts
+on days side by side says there are no candles to draw, and a row whose file
+gives no star history has no chart.
 
 Its biggest day is the day it gained the most stars, counted only from a day
 before it that has a count too, and the later of two such days (#419). The

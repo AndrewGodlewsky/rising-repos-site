@@ -25,7 +25,9 @@ order in the page.
   redesign of the opened row in #487 took the reason out: what a row opens on
   is now all drawn by the script, so without it a row offers nothing to open.
 - The build words and rounds every figure a row shows. The script places
-  them, and words no figure of the file's itself.
+  them, and words no figure of the file's itself, but the gains, the counts,
+  and the dates of an opened row's candles, which it works out from the star
+  counts and the names of the days the file gives (#487).
 
 ## Confirmed by
 

@@ -203,7 +203,11 @@ script would make from a value of the file.
 words and rounds every figure a row shows, in the page and in `history.json`,
 so that a row and its opened row never disagree, and the script places them.
 What the script writes of its own is fixed captions and headings, a count of
-what it lists, the age of the newest board, and how many rows a filter shows.
+what it lists, the age of the newest board, how many rows a filter shows, and,
+in an opened row's candles, each day's gain over its candle, the counts and
+the gain a reader who points at a day reads, the counts in the chart's
+margin, and the dates under it, each worked out from the star counts and the
+names of the days the file gives (#487).
 It writes with `textContent`, into elements of a fixed set of tags, and never
 through `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, or
 `eval`. The tests that run an opened row and the readout of Baseline's chart,
@@ -214,6 +218,8 @@ Held by
 `tests/test_old_board.py::TheNotice::test_the_script_reads_only_what_it_needs_and_writes_only_the_notices_text_and_the_roots_attributes`,
 `tests/test_owner_text.py::TheHistoryFile::test_the_history_file_holds_owner_text_as_strings_and_the_script_writes_text_alone`,
 `tests/test_owner_text.py::TheHistoryFile::test_no_script_template_uses_an_unsafe_dom_sink_or_eval`,
+`tests/test_the_candles.py::TheCandles::test_each_candle_has_its_days_gain_written_over_it_in_full_under_1000_and_in_thousands_above`,
+for a candle's gain,
 and the reviewer, for a figure the script would word and for the set of tags.
 
 **P7. Every text colour meets 4.5:1 against each background it is set on, in

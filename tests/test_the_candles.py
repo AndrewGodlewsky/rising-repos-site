@@ -32,6 +32,14 @@ LABELS = ["0", "+118", "\N{MINUS SIGN}3", "+1.3k", "+2k", "+12k"] + ["+10"] * 22
 """What stands over each candle `COUNTS` draws, in order: a day's gain in full under 1,000, to one place of thousands
 under 10,000 with a nought after the point left off, and in whole thousands from there."""
 
+LARGE = [1_200_000 + 1_500 * day for day in range(31)]
+"""31 counts of a repository with more than a million stars, whose counts in the chart's margin are the longest a
+row's are."""
+
+WIDTHS = (390, 768, 1024, 1440)
+"""A phone, a tablet held upright, a small laptop, and a desktop: the window widths at which the chart's type is
+measured."""
+
 FEW = [None] * 30 + [5]
 """A row with one count, which draws no candle."""
 
@@ -54,6 +62,12 @@ PART = """row => {
     said: (figure.querySelector("p.sr") || {}).textContent || null,
     listed: [...figure.querySelectorAll("ul.sr li")].map(item => item.textContent),
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    sizes: [...figure.querySelectorAll("svg text")].map(text => ({
+      kind: text.getAttribute("class"),
+      set: parseFloat(getComputedStyle(text).fontSize),
+      shown: parseFloat(getComputedStyle(text).fontSize) * Math.hypot(text.getScreenCTM().a, text.getScreenCTM().b),
+    })),
+    counts: [...figure.querySelectorAll("svg text.axis")].map(text => box(text)),
   };
 }"""
 """Run on an opened row: its candles' figure, as a reader and a screen reader meet it."""
@@ -135,6 +149,25 @@ class TheCandles(BuildTest):
                 ]
                 self.assertEqual(inside, LABELS)
                 self.assertFalse(seen["sideways"])
+
+    def test_at_every_width_of_window_the_charts_type_is_shown_at_the_size_the_stylesheet_sets(self):
+        """#487: the chart is drawn at the width it is shown at, so that its type keeps the page's size: a gain at
+        10 px, an axis's count and date at 11 px, on a phone, a tablet, a small laptop, and a desktop alike."""
+        for width in WIDTHS:
+            with self.subTest(width=width):
+                sizes = self.opened(COUNTS, width)["sizes"]
+                self.assertEqual({size["set"] for size in sizes}, {10.0, 11.0})
+                for size in sizes:
+                    self.assertAlmostEqual(size["shown"], size["set"], delta=0.5, msg=size["kind"])
+
+    def test_the_counts_in_the_charts_margin_stay_inside_it_for_a_repository_of_more_than_a_million_stars(self):
+        for width in WIDTHS:
+            with self.subTest(width=width):
+                seen = self.opened(LARGE, width)
+                self.assertEqual(len(seen["counts"]), 6)
+                for count in seen["counts"]:
+                    self.assertGreaterEqual(count["left"], seen["figure"]["left"] - 1)
+                    self.assertLessEqual(count["right"], seen["figure"]["right"] + 1)
 
     def test_hovering_a_day_gives_its_date_its_two_counts_and_its_gain(self):
         seen = self.opened(COUNTS, hover=2)

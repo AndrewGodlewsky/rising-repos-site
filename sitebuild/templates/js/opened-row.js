@@ -46,7 +46,8 @@
     hoverTr = null;
   }
   {# Every word and figure an opened row shows comes worded in the file, as the board words the same ones
-     (sitebuild/__init__.py's history_file): the script places them, and keeps numbers only for the lines it draws. #}
+     (sitebuild/history.py's history_file), and the script places them: it writes of its own only the gains, the
+     counts, and the dates of the candles it draws, from the file's counts and names of days (P6, #487). #}
   function make(tag, className, text) {
     var element = document.createElement(tag);
     if (className) element.className = className;
@@ -126,12 +127,14 @@
   {# Its stars over the last 30 days, as candles (#487): one a day, from the day before's count to that day's, in the
      accent for a gain and the red for a loss, a flat mark for a day that gained none, and a gap where either count is
      missing. The file holds one count a day, so a candle has no wicks. Over each candle stands that day's gain. The
-     chart is drawn at about the width it is shown at, so that its type stays the size of the page's: on a phone, where
-     a candle has about 10 px, its gains are turned on end. Three quiet rules mark the lowest count, the highest, and
-     the middle, with their counts in the right margin, and the dates of the first, the middle, and the last candle
-     stand under them. Pointing at a day shows its date, its two counts, and its gain, which a screen reader hears in a
-     list, after the chart's words and its biggest day's: `spans` names each of the 31 days, `words` are the line of
-     stars' words, and `best` its biggest day (#419). #}
+     chart is drawn once its row has opened, at the width it is shown at, a unit to a pixel, so that its type stays the
+     size the stylesheet sets at any width of window, and its right margin is as wide as its longest count: where a
+     candle has under 20 px, as on a phone or a tablet held upright, its gains are turned on end. Three quiet rules
+     mark the lowest count, the highest, and the middle, with their counts in the right margin, and the dates of the
+     first, the middle, and the last candle stand under them. Pointing at a day shows its date, its two counts, and its
+     gain, which a screen reader hears in a list, after the chart's words and its biggest day's: `spans` names each of
+     the 31 days, `words` are the line of stars' words, and `best` its biggest day (#419). The figure's plot carries
+     `paint`, which `open` calls once the row is open, when the plot has a width to measure. #}
   function candles(counts, spans, words, best) {
     var box = figureOf("candles", "Its stars over the last 30 days");
     var days = [];
@@ -142,52 +145,60 @@
       box.appendChild(make("p", "drawing-note", "Fewer than two days in a row were counted, so there are no candles to draw."));
       return box;
     }
-    var phone = !window.matchMedia("(min-width: 768px)").matches;
-    {# The candles start a little in from the left, so that the first day's gain, turned on end, stays inside. #}
-    var width = phone ? 340 : 760, margin = phone ? 40 : 58, inset = 6, step = (width - margin - inset) / (counts.length - 1);
-    var room = phone ? 40 : 20, bottom = 190 + room, height = bottom + 22;
     var known = counts.filter(function (n) { return n !== null; });
     var low = Math.min.apply(null, known), high = Math.max.apply(null, known);
-    function y(n) { return high === low ? (bottom + room) / 2 : room + 8 + (1 - (n - low) / (high - low)) * (bottom - room - 16); }
-    function x(day) { return inset + (day - 1) * step; }
+    var marks = high === low ? [low] : [low, (low + high) / 2, high];
+    days.forEach(function (day) {
+      day.gain = day.to - day.from;
+      day.said = spans[day.at] + ": " + thousands(day.from) + " to " + thousands(day.to) + " stars, " + signed(day.gain);
+    });
     var plot = make("div", "candles-plot");
-    var svg = shape("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
-    (high === low ? [low] : [low, (low + high) / 2, high]).forEach(function (n) {
-      svg.appendChild(shape("line", { "class": "grid", x1: 0, x2: width - margin + 4, y1: y(n), y2: y(n) }));
-      svg.appendChild(shape("text", { "class": "axis", x: width - margin + 8, y: y(n) + 4 })).textContent = thousands(Math.round(n));
-    });
-    [[1, 0, "start"], [16, x(16) + step / 2, "middle"], [counts.length - 1, width - margin, "end"]].forEach(function (end) {
-      svg.appendChild(shape("text", { "class": "axis", x: end[1], y: height - 4, "text-anchor": end[2] })).textContent = spans[end[0]].slice(4);
-    });
     var tip = make("div", "tip");
     tip.setAttribute("aria-hidden", "true");
     tip.hidden = true;
+    plot.paint = function () {
+      {# A unit to a pixel, or a phone's width where the plot cannot be measured. A count in the margin takes about
+         6.6 px a figure, at 11 px in Rising Mono, and the candles start a little in from the left, so that the first
+         day's gain, turned on end, stays inside. #}
+      var width = Math.round(plot.clientWidth) || 340, inset = 6;
+      var longest = Math.max.apply(null, marks.map(function (n) { return thousands(Math.round(n)).length; }));
+      var margin = Math.ceil(longest * 6.6) + 12, step = (width - margin - inset) / (counts.length - 1);
+      var turned = step < 20, room = turned ? 40 : 20, bottom = 190 + room, height = bottom + 22;
+      function y(n) { return high === low ? (bottom + room) / 2 : room + 8 + (1 - (n - low) / (high - low)) * (bottom - room - 16); }
+      function x(day) { return inset + (day - 1) * step; }
+      var svg = shape("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
+      marks.forEach(function (n) {
+        svg.appendChild(shape("line", { "class": "grid", x1: 0, x2: width - margin + 4, y1: y(n), y2: y(n) }));
+        svg.appendChild(shape("text", { "class": "axis", x: width - margin + 8, y: y(n) + 4 })).textContent = thousands(Math.round(n));
+      });
+      [[1, 0, "start"], [16, x(16) + step / 2, "middle"], [counts.length - 1, width - margin, "end"]].forEach(function (end) {
+        svg.appendChild(shape("text", { "class": "axis", x: end[1], y: height - 4, "text-anchor": end[2] })).textContent = spans[end[0]].slice(4);
+      });
+      days.forEach(function (day) {
+        var group = svg.appendChild(shape("g", { "class": "day" }));
+        var from = y(day.from), to = y(day.to), bar = Math.max(3, step * 0.62), left = x(day.at) + (step - bar) / 2;
+        var middle = left + bar / 2, top = Math.min(from, to) - 5;
+        if (day.gain === 0) group.appendChild(shape("line", { "class": "flat", x1: left, x2: left + bar, y1: from, y2: from }));
+        else group.appendChild(shape("rect", { "class": day.gain > 0 ? "up" : "down", x: left, y: Math.min(from, to), width: bar, height: Math.max(2, Math.abs(to - from)), rx: 1.5 }));
+        group.appendChild(shape("text", turned
+          ? { "class": "gl", transform: "translate(" + (middle + 3.5) + " " + top + ") rotate(-90)" }
+          : { "class": "gl", x: middle, y: top, "text-anchor": "middle" })).textContent = short(day.gain);
+        var hit = group.appendChild(shape("rect", { "class": "hit", x: x(day.at), y: 0, width: step, height: bottom }));
+        hit.addEventListener("mouseenter", function () {
+          var share = (x(day.at) + step / 2) / width * 100;
+          tip.textContent = day.said;
+          tip.style.left = share + "%";
+          tip.className = "tip" + (share > 66 ? " end" : share < 33 ? " start" : "");
+          tip.hidden = false;
+          group.classList.add("hot");
+        });
+        hit.addEventListener("mouseleave", function () { tip.hidden = true; group.classList.remove("hot"); });
+      });
+      plot.insertBefore(svg, tip);
+    };
     var list = make("ul", "sr");
     list.setAttribute("aria-label", "Its stars, day by day");
-    days.forEach(function (day) {
-      var gain = day.to - day.from;
-      var said = spans[day.at] + ": " + thousands(day.from) + " to " + thousands(day.to) + " stars, " + signed(gain);
-      var group = svg.appendChild(shape("g", { "class": "day" }));
-      var from = y(day.from), to = y(day.to), bar = Math.max(3, step * 0.62), left = x(day.at) + (step - bar) / 2;
-      var middle = left + bar / 2, top = Math.min(from, to) - 5;
-      if (gain === 0) group.appendChild(shape("line", { "class": "flat", x1: left, x2: left + bar, y1: from, y2: from }));
-      else group.appendChild(shape("rect", { "class": gain > 0 ? "up" : "down", x: left, y: Math.min(from, to), width: bar, height: Math.max(2, Math.abs(to - from)), rx: 1.5 }));
-      group.appendChild(shape("text", phone
-        ? { "class": "gl", transform: "translate(" + (middle + 3.5) + " " + top + ") rotate(-90)" }
-        : { "class": "gl", x: middle, y: top, "text-anchor": "middle" })).textContent = short(gain);
-      var hit = group.appendChild(shape("rect", { "class": "hit", x: x(day.at), y: 0, width: step, height: bottom }));
-      hit.addEventListener("mouseenter", function () {
-        var share = (x(day.at) + step / 2) / width * 100;
-        tip.textContent = said;
-        tip.style.left = share + "%";
-        tip.className = "tip" + (share > 66 ? " end" : share < 33 ? " start" : "");
-        tip.hidden = false;
-        group.classList.add("hot");
-      });
-      hit.addEventListener("mouseleave", function () { tip.hidden = true; group.classList.remove("hot"); });
-      list.appendChild(make("li", "", said));
-    });
-    plot.appendChild(svg);
+    days.forEach(function (day) { list.appendChild(make("li", "", day.said)); });
     plot.appendChild(tip);
     box.appendChild(plot);
     if (best) {
@@ -451,6 +462,9 @@
         var stale = opened.querySelector(".more-wait");
         if (stale) opened.removeChild(stale);
         draw(row, data, opened, summary);
+        {# The candles are drawn once the row is open, at the width their plot is shown at. #}
+        details.open = true;
+        Array.prototype.forEach.call(opened.querySelectorAll(".candles-plot"), function (plot) { plot.paint(); });
         details.setAttribute("data-drawn", "1");
       });
     }, function () {

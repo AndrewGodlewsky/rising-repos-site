@@ -153,7 +153,7 @@ def colour(written: str) -> str:
 
 def cells(line: Element) -> dict[str, Element]:
     """A row's cells, in order, each by the first of its classes, which names its column: rk its rank, re its
-    repository, de its description, wy why it is on the board, gr its growth, mo its stars over the last 30 days, and
+    repository, de the line under its name, wy its chevron, gr its growth, mo its stars over the last 30 days, and
     st its stars."""
     return {cell.classes()[0]: cell for cell in line.children if isinstance(cell, Element)}
 

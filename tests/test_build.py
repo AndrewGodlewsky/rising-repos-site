@@ -182,7 +182,7 @@ class TheBuild(BuildTest):
                 "Rank",
                 "Repository",
                 "Description",
-                "More: why it is on the board",
+                "More on the repository",
                 "Stars gained",
                 "Last 30 days",
                 "Total stars",
@@ -196,7 +196,7 @@ class TheBuild(BuildTest):
         self.assertEqual(month, ["Last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
-            ["Description", "More: why it is on the board"],
+            ["Description", "More on the repository"],
         )
         for row in page.rows():
             self.assertEqual(

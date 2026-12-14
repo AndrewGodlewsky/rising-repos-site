@@ -27,10 +27,6 @@ figure.
 
 from sitebuild.formatting import figure, times
 
-VERSION = 2
-"""The formula these words are for. A board day's history.json names it, so that its script draws each opened row as
-this formula's drawing (templates/js/opened-row.js)."""
-
 PACE_MARK = "its stars a day over the last 2 days"
 """What the agent copy's mark for a row's pace says its recent pace is."""
 

@@ -373,9 +373,10 @@ def star_days(board_day: str) -> list[str]:
 
 
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
-    """The words of an opened row's line of its stars over the 31 days `counts` gives, to the board day `day`: [its
-    first count and the day of it, its last count and the board day, and the whole of it in a sentence for a screen
-    reader]. None when fewer than two days have a count, since there is no line to draw."""
+    """The words of an opened row's candles of its stars over the 31 days `counts` gives, to the board day `day`:
+    [its first count and the day of it, its last count and the board day, and the whole of it in a sentence for a
+    screen reader, which is all the candles read since #487]. None when fewer than two days have a count, since there
+    are no candles to draw."""
     known = [count for count in counts if count is not None]
     if len(known) < 2:
         return None
@@ -391,9 +392,10 @@ def month_words(counts: list[int | None], day: str) -> list[str] | None:
 
 
 def biggest_day(row: dict, day: str) -> list | None:
-    """The day of an opened row's line of its stars over 30 days on which it gained the most, to the board day `day`
-    (#419): [its place among the row's 31 counts, the label beside its dot, and the sentence under the line], which a
-    screen reader hears after the line's own words, and a fourth, what it hears in the sentence's place, where the
+    """The day of an opened row's candles of its stars over 30 days on which it gained the most, to the board day
+    `day` (#419): [its place among the row's 31 counts, the label that stood beside its dot on the line the candles
+    took the place of in #487, and the sentence under the candles], which a screen reader hears after the chart's own
+    words, and a fourth, what it hears in the sentence's place, where the
     sentence does not name the day and the gain. A day's gain is its count less the day before's, and only where both
     days have a count, since a gain across a day with none could have come on either. So where the stars gained across a
     run of days with no count are more than the largest gain of a day, a day of that run could have gained more, and the

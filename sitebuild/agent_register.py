@@ -22,8 +22,9 @@ REGISTER: dict[str, dict[str, str]] = {
         "Rank": "agent copy: rank",
         "Repository": "agent copy: full_name",
         "Description": "agent copy: description",
-        "More: why it is on the board": (
-            "none: the reason is the row's own figures, which the agent copy's line gives as gained, stars, and pace"
+        "More on the repository": (
+            "none: what a row opens on is drawn by the script from the board day's history.json and the repository's"
+            " summary"
         ),
         "Language": "agent copy: language",
         "Stars gained": "agent copy: growth",

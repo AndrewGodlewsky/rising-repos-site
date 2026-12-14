@@ -293,8 +293,8 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 {# Its stars over the last 30 days, as candles (#487): a gain in the accent and a loss in the red, as a gain and a loss
    are written on the board; a day that gained none a flat mark in the third ink; the rules and the counts and dates
    round them recessive, in the line and the third ink; each day's gain over its candle in the second ink, since a
-   figure wears the text's colours and its candle carries its sign. The chart is drawn at about the width it is shown
-   at, so its type keeps the size of the page's. A day a reader points at is lit, and its words stand over the chart. #}
+   figure wears the text's colours and its candle carries its sign. The chart is drawn at the width it is shown at, a
+   unit to a pixel, so its type keeps these sizes at any width of window. A day a reader points at is lit, and its words stand over the chart. #}
 .candles-plot { position: relative; }
 .candles-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .candles .grid { stroke: var(--line); stroke-width: 1; }
