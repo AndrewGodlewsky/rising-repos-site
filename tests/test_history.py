@@ -112,7 +112,7 @@ class TheHistoryFile(Boards):
                 ["Last pushed", "9 Nov 2026"],
                 ["First on a board", "This board"],
                 ["On the last 2 boards", "1 of 2"],
-                ["Best rank in them", "1"],
+                ["Best board rank", "1"],
             ],
         )
         for row, entry in zip(rows, entries, strict=True):

@@ -780,7 +780,7 @@ class EveryPublishedBoard(unittest.TestCase):
                     on, facts = row.opened["on"], told(row.opened)
                     said = (
                         facts.get(f"On the last {days} boards"),
-                        facts.get("Best rank in them"),
+                        facts.get("Best board rank"),
                         row.line.attrs.get("data-o"),
                     )
                     counted = (
