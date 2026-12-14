@@ -243,12 +243,12 @@
      a Numbers switch that writes in each square the count it is shaded by: all four measures summed, or the one
      measure chosen. A: the weeks, bigger, across the column. B: one line of the 30 days, under the candles. C: all
      four measures at once, a line each, and no buttons. #}
-  var PROTO = (location.hash.match(/variant=([ABC])/) || [0, "A"])[1];
-  var PROTO_NAMES = { A: "Bigger weeks", B: "One line of 30 days", C: "All four measures at once" };
+  var PROTO = (location.hash.match(/variant=([LMS])/) || [0, "M"])[1];
+  var PROTO_NAMES = { L: "Weeks, large (as first shown)", M: "Weeks, medium", S: "Weeks, small" };
   var protoNumbers = false;
   (function protoBar() {
     if (["127.0.0.1", "localhost"].indexOf(location.hostname) < 0) return;
-    var keys = ["A", "B", "C"];
+    var keys = ["L", "M", "S"];
     var bar = make("div", "proto-bar");
     function go(step) {
       location.hash = "variant=" + keys[(keys.indexOf(PROTO) + step + keys.length) % keys.length];
@@ -410,7 +410,8 @@
       box.appendChild(make("p", "act-note", words.none));
       return box;
     }
-    ({ A: activityA, B: activityB, C: activityC })[PROTO](act, said, words, box);
+    box.classList.add("size-" + PROTO);
+    activityA(act, said, words, box);
     var list = make("ul", "sr");
     list.setAttribute("aria-label", words.list);
     if (said) said.forEach(function (day) { list.appendChild(make("li", "", day)); });

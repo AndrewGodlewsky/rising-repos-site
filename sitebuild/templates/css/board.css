@@ -385,3 +385,10 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   .proto-matrix .proto-name { grid-column: 1 / -1; margin-top: 8px; }
   .proto-cells .act { height: 22px; font-size: 8px; border-radius: 3px; }
 }
+.size-M .proto-weeks { grid-template-columns: repeat(7, minmax(0, 92px)); gap: 5px; }
+.size-M .proto-weeks .act { height: 44px; font-size: 13px; }
+.size-S .proto-weeks { grid-template-columns: repeat(7, minmax(0, 72px)); gap: 4px; }
+.size-S .proto-weeks .act { height: 38px; font-size: 12px; border-radius: 5px; }
+@media (max-width: 767.98px) {
+  .size-M .proto-weeks, .size-S .proto-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
