@@ -243,12 +243,12 @@
      a Numbers switch that writes in each square the count it is shaded by: all four measures summed, or the one
      measure chosen. A: the weeks, bigger, across the column. B: one line of the 30 days, under the candles. C: all
      four measures at once, a line each, and no buttons. #}
-  var PROTO = (location.hash.match(/variant=([LMS])/) || [0, "M"])[1];
-  var PROTO_NAMES = { L: "Weeks, large (as first shown)", M: "Weeks, medium", S: "Weeks, small" };
+  var PROTO = (location.hash.match(/variant=([1-4])/) || [0, "1"])[1];
+  var PROTO_NAMES = { 1: "# at the end of the measures", 2: "Shade or Count, as List or Cards", 3: "A quiet line under the days", 4: "Counts while pointing at the days" };
   var protoNumbers = false;
   (function protoBar() {
     if (["127.0.0.1", "localhost"].indexOf(location.hostname) < 0) return;
-    var keys = ["L", "M", "S"];
+    var keys = ["1", "2", "3", "4"];
     var bar = make("div", "proto-bar");
     function go(step) {
       location.hash = "variant=" + keys[(keys.indexOf(PROTO) + step + keys.length) % keys.length];
@@ -344,9 +344,53 @@
       protoNote(act, view, words, note);
       key.textContent = words.legends[view] + " " + words.key;
     }
-    head.appendChild(protoPicker(words, function (n) { view = n; paint(); }));
-    head.appendChild(protoToggle(paint));
-    [grid, note, key].forEach(function (part) { box.appendChild(part); });
+    var picker = head.appendChild(protoPicker(words, function (n) { view = n; paint(); }));
+    if (PROTO === "1") {
+      var count = picker.appendChild(make("button", "proto-count-seg", "#"));
+      count.type = "button";
+      count.title = "Show the count in each day";
+      count.setAttribute("aria-label", "Counts");
+      count.setAttribute("aria-pressed", String(protoNumbers));
+      count.addEventListener("click", function () {
+        protoNumbers = !protoNumbers;
+        count.setAttribute("aria-pressed", String(protoNumbers));
+        paint();
+      });
+    }
+    if (PROTO === "2") {
+      var mode = role(make("div", "segments proto-mode"), "group");
+      mode.setAttribute("aria-label", "Show each day as");
+      var modes = ["Shade", "Count"].map(function (label, n) {
+        var button = mode.appendChild(make("button", "", label));
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(n === (protoNumbers ? 1 : 0)));
+        button.addEventListener("click", function () {
+          protoNumbers = n === 1;
+          modes.forEach(function (other, m) { other.setAttribute("aria-pressed", String(m === n)); });
+          paint();
+        });
+        return button;
+      });
+      head.appendChild(mode);
+    }
+    box.appendChild(grid);
+    if (PROTO === "3") {
+      var quiet = make("button", "proto-quiet", "Show the counts");
+      quiet.type = "button";
+      quiet.addEventListener("click", function () {
+        protoNumbers = !protoNumbers;
+        quiet.textContent = protoNumbers ? "Hide the counts" : "Show the counts";
+        paint();
+      });
+      box.appendChild(quiet);
+    }
+    if (PROTO === "4") {
+      protoNumbers = true;
+      grid.classList.add("proto-reveal");
+      grid.tabIndex = 0;
+      grid.addEventListener("click", function () { grid.classList.toggle("shown"); });
+    }
+    box.appendChild(note);
     paint();
   }
 
@@ -410,7 +454,7 @@
       box.appendChild(make("p", "act-note", words.none));
       return box;
     }
-    box.classList.add("size-" + PROTO);
+    box.classList.add("size-S");
     activityA(act, said, words, box);
     var list = make("ul", "sr");
     list.setAttribute("aria-label", words.list);

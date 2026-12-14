@@ -392,3 +392,12 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 @media (max-width: 767.98px) {
   .size-M .proto-weeks, .size-S .proto-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
+.proto-pick .proto-count-seg { position: relative; min-width: 36px; margin-left: 7px; font: 500 14px/1 var(--mono); }
+.proto-pick .proto-count-seg::before { content: ""; position: absolute; left: -5px; top: 7px; bottom: 7px; width: 1px; background: var(--line-strong); }
+.proto-mode button[aria-pressed="true"] { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
+.proto-quiet { display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 12px var(--mono); text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; cursor: pointer; }
+.proto-quiet:hover { color: var(--text); text-decoration-color: var(--text-3); }
+.proto-reveal { outline: none; }
+.proto-reveal .act { color: transparent; transition: color 120ms var(--ease); }
+.proto-reveal:hover .act, .proto-reveal:focus-visible .act, .proto-reveal.shown .act { color: var(--text); }
+.proto-reveal:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
