@@ -33,18 +33,19 @@ that switch is on
 
 ## The pages
 
-A daily board is one ranked list. Each row shows its rank, the repository's
-name linked to GitHub, its description, the stars it gained on the board day,
-a small line of its stars over the last 30 days with what it gained over them
-under it, and its total stars, in the
-order the data file gives them. Its chevron opens it on the reason it is on the
-board, which a reader can set against its stars, and, once the page's script
-has the board day's `history.json`, on its score and the sum behind it, its
-facts, and its last 30 board days (see "A row" and "An opened row" in the
-design note). The site computes no score and no rank: it words and rounds the
-numbers the file gives. Where the page's script runs, a switch at the end of
-the filter lays the same rows out as cards, a grid of boxes, and keeps that
-choice (see "The cards" in the design note).
+A daily board is one ranked list. Each row shows its rank, the repository's name
+linked to GitHub, under it the headline of its summary, or its own description
+where it has no summary, the stars it gained on the board day, a small line of
+its stars over the last 30 days with what it gained over them under it, and its
+total stars, in the order the data file gives them. Where the page's script
+runs, its chevron opens it, once the script has the board day's `history.json`
+and the row's summary, on what its summary says it is, its stars over the last
+30 days as candles, how it works, its activity on GitHub, the domains and labels
+of its summary and its facts beside them, and its last 30 board days (see "A
+row" and "An opened row" in the design note). The site computes no score and no
+rank: it words and rounds the numbers the file gives. Where the page's script
+runs, a switch at the end of the filter lays the same rows out as cards, a grid
+of boxes, and keeps that choice (see "The cards" in the design note).
 
 Above the rows, a board's page says what changes how it reads: that it is an
 earlier board, that its ranking is provisional while the data file says the
@@ -174,8 +175,9 @@ What every page holds to, each checked by a test in `tests/`:
   run through `'unsafe-inline'`, and no element has an event-handler
   attribute. With scripts turned off a page is whole: boards up to 50 rows list
   every row inline, longer boards list ranks 1–50 inline and link their
-  continuation page at `/days/<board day>/more/`, a row opens on its reason
-  line, and no control shows that would do nothing.
+  continuation page at `/days/<board day>/more/`, a closed row shows all a
+  row shows before it is opened, and no control shows that would do nothing:
+  a row, whose opened view the script draws, offers nothing to open (#487).
 - **Nothing from another site.** The page requests nothing from another
   address. Its type is inside it: the four faces are `data:` addresses in its
   stylesheet, so no font file is fetched or published. Its styles, its script,
@@ -188,18 +190,23 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 13 December 2026, without
-  `--noindex`, on `site-data/`: the root is 179,025 bytes, the heaviest board
-  day is 186,534 bytes, the heaviest continuation page
-  (`/days/2026-10-19/more/`) is 468,497 bytes, History 95,964, Baseline 99,756,
+  `--noindex`, on `site-data/`, once the redesign of the row in #487 took out
+  its reason and the drawing of its own pace: the root is 172,292 bytes, the
+  heaviest board day is 179,693 bytes, the heaviest continuation page
+  (`/days/2026-10-19/more/`) is 379,309 bytes, History 95,964, Baseline 99,756,
   Languages 65,448, Search 62,798, How it works 71,312, For agents 51,884, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each under it. The root's script is 47,126 bytes, and the largest
-  `history.json`, the board of 22 October 2026's, 676,656. On the board the size
-  tests make up, 316 made-up rows, each description the longest the contract
-  allows (350 characters) and holding characters that escaping lengthens, each
-  row's reason the longest the site writes for a formula 3 row, 53 bytes, and
-  each star history the one whose line is the longest a row draws, the heaviest
-  page is 525,973 bytes, 24,027 under the limit. Those rows are
+  50,481, each under it. The root's script is 43,002 bytes, and the largest
+  `history.json`, the board of 13 December 2026's, 499,247. On the board the
+  size tests make up, 316 made-up rows, each description the longest the
+  contract allows (350 characters) and holding characters that escaping
+  lengthens, and each star history the one whose line is the longest a row
+  draws, the heaviest page is 458,451 bytes, 91,549 under the limit. The size
+  test gives each of those rows a summary too, whose headline is the longest
+  the contract allows, 1,000 characters, which the line under its name cuts to
+  350; `sitework weigh` builds the board without them, so its root, 201,659
+  bytes, reads about 20,000 less than the test's, 221,400, where each row also
+  keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -234,8 +241,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 13 December
-  2026 it came to 60,195 bytes with the zlib-ng that Python 3.14 uses on
-  Windows, 94,805 under the budget, and the real root came to 60,284 bytes.
+  2026, after #487, it came to 59,060 bytes with the zlib-ng that Python 3.14
+  uses on Windows, 95,940 under the budget, and the real root came to 60,267
+  bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -272,9 +280,10 @@ dashed diagonal of its own pace a repository sits is its score. Around that, the
 chrome is a quiet logbook: warm paper and graphite ink in the light theme,
 graphite paper and light ink in the dark, one evergreen pen, amber kept for
 what is new, and a deep red kept for a loss. The dashed line of a
-repository's own pace is the one recurring mark: in the site's mark, in an
-opened row's drawing, and on Baseline, and each row's line of its stars runs
-over a dashed floor, the mark it had under the drawing of its pace (#477).
+repository's own pace is the one recurring mark: in the site's mark and on
+Baseline, and each row's line of its stars runs over a dashed floor, the mark
+it had under the opened row's drawing of its pace (#477), which the redesign
+of the opened row took out (#487).
 
 **Type.** Two families, Rising Sans and Rising Mono, at 400 and 500, inside
 each page. They are IBM Plex Sans and IBM Plex Mono, by IBM Corp., under the
@@ -534,26 +543,36 @@ may have been kept off, and About this board says so. `History` in
 site computes no score and no rank.
 
 **A row.** On a phone a row is stacked: the rank and the name on the first line;
-the description at the row's full width, cut to one line; then the day's gain
-with "on the day" after it, the line of its stars, and the total stars at the
-right; and the chevron under the rank. From 768 px up a row has five columns,
-under headings that stay in view under the day bar: the rank, 48 px; the name
-with the description under it; the day's gain, 112 px; its stars over the last
-30 days, 120 px; and the total stars, 96 px. The top three ranks are set on the
-accent, the top ten in it, and the rest in `--text-3`. A New repository has an
-amber "New" after its name. With "Most often in 14 boards" chosen, the count
-that order sorts by follows, "on 8 of 14 boards", set as the New mark is but
-neutral: in `--text-2` inside a 1 px `--line-strong` line, with no fill, so that
-it does not read as New's amber. On the site's first 13 board days it says how
-many boards there were, "on 3 of 5 boards". The script makes it, so a page with
-scripts off has none (#186). The owner and the name are one run of text,
-`owner/name`, so that a search of the page finds a row by it. The table, its
-rows, and its cells name their roles (`role="table"`, `row`, `columnheader`,
-`rowheader`, and `cell`), because some browsers stop telling assistive
-technology that a table is one once its parts' display changes, as a stacked
-row's does, and every cell keeps its column's heading, the description's and the
-reason's for a screen reader only. A file older than the rows' numbers gives no
-row a reason, and the board then shows the language in their place.
+the line under the name at the row's full width, cut to one line; then the day's
+gain with "on the day" after it, the line of its stars, and the total stars at
+the right; and the chevron under the rank. From 768 px up a row has five
+columns, under headings that stay in view under the day bar: the rank, 48 px;
+the name with the description under it; the day's gain, 112 px; its stars over
+the last 30 days, 120 px; and the total stars, 96 px. The line under the name is
+the `headline` of the repository's summary, where `site-data/summaries/` holds
+one, and its own description where it does not (#487): the owner chose the
+headline, a sentence or two a model wrote from the README, since it says what
+the repository is where an owner's description may be old or missing. It is cut
+to 350 characters, the most a description may hold, so that a long headline
+makes no page heavier than a long description made it; none published is so
+long. Where the headline took the description's place, the line keeps the
+description in its `data-d`, on a page the board's script runs, and
+`more-rows.json` gives it as `dd`, so that a search finds a row by either. The
+top three ranks are set on the accent, the top ten in it, and the rest in
+`--text-3`. A New repository has an amber "New" after its name. With "Most often
+in 14 boards" chosen, the count that order sorts by follows, "on 8 of 14
+boards", set as the New mark is but neutral: in `--text-2` inside a 1 px
+`--line-strong` line, with no fill, so that it does not read as New's amber. On
+the site's first 13 board days it says how many boards there were, "on 3 of 5
+boards". The script makes it, so a page with scripts off has none (#186). The
+owner and the name are one run of text, `owner/name`, so that a search of the
+page finds a row by it. The table, its rows, and its cells name their roles
+(`role="table"`, `row`, `columnheader`, `rowheader`, and `cell`), because some
+browsers stop telling assistive technology that a table is one once its parts'
+display changes, as a stacked row's does, and every cell keeps its column's
+heading, the description's and the chevron's for a screen reader only. A file
+older than the rows' numbers gives no row a score, and the board then shows the
+language in place of the gain and the line, and no row opens.
 
 The day's gain is `gained_1_day`, signed: "+147" in the accent, "0" in
 `--text-2`, "−600" for a loss in `--loss`, with the true minus, which the
@@ -563,7 +582,7 @@ day over the recent days instead, "+148", as the board did before. Every
 figure below 0 on the site takes the true minus, a pace that was falling as
 well as a loss, and only a loss takes the red.
 
-The column headed "Stars", with "last 30 days" under it, is the row's star
+The column headed "Last 30 days" (#487) is the row's star
 history drawn as a line (#477), which took the place of the drawing of its own
 pace against what it gained, a drawing the owner found hard to read. The line
 runs through each count of the file's `star_history`, its 31 counts from 30 days
@@ -574,8 +593,8 @@ foot of the box across all 30 days. Each day is one equal step across, the same
 31 steps in every row, so a repository counted for fewer days, as most of a
 board's top rows are, starts part way across, with the dashed floor before it; a
 day with no count is a gap in the line, never 0, and a count with no count on
-either side has no stretch to draw, as in an opened row's line of the same
-counts. Each line has its own scale, from its lowest count near the foot to its
+either side has no stretch to draw, as an opened row's candles leave a gap
+there. Each line has its own scale, from its lowest count near the foot to its
 highest near the top, so it shows the shape of the rise and not its size. The
 size is the figure under it: its last count less its first, as a gain is
 written, in Rising Mono at 500 in `--text-2`, and the days between them in words
@@ -600,138 +619,111 @@ its figure then. The order sorts by the multiple as the build wrote it, so that
 two rows written alike keep their rank order, as ties do in every order, and a
 row with none comes after every row with one. A board whose file gives its rows
 no score carries no multiple, and its menu does not offer the order (#445). An
-opened row still draws its own pace against what it gained and names its
-multiple, and the row's reason still words its pace.
+opened row names its multiple among its facts and in its table of the boards it
+was on.
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
-on" the repository, so a click, a tap, or the keyboard opens it with no
-script, on its reason line:
-
-| The row | Its line | The sum, once opened |
-| --- | --- | --- |
-| Its own pace was above the pace expected of its size | `+452 above its own trend · 15× its usual pace` | `That multiple is its score: 484 new stars ÷ 2 days ÷ its usual 16.05 a day. Its usual pace blends its own 22.5 a day before those 2 days with the lower pace expected of a repository of its size.` |
-| Its own pace was under it | `+95 above its own trend · 74× its usual pace` | `That multiple is its score: 96 new stars ÷ 2 days ÷ its usual 0.65 a day. Its usual pace blends its own 0.29 a day before those 2 days with the higher pace expected of a repository of its size.` |
-| It had no count before its recent days | `+43 above its own trend · 19× its usual pace` | `That multiple is its score: 45 new stars ÷ 2 days ÷ its usual 1.2 a day. It has no count in the 14 days before those 2 days, so its usual pace is the pace expected of a repository of its size.` |
-| It is read over three days, and had stood higher before them | `+123 above its own trend · 15× its usual pace` | `That multiple is its score: 132 new stars ÷ 3 days ÷ its usual 2.91 a day. It is read over 3 days, not 2, since it has no count on one of the 2 days before the board day. It had stood higher in the 14 days before those 3 days, and only its stars above that high are new. Its usual pace blends its own 1.86 a day before those 3 days with the higher pace expected of a repository of its size.` |
-
-`why` in `sitebuild/formula_3.py` words both from the numbers the file gives
-the row ([AndrewGodlewsky/RisingRepos#49](https://github.com/AndrewGodlewsky/RisingRepos/issues/49)),
-by the formula its file names (#428). Under formula 3
-([AndrewGodlewsky/RisingRepos#339](https://github.com/AndrewGodlewsky/RisingRepos/issues/339))
-a row's score is always its recent pace over its usual pace, the file's
-`divided_by`, so every row gives its stars above its own trend, the file's
-`excess`, and its multiple. The sum says what that pace was made of: its own
-pace before its recent days, the file's `baseline`, blended with the pace
-expected of a repository of its size, which the file does not give and the
-site does not work out, since it rests on a count the file does not carry.
-Where the row's `star_history` has no count in the 14 days before its recent
-days, it was held to that pace alone, and the sum says so. A row read over
-three days says why, and one whose count had stood higher in those 14 days
-says that only the stars above that high are new, each from the same counts.
-The site never takes `stars` less `recent_stars` for the count its recent
-days start from, which under formula 3 it is not. A multiple has no cap: a
-row can say `1,286× its usual pace`. It takes one decimal place under 10 and
-none from 10. Every number is rounded half up, as a reader rounds, and parts
-its thousands with commas.
-
-A board day whose file names formula 2, as the files in `site-data/` do until
-RisingRepos publishes every board day again with formula 3, keeps formula 2's
-words, from `sitebuild/formula_2.py`. A usual pace at least the floor of 1
-star a day gives its multiple, as above, its sum counting stars where formula
-3's counts new stars. One under the floor gives no multiple, since a multiple
-of the floor is no multiple of the repository's own pace: its line ends
-`its usual pace was under 1 star a day`, and its sum writes the score out,
-`Score 79 = 158 stars ÷ 2 days ÷ 1`, with what it counts as the floor. One
-that had been losing stars ends `it had been losing stars`, and one whose
-recent pace kept one day, after the loss rule left the other out, gives the
-stars it gained, `+487 in 1 day`, and says so in its sum.
-
-Each formula's words are a module of the same names, `sitebuild/formula_3.py`
-and `sitebuild/formula_2.py`: a row's line, sum, growth, and drawing, its
-usual pace and its own facts, and the words of each part of a page that says
-something else under the other formula. `formula_of` in
-`sitebuild/formulas.py` gives a board the module of the formula its file
-names, and the build, the templates, and the agent copy ask that module, so
-nothing else asks which formula ranked a board. Formula 2's module stays while
-a file in `site-data/` names formula 2, and after that while the owner's tests
-build from made-up boards that name it (#428). Once neither does, it goes,
-with what its docstring names as formula 2's alone outside it: its fixture and
-its tests, its lines in `sitebuild/formulas.py`, its drawing in the script,
-and the stylesheet's `--e`.
+on" the repository, so a click, a tap, or the keyboard opens it. What it opens
+on, the page's script draws, from the board day's `history.json` and the row's
+summary, so the page holds an empty part for it. With scripts off the
+stylesheet shows no chevron, and a closed row is whole: its line, its gain, its
+line of stars, and its total. The owner chose that over writing each summary
+into the page (#487). The continuation page runs no script, and its rows have
+no chevron. Until #487 a row opened, with scripts off too, on a reason line,
+"+452 above its own trend · 15× its usual pace", and the sum behind it, and
+drew its own pace against what it gained; the owner took them out.
 
 With the script, hovering (after a 75 ms dwell), focusing, touching, or opening
 a row fetches the board day's lean `history.json` once, and where the row's
 `br` pair names a summary bucket, fetches `/summaries/<hex>.json` once per
-bucket (AndrewGodlewsky/RisingRepos#387), so every row of the board opens on
-the rest: the sum; its facts (its move since the board day before, its multiple,
-under formula 3 its pace for size and the forks it gained over its recent days,
-its gains over 7 and 30 days, its language, its licence, its star band, when it
-was created and last pushed to, its first board, a name it was listed under
-before, how many of the last boards it was on, and its best rank on them); a
-drawing of its stars day by day over the 14 days before its recent days and
-over those days, against the dashed line of its usual pace, with the part of
-the recent days above its own trend shaded, the shading's edge through the
-same daily counts as the line (#89), and what it gained named above the
-highest of the line and the dashed line's end, where the tag covers none of
-it, and above the tag of its usual pace where the two would meet; its stars over
-the last 30 days, from `star_history`, with a gap where a day has no count;
-its activity on GitHub over the 30 UTC days before the board day, from the
-file's `activity`, as an activity calendar a week to a line, Monday first, each
-day shaded by `level`, the file's one scale for every repository, and four
-buttons that show its commits, pull requests merged, issues opened, or issues
-closed alone, shaded against its own busiest day of that one, with a list of
-each day's counts for a screen reader, in words the build writes as the row's
-`act_said`, which a box's title gives too; a row whose activity was not read,
-or a measure GitHub gave no counts for, says so and draws no days, never a
-quiet month (AndrewGodlewsky/RisingRepos#405); where `site-data/summaries/`
-holds one for the repository, its README summary
-(`headline`, `what_it_is`, `how`) and resolved taxonomy groups from
-`/summaries/<hex>.json` rendered as plain text via `textContent` with no links
-(AndrewGodlewsky/RisingRepos#374, AndrewGodlewsky/RisingRepos#387); its last 30
-board days, each a link to that board, carrying its rank there; and a table of
-the boards it was on among those, which its caption says: "The boards it was
-on, of the last 30", or fewer on the site's first board days. Each board day
-of the strip and the table, and each that "Show all earlier boards" lists,
-links to its board with the repository's row opened by `?open=`, under the
-name that board listed it by, so the board brings the row into view (#462). A
-repository renamed since is listed on its earlier boards by its earlier name,
-so `history.json` gives, in `named`, each board day that listed it under
-another name, older than the 30 as well: the query service's history, which
-"Show all earlier boards" reads, gives a board day and a rank and no name.
-Under formula 3 the dashed line ends as far under the board day's count as
-the row's stars above its own trend, so that the shading's height there is
-the file's `excess`: it starts from the count its recent days start from, or,
-for a row whose count had stood higher in the 14 days before them, from that
-high, and the note under the drawing says which (#428). Its shading keeps
-above the dashed line, since only what it gained above that line is its
-excess. The two ends of its axis and the note are the build's words. Under
-formula 2 the drawing covers
-the last 14 days, and its dashed line starts from the count two days before
-the board day. Where that ranking set aside the day before the board day, for
-a loss too large to be believed, and kept the board day, the drawing starts
-on the board day: the line and the dashed line run flat across the day set
-aside, at the count before it, so the kept gain rises from the dashed line,
-and the note under the drawing names the loss. The build tells that day from
-the counts, since the kept day's step is the gain and the other is not
-(#267). Each formula's drawing is a function of its own in the script, and
-`formula`, which the board day's `history.json` names, chooses between them
-(#428).
-On the line of its 30 days, a dot stands on the day it gained the most stars,
-counted only from a day before it that has a count too, and the later of two
-such days (#419). A label in the accent names the gain and the day, "+355 on 5
-Nov, its biggest day", in a strip of its own over the line, from the dot's
-place to its right, or to its left where the dot is in the line's right half,
-with a rule down to the dot: a line can rise above that day's count before it
-and fall below it after, so no side of the dot is clear on every line. The
-sentence under the line says "This board day brought its biggest gain of the
+bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
+
+- what its summary says the repository is, its `what_it_is`, in a card on
+  `--bg`, with a 1 px `--line` edge, a 3 px `--accent` edge on its left, and 8
+  px corners, at 15 px in `--text`. It has no heading, and does not repeat the
+  headline the closed row already shows;
+- its stars over the last 30 days, as candles (below);
+- how it works, the summary's `how`, under "How it works", at a reading measure
+  of 680 px, a paragraph to each run of text between blank lines;
+- its activity on GitHub over the 30 UTC days before the board day, from the
+  file's `activity`, as an activity calendar a week to a line, Monday first,
+  each day shaded by `level`, the file's one scale for every repository, and
+  four buttons that show its commits, pull requests merged, issues opened, or
+  issues closed alone, shaded against its own busiest day of that one, with a
+  list of each day's counts for a screen reader, in words the build writes as
+  the row's `act_said`, which a box's title gives too; a row whose activity was
+  not read, or a measure GitHub gave no counts for, says so and draws no days,
+  never a quiet month (AndrewGodlewsky/RisingRepos#405).
+
+On its right, in a column of 280 px behind a rule in `--line` from 768 px up,
+and under the rest on a phone:
+
+- **Domains and labels**, where its summary gives groups: each domain once, by
+  its name, at 13 px and 500 in `--text`, and the labels of its groups under it
+  as small chips, 12 px in `--text-2` inside a 1 px `--line-strong` edge, so
+  that colour keeps its three jobs (P7, P8). A summary holds three groups at
+  most, so all of them show. They are not a list of terms and values, which the
+  facts under them are;
+- its facts: its move since the board day before, its multiple, under formula 3
+  its pace for size and the forks it gained over its recent days, its gains over
+  7 and 30 days, its language, the language its README is written in where its
+  summary gives `readme_language` (#487), its licence, its star band, when it
+  was created and last pushed to, its first board, a name it was listed under
+  before, how many of the last boards it was on, and its best rank on them.
+
+Across both, under them: its last 30 board days, each a link to that board,
+carrying its rank there; and a table of the boards it was on among those, which
+its caption says: "The boards it was on, of the last 30", or fewer on the
+site's first board days. Each board day of the strip and the table, and each
+that "Show all earlier boards" lists, links to its board with the repository's
+row opened by `?open=`, under the name that board listed it by, so the board
+brings the row into view (#462). A repository renamed since is listed on its
+earlier boards by its earlier name, so `history.json` gives, in `named`, each
+board day that listed it under another name, older than the 30 as well: the
+query service's history, which "Show all earlier boards" reads, gives a board
+day and a rank and no name.
+
+Every field of a summary is untrusted text a model wrote from a README, placed
+through `textContent` with no link made (P5, P6,
+AndrewGodlewsky/RisingRepos#374). A row with no summary, or whose summary cannot
+be had, shows no card, no How it works, and no domains and labels, and the rest
+as ever.
+
+**Its candles.** One a day, for the 30 days of `star_history` after its first
+count: from the count the day before to that day's, in the accent where it
+gained and `--loss` where it lost, a flat mark of 1.5 px in `--text-3` for a day
+that gained none, and a gap where either count is missing, never a 0 (#487). The
+file holds one count a day, so a candle has no wicks. Over each candle stands
+its gain, in Rising Mono at 500, 10 px, in `--text-2`, since a figure wears the
+text's colours and its candle carries its sign: in full under 1,000, to one
+place of thousands under 10,000 with a nought after the point left off, "+1.3k"
+or "+2k", and in whole thousands from there, "+12k", with the true minus for a
+loss. The chart is drawn at about the width it is shown at, 760 units across
+from 768 px up and 340 on a phone, so its type keeps the page's size; on a
+phone, where a candle has about 10 px, the gains turn on end. The candles share
+one scale, from the row's lowest count to its highest, marked by three rules in
+`--line` with their counts in the right margin, and the dates of the first, the
+middle, and the last candle stand under them in `--text-3`. Pointing at a day
+lights its column and shows, over the chart, its date, its two counts, and its
+gain, "Tue 13 Oct: 1,118 to 1,115 stars, −3", from the 31 days `history.json`
+names once, in `spans`. A screen reader hears the sentence of the chart, "From
+380 stars on 20 Oct 2026 to 399 on 9 Nov 2026", its biggest day, and each day in
+a list in the same words, and the chart itself is hidden from it. A row with no
+two counts on days side by side says there are no candles to draw, and a row
+whose file gives no star history has no chart.
+
+Its biggest day is the day it gained the most stars, counted only from a day
+before it that has a count too, and the later of two such days (#419). The
+sentence under the chart says "This board day brought its biggest gain of the
 30." where that day is the board day or the day before it, and otherwise names
 it and sets it against the board day's own gain as the board writes it, where
 the file gives one: "Its biggest day in the 30 was 5 Nov, +355, more than the
 +283 of this board day: a second surge, not its first." A screen reader hears
-the sentence after the line's own, and the day and the gain with it where the
-sentence does not name them. A line that gained no star on any day has none
-of them, and nor has one whose days with no count gained more across them
-than its biggest counted day, since one of those days could have been bigger.
+the sentence after the chart's own, and the day and the gain with it where the
+sentence does not name them. A chart that gained no star on any day has no
+sentence, and nor has one whose days with no count gained more across them than
+its biggest counted day, since one of those days could have been bigger.
+
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
 board up to this one, and that every board day is in History, with a link to
@@ -741,8 +733,23 @@ repository's GitHub id from the same walk of the older boards as the agent
 copy's earlier boards, so the two agree. Each part says what it is in a
 caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
-script places them and writes no figure of its own. A fact the file does not give is left
+script places them and writes no figure of its own but a candle's gain and the
+counts a reader who points at it reads. A fact the file does not give is left
 out, never guessed.
+
+Each formula's words are a module of the same names, `sitebuild/formula_3.py`
+and `sitebuild/formula_2.py`: a row's growth, its usual pace and its own facts,
+and the words of each part of a page that says something else under the other
+formula. `formula_of` in `sitebuild/formulas.py` gives a board the module of the
+formula its file names, and the build, the templates, and the agent copy ask
+that module, so nothing else asks which formula ranked a board (#428). Formula
+2's module stays while a file in `site-data/` names formula 2, and after that
+while the owner's tests build from made-up boards that name it. Once neither
+does, it goes, with what its docstring names as formula 2's alone outside it:
+its fixture and its tests, and its lines in `sitebuild/formulas.py`. A multiple
+has no cap: a row can give `1,286×`. It takes one decimal place under 10 and
+none from 10. Every number is rounded half up, as a reader rounds, and parts its
+thousands with commas.
 
 Once a row the reader opened has opened, by its chevron or by a click on its
 line, the script brings it into view, in the list and the cards alike (#357).
@@ -775,28 +782,6 @@ hold, a rank on one set against a rank on the other would read the hold as a
 rise or a fall. A return makes no such comparison, so a held board still
 tells it. The owner chose that a closed row and a closed card show none of
 it, so it is in `history.json` alone, and adds nothing to a row's markup.
-
-Under them, an opened row ends with a part for the repository's owner: "A card
-for its README", the snippet to paste, and a button that copies it (#333). The
-snippet names the card that the query service draws at
-`/api/badge/<owner>/<name>`, the repository's best rank on any board and the
-board day it first reached it, and its link, `/api/go/<owner>/<name>`, which the
-service redirects to that board day with the row opened by `?open=`. The script
-builds the part from the row's own name, held to owner/name, so no row's markup
-grows, and it needs scripts, as the rest of the opened row's detail does. The
-page shows no picture of the card, since a page takes images from `data:` alone,
-and no link to it, since a board's links lead to each row's repository on GitHub
-or to a page the build wrote, and only the live site answers the card's address.
-
-The snippet names the live site whatever build makes the page, since only
-risingrepos.com answers `/api/`. An owner pastes it once and never has to change
-it, the design's first goal, so neither address is renamed or taken away: a
-change to either breaks every README that holds it. Where the link leads can
-change, to a page for each repository when there is one, with nothing for owners
-to do. The query service's README says what it answers, and how the card carries
-the site's faces and colours (AndrewGodlewsky/rising-repos-api). The design,
-with what was decided after it was approved, is
-`docs/superpowers/specs/2026-11-29-readme-badge-design.md`.
 
 The strip of its last 30 board days is one row of cells from 768 px up, with
 the first board day under its left end and the newest under its right. On a
@@ -839,28 +824,28 @@ design, design A, from three prototypes, kept in
 `prototype/card-view`, for two reasons: a grid is easier to look across and
 choose from on a wide screen than a long, dense list, and it is the view that
 readers of other trending sites expect. The list stays the first view, and the
-board with scripts off. As many cards lie to a line as fit at 280 px or wider,
-16 px apart: three in the site's column of 1,200 px, two at a 768 px window, and
-one on a phone. A card is a box in the flow of the page, as an opened row is:
-`--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px inside. It holds
-its row's own cells, and no other, from top to bottom: the rank as a chip that
-reads "#1", the top three on the accent as in the list, the top ten in it, and
-the rest in the third ink, each but the top three's on the raised surface, with
-the row's language at the right of that line, from its `data-l`, and the chevron
-at the card's top right; the name, with its New mark, and in the "Most often"
-order its count; the description, cut to three lines; and under a rule, the
-day's gain with "on the day" after it, the line of its stars, and the total
-stars with "stars" after them, since the column headings are kept for a screen
-reader alone. A board whose file predates the rows' numbers has no chevron,
-gain, or line of its stars, and its card holds the rank, the name, the
+board with scripts off. As many cards lie to a line as fit at 304 px or wider,
+16 px apart: three in the site's column of 1,320 px (#487), two at a 768 px
+window, and one on a phone. A card is a box in the flow of the page, as an
+opened row is: `--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px
+inside. It holds its row's own cells, and no other, from top to bottom: the rank
+as a chip that reads "#1", the top three on the accent as in the list, the top
+ten in it, and the rest in the third ink, each but the top three's on the raised
+surface, with the row's language at the right of that line, from its `data-l`,
+and the chevron at the card's top right; the name, with its New mark, and in the
+"Most often" order its count; the line under its name, cut to three lines; and
+under a rule, the day's gain with "on the day" after it, the line of its stars,
+and the total stars with "stars" after them, since the column headings are kept
+for a screen reader alone. A board whose file predates the rows' numbers has no
+chevron, gain, or line of its stars, and its card holds the rank, the name, the
 description, the language, and the stars. The cards of a line are of one height,
 so their lines of figures line up. A click on a card, or on its chevron, opens
 it as a row opens, and the opened card takes the whole width of the grid, with
 its edge in the accent. What it opens fills the card's inside, as its line of
-figures does, where an opened row's detail in the list stops at 960 px, under
-the Repository column: its facts keep their 280 px, and its drawings take the
-rest, about 140 px more than in the list at a 1440 px window (#386). Its table
-of the boards it was on is laid out as in the list, at every width: the cards'
+figures does (#386), as an opened row's detail in the list runs from under the
+Repository column to the row's right edge since it dropped its cap of 960 px
+(#487): its facts keep their 280 px, and its candles take the rest. Its table of
+the boards it was on is laid out as in the list, at every width: the cards'
 rules reach the board's own headings, body, and rows, and not those of a table
 inside an opened card (#266). The cards before it keep their places, which can
 leave the end of the line above it empty, and those after it follow on below.
@@ -1392,8 +1377,9 @@ against the schema shipped with it before it writes a page:
   alone, `DESCRIBED_FORMULA`, and says so when the newest board's is another.
 - The seven figures behind a row's score (AndrewGodlewsky/RisingRepos#49),
   `baseline`, `divided_by`, `excess`, `recent_days`, `recent_stars`,
-  `days_left_out`, and `score` itself, are optional the same way: a board whose rows lack them builds with no reason on any row.
-  A site built before the pages read them builds the newer files too.
+  `days_left_out`, and `score` itself, are optional the same way: a board whose
+  rows lack them builds with no score on any row, and no row opens. A site built
+  before the pages read them builds the newer files too.
 - `pace_for_size` and `recent_forks`, which RisingRepos added with formula 3
   (AndrewGodlewsky/RisingRepos#339), are read only from a formula 3 board's
   rows, whose files always carry them: an opened row gives them among its
@@ -1415,7 +1401,12 @@ against the schema shipped with it before it writes a page:
   alone), resolves canonical group ids to their taxonomy paths, and attaches
   each repository's summary once into a shared `/summaries/<hex>.json` bucket
   (up to 256 buckets total) and stores only a compact `br` bucket reference in
-  `days/<board day>/history.json` (AndrewGodlewsky/RisingRepos#387).
+  `days/<board day>/history.json` (AndrewGodlewsky/RisingRepos#387). A
+  summary's `headline` is also the line under its row's name (#487). A summary
+  may give `readme_language`, the language its README is written in, or null:
+  the site takes the field before RisingRepos publishes it (RisingRepos#416), as
+  an optional one, so that a file with it is not refused, and an opened row's
+  facts give it only where it is given.
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`

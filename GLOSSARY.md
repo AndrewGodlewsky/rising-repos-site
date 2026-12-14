@@ -296,8 +296,10 @@ the row's own.
 _Avoid_: tiles, grid view, gallery
 
 **Opened row**:
-A row opened on what lies behind its line: first its reason, and with the
-script its sum, its facts, the boards it was on, and its README card's snippet.
+A row opened, with the script, on what lies behind its line: what its
+summary says it is, its stars over the last 30 days as candles, how it works,
+its activity, its domains and labels, its facts, and the boards it was on
+(#487). With scripts off a row does not open.
 _Avoid_: expanded row, detail panel, drawer, modal
 
 **Reason**:
@@ -335,8 +337,8 @@ _Avoid_: API, backend, search engine
 The picture of a repository's best rank on any board, and the board day it
 first reached it, that its owner can show in the repository's README, with a
 link under it to that board day. The query service draws it and answers its
-link, and an opened row offers the snippet to paste, which an owner pastes once
-and never has to change.
+link, which an owner pastes once and never has to change. An opened row
+offered the snippet to paste until the redesign of the opened row in #487.
 _Avoid_: badge (the word its address uses), shield, card on its own (a card is
 a row in the Cards layout)
 
