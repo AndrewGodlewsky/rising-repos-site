@@ -238,56 +238,184 @@
      with none on every day, the combined view of a row that did nothing among them, says that under its days. A screen
      reader hears each day in a list, in the words a box's title gives on hover: a list and not a table, so that the
      opened row's one table stays the boards it was on. #}
+  {# PROTOTYPE, never merged: three ways to draw an opened row's activity on GitHub, chosen by #variant=A, B, or C in
+     the address, with a bar at the foot of the page to switch between them on 127.0.0.1 or localhost alone. Each has
+     a Numbers switch that writes in each square the count it is shaded by: all four measures summed, or the one
+     measure chosen. A: the weeks, bigger, across the column. B: one line of the 30 days, under the candles. C: all
+     four measures at once, a line each, and no buttons. #}
+  var PROTO = (location.hash.match(/variant=([ABC])/) || [0, "A"])[1];
+  var PROTO_NAMES = { A: "Bigger weeks", B: "One line of 30 days", C: "All four measures at once" };
+  var protoNumbers = false;
+  (function protoBar() {
+    if (["127.0.0.1", "localhost"].indexOf(location.hostname) < 0) return;
+    var keys = ["A", "B", "C"];
+    var bar = make("div", "proto-bar");
+    function go(step) {
+      location.hash = "variant=" + keys[(keys.indexOf(PROTO) + step + keys.length) % keys.length];
+      location.reload();
+    }
+    var back = bar.appendChild(make("button", "", "←"));
+    back.type = "button";
+    back.addEventListener("click", function () { go(-1); });
+    bar.appendChild(make("span", "", "Activity " + PROTO + ": " + PROTO_NAMES[PROTO]));
+    var forth = bar.appendChild(make("button", "", "→"));
+    forth.type = "button";
+    forth.addEventListener("click", function () { go(1); });
+    document.body.appendChild(bar);
+    document.addEventListener("keydown", function (event) {
+      if (event.target.closest && event.target.closest("input, textarea, [contenteditable]")) return;
+      if (event.key === "ArrowLeft") go(-1);
+      if (event.key === "ArrowRight") go(1);
+    });
+  })();
+  function protoCount(act, view, n) {
+    if (view) return act[view][n] || 0;
+    return (act[1][n] || 0) + (act[2][n] || 0) + (act[3][n] || 0) + (act[4][n] || 0);
+  }
+  function protoLevel(act, view, n) {
+    if (!view) return act[0][n];
+    var busiest = Math.max.apply(null, act[view].map(function (c) { return c || 0; }));
+    var count = act[view][n] || 0;
+    return count && Math.ceil(4 * count / busiest);
+  }
+  function protoWritten(count) {
+    return count >= 1000 ? Math.round(count / 100) / 10 + "k" : String(count);
+  }
+  function protoCell(cell, act, view, n) {
+    var count = protoCount(act, view, n);
+    cell.className = "act a-" + protoLevel(act, view, n) + (protoNumbers && count ? " num" : "");
+    cell.textContent = protoNumbers && count ? protoWritten(count) : "";
+  }
+  function protoToggle(onChange) {
+    var button = make("button", "proto-numbers", "Numbers");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(protoNumbers));
+    button.addEventListener("click", function () {
+      protoNumbers = !protoNumbers;
+      button.setAttribute("aria-pressed", String(protoNumbers));
+      onChange();
+    });
+    return button;
+  }
+  function protoPicker(words, onPick) {
+    var views = role(make("div", "segments proto-pick"), "group");
+    views.setAttribute("aria-label", words.pick);
+    var buttons = ["All activity"].concat(words.labels).map(function (label, n) {
+      var button = views.appendChild(make("button", "", label));
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(n === 0));
+      button.addEventListener("click", function () {
+        buttons.forEach(function (other, m) { other.setAttribute("aria-pressed", String(m === n)); });
+        onPick(n);
+      });
+      return button;
+    });
+    return views;
+  }
+  function protoDay(said, n) { return said ? said[n].split(":")[0] : ""; }
+  function protoAxis(said, count) {
+    var axis = make("div", "proto-axis");
+    axis.setAttribute("aria-hidden", "true");
+    [0, Math.floor(count / 2), count - 1].forEach(function (n) { axis.appendChild(make("span", "", protoDay(said, n))); });
+    return axis;
+  }
+  function protoNote(act, view, words, note) {
+    var none = act[view][0] === null;
+    var quiet = !none && !act[view].some(Boolean);
+    note.hidden = !none && !quiet;
+    note.textContent = none ? words.nothing[view] : words.quiet;
+  }
+
+  function activityA(act, said, words, box) {
+    var view = 0;
+    var head = box.appendChild(make("div", "proto-head"));
+    var grid = make("div", "proto-weeks");
+    grid.setAttribute("aria-hidden", "true");
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
+    for (var blank = 0; blank < words.first; blank++) grid.appendChild(make("span", "blank"));
+    var cells = act[0].map(function (_, n) {
+      var cell = grid.appendChild(make("span", "act"));
+      cell.title = said ? said[n] : "";
+      return cell;
+    });
+    var note = make("p", "act-note"), key = make("p", "act-key");
+    function paint() {
+      cells.forEach(function (cell, n) { protoCell(cell, act, view, n); });
+      protoNote(act, view, words, note);
+      key.textContent = words.legends[view] + " " + words.key;
+    }
+    head.appendChild(protoPicker(words, function (n) { view = n; paint(); }));
+    head.appendChild(protoToggle(paint));
+    [grid, note, key].forEach(function (part) { box.appendChild(part); });
+    paint();
+  }
+
+  function activityB(act, said, words, box) {
+    var view = 0;
+    var head = box.appendChild(make("div", "proto-head"));
+    var strip = make("div", "proto-strip");
+    strip.setAttribute("aria-hidden", "true");
+    var cells = act[0].map(function (_, n) {
+      var cell = strip.appendChild(make("span", "act"));
+      cell.title = said ? said[n] : "";
+      var day = protoDay(said, n).slice(0, 3);
+      if (day === "Sat" || day === "Sun") cell.setAttribute("data-weekend", "");
+      return cell;
+    });
+    var note = make("p", "act-note"), key = make("p", "act-key");
+    function paint() {
+      cells.forEach(function (cell, n) { protoCell(cell, act, view, n); });
+      protoNote(act, view, words, note);
+      key.textContent = words.legends[view] + " " + words.key;
+    }
+    head.appendChild(protoPicker(words, function (n) { view = n; paint(); }));
+    head.appendChild(protoToggle(paint));
+    [strip, protoAxis(said, act[0].length), note, key].forEach(function (part) { box.appendChild(part); });
+    paint();
+  }
+
+  function activityC(act, said, words, box) {
+    var head = box.appendChild(make("div", "proto-head"));
+    head.appendChild(make("p", "proto-lede", "Every measure, a line each. A measure's line is shaded against its own busiest day; the top line on one scale for every repository."));
+    var matrix = box.appendChild(make("div", "proto-matrix"));
+    matrix.setAttribute("aria-hidden", "true");
+    var lines = [["All activity", 0]].concat(words.labels.map(function (label, n) { return [label, n + 1]; }));
+    var painters = lines.map(function (line) {
+      var view = line[1];
+      matrix.appendChild(make("span", "proto-name" + (view ? "" : " all"), line[0]));
+      var row = matrix.appendChild(make("div", "proto-cells"));
+      var none = act[view][0] === null;
+      var total = 0;
+      var cells = act[0].map(function (_, n) {
+        total += protoCount(act, view, n);
+        var cell = row.appendChild(make("span", "act"));
+        cell.title = said ? said[n] : "";
+        return cell;
+      });
+      matrix.appendChild(make("span", "proto-total", none ? "—" : protoWritten(total)));
+      return function () { cells.forEach(function (cell, n) { protoCell(cell, act, view, n); }); };
+    });
+    matrix.appendChild(make("span", "proto-name"));
+    matrix.appendChild(protoAxis(said, act[0].length));
+    matrix.appendChild(make("span", "proto-total proto-sum", "30 days"));
+    function paint() { painters.forEach(function (one) { one(); }); }
+    head.appendChild(protoToggle(paint));
+    box.appendChild(make("p", "act-key", words.key));
+    paint();
+  }
+
   function activity(act, said, words) {
     var box = figureOf("activity", words.title);
     if (!act) {
       box.appendChild(make("p", "act-note", words.none));
       return box;
     }
-    var views = role(make("div", "segments act-views"), "group");
-    views.setAttribute("aria-label", words.pick);
-    var grid = make("div", "act-days");
-    grid.setAttribute("aria-hidden", "true");
-    words.weekdays.forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
-    for (var blank = 0; blank < words.first; blank++) grid.appendChild(make("span", "blank"));
+    ({ A: activityA, B: activityB, C: activityC })[PROTO](act, said, words, box);
     var list = make("ul", "sr");
     list.setAttribute("aria-label", words.list);
-    var cells = act[0].map(function (_, n) {
-      var cell = grid.appendChild(make("span", "act"));
-      if (said) {
-        cell.title = said[n];
-        list.appendChild(make("li", "", said[n]));
-      }
-      return cell;
-    });
+    if (said) said.forEach(function (day) { list.appendChild(make("li", "", day)); });
     list.hidden = !said;
-    var note = make("p", "act-note");
-    var key = make("p", "act-key");
-    var buttons = [];
-    var shown = 0;
-    function show(view) {
-      shown = view;
-      buttons.forEach(function (button, n) { button.setAttribute("aria-pressed", String(n + 1 === view)); });
-      var counts = act[view];
-      var none = counts[0] === null;
-      var busiest = view ? Math.max.apply(null, counts) : 4;
-      grid.hidden = key.hidden = none;
-      note.hidden = !none && counts.some(Boolean);
-      note.textContent = none ? words.nothing[view] : words.quiet;
-      key.textContent = words.legends[view] + " " + words.key;
-      if (none) return;
-      cells.forEach(function (cell, n) {
-        cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / busiest));
-      });
-    }
-    words.labels.forEach(function (label, n) {
-      var button = views.appendChild(make("button", "", label));
-      button.type = "button";
-      button.addEventListener("click", function () { show(shown === n + 1 ? 0 : n + 1); });
-      buttons.push(button);
-    });
-    [views, grid, note, key, list].forEach(function (part) { box.appendChild(part); });
-    show(0);
+    box.appendChild(list);
     return box;
   }
 

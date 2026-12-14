@@ -342,3 +342,46 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .note { max-width: 640px; color: var(--text-3); font-size: 13px; }
 .colophon { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; }
 .colophon p + p { margin-top: 4px; }
+{# PROTOTYPE, never merged: the activity variants of opened-row.js, and the bar that switches them. #}
+.proto-bar { position: fixed; left: 50%; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 999px; background: #111; color: #fff; font: 500 13px var(--sans); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); transform: translateX(-50%); white-space: nowrap; }
+.proto-bar button { width: 32px; height: 32px; border: 0; border-radius: 999px; background: #333; color: #fff; font: 500 15px var(--sans); cursor: pointer; }
+.proto-bar button:hover { background: #555; }
+.proto-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 14px; }
+.proto-pick { border-color: var(--line-strong); }
+.proto-pick button { color: var(--text); }
+.proto-pick button:hover { background: var(--bg); }
+.proto-pick button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 500; }
+.proto-numbers { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); color: var(--text); font: 400 13px var(--sans); cursor: pointer; }
+.proto-numbers::before { content: ""; width: 28px; height: 16px; border-radius: 999px; background: var(--line-strong); transition: background-color 150ms var(--ease); }
+.proto-numbers::after { content: ""; position: absolute; left: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 999px; background: var(--bg); transition: transform 150ms var(--ease); }
+.proto-numbers[aria-pressed="true"]::before { background: var(--accent); }
+.proto-numbers[aria-pressed="true"]::after { transform: translateX(12px); }
+.proto-weeks .act, .proto-strip .act, .proto-cells .act { display: flex; align-items: center; justify-content: center; min-width: 0; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
+.proto-weeks .a-1, .proto-strip .a-1, .proto-cells .a-1 { background: var(--shade-1); }
+.proto-weeks .a-2, .proto-strip .a-2, .proto-cells .a-2 { background: var(--shade-2); }
+.proto-weeks .a-3, .proto-strip .a-3, .proto-cells .a-3 { background: var(--shade-3); }
+.proto-weeks .a-4, .proto-strip .a-4, .proto-cells .a-4 { background: var(--shade-4); }
+.proto-weeks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.proto-weeks .wd { color: var(--text-3); font: 500 12px/20px var(--sans); text-align: center; }
+.proto-weeks .act { height: 52px; font-size: 14px; }
+.proto-strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; }
+.proto-strip .act { height: 48px; font-size: 11px; }
+.proto-strip .act[data-weekend] { border-radius: 6px 6px 2px 2px; box-shadow: inset 0 0 0 1px var(--line), inset 0 -3px 0 var(--line-strong); }
+.proto-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-3); font: 400 11px var(--mono); }
+.proto-lede { margin: 0; max-width: 520px; color: var(--text-2); font-size: 13px; line-height: 1.4; }
+.proto-matrix { display: grid; grid-template-columns: 112px minmax(0, 1fr) 52px; gap: 6px 12px; align-items: center; }
+.proto-name { color: var(--text-2); font-size: 13px; }
+.proto-name.all { color: var(--text); font-weight: 500; }
+.proto-cells { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+.proto-cells .act { height: 28px; border-radius: 4px; font-size: 10px; }
+.proto-total { color: var(--text); font: 500 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.proto-sum { color: var(--text-3); font: 400 11px var(--sans); }
+.proto-matrix .proto-axis { margin-top: 0; }
+@media (max-width: 767.98px) {
+  .proto-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .proto-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); row-gap: 6px; }
+  .proto-strip .act { height: 36px; }
+  .proto-matrix { grid-template-columns: minmax(0, 1fr) 44px; gap: 2px 8px; }
+  .proto-matrix .proto-name { grid-column: 1 / -1; margin-top: 8px; }
+  .proto-cells .act { height: 22px; font-size: 8px; border-radius: 3px; }
+}
