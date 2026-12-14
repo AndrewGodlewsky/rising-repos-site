@@ -30,10 +30,6 @@ answers more slowly than the server on this machine."""
 
 expect.set_options(timeout=WAIT)
 
-REASON = re.compile(r"·.*(usual pace|losing stars)")
-"""The line an opened row starts with: what the repository gained, a dot, and how that stands against its usual
-pace."""
-
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
@@ -117,20 +113,22 @@ def opener(row: Locator) -> Locator:
     return row.locator("summary").first
 
 
-def reason(row: Locator) -> Locator:
-    """The reason a row is on the board, which shows once the row is opened."""
-    return row.get_by_text(REASON).first
-
-
-def open_row(row: Locator) -> None:
-    """Open a row, and wait until it shows its reason."""
-    opener(row).click()
-    expect(reason(row)).to_be_visible()
-
-
 def boards_it_was_on(row: Locator) -> Locator:
     """The table an opened row holds, of the boards it was on, which shows once the history has arrived."""
     return row.get_by_role("table")
+
+
+def open_row(row: Locator) -> None:
+    """Open a row, and wait until it shows what its history gives it: the table of the boards it was on. Everything
+    an opened row shows comes with its history, since the row opens on nothing else (#487)."""
+    opener(row).click()
+    expect(boards_it_was_on(row)).to_be_visible()
+
+
+def opened_rows(page: Page) -> Locator:
+    """The board's rows shown that are open on what their history gives them: each holds its table of the boards it
+    was on."""
+    return rows_that_open(page).filter(has=page.get_by_role("table"))
 
 
 def open_rows(shown: Locator) -> None:

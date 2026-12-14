@@ -5,7 +5,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import Scenario, heading, names, number, reason, rows
+from owner_tests.scenario import Scenario, boards_it_was_on, heading, names, number, rows
 
 
 class TheLanguages(Scenario):
@@ -67,7 +67,7 @@ class TheLanguages(Scenario):
                 # The leader is written "#<rank> <owner/name>", and its row is headed by the name alone.
                 name = leader.split(" ", 1)[1]
                 self.assertEqual(names(page)[0], name)
-                expect(reason(rows(page).first)).to_be_visible()
+                expect(boards_it_was_on(rows(page).first)).to_be_visible()
 
 
 if __name__ == "__main__":

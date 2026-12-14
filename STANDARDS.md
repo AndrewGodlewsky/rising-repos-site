@@ -141,8 +141,11 @@ and the site eval's limit on `requests`, on the live root.
 row inline, a longer board lists ranks 1–50 inline and links ranks 51+ on its
 continuation page (`days/<board day>/more/`,
 [0011](docs/adr/0011-boards-over-500-rows-split-their-later-rows-into-a-second-file.md)),
-a row opens on its reason, and no control shows that would do nothing
+a closed row shows the line under its name, its gain, its stars over the
+last 30 days, and its total, and no control shows that would do nothing
 ([0003](docs/adr/0003-the-pages-are-static-and-whole-without-their-script.md)).
+What an opened row shows, the script draws, so with scripts off a row offers
+nothing to open (#487).
 A control that needs the script is one the stylesheet shows only once the
 script has marked the page. A change to a board is looked at with scripts off
 as well as on.
@@ -150,7 +153,8 @@ as well as on.
 Held by
 `tests/test_old_board.py::WithoutScripts::test_with_scripts_off_a_boards_page_holds_its_rows_and_its_publish_time_and_no_notice`,
 `tests/test_old_board.py::WithoutScripts::test_with_scripts_off_the_list_holds_every_board_day_and_no_notice`,
-`tests/test_reasons.py::TheReason::test_the_line_opens_without_a_script_and_from_the_keyboard`,
+`tests/test_an_opened_row_in_view.py::TheOpenedRowInView::test_with_scripts_off_no_row_offers_to_open_and_each_closed_row_shows_its_line_gain_stars_and_total`,
+`tests/test_progressive_board.py::ProgressiveBoardLoading::test_the_continuation_pages_rows_offer_nothing_to_open`,
 `tests/test_old_board.py::TheTheme::test_every_page_carries_the_switch_for_the_script_to_show_and_the_stylesheet_hides_it_without_the_script`,
 for the theme switch, and the reviewer, for the filter's controls, for a new
 control, and for the look with scripts off. A check could hold the controls.
@@ -289,7 +293,9 @@ what a drawing shows, and a chart holds nothing that a screen reader cannot
 reach in a table beside it.
 
 Held by
-`tests/test_history.py::TheHistoryFile::test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file`,
+`tests/test_history.py::TheHistoryFile::test_each_row_gives_its_facts_and_its_stars_from_the_file`,
+`tests/test_the_candles.py::TheCandles::test_a_screen_reader_hears_the_charts_words_its_biggest_day_and_each_day`,
+for an opened row's candles,
 `tests/test_build.py::TheBaseline::test_it_draws_and_lists_every_row_of_the_newest_board_in_its_order`,
 `tests/test_drawings.py::TheStarsLine::test_a_screen_reader_hears_the_line_as_its_first_and_last_counts_and_the_days_they_span`,
 for each row's line of its stars,
@@ -302,7 +308,7 @@ reaches it, and a row opens from the keyboard.** A link the script takes out
 of the keyboard's path is one the page gives again in a table beside it.
 
 Held by
-`tests/test_reasons.py::TheReason::test_the_line_opens_without_a_script_and_from_the_keyboard`,
+`tests/test_reasons.py::TheReason::test_a_row_opens_on_a_summary_named_for_it_and_the_page_holds_nothing_of_what_it_opens_on`,
 for a row,
 `tests/test_colour.py::TheColours::test_the_lines_that_carry_meaning_and_the_focus_ring_meet_3_to_1_in_both_themes`,
 for the ring's contrast, and the reviewer, for the rest. A check could hold
@@ -567,7 +573,8 @@ that any row passes it whatever its data.
 
 Held by
 `tests/test_published_boards.py::EveryPublishedBoard::test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each`,
-`tests/test_published_boards.py::EveryPublishedBoard::test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_view`,
+`tests/test_published_boards.py::EveryPublishedBoard::test_each_row_writes_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_table`,
+`tests/test_published_boards.py::EveryPublishedBoard::test_each_rows_multiple_is_the_same_on_its_closed_row_among_its_facts_and_in_its_table_or_none_in_each`,
 `tests/test_published_boards.py::EveryPublishedBoard::test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them`,
 `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_and_no_opened_row_shows_a_templates_marks_or_a_value_that_was_never_filled_in`,
 for what a row shows today, and the reviewer, for whether a change to a row

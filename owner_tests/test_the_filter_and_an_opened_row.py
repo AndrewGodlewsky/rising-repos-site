@@ -19,7 +19,6 @@ from owner_tests.scenario import (
     number,
     open_rows,
     opener,
-    reason,
     rows,
 )
 
@@ -232,21 +231,19 @@ class TheFilterAndAnOpenedRow(Scenario):
                 expect(rows(again)).to_have_count(len(shown))
                 self.assertEqual(names(again), shown)
 
-    def test_an_opened_row_shows_its_sum_its_facts_and_the_boards_it_was_on_once_the_history_arrives(self):
-        """Sentence 17. Before the first row is opened it shows none of the three. Opened, it shows the sum its
-        score came from, its facts, each a term with something given for it, and the table of the boards it was on.
+    def test_an_opened_row_shows_its_facts_and_the_boards_it_was_on_once_the_history_arrives(self):
+        """Sentence 17. Before the first row is opened it shows neither. Opened, it shows its facts, each a term with
+        something given for it, and the table of the boards it was on. It showed the sum its score came from too,
+        until the redesign took that out (#487).
         The first of those boards is the one the page shows, and gives the row the rank and the total stars that the
         row's own line gives."""
         page = self.board_page()
         row = rows(page).first
         place, stars = column(page, "Rank")[0], column(page, "Total stars")[0]
-        the_sum = row.get_by_text(re.compile(r"stars ÷ \d+ days? ÷"))
-        expect(the_sum).to_be_hidden()
         expect(row.get_by_role("term")).to_have_count(0)
         expect(boards_it_was_on(row)).to_be_hidden()
         opener(row).click()
-        expect(reason(row)).to_be_visible()
-        expect(the_sum).to_be_visible()
+        expect(boards_it_was_on(row)).to_be_visible()
         given = facts(row)
         self.assertGreaterEqual(len(given), 3)
         for term, value in given.items():

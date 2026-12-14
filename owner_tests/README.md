@@ -71,8 +71,9 @@ it, and is left out of a run against a live site.
 3. A row gives its rank, its name as a link to the repository on GitHub, the
    stars it gained on the day, and its total stars.
    `test_a_row_gives_its_rank_its_name_linked_to_github_the_stars_it_gained_on_the_day_and_its_total_stars`
-4. A row opens on the reason it is on the board, with scripts on or off.
-   `test_a_row_opens_on_the_reason_it_is_on_the_board_with_scripts_on_or_off`
+4. A row opens on what its history gives it with scripts on, and offers
+   nothing to open with scripts off.
+   `test_a_row_opens_on_what_its_history_gives_it_with_scripts_on_and_offers_nothing_to_open_with_them_off`
 5. A board says above its rows when it is an earlier board, when its ranking
    is provisional, when a star band is held back, and when repositories could
    not be ranked. *Made-up boards.*
@@ -115,9 +116,9 @@ it, and is left out of a run against a live site.
     its four addresses holds one filter, or a language with an order. #41 is
     to test the filters together, and #33 is the idea for a board that
     matches nothing.
-17. An opened row shows its sum, its facts, and the boards it was on, once the
-    history arrives.
-    `test_an_opened_row_shows_its_sum_its_facts_and_the_boards_it_was_on_once_the_history_arrives`
+17. An opened row shows its facts and the boards it was on, once the history
+    arrives.
+    `test_an_opened_row_shows_its_facts_and_the_boards_it_was_on_once_the_history_arrives`
 
     It does not claim anything of a history that arrives late or not at
     all, where the row says "The rest of this row could not be loaded.", or
@@ -237,9 +238,9 @@ Sentence 38 came with #30, and reads a live site as it reads the made-up one.
 
 ### A history that cannot be had (`test_a_history_that_cannot_be_had.py`)
 
-39. An opened row whose history cannot be had still shows its reason, and
-    says the rest could not be loaded.
-    `test_an_opened_row_whose_history_cannot_be_had_still_shows_its_reason_and_says_the_rest_could_not_be_loaded`
+39. An opened row whose history cannot be had still opens, and says the
+    rest could not be loaded.
+    `test_an_opened_row_whose_history_cannot_be_had_still_opens_and_says_the_rest_could_not_be_loaded`
 
 Sentence 39 came with #42. It keeps the history from the reader's own browser,
 so it reads a live site as it reads the made-up one, and asks nothing of the
@@ -254,16 +255,14 @@ site but what a reader with a fault on the way would ask.
 
 Sentence 40 came with #33, and reads a live site as it reads the made-up one.
 
-### The shaded gain (`test_the_shaded_gain.py`)
+### The shaded gain
 
-41. The shaded gain in an opened row's drawing follows the line of what it
-    gained through each of its recent days.
-    `test_the_shaded_gain_in_an_opened_rows_drawing_follows_the_line_of_what_it_gained_through_each_recent_day`
+41. Retired. It held the shaded gain in an opened row's drawing of its own
+    pace, which the redesign of the opened row took out, and its number is
+    not given to another sentence.
 
-    It does not claim where the tag that names the gain stands, which the
-    agents' tests hold. It reads the drawings of the board's first five rows.
-
-Sentence 41 came with #89, and reads a live site as it reads the made-up one.
+Sentence 41 came with #89, and the owner retired it with the drawing in #487,
+which closed #481, its failure against the live site.
 
 ### An empty board on History (`test_an_empty_board_on_history.py`)
 
@@ -536,18 +535,20 @@ Sentence 55 came with #418, and reads a live site as it reads the made-up one.
 
 ### A row's biggest day (`test_a_rows_biggest_day.py`)
 
-56. An opened row's line of its stars over the last 30 days names the day
-    it gained the most, with that gain, and the sentence under the line says
-    that this board day brought it, or names that earlier day and gain.
-    `test_an_opened_rows_30_day_line_names_its_biggest_day_and_says_if_this_board_day_brought_it`
+56. An opened row's candles of its stars over the last 30 days write over
+    each day's candle what it gained that day, and the biggest of those is
+    the biggest day's gain, which the sentence under them says this board day
+    brought, or names with that earlier day.
+    `test_an_opened_rows_candles_write_each_days_gain_over_it_and_the_biggest_is_the_biggest_days`
 
-    It does not claim where the dot and its label stand, that the label
-    covers no part of the line, the comparison with the board day's gain,
-    the line in either theme or in forced colours, or what a screen reader
-    hears, which the agents' tests hold. It reads the lines of the board's
-    first five rows.
+    It does not claim where a candle or its gain stands, that the gains turn
+    on end on a phone, the comparison with the board day's gain, the candles
+    in either theme or in forced colours, or what a reader who points at a
+    day reads, which the agents' tests hold. It reads the candles of the
+    board's first five rows.
 
 Sentence 56 came with #419, and reads a live site as it reads the made-up one.
+The owner rewrote it for the candles in #487, which took the place of the line.
 
 ### A language's row (`test_a_languages_row.py`)
 
