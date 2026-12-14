@@ -228,24 +228,30 @@
     return box;
   }
 
-  {# Its activity on GitHub over the 30 UTC days before the board day, as an activity calendar of small boxes, a week to
-     a line, Monday first, from the board's history.json (AndrewGodlewsky/RisingRepos#405). `act` gives the day's
-     combined level and the four counts, each 30 numbers or 30 nulls, `said` each day in the build's words, and `words`
-     every other word, once for the board. Until a button is chosen, a day's shade is its level, on one scale for every
-     repository; a button shades its measure alone, each day against the row's own busiest day of it, and a second press
-     of the same button returns: one formula, since the level's own scale is 4. A view with no counts, a row not read
-     and a measure GitHub has none of, draws no days and says why, so that it is never read as days with none; a view
-     with none on every day, the combined view of a row that did nothing among them, says that under its days. A screen
-     reader hears each day in a list, in the words a box's title gives on hover: a list and not a table, so that the
-     opened row's one table stays the boards it was on. #}
+  {# Its activity on GitHub over the 30 UTC days before the board day, as an activity calendar of boxes, a week to a
+     line, Monday first, from the board's history.json (AndrewGodlewsky/RisingRepos#405). `act` gives the day's combined
+     level and the four counts, each 30 numbers or 30 nulls, `said` each day in the build's words, and `words` every
+     other word, once for the board. Five buttons choose a view: under All activity, pressed at first, a day's shade is
+     its level, on one scale for every repository; each other button shades its measure alone, each day against the
+     row's own busiest day of it: one formula, since the level's own scale is 4. Shade or Count chooses whether each box
+     also writes its count, the four measures summed under All activity or the one measure's, in full under 1,000 and in
+     thousands to one place from there, as a candle's gain is written; a day with none writes nothing, and the choice
+     holds for every row opened after it on the page (#487). A view with no counts, a row not read and a measure GitHub
+     has none of, draws no days and says why, so that it is never read as days with none; a view with none on every day
+     says that under its days. A screen reader hears each day in a list, in the words a box's title gives on hover: a
+     list and not a table, so that the opened row's one table stays the boards it was on. #}
+  var counting = false;
   function activity(act, said, words) {
     var box = figureOf("activity", words.title);
     if (!act) {
       box.appendChild(make("p", "act-note", words.none));
       return box;
     }
-    var views = role(make("div", "segments act-views"), "group");
+    var head = make("div", "act-head");
+    var views = head.appendChild(role(make("div", "segments act-views"), "group"));
     views.setAttribute("aria-label", words.pick);
+    var modes = head.appendChild(role(make("div", "segments act-mode"), "group"));
+    modes.setAttribute("aria-label", words.view);
     var grid = make("div", "act-days");
     grid.setAttribute("aria-hidden", "true");
     words.weekdays.forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
@@ -262,32 +268,41 @@
     });
     list.hidden = !said;
     var note = make("p", "act-note");
-    var key = make("p", "act-key");
-    var buttons = [];
     var shown = 0;
-    function show(view) {
-      shown = view;
-      buttons.forEach(function (button, n) { button.setAttribute("aria-pressed", String(n + 1 === view)); });
-      var counts = act[view];
+    function count(n) {
+      if (shown) return act[shown][n] || 0;
+      return (act[1][n] || 0) + (act[2][n] || 0) + (act[3][n] || 0) + (act[4][n] || 0);
+    }
+    function show() {
+      press(views, shown);
+      press(modes, counting ? 1 : 0);
+      var counts = act[shown];
       var none = counts[0] === null;
-      var busiest = view ? Math.max.apply(null, counts) : 4;
-      grid.hidden = key.hidden = none;
+      var busiest = shown ? Math.max.apply(null, counts) : 4;
+      grid.hidden = none;
       note.hidden = !none && counts.some(Boolean);
-      note.textContent = none ? words.nothing[view] : words.quiet;
-      key.textContent = words.legends[view] + " " + words.key;
+      note.textContent = none ? words.nothing[shown] : words.quiet;
       if (none) return;
       cells.forEach(function (cell, n) {
+        var written = counting ? count(n) : 0;
         cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / busiest));
+        cell.textContent = written ? short(written).replace("+", "") : "";
       });
     }
-    words.labels.forEach(function (label, n) {
-      var button = views.appendChild(make("button", "", label));
-      button.type = "button";
-      button.addEventListener("click", function () { show(shown === n + 1 ? 0 : n + 1); });
-      buttons.push(button);
-    });
-    [views, grid, note, key, list].forEach(function (part) { box.appendChild(part); });
-    show(0);
+    function press(group, at) {
+      Array.prototype.forEach.call(group.children, function (button, n) { button.setAttribute("aria-pressed", String(n === at)); });
+    }
+    function buttons(group, labels, choose) {
+      labels.forEach(function (label, n) {
+        var button = group.appendChild(make("button", "", label));
+        button.type = "button";
+        button.addEventListener("click", function () { choose(n); show(); });
+      });
+    }
+    buttons(views, words.labels, function (n) { shown = n; });
+    buttons(modes, words.views, function (n) { counting = n === 1; });
+    [head, grid, note, list].forEach(function (part) { box.appendChild(part); });
+    show();
     return box;
   }
 

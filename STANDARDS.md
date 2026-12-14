@@ -207,7 +207,9 @@ what it lists, the age of the newest board, how many rows a filter shows, and,
 in an opened row's candles, each day's gain over its candle, the counts and
 the gain a reader who points at a day reads, the counts in the chart's
 margin, and the dates under it, each worked out from the star counts and the
-names of the days the file gives (#487).
+names of the days the file gives, and, where a reader chooses Count, each
+day's count in its box of the activity calendar, the file's counts summed or
+one of them, written as a candle's gain is (#487).
 It writes with `textContent`, into elements of a fixed set of tags, and never
 through `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, or
 `eval`. The tests that run an opened row and the readout of Baseline's chart,
@@ -220,6 +222,8 @@ Held by
 `tests/test_owner_text.py::TheHistoryFile::test_no_script_template_uses_an_unsafe_dom_sink_or_eval`,
 `tests/test_the_candles.py::TheCandles::test_each_gain_written_over_a_candle_is_its_days_in_full_under_1000_and_in_thousands_above`,
 for a candle's gain,
+`tests/test_activity_calendar.py::TheCalendar::test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it`,
+for a count of the activity calendar,
 and the reviewer, for a figure the script would word and for the set of tags.
 
 **P7. Every text colour meets 4.5:1 against each background it is set on, in

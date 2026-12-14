@@ -1,9 +1,10 @@
 """An opened row's activity calendar: its last 30 days of activity on GitHub (AndrewGodlewsky/RisingRepos#405).
 
 A row opened on a board, as a row of the list or as a card, shows its activity over the 30 UTC days before the board day
-as an activity calendar of small boxes, a week to a line, Monday first. Until a button is chosen, a day's shade is its
-combined level, on one scale for every repository; each of four buttons shows one measure alone, shaded against the
-row's own busiest day of it, and a second press of the same button returns to the combined view. A row whose activity
+as an activity calendar of boxes, a week to a line, Monday first. Under All activity, pressed at first, a day's shade is
+its combined level, on one scale for every repository; each of four buttons shows one measure alone, shaded against the
+row's own busiest day of it, and All activity returns to the combined view. Shade or Count chooses whether each box
+also writes its count: the four measures summed under All activity, or the one measure's (#487). A row whose activity
 was not read says so and draws no boxes, and a measure with no counts says so once its button is chosen: neither is ever
 drawn as a quiet day.
 
@@ -42,6 +43,12 @@ NOTHING = [[None] * 30] * 5
 QUIET = [[0] * 30] * 5
 """A row read, whose repository did nothing on GitHub on any of the 30 days."""
 
+SUMS = [sum(counts) for counts in zip(COMMITS, PRS, OPENED, CLOSED, strict=True)]
+"""What each day of `BUSY` counts under All activity: its four measures summed."""
+
+BIG = [LEVEL, [1347] + [0] * 29, [0] * 30, [12400] + [0] * 29, [0] * 30]
+"""A row whose first day counts 1,347 commits and 13,747 in all."""
+
 SAID = [f"Day {n}: in the build's words" for n in range(30)]
 """Made-up words for each day of a row with counts."""
 
@@ -55,6 +62,8 @@ SEEN = """(figure) => ({
   note: figure.querySelector(".act-note") ? figure.querySelector(".act-note").textContent : null,
   noted: !!figure.querySelector(".act-note") && !figure.querySelector(".act-note").hidden,
   pressed: [...figure.querySelectorAll(".act-views button")].map((b) => [b.textContent, b.ariaPressed]),
+  modes: [...figure.querySelectorAll(".act-mode button")].map((b) => [b.textContent, b.ariaPressed]),
+  written: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.textContent),
   said: [...figure.querySelectorAll("ul.sr li")].map((li) => li.textContent),
   list: figure.querySelector("ul.sr") ? figure.querySelector("ul.sr").ariaLabel : null,
   tables: figure.querySelectorAll("table").length,
@@ -113,21 +122,48 @@ class TheCalendar(BuildTest):
         self.assertEqual(seen["after"], "how")
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual(seen["blanks"], words["first"])
-        self.assertEqual(seen["key"], words["legends"][0] + " " + words["key"])
-        self.assertEqual([state for _, state in seen["pressed"]], ["false"] * 4)
+        self.assertEqual(seen["pressed"], [[label, str(n == 0).lower()] for n, label in enumerate(words["labels"])])
+        self.assertEqual(seen["modes"], [["Shade", "true"], ["Count", "false"]])
+        self.assertEqual(set(seen["written"]), {""})
 
-    def test_a_button_shows_its_measure_alone_against_the_rows_busiest_day_and_pressing_it_again_goes_back(self):
-        _, figure, words = self.opened(BUSY, said=SAID)
+    def test_no_sentence_stands_under_the_days_to_say_what_a_shade_means(self):
+        """#487: the owner took it out, since a reader sees what the shades mean."""
+        _, figure, _ = self.opened(BUSY, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertIsNone(seen["key"])
+        self.assertFalse(seen["noted"])
+
+    def test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it(self):
+        _, figure, _ = self.opened(BUSY, said=SAID)
+        figure.get_by_role("button", name="Count").click()
+        seen = figure.evaluate(SEEN)
+        self.assertEqual(seen["modes"], [["Shade", "false"], ["Count", "true"]])
+        self.assertEqual(seen["written"], [str(count) if count else "" for count in SUMS])
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
+        figure.get_by_role("button", name="Commits").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"], [str(count) if count else "" for count in COMMITS])
+        figure.get_by_role("button", name="Shade").click()
+        self.assertEqual(set(figure.evaluate(SEEN)["written"]), {""})
+
+    def test_a_count_of_1000_or_more_is_written_in_thousands_as_a_candles_gain_is(self):
+        """To one place under 10,000, with a nought after the point left off, and in whole thousands from there."""
+        _, figure, _ = self.opened(BIG, said=SAID)
+        figure.get_by_role("button", name="Count").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"][0], "14k")
+        figure.get_by_role("button", name="Commits").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"][0], "1.3k")
+
+    def test_a_button_shows_its_measure_alone_against_the_rows_busiest_day_and_all_activity_goes_back(self):
+        _, figure, _ = self.opened(BUSY, said=SAID)
         figure.get_by_role("button", name="Commits").click()
         seen = figure.evaluate(SEEN)
         expected = [f"a-{math.ceil(4 * count / max(COMMITS))}" for count in COMMITS]
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], expected)
-        self.assertEqual(seen["pressed"][0], ["Commits", "true"])
-        self.assertEqual(seen["key"], words["legends"][1] + " " + words["key"])
-        figure.get_by_role("button", name="Commits").click()
+        self.assertEqual([state for _, state in seen["pressed"]], ["false", "true", "false", "false", "false"])
+        figure.get_by_role("button", name="All activity").click()
         seen = figure.evaluate(SEEN)
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
-        self.assertEqual([state for _, state in seen["pressed"]], ["false"] * 4)
+        self.assertEqual([state for _, state in seen["pressed"]], ["true", "false", "false", "false", "false"])
 
     def test_a_measure_with_no_day_counted_is_all_unshaded_and_says_so(self):
         _, figure, words = self.opened(BUSY, said=SAID)
@@ -137,7 +173,7 @@ class TheCalendar(BuildTest):
         self.assertEqual(seen["note"], words["quiet"])
         self.assertTrue(seen["noted"])
 
-    def test_a_row_with_nothing_on_any_day_says_so_with_no_button_pressed(self):
+    def test_a_row_with_nothing_on_any_day_says_so_with_all_activity_pressed(self):
         _, figure, words = self.opened(QUIET, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
@@ -154,7 +190,7 @@ class TheCalendar(BuildTest):
         _, figure, words = self.opened(None)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["note"], words["none"])
-        self.assertEqual((seen["cells"], seen["pressed"]), ([], []))
+        self.assertEqual((seen["cells"], seen["pressed"], seen["modes"]), ([], [], []))
 
     def test_a_row_with_no_count_of_any_measure_says_so_and_lists_no_empty_days(self):
         _, figure, words = self.opened(NOTHING)
