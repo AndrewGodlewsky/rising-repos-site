@@ -218,7 +218,7 @@ Held by
 `tests/test_old_board.py::TheNotice::test_the_script_reads_only_what_it_needs_and_writes_only_the_notices_text_and_the_roots_attributes`,
 `tests/test_owner_text.py::TheHistoryFile::test_the_history_file_holds_owner_text_as_strings_and_the_script_writes_text_alone`,
 `tests/test_owner_text.py::TheHistoryFile::test_no_script_template_uses_an_unsafe_dom_sink_or_eval`,
-`tests/test_the_candles.py::TheCandles::test_each_candle_has_its_days_gain_written_over_it_in_full_under_1000_and_in_thousands_above`,
+`tests/test_the_candles.py::TheCandles::test_each_gain_written_over_a_candle_is_its_days_in_full_under_1000_and_in_thousands_above`,
 for a candle's gain,
 and the reviewer, for a figure the script would word and for the set of tags.
 

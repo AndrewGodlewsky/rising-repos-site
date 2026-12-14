@@ -29,8 +29,11 @@ DRAWN = 28
 """The candles `COUNTS` draws: 30 days less the two on either side of the day with no count."""
 
 LABELS = ["0", "+118", "\N{MINUS SIGN}3", "+1.3k", "+2k", "+12k"] + ["+10"] * 22
-"""What stands over each candle `COUNTS` draws, in order: a day's gain in full under 1,000, to one place of thousands
-under 10,000 with a nought after the point left off, and in whole thousands from there."""
+"""Each day's gain that `COUNTS` draws, in order, as it is written over its candle: in full under 1,000, to one place
+of thousands under 10,000 with a nought after the point left off, and in whole thousands from there."""
+
+CALM = [500 + 10 * day for day in range(31)]
+"""31 counts of a repository that gained 10 stars a day, whose gains have room over every candle on a desktop."""
 
 LARGE = [1_200_000 + 1_500 * day for day in range(31)]
 """31 counts of a repository with more than a million stars, whose counts in the chart's margin are the longest a
@@ -50,12 +53,15 @@ PART = """row => {
     return { left: edges.left, right: edges.right, top: edges.top, bottom: edges.bottom }; };
   return {
     name: document.getElementById(figure.getAttribute("aria-labelledby")).textContent,
-    days: [...figure.querySelectorAll("g.day")].map(day => ({
-      kind: ["up", "down", "flat"].find(kind => day.querySelector("." + kind)) || "",
-      label: day.querySelector("text").textContent,
-      turned: (day.querySelector("text").getAttribute("transform") || "").includes("rotate(-90)"),
-      written: box(day.querySelector("text")),
-    })),
+    days: [...figure.querySelectorAll("g.day")].map(day => {
+      const text = day.querySelector("text");
+      return {
+        kind: ["up", "down", "flat"].find(kind => day.querySelector("." + kind)) || "",
+        label: text ? text.textContent : null,
+        turned: text ? (text.getAttribute("transform") || "").includes("rotate(-90)") : null,
+        written: text ? box(text) : null,
+      };
+    }),
     figure: box(figure),
     svg: !!figure.querySelector("svg"),
     note: (figure.querySelector(".drawing-note") || {}).textContent || null,
@@ -132,22 +138,47 @@ class TheCandles(BuildTest):
         kinds = [day["kind"] for day in self.opened(COUNTS)["days"]]
         self.assertEqual(kinds[:6], ["flat", "up", "down", "up", "up", "up"])
 
-    def test_each_candle_has_its_days_gain_written_over_it_in_full_under_1000_and_in_thousands_above(self):
-        self.assertEqual([day["label"] for day in self.opened(COUNTS)["days"]], LABELS)
+    def test_each_gain_written_over_a_candle_is_its_days_in_full_under_1000_and_in_thousands_above(self):
+        for width in (PHONE, DESKTOP):
+            with self.subTest(width=width):
+                labels = [day["label"] for day in self.opened(COUNTS, width)["days"]]
+                self.assertEqual(
+                    [label for label in labels if label is not None],
+                    [written for written, label in zip(LABELS, labels, strict=True) if label is not None],
+                )
+
+    def test_where_the_candles_have_room_each_has_its_gain_written_over_it(self):
+        self.assertEqual([day["label"] for day in self.opened(CALM)["days"]], ["+10"] * 30)
+
+    def test_on_a_crowded_chart_no_two_gains_touch_and_the_biggest_days_and_the_board_days_are_written(self):
+        """#487: where the candles stand too close for every gain, the gains that would touch are left out, and the
+        biggest day's, the later of two alike, and the board day's are always written. Each day's gain is still in the
+        words a reader who points at it reads, and in the list a screen reader hears."""
+        seen = self.opened(COUNTS, PHONE)
+        written = [day for day in seen["days"] if day["label"] is not None]
+        self.assertLess(len(written), DRAWN)
+        for one, other in zip(written, written[1:], strict=False):
+            a, b = one["written"], other["written"]
+            touch = a["right"] > b["left"] and a["bottom"] > b["top"] and b["bottom"] > a["top"]
+            self.assertFalse(touch, (one["label"], other["label"]))
+        self.assertEqual(seen["days"][5]["label"], "+12k")
+        self.assertEqual(seen["days"][-1]["label"], "+10")
+        self.assertEqual(len(seen["listed"]), DRAWN)
 
     def test_on_a_phone_the_gains_are_turned_on_end_and_none_runs_outside_the_chart(self):
         for width, turned in ((PHONE, True), (DESKTOP, False)):
             with self.subTest(width=width):
                 seen = self.opened(COUNTS, width)
-                self.assertEqual({day["turned"] for day in seen["days"]}, {turned})
+                self.assertEqual({day["turned"] for day in seen["days"] if day["label"] is not None}, {turned})
+                written = [day for day in seen["days"] if day["label"] is not None]
                 inside = [
                     day["label"]
-                    for day in seen["days"]
+                    for day in written
                     if day["written"]["left"] >= seen["figure"]["left"] - 1
                     and day["written"]["right"] <= seen["figure"]["right"] + 1
                     and day["written"]["top"] >= seen["figure"]["top"] - 1
                 ]
-                self.assertEqual(inside, LABELS)
+                self.assertEqual(inside, [day["label"] for day in written])
                 self.assertFalse(seen["sideways"])
 
     def test_at_every_width_of_window_the_charts_type_is_shown_at_the_size_the_stylesheet_sets(self):

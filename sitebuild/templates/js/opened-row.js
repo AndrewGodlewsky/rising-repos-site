@@ -180,9 +180,10 @@
         var middle = left + bar / 2, top = Math.min(from, to) - 5;
         if (day.gain === 0) group.appendChild(shape("line", { "class": "flat", x1: left, x2: left + bar, y1: from, y2: from }));
         else group.appendChild(shape("rect", { "class": day.gain > 0 ? "up" : "down", x: left, y: Math.min(from, to), width: bar, height: Math.max(2, Math.abs(to - from)), rx: 1.5 }));
-        group.appendChild(shape("text", turned
+        day.label = group.appendChild(shape("text", turned
           ? { "class": "gl", transform: "translate(" + (middle + 3.5) + " " + top + ") rotate(-90)" }
-          : { "class": "gl", x: middle, y: top, "text-anchor": "middle" })).textContent = short(day.gain);
+          : { "class": "gl", x: middle, y: top, "text-anchor": "middle" }));
+        day.label.textContent = short(day.gain);
         var hit = group.appendChild(shape("rect", { "class": "hit", x: x(day.at), y: 0, width: step, height: bottom }));
         hit.addEventListener("mouseenter", function () {
           var share = (x(day.at) + step / 2) / width * 100;
@@ -195,6 +196,22 @@
         hit.addEventListener("mouseleave", function () { tip.hidden = true; group.classList.remove("hot"); });
       });
       plot.insertBefore(svg, tip);
+      {# Where the candles stand too close for every gain, a gain that would touch one already written is left out
+         (#487). The biggest day's, the later of two alike, is written first, then the board day's, then the rest from
+         the board day back, so that a crowded chart keeps about every other gain. Each day's gain is still in the
+         words a reader who points at it reads, and in the list. A plot with no size, which is not shown, keeps all. #}
+      var biggest = days.reduce(function (best, day) { return day.gain >= best.gain ? day : best; }, days[0]);
+      var order = [biggest].concat(days.slice().reverse().filter(function (day) { return day !== biggest; }));
+      var kept = [];
+      order.forEach(function (day) {
+        var box = day.label.getBoundingClientRect();
+        if (!box.width && !box.height) return;
+        var touches = kept.some(function (other) {
+          return box.left < other.right + 1 && other.left < box.right + 1 && box.top < other.bottom && other.top < box.bottom;
+        });
+        if (touches) day.label.parentNode.removeChild(day.label);
+        else kept.push(box);
+      });
     };
     var list = make("ul", "sr");
     list.setAttribute("aria-label", "Its stars, day by day");

@@ -535,17 +535,18 @@ Sentence 55 came with #418, and reads a live site as it reads the made-up one.
 
 ### A row's biggest day (`test_a_rows_biggest_day.py`)
 
-56. An opened row's candles of its stars over the last 30 days write over
-    each day's candle what it gained that day, and the biggest of those is
-    the biggest day's gain, which the sentence under them says this board day
+56. An opened row's candles of its stars over the last 30 days write over a
+    candle only what that day gained, and always the biggest day's gain and
+    the last candle's, which the sentence under them says this board day
     brought, or names with that earlier day.
-    `test_an_opened_rows_candles_write_each_days_gain_over_it_and_the_biggest_is_the_biggest_days`
+    `test_an_opened_rows_candles_write_each_gain_over_its_own_day_and_always_the_biggest_days_and_the_last`
 
-    It does not claim where a candle or its gain stands, that the gains turn
-    on end on a phone, the comparison with the board day's gain, the candles
-    in either theme or in forced colours, or what a reader who points at a
-    day reads, which the agents' tests hold. It reads the candles of the
-    board's first five rows.
+    It does not claim where a candle or its gain stands, which gains a
+    crowded chart leaves out, that no two written gains touch, that the
+    gains turn on end on a phone, the comparison with the board day's gain,
+    the candles in either theme or in forced colours, or what a reader who
+    points at a day reads, which the agents' tests hold. It reads the
+    candles of the board's first five rows.
 
 Sentence 56 came with #419, and reads a live site as it reads the made-up one.
 The owner rewrote it for the candles in #487, which took the place of the line.

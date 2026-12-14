@@ -38,13 +38,17 @@ def written(gain: int) -> str:
 
 
 class ARowsBiggestDay(Scenario):
-    def test_an_opened_rows_candles_write_each_days_gain_over_it_and_the_biggest_is_the_biggest_days(self):
+    def test_an_opened_rows_candles_write_each_gain_over_its_own_day_and_always_the_biggest_days_and_the_last(
+        self,
+    ):
         """Sentence 56. Each of the newest board's first five rows is opened, and its candles of its stars over the
-        last 30 days are read, by their caption. Over each day's candle is written what it gained that day, and the
-        biggest of those is the biggest day's gain. Where the chart names its biggest day in the sentence under it,
-        that sentence says that this board day brought it, when that day is the board day, which the page's heading
-        names, or the day before it, and otherwise names the same day and the same gain. At least one chart has to
-        draw a candle (#487)."""
+        last 30 days are read, by their caption. A gain written over a candle is what that day gained, and the
+        biggest day's gain, the later of two alike, and the last candle's are always written: a chart too crowded for
+        every gain leaves out those that would touch (#487). Where the chart names its biggest day in the sentence under
+        it, that sentence says that this board day brought it, when that day is the board day, which the page's heading
+        names, or the day before it, and otherwise names the same day and the same gain. At least one chart has to draw
+        a candle (#487).
+        """
         page = self.reader()
         self.visit(page)
         board_day = the_day(heading(page).inner_text())
@@ -62,10 +66,17 @@ class ARowsBiggestDay(Scenario):
             with self.subTest(row=at):
                 self.assertTrue(all(days), days)
                 gains = [number(day.group(2)) for day in days]
-                over = [text for text in chart.locator("svg text").all_text_contents() if WRITTEN.fullmatch(text)]
-                self.assertEqual(over, [written(gain) for gain in gains])
+                over = [candle.locator("text").all_text_contents() for candle in chart.locator("svg g.day").all()]
+                self.assertEqual(len(over), len(gains))
+                for text, gain in zip(over, gains, strict=True):
+                    if text:
+                        self.assertTrue(WRITTEN.fullmatch(text[0]), text)
+                        self.assertEqual(text[0], written(gain))
                 biggest = max(gains)
-                when = [day.group(1) for day, gain in zip(days, gains, strict=True) if gain == biggest][-1]
+                place = max(at for at, gain in enumerate(gains) if gain == biggest)
+                self.assertEqual(over[place], [written(biggest)])
+                self.assertEqual(over[-1], [written(gains[-1])])
+                when = days[place].group(1)
                 said = chart.get_by_text(re.compile(r"^(Its biggest day in the 30 was|This board day brought)"))
                 if biggest > 0 and said.count():
                     # The day is written without its year, which is the latest such day up to the board day.
