@@ -279,7 +279,7 @@ def facts(
     if was:
         told.append(["Listed before as", was])
     told.append([f"On the last {len(days)} boards", f"{len(on)} of {len(days)}"])
-    told.append(["Best rank in them", str(min(entry[1] for entry in on))])
+    told.append(["Best board rank", str(min(entry[1] for entry in on))])
     return told
 
 
