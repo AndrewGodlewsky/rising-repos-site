@@ -51,6 +51,12 @@
             "minLength": 1,
             "maxLength": 4000
           },
+          "readme_language": {
+            "description": "Untrusted: the language the owner's README is written in, as the model named it, or null when it could not be told. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 100
+          },
           "groups": {
             "description": "1 to 3 canonical group ids from taxonomy.json, or ['none_fit'] alone when no group fits.",
             "type": "array",

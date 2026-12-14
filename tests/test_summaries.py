@@ -140,6 +140,30 @@ class TheSummaryContract(BuildTest):
         self.assertBuildFails(str(self.taxonomy_file), "sorted")
         self.taxonomy_file.write_bytes(tax_original)
 
+    def test_a_summary_may_give_its_readmes_language_or_null_and_only_a_given_one_is_kept(self):
+        """#487: RisingRepos records the language a README is written in as `readme_language`, and the site takes it
+        before RisingRepos publishes it, as an optional field that may be null, so that the file is not refused
+        (RisingRepos#416). A given language reaches the summary; a null or a missing one leaves no key; a value that is
+        not a string fails the build and names the file."""
+        shard = read_json(self.shard_file)
+        first, second = shard["summaries"][0], shard["summaries"][1]
+        first["readme_language"] = "English"
+        second["readme_language"] = None
+        write_json(self.shard_file, shard)
+        rows = read_json(self.board_file())["rows"]
+        history = self.history()
+        by_id = {row["github_id"]: entry for row, entry in zip(rows, history["rows"], strict=True)}
+        self.assertEqual(self.summary_for(by_id[first["github_id"]])["readme_language"], "English")
+        self.assertNotIn("readme_language", self.summary_for(by_id[second["github_id"]]))
+        missing = [item for item in shard["summaries"][2:] if item["github_id"] in by_id]
+        self.assertTrue(missing)
+        self.assertNotIn("readme_language", self.summary_for(by_id[missing[0]["github_id"]]))
+
+        first["readme_language"] = 3
+        write_json(self.shard_file, shard)
+        shutil.rmtree(self.out)
+        self.assertBuildFails(str(self.shard_file))
+
     def test_duplicate_github_id_across_monthly_shards_fails_the_build(self):
         """A repository may appear in only one monthly summary shard."""
         shard = read_json(self.shard_file)
