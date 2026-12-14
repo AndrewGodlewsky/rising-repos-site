@@ -166,7 +166,10 @@ class ProgressiveBoardLoading(BuildTest):
             page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for()
             self.assertEqual(page.locator("table.chart > tbody > tr").count(), TAIL_COUNT)
             row60 = page.locator("table.chart > tbody > tr").nth(59)
-            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").text_content())
+            # Its summary's headline stands in its line, and its own description, which holds markup, in the line's
+            # data-d, as text, for the search (#487).
+            self.assertEqual(row60.locator("td.de").text_content(), "Rank 60 summary headline.")
+            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").get_attribute("data-d"))
             self.assertEqual(row60.locator("td.de script, td.de img").count(), 0)
 
             # 4. Dwelling over rank 60 prefetches lean history.json and its /summaries/<bucket>.json before click.

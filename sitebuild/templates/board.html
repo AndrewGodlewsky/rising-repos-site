@@ -105,7 +105,7 @@
 {{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
 {% for row in board.rows[:initial_rows] %}
-{{ board_row(row, history.marks[loop.index0], loop.index, top, explained, gains, formula) }}
+{{ board_row(row, history.marks[loop.index0], loop.index, top, explained, gains, formula, headlines.get(row.github_id)) }}
 {% endfor %}
 </tbody>
 </table>

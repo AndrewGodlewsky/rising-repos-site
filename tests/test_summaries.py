@@ -7,6 +7,7 @@ buckets referenced from `history.json`, and safe plain-text rendering in opened 
 (P5, P6, P15).
 """
 
+import re
 import shutil
 import tempfile
 import unittest
@@ -17,11 +18,21 @@ from helpers import BuildTest, read_json, write_json
 
 import sitebuild
 from sitebuild import board_day_page, summary_bucket_path
-from sitebuild.contract import DataError
+from sitebuild.contract import DataError, summaries
 from sitework.layout import chrome, published, served
 
 NEWEST = "2026-11-09"
 PHONE, DESKTOP = 390, 1440
+
+
+SUMMARISED = re.compile(r'<td class=de role=cell dir=auto data-d=(?:"([^"]*)"|([^\s">]+))>[^<]*</td>')
+"""The line under the name of a row whose summary's headline stands in place of its own description, which the line
+keeps in its data-d (#487)."""
+
+
+def unsummarised(html: str) -> str:
+    """A page as it is without summaries: each row's line its own description, as the line's data-d holds it."""
+    return SUMMARISED.sub(lambda line: f"<td class=de role=cell dir=auto>{line[1] or line[2]}</td>", html)
 
 
 class TheSummaryContract(BuildTest):
@@ -54,7 +65,9 @@ class TheSummaryContract(BuildTest):
 
     def test_a_site_without_summaries_builds_unchanged_and_omits_summary_from_history(self):
         """P18: a site with summaries writes bucketed /summaries/<hex>.json files and slim `br` references in
-        history.json; removing summaries/ and its schemas builds identical HTML pages with no `br` key or buckets."""
+        history.json; removing summaries/ and its schemas builds the same HTML pages but for the line under a
+        summarised row's name, which is then its own description (#487), with no `br` key or buckets."""
+        headlines = {summary["headline"] for summary in summaries(self.data).values()}
         with_pages = {path: page.html for path, page in self.build_pages().items()}
         with_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertTrue(any("br" in entry for entry in with_history["rows"]))
@@ -65,6 +78,8 @@ class TheSummaryContract(BuildTest):
         self.taxonomy_schema.unlink()
         self.summaries_schema.unlink()
         without_pages = {path: page.html for path, page in self.build_pages().items()}
+        self.assertTrue(any(headline in html for html in with_pages.values() for headline in headlines))
+        with_pages = {path: unsummarised(html) for path, html in with_pages.items()}
         without_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertEqual(without_pages, with_pages)
         self.assertTrue(all("br" not in entry and "summary" not in entry for entry in without_history["rows"]))

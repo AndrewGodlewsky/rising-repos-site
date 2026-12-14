@@ -567,13 +567,17 @@ def summary_buckets(summaries: Mapping[int, dict]) -> dict[str, dict[str, dict]]
     return dict(sorted(buckets.items()))
 
 
-def more_rows_file(boards: list[dict], history: History, number: int) -> dict:
+def more_rows_file(
+    boards: list[dict], history: History, number: int, *, headlines: Mapping[int, str] | None = None
+) -> dict:
     """Pre-worded tail rows past `INITIAL_ROWS` for `days/<board day>/more-rows.json`, fetched on first user
     interaction so initial board HTML stays fast while search, filters, sort, and scrolling cover the full board
     (docs/adr/0011, AndrewGodlewsky/RisingRepos#387). Every figure is worded here so the script writes text alone
     (P5, P6), and each row's line of its stars over 30 days is drawn here, so that the script draws the line the
     continuation page draws (#477): `ml` its line and `mf` its fill, `mt` what a screen reader hears, and `mg` and `md`
-    what it gained and over how many days. `box` is the viewBox every row's line is drawn in."""
+    what it gained and over how many days. `box` is the viewBox every row's line is drawn in. `d` is the line under
+    its name: the headline of its summary in `headlines`, by its id, or else its own description, and `dd` its own
+    description where a headline took its place, which the search reads as well (#487)."""
     board = boards[number]
     board_rows = board["rows"]
     explained = bool(board_rows) and "score" in board_rows[0]
@@ -585,11 +589,13 @@ def more_rows_file(boards: list[dict], history: History, number: int) -> dict:
         item: dict[str, object] = {
             "r": row["rank"],
             "n": row["full_name"],
-            "d": row.get("description") or "",
+            "d": (headlines or {}).get(row["github_id"]) or row.get("description") or "",
             "l": row.get("language") or "",
             "o": mark["on"],
             "s": f"{row['stars']:,}",
         }
+        if row.get("description") and item["d"] != row["description"]:
+            item["dd"] = row["description"]
         if mark["status"] == "new":
             item["nw"] = 1
         if explained:

@@ -357,6 +357,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "initial_rows": INITIAL_ROWS,
         "font_faces": font_faces(),
         "newest_month": found[0].month if found else None,
+        # Each summarised repository's headline, by its id, which a row shows under its name in place of its own
+        # description (#487).
+        "headlines": {github_id: summary["headline"] for github_id, summary in repo_summaries.items()},
     }
     history = History(boards)
     guide = agent_copy.guide(boards, history)
@@ -393,7 +396,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
             )
             if len(board["rows"]) > INITIAL_ROWS:
                 (day_dir / "more-rows.json").write_text(
-                    json.dumps(more_rows_file(boards, history, number), separators=(",", ":")),
+                    json.dumps(
+                        more_rows_file(boards, history, number, headlines=common["headlines"]), separators=(",", ":")
+                    ),
                     encoding="utf-8",
                 )
     if repo_summaries:

@@ -35,12 +35,18 @@
 </thead>
 {% endmacro %}
 
-{% macro board_row(row, mark, position, top, explained, gains, formula) %}
+{#- A row shows its summary's headline under its name where it has one, and its own description where it has not
+    (#487). On a page the board's script runs, a row whose headline stands in place of its description keeps the
+    description in data-d, which the search reads, so that a search finds it by either; the continuation page runs
+    no script and keeps none. -#}
+{% macro board_row(row, mark, position, top, explained, gains, formula, headline=None, scripted=True) %}
 {% set owner, _, name = row.full_name.partition("/") %}
 <tr role="row" data-o="{{ mark.on }}"{% if explained and row.language %} data-l="{{ row.language }}"{% endif %}>
 <td class="rk{% if position <= 3 %} podium{% endif %}{% if position <= top %} lead{% endif %}" role="cell">{{ row.rank }}</td>
 <th scope="row" class="re" role="rowheader"><a href="https://github.com/{{ row.full_name }}" target="_blank" title="Opens on GitHub"><span class="ow">{{ owner }}/</span><span class="nm">{{ name[:-3] }}<span>{{ name[-3:] }}</span></span></a>{% if mark.status == "new" %} <b class="new">New</b>{% endif %}</th>
-{% if row.description %}
+{% if headline %}
+<td class="de" role="cell" dir="auto"{% if scripted and row.description %} data-d="{{ row.description }}"{% endif %}>{{ headline }}</td>
+{% elif row.description %}
 <td class="de" role="cell" dir="auto">{{ row.description }}</td>
 {% else %}
 <td class="de none" role="cell">No description</td>

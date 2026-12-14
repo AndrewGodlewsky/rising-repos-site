@@ -478,7 +478,8 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each(self):
         """A description is compared as a reader sees it, its runs of white space as one, and its cell holds text
-        alone: an owner's markup makes no element."""
+        alone: an owner's markup makes no element. The line is the summary's headline where the repository has one,
+        and its own description where it has none (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 shown = [
@@ -496,7 +497,13 @@ class EveryPublishedBoard(unittest.TestCase):
                     (
                         str(row["rank"]),
                         [(GITHUB + row["full_name"], row["full_name"])],
-                        " ".join((row["description"] or "No description").split()),
+                        " ".join(
+                            (
+                                self.summaries.get(row["github_id"], {}).get("headline")
+                                or row["description"]
+                                or "No description"
+                            ).split()
+                        ),
                         [],
                         row["language"],
                         f"{row['stars']:,}",
@@ -1045,7 +1052,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     expected = {
                         "r": int(row_cells["rk"].text()),
                         "n": filed["full_name"],
-                        "d": filed.get("description") or "",
+                        "d": self.summaries.get(filed["github_id"], {}).get("headline")
+                        or filed.get("description")
+                        or "",
                         "l": filed.get("language") or "",
                         "o": int(line.attrs["data-o"]),
                         "s": row_cells["st"].text(),

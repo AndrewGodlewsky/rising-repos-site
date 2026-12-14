@@ -35,8 +35,9 @@
     var cell = row.querySelector("td.language");
     var written = row.getAttribute("data-l") || (cell ? cell.textContent : "");
     var description = row.querySelector(".de");
-    {# The search reads the name, which is the link's text, and the description. The cell's own text would bring
-       the New mark with it, and a search for "new" would then show every new row. #}
+    {# The search reads the name, which is the link's text, and the line under it: a summary's headline, or the
+       repository's own description, and that description, in data-d, where the headline took its place (#487). The
+       cell's own text would bring the New mark with it, and a search for "new" would then show every new row. #}
     var name = row.querySelector(".re a").textContent.trim();
     {# Its multiple, for the "Biggest multiple first" order (#445): the one the cell of its stars shows in that order,
        as the build wrote it in data-m, "629×" or "1,286×", so the order is the one a reader reads (#477). One below 0
@@ -53,7 +54,8 @@
       language: written,
       age: ages.charAt(i),
       text: (name + " " +
-        (description.classList.contains("none") ? "" : description.textContent)).toLowerCase(),
+        (description.classList.contains("none") ? "" : description.textContent) + " " +
+        (description.getAttribute("data-d") || "")).toLowerCase(),
       stars: stars,
       daily: isNaN(parsed) ? -Infinity : parsed,
       often: Number(row.getAttribute("data-o")) || 0,
@@ -337,6 +339,7 @@
     tr.appendChild(th);
     var de = role(make("td", item.d ? "de" : "de none", item.d || "No description"), "cell");
     if (item.d) de.dir = "auto";
+    if (item.dd) de.setAttribute("data-d", item.dd);
     tr.appendChild(de);
     if (explained) {
       var wy = role(make("td", "wy"), "cell");
