@@ -165,12 +165,16 @@ class TheFilterAndAnOpenedRow(Scenario):
     def test_a_search_shows_only_the_rows_whose_name_or_description_holds_it_and_says_so_when_none_does(self):
         """Sentence 15. Four searches: a word of a row's name, a word of a row's description, the word the board
         marks a new row with, and a word that no row holds. Each leaves the rows whose name or description holds the
-        word, and no other, and the last leaves none and says so."""
+        word, and no other, and the last leaves none and says so. A row's description is the line under its name,
+        which since #487 is its summary's headline where it has one, and its own description, which the page keeps
+        for the search where the headline took its place."""
         page = self.board_page()
         box = page.get_by_role("searchbox")
         listed = names(page)
         # A row with no description says so in the page's own words, which are not the owner's, so it holds none.
         described = ["" if words == "No description" else words for words in column(page, "Description")]
+        own = rows(page).locator("td.de").evaluate_all("cells => cells.map(cell => cell.getAttribute('data-d') || '')")
+        described = [f"{words} {kept}".strip() for words, kept in zip(described, own, strict=True)]
         searches = {
             "a word of a name": a_word_of(listed[-1].partition("/")[2]),
             "a word of a description": a_word_of([words for words in described if words][-1]),
