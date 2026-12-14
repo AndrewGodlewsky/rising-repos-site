@@ -52,12 +52,10 @@
 <td class="de none" role="cell">No description</td>
 {% endif %}
 {% if explained %}
-{% set reason = formula.why(row) %}
-<td class="wy" role="cell"><details><summary><span class="sr">More on {{ row.full_name }}</span></summary>
-<div class="op">
-<div class="rs"><p class="ln">{{ reason.line }}</p></div>
-</div>
-</details></td>
+{#- What a row opens on, the board's script draws, once its history is in: the page holds an empty part for it, which
+    the stylesheet does not offer to open with scripts off, and the continuation page, which runs no script, holds no
+    disclosure at all (#487). #}
+<td class="wy" role="cell">{% if scripted %}<details><summary><span class="sr">More on {{ row.full_name }}</span></summary><div class="op"></div></details>{% endif %}</td>
 {% if gains %}<td class="gr g{{ row|gained_class }}" role="cell">{{ row|gained }}</td>{% else %}<td class="gr{{ row|per_day_class }}" role="cell">{{ row|per_day }}</td>{% endif %}
 {% set pace = row|own_pace(formula) %}
 {% set line = row|stars_line %}

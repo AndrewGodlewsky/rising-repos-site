@@ -173,11 +173,6 @@ class Row(NamedTuple):
     def name(self) -> str:
         return self.filed["full_name"]
 
-    def reason(self) -> str:
-        """The row's line: why it is on the board, in words."""
-        (line,) = [p for p in self.cells["wy"].all("p") if "ln" in p.classes()]
-        return line.text()
-
     def paces(self) -> tuple[str, str]:
         """The row's usual pace and its recent pace, as its agent copy writes them. Its own cell wrote them until its
         stars over the last 30 days took its place (#477)."""
@@ -513,13 +508,16 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual(shown, filed)
 
     def test_each_row_has_a_cell_under_every_heading_of_its_board_and_no_cell_the_site_fills_is_empty(self):
-        """The description's cell is its owner's to fill, and the test above compares it with the file."""
+        """The description's cell is its owner's to fill, and the test above compares it with the file. A row of the
+        continuation page leaves its cell under the heading of the disclosure empty, since that page runs no script to
+        draw what a row would open on (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 headings = [heading.classes()[0] for heading in self.pages[path].one("thead").all("th")]
                 faults = []
-                for row in self.rows(path, board):
-                    empty = [name for name, cell in row.cells.items() if name != "de" and not cell.text()]
+                for place, row in enumerate(self.rows(path, board)):
+                    left = ("de", "wy") if place >= INITIAL_ROWS else ("de",)
+                    empty = [name for name, cell in row.cells.items() if name not in left and not cell.text()]
                     if list(row.cells) != headings or empty:
                         faults.append((row.name, list(row.cells), empty))
                 self.assertEqual(faults, [])
@@ -552,24 +550,19 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((row.name, wrong))
                 self.assertEqual(faults, [])
 
-    def test_each_rows_line_and_its_opened_view_give_the_same_gain_and_the_same_multiple_or_none(self):
-        """The line's first half is the label of the opened row's drawing. Its multiple is the one among the row's
-        facts and in its table of boards, and where the line gives none, neither does, and the sum behind the line
-        writes the score out instead."""
+    def test_each_rows_multiple_is_the_same_on_its_closed_row_among_its_facts_and_in_its_table_or_none_in_each(self):
+        """The multiple a closed row carries, in its cell of its stars over 30 days, is the one among the opened row's
+        facts and in its table of boards, and where one gives none, none does. The line of the opened row's reason held
+        this until the redesign took it out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    line, opened = row.reason(), row.opened
-                    places = (line, told(opened)["Multiple"], opened["on"][-1][5])
+                    opened = row.opened
+                    places = (row.cells["mo"].attrs.get("data-m") or "", told(opened)["Multiple"], opened["on"][-1][5])
                     multiples = {found.group() if (found := MULTIPLE.search(place)) else None for place in places}
-                    agree = (
-                        line.partition(" · ")[0] == opened["said"][0]
-                        and len(multiples) == 1
-                        and opened["sum"].startswith("Score ") == (multiples == {None})
-                    )
-                    if not agree:
-                        faults.append((row.name, line, opened["said"][0], places[1:], opened["sum"]))
+                    if len(multiples) != 1:
+                        faults.append((row.name, places))
                 self.assertEqual(faults, [])
 
     def test_each_row_states_only_the_rules_and_figures_of_the_formula_that_ranked_its_board(self):
@@ -786,7 +779,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 row.cells["rk"].text(),
                 [GITHUB + row.name],
                 row.paces()[0],
-                found.group() if (found := MULTIPLE.search(row.reason())) else NO_FIGURE,
+                found.group() if (found := MULTIPLE.search(row.cells["mo"].attrs.get("data-m") or "")) else NO_FIGURE,
             )
             for row in (self.rows(BOARD, newest) if newest["rows"] else [])
         ]
@@ -1066,9 +1059,6 @@ class EveryPublishedBoard(unittest.TestCase):
                     if bool(item.get("nw")) != is_new:
                         faults.append((filed["full_name"], "nw", item.get("nw"), is_new))
                     if payload["explained"]:
-                        (reason_p,) = [p for p in row_cells["wy"].all("p") if "ln" in p.classes()]
-                        if item.get("rs") != reason_p.text():
-                            faults.append((filed["full_name"], "rs", item.get("rs"), reason_p.text()))
                         if item.get("g") != row_cells["gr"].text():
                             faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
                         gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")

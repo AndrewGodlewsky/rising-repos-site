@@ -347,11 +347,7 @@
       var summary = make("summary");
       summary.appendChild(make("span", "sr", "More on " + item.n));
       details.appendChild(summary);
-      var op = make("div", "op");
-      var rs = make("div", "rs");
-      rs.appendChild(make("p", "ln", item.rs));
-      op.appendChild(rs);
-      details.appendChild(op);
+      details.appendChild(make("div", "op"));
       wy.appendChild(details);
       tr.appendChild(wy);
       tr.appendChild(role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell"));

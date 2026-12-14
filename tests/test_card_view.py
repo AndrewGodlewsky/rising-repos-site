@@ -559,8 +559,6 @@ class TheCards(CardTest):
         for was, now in zip(before["rows"][:4], opened["rows"][:4], strict=True):
             self.assertAlmostEqual(was["left"], now["left"], delta=1)
             self.assertAlmostEqual(was["top"], now["top"], delta=1)
-        self.assertTrue(fifth.locator(".op .rs .ln").inner_text().strip())
-        self.assertTrue(fifth.locator(".op .su").inner_text().strip())
         self.assertTrue(fifth.locator(".op .fa").is_visible())
         fifth.locator("td.de").click()
         self.assertFalse(fifth.locator("details").evaluate("details => details.open"))

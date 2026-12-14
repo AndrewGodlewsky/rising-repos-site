@@ -82,6 +82,14 @@ class ProgressiveBoardLoading(BuildTest):
         write_json(shard_path, shard)
         self.build_pages()
 
+    def test_the_continuation_pages_rows_offer_nothing_to_open(self):
+        """#487: an opened row is drawn by the board's script, which the continuation page does not run, so its rows
+        hold no disclosure, and each keeps an empty cell under the heading of one."""
+        self.build_split_board()
+        html = (self.out / board_day_more_page(NEWEST)).read_text(encoding="utf-8")
+        self.assertNotIn("<details", html)
+        self.assertEqual(html.count("<td class=wy role=cell></td>"), TAIL_COUNT - INITIAL_ROWS)
+
     def test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page(self):
         self.build_split_board()
         more_page = self.out / board_day_more_page(NEWEST)

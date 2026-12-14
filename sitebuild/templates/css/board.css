@@ -83,6 +83,8 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .filtered-none button { margin-top: 12px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
 .more-link { margin: 16px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 :root[data-js] .more-link:not(.more-failed) { display: none; }
+{# A row opens on what the script draws, and so offers to open only once the script has marked the page (#487, P3). #}
+:root:not([data-js]) td.wy details { display: none; }
 {% endif %}
 {% if template == "board-more.html" %}
 .more-back { margin: 0 0 16px; color: var(--text-2); font-size: 14px; line-height: 1.5; }

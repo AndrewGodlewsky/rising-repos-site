@@ -606,7 +606,6 @@ def more_rows_file(
                 item.update(ml=line["line"], mf=line["fill"], mt=line["said"], mg=line["gained"], md=line["days"])
             if pace["multiple"]:
                 item["pm"] = pace["multiple"]
-            item["rs"] = formula.why(row)["line"]
         tail.append(item)
     made = {"explained": explained, "rows": tail}
     if any("ml" in item for item in tail):

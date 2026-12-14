@@ -380,8 +380,7 @@
       return "/days/" + day + "/" + (NAME.test(name) ? "?open=" + name : "");
     }
 
-    {# The sum behind its reason, under the reason line, and its facts, each a term and its value, and a loss's class. #}
-    opened.querySelector(".rs").appendChild(make("p", "su", entry.sum));
+    {# Its facts, each a term and its value, and a loss's class. #}
     var facts = make("dl", "fa");
     opened.appendChild(facts);
     entry.facts.forEach(function (fact) {
