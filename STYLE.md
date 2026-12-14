@@ -104,7 +104,7 @@ sentence of a note, and everything else is 400.
 | --- | --- |
 | 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
-| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, and a stage of How it works' diagram, in Rising Mono |
+| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, and a stage of How it works' diagram, in Rising Mono |
 | 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |

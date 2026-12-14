@@ -310,10 +310,12 @@ def activity_words(board_day: str, read: bool) -> dict:
     (AndrewGodlewsky/RisingRepos#405). `title` heads the activity calendar and `none` is what a row with no reading
     says. On a board where some row was `read`, the rest follows: `first` is the weekday of the window's first day, 0
     for Monday, so that the activity calendar's first week starts with blank days and every day sits under its weekday;
-    `weekdays` heads its columns; `labels` names the four buttons and `pick` the buttons together; `legends` says what a
-    shade means in the combined view and in each measure's, and `nothing` what each says when the row has no counts of
-    it; `quiet` is what a view with none on any day says; `key` says what an unshaded box is and that the days are UTC
-    days; and `list` names the screen reader's list of the days, which each row's `act_said` words."""
+    `weekdays` heads its columns; `labels` names the buttons of its five views, all activity and each of the four
+    measures, and `pick` the buttons together; `views` names the two ways a box shows its day, by its shade alone or
+    with its count written in it too, and `view` those two together (#487); `nothing` is what each view says when the
+    row has no counts of it; `quiet` is what a view with none on any day says; and `list` names the screen reader's list
+    of the days, which each row's `act_said` words. Until #487 the words also said, under the days, what a shade means
+    and that the days are UTC days; the owner took that out, since a reader sees what the shades mean."""
     words = {
         "title": "Its activity on GitHub over the last 30 days",
         "none": "Its activity on GitHub was not read for this board day.",
@@ -321,21 +323,15 @@ def activity_words(board_day: str, read: bool) -> dict:
     if not read:
         return words
     window = activity_window(board_day)
-    busiest = "against its own busiest day of the 30, so its shades are its own and not another repository's."
     return words | {
         "first": date.fromisoformat(window[0]).weekday(),
-        "weekdays": [name[0] for name in WEEKDAYS],
-        "labels": [label for label, _, _, _ in MEASURES],
-        "pick": "Show one measure alone",
-        "legends": [
-            "Each day is shaded by its commits and pull requests merged, with issues opened and closed at half, on one "
-            "scale for every repository.",
-            *(f"Each day is shaded by its {many}, {busiest}" for _, _, many, _ in MEASURES),
-        ],
+        "weekdays": [name[:3] for name in WEEKDAYS],
+        "labels": ["All activity", *(label for label, _, _, _ in MEASURES)],
+        "pick": "Show all activity or one measure",
+        "views": ["Shade", "Count"],
+        "view": "Show each day by",
         "nothing": ["No counts to shade: GitHub gave none for it.", *(none for _, _, _, none in MEASURES)],
         "quiet": "None on any of the 30 days.",
-        "key": f"An unshaded box is a day with none. Days are UTC days, {short_date(window[0])} to "
-        f"{short_date(window[-1])}.",
         "list": "Its activity, day by day",
     }
 

@@ -191,21 +191,21 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 13 December 2026, without
   `--noindex`, on `site-data/`, once the redesign of the row in #487 took out
-  its reason and the drawing of its own pace: the root is 172,768 bytes, the
-  heaviest board day is 180,169 bytes, the heaviest continuation page
+  its reason and the drawing of its own pace: the root is 174,656 bytes, the
+  heaviest board day is 182,057 bytes, the heaviest continuation page
   (`/days/2026-10-19/more/`) is 379,303 bytes, History 95,964, Baseline 99,756,
   Languages 65,448, Search 62,798, How it works 71,312, For agents 51,884, the
   heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each under it. The root's script is 43,484 bytes, and the largest
-  `history.json`, the board of 13 December 2026's, 499,247. On the board the
+  50,481, each under it. The root's script is 44,799 bytes, and the largest
+  `history.json`, the board of 13 December 2026's, 498,556. On the board the
   size tests make up, 316 made-up rows, each description the longest the
   contract allows (350 characters) and holding characters that escaping
   lengthens, and each star history the one whose line is the longest a row
   draws, the heaviest page is 458,445 bytes, 91,555 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350; `sitework weigh` builds the board without them, so its root, 202,135
-  bytes, reads about 20,000 less than the test's, 221,876, where each row also
+  350; `sitework weigh` builds the board without them, so its root, 204,023
+  bytes, reads about 20,000 less than the test's, 223,764, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -241,8 +241,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 13 December
-  2026, after #487, it came to 59,191 bytes with the zlib-ng that Python 3.14
-  uses on Windows, 95,809 under the budget, and the real root came to 60,394
+  2026, after #487, it came to 59,575 bytes with the zlib-ng that Python 3.14
+  uses on Windows, 95,425 under the budget, and the real root came to 60,779
   bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -647,13 +647,25 @@ bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
   of 680 px, a paragraph to each run of text between blank lines;
 - its activity on GitHub over the 30 UTC days before the board day, from the
   file's `activity`, as an activity calendar a week to a line, Monday first,
-  each day shaded by `level`, the file's one scale for every repository, and
-  four buttons that show its commits, pull requests merged, issues opened, or
-  issues closed alone, shaded against its own busiest day of that one, with a
-  list of each day's counts for a screen reader, in words the build writes as
-  the row's `act_said`, which a box's title gives too; a row whose activity was
-  not read, or a measure GitHub gave no counts for, says so and draws no days,
-  never a quiet month (AndrewGodlewsky/RisingRepos#405).
+  under weekdays named Mon to Sun, with a list of each day's counts for a
+  screen reader, in words the build writes as the row's `act_said`, which a
+  box's title gives too; a row whose activity was not read, or a measure
+  GitHub gave no counts for, says so and draws no days, never a quiet month
+  (AndrewGodlewsky/RisingRepos#405). Five buttons choose its view: All
+  activity, pressed at first, shades each day by `level`, the file's one scale
+  for every repository, and Commits, PRs merged, Issues opened, and Issues
+  closed each shade that measure alone, against its own busiest day of it. The
+  chosen view is filled with `--accent`, its words in `--on-accent`, and the
+  buttons are edged in `--line-strong`, so that they read as buttons. Beside
+  them, Shade or Count, pressed as a filter is, chooses whether each box also
+  writes its count, in `--text` at 12 px in Rising Mono: the four measures
+  summed under All activity, or the one measure's, written as a candle's gain
+  is, and nothing on a day with none. The choice holds for each row opened
+  after it on the page. Each box is up to 72 by 38 px, and on a phone the
+  seven share the width. The owner chose the look from prototypes in #487, at
+  the smallest of three sizes, and took out the sentences that stood under the
+  days, what a shade means and that the days are UTC days, since a reader sees
+  what the shades mean.
 
 On its right, in a column of 280 px behind a rule in `--line` from 768 px up,
 and under the rest on a phone:

@@ -655,10 +655,18 @@ class TheActivity(Boards):
         self.build_pages()
         words = self.history()["activity"]
         self.assertEqual(words["first"], 5)  # 10 Oct 2026, the first of the 30 days before 9 Nov, is a Saturday
-        self.assertEqual(words["weekdays"], ["M", "T", "W", "T", "F", "S", "S"])
-        self.assertEqual(words["labels"], ["Commits", "PRs merged", "Issues opened", "Issues closed"])
-        self.assertEqual((len(words["legends"]), len(words["nothing"])), (5, 5))
-        self.assertIn("UTC days, 10 Oct to 8 Nov", words["key"])
+        self.assertEqual(words["weekdays"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        self.assertEqual(words["labels"], ["All activity", "Commits", "PRs merged", "Issues opened", "Issues closed"])
+        self.assertEqual(words["views"], ["Shade", "Count"])
+        self.assertEqual(len(words["nothing"]), 5)
+
+    def test_the_words_hold_no_key_to_the_shades_which_the_owner_took_out(self):
+        """#487: the owner took the sentences under the days out, what a shade means and that the days are UTC days,
+        since a reader sees what the shades mean, so the file carries neither."""
+        self.build_pages()
+        words = self.history()["activity"]
+        self.assertNotIn("legends", words)
+        self.assertNotIn("key", words)
 
 
 if __name__ == "__main__":
