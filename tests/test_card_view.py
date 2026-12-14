@@ -165,11 +165,13 @@ DETAIL = """row => {
   return {
     row: across(row),
     opened: across(opened),
-    facts: across(opened.querySelector('.fa')),
-    drawing: across(opened.querySelector('.drawing')),
+    facts: across(opened.querySelector('.side')),
+    candles: across(opened.querySelector('.candles')),
+    stars: across(row.querySelector('td.st')),
   };
 }"""
-"""Run on an opened row: the left and right edges of the row, of what it opened, of its facts, and of its drawing."""
+"""Run on an opened row: the left and right edges of the row, of what it opened, of its column of facts, of its
+candles, and of its cell of total stars."""
 
 WIDE = (LAPTOP, 1180, DESKTOP, 1920)
 """The widths of the screens an opened card's detail is held at: the laptop's, which the list's cap of 960 px on an
@@ -391,13 +393,28 @@ class TheList(CardTest):
                     page.close()
             context.close()
 
-    def test_in_the_list_an_opened_rows_detail_stays_960_px_wide_at_1440_and_1920_px(self):
-        """In the list an opened row's detail lies under the Repository column, and keeps the cap of 960 px that
-        only the cards drop (#386)."""
+    def test_in_the_list_an_opened_rows_detail_runs_from_under_its_name_to_its_total_stars_at_1440_and_1920_px(self):
+        """In the list an opened row's detail lies under the Repository column and reaches the right edge of its total
+        stars: the redesign dropped the cap of 960 px it kept, so that its candles and its facts have the room of the
+        page's wider column (#487)."""
         for width in (DESKTOP, 1920):
             with self.subTest(width=width):
                 seen = self.detail(width, cards=False)
-                self.assertAlmostEqual(seen["opened"]["right"] - seen["opened"]["left"], 960, delta=1)
+                self.assertAlmostEqual(seen["opened"]["right"], seen["stars"]["right"], delta=1)
+                self.assertGreater(seen["opened"]["right"] - seen["opened"]["left"], 960)
+
+    def test_at_1440_and_1920_px_the_pages_column_is_1320_px_wide_and_on_a_phone_it_is_the_screens(self):
+        """#487: the owner widened the page's column from 1,200 px to 1,320 px, so that a board and an opened row have
+        more room on a wide screen; a phone keeps the screen's width, less its edges."""
+        for width, column in ((DESKTOP, 1320), (1920, 1320), (PHONES[0][0], PHONES[0][0])):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                widths = page.evaluate(
+                    "[...document.querySelectorAll('.wrap')].map(wrap => wrap.getBoundingClientRect().width)"
+                )
+                self.assertTrue(widths)
+                self.assertEqual({round(seen) for seen in widths}, {column})
+                page.close()
 
     def test_a_board_with_no_rows_shows_no_switch_even_with_view_cards_in_the_address(self):
         for query in ("", "?view=cards"):
@@ -577,16 +594,13 @@ class TheCards(CardTest):
                 right = seen["row"]["right"] - seen["opened"]["right"]
                 self.assertAlmostEqual(left, right, delta=1)
 
-    def test_at_1440_px_an_opened_cards_facts_stay_280_px_wide_and_its_drawing_is_at_least_140_px_wider_than_the_lists(
-        self,
-    ):
-        """The facts keep their column of 280 px, and the drawing, the part a card is opened for, takes the room the
-        detail gains: about 140 px more than an opened row has in the list, whose detail stays at 960 px (#386)."""
+    def test_at_1440_px_an_opened_cards_facts_stay_280_px_wide_and_its_candles_take_the_rest(self):
+        """The facts keep their column of 280 px, and the candles, the part a card is opened for, take the room the
+        detail has beside them (#386, #487)."""
         carded = self.detail(DESKTOP, cards=True)
-        listed = self.detail(DESKTOP, cards=False)
         width = {name: part["right"] - part["left"] for name, part in carded.items()}
         self.assertAlmostEqual(width["facts"], 280, delta=1)
-        self.assertGreaterEqual(width["drawing"] - (listed["drawing"]["right"] - listed["drawing"]["left"]), 140)
+        self.assertAlmostEqual(carded["candles"]["right"] + 32, carded["facts"]["left"], delta=1)
 
     def test_the_keyboard_opens_a_card_from_its_chevron_which_shows_its_ring(self):
         page = self.as_cards(self.open())

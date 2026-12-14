@@ -47,16 +47,6 @@
   }
   {# Every word and figure an opened row shows comes worded in the file, as the board words the same ones
      (sitebuild/__init__.py's history_file): the script places them, and keeps numbers only for the lines it draws. #}
-  {# A path through `points`, each [x, y] or null, broken where a point is null, so that a missing day is a gap. #}
-  function trace(points) {
-    var d = "", pen = false;
-    points.forEach(function (point) {
-      if (!point) { pen = false; return; }
-      d += (pen ? "L" : "M") + point[0] + " " + point[1];
-      pen = true;
-    });
-    return d;
-  }
   function make(tag, className, text) {
     var element = document.createElement(tag);
     if (className) element.className = className;
@@ -66,47 +56,8 @@
   function role(element, name) { element.setAttribute("role", name); return element; }
   var SVG = "http://www.w3.org/2000/svg";
   {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
-     put into an address, of the query service's or of a README's card (P5, #242, #333). #}
+     put into an address, of the query service's or of a board day's ?open= (P5, #242). #}
   var NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# Plain-text summary and canonical taxonomy groups for a repository, fetched from /summaries/<bucket>.json
-     (AndrewGodlewsky/RisingRepos#374, #387). Every field is untrusted text derived from a repository's README and is
-     placed through make()/textContent alone with no links created (P5, P6). Multi-paragraph `how` text splits on
-     blank lines into separate paragraphs. #}
-  function brief(s) {
-    var box = make("div", "brief");
-    [["part-title", "Summary"], ["brief-head", s.headline], ["", s.what_it_is], ["part-title", "How it works"]].forEach(function (r) {
-      box.appendChild(make("p", r[0], r[1]));
-    });
-    s.how.split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
-    if (s.groups && s.groups.length) {
-      var ul = make("ul", "brief-tags");
-      ul.setAttribute("aria-label", "Groups");
-      s.groups.forEach(function (g) { ul.appendChild(make("li", "", g)); });
-      box.appendChild(ul);
-    }
-    return box;
-  }
-  {# The part that offers the repository's owner a card for their README: the snippet to paste, which names the card
-     the query service draws and the link it leads to the board day of the best rank. The page shows no picture of
-     the card, since a page takes images from data: alone, and no link to it: a board's links lead to each row's
-     repository on GitHub or to a page the build wrote, and only the live site answers the card's address (#333). #}
-  function readmeCard(name) {
-    var part = make("div", "readme");
-    part.appendChild(make("p", "part-title", "A card for its README"));
-    part.appendChild(make("p", "drawing-note", "Its best rank on any board, for its owner to show."));
-    var snippet = "[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/" + name +
-      ")](https://risingrepos.com/api/go/" + name + ")";
-    part.appendChild(make("pre", "snippet", snippet));
-    var copy = make("button", "copy", "Copy");
-    copy.type = "button";
-    copy.addEventListener("click", function () {
-      function refused() { copy.textContent = "Select the text to copy"; }
-      if (!navigator.clipboard) { refused(); return; }
-      navigator.clipboard.writeText(snippet).then(function () { copy.textContent = "Copied"; }, refused);
-    });
-    part.appendChild(copy);
-    return part;
-  }
   {# A figure of the opened row, named by its caption through aria-labelledby, so that its name does not rest on a
      browser taking it from the figcaption. #}
   var captions = 0;
@@ -124,181 +75,128 @@
     return element;
   }
 
-  {# Its own pace against what it gained, as How it works draws its worked example, from the row's own numbers over
-     the ranking's 14 days. Where the file gives the row's daily star counts, the line of what it gained is its real
-     count day by day, broken where a day has none, and the dashed line of its own pace runs through its count before
-     the recent days. Where it does not, the file gives two averages, not a count for each day, so each run is
-     straight: the dashed line of its own pace over the 12 days before and on through the recent days, and the line
-     of what it gained over those. Either way the part between the two over the recent days is shaded, its edge
-     through the very points of the line of what it gained and back along the dashed line, so that the shading and
-     the line never part where the recent days were uneven (#89). The tag that names it stands above the highest of
-     the line and of the dashed line's end, so that it covers no part of the line nor the tag under the dashed line.
-     Where that is near the height of the dashed line's start, at the top of a row that had been losing stars, the
-     tag of its usual pace stands there too, so the drawing leaves more room at its top and the tag of the gain
-     stands above the other: both are placed as the drawing is made, so nothing moves once it is drawn.
-     `pace` is what its lines are drawn from, and `said` its three labels and its sentence for a screen reader; `real`
-     is the 15 counts from 14 days before the board day to the board day. Where the ranking set aside the day before
-     the board day and kept the board day, `said` adds the clause the note adds, and the comparison starts at `at`,
-     the day before the board day: the day set aside is drawn flat at the count before it, the line and the dashed
-     line alike, since the loss rule leaves it out of both paces, so the kept gain rises from the dashed line as the
-     score counts it (#267). It is formula 2's drawing, which goes with sitebuild/formula_2.py (#428). #}
-  function drawing(pace, said, counts) {
-    var baseline = pace[0], gained = pace[1], days = pace[2], aside = said[4];
-    var at = aside ? 13 : 12, end = at + days;
-    var real = counts ? counts.slice(16) : null;
-    if (aside) real.splice(13, 2, real[12], real[12] + gained);
-    if (real && (real[12] === null || real[end] === null)) real = null;
-    var start, own, got, values;
-    if (real) {
-      start = real[12];
-      own = start + days * baseline;
-      got = real[end];
-      values = real.filter(function (n) { return n !== null; }).concat([start - 12 * baseline, own]);
-    } else {
-      start = 12 * baseline;
-      own = start + days * baseline;
-      got = start + gained;
-      values = [0, start, own, got];
-    }
-    var low = Math.min.apply(null, values), high = Math.max.apply(null, values), room = 8;
-    function y(value) { return high === low ? 50 : 94 - (value - low) / (high - low) * (94 - room); }
-    var from = real ? start - 12 * baseline : 0;
-    var top = Math.max.apply(null, (real ? real.filter(function (n) { return n !== null; }) : [start, got]).concat([own]));
-    var stacked = Math.abs(y(from) - y(top)) < 12;
-    if (stacked) room = 24;
-    function x(day) { return day / 14 * 100; }
-    var box = figureOf("drawing", "Its own pace against what it gained");
-    var plot = make("div", "drawing-plot");
-    var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-    if (!real) svg.appendChild(shape("path", { "class": "floor", d: "M0 " + y(0) + "H100" }));
-    svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(at) + " 0V100" }));
-    var recent = real
-      ? real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(n)]; }).filter(Boolean)
-      : [[x(12), y(start)], [x(end), y(got)]];
-    svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + "Z" }));
-    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + (real && !aside ? "" : "L" + x(12) + " " + y(start)) + (aside ? "H" + x(at) : "") + "L" + x(end) + " " + y(own) }));
-    svg.appendChild(shape("path", { "class": "gained", d: real
-      ? trace(real.map(function (n, day) { return n === null ? null : [x(day), y(n)]; }))
-      : "M" + x(12) + " " + y(start) + "L" + x(end) + " " + y(got) }));
-    svg.appendChild(shape("path", { "class": "ends", d: "M" + x(end) + " " + y(got) + "h0" }));
-    plot.appendChild(svg);
-    function label(className, text, left, top) {
-      var tag = make("span", className, text);
-      tag.style.left = left + "%";
-      tag.style.top = top + "%";
-      tag.setAttribute("aria-hidden", "true");
-      plot.appendChild(tag);
-    }
-    label(stacked ? "tag got over" : "tag got", said[0], x(end), stacked ? Math.min(y(from), y(top)) : y(top));
-    label("tag own", said[1], x(end), y(own));
-    label("tag usual", said[2], 0, y(from));
-    box.appendChild(plot);
-    var axis = make("div", "drawing-axis");
-    axis.setAttribute("aria-hidden", "true");
-    axis.appendChild(make("span", "", "14 days before"));
-    axis.appendChild(make("span", "", days === 1 ? "The day kept" : "The last 2 days"));
-    box.appendChild(axis);
-    box.appendChild(make("p", "drawing-note", real
-      ? "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace, carried on from its count before the recent days." + (aside ? " " + aside : "")
-      : "Stars gained, added up. The file gives each window's average a day, not each day's count, so each run is a straight line."));
-    box.appendChild(make("p", "sr", said[3]));
+  {# What the summary says the repository is, in a card with an accent edge, with no heading and no repeat of the
+     headline the closed row already shows; and how it works, under its candles (#487). Every field is untrusted text a
+     model wrote from a repository's README, placed through make()/textContent alone, with no link made (P5, P6,
+     AndrewGodlewsky/RisingRepos#374). `how` splits on blank lines into paragraphs. #}
+  function card(s) {
+    var box = make("div", "brief");
+    box.appendChild(make("p", "", s.what_it_is || ""));
     return box;
   }
-
-  {# Formula 3's drawing of the same (#428), from the row's own numbers and its daily counts, over the 14 days before
-     its recent days and its two or three recent days: the line of what it gained is its real count day by day, broken
-     where a day has none, against the dashed line of its usual pace, what its score divides by. `pace` is [that pace,
-     its stars above its own trend, its recent days], and `said` its three labels, its sentence for a screen reader,
-     the note under the drawing, and its axis's two ends, all of them the build's words. Every formula 3 row carries
-     its counts, with one on the first of its recent days and one on the board day, so `real`, its counts from 14 days
-     before its recent days to the board day, holds both ends of the recent run. The dashed line ends as far under the
-     board day's count as the row's stars above its own trend, so that it starts from its count where its recent days
-     start, or from its higher count before them, above which alone its stars are new; and the shading keeps above
-     it, since only what the row gained above that line is its excess. Its tags are placed as formula 2's are. #}
-  function drawing3(pace, said, counts) {
-    var baseline = pace[0], gained = pace[1], days = pace[2], at = 14, end = at + days;
-    var real = counts.slice(16 - days);
-    var got = real[end], start = got - gained - days * baseline, own = start + days * baseline;
-    var from = start - 14 * baseline;
-    var values = real.filter(function (n) { return n !== null; }).concat([from, own]);
-    var low = Math.min.apply(null, values), high = Math.max.apply(null, values), room = 8;
-    function y(value) { return high === low ? 50 : 94 - (value - low) / (high - low) * (94 - room); }
-    var top = Math.max.apply(null, real.filter(function (n) { return n !== null; }).concat([own]));
-    var stacked = Math.abs(y(from) - y(top)) < 12;
-    if (stacked) room = 24;
-    function x(day) { return day / end * 100; }
-    var box = figureOf("drawing", "Its own pace against what it gained");
-    var plot = make("div", "drawing-plot");
-    var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-    svg.appendChild(shape("path", { "class": "mark-days", d: "M" + x(at) + " 0V100" }));
-    var recent = real.slice(at, end + 1).map(function (n, i) { return n === null ? null : [x(at + i), y(Math.max(n, start + i * baseline))]; }).filter(Boolean);
-    svg.appendChild(shape("path", { "class": "above", d: trace(recent) + "V" + y(own) + "L" + x(at) + " " + y(start) + "Z" }));
-    svg.appendChild(shape("path", { "class": "own", d: "M0 " + y(from) + "L" + x(end) + " " + y(own) }));
-    svg.appendChild(shape("path", { "class": "gained", d: trace(real.map(function (n, day) { return n === null ? null : [x(day), y(n)]; })) }));
-    svg.appendChild(shape("path", { "class": "ends", d: "M" + x(end) + " " + y(got) + "h0" }));
-    plot.appendChild(svg);
-    function label(className, text, left, top) {
-      var tag = make("span", className, text);
-      tag.style.left = left + "%";
-      tag.style.top = top + "%";
-      tag.setAttribute("aria-hidden", "true");
-      plot.appendChild(tag);
-    }
-    label(stacked ? "tag got over" : "tag got", said[0], x(end), stacked ? Math.min(y(from), y(top)) : y(top));
-    label("tag own", said[1], x(end), y(own));
-    label("tag usual", said[2], 0, y(from));
-    box.appendChild(plot);
-    var axis = make("div", "drawing-axis");
-    axis.setAttribute("aria-hidden", "true");
-    axis.appendChild(make("span", "", said[5]));
-    axis.appendChild(make("span", "", said[6]));
-    box.appendChild(axis);
-    box.appendChild(make("p", "drawing-note", said[4]));
-    box.appendChild(make("p", "sr", said[3]));
+  function how(s) {
+    var box = make("div", "how");
+    box.appendChild(make("p", "part-title", "How it works"));
+    (s.how || "").split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
     return box;
   }
-
-  {# Its total stars over the 31 days the file gives, as a line broken where a day has no count, with `words`, the
-     first and last counts at its ends and its sentence for a screen reader. The file gives `words` only where two
-     days or more have a count. Where it gives `best`, the day the line gained the most (#419): [its place among the
-     counts, its label, the sentence under the line, and, where the sentence does not name the day and its gain, what a
-     screen reader hears in its place after the line's own words], a dot stands on the line at that day's count. Its label stands in a strip of its own above the line, which the
-     line never enters, since a line can rise above its biggest day before it and fall below it after, so that no
-     side of the dot is clear on every line. The label starts at the dot's place and runs right, or, where the dot is
-     in the right half, ends there and runs left, wrapping where that side is too narrow for it, and a rule runs down
-     from its edge to the dot. #}
-  function month(counts, words, best) {
+  {# The domains and labels of the summary's groups, at the head of the column of facts: each domain once, by its
+     name, with the labels of its groups under it, in the order the summary gives them. A group is "Domain > Label", as
+     the build resolves it from taxonomy.json, or a domain alone. A summary holds three groups at most, so all show
+     (#487). #}
+  function domains(groups) {
+    var box = role(make("div", "dm"), "group");
+    box.setAttribute("aria-label", "Domains and labels");
+    box.appendChild(make("p", "dh", "Domains and labels"));
+    var lists = [];
+    groups.forEach(function (path) {
+      var at = path.indexOf(" > ");
+      var domain = at < 0 ? path : path.slice(0, at);
+      var found = lists.filter(function (list) { return list[0] === domain; })[0];
+      if (!found) {
+        box.appendChild(make("p", "dn", domain));
+        found = [domain, box.appendChild(make("ul"))];
+        lists.push(found);
+      }
+      if (at >= 0) found[1].appendChild(make("li", "", path.slice(at + 3)));
+    });
+    return box;
+  }
+  {# A day's gain as its candle's label writes it: in full under 1,000, to one place of thousands under 10,000 with a
+     nought after the point left off, and in whole thousands from there, as +1.3k or +12k, with the true minus for a
+     loss (#487). A count is parted by commas, and a gain in a reader's words is signed in full. #}
+  function short(gain) {
+    var size = Math.abs(gain), sign = gain > 0 ? "+" : gain < 0 ? "−" : "";
+    if (size < 1000) return sign + size;
+    if (size < 10000) return sign + (size / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    return sign + Math.round(size / 1000) + "k";
+  }
+  function thousands(n) { return String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function signed(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + thousands(n); }
+  {# Its stars over the last 30 days, as candles (#487): one a day, from the day before's count to that day's, in the
+     accent for a gain and the red for a loss, a flat mark for a day that gained none, and a gap where either count is
+     missing. The file holds one count a day, so a candle has no wicks. Over each candle stands that day's gain. The
+     chart is drawn at about the width it is shown at, so that its type stays the size of the page's: on a phone, where
+     a candle has about 10 px, its gains are turned on end. Three quiet rules mark the lowest count, the highest, and
+     the middle, with their counts in the right margin, and the dates of the first, the middle, and the last candle
+     stand under them. Pointing at a day shows its date, its two counts, and its gain, which a screen reader hears in a
+     list, after the chart's words and its biggest day's: `spans` names each of the 31 days, `words` are the line of
+     stars' words, and `best` its biggest day (#419). #}
+  function candles(counts, spans, words, best) {
+    var box = figureOf("candles", "Its stars over the last 30 days");
+    var days = [];
+    for (var at = 1; at < counts.length; at++) {
+      if (counts[at] !== null && counts[at - 1] !== null) days.push({ at: at, from: counts[at - 1], to: counts[at] });
+    }
+    if (!days.length || !spans) {
+      box.appendChild(make("p", "drawing-note", "Fewer than two days in a row were counted, so there are no candles to draw."));
+      return box;
+    }
+    var phone = !window.matchMedia("(min-width: 768px)").matches;
+    {# The candles start a little in from the left, so that the first day's gain, turned on end, stays inside. #}
+    var width = phone ? 340 : 760, margin = phone ? 40 : 58, inset = 6, step = (width - margin - inset) / (counts.length - 1);
+    var room = phone ? 40 : 20, bottom = 190 + room, height = bottom + 22;
     var known = counts.filter(function (n) { return n !== null; });
     var low = Math.min.apply(null, known), high = Math.max.apply(null, known);
-    function y(value) { return high === low ? 50 : 92 - (value - low) / (high - low) * 84; }
-    function x(day) { return day / 30 * 100; }
-    var box = figureOf("month-line", "Its stars over the last 30 days");
-    var plot = make("div", "month-plot");
-    var svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-    if (best) svg.appendChild(shape("path", { "class": "rule", d: "M" + x(best[0]) + " 0V" + y(counts[best[0]]) }));
-    svg.appendChild(shape("path", { "class": "stars", d: trace(counts.map(function (n, i) { return n === null ? null : [x(i), y(n)]; })) }));
-    if (best) {
-      svg.appendChild(shape("path", { "class": "best", d: "M" + x(best[0]) + " " + y(counts[best[0]]) + "h0" }));
-      var left = x(best[0]) > 50;
-      var mark = make("p", left ? "month-mark left" : "month-mark");
-      mark.style[left ? "paddingRight" : "paddingLeft"] = (left ? 100 - x(best[0]) : x(best[0])) + "%";
-      mark.setAttribute("aria-hidden", "true");
-      mark.appendChild(make("span", "", best[1]));
-      box.appendChild(mark);
-    }
+    function y(n) { return high === low ? (bottom + room) / 2 : room + 8 + (1 - (n - low) / (high - low)) * (bottom - room - 16); }
+    function x(day) { return inset + (day - 1) * step; }
+    var plot = make("div", "candles-plot");
+    var svg = shape("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
+    (high === low ? [low] : [low, (low + high) / 2, high]).forEach(function (n) {
+      svg.appendChild(shape("line", { "class": "grid", x1: 0, x2: width - margin + 4, y1: y(n), y2: y(n) }));
+      svg.appendChild(shape("text", { "class": "axis", x: width - margin + 8, y: y(n) + 4 })).textContent = thousands(Math.round(n));
+    });
+    [[1, 0, "start"], [16, x(16) + step / 2, "middle"], [counts.length - 1, width - margin, "end"]].forEach(function (end) {
+      svg.appendChild(shape("text", { "class": "axis", x: end[1], y: height - 4, "text-anchor": end[2] })).textContent = spans[end[0]].slice(4);
+    });
+    var tip = make("div", "tip");
+    tip.setAttribute("aria-hidden", "true");
+    tip.hidden = true;
+    var list = make("ul", "sr");
+    list.setAttribute("aria-label", "Its stars, day by day");
+    days.forEach(function (day) {
+      var gain = day.to - day.from;
+      var said = spans[day.at] + ": " + thousands(day.from) + " to " + thousands(day.to) + " stars, " + signed(gain);
+      var group = svg.appendChild(shape("g", { "class": "day" }));
+      var from = y(day.from), to = y(day.to), bar = Math.max(3, step * 0.62), left = x(day.at) + (step - bar) / 2;
+      var middle = left + bar / 2, top = Math.min(from, to) - 5;
+      if (gain === 0) group.appendChild(shape("line", { "class": "flat", x1: left, x2: left + bar, y1: from, y2: from }));
+      else group.appendChild(shape("rect", { "class": gain > 0 ? "up" : "down", x: left, y: Math.min(from, to), width: bar, height: Math.max(2, Math.abs(to - from)), rx: 1.5 }));
+      group.appendChild(shape("text", phone
+        ? { "class": "gl", transform: "translate(" + (middle + 3.5) + " " + top + ") rotate(-90)" }
+        : { "class": "gl", x: middle, y: top, "text-anchor": "middle" })).textContent = short(gain);
+      var hit = group.appendChild(shape("rect", { "class": "hit", x: x(day.at), y: 0, width: step, height: bottom }));
+      hit.addEventListener("mouseenter", function () {
+        var share = (x(day.at) + step / 2) / width * 100;
+        tip.textContent = said;
+        tip.style.left = share + "%";
+        tip.className = "tip" + (share > 66 ? " end" : share < 33 ? " start" : "");
+        tip.hidden = false;
+        group.classList.add("hot");
+      });
+      hit.addEventListener("mouseleave", function () { tip.hidden = true; group.classList.remove("hot"); });
+      list.appendChild(make("li", "", said));
+    });
     plot.appendChild(svg);
+    plot.appendChild(tip);
     box.appendChild(plot);
-    var axis = make("div", "run-axis");
-    axis.setAttribute("aria-hidden", "true");
-    axis.appendChild(make("span", "", words[0]));
-    axis.appendChild(make("span", "", words[1]));
-    box.appendChild(axis);
     if (best) {
       var note = make("p", "drawing-note", best[2]);
       note.setAttribute("aria-hidden", "true");
       box.appendChild(note);
     }
-    box.appendChild(make("p", "sr", best ? words[2] + " " + (best[3] || best[2]) : words[2]));
+    if (words) box.appendChild(make("p", "sr", best ? words[2] + " " + (best[3] || best[2]) : words[2]));
+    box.appendChild(list);
     return box;
   }
 
@@ -380,24 +278,24 @@
       return "/days/" + day + "/" + (NAME.test(name) ? "?open=" + name : "");
     }
 
-    {# Its facts, each a term and its value, and a loss's class. #}
+    {# What it is, its candles, how it works, and its activity, down the left; the domains and labels of its summary
+       and its facts, each a term and its value, and a loss's class, in a column on the right (#487). #}
+    var left = make("div", "lt"), side = make("div", "side");
+    opened.appendChild(left);
+    opened.appendChild(side);
+    if (summary) left.appendChild(card(summary));
+    if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
+    if (summary) left.appendChild(how(summary));
+    if (data.activity && "act" in entry) left.appendChild(activity(entry.act, entry.act_said, data.activity));
+    if (summary && summary.groups && summary.groups.length) side.appendChild(domains(summary.groups));
     var facts = make("dl", "fa");
-    opened.appendChild(facts);
+    side.appendChild(facts);
     entry.facts.forEach(function (fact) {
       var pair = make("div");
       pair.appendChild(make("dt", "", fact[0]));
       pair.appendChild(make("dd", fact[2], fact[1]));
       facts.appendChild(pair);
     });
-
-    {# Each row is drawn as the formula that ranked its board draws it, which the file names (#428). #}
-    if (entry.pace) opened.insertBefore((data.formula === 3 ? drawing3 : drawing)(entry.pace, entry.said, entry.stars), facts);
-    if (entry.month) {
-      opened.classList.add("m");
-      opened.appendChild(month(entry.stars, entry.month, entry.best));
-    }
-    if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
-    if (summary) opened.appendChild(brief(summary));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers.
@@ -515,7 +413,6 @@
       }
     }
     opened.appendChild(wrap);
-    if (NAME.test(row.name)) opened.appendChild(readmeCard(row.name));
   }
   {# A row the reader opened is brought into view once it has opened, in the list and the cards alike (#357): its top
      comes to rest 16 px under what stays stuck at the top of the window, the day bar and, in the list from 768 px up,

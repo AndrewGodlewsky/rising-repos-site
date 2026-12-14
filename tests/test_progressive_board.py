@@ -186,11 +186,9 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertTrue(any(f"/{summary_bucket_path(rank60_bucket)}" in u for u in fetched))
             row60.locator("summary").first.click()
             row60.locator(".op .brief").wait_for()
-            self.assertIn("Rank 60 summary headline.", row60.locator(".op .brief-head").text_content())
-            self.assertEqual(
-                row60.locator(".op .brief-tags li").all_text_contents(),
-                ["API Tools > API Clients"],
-            )
+            self.assertEqual(row60.locator(".op .brief").text_content(), "Explains what rank 60 does.")
+            self.assertEqual(row60.locator(".op .dm .dn").all_text_contents(), ["API Tools"])
+            self.assertEqual(row60.locator(".op .dm li").all_text_contents(), ["API Clients"])
             page.close()
 
             # 5. Filtered deep link holds #none-shown and #shown steady while more-rows.json is in flight,

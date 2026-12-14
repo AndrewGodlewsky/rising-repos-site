@@ -12,9 +12,9 @@
    a card of 280 px, and the days of what it gained go on a line of their own under the figure in every card, so
    that the lines of figures of a line of cards stand level (#477). An opened card takes the whole
    width of the grid, and its edge is in the accent, as its chevron is. What it opens fills the card's inside, as its
-   line of figures and the rule above them do, and drops the cap of 960 px that an opened row's detail keeps in the
-   list, where it lies under the Repository column: at a 1440 px window the cap left it 159 px short of the card's
-   right edge. Its facts keep their 280 px, so its drawings take the room it gains (#386). The rules reach the
+   line of figures and the rule above them do (#386), as an opened row's detail in the list fills the row from under
+   the Repository column to its right edge since it dropped its cap of 960 px (#487). Its facts keep their 280 px, so
+   its candles take the room it gains. The rules reach the
    board's own headings, body, and rows as the table's children, so that the table of the boards it was on, which
    an opened card holds, is laid out as in the list (#266). These rules are only on a board with rows, which alone
    carries the switch. #}
@@ -32,7 +32,6 @@
 {% endif %}
 :root[data-layout=cards] .chart.clickable > tbody > tr:hover { background: var(--surface); box-shadow: none; border-color: var(--line-strong); }
 :root[data-layout=cards] .chart > tbody > tr:has(details[open]) { grid-column: 1 / -1; background: var(--surface); border-color: var(--accent); }
-:root[data-layout=cards] .op { max-width: none; }
 :root[data-layout=cards] td.rk { justify-self: start; min-width: 0; padding: 1px 6px 0; border-radius: 6px; background: var(--raised); font-size: 13px; text-align: left; }
 :root[data-layout=cards] td.rk::before { content: "#"; content: "#" / ""; }
 :root[data-layout=cards] td.rk.podium { justify-self: start; background: var(--accent); }

@@ -1171,8 +1171,6 @@ class TheSigns(BuildTest):
         # agent copy of the board, which still does, writes the falling one with the true minus.
         self.assertIn("Usual \N{MINUS SIGN}0.02 a day", (self.out / "days" / NEWEST / "board.md").read_text("utf-8"))
         self.assertIn("\N{MINUS SIGN}600", shown)
-        own = [entry["said"][1] for entry in histories[0]["rows"]]
-        self.assertEqual([own[0], own[rows.index(falling)]], ["At its own pace: 0", "At its own pace: 0"])
 
 
 class TheBands(BuildTest):
