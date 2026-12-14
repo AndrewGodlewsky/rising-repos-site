@@ -7,6 +7,7 @@ buckets referenced from `history.json`, and safe plain-text rendering in opened 
 (P5, P6, P15).
 """
 
+import re
 import shutil
 import tempfile
 import unittest
@@ -17,11 +18,23 @@ from helpers import BuildTest, read_json, write_json
 
 import sitebuild
 from sitebuild import board_day_page, summary_bucket_path
-from sitebuild.contract import DataError
+from sitebuild.contract import DataError, summaries
 from sitework.layout import chrome, published, served
 
 NEWEST = "2026-11-09"
+SPOON = 1300192
+"""octocat/Spoon-Knife's id, a row of the example with a summary of two groups."""
 PHONE, DESKTOP = 390, 1440
+
+
+SUMMARISED = re.compile(r'<td class=de role=cell dir=auto data-d=(?:"([^"]*)"|([^\s">]+))>[^<]*</td>')
+"""The line under the name of a row whose summary's headline stands in place of its own description, which the line
+keeps in its data-d (#487)."""
+
+
+def unsummarised(html: str) -> str:
+    """A page as it is without summaries: each row's line its own description, as the line's data-d holds it."""
+    return SUMMARISED.sub(lambda line: f"<td class=de role=cell dir=auto>{line[1] or line[2]}</td>", html)
 
 
 class TheSummaryContract(BuildTest):
@@ -54,7 +67,9 @@ class TheSummaryContract(BuildTest):
 
     def test_a_site_without_summaries_builds_unchanged_and_omits_summary_from_history(self):
         """P18: a site with summaries writes bucketed /summaries/<hex>.json files and slim `br` references in
-        history.json; removing summaries/ and its schemas builds identical HTML pages with no `br` key or buckets."""
+        history.json; removing summaries/ and its schemas builds the same HTML pages but for the line under a
+        summarised row's name, which is then its own description (#487), with no `br` key or buckets."""
+        headlines = {summary["headline"] for summary in summaries(self.data).values()}
         with_pages = {path: page.html for path, page in self.build_pages().items()}
         with_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertTrue(any("br" in entry for entry in with_history["rows"]))
@@ -65,6 +80,8 @@ class TheSummaryContract(BuildTest):
         self.taxonomy_schema.unlink()
         self.summaries_schema.unlink()
         without_pages = {path: page.html for path, page in self.build_pages().items()}
+        self.assertTrue(any(headline in html for html in with_pages.values() for headline in headlines))
+        with_pages = {path: unsummarised(html) for path, html in with_pages.items()}
         without_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertEqual(without_pages, with_pages)
         self.assertTrue(all("br" not in entry and "summary" not in entry for entry in without_history["rows"]))
@@ -140,6 +157,30 @@ class TheSummaryContract(BuildTest):
         self.assertBuildFails(str(self.taxonomy_file), "sorted")
         self.taxonomy_file.write_bytes(tax_original)
 
+    def test_a_summary_may_give_its_readmes_language_or_null_and_only_a_given_one_is_kept(self):
+        """#487: RisingRepos records the language a README is written in as `readme_language`, and the site takes it
+        before RisingRepos publishes it, as an optional field that may be null, so that the file is not refused
+        (RisingRepos#416). A given language reaches the summary; a null or a missing one leaves no key; a value that is
+        not a string fails the build and names the file."""
+        shard = read_json(self.shard_file)
+        first, second = shard["summaries"][0], shard["summaries"][1]
+        first["readme_language"] = "English"
+        second["readme_language"] = None
+        write_json(self.shard_file, shard)
+        rows = read_json(self.board_file())["rows"]
+        history = self.history()
+        by_id = {row["github_id"]: entry for row, entry in zip(rows, history["rows"], strict=True)}
+        self.assertEqual(self.summary_for(by_id[first["github_id"]])["readme_language"], "English")
+        self.assertNotIn("readme_language", self.summary_for(by_id[second["github_id"]]))
+        missing = [item for item in shard["summaries"][2:] if item["github_id"] in by_id]
+        self.assertTrue(missing)
+        self.assertNotIn("readme_language", self.summary_for(by_id[missing[0]["github_id"]]))
+
+        first["readme_language"] = 3
+        write_json(self.shard_file, shard)
+        shutil.rmtree(self.out)
+        self.assertBuildFails(str(self.shard_file))
+
     def test_duplicate_github_id_across_monthly_shards_fails_the_build(self):
         """A repository may appear in only one monthly summary shard."""
         shard = read_json(self.shard_file)
@@ -176,68 +217,104 @@ class OpenedRowSummaries(BuildTest):
         row.locator(".op table").wait_for()
         return row
 
-    def test_opened_rows_render_summary_groups_plain_text_markup_and_omit_none_fit_or_missing(self):
-        """Verifies plain-text rendering of untrusted summary HTML, resolved group pills, none_fit omission,
-        absent-summary omission, and zero horizontal overflow on phone (390 px) and desktop (1440 px)."""
-        # Mutate the copied fixture's Spoon-Knife `how` into two paragraphs so browser checks cover `\n\n` splitting.
-        shard = read_json(self.data / "summaries" / "months" / "2026-11" / "summaries.json")
-        shard["summaries"][0]["how"] = (
+    def open_board(self, browser, site: str, width: int):
+        page = browser.new_page(viewport={"width": width, "height": 900})
+        page.clock.set_fixed_time(published(self.out))
+        page.goto(site, wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def test_an_opened_row_shows_what_it_is_in_a_card_then_its_stars_then_how_it_works_then_its_activity(self):
+        """#487: an opened row starts with what its summary says it is, in a card with no heading and no repeat of
+        the headline its closed row already shows, then its candles, then how it works, then its activity, all as
+        text alone, however the model's words came from a README's markup (P5, P6), and with no page scrolling
+        sideways at either width (P15)."""
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        (spoon,) = [item for item in shard["summaries"] if item["github_id"] == SPOON]
+        spoon["how"] = (
             "Fork the repository on GitHub and clone it locally.\n\nMake a small edit and open a pull request."
         )
-        write_json(self.data / "summaries" / "months" / "2026-11" / "summaries.json", shard)
+        write_json(shard_path, shard)
         self.build_pages()
         with served(self.out) as site, chrome() as browser:
             for width in (PHONE, DESKTOP):
                 with self.subTest(width=width):
-                    page = browser.new_page(viewport={"width": width, "height": 900})
-                    page.clock.set_fixed_time(published(self.out))
-                    page.goto(site, wait_until="load")
-                    page.evaluate("document.fonts.ready.then(() => true)")
-
-                    # 1. Row with summary, multi-paragraph `how`, and two canonical groups.
-                    spoon = self.open_row_named(page, "octocat/Spoon-Knife")
-                    brief = spoon.locator(".op .brief")
-                    self.assertEqual(brief.count(), 1)
-                    self.assertEqual(brief.locator(".part-title").all_text_contents(), ["Summary", "How it works"])
-                    self.assertIn(
-                        "practising fork and pull-request workflows", brief.locator(".brief-head").text_content()
-                    )
-                    paragraphs = brief.locator("p:not(.part-title):not(.brief-head)").all_text_contents()
-                    self.assertEqual(len(paragraphs), 3)
-                    self.assertIn("trying out GitHub forks, branches, and pull requests", paragraphs[0])
-                    self.assertEqual(paragraphs[1], "Fork the repository on GitHub and clone it locally.")
-                    self.assertEqual(paragraphs[2], "Make a small edit and open a pull request.")
+                    page = self.open_board(browser, site, width)
+                    row = self.open_row_named(page, "octocat/Spoon-Knife")
+                    parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
+                    self.assertEqual(parts, ["brief", "candles", "how", "activity"])
+                    self.assertEqual(row.locator(".op .brief").inner_text().strip(), spoon["what_it_is"])
                     self.assertEqual(
-                        brief.locator(".brief-tags li").all_text_contents(),
-                        ["Git Tools > Git TUIs", "Education > Coding Tutorials"],
+                        row.locator(".op .how p").all_inner_texts(),
+                        [
+                            "How it works",
+                            "Fork the repository on GitHub and clone it locally.",
+                            "Make a small edit and open a pull request.",
+                        ],
                     )
-                    self.assertEqual(brief.locator("a").count(), 0)
-
-                    # 2. Row with hostile HTML/JS markup in headline, what_it_is, and how renders verbatim as text.
+                    self.assertNotIn(spoon["headline"], row.locator(".op").inner_text())
                     markup = self.open_row_named(page, "rising-repos-example/markup-in-description")
-                    m_brief = markup.locator(".op .brief")
-                    self.assertEqual(m_brief.locator(".part-title").all_text_contents(), ["Summary", "How it works"])
-                    self.assertIn('<script>alert("rr")</script>', m_brief.locator(".brief-head").text_content())
-                    self.assertIn("<img src=x onerror=alert(1)>", m_brief.text_content())
-                    self.assertIn('<script>alert("how")</script>', m_brief.text_content())
-                    self.assertEqual(m_brief.locator("script, img, b, a").count(), 0)
-
-                    # 3. Row with none_fit renders UTF-8 summary and omits group list completely.
-                    utf8 = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
-                    u_brief = utf8.locator(".op .brief")
-                    self.assertIn("日本語", u_brief.locator(".brief-head").text_content())
-                    self.assertIn("Build from source with Cargo", u_brief.text_content())
-                    self.assertEqual(u_brief.locator(".brief-tags").count(), 0)
-                    self.assertEqual(u_brief.locator("ul, li").count(), 0)
-
-                    # 4. Row with no summary renders no .brief section.
-                    plain = self.open_row_named(page, "octocat/Hello-World")
-                    self.assertEqual(plain.locator(".op .brief").count(), 0)
-
-                    # 5. No horizontal overflow at this viewport width.
+                    self.assertIn("<img src=x onerror=alert(1)>", markup.locator(".op .brief").text_content())
+                    self.assertIn('<script>alert("how")</script>', markup.locator(".op .how").text_content())
+                    self.assertEqual(markup.locator(".op .lt").locator("script, img, b, a").count(), 0)
                     wider = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
                     self.assertFalse(wider, f"page overflowed horizontally at {width} px")
                     page.close()
+
+    def test_the_facts_start_with_each_domain_once_and_its_labels_under_it(self):
+        """#487: the domains and labels of a summary's groups head the column of facts, each domain once, by its
+        name, with the labels of its groups under it, in the order the summary gives them."""
+        taxonomy = read_json(self.data / "summaries" / "taxonomy.json")
+        git = [group for group in taxonomy["groups"] if group["domain"] == "git-tools"][:2]
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        (spoon,) = [item for item in shard["summaries"] if item["github_id"] == SPOON]
+        spoon["groups"] = [git[0]["id"], "education/coding-tutorials", git[1]["id"]]
+        write_json(shard_path, shard)
+        self.build_pages()
+        with served(self.out) as site, chrome() as browser:
+            page = self.open_board(browser, site, DESKTOP)
+            row = self.open_row_named(page, "octocat/Spoon-Knife")
+            domains = row.locator(".op .side .dm")
+            self.assertEqual(domains.get_attribute("aria-label"), "Domains and labels")
+            self.assertEqual(domains.locator("p.dh").inner_text(), "Domains and labels")
+            self.assertEqual(domains.locator("p.dn").all_inner_texts(), ["Git Tools", "Education"])
+            self.assertEqual(
+                domains.locator("ul").evaluate_all(
+                    "lists => lists.map(list => [...list.children].map(i => i.innerText))"
+                ),
+                [[git[0]["name"], git[1]["name"]], ["Coding Tutorials"]],
+            )
+            side = row.locator(".op .side > *").evaluate_all("parts => parts.map(part => part.className)")
+            self.assertEqual(side, ["dm", "fa"])
+            plain = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
+            self.assertEqual(plain.locator(".op .dm").count(), 0)
+            page.close()
+
+    def test_a_row_without_a_summary_shows_no_card_no_how_and_no_domains(self):
+        self.build_pages()
+        with served(self.out) as site, chrome() as browser:
+            page = self.open_board(browser, site, DESKTOP)
+            row = self.open_row_named(page, "octocat/Hello-World")
+            parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
+            self.assertEqual(parts, ["candles", "activity"])
+            self.assertEqual(row.locator(".op .dm").count(), 0)
+            self.assertTrue(row.locator(".op .fa").is_visible())
+            page.close()
+
+    def test_a_row_whose_summary_cannot_be_had_still_draws_its_candles_facts_and_activity(self):
+        self.build_pages()
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": DESKTOP, "height": 900})
+            page.clock.set_fixed_time(published(self.out))
+            page.route("**/summaries/*.json", lambda route: route.fulfill(status=404, body="gone"))
+            page.goto(site, wait_until="load")
+            row = self.open_row_named(page, "octocat/Spoon-Knife")
+            parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
+            self.assertEqual(parts, ["candles", "activity"])
+            self.assertTrue(row.locator(".op .fa").is_visible())
+            page.close()
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from helpers import BuildTest, Element, Page, read_json, shipped, write_json
 
 from sitebuild import BASELINE, BOARD, LANGUAGES, TEMPLATES, board_day_page, licence_label
+from sitebuild.contract import summaries
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
 SCRIPT_PARTS = ("theme.js", "old-board.js", "filters.js")
@@ -78,13 +79,22 @@ class OwnerWrittenText(BuildTest):
         self.rows = read_json(self.board_file())["rows"]
         (self.markup,) = [row for row in self.rows if row["full_name"] == MARKUP_ROW]
         self.page = self.build_pages()[BOARD]
+        self.summaries = summaries(self.data)
+
+    def cell(self, name: str) -> Element:
+        """The cell of the line under the name of the row named `name`."""
+        (row,) = [element for element in self.page.rows() if name in element.text()]
+        (cell,) = [cell for cell in row.all("td") if "de" in cell.classes()]
+        return cell
 
     def test_markup_in_a_description_appears_as_text(self):
-        """The description holds a script element and a <b>. Neither becomes one: the description's cell holds text
-        alone, and the page's only script is the site's own, whose text is that of the templates it comes from."""
-        (row,) = [element for element in self.page.rows() if MARKUP_ROW in element.text()]
-        (cell,) = [cell for cell in row.all("td") if "de" in cell.classes()]
-        self.assertEqual(cell.text(), self.markup["description"])
+        """The description holds a script element and a <b>, and so does its summary's headline, which a model wrote
+        from the owner's README and which the row shows in its place (#487). Neither becomes one: the cell holds the
+        headline as text alone, the description stays one attribute value, which the search reads, and the page's only
+        script is the site's own, whose text is that of the templates it comes from."""
+        cell = self.cell(MARKUP_ROW)
+        self.assertEqual(cell.text(), self.summaries[self.markup["github_id"]]["headline"])
+        self.assertEqual(cell.attrs["data-d"], self.markup["description"])
         self.assertEqual(cell.all(), [])
         (script,) = self.page.all("script")
         expected = "".join(shipped(part) for part in SCRIPT_PARTS)
@@ -99,12 +109,17 @@ class OwnerWrittenText(BuildTest):
         self.assertEqual(
             [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))], expected
         )
-        values = [value for element in self.page.all() for value in element.attrs.values() if value]
+        # A row's own description, which holds a javascript: address as text, stands in its line's data-d for the
+        # search to read, as text and never as an address, where its summary's headline took its place (#487).
+        values = [
+            value for element in self.page.all() for name, value in element.attrs.items() if value and name != "data-d"
+        ]
         self.assertEqual([value for value in values if "javascript:" in value.lower()], [])
 
     def test_text_beyond_ascii_is_shown_as_the_file_has_it(self):
         (row,) = [row for row in self.rows if row["full_name"] == "rising-repos-example/text-beyond-ascii"]
-        self.assertIn(row["description"], self.page.body_text())
+        self.assertIn(self.summaries[row["github_id"]]["headline"], self.page.body_text())
+        self.assertEqual(self.cell(row["full_name"]).attrs["data-d"], row["description"])
 
 
 class OwnerWrittenLanguage(BuildTest):
@@ -160,7 +175,6 @@ class TheHistoryFile(BuildTest):
                 "figure",
                 "li",
                 "p",
-                "pre",
                 "span",
                 "summary",
                 "table",

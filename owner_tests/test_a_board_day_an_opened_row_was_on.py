@@ -5,7 +5,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import REASON, Scenario, boards_it_was_on, heading, open_row, rows_that_open, the_day
+from owner_tests.scenario import Scenario, boards_it_was_on, heading, open_row, opened_rows, rows_that_open, the_day
 
 
 class TheBoardDay(Scenario):
@@ -32,7 +32,7 @@ class TheBoardDay(Scenario):
         rank = earlier.get_by_role("cell").first.inner_text().strip()
         earlier.get_by_role("rowheader").get_by_role("link").click()
         expect(heading(page)).to_have_text(re.compile(rf"\b{the_day(day).day} {day.split()[1][:3]}"))
-        opened = rows_that_open(page).filter(has=page.get_by_text(REASON).filter(visible=True))
+        opened = opened_rows(page)
         expect(opened).to_have_count(1)
         expect(opened.get_by_role("cell").first).to_have_text(rank)
         expect(opened).to_be_in_viewport()

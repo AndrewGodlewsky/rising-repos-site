@@ -6,7 +6,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.6 var(--sans); }
 p, h1, h2, h3, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 

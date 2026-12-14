@@ -104,11 +104,13 @@ class TheCalendar(BuildTest):
         figure.wait_for()
         return page, figure, words
 
-    def test_it_draws_thirty_days_after_the_star_line_shaded_by_level_from_the_first_days_weekday(self):
+    def test_it_draws_thirty_days_after_how_it_works_shaded_by_level_from_the_first_days_weekday(self):
+        """It stands last of the opened row's parts down its left: after what it is, its candles, and how it works,
+        the first row's summary giving the example's row all three (#487)."""
         _, figure, words = self.opened(BUSY, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["caption"], words["title"])
-        self.assertIn("month-line", seen["after"])
+        self.assertEqual(seen["after"], "how")
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual(seen["blanks"], words["first"])
         self.assertEqual(seen["key"], words["legends"][0] + " " + words["key"])

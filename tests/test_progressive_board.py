@@ -82,6 +82,14 @@ class ProgressiveBoardLoading(BuildTest):
         write_json(shard_path, shard)
         self.build_pages()
 
+    def test_the_continuation_pages_rows_offer_nothing_to_open(self):
+        """#487: an opened row is drawn by the board's script, which the continuation page does not run, so its rows
+        hold no disclosure, and each keeps an empty cell under the heading of one."""
+        self.build_split_board()
+        html = (self.out / board_day_more_page(NEWEST)).read_text(encoding="utf-8")
+        self.assertNotIn("<details", html)
+        self.assertEqual(html.count("<td class=wy role=cell></td>"), TAIL_COUNT - INITIAL_ROWS)
+
     def test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page(self):
         self.build_split_board()
         more_page = self.out / board_day_more_page(NEWEST)
@@ -166,7 +174,10 @@ class ProgressiveBoardLoading(BuildTest):
             page.locator("table.chart > tbody > tr").nth(TAIL_COUNT - 1).wait_for()
             self.assertEqual(page.locator("table.chart > tbody > tr").count(), TAIL_COUNT)
             row60 = page.locator("table.chart > tbody > tr").nth(59)
-            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").text_content())
+            # Its summary's headline stands in its line, and its own description, which holds markup, in the line's
+            # data-d, as text, for the search (#487).
+            self.assertEqual(row60.locator("td.de").text_content(), "Rank 60 summary headline.")
+            self.assertIn('<script>alert("xss")</script>', row60.locator("td.de").get_attribute("data-d"))
             self.assertEqual(row60.locator("td.de script, td.de img").count(), 0)
 
             # 4. Dwelling over rank 60 prefetches lean history.json and its /summaries/<bucket>.json before click.
@@ -175,11 +186,9 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertTrue(any(f"/{summary_bucket_path(rank60_bucket)}" in u for u in fetched))
             row60.locator("summary").first.click()
             row60.locator(".op .brief").wait_for()
-            self.assertIn("Rank 60 summary headline.", row60.locator(".op .brief-head").text_content())
-            self.assertEqual(
-                row60.locator(".op .brief-tags li").all_text_contents(),
-                ["API Tools > API Clients"],
-            )
+            self.assertEqual(row60.locator(".op .brief").text_content(), "Explains what rank 60 does.")
+            self.assertEqual(row60.locator(".op .dm .dn").all_text_contents(), ["API Tools"])
+            self.assertEqual(row60.locator(".op .dm li").all_text_contents(), ["API Clients"])
             page.close()
 
             # 5. Filtered deep link holds #none-shown and #shown steady while more-rows.json is in flight,

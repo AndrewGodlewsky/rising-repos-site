@@ -153,7 +153,7 @@ def colour(written: str) -> str:
 
 def cells(line: Element) -> dict[str, Element]:
     """A row's cells, in order, each by the first of its classes, which names its column: rk its rank, re its
-    repository, de its description, wy why it is on the board, gr its growth, mo its stars over the last 30 days, and
+    repository, de the line under its name, wy its chevron, gr its growth, mo its stars over the last 30 days, and
     st its stars."""
     return {cell.classes()[0]: cell for cell in line.children if isinstance(cell, Element)}
 
@@ -172,11 +172,6 @@ class Row(NamedTuple):
     @property
     def name(self) -> str:
         return self.filed["full_name"]
-
-    def reason(self) -> str:
-        """The row's line: why it is on the board, in words."""
-        (line,) = [p for p in self.cells["wy"].all("p") if "ln" in p.classes()]
-        return line.text()
 
     def paces(self) -> tuple[str, str]:
         """The row's usual pace and its recent pace, as its agent copy writes them. Its own cell wrote them until its
@@ -478,7 +473,8 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each(self):
         """A description is compared as a reader sees it, its runs of white space as one, and its cell holds text
-        alone: an owner's markup makes no element."""
+        alone: an owner's markup makes no element. The line is the summary's headline where the repository has one,
+        and its own description where it has none (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 shown = [
@@ -496,7 +492,13 @@ class EveryPublishedBoard(unittest.TestCase):
                     (
                         str(row["rank"]),
                         [(GITHUB + row["full_name"], row["full_name"])],
-                        " ".join((row["description"] or "No description").split()),
+                        " ".join(
+                            (
+                                self.summaries.get(row["github_id"], {}).get("headline")
+                                or row["description"]
+                                or "No description"
+                            ).split()
+                        ),
                         [],
                         row["language"],
                         f"{row['stars']:,}",
@@ -506,13 +508,16 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual(shown, filed)
 
     def test_each_row_has_a_cell_under_every_heading_of_its_board_and_no_cell_the_site_fills_is_empty(self):
-        """The description's cell is its owner's to fill, and the test above compares it with the file."""
+        """The description's cell is its owner's to fill, and the test above compares it with the file. A row of the
+        continuation page leaves its cell under the heading of the disclosure empty, since that page runs no script to
+        draw what a row would open on (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 headings = [heading.classes()[0] for heading in self.pages[path].one("thead").all("th")]
                 faults = []
-                for row in self.rows(path, board):
-                    empty = [name for name, cell in row.cells.items() if name != "de" and not cell.text()]
+                for place, row in enumerate(self.rows(path, board)):
+                    left = ("de", "wy") if place >= INITIAL_ROWS else ("de",)
+                    empty = [name for name, cell in row.cells.items() if name not in left and not cell.text()]
                     if list(row.cells) != headings or empty:
                         faults.append((row.name, list(row.cells), empty))
                 self.assertEqual(faults, [])
@@ -545,31 +550,26 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((row.name, wrong))
                 self.assertEqual(faults, [])
 
-    def test_each_rows_line_and_its_opened_view_give_the_same_gain_and_the_same_multiple_or_none(self):
-        """The line's first half is the label of the opened row's drawing. Its multiple is the one among the row's
-        facts and in its table of boards, and where the line gives none, neither does, and the sum behind the line
-        writes the score out instead."""
+    def test_each_rows_multiple_is_the_same_on_its_closed_row_among_its_facts_and_in_its_table_or_none_in_each(self):
+        """The multiple a closed row carries, in its cell of its stars over 30 days, is the one among the opened row's
+        facts and in its table of boards, and where one gives none, none does. The line of the opened row's reason held
+        this until the redesign took it out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    line, opened = row.reason(), row.opened
-                    places = (line, told(opened)["Multiple"], opened["on"][-1][5])
+                    opened = row.opened
+                    places = (row.cells["mo"].attrs.get("data-m") or "", told(opened)["Multiple"], opened["on"][-1][5])
                     multiples = {found.group() if (found := MULTIPLE.search(place)) else None for place in places}
-                    agree = (
-                        line.partition(" · ")[0] == opened["said"][0]
-                        and len(multiples) == 1
-                        and opened["sum"].startswith("Score ") == (multiples == {None})
-                    )
-                    if not agree:
-                        faults.append((row.name, line, opened["said"][0], places[1:], opened["sum"]))
+                    if len(multiples) != 1:
+                        faults.append((row.name, places))
                 self.assertEqual(faults, [])
 
     def test_each_row_states_only_the_rules_and_figures_of_the_formula_that_ranked_its_board(self):
         """#428: a board that formula 3 ranked gives each row's pace for size and the forks it gained among its facts,
-        as its file gives them, says a row was held to the pace expected of its size alone exactly where its star
-        history has no count in the 14 days before its recent days, and states no rule of formula 2. A board that
-        formula 2 ranked says nothing of formula 3's. site-data/ holds one formula's boards, or both while a publish
+        as its file gives them, and states no rule of formula 2. A board that formula 2 ranked says nothing of formula
+        3's. The sum behind a row's reason said where a row was held to the pace expected of its size alone, until the
+        redesign took it out (#487). site-data/ holds one formula's boards, or both while a publish
         of every board day with formula 3 is under way."""
         formula_2_words = ("floor", "losing stars", "left out", "12 days", "counts as 1")
         formula_3_words = ("new stars", "expected of a repository of its size", "Pace for size", "Forks gained")
@@ -579,29 +579,25 @@ class EveryPublishedBoard(unittest.TestCase):
                 continue
             three = board.get("formula_version", 2) >= 3
             for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                words = " ".join([entry["sum"], *entry["said"], *(fact[0] for fact in entry["facts"])])
+                words = " ".join(fact[0] for fact in entry["facts"])
                 if not three:
                     if any(word in words for word in formula_3_words):
                         faults.append((board["board_day"], row["full_name"], words))
                     continue
-                facts, start = told(entry), 30 - row["recent_days"]
-                alone = all(count is None for count in row["star_history"][start - 14 : start])
+                facts = told(entry)
                 right = (
                     abs(number(facts["Pace for size"]) - row["pace_for_size"]) <= 0.0005 + 1e-12
                     and facts["Forks gained"] == f"{row['recent_forks']:,} in {row['recent_days']} days"
-                    and ("It has no count in the 14 days before" in entry["sum"]) == alone
                     and not any(word in words for word in formula_2_words)
                 )
                 if not right:
-                    faults.append((board["board_day"], row["full_name"], entry["sum"], entry["facts"][:4]))
+                    faults.append((board["board_day"], row["full_name"], entry["facts"][:4]))
         self.assertEqual(faults, [])
 
-    def test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_view(self):
-        """The usual pace is in the row's agent copy, in the label and the sentence of its opened drawing, where the
-        drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without its
-        minus. The recent pace is in the agent copy and in the opened row's table of boards, which signs it. A board
-        that formula 2 ranked words its drawing's sentence one way and one that formula 3 ranked another, so either
-        holds (#428). The row's own cell gave both until its stars over 30 days took its place (#477)."""
+    def test_each_row_writes_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_table(self):
+        """The recent pace is in the agent copy and in the opened row's table of boards, which signs it. The row's own
+        cell gave it until its stars over 30 days took its place (#477), and the opened drawing and the sum behind the
+        row's reason gave its usual pace, which the agent copy still gives, until the redesign took both out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
@@ -609,17 +605,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not PACES.fullmatch(row.copied["pace"] or ""):
                         faults.append((row.name, row.copied["pace"]))
                         continue
-                    (usual, recent), opened = row.paces(), row.opened
-                    sentence = (f"its usual pace was {usual} stars a day", f"Its usual pace is {usual} stars a day")
-                    agree = (
-                        opened["said"][2] == f"Usual pace, {usual} a day"
-                        and any(words in opened["said"][3] for words in sentence)
-                        and opened["pace"][0] == number(usual)
-                        and f" {usual.removeprefix(MINUS)} a day" in opened["sum"]
-                        and opened["on"][-1][3].removeprefix("+") == recent
-                    )
-                    if not agree:
-                        faults.append((row.name, usual, recent, opened["said"], opened["sum"], opened["on"][-1]))
+                    _, recent = row.paces()
+                    if row.opened["on"][-1][3].removeprefix("+") != recent:
+                        faults.append((row.name, recent, row.opened["on"][-1]))
                 self.assertEqual(faults, [])
 
     def test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them(self):
@@ -650,40 +638,6 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not right:
                         faults.append((row.name, said, under, paths, row.copied["last_30_days"]))
                 self.assertEqual(faults[:5], [])
-
-    def test_a_one_day_row_names_the_loss_set_aside_the_day_before_exactly_when_its_counts_show_one(self):
-        """#267: a row whose ranking kept one recent day, the board day, whose step is its gain where the step of
-        the day before is not, had that day before set aside, and the note under its drawing names the loss its
-        counts show then. No other row names one. The published boards hold such rows, among them
-        deeplethe/sandstorm on 27 November 2026. Only formula 2 set a day aside, so a board that formula 3 ranked holds
-        none, and its drawing's words go on past the fourth with its note and its axis instead (#428)."""
-        faults, named = [], 0
-        formula_2 = [board for board in self.boards if board.get("formula_version", 2) < 3]
-        for board in formula_2:
-            if not board["rows"]:
-                continue
-            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                if "said" not in entry:
-                    continue
-                counts = row.get("star_history")
-                kept = row["recent_days"] == 1 and counts and counts[30] - counts[29] == row["recent_stars"]
-                lost = counts[28] - counts[29] if kept and counts[29] - counts[28] != row["recent_stars"] else None
-                said = [
-                    int(found.group(1).replace(",", "")) if (found := SET_ASIDE.fullmatch(clause)) else clause
-                    for clause in entry["said"][4:]
-                ]
-                if said != ([] if lost is None else [lost]):
-                    faults.append((board["board_day"], row["full_name"], counts and counts[28:], entry["said"][4:]))
-                named += lost is not None
-        self.assertEqual(faults, [])
-        if formula_2:
-            self.assertGreater(named, 0)
-        for board in self.boards:
-            entries = self.histories[board["board_day"]]["rows"] if board["rows"] else []
-            for row, entry in zip(board["rows"], entries, strict=True):
-                if board not in formula_2 and any(SET_ASIDE.fullmatch(clause) for clause in entry["said"]):
-                    faults.append((board["board_day"], row["full_name"], entry["said"]))
-        self.assertEqual(faults, [])
 
     def test_each_opened_rows_biggest_day_is_its_largest_gain_between_two_counted_days(self):
         """#419: the day an opened row's 30-day line gained the most stars, where it gained any, counting a day's
@@ -779,7 +733,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 row.cells["rk"].text(),
                 [GITHUB + row.name],
                 row.paces()[0],
-                found.group() if (found := MULTIPLE.search(row.reason())) else NO_FIGURE,
+                found.group() if (found := MULTIPLE.search(row.cells["mo"].attrs.get("data-m") or "")) else NO_FIGURE,
             )
             for row in (self.rows(BOARD, newest) if newest["rows"] else [])
         ]
@@ -1045,7 +999,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     expected = {
                         "r": int(row_cells["rk"].text()),
                         "n": filed["full_name"],
-                        "d": filed.get("description") or "",
+                        "d": self.summaries.get(filed["github_id"], {}).get("headline")
+                        or filed.get("description")
+                        or "",
                         "l": filed.get("language") or "",
                         "o": int(line.attrs["data-o"]),
                         "s": row_cells["st"].text(),
@@ -1057,9 +1013,6 @@ class EveryPublishedBoard(unittest.TestCase):
                     if bool(item.get("nw")) != is_new:
                         faults.append((filed["full_name"], "nw", item.get("nw"), is_new))
                     if payload["explained"]:
-                        (reason_p,) = [p for p in row_cells["wy"].all("p") if "ln" in p.classes()]
-                        if item.get("rs") != reason_p.text():
-                            faults.append((filed["full_name"], "rs", item.get("rs"), reason_p.text()))
                         if item.get("g") != row_cells["gr"].text():
                             faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
                         gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")

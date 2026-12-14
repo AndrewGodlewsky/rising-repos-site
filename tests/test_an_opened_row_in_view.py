@@ -225,14 +225,16 @@ class TheOpenedRowInView(BuildTest):
                 landed = shared.evaluate(WHERE, n)
                 self.assertAlmostEqual(landed["scrollY"], centred["scrollY"], delta=1)
 
-    def test_with_scripts_off_a_row_opens_on_its_reason_line_and_the_page_does_not_move(self):
+    def test_with_scripts_off_no_row_offers_to_open_and_each_closed_row_shows_its_line_gain_stars_and_total(self):
+        """#487: what an opened row shows, the script draws, so with scripts off a row offers no control that would
+        open it on nothing, and its closed row is whole: the line under its name, its gain, its stars over 30 days,
+        and its total."""
         page = self.board(scripts=False)
-        n = page.evaluate(LAST_WHOLE)
-        row = page.locator(ROWS).nth(n)
-        row.locator("td.wy summary").click()
-        self.assertTrue(row.locator("td.wy details .op .rs").is_visible())
-        page.wait_for_timeout(600)
-        self.assertEqual(page.evaluate("scrollY"), 0)
+        self.assertEqual(page.locator("td.wy summary").filter(visible=True).count(), 0)
+        row = page.locator(ROWS).first
+        for part in ("td.de", "td.gr", "td.mo svg", "td.st"):
+            with self.subTest(part):
+                self.assertTrue(row.locator(part).is_visible())
 
     def test_a_row_opened_from_its_chevron_by_the_keyboard_keeps_the_focus_on_its_chevron(self):
         for cards in (False, True):

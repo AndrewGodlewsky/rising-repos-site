@@ -22,15 +22,18 @@ REGISTER: dict[str, dict[str, str]] = {
         "Rank": "agent copy: rank",
         "Repository": "agent copy: full_name",
         "Description": "agent copy: description",
-        "More: why it is on the board": (
-            "none: the reason is the row's own figures, which the agent copy's line gives as gained, stars, and pace"
+        "More on the repository": (
+            "none: what a row opens on is drawn by the script from the board day's history.json and the repository's"
+            " summary"
         ),
         "Language": "agent copy: language",
-        "Stars gained on the board day": "agent copy: growth",
+        "Stars gained": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
         # A row's stars over the last 30 days, which took the place of its own pace (#477): the agent copy gives what
-        # the line shows a reader in figures, what it gained over the days drawn.
-        "Stars last 30 days": "agent copy: last_30_days",
+        # the line shows a reader in figures, what it gained over the days drawn. Since #487 it is headed as Languages
+        # heads its count of the rows of the boards of the last 30 days, which the agent copy gives row by row for an
+        # agent to count, so the one heading is named here once, by the board's counterpart.
+        "Last 30 days": "agent copy: last_30_days",
         # Baseline's column of usual paces, headed in the words of the formula that ranked the board, so each
         # formula's heading is named here from its own words (#428).
         **{f"{formula.BASELINE_COLUMN}, a day": PACE_FIGURES for formula in FORMULAS},
@@ -45,7 +48,6 @@ REGISTER: dict[str, dict[str, str]] = {
         "Best rank": MONTH_COPY,
         "Stars": MONTH_COPY,
         # Languages (#310), whose figures are counts of the rows of the boards of the last 30 days by their language.
-        "Last 30 days": LANGUAGE_COUNTS,
         "Highest": LANGUAGE_COUNTS,
         "Newest board": LANGUAGE_COUNTS,
         "In a week": LANGUAGE_COUNTS,

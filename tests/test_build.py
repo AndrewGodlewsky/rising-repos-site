@@ -152,8 +152,10 @@ class TheBuild(BuildTest):
 
     def test_the_board_lists_every_row_in_the_files_order_with_its_rank_name_description_language_and_stars(self):
         """The language is the row's data-l, which the language filter reads. The row shows it once opened, from
-        the board day's history (tests/test_history.py)."""
+        the board day's history (tests/test_history.py). The line under a row's name is its summary's headline, or,
+        with none, its own description (#487)."""
         rows = read_json(self.board_file())["rows"]
+        headlines = {github_id: summary["headline"] for github_id, summary in read_summaries(self.data).items()}
         shown = self.build_pages()[BOARD].rows()
         self.assertEqual(len(shown), len(rows))
         for row, element in zip(rows, shown, strict=True):
@@ -163,15 +165,15 @@ class TheBuild(BuildTest):
                 [(link.attrs["href"], link.text()) for link in element.all("a")],
                 [(f"https://github.com/{row['full_name']}", row["full_name"])],
             )
-            self.assertIn(row["description"] or "No description", text)
+            self.assertIn(headlines.get(row["github_id"]) or row["description"] or "No description", text)
             self.assertEqual(element.attrs.get("data-l"), row["language"])
             self.assertRegex(text, rf"(^|\s){row['stars']:,}(\s|$)")
 
     def test_the_boards_column_headings_name_each_figure_and_say_the_last_is_total_stars(self):
         """The description and the reason have no heading on the screen, since a row's name heads them, and keep
         one a screen reader reads, so that every cell of a row has its column's heading. The row's stars over the
-        last 30 days are headed "Stars", with "last 30 days" under it, as the other headings carry a second line,
-        under either formula, where "Against its own pace" was (#477)."""
+        last 30 days are headed "Last 30 days", under either formula, where "Against its own pace" was (#477), and the
+        gain "Stars gained", each with no second line under it (#487)."""
         page = self.build_pages()[BOARD]
         headings = page.one("thead").all("th")
         self.assertEqual(
@@ -180,9 +182,9 @@ class TheBuild(BuildTest):
                 "Rank",
                 "Repository",
                 "Description",
-                "More: why it is on the board",
-                "Stars gained on the board day",
-                "Stars last 30 days",
+                "More on the repository",
+                "Stars gained",
+                "Last 30 days",
                 "Total stars",
             ],
         )
@@ -191,10 +193,10 @@ class TheBuild(BuildTest):
         month = [
             heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "mo" in heading.classes()
         ]
-        self.assertEqual(month, ["Stars last 30 days"])
+        self.assertEqual(month, ["Last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
-            ["Description", "More: why it is on the board"],
+            ["Description", "More on the repository"],
         )
         for row in page.rows():
             self.assertEqual(
@@ -624,6 +626,9 @@ class TheType(BuildTest):
             start, _, end = span.partition("-")
             for code in range(int(start, 16), int(end or start, 16) + 1):
                 allowed.add(chr(code))
+        # A summary's headline is written by a model from an owner's README, as a description is by its owner, so
+        # it goes, as the owner's text does, for words of the site's own alone.
+        shutil.rmtree(self.data / "summaries")
         board = read_json(self.board_file())
         rows = [
             {
@@ -1166,8 +1171,6 @@ class TheSigns(BuildTest):
         # agent copy of the board, which still does, writes the falling one with the true minus.
         self.assertIn("Usual \N{MINUS SIGN}0.02 a day", (self.out / "days" / NEWEST / "board.md").read_text("utf-8"))
         self.assertIn("\N{MINUS SIGN}600", shown)
-        own = [entry["said"][1] for entry in histories[0]["rows"]]
-        self.assertEqual([own[0], own[rows.index(falling)]], ["At its own pace: 0", "At its own pace: 0"])
 
 
 class TheBands(BuildTest):
