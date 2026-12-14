@@ -246,13 +246,15 @@ def facts(
     about: bool,
     bands: list[Band],
     formula: ModuleType,
+    readme_language: str | None = None,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. `on` is the
     row's entries in its history and `days` the board days they are placed in; `first` is the first board that listed
     it and `was` its earlier name, as `History` finds them; `about` says whether the board gives a licence, creation, or
     last push for any row, `bands` are the board's star bands, and `formula` is the module of the formula that ranked
-    the board, whose own facts follow the row's multiple (#428)."""
+    the board, whose own facts follow the row's multiple (#428). `readme_language` is the language its README is written
+    in, where its summary gives it, which follows its language (#487)."""
     told = []
     if "score" in row:
         grew = formula.growth(row)
@@ -264,6 +266,8 @@ def facts(
             said = [f"Gained in {count} days", "Not known" if gain is None else signed(figure(gain, 0))]
             told.append([*said, "loss"] if gain is not None and gain < 0 else said)
     told.append(["Language", row.get("language") or "Not given"])
+    if readme_language:
+        told.append(["README language", readme_language])
     if about:
         told.append(["Licence", licence_label(row.get("license"))])
     if bands:
@@ -359,6 +363,13 @@ def activity_said(activity: dict, board_day: str) -> list[str] | None:
         )
         for n, day in enumerate(activity_window(board_day))
     ]
+
+
+def star_days(board_day: str) -> list[str]:
+    """The 31 days a row's `star_history` counts its stars on, oldest first, ending on `board_day`, each as 'Mon 9
+    Nov', which an opened row's candles give for the day a reader points at (#487)."""
+    end = date.fromisoformat(board_day)
+    return [weekday_date((end - timedelta(days=30 - n)).isoformat()) for n in range(31)]
 
 
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
@@ -514,7 +525,10 @@ def history_file(
             else:
                 on.append([place, seen["rank"], f"{seen['stars']:,}", "—", "nil", "—"])
         first = boards[history.first[row["github_id"]]]["board_day"]
-        told = facts(row, on, days, first, history.was(number, row), about, bands, formula)
+        summary = (summaries or {}).get(row["github_id"], {})
+        told = facts(
+            row, on, days, first, history.was(number, row), about, bands, formula, summary.get("readme_language")
+        )
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)
         entry = {"on": on, "facts": [move, *told] if move else told}
@@ -525,9 +539,6 @@ def history_file(
         named = history.listed_as(number, row)
         if named:
             entry["named"] = named
-        if "score" in row:
-            entry["sum"] = formula.why(row)["detail"]
-            entry["pace"], entry["said"] = formula.drawing_words(row)
         if "star_history" in row:
             entry["stars"] = row["star_history"]
             month = month_words(row["star_history"], days[-1])
@@ -546,11 +557,12 @@ def history_file(
                 entry["act_said"] = said
         rows.append(entry)
     made = {
-        "formula": formula.VERSION,
         "days": days,
         "dates": [[short_date(day), day_name(day)] for day in days],
         "rows": rows,
     }
+    if any("stars" in entry for entry in rows):
+        made["spans"] = star_days(days[-1])
     if any("act" in entry for entry in rows):
         made["activity"] = activity_words(days[-1], any(entry.get("act") for entry in rows))
     return made

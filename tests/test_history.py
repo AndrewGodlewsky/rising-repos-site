@@ -28,7 +28,6 @@ from sitebuild import (
     licence_label,
     month_words,
     per_day,
-    rounded,
     short_date,
     times,
 )
@@ -101,26 +100,23 @@ class TheHistoryFile(Boards):
                 )
                 self.assertNotIn("Listed before as", told(entry))
 
-    def test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file(self):
+    def test_each_row_gives_its_facts_and_its_stars_from_the_file(self):
         """The script places what the file words and writes no figure of its own, so an opened row says what the
-        board says, in its words. `pace` is what a formula 3 row's drawing is drawn from: its usual pace a day and its
-        stars above its own trend, each to two places, and its recent days, and the file names formula 3, so that the
-        script draws it as formula 3's. Its facts give its pace for size and the forks it gained after its multiple
-        (#428)."""
+        board says, in its words. Its facts give its pace for size and the forks it gained after its multiple (#428),
+        and its stars are the 31 counts its candles are drawn from (#487)."""
         self.build_pages()
-        self.assertEqual(self.history()["formula"], 3)
         rows, entries = self.newest_rows(), self.history()["rows"]
         self.assertEqual(
             entries[0]["facts"],
             [
-                ["Multiple", "74\N{MULTIPLICATION SIGN}"],
+                ["Multiple", "74×"],
                 ["Pace for size", "0.551"],
                 ["Forks gained", "6 in 2 days"],
                 ["Gained in 7 days", "+97"],
                 ["Gained in 30 days", "Not known"],
                 ["Language", "TypeScript"],
                 ["Licence", "MIT"],
-                ["Star band", "200\N{EN DASH}1k"],
+                ["Star band", "200–1k"],
                 ["Created", "18 Oct 2026"],
                 ["Last pushed", "9 Nov 2026"],
                 ["First on a board", "This board"],
@@ -128,53 +124,46 @@ class TheHistoryFile(Boards):
                 ["Best rank in them", "1"],
             ],
         )
-        self.assertEqual(
-            entries[0]["said"],
-            [
-                "+95 above its own trend",
-                "At its usual pace: +1.3",
-                "Usual pace, 0.65 a day",
-                "Its usual pace is 0.65 stars a day. Over its last 2 days it gained 96 new stars, where that pace would"
-                " have given 1.3: 95 above its own trend.",
-                "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace over its"
-                " last 2 days, carried on from its count where they start.",
-                "16 days before",
-                "The last 2 days",
-            ],
-        )
         for row, entry in zip(rows, entries, strict=True):
             with self.subTest(row["full_name"]):
-                self.assertEqual(
-                    entry["pace"],
-                    [float(rounded(row["divided_by"], 2)), float(rounded(row["excess"], 2)), row["recent_days"]],
-                )
-                self.assertEqual(entry["sum"], formula_3.why(row)["detail"])
                 self.assertEqual(entry["stars"], row["star_history"])
                 self.assertEqual(len(entry["stars"]), 31)
                 self.assertEqual(told(entry)["Multiple"], formula_3.growth(row)["multiple"])
                 self.assertEqual(told(entry)["Pace for size"], figure(row["pace_for_size"], 3))
                 self.assertEqual(told(entry)["Forks gained"], f"{row['recent_forks']} in {row['recent_days']} days")
                 self.assertEqual(told(entry)["Licence"], licence_label(row["license"]))
-                self.assertIn(f"Usual pace, {figure(row['divided_by'], 2)} a day", entry["said"])
-        # Under formula 3 every row's stars above its own trend are what its drawing labels its gain with.
-        self.assertTrue(all(entry["said"][0].endswith("above its own trend") for entry in entries))
+                self.assertFalse({"sum", "pace", "said"} & set(entry))
+        self.assertNotIn("formula", self.history())
 
-    def test_a_formula_3_rows_drawing_starts_from_where_its_recent_days_start_or_from_a_higher_count_before(self):
-        """Its dashed line ends as far under the board day's count as its stars above its own trend, so it starts from
-        its count where its recent days start, or, where its count had stood higher in the 14 days before them, from
-        that high, which the note says. A row read over three days runs over 17 days (#428)."""
+    def test_a_row_whose_summary_gives_its_readmes_language_shows_it_after_its_language(self):
+        """#487: the language its README is written in follows the language it is written in, where its summary gives
+        it, and a row whose summary does not give it has no such fact."""
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
+        rows = self.newest_rows()
+        ids = {row["github_id"] for row in rows}
+        given, other = [item for item in shard["summaries"] if item["github_id"] in ids][:2]
+        given["readme_language"] = "English"
+        write_json(shard_path, shard)
         self.build_pages()
-        entries = self.history()["rows"]
-        notes = [entry["said"][4].rsplit("carried on from ", 1)[1] for entry in entries]
-        high = "its highest count in the 14 days before them, since only the stars above it are new."
-        start = "its count where they start."
-        self.assertEqual(notes, [start, start, start, high, high])
-        self.assertEqual([entry["said"][5:] for entry in entries][3], ["17 days before", "The last 3 days"])
+        by_id = dict(zip((row["github_id"] for row in rows), self.history()["rows"], strict=True))
+        terms = [fact[0] for fact in by_id[given["github_id"]]["facts"]]
+        self.assertEqual(terms[terms.index("Language") + 1], "README language")
+        self.assertEqual(told(by_id[given["github_id"]])["README language"], "English")
+        self.assertNotIn("README language", told(by_id[other["github_id"]]))
+
+    def test_the_file_names_each_of_the_31_days_of_a_rows_stars_for_its_candles(self):
+        """#487: an opened row's candles give, for a day a reader points at, its date, so the file names the 31 days
+        its stars are counted on, oldest first, ending on the board day, once for every row."""
+        self.build_pages()
+        spans = self.history()["spans"]
+        self.assertEqual(len(spans), 31)
+        self.assertEqual((spans[0], spans[-2], spans[-1]), ("Sat 10 Oct", "Sun 8 Nov", "Mon 9 Nov"))
 
     def test_the_agent_copys_pace_and_the_opened_table_write_a_rows_paces_alike(self):
-        """The agent copy gives a row's usual pace as its opened drawing does and its recent pace as the table of days
-        and the growth column write stars a day, whole from 10. The row's own cell wrote them so too, until its stars
-        over 30 days took its place (#477)."""
+        """The agent copy gives a row's recent pace as the table of days and the growth column write stars a day, whole
+        from 10. The row's own cell wrote them so too, until its stars over 30 days took its place (#477), and its
+        opened drawing wrote its usual pace so, until the redesign took the drawing out (#487)."""
         rows = self.newest_rows()
         self.build_pages()
         copy = read_json(self.out / board_day_page(NEWEST).replace("index.html", "board.json"))
@@ -182,10 +171,6 @@ class TheHistoryFile(Boards):
         self.assertEqual(
             [row["pace"] for row in copy["rows"]],
             [f"Usual {figure(row['divided_by'], 2)} a day, then {per_day(row).lstrip('+')} a day" for row in rows],
-        )
-        self.assertEqual(
-            [entry["said"][2] for entry in entries],
-            [f"Usual pace, {figure(row['divided_by'], 2)} a day" for row in rows],
         )
         self.assertEqual([entry["on"][-1][3] for entry in entries], [per_day(row) for row in rows])
 

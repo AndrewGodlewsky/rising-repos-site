@@ -567,9 +567,9 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_row_states_only_the_rules_and_figures_of_the_formula_that_ranked_its_board(self):
         """#428: a board that formula 3 ranked gives each row's pace for size and the forks it gained among its facts,
-        as its file gives them, says a row was held to the pace expected of its size alone exactly where its star
-        history has no count in the 14 days before its recent days, and states no rule of formula 2. A board that
-        formula 2 ranked says nothing of formula 3's. site-data/ holds one formula's boards, or both while a publish
+        as its file gives them, and states no rule of formula 2. A board that formula 2 ranked says nothing of formula
+        3's. The sum behind a row's reason said where a row was held to the pace expected of its size alone, until the
+        redesign took it out (#487). site-data/ holds one formula's boards, or both while a publish
         of every board day with formula 3 is under way."""
         formula_2_words = ("floor", "losing stars", "left out", "12 days", "counts as 1")
         formula_3_words = ("new stars", "expected of a repository of its size", "Pace for size", "Forks gained")
@@ -579,29 +579,25 @@ class EveryPublishedBoard(unittest.TestCase):
                 continue
             three = board.get("formula_version", 2) >= 3
             for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                words = " ".join([entry["sum"], *entry["said"], *(fact[0] for fact in entry["facts"])])
+                words = " ".join(fact[0] for fact in entry["facts"])
                 if not three:
                     if any(word in words for word in formula_3_words):
                         faults.append((board["board_day"], row["full_name"], words))
                     continue
-                facts, start = told(entry), 30 - row["recent_days"]
-                alone = all(count is None for count in row["star_history"][start - 14 : start])
+                facts = told(entry)
                 right = (
                     abs(number(facts["Pace for size"]) - row["pace_for_size"]) <= 0.0005 + 1e-12
                     and facts["Forks gained"] == f"{row['recent_forks']:,} in {row['recent_days']} days"
-                    and ("It has no count in the 14 days before" in entry["sum"]) == alone
                     and not any(word in words for word in formula_2_words)
                 )
                 if not right:
-                    faults.append((board["board_day"], row["full_name"], entry["sum"], entry["facts"][:4]))
+                    faults.append((board["board_day"], row["full_name"], entry["facts"][:4]))
         self.assertEqual(faults, [])
 
-    def test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_view(self):
-        """The usual pace is in the row's agent copy, in the label and the sentence of its opened drawing, where the
-        drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without its
-        minus. The recent pace is in the agent copy and in the opened row's table of boards, which signs it. A board
-        that formula 2 ranked words its drawing's sentence one way and one that formula 3 ranked another, so either
-        holds (#428). The row's own cell gave both until its stars over 30 days took its place (#477)."""
+    def test_each_row_writes_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_table(self):
+        """The recent pace is in the agent copy and in the opened row's table of boards, which signs it. The row's own
+        cell gave it until its stars over 30 days took its place (#477), and the opened drawing and the sum behind the
+        row's reason gave its usual pace, which the agent copy still gives, until the redesign took both out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
@@ -609,17 +605,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not PACES.fullmatch(row.copied["pace"] or ""):
                         faults.append((row.name, row.copied["pace"]))
                         continue
-                    (usual, recent), opened = row.paces(), row.opened
-                    sentence = (f"its usual pace was {usual} stars a day", f"Its usual pace is {usual} stars a day")
-                    agree = (
-                        opened["said"][2] == f"Usual pace, {usual} a day"
-                        and any(words in opened["said"][3] for words in sentence)
-                        and opened["pace"][0] == number(usual)
-                        and f" {usual.removeprefix(MINUS)} a day" in opened["sum"]
-                        and opened["on"][-1][3].removeprefix("+") == recent
-                    )
-                    if not agree:
-                        faults.append((row.name, usual, recent, opened["said"], opened["sum"], opened["on"][-1]))
+                    _, recent = row.paces()
+                    if row.opened["on"][-1][3].removeprefix("+") != recent:
+                        faults.append((row.name, recent, row.opened["on"][-1]))
                 self.assertEqual(faults, [])
 
     def test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them(self):
@@ -650,40 +638,6 @@ class EveryPublishedBoard(unittest.TestCase):
                     if not right:
                         faults.append((row.name, said, under, paths, row.copied["last_30_days"]))
                 self.assertEqual(faults[:5], [])
-
-    def test_a_one_day_row_names_the_loss_set_aside_the_day_before_exactly_when_its_counts_show_one(self):
-        """#267: a row whose ranking kept one recent day, the board day, whose step is its gain where the step of
-        the day before is not, had that day before set aside, and the note under its drawing names the loss its
-        counts show then. No other row names one. The published boards hold such rows, among them
-        deeplethe/sandstorm on 27 November 2026. Only formula 2 set a day aside, so a board that formula 3 ranked holds
-        none, and its drawing's words go on past the fourth with its note and its axis instead (#428)."""
-        faults, named = [], 0
-        formula_2 = [board for board in self.boards if board.get("formula_version", 2) < 3]
-        for board in formula_2:
-            if not board["rows"]:
-                continue
-            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                if "said" not in entry:
-                    continue
-                counts = row.get("star_history")
-                kept = row["recent_days"] == 1 and counts and counts[30] - counts[29] == row["recent_stars"]
-                lost = counts[28] - counts[29] if kept and counts[29] - counts[28] != row["recent_stars"] else None
-                said = [
-                    int(found.group(1).replace(",", "")) if (found := SET_ASIDE.fullmatch(clause)) else clause
-                    for clause in entry["said"][4:]
-                ]
-                if said != ([] if lost is None else [lost]):
-                    faults.append((board["board_day"], row["full_name"], counts and counts[28:], entry["said"][4:]))
-                named += lost is not None
-        self.assertEqual(faults, [])
-        if formula_2:
-            self.assertGreater(named, 0)
-        for board in self.boards:
-            entries = self.histories[board["board_day"]]["rows"] if board["rows"] else []
-            for row, entry in zip(board["rows"], entries, strict=True):
-                if board not in formula_2 and any(SET_ASIDE.fullmatch(clause) for clause in entry["said"]):
-                    faults.append((board["board_day"], row["full_name"], entry["said"]))
-        self.assertEqual(faults, [])
 
     def test_each_opened_rows_biggest_day_is_its_largest_gain_between_two_counted_days(self):
         """#419: the day an opened row's 30-day line gained the most stars, where it gained any, counting a day's

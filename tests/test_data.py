@@ -146,9 +146,13 @@ class TheDataFiles(BuildTest):
             kept = {key: value for key, value in entry.items() if key not in unread}
             return {**kept, "facts": [fact for fact in entry["facts"] if fact[0] not in untold]}
 
+        # Nor does it name the days the star counts are counted on, which only the counts need (#487).
         self.assertEqual(
             read_json(history),
-            {**history_with_them, "rows": [without_them(entry) for entry in history_with_them["rows"]]},
+            {
+                **{key: value for key, value in history_with_them.items() if key != "spans"},
+                "rows": [without_them(entry) for entry in history_with_them["rows"]],
+            },
         )
         self.assertTrue(all("stars" in entry for entry in history_with_them["rows"]))
         self.assertEqual({fact[0] for entry in history_with_them["rows"] for fact in entry["facts"]} & untold, untold)
