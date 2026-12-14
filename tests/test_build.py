@@ -170,8 +170,8 @@ class TheBuild(BuildTest):
     def test_the_boards_column_headings_name_each_figure_and_say_the_last_is_total_stars(self):
         """The description and the reason have no heading on the screen, since a row's name heads them, and keep
         one a screen reader reads, so that every cell of a row has its column's heading. The row's stars over the
-        last 30 days are headed "Stars", with "last 30 days" under it, as the other headings carry a second line,
-        under either formula, where "Against its own pace" was (#477)."""
+        last 30 days are headed "Last 30 days", under either formula, where "Against its own pace" was (#477), and the
+        gain "Stars gained", each with no second line under it (#487)."""
         page = self.build_pages()[BOARD]
         headings = page.one("thead").all("th")
         self.assertEqual(
@@ -181,8 +181,8 @@ class TheBuild(BuildTest):
                 "Repository",
                 "Description",
                 "More: why it is on the board",
-                "Stars gained on the board day",
-                "Stars last 30 days",
+                "Stars gained",
+                "Last 30 days",
                 "Total stars",
             ],
         )
@@ -191,7 +191,7 @@ class TheBuild(BuildTest):
         month = [
             heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "mo" in heading.classes()
         ]
-        self.assertEqual(month, ["Stars last 30 days"])
+        self.assertEqual(month, ["Last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
             ["Description", "More: why it is on the board"],
