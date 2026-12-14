@@ -3,8 +3,10 @@
    a row's markup, which a long board has no room for. The script marks the root element (data-layout) before the board
    is parsed, and every rule here is drawn from that mark alone, so the first frame drawn is the cards for a reader who
    chose them, and with scripts off the board is the list. A card is a box in the flow of the page, as an opened row is:
-   the surface, a 1 px edge in the line, 12 px corners, and 16 px inside. As many lie to a line as fit at 280 px or
-   wider, 16 px apart: three in the site's column, two at a 768 px window, and one on a phone. Its rank is a chip, the
+   the surface, a 1 px edge in the line, 12 px corners, and 16 px inside. As many lie to a line as fit at 304 px or
+   wider, 16 px apart: three in the site's column, two at a 768 px window, and one on a phone. They fitted at 280 px
+   until the column widened to 1,320 px, where four of 280 px would fit, and cards of about 300 px would cut their
+   lines of figures unevenly; 304 px keeps three to a line from a 1024 px window to the widest (#487). Its rank is a chip, the
    top three on the accent as in the list, the rest on the raised surface; its language, from the row's data-l, at the
    right of that line; its chevron at its top right; then its name, its description cut to three lines, and under a
    rule its line of figures, which say again in words what the list's headings say. The line of its stars takes at
@@ -23,7 +25,7 @@
 :root[data-layout=cards] #layout [data-layout=""]:not(:hover) { background: transparent; color: var(--text-2); font-weight: 400; }
 :root[data-layout=cards] .chart { display: block; }
 :root[data-layout=cards] .chart > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-:root[data-layout=cards] .chart > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+:root[data-layout=cards] .chart > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(304px, 1fr)); gap: 16px; }
 :root[data-layout=cards] .chart > tbody > tr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "rank language language" "repository repository repository" "description description description" "growth own stars" "why why why"; column-gap: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 :root[data-layout=cards] .chart > tbody > tr::after { content: attr(data-l); grid-area: language; justify-self: end; margin-top: 0; margin-right: 32px; padding-left: 12px; min-width: 0; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 13px; line-height: 1.6; white-space: nowrap; }
 {% if plain %}
