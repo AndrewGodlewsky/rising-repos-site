@@ -45,18 +45,34 @@ class TheReadmeCard(BuildTest):
                         page.evaluate("window.copied"),
                         f"[![Ranked on Rising Repos]({url})](https://risingrepos.com/api/go/{name})",
                     )
-            page.get_by_role("button", name="Copy image URL").click()
+            page.get_by_role("button", name="Copy Image URL").click()
             self.assertEqual(page.evaluate("window.copied"), url)
-            page.get_by_role("button", name="Copy chooser link").click()
+            page.get_by_role("button", name="Copy Chooser Link").click()
             self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={name}")
             expect(page.get_by_text("Chooser link copied.")).to_be_visible()
-            expect(
-                page.get_by_text(
-                    "Use Copy Markdown for a clickable README card, Copy image URL for the image alone, "
-                    "or Copy chooser link to share all six options in a GitHub issue."
-                )
-            ).to_be_visible()
-            self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            for width in (390, 1440):
+                page.set_viewport_size({"width": width, "height": 844})
+                bottom = None
+                for label, description in (
+                    ("Copy Markdown", "Add a clickable card to your README."),
+                    ("Copy Image URL", "Embed just the card image on a website."),
+                    ("Copy Chooser Link", "Share all six options in a GitHub issue."),
+                ):
+                    button = page.get_by_role("button", name=label)
+                    box = button.bounding_box()
+                    if bottom is not None:
+                        self.assertGreater(box["y"], bottom, label)
+                    bottom = box["y"] + box["height"]
+                    expect(button).to_have_accessible_description(description)
+                    hint = page.get_by_text(description, exact=True).bounding_box()
+                    if width == 390:
+                        self.assertGreaterEqual(hint["y"], bottom)
+                        bottom = hint["y"] + hint["height"]
+                    else:
+                        self.assertGreater(hint["x"], box["x"] + box["width"])
+                        self.assertLessEqual(box["y"], hint["y"])
+                        self.assertLess(hint["y"], bottom)
+                self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
             page.close()
 
     def test_invalid_names_and_missing_repositories_do_not_offer_a_broken_embed(self):
