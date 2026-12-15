@@ -1779,224 +1779,6 @@
     },
     {
       "rank": 9,
-      "github_id": 1413906275,
-      "full_name": "twobirdsfly/Hentai-Park",
-      "description": "跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放、订阅追更、离线下载与隐私保护 | Cross-platform adult content client for images, videos, asmr, novels and game resources; unified search, rankings, reading, playback, subscriptions, offline downloads and privacy controls",
-      "language": "TypeScript",
-      "license": "AGPL-3.0",
-      "created_at": "2026-10-11T04:00:54Z",
-      "pushed_at": "2026-12-12T16:33:13Z",
-      "stars": 10224,
-      "score": 3.056522377550983,
-      "recent_stars": 2147,
-      "recent_days": 2,
-      "days_left_out": 0,
-      "baseline": 522.2857142857143,
-      "divided_by": 351.21614285714287,
-      "excess": 1444.5677142857144,
-      "pace_for_size": 1.2599824228374987,
-      "recent_forks": 447,
-      "star_history": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        215,
-        236,
-        252,
-        289,
-        323,
-        343,
-        367,
-        409,
-        765,
-        1579,
-        1843,
-        1918,
-        2010,
-        2061,
-        2092,
-        2464,
-        2524,
-        2826,
-        4202,
-        5383,
-        5797,
-        5999,
-        8077,
-        8608,
-        10224
-      ],
-      "gained_1_day": 1616,
-      "gained_7_days": 7398,
-      "gained_30_days": null,
-      "activity": {
-        "commits": [
-          5,
-          5,
-          5,
-          3,
-          9,
-          8,
-          4,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          16,
-          2,
-          0,
-          0,
-          0,
-          0,
-          1,
-          12,
-          0,
-          8,
-          0,
-          2,
-          0,
-          3,
-          41
-        ],
-        "prs_merged": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          6,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          3,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          13
-        ],
-        "issues_opened": [
-          0,
-          0,
-          0,
-          0,
-          3,
-          1,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          4,
-          1,
-          1,
-          5,
-          1,
-          1,
-          1,
-          0,
-          1,
-          3,
-          4,
-          4,
-          0,
-          15,
-          11
-        ],
-        "issues_closed": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          5,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          4,
-          1,
-          0,
-          0,
-          0,
-          1,
-          3,
-          0,
-          7,
-          0,
-          0,
-          0,
-          1,
-          9
-        ],
-        "level": [
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          2,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          3,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          2,
-          1,
-          2,
-          1,
-          1,
-          0,
-          2,
-          4
-        ]
-      }
-    },
-    {
-      "rank": 10,
       "github_id": 1491559010,
       "full_name": "51bodila/all-uncensored-ai",
       "description": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, installs and tunes it in Ollama. Free, offline, private.",
@@ -2214,7 +1996,7 @@
       }
     },
     {
-      "rank": 11,
+      "rank": 10,
       "github_id": 1490907058,
       "full_name": "Jonnyhlkw/muse-xkit",
       "description": "Free, login-free X toolkit for AI agents: read posts & comments, search X in 5 languages, track trends & hot lists. No API key, no cookies — Python stdlib only.",
@@ -2432,7 +2214,7 @@
       }
     },
     {
-      "rank": 12,
+      "rank": 11,
       "github_id": 1486826869,
       "full_name": "Rover1218/PixelPerch",
       "description": "A Dynamic Island and a glass dock (taskbar replacement) for Windows 11: music, calendar, file shelf, clipboard and more. One small file, written in Rust.",
@@ -2650,7 +2432,7 @@
       }
     },
     {
-      "rank": 13,
+      "rank": 12,
       "github_id": 1488556554,
       "full_name": "ThinkOffApp/tensorfold-iphone",
       "description": "TensorFold for iPhone: offline voice and text chat running Qwen4-35B-A3B on an 8 GB iPhone (preview). App: AGPL-3.0. TensorFold engine: Apache 2.0.",
@@ -2868,7 +2650,7 @@
       }
     },
     {
-      "rank": 14,
+      "rank": 13,
       "github_id": 1480891533,
       "full_name": "copymuse/iReloc",
       "description": "iOS accessory-level location simulator(Virtual Accessory GPS) ",
@@ -3086,7 +2868,7 @@
       }
     },
     {
-      "rank": 15,
+      "rank": 14,
       "github_id": 1465885819,
       "full_name": "nimbra-mail/desktop",
       "description": "Blazing fast mail. No bloat. A native email client written in Rust.",
@@ -3304,7 +3086,7 @@
       }
     },
     {
-      "rank": 16,
+      "rank": 15,
       "github_id": 1487328807,
       "full_name": "papapitufo/atlas",
       "description": "Claude Code plugin: see a codebase as nested boxes, and what changed",
@@ -3522,7 +3304,7 @@
       }
     },
     {
-      "rank": 17,
+      "rank": 16,
       "github_id": 1488346047,
       "full_name": "erkamyaman/sleepytoken",
       "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
@@ -3740,7 +3522,7 @@
       }
     },
     {
-      "rank": 18,
+      "rank": 17,
       "github_id": 1486251667,
       "full_name": "byJoey/cfnew-node",
       "description": "用 Node.js 跑的 VLESS 节点，能部署到 Enzonic Deploy 这类免费 PaaS，订阅和优选沿用 CFnew",
@@ -3958,7 +3740,7 @@
       }
     },
     {
-      "rank": 19,
+      "rank": 18,
       "github_id": 505576546,
       "full_name": "zed-industries/gpui",
       "description": "A GPU-accelerated, open-source UI framework for Rust that combines immediate and retained modes. 🚀",
@@ -4176,7 +3958,7 @@
       }
     },
     {
-      "rank": 20,
+      "rank": 19,
       "github_id": 1425649187,
       "full_name": "iranl/harmony-ng",
       "description": "Harmony Hub & Remotes next generation",
@@ -4394,7 +4176,7 @@
       }
     },
     {
-      "rank": 21,
+      "rank": 20,
       "github_id": 1458224168,
       "full_name": "MehaanM/Operation-Phantom32",
       "description": "All-in-one ESP32 wireless security firmware. WiFi deauth, BLE attacks, AirTag scanning, skimmer detection, and 1400+ more tools in one flash. Web dashboard, browser flasher, 13 boards supported.",
@@ -4612,7 +4394,7 @@
       }
     },
     {
-      "rank": 22,
+      "rank": 21,
       "github_id": 1445975414,
       "full_name": "alpersamur3/asoft-ios-android",
       "description": "iOS in an Android app, Thats it :)",
@@ -4830,7 +4612,7 @@
       }
     },
     {
-      "rank": 23,
+      "rank": 22,
       "github_id": 1467360848,
       "full_name": "lengsukq/OpalDesk",
       "description": "Root-free Android multi-display desktop workstation (LocalDeX, native macOS streaming & Type-C external display) with Liquid Glass window engine.",
@@ -5048,7 +4830,7 @@
       }
     },
     {
-      "rank": 24,
+      "rank": 23,
       "github_id": 1482713329,
       "full_name": "ACDevkit/Kerosene",
       "description": "GTA VI Mod Menu / Trainer for VIctory, foxhound, darner, larp, Ocean Drive and Vodka",
@@ -5266,7 +5048,7 @@
       }
     },
     {
-      "rank": 25,
+      "rank": 24,
       "github_id": 1491626650,
       "full_name": "anomalyco/tear",
       "description": "Deterministic simulation and model-based testing. Verify your code.",
@@ -5484,7 +5266,7 @@
       }
     },
     {
-      "rank": 26,
+      "rank": 25,
       "github_id": 1473325811,
       "full_name": "Androtim/MiniXS",
       "description": "MiniXS (formerly MiniVI): minimal-footprint (lowest VRAM & RAM) NVIDIA & AMD Xbox Series / GDK Direct3D 12 compatibility runtime for Windows. Clean-room source-only repository (GPL-3.0-or-later).",
@@ -5702,7 +5484,7 @@
       }
     },
     {
-      "rank": 27,
+      "rank": 26,
       "github_id": 1437201883,
       "full_name": "10291124jcjc-dotcom/ai-anime-series",
       "description": "AI 动画单元剧：固定原创角色，一句话出一集。角色设定图 + 宫格故事板 + 即梦 Seedance 一次生成。Claude Skill.",
@@ -5920,7 +5702,7 @@
       }
     },
     {
-      "rank": 28,
+      "rank": 27,
       "github_id": 1477919782,
       "full_name": "hi-harness/hi-harness",
       "description": "Turn Codex, Pi, or OpenClaw into a personal agent that remembers the plan and follows up for you.",
@@ -6138,7 +5920,7 @@
       }
     },
     {
-      "rank": 29,
+      "rank": 28,
       "github_id": 1387462962,
       "full_name": "ANDRETRIPOL/OpenGhost",
       "description": "Open desktop AI agent for Windows, macOS and Linux, written from scratch: its own agent engine, its own browser tooling and its own drawing engine that shows what it explains.",
@@ -6356,7 +6138,7 @@
       }
     },
     {
-      "rank": 30,
+      "rank": 29,
       "github_id": 1260245065,
       "full_name": "Rone89/cilicili",
       "description": "A SwiftUI third-party iOS client experiment for Bilibili browsing, dynamics, video playback, and danmaku.",
@@ -6574,7 +6356,7 @@
       }
     },
     {
-      "rank": 31,
+      "rank": 30,
       "github_id": 1486744672,
       "full_name": "HRuiCcc/RuiC-MusicDock",
       "description": "本地优先的多音源音乐工作台：九源聚合、无损优先下载，封面与歌词自动归档；macOS / Windows / Linux 可用。",
@@ -6792,7 +6574,7 @@
       }
     },
     {
-      "rank": 32,
+      "rank": 31,
       "github_id": 1488125728,
       "full_name": "TaobaoTmall-AlgorithmProducts/wearact",
       "description": null,
@@ -7010,7 +6792,7 @@
       }
     },
     {
-      "rank": 33,
+      "rank": 32,
       "github_id": 1479747538,
       "full_name": "Hongyang-Du/code_as_pixels",
       "description": "Official implementation of \"Code as Pixels: Language Model Code for Better Image Diffusion\"",
@@ -7228,7 +7010,7 @@
       }
     },
     {
-      "rank": 34,
+      "rank": 33,
       "github_id": 1477761073,
       "full_name": "DicSeek/gemlatch",
       "description": "Turn Gemini Web into a local Coding Agent or a 0-token-wait subagent for Claude Code, Cursor & Antigravity — Zero plugins, 100% official MCP, single Rust binary, any language, sandboxed patch & rollback | 把 Gemini 网页端变成你的本地 Coding Agent 与省额子代理",
@@ -7446,7 +7228,7 @@
       }
     },
     {
-      "rank": 35,
+      "rank": 34,
       "github_id": 1432384811,
       "full_name": "Wendystar0628/AI-All-Round-Bench",
       "description": "AI全能测评 | AI All-Round Bench: timed challenge benchmarks for AI coding agents, organized into topics. Live: AI Decathlon — 13 tasks across 10 categories (Lean proofs, competition math, CUDA/CPU optimization, game AI, 3D/web apps, nested OS), 60–100 min each, no human help. Coming: AI Aesthetics.",
@@ -7664,7 +7446,7 @@
       }
     },
     {
-      "rank": 36,
+      "rank": 35,
       "github_id": 1443914008,
       "full_name": "QxTeak/bdFun",
       "description": "致力于轻快、流畅、简洁、美观的使用体验的第三方哔哩哔哩 Android 客户端。",
@@ -7882,7 +7664,7 @@
       }
     },
     {
-      "rank": 37,
+      "rank": 36,
       "github_id": 1317174837,
       "full_name": "Clash-Projects/LastWave-Native",
       "description": "Simple Android YouTube Music client with Material UI, Liquid Glass, Bit-Perfect playback, Automix, Lossless addons & advanced audiophile features.",
@@ -8100,7 +7882,7 @@
       }
     },
     {
-      "rank": 38,
+      "rank": 37,
       "github_id": 1490160027,
       "full_name": "DeepNeuron/open-recursion",
       "description": "An open-source framework for recursive self-improvement, verifiable intelligence evolution, and autonomous scientific discovery. Toward recursive superintelligence. Human–AI coevolution, mutual flourishing, epistemic dignity, preserved agency, and non-coercion. Nobody gets root.",
@@ -8318,7 +8100,7 @@
       }
     },
     {
-      "rank": 39,
+      "rank": 38,
       "github_id": 1480910067,
       "full_name": "ideogram-oss/ideogram4.6",
       "description": "Ideogram 4.6 dev: Open image model at the frontier of precise editing",
@@ -8536,7 +8318,7 @@
       }
     },
     {
-      "rank": 40,
+      "rank": 39,
       "github_id": 1481168471,
       "full_name": "boraiks/circuitplan.com",
       "description": "Snap your schematic. Build it on a breadboard, step by step.",
@@ -8754,7 +8536,7 @@
       }
     },
     {
-      "rank": 41,
+      "rank": 40,
       "github_id": 1467655981,
       "full_name": "JaySpiffy/GameAssetStudio",
       "description": "Open-source local 2D game asset studio — sprites, 4/8-dir Wan 2.2 animations, 47-tile autotiles, 2D normal-map lighting, game audio, Godot 4 live-sync & 126 MCP tools",
@@ -8972,7 +8754,7 @@
       }
     },
     {
-      "rank": 42,
+      "rank": 41,
       "github_id": 1485672625,
       "full_name": "AdityaKodez/winkfold",
       "description": "Winkfold avatar studio and SVG avatar library",
@@ -9190,7 +8972,7 @@
       }
     },
     {
-      "rank": 43,
+      "rank": 42,
       "github_id": 1410898047,
       "full_name": "tracedraw/tracedraw",
       "description": null,
@@ -9408,7 +9190,7 @@
       }
     },
     {
-      "rank": 44,
+      "rank": 43,
       "github_id": 1477642820,
       "full_name": "goccy/go-linux",
       "description": "A Linux machine inside a Go process: a real Linux kernel translated to Go that runs Linux programs and OCI container images, with no daemon, root, hypervisor or cgo",
@@ -9626,7 +9408,7 @@
       }
     },
     {
-      "rank": 45,
+      "rank": 44,
       "github_id": 1376488581,
       "full_name": "flaviomartil/herdr-jev",
       "description": "Jev-driven multi-model triage and Triad orchestration plugin for Herdr and AI-Harness",
@@ -9844,7 +9626,7 @@
       }
     },
     {
-      "rank": 46,
+      "rank": 45,
       "github_id": 1459501309,
       "full_name": "CoderL98/hghub-plugins",
       "description": "HGhub HPP 1.0 单文件插件与订阅源",
@@ -10062,7 +9844,7 @@
       }
     },
     {
-      "rank": 47,
+      "rank": 46,
       "github_id": 1456823826,
       "full_name": "ybblab/Jiumi",
       "description": "揪咪 Jiumi：开源安卓应用行为监测与管理 App，查看权限访问和网络活动。Android app activity & privacy monitor. No root required.",
@@ -10280,7 +10062,7 @@
       }
     },
     {
-      "rank": 48,
+      "rank": 47,
       "github_id": 1489756385,
       "full_name": "antfu/sketch-svg-match",
       "description": "Freehand sketch and visual similarity matching engine for SVG icons",
@@ -10498,7 +10280,7 @@
       }
     },
     {
-      "rank": 49,
+      "rank": 48,
       "github_id": 575321313,
       "full_name": "langbot-app/LangBot",
       "description": "AI agents that work in your chats - 让 AI 在对话里干活 / Workflow、Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / WhatsApp / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, Multica",
@@ -10716,7 +10498,7 @@
       }
     },
     {
-      "rank": 50,
+      "rank": 49,
       "github_id": 1287653103,
       "full_name": "petergpt/3d-prompt-collection",
       "description": "A presentation-order collection of 3D prompts for copying and reuse.",
@@ -10934,7 +10716,7 @@
       }
     },
     {
-      "rank": 51,
+      "rank": 50,
       "github_id": 1474103113,
       "full_name": "adramelech/MyXterm",
       "description": "Free, open-source SSH client and connection manager for macOS, Windows and Linux: tabbed SSH, Telnet and serial, SFTP panel and commander, tunnels, X11, built-in RDP tab, VNC via your viewer. Rust + GPUI.",
@@ -11152,7 +10934,7 @@
       }
     },
     {
-      "rank": 52,
+      "rank": 51,
       "github_id": 1489033976,
       "full_name": "larpcity/larpcity-neo",
       "description": "LarpCity Neo: experimental C++ edition of LarpCity. NOT the regular release (that is larpcity/larp).",
@@ -11370,7 +11152,7 @@
       }
     },
     {
-      "rank": 53,
+      "rank": 52,
       "github_id": 1164477708,
       "full_name": "mksglu/context-mode",
       "description": "Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.",
@@ -11588,7 +11370,7 @@
       }
     },
     {
-      "rank": 54,
+      "rank": 53,
       "github_id": 1480994327,
       "full_name": "AmajinXLab/gemini-pc-agent",
       "description": "MCP server + Local Admin Dashboard to let Gemini Web safely control a Windows - Linux PC",
@@ -11806,7 +11588,7 @@
       }
     },
     {
-      "rank": 55,
+      "rank": 54,
       "github_id": 1222789989,
       "full_name": "weave-os/router",
       "description": "Model router for agentic systems. Routes every prompt to the right model in <50ms. Cut costs 40-70% with just an endpoint change.",
@@ -12024,7 +11806,7 @@
       }
     },
     {
-      "rank": 56,
+      "rank": 55,
       "github_id": 1464456367,
       "full_name": "sunweike/VisionMPV",
       "description": "视界 MPV · 全平台杜比视界播放器：Windows、macOS（Apple 芯片 / Intel）、Apple TV、iPhone / iPad、Android、Android TV、Linux，Xbox 版上架审核中。双层 FEL 本机合成与单层直通、HDR 与全景声、海报墙片库、蓝光原盘、网盘 / NAS / Emby / Jellyfin、电视直播、手机遥控",
@@ -12242,7 +12024,7 @@
       }
     },
     {
-      "rank": 57,
+      "rank": 56,
       "github_id": 1465127276,
       "full_name": "laSenu/roblox-in-this-town",
       "description": "Free Claude skill for viral Roblox story shorts (\"In this town, ...\"): the foundation, measured rules, a style menu and ~75 solved pitfalls.",
@@ -12460,7 +12242,7 @@
       }
     },
     {
-      "rank": 58,
+      "rank": 57,
       "github_id": 1478985097,
       "full_name": "Sword-New-New/Gemini-Bridge",
       "description": "一套为gemini设计的桥接器方案，通过MCP来远程调用你PC中的文件系统，或者运行脚本。A bridge solution designed for Gemini that uses MCP to remotely access your PC's file system or execute scripts.",
@@ -12678,7 +12460,7 @@
       }
     },
     {
-      "rank": 59,
+      "rank": 58,
       "github_id": 1136816265,
       "full_name": "maciekzygmunt/excaliself",
       "description": "Your team's whiteboard, on your server. Self-hosted Excalidraw with accounts, folders, and search.",
@@ -12896,7 +12678,7 @@
       }
     },
     {
-      "rank": 60,
+      "rank": 59,
       "github_id": 1445864628,
       "full_name": "GoogleCloudPlatform/knowledge-compiler",
       "description": "Give AI coding agents persistent, local memory across sessions: compile decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
@@ -13114,7 +12896,7 @@
       }
     },
     {
-      "rank": 61,
+      "rank": 60,
       "github_id": 1429337520,
       "full_name": "makushingu/harness-maxxing",
       "description": "Self-hosted web control room for Claude Code: persistent sessions, memory, scheduled jobs, Telegram and voice on your own server. Free and fair source (source-available).",
@@ -13332,7 +13114,7 @@
       }
     },
     {
-      "rank": 62,
+      "rank": 61,
       "github_id": 1471428074,
       "full_name": "MirroS-Lab/EmbodiVerse",
       "description": "EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments",
@@ -13550,7 +13332,7 @@
       }
     },
     {
-      "rank": 63,
+      "rank": 62,
       "github_id": 1345656660,
       "full_name": "OpenMouse-Project/Desktop",
       "description": "OpenMouse desktop app (GPUI).",
@@ -13768,7 +13550,7 @@
       }
     },
     {
-      "rank": 64,
+      "rank": 63,
       "github_id": 799527113,
       "full_name": "abhinavxd/libredesk",
       "description": "Open-source, self-hosted customer support desk in a single binary. A lightweight alternative to Intercom, Zendesk, Chatwoot.",
@@ -13986,7 +13768,7 @@
       }
     },
     {
-      "rank": 65,
+      "rank": 64,
       "github_id": 897335799,
       "full_name": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
       "description": null,
@@ -14204,7 +13986,7 @@
       }
     },
     {
-      "rank": 66,
+      "rank": 65,
       "github_id": 1411867049,
       "full_name": "DuarteSantos8/openNutrition",
       "description": "Open-source food, supplement and body-weight tracker, sister app of openGym. Barcode scanner, 13,600 foods built in, Android and iPhone betas. Self-host it or use it on the phone alone.",
@@ -14422,7 +14204,7 @@
       }
     },
     {
-      "rank": 67,
+      "rank": 66,
       "github_id": 1399644906,
       "full_name": "neuphonic/neudecide",
       "description": "A tiny voice-action model, built to run on any device.",
@@ -14640,7 +14422,7 @@
       }
     },
     {
-      "rank": 68,
+      "rank": 67,
       "github_id": 1091890109,
       "full_name": "forcedotcom/sf-skills",
       "description": "Salesforce's curated collection of agent skills for building applications. Optimized for Agentforce Vibes, compatible with all AI tools.",
@@ -14858,7 +14640,7 @@
       }
     },
     {
-      "rank": 69,
+      "rank": 68,
       "github_id": 1486573463,
       "full_name": "vovanphuc/HarmoChrono",
       "description": "48 kHz real-time streaming Voice Isolator (< 9 ms on CPU, zero PyTorch, pure Opset-17 ONNX, WebGPU/WASM)",
@@ -15076,7 +14858,7 @@
       }
     },
     {
-      "rank": 70,
+      "rank": 69,
       "github_id": 206831016,
       "full_name": "nschiett/fishualize",
       "description": "The fishualize package provides color scales and silhouettes for plotting in R based on nature’s most stunning and colorful organisms: teleost fishes (with a few chondrichthyan cameos). ",
@@ -15294,7 +15076,7 @@
       }
     },
     {
-      "rank": 71,
+      "rank": 70,
       "github_id": 1457754861,
       "full_name": "ursishant/airbridge",
       "description": "Open-source AirDrop alternative for Windows, macOS, Android, iOS & Linux. Zero-install local Wi-Fi file transfer, 10GB+ folder beaming, and live clipboard sync.",
@@ -15512,7 +15294,7 @@
       }
     },
     {
-      "rank": 72,
+      "rank": 71,
       "github_id": 1423809366,
       "full_name": "AndVM-Dev/AndVM",
       "description": "AndVM - A brand-new virtual machine in the Android world",
@@ -15730,7 +15512,7 @@
       }
     },
     {
-      "rank": 73,
+      "rank": 72,
       "github_id": 1170385427,
       "full_name": "liandu2024/AnGe-Panel",
       "description": "AnGe-Panel — Official prebuilt releases & installation scripts for Docker, Linux & OpenWrt",
@@ -15948,7 +15730,7 @@
       }
     },
     {
-      "rank": 74,
+      "rank": 73,
       "github_id": 1462295748,
       "full_name": "1337isnot1337/solved-conjectures",
       "description": "math drop, curated by GPT Astra and Cinna Davis",
@@ -16166,7 +15948,7 @@
       }
     },
     {
-      "rank": 75,
+      "rank": 74,
       "github_id": 1318923092,
       "full_name": "fsdatalab/quail",
       "description": "An open-source inference engine for AI functions in SQL",
@@ -16384,7 +16166,7 @@
       }
     },
     {
-      "rank": 76,
+      "rank": 75,
       "github_id": 1209343409,
       "full_name": "h4ckf0r0day/obscura",
       "description": "The headless browser for AI agents and web scraping",
@@ -16602,7 +16384,7 @@
       }
     },
     {
-      "rank": 77,
+      "rank": 76,
       "github_id": 1403957255,
       "full_name": "clashbk/flclash",
       "description": "Fclash官网,Fclash下载地址,Fclash使用教程,Fclash免费节点",
@@ -16820,7 +16602,7 @@
       }
     },
     {
-      "rank": 78,
+      "rank": 77,
       "github_id": 1466032549,
       "full_name": "ixiehao/ezNTFS",
       "description": "Read and write external NTFS disks on macOS with per-drive auto mount, verified copying, and safe ejection.",
@@ -17038,7 +16820,7 @@
       }
     },
     {
-      "rank": 79,
+      "rank": 78,
       "github_id": 1436164729,
       "full_name": "sherazi5110/stream-goat",
       "description": "Stream Goat: movies, series, anime and Live TV on Windows, Linux, Android and Android TV. Runs CloudStream extensions and Stremio add-ons. Created by Syed Ali Hamza.",
@@ -17256,7 +17038,7 @@
       }
     },
     {
-      "rank": 80,
+      "rank": 79,
       "github_id": 1387065519,
       "full_name": "DAGroup-PKU/PyRUA-Lean",
       "description": "Fewer Tokens, Better Action: GPT-6 Astra Robot Agents with 14% Higher Success but 65% Fewer Tokens",
@@ -17474,7 +17256,7 @@
       }
     },
     {
-      "rank": 81,
+      "rank": 80,
       "github_id": 1202937808,
       "full_name": "alplabai/signex",
       "description": "Open-source, AI-first EDA tool — GPL licenced or Industry Lead EDA tools compatible schematic and PCB editor built in Rust Language",
@@ -17692,7 +17474,7 @@
       }
     },
     {
-      "rank": 82,
+      "rank": 81,
       "github_id": 1126805411,
       "full_name": "NORMAL-EX/LetRecovery",
       "description": "一款免费开源的 Windows 系统重装工具",
@@ -17910,7 +17692,7 @@
       }
     },
     {
-      "rank": 83,
+      "rank": 82,
       "github_id": 889784913,
       "full_name": "xtool-org/xtool",
       "description": "Cross-platform Xcode replacement. Build and deploy iOS apps with SwiftPM on Linux, Windows, macOS.",
@@ -18128,7 +17910,7 @@
       }
     },
     {
-      "rank": 84,
+      "rank": 83,
       "github_id": 1486674021,
       "full_name": "lurkar/just-add-z",
       "description": "A 3D workspace Claude drives from the chat: models from pictures, bones, animations, skill effects and game-ready exports. No Blender needed.",
@@ -18346,7 +18128,7 @@
       }
     },
     {
-      "rank": 85,
+      "rank": 84,
       "github_id": 1443939210,
       "full_name": "mthli/appine",
       "description": "Run Linux on Android 🤖",
@@ -18564,7 +18346,7 @@
       }
     },
     {
-      "rank": 86,
+      "rank": 85,
       "github_id": 1159166822,
       "full_name": "NullCoreDeveloper/v2whitelist",
       "description": "Бесплатный Open-Source VPN-клиент для Android (V2Ray/Xray). Простой и стильный интерфейс для надежного обхода белых списков на мобильном интернете.",
@@ -18782,7 +18564,7 @@
       }
     },
     {
-      "rank": 87,
+      "rank": 86,
       "github_id": 1482295050,
       "full_name": "bmz404/ReelCue",
       "description": "An AI agent skill for reference-guided video scoring, synchronized sound effects and dialogue-aware mixing.",
@@ -19000,7 +18782,7 @@
       }
     },
     {
-      "rank": 88,
+      "rank": 87,
       "github_id": 1233332479,
       "full_name": "earthtojake/step.parts",
       "description": "12,000+ open source STEP parts for your next CAD project",
@@ -19218,7 +19000,7 @@
       }
     },
     {
-      "rank": 89,
+      "rank": 88,
       "github_id": 1168160707,
       "full_name": "170-carry/codex-tools",
       "description": "代理,快捷切换codex 账号, 监控codex用量的工具,以及对codex进行api反代 , 支持多语言",
@@ -19436,7 +19218,7 @@
       }
     },
     {
-      "rank": 90,
+      "rank": 89,
       "github_id": 1420167679,
       "full_name": "IPADS-SAI/Mobiinfer-Android",
       "description": "MobiInfer runs 35B-A3B-class MoE models fully on-device on the Qualcomm Hexagon NPU, streaming experts from flash with lookahead scheduling (LES) and DSpark speculation.",
@@ -19654,7 +19436,7 @@
       }
     },
     {
-      "rank": 91,
+      "rank": 90,
       "github_id": 1116890888,
       "full_name": "Windshiftapp/windshift",
       "description": "Self-hosted, open-source work management platform and Jira alternative (AGPL v3).",
@@ -19872,7 +19654,7 @@
       }
     },
     {
-      "rank": 92,
+      "rank": 91,
       "github_id": 1354504334,
       "full_name": "panel-assistant/ha-integration",
       "description": "Turn almost any Android wall panel into a fast Home Assistant dashboard and, with a microphone, an Assist voice satellite. Add panels from Settings, update them from Home Assistant, and use the screen, sensors, buttons, relays and LEDs of supported models as entities. Free, open source and local.",
@@ -20090,7 +19872,7 @@
       }
     },
     {
-      "rank": 93,
+      "rank": 92,
       "github_id": 1415972784,
       "full_name": "lucannez64/darling-lol",
       "description": "Experimental Darling runtime patches and tools for testing the macOS League client on Linux",
@@ -20308,7 +20090,7 @@
       }
     },
     {
-      "rank": 94,
+      "rank": 93,
       "github_id": 1142304467,
       "full_name": "Chunyu33/light-c",
       "description": "A free, minimalist, lightweight, and high-performance C-drive cleanup tool.",
@@ -20526,7 +20308,7 @@
       }
     },
     {
-      "rank": 95,
+      "rank": 94,
       "github_id": 1336611008,
       "full_name": "aojiangfuyou1/mayflyMods",
       "description": null,
@@ -20744,7 +20526,7 @@
       }
     },
     {
-      "rank": 96,
+      "rank": 95,
       "github_id": 1464126198,
       "full_name": "MSNightmare/FastUnlock",
       "description": "FastUnlock : Windows Narrator LockScreen Bypass 0day Vulnerability",
@@ -20962,7 +20744,7 @@
       }
     },
     {
-      "rank": 97,
+      "rank": 96,
       "github_id": 1266034215,
       "full_name": "madkongo/CallVault",
       "description": "FOSS call recorder for Android, no root or PC — records both sides of a call on its own over built-in ADB, or through Shizuku if you already use it. Fork of ShizuCallRecorder.",
@@ -21180,7 +20962,7 @@
       }
     },
     {
-      "rank": 98,
+      "rank": 97,
       "github_id": 1345846859,
       "full_name": "HRuiCcc/music-geshizhuanhuan",
       "description": "全平台加密音乐格式转换器（网页版+命令行）：网易云 NCM / QQ音乐 QMC / 酷狗 KGM / 酷我 KWM 解密与转码，代码从零自研，MIT 协议",
@@ -21398,7 +21180,7 @@
       }
     },
     {
-      "rank": 99,
+      "rank": 98,
       "github_id": 96276325,
       "full_name": "casvisor/casvisor",
       "description": "An open-source bastion host (jump server) for SSH, RDP, VNC and Telnet with web access, session recording, audit logs and Casdoor SSO",
@@ -21616,7 +21398,7 @@
       }
     },
     {
-      "rank": 100,
+      "rank": 99,
       "github_id": 1219087723,
       "full_name": "future-agi/future-agi",
       "description": "Open-source, end-to-end platform for evaluating, observing, and improving LLM and AI agent applications. Tracing · Evals · Simulations · Datasets · Gateway · Guardrails. Self-hostable. Apache 2.0.",
@@ -21834,7 +21616,7 @@
       }
     },
     {
-      "rank": 101,
+      "rank": 100,
       "github_id": 274066307,
       "full_name": "espressif/esp-drone",
       "description": "Mini Drone/Quadcopter Firmware for ESP32 and ESP32-S Series SoCs.",
@@ -22052,7 +21834,7 @@
       }
     },
     {
-      "rank": 102,
+      "rank": 101,
       "github_id": 1443244793,
       "full_name": "DominikScholz/open-bot-avatar",
       "description": "A JSON spec and renderer for interactive agent avatars",
@@ -22270,7 +22052,7 @@
       }
     },
     {
-      "rank": 103,
+      "rank": 102,
       "github_id": 1201567738,
       "full_name": "ioncodes/gecko",
       "description": "A GameCube/Wii emulator and debugger written in Rust.",
@@ -22488,7 +22270,7 @@
       }
     },
     {
-      "rank": 104,
+      "rank": 103,
       "github_id": 1396663026,
       "full_name": "kosantosbik/awesome-steam-frame",
       "description": "A curated list of steam frame compatible software/hardware",
@@ -22706,7 +22488,7 @@
       }
     },
     {
-      "rank": 105,
+      "rank": 104,
       "github_id": 1430771799,
       "full_name": "sums001/OpenInbox",
       "description": "Free, unlimited business email on your own domains, running entirely in your free Cloudflare account.",
@@ -22924,7 +22706,7 @@
       }
     },
     {
-      "rank": 106,
+      "rank": 105,
       "github_id": 1332823511,
       "full_name": "Appllama/appllama-skills",
       "description": "A builder, not just a researcher. Agent skills that turn top-grossing app patterns into native-quality mobile screens.",
@@ -23142,7 +22924,7 @@
       }
     },
     {
-      "rank": 107,
+      "rank": 106,
       "github_id": 1178543902,
       "full_name": "komako-workshop/digital-oracle",
       "description": "Don't read news. Read market prices. Open-source prediction market & macro forecasting AI agent skill for Claude Code, Cursor & OpenClaw — 24 live zero-API-key financial data sources (Polymarket, Kalshi, FRED, CFTC, CBOE, NY Fed, Hyperliquid, H100 GPU spot & more).",
@@ -23360,7 +23142,7 @@
       }
     },
     {
-      "rank": 108,
+      "rank": 107,
       "github_id": 1428848843,
       "full_name": "wesbos/3d-model-anything",
       "description": "Capture iPhone LiDAR and photos, reconstruct editable Three.js rooms, and explore them in a browser.",
@@ -23578,7 +23360,7 @@
       }
     },
     {
-      "rank": 109,
+      "rank": 108,
       "github_id": 1188315715,
       "full_name": "NoblerWorks-HQ/IRONSIGHT",
       "description": "Real-time OSINT command center for the Iran/Israel and Russia/Ukraine theaters — 50+ live open-source intelligence sources (news, Telegram, military aircraft & naval tracking, missile alerts, prediction & defense markets) in one dashboard. No API keys. Free. Next.js + TypeScript.",
@@ -23796,7 +23578,7 @@
       }
     },
     {
-      "rank": 110,
+      "rank": 109,
       "github_id": 1130564872,
       "full_name": "koala73/worldmonitor",
       "description": "Open-source real-time global intelligence dashboard, REST API, and MCP server — live geopolitics, conflicts, shipping chokepoints, markets, and country risk.",
@@ -24014,7 +23796,7 @@
       }
     },
     {
-      "rank": 111,
+      "rank": 110,
       "github_id": 421001366,
       "full_name": "DouyinFE/semi-design",
       "description": "🚀A modern, comprehensive, flexible design system and React UI library, AI-friendly built-in.🎨Provide 3000+ Design Tokens, easy to build your design system. Make Semi Design to Any Design.🧑🏻‍💻 Design to Code in one click",
@@ -24232,7 +24014,7 @@
       }
     },
     {
-      "rank": 112,
+      "rank": 111,
       "github_id": 1202599845,
       "full_name": "KKKKhazix/khazix-skills",
       "description": "数字生命卡兹克开源的 AI Skills 合集 | agent-cast（多模型协作）、leader、storage-analyzer、aihot、neat-freak、hv-analysis、khazix-writer — Claude Code, Codex & 40+ agents",
@@ -24450,7 +24232,7 @@
       }
     },
     {
-      "rank": 113,
+      "rank": 112,
       "github_id": 1136782037,
       "full_name": "addyosmani/web-quality-skills",
       "description": "Agent Skills for optimizing web quality based on Lighthouse and Core Web Vitals.",
@@ -24668,7 +24450,7 @@
       }
     },
     {
-      "rank": 114,
+      "rank": 113,
       "github_id": 1128892551,
       "full_name": "yqxie1991/WxCleaner",
       "description": "微信重复文件清理工具。采用智能哈希算法极速识别重复文件，支持可视化预览与安全删除（移至回收站）。",
@@ -24886,7 +24668,7 @@
       }
     },
     {
-      "rank": 115,
+      "rank": 114,
       "github_id": 272457606,
       "full_name": "jart/cosmopolitan",
       "description": "build-once run-anywhere c library",
@@ -25104,7 +24886,7 @@
       }
     },
     {
-      "rank": 116,
+      "rank": 115,
       "github_id": 442266773,
       "full_name": "vogler/free-games-claimer",
       "description": "Automatically claims free games and DLCs on the Epic Games Store, Amazon Prime Gaming and GOG.",
@@ -25322,7 +25104,7 @@
       }
     },
     {
-      "rank": 117,
+      "rank": 116,
       "github_id": 1172739419,
       "full_name": "Lightricks/LTX-Desktop",
       "description": "An open-source desktop app for generating videos with LTX models",
@@ -25540,7 +25322,7 @@
       }
     },
     {
-      "rank": 118,
+      "rank": 117,
       "github_id": 1200600054,
       "full_name": "alookai/alook",
       "description": "Multi-Agent Collaboration for Team and Friends",
@@ -25758,7 +25540,7 @@
       }
     },
     {
-      "rank": 119,
+      "rank": 118,
       "github_id": 916527557,
       "full_name": "bhwa233/galaxy-downloader",
       "description": " Bilibili、抖音、小红书等平台下载视频和音频。",
@@ -25976,7 +25758,7 @@
       }
     },
     {
-      "rank": 120,
+      "rank": 119,
       "github_id": 970270984,
       "full_name": "Aeastr/Portal",
       "description": "Portal is a SwiftUI package for iOS and iPadOS. Lift live controls above their layout while preserving state, animate shared elements across navigation and sheet transitions, and collapse scrolling headers into the navigation bar.",
@@ -26194,7 +25976,7 @@
       }
     },
     {
-      "rank": 121,
+      "rank": 120,
       "github_id": 1006104934,
       "full_name": "CodeWithCJ/SparkyFitness",
       "description": "SparkyFitness: Built for Families. Powered by AI. Track food, fitness, water, and health — together.",
@@ -26412,7 +26194,7 @@
       }
     },
     {
-      "rank": 122,
+      "rank": 121,
       "github_id": 21428070,
       "full_name": "clojurenative/clojurenative",
       "description": "jank is the native Clojure dialect with seamless C++ interop.",
@@ -26630,7 +26412,7 @@
       }
     },
     {
-      "rank": 123,
+      "rank": 122,
       "github_id": 273132277,
       "full_name": "moonD4rk/HackBrowserData",
       "description": "Decrypt and export passwords, cookies, history and more from 20 browsers on Windows, macOS and Linux. For authorized security research, incident response and DFIR.",
@@ -26848,7 +26630,7 @@
       }
     },
     {
-      "rank": 124,
+      "rank": 123,
       "github_id": 1309331155,
       "full_name": "vercel-labs/scriptc",
       "description": "TypeScript-to-Native Compiler",
@@ -27066,7 +26848,7 @@
       }
     },
     {
-      "rank": 125,
+      "rank": 124,
       "github_id": 35298250,
       "full_name": "microsoft/maker.js",
       "description": "📐⚙ 2D vector line drawing and shape modeling for CNC and laser cutters.",
@@ -27284,7 +27066,7 @@
       }
     },
     {
-      "rank": 126,
+      "rank": 125,
       "github_id": 116107171,
       "full_name": "Mygod/VPNHotspot",
       "description": "Share your VPN connection over hotspot or repeater! (root required)",
@@ -27502,7 +27284,7 @@
       }
     },
     {
-      "rank": 127,
+      "rank": 126,
       "github_id": 301216792,
       "full_name": "is-a-dev/register",
       "description": "Grab your own sweet-looking '.is-a.dev' subdomain.",
@@ -27720,7 +27502,7 @@
       }
     },
     {
-      "rank": 128,
+      "rank": 127,
       "github_id": 56403253,
       "full_name": "dafny-lang/dafny",
       "description": "Dafny is a verification-aware programming language",
@@ -27938,7 +27720,7 @@
       }
     },
     {
-      "rank": 129,
+      "rank": 128,
       "github_id": 1293375068,
       "full_name": "withmarbleapp/os-taxonomy",
       "description": null,
@@ -28156,7 +27938,7 @@
       }
     },
     {
-      "rank": 130,
+      "rank": 129,
       "github_id": 1208642537,
       "full_name": "KnockOutEZ/wigolo",
       "description": "The go-to web for your AI coding agent — local-first search, fetch, crawl & research over MCP. No API keys, no cloud, $0/query. Public beta.",
@@ -28374,7 +28156,7 @@
       }
     },
     {
-      "rank": 131,
+      "rank": 130,
       "github_id": 772283421,
       "full_name": "usesend/useSend",
       "description": "Open source alternative to Resend, Sendgrid, Postmark etc.",

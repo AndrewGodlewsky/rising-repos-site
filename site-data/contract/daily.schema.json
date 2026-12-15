@@ -76,7 +76,7 @@
       }
     },
     "state": {
-      "description": "Which of three kinds of board this is. 'rows': it holds no star band, and `rows` lists the repositories that rose. 'empty': it holds no star band and no repository rose, so `rows` is empty. 'held': it holds at least one star band, which `holds` names, and `rows` lists only the repositories that rose in the other bands, which may be none.",
+      "description": "Which of three kinds of board this is. 'rows': it holds no star band, and `rows` lists the repositories that rose. 'empty': it holds no star band and lists no repository, because none rose, or because each that rose is one the site does not list, so `rows` is empty. 'held': it holds at least one star band, which `holds` names, and `rows` lists only the repositories that rose in the other bands, which may be none. In every state `rows` leaves off a repository that rose and is one the site does not list, such as one of adult content, and the file does not name it.",
       "enum": ["rows", "empty", "held"]
     },
     "star_bands": {
