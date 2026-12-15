@@ -1118,6 +1118,13 @@
       "description": "Libraries that render 3D geometry in software on the CPU without a GPU, including for embedded and low-power hardware."
     },
     {
+      "id": "3d-graphics/spatial-acceleration",
+      "domain": "3d-graphics",
+      "name": "Spatial Acceleration",
+      "path": "3D Graphics > Spatial Acceleration",
+      "description": "Libraries that build bounding volume hierarchies or other spatial acceleration structures to speed up raycasting, intersection, and closest-point queries on 3D geometry."
+    },
+    {
       "id": "3d-graphics/super-resolution",
       "domain": "3d-graphics",
       "name": "Super Resolution",
@@ -1144,6 +1151,13 @@
       "name": "UV Unwrapping",
       "path": "3D Graphics > UV Unwrapping",
       "description": "Tools for UV unwrapping and mapping 3D model surfaces for texturing."
+    },
+    {
+      "id": "3d-graphics/volumetric-rendering",
+      "domain": "3d-graphics",
+      "name": "Volumetric Rendering",
+      "path": "3D Graphics > Volumetric Rendering",
+      "description": "Repositories that render volumetric effects such as clouds, fog, and smoke by ray-marching through 3D density fields in real time."
     },
     {
       "id": "3d-graphics/vulkan-layers",
@@ -3932,6 +3946,13 @@
       "description": "macOS applications that provide local search and discovery across files and media libraries on the Mac."
     },
     {
+      "id": "apple-ecosystem/macos-firewalls",
+      "domain": "apple-ecosystem",
+      "name": "macOS Firewalls",
+      "path": "Apple Ecosystem > macOS Firewalls",
+      "description": "Tools that monitor and filter outbound network connections on macOS, letting users allow or block traffic by app, host, or destination."
+    },
+    {
       "id": "apple-ecosystem/macos-installer-images",
       "domain": "apple-ecosystem",
       "name": "macOS Installer Images",
@@ -4322,6 +4343,13 @@
       "name": "Audio Repair",
       "path": "Audio Tools > Audio Repair",
       "description": "Tools that repair, recover, or rebuild corrupted audio files while preserving their metadata and audio data."
+    },
+    {
+      "id": "audio-tools/bluetooth-audio-streaming",
+      "domain": "audio-tools",
+      "name": "Bluetooth Audio Streaming",
+      "path": "Audio Tools > Bluetooth Audio Streaming",
+      "description": "Applications that capture system or game audio and stream it over Bluetooth to wireless headphones or speakers."
     },
     {
       "id": "audio-tools/dj-software",
@@ -7390,6 +7418,13 @@
       "description": "Semantic, instance, and promptable mask segmentation models."
     },
     {
+      "id": "computer-vision/sign-language-recognition",
+      "domain": "computer-vision",
+      "name": "Sign Language Recognition",
+      "path": "Computer Vision > Sign Language Recognition",
+      "description": "Systems that recognize sign language from video or images and translate gestures into gloss sequences or written text."
+    },
+    {
       "id": "computer-vision/sports-video-analysis",
       "domain": "computer-vision",
       "name": "Sports Video Analysis",
@@ -9943,6 +9978,13 @@
       "name": "Representation Learning",
       "path": "Deep Learning > Representation Learning",
       "description": "Frameworks and methods for learning useful latent representations through self-supervised, masked, or predictive objectives."
+    },
+    {
+      "id": "deep-learning/research-collections",
+      "domain": "deep-learning",
+      "name": "Research Collections",
+      "path": "Deep Learning > Research Collections",
+      "description": "Repositories that curate published machine learning papers together with their reference code implementations across multiple topics."
     },
     {
       "id": "deep-learning/research-ideation",
@@ -17792,6 +17834,13 @@
       "description": "Mobile apps that record phone and app calls on the device with local playback, transcription, search, and export features."
     },
     {
+      "id": "mobile-apps/car-connectivity-mirroring",
+      "domain": "mobile-apps",
+      "name": "Car Connectivity Mirroring",
+      "path": "Mobile Apps > Car Connectivity Mirroring",
+      "description": "Mobile apps that forward a phone's factory CarPlay or Android Auto interface to external vehicle head units or browsers over a local network."
+    },
+    {
       "id": "mobile-apps/content-aggregators",
       "domain": "mobile-apps",
       "name": "Content Aggregators",
@@ -19710,6 +19759,13 @@
       "description": "Games that overlay playable gameplay onto existing application windows, system dialogs, or desktop interfaces."
     },
     {
+      "id": "open-games/pinball-games",
+      "domain": "open-games",
+      "name": "Pinball Games",
+      "path": "Open Games > Pinball Games",
+      "description": "Open-source pinball games, simulators, and table editors where players use flippers to guide a ball and score points on custom or recreated tables."
+    },
+    {
       "id": "open-games/puzzle-and-board",
       "domain": "open-games",
       "name": "Puzzle & Board",
@@ -20690,6 +20746,13 @@
       "description": "Tools that use leaked or exposed API tokens or credentials to access accounts and extract data from online services."
     },
     {
+      "id": "pentesting/vulnerability-disclosures",
+      "domain": "pentesting",
+      "name": "Vulnerability Disclosures",
+      "path": "Pentesting > Vulnerability Disclosures",
+      "description": "Repositories that publicly disclose verified vulnerabilities with technical analysis, impact details, and proof-of-concept exploits."
+    },
+    {
       "id": "pentesting/vulnerability-management",
       "domain": "pentesting",
       "name": "Vulnerability Management",
@@ -20709,6 +20772,13 @@
       "name": "Web Exploitation",
       "path": "Pentesting > Web Exploitation",
       "description": "HTTP interceptors, fuzzers, and web vulnerability testing suites."
+    },
+    {
+      "id": "pentesting/webshell-bypass",
+      "domain": "pentesting",
+      "name": "WebShell Bypass",
+      "path": "Pentesting > WebShell Bypass",
+      "description": "Guides and tools that teach techniques for making WebShells evade antivirus, WAF, and other security detection."
     },
     {
       "id": "pentesting/windows-privilege-escalation",

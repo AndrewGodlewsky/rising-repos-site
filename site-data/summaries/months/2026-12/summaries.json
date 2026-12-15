@@ -237,6 +237,19 @@
       "summarised_at": "2026-12-10T06:19:18Z"
     },
     {
+      "github_id": 22636263,
+      "board_day": "2026-12-15",
+      "headline": "Encrypted incremental backup client for cloud storage services",
+      "what_it_is": "Duplicati is a free open-source backup client for Windows, macOS, and Linux. It stores encrypted, incremental, and compressed backups on cloud storage services and remote file servers. It helps you keep data safe from local disasters and back it up regularly with a built-in scheduler. It is available as a user-friendly application or a command-line tool.",
+      "how": "It encrypts data with AES-256 or GNU Privacy Guard before uploading it to the chosen destination. Only the initial backup contains full contents, and later backups are differential to save bandwidth and storage. A built-in scheduler runs backups automatically, and it can back up open or locked files using Volume Snapshot Service on Windows or Logical Volume Manager on Linux.",
+      "groups": [
+        "backup-and-sync/cloud-backups",
+        "backup-and-sync/encrypted-backups"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:41:00Z"
+    },
+    {
       "github_id": 26337322,
       "board_day": "2026-12-09",
       "headline": "Open source container management platform for running Kubernetes everywhere",
@@ -260,6 +273,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:28:37Z"
+    },
+    {
+      "github_id": 29011477,
+      "board_day": "2026-12-15",
+      "headline": "2D canvas framework for interactive web graphics and editors",
+      "what_it_is": "Konva is an open-source 2D canvas framework for interactive graphics on the web. It helps you build design editors, whiteboards, diagrams, annotations, and maps. Its scene graph gives each shape its own events, dragging, transforms, animation, caching, and export controls. It is MIT licensed and does not require a license key. It works in modern mobile and desktop browsers that support ES2018.",
+      "how": "It organises shapes in a scene graph of stages, layers, groups, and shapes. You create shapes with properties such as position, size, fill, and dragging, then add them to a layer on a stage. Konva renders the graph to canvas and handles events, transforms, and animation per shape. It also supports server-side rendering and Web Workers through pluggable canvas backends.",
+      "groups": [
+        "frontend-frameworks/canvas-rendering"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:42Z"
     },
     {
       "github_id": 29287955,
@@ -479,6 +504,18 @@
       "summarised_at": "2026-12-10T06:19:28Z"
     },
     {
+      "github_id": 65589448,
+      "board_day": "2026-12-15",
+      "headline": "Open source pinball table editor and simulator",
+      "what_it_is": "Visual Pinball is an open source pinball table editor and simulator. It lets you create, edit, and play pinball tables on desktop, mobile, and web platforms. It helps you recreate real pinball machines or design original tables with custom game rules. It also provides a frontend to browse and launch tables for cabinet, desktop, touch, and VR setups.",
+      "how": "It simulates pinball physics and renders the table in real time, with rendering decoupled from gameplay for stable input latency. You build tables in the editor, either the older Windows interface or the live editor inside the rendered view. Table logic and game rules are written in Visual Basic Script, and real machine emulation is added through PinMAME.",
+      "groups": [
+        "open-games/pinball-games"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:10Z"
+    },
+    {
       "github_id": 70127218,
       "board_day": "2026-12-10",
       "headline": "Arduino core for ESP32 family of SoCs",
@@ -640,6 +677,31 @@
       "summarised_at": "2026-12-13T07:15:24Z"
     },
     {
+      "github_id": 117591846,
+      "board_day": "2026-12-15",
+      "headline": "Self-hosted real-time message and push notification server",
+      "what_it_is": "Gotify is a self-hosted server for sending and receiving messages in real time. It provides an alternative to free and commercial push services for users who want to run their own instance. It helps you send messages through a REST API and receive them through WebSocket connections. It also includes a web UI for managing users, clients, and applications.",
+      "how": "Applications send messages to the server through its REST API. Connected clients receive those messages in real time over WebSocket connections. A web UI and plugin support let you manage users, clients, and applications and extend the server. Separate CLI and Android clients provide additional ways to send and receive messages.",
+      "groups": [
+        "notifications/push-services"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:00Z"
+    },
+    {
+      "github_id": 118064695,
+      "board_day": "2026-12-15",
+      "headline": "Bounding Volume Hierarchy library for faster three.js raycasting and spatial queries",
+      "what_it_is": "A JavaScript library for three.js that speeds up raycasting against 3D meshes. It builds a Bounding Volume Hierarchy to enable spatial queries on large geometry. It helps developers find intersections, closest points, and other spatial results more efficiently. It supports triangle meshes, points, lines, skinned meshes, and scene hierarchies.",
+      "how": "It builds a hierarchical tree of bounding volumes around the geometry and attaches it to the mesh. Raycasts and other queries traverse the tree and skip branches that cannot intersect, checking only nearby triangles. The tree can be built directly, generated in a WebWorker, or serialized and restored for reuse.",
+      "groups": [
+        "3d-graphics/web-3d",
+        "3d-graphics/spatial-acceleration"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:41:00Z"
+    },
+    {
       "github_id": 121953972,
       "board_day": "2026-12-07",
       "headline": "Lightweight microkernel operating system for edge and AI workloads",
@@ -726,6 +788,31 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-11T18:49:43Z"
+    },
+    {
+      "github_id": 157402758,
+      "board_day": "2026-12-15",
+      "headline": "Open-source application firewall for Windows and Linux privacy control",
+      "what_it_is": "Portmaster is a free and open-source application firewall and privacy suite for Windows and Linux desktops. It monitors all network activity on the computer and lets you block unwanted connections, trackers, and malware. It works with strong defaults for privacy without effort, and also allows detailed global and per-app control. Some features such as network history, bandwidth visibility, and the SPN privacy network are paid.",
+      "how": "It runs as a system service that intercepts packets at the raw packet level and identifies which app owns each connection. It then applies global or per-app rules based on domains, IPs, countries, and network scopes to allow or block traffic. It also intercepts stray DNS queries and resolves them through secure DoH or DoT resolvers, while filter lists block known trackers and malware.",
+      "groups": [
+        "privacy-tools/app-firewalls",
+        "networking/packet-filtering"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:27Z"
+    },
+    {
+      "github_id": 157846876,
+      "board_day": "2026-12-15",
+      "headline": "Open source animation library for JavaScript React and Vue",
+      "what_it_is": "Motion is an open source animation library for JavaScript, React and Vue. It helps developers add smooth animations to web interfaces. It provides gestures, springs, layout transitions, scroll-linked effects and timelines. You install it with npm as the motion package for React and JavaScript or motion-v for Vue. It is MIT licensed and written in TypeScript.",
+      "how": "It combines JavaScript with native browser APIs in a hybrid engine to run GPU-accelerated animations. Developers declare animations through simple components and functions in React, JavaScript or Vue. The library then handles springs, gestures, layout transitions and scroll-linked effects at runtime.",
+      "groups": [
+        "js-and-typescript/animation-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:29Z"
     },
     {
       "github_id": 164161500,
@@ -850,6 +937,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:11:46Z"
+    },
+    {
+      "github_id": 234972124,
+      "board_day": "2026-12-15",
+      "headline": "Curated directory of Blender add-ons, assets, tutorials and AI tools",
+      "what_it_is": "This repository is a curated directory for Blender users. It collects add-ons, AI and MCP tools, 3D assets, tutorials, and other resources in one place. It helps users find mostly open-source and free tools for modeling, animation, rendering, and related workflows. It is organised as a reference list rather than a single software application.",
+      "how": "It is organised into top-level sections for add-ons, AI and MCP tools, resources, standalone tools, tutorials, and social links. Each section is further divided by task such as modeling, animation, rendering, and texturing. Entries link out to the listed project, asset library, or tutorial. The README is generated from structured section data, so updates are made in the source data and rebuilt.",
+      "groups": [
+        "curated-lists/awesome-lists"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:56Z"
     },
     {
       "github_id": 240159577,
@@ -1011,6 +1110,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:20:47Z"
+    },
+    {
+      "github_id": 281229404,
+      "board_day": "2026-12-15",
+      "headline": "Local AI app separating songs into vocals, drums, bass stems",
+      "what_it_is": "Ultimate Vocal Remover is a free open-source desktop app that separates songs into stems such as vocals, instrumental, drums and bass. It runs entirely on your own computer using AI models. You can preview and mix the separated parts before saving them. It also includes audio tools for tasks such as time stretching and audio to MIDI conversion. It currently requires 64-bit Windows 10 or Windows 11.",
+      "how": "It loads AI separation models from its built-in Download Center and applies them to an audio file to produce individual stems. You can run several models together and weight their results when blending them. The Finished Results window lets you listen to, mute, solo and mix stems before saving, and a command line tool runs the same separation without the interface.",
+      "groups": [
+        "audio-tools/sound-separation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:11Z"
     },
     {
       "github_id": 283999274,
@@ -1245,6 +1356,31 @@
       "summarised_at": "2026-12-10T05:33:31Z"
     },
     {
+      "github_id": 398474859,
+      "board_day": "2026-12-15",
+      "headline": "Home video integration platform and NVR for smart camera streaming",
+      "what_it_is": "Scrypted is a home video integration platform and NVR. It streams camera video with low latency to HomeKit, Google Home, and Alexa. It adds smart detections to camera feeds. It supports most cameras and helps you view and manage them through your smart home systems.",
+      "how": "The server hosts plugins and provides RPC between them. Plugins handle camera support and streaming to specific smart home platforms such as HomeKit. You can develop a plugin, build it, and deploy it to a running server without restarting the server. This plugin model lets new camera and platform integrations be added as separate plugins.",
+      "groups": [
+        "home-automation/smart-cameras"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:35Z"
+    },
+    {
+      "github_id": 410808925,
+      "board_day": "2026-12-15",
+      "headline": "Vulnerable Active Directory lab for pentest practice",
+      "what_it_is": "GOAD is a pentest lab project that provides a vulnerable Active Directory environment. It lets pentesters practice usual attack techniques in a ready-to-use lab. It offers several lab variants named GOAD, GOAD-Light, MINILAB, SCCM, NHA, and DRACARYS. The labs use free Windows VMs that require a license after 180 days.",
+      "how": "It is organised as separate lab variants, each defined by a set of Windows virtual machines arranged into forests and domains. The full GOAD lab uses multiple forests and domains, while GOAD-Light and MINILAB use fewer machines for smaller setups. Challenge labs NHA and DRACARYS provide no schema, so you must discover the environment yourself.",
+      "groups": [
+        "pentesting/security-labs",
+        "pentesting/active-directory-attacks"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:20Z"
+    },
+    {
       "github_id": 413812496,
       "board_day": "2026-12-07",
       "headline": "Plotly graph card for Home Assistant Lovelace dashboards",
@@ -1320,6 +1456,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:19:51Z"
+    },
+    {
+      "github_id": 426372807,
+      "board_day": "2026-12-15",
+      "headline": "Morgan Stanley machine learning research papers and code collection",
+      "what_it_is": "This repository collects code for papers and projects from the Morgan Stanley Machine Learning Research team. It gives researchers access to implementations behind published work across machine learning topics. The team covers areas including time series analysis, recommender systems, network theory, NLP for finance, fairness, and privacy. It also includes projects such as qqWen for the Q programming language and AlphaLab for autonomous multi-agent research.",
+      "how": "Papers are organised in a table by year and venue, with each entry linking to its paper and code folder. Projects are listed separately with a description and links to code or model collections. Users browse the tables to find a topic and open the linked code for that paper or project.",
+      "groups": [
+        "deep-learning/research-collections"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:38Z"
     },
     {
       "github_id": 442266773,
@@ -1410,6 +1558,18 @@
       "summarised_at": "2026-12-12T07:18:52Z"
     },
     {
+      "github_id": 497512032,
+      "board_day": "2026-12-15",
+      "headline": "CogVideoX open-source text-to-video and image-to-video generation models",
+      "what_it_is": "CogVideoX is an open-source video generation model repository. It generates videos from text prompts and from an input image plus a prompt. It also supports video continuation and video-to-video generation. It provides inference and fine-tuning code for researchers and developers. It requires Python 3.10 to 3.12 and English prompts.",
+      "how": "The models use diffusion transformers to generate video frames from text or image inputs, with a 3D causal VAE to reconstruct video. Prompts are first expanded into long detailed descriptions using a large language model, matching the training data. Inference runs through the diffusers library or the SAT codebase, with optional quantization and memory optimizations for smaller GPUs.",
+      "groups": [
+        "video-ai/video-models"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:30Z"
+    },
+    {
       "github_id": 509566212,
       "board_day": "2026-12-08",
       "headline": "CLI tool for AST-based code search, linting and rewriting",
@@ -1471,6 +1631,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:05:48Z"
+    },
+    {
+      "github_id": 541798154,
+      "board_day": "2026-12-15",
+      "headline": "Open-source Python library for parsing documents into structured data",
+      "what_it_is": "The unstructured library is an open-source Python library for ingesting and pre-processing documents and images. It handles formats such as PDFs, HTML, and Word documents. It helps prepare unstructured data for use with large language models. It converts documents into structured outputs that are easier to process downstream.",
+      "how": "It uses a central partition function that detects the file type and routes the document to a file-specific partitioning function. Each function extracts text and layout elements from the source format and returns them as structured elements. Modular functions and connectors let you apply the same flow across different document types and sources.",
+      "groups": [
+        "document-ocr/layout-parsing",
+        "document-ocr/pdf-tools",
+        "data-pipelines/llm-pipelines"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:49Z"
     },
     {
       "github_id": 551597207,
@@ -1582,6 +1756,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:20:14Z"
+    },
+    {
+      "github_id": 615562006,
+      "board_day": "2026-12-15",
+      "headline": "Chinese handbook series teaching WebShell detection bypass techniques",
+      "what_it_is": "This repository is a Chinese handbook series for learning WebShell bypass from scratch. It covers PHP, JSP, and CSharp ASP.Net topics, plus WebShell management tools for PHP and JSP. It is intended as learning reference material for security study. The README states unauthorized penetration testing is prohibited.",
+      "how": "The repository organises the material as separate manuals for PHP, JSP, and CSharp ASP.Net, plus manuals for PHP and JSP WebShell management tools. The PHP manual is presented as complete and available as a Markdown file and through external reading links. The other manuals are listed as in progress, planned, or not yet started, with version numbers shown in the README.",
+      "groups": [
+        "pentesting/offensive-security-training",
+        "pentesting/webshell-bypass"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:19Z"
     },
     {
       "github_id": 640933232,
@@ -2176,6 +2363,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:21:17Z"
+    },
+    {
+      "github_id": 902164245,
+      "board_day": "2026-12-15",
+      "headline": "Anki JLPT N1-N5 Japanese vocabulary deck with audio",
+      "what_it_is": "This is an Anki flashcard deck for Japanese vocabulary covering JLPT levels N1 to N5. It contains about 10,600 entries with definitions, example sentences, and word and example audio. It helps learners study and review vocabulary using spaced repetition in Anki or Markji. You import the .apkg file into the latest official Anki or AnkiDroid to use it.",
+      "how": "Vocabulary is organised by JLPT level and frequency, with N3 and above sorted by frequency and grouped as high, medium, or low frequency based on past exam appearances. Each card shows the word with reading and pitch information, definitions in simplified or traditional Chinese, and highlighted examples with synonyms and antonyms. Local audio plays from bundled files, with optional online text-to-speech as fallback.",
+      "groups": [
+        "education/language-learning",
+        "education/flashcard-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:52Z"
     },
     {
       "github_id": 906606842,
@@ -2799,6 +2999,19 @@
       "summarised_at": "2026-12-11T18:46:49Z"
     },
     {
+      "github_id": 1080410643,
+      "board_day": "2026-12-15",
+      "headline": "Self-hosted all-in-one app deployment and observability platform",
+      "what_it_is": "Temps is an open-source self-hosted platform delivered as a single binary for your own server. It deploys applications from git pushes and provides the surrounding services they need, including databases, analytics, error tracking, logs, traces, uptime monitoring and email. It helps you replace several separate SaaS tools with one system you control. It runs on a fresh Ubuntu 24.04 or 22.04 server and installs Docker and PostgreSQL as part of setup.",
+      "how": "It builds and runs applications in containers, using auto-detection, a Dockerfile or Docker Compose file to determine how to deploy them. It provides preview URLs, zero-downtime rollouts, custom domains with automatic TLS, and managed databases with backups. It also collects analytics, logs, traces and errors from your services into a single console for monitoring and troubleshooting.",
+      "groups": [
+        "self-hosting/web-app-hosting",
+        "ci-and-cd/deploy-platforms"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:35Z"
+    },
+    {
       "github_id": 1080750691,
       "board_day": "2026-12-07",
       "headline": "GPU-accelerated 5G RAN SDK for AI-native wireless networks",
@@ -2822,6 +3035,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:20:38Z"
+    },
+    {
+      "github_id": 1085584781,
+      "board_day": "2026-12-15",
+      "headline": "ROS2 LiDAR SLAM localization mapping and 3DGS reconstruction module",
+      "what_it_is": "Lightning-LM is a ROS2 module for 3D LiDAR SLAM, mapping, and localization. It builds 3D point cloud maps and 2D grid maps from LiDAR and IMU data and tracks a vehicle or robot in those maps. It also supports offline 3D Gaussian Splatting reconstruction from the mapped trajectory and camera images. It runs on Ubuntu 22.04 or higher with ROS2 Humble or above, and the 3DGS mode needs an NVIDIA GPU with CUDA.",
+      "how": "It fuses LiDAR scans with IMU data in a fast lidar-inertial odometry front end to estimate motion and build a 3D map. A backend detects loop closures and corrects drift with incremental graph optimization, while partitioned maps and separate static and dynamic layers support large and changing scenes. For 3DGS, it anchors Gaussian reconstruction to the LiDAR map and trajectory, filters dynamic points, and renders the scene for viewing and video export.",
+      "groups": [
+        "robotics/slam-and-nav",
+        "3d-graphics/gaussian-splatting"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:48Z"
     },
     {
       "github_id": 1085936443,
@@ -3087,6 +3313,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:13:23Z"
+    },
+    {
+      "github_id": 1133542266,
+      "board_day": "2026-12-15",
+      "headline": "Video agent for long video understanding with timestamped evidence",
+      "what_it_is": "DOVideo-AI is a web application for analysing long videos with an AI agent. You upload a video and state an analysis goal. It returns structured conclusions backed by timestamped evidence from the video. You can ask follow-up questions about the same video using prior context. It requires Java 21, Node.js, Docker, FFmpeg, Tesseract and an API key for model inference.",
+      "how": "It uploads video in chunks and processes analysis asynchronously outside the request path. FFmpeg splits audio and extracts keyframes, then speech recognition and OCR run in parallel to build a timestamped multimodal context. Hybrid keyword and vector retrieval selects relevant evidence, and a planner, executor and critic agent loop checks conclusions against that evidence before returning structured results with live progress updates.",
+      "groups": [
+        "multimodal-ai/video-understanding",
+        "ai-agents/agent-video-inputs"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:08Z"
     },
     {
       "github_id": 1134448504,
@@ -3431,6 +3670,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:58:40Z"
+    },
+    {
+      "github_id": 1159136642,
+      "board_day": "2026-12-15",
+      "headline": "Open telecom AI training and inference recipes datasets and models",
+      "what_it_is": "Open Telco AI is a collection of training and inference recipes, datasets, benchmarks, and open-weight models for telecom AI. It gives telecom operators a shared open foundation to build, adapt, and deploy AI on their own hardware and infrastructure. You can use it to post-train language, embedding, reranking, and classification models and to serve them with different inference stacks. A Hugging Face token is needed for gated models and datasets.",
+      "how": "Training recipes are organised by workload and framework, with isolated environments to avoid dependency conflicts, and cover methods such as SFT, DPO, GRPO, and LoRA. Inference recipes are organised by serving stack, so one installation can support generation, embeddings, and reranking. Datasets derived from public telecom standards and papers are used to train and evaluate the released models across multiple hardware platforms.",
+      "groups": [
+        "llm-training/domain-language-models",
+        "llm-training/model-cookbooks",
+        "llm-serving/serving-guides"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:55Z"
     },
     {
       "github_id": 1159166822,
@@ -3778,6 +4031,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:13:40Z"
+    },
+    {
+      "github_id": 1188142532,
+      "board_day": "2026-12-15",
+      "headline": "macOS voice input tool with hotkey dictation and LLM correction",
+      "what_it_is": "Koe is a background-first macOS voice input app for Apple Silicon Macs. You press a hotkey, speak, and it pastes corrected text into the active app. It aims to replace typing with quick dictation while staying out of the way. It supports cloud and on-device speech recognition and text correction providers, with some cloud providers requiring credentials.",
+      "how": "A hotkey starts microphone capture and sends audio to the selected speech recognition provider, either in the cloud or on the device. Interim text appears in a small floating overlay while you speak. The final transcript is then sent with your dictionary to a language model for correction, and the result is pasted into the active app.",
+      "groups": [
+        "apple-ecosystem/voice-input",
+        "speech-ai/speech-recognition"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:26Z"
     },
     {
       "github_id": 1188286471,
@@ -4136,6 +4402,18 @@
       "summarised_at": "2026-12-10T06:21:44Z"
     },
     {
+      "github_id": 1220643858,
+      "board_day": "2026-12-15",
+      "headline": "Yandex Music patch restoring censored and removed tracks and albums",
+      "what_it_is": "F_ckCensor is a patch program for the Yandex Music app that restores uncensored versions of censored tracks. It also brings back removed tracks and albums and fixes track names, covers, artists and track lists. It helps you listen to original versions and build uncensored playlists in your Yandex Music account. It runs on Windows 10/11 and macOS 11+ and still requires a Yandex Plus subscription.",
+      "how": "It embeds a script into the Yandex Music client that swaps the audio and track data inside the app. The tray program turns the substitution on and off and keeps history while it runs. Replacement lists load automatically from an external data repository and refresh regularly, while your own substitutions stay in your Yandex Music account.",
+      "groups": [
+        "audio-tools/music-client-patchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:53Z"
+    },
+    {
       "github_id": 1221182034,
       "board_day": "2026-12-07",
       "headline": "Read-only WhatsApp Desktop archive tool with local search and encrypted backups",
@@ -4225,6 +4503,19 @@
       "summarised_at": "2026-12-12T07:18:31Z"
     },
     {
+      "github_id": 1233846659,
+      "board_day": "2026-12-15",
+      "headline": "Curated directory of proxy VPN clients across major platforms",
+      "what_it_is": "This repository is a curated summary page for proxy and VPN clients for scientific internet access. It collects clients for Windows, Android, iOS, macOS, Linux, and router plugins in one place. It helps users find official downloads, latest versions, and configuration tutorials. It also lists recommended proxy service providers. It notes that iOS clients are paid and require a US Apple ID.",
+      "how": "The page is organised by platform into separate tables for each operating system and for router plugins. Each entry lists the client name alongside its latest version, official download address, configuration tutorial, and update date. Users browse the relevant platform section and follow the links to download and configure a client.",
+      "groups": [
+        "curated-lists/application-directories",
+        "vpn-and-tunnels/proxy-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:51Z"
+    },
+    {
       "github_id": 1234381241,
       "board_day": "2026-12-05",
       "headline": "Gamified GitHub activity scoring with leaderboards, duels and badges",
@@ -4275,6 +4566,19 @@
       "summarised_at": "2026-12-10T05:59:22Z"
     },
     {
+      "github_id": 1246732609,
+      "board_day": "2026-12-15",
+      "headline": "Native macOS CmdTab replacement with window previews and tiling",
+      "what_it_is": "A native macOS app that replaces the built-in CmdTab switcher. It helps you switch, search, and manage windows and browser tabs. It also adds window tiling and app controls from the switcher. It requires macOS 13 or later and Accessibility permission. It is free and open source with no telemetry.",
+      "how": "It intercepts the CmdTab keypress and shows a switcher overlay on the current display. The overlay presents windows in list, grid, or live preview form and responds to keyboard, scroll wheel, and trackpad input. Selecting an entry focuses or launches that window or app, while built-in actions tile, close, or quit windows directly from the switcher.",
+      "groups": [
+        "apple-ecosystem/macos-utilities",
+        "desktop-utils/window-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:40:01Z"
+    },
+    {
       "github_id": 1247242073,
       "board_day": "2026-12-04",
       "headline": "Taiwan legal semantic search MCP server and CLI for AI tools",
@@ -4299,6 +4603,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-14T07:26:09Z"
+    },
+    {
+      "github_id": 1248710067,
+      "board_day": "2026-12-15",
+      "headline": "Android LSPosed module auto-answers learning app questions with AI",
+      "what_it_is": "This is an LSPosed module for Android that automatically answers questions in the 学习通 app. It captures questions from homework, exams, and chapter quizzes and selects or fills in answers. It helps users complete single-choice, multiple-choice, true-false, fill-in-the-blank, and short-answer questions without answering manually. It requires LSPosed framework API 101 or higher, Android 9.0 or higher, and 学习通 App 6.7.5. It also requires an API key for an OpenAI-compatible API.",
+      "how": "It listens to 学习通 WebView page loading to capture question content. It sends the captured question to a configured OpenAI-compatible model, optionally with web search or multiple models voting, and the main model arbitrates the final answer. It then automatically clicks options or fills in text, with a floating window showing status and three mutually exclusive trigger modes.",
+      "groups": [
+        "mobile-apps/xposed-modules",
+        "mobile-apps/android-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:36Z"
     },
     {
       "github_id": 1249225292,
@@ -4654,6 +4971,19 @@
       "summarised_at": "2026-12-10T19:20:12Z"
     },
     {
+      "github_id": 1285900799,
+      "board_day": "2026-12-15",
+      "headline": "Weekly public disclosure of AI-discovered zero-day vulnerabilities with proof-of-concept exploits",
+      "what_it_is": "This repository is a public vulnerability disclosure collection for zero-day flaws in real-world software. It publishes verified findings with technical analysis and working proof-of-concept exploits. It aims to pressure vendors to fix exploitable issues quickly through direct public disclosure. Each disclosure covers affected versions, impact, and recommended mitigations.",
+      "how": "Automated AI systems scan real-world software using pattern analysis, fuzzing, and code review to find potential zero-days. Each finding is manually validated and a working proof-of-concept exploit is developed to confirm exploitability. Verified findings are then published in weekly batches with root-cause analysis, affected versions, impact, and mitigations, organised by vendor, version, and vulnerability type.",
+      "groups": [
+        "pentesting/exploit-dev",
+        "pentesting/vulnerability-disclosures"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:14Z"
+    },
+    {
       "github_id": 1288098498,
       "board_day": "2026-12-04",
       "headline": "Free Kubernetes workshop with slides labs and quizzes",
@@ -4852,6 +5182,19 @@
       "summarised_at": "2026-12-14T07:26:34Z"
     },
     {
+      "github_id": 1307982152,
+      "board_day": "2026-12-15",
+      "headline": "Independent Qt-based Telegram desktop client for macOS Windows Linux",
+      "what_it_is": "Nagram Desktop is an independent Telegram client built with Qt and based on Telegram Desktop. It provides a desktop executable named Nagram for macOS, Windows, and Linux. It lets users use Telegram from a desktop application outside the official client. Builds require your own Telegram API credentials for distribution. No Nagram update service or store distribution has been configured.",
+      "how": "It is built with Qt on the codebase of Telegram Desktop and retains the upstream GPLv3 license. The upstream CMake target remains Telegram while the resulting desktop executable is named Nagram. Upstream automatic updates are disabled, and no Nagram update service or store distribution has been configured.",
+      "groups": [
+        "desktop-apps/chat-clients",
+        "desktop-apps/third-party-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:14Z"
+    },
+    {
       "github_id": 1310428322,
       "board_day": "2026-12-08",
       "headline": "Webhook to iPhone notifications with MCP agent support",
@@ -4901,6 +5244,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:17:13Z"
+    },
+    {
+      "github_id": 1312789713,
+      "board_day": "2026-12-15",
+      "headline": "Android kernel exploit for local privilege escalation and KernelSU root",
+      "what_it_is": "This repository is a local privilege escalation exploit for Android Linux kernels affected by CVE-2026-43499. It compiles into a preload library that gains root access on a target device. It then starts KernelSU in late-load mode to provide a rooted environment. It is built on a Linux host with the Android NDK and is intended for authorized research use.",
+      "how": "The preload library runs inside a chosen Android process and uses a kernel memory read and write primitive to leak the kernel address layout. It then patches the current process credentials and security settings to grant uid zero privileges. Finally it writes out the embedded KernelSU user-space binary and launches it in late-load mode.",
+      "groups": [
+        "pentesting/android-exploitation",
+        "pentesting/kernel-exploitation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:40Z"
     },
     {
       "github_id": 1313785939,
@@ -5471,6 +5827,18 @@
       "summarised_at": "2026-12-14T07:27:49Z"
     },
     {
+      "github_id": 1363609083,
+      "board_day": "2026-12-15",
+      "headline": "Wireless CarPlay maps for VW MHI2 head units and clusters",
+      "what_it_is": "This repository provides a public experimental installer that adds wireless CarPlay to supported VW MHI2 head units. It lets drivers use wireless CarPlay and see the phone map on the instrument cluster. It keeps native map views, screen mirroring, navigation cards and steering-wheel zoom integrated with the original interface. Installation uses an SD card and requires a supported firmware and cluster combination with an iPhone.",
+      "how": "Installation registers a manager through the native SD software update, then installs a matching feature profile from the green menu. The installer stages and validates files before committing and preserves recovery material if interrupted. After restart, the iPhone pairs by Bluetooth and joins the head unit Wi-Fi hotspot, which starts wireless CarPlay and routes map and mirroring to the cluster.",
+      "groups": [
+        "automotive/infotainment"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:27Z"
+    },
+    {
       "github_id": 1363811818,
       "board_day": "2026-12-08",
       "headline": "Open-source SIP and WebRTC edge proxy for private VoIP switches",
@@ -5710,6 +6078,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:34:09Z"
+    },
+    {
+      "github_id": 1374457005,
+      "board_day": "2026-12-15",
+      "headline": "Local GPU music generation studio with built-in DAW",
+      "what_it_is": "A local music generation and production studio that unifies several AI music engines in one interface. It helps you generate songs, instrumentals and sounds, edit scores, arrange tracks and manage a shared library. It includes a multitrack DAW, an AI arranger, stem separation and album cover generation. It runs on Windows, macOS and Linux with an NVIDIA CUDA or Apple Metal GPU. The README says it is actively in development and not a stable release yet.",
+      "how": "It uses a backend orchestrator to start and stop the selected music engine so only one runs on the GPU at a time. Generation requests wait in a server-side queue and results are stored in a shared database and folder for the library, editor and other modules. A local language model can turn a short idea into a prompt for the chosen engine before generation begins.",
+      "groups": [
+        "music-ai/music-generation",
+        "audio-tools/music-production"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:27Z"
     },
     {
       "github_id": 1376321176,
@@ -5965,6 +6346,20 @@
       "summarised_at": "2026-12-10T19:18:06Z"
     },
     {
+      "github_id": 1396698081,
+      "board_day": "2026-12-15",
+      "headline": "Android BLE and WiFi scanner detecting police and surveillance devices",
+      "what_it_is": "RF Sentinel is a free open-source Android app that passively detects nearby police and surveillance equipment. It lists Bluetooth LE and WiFi devices around you and flags body cameras, plate readers, patrol vehicles, drones, trackers, camera glasses and fake cell towers. It also warns about known speed and red-light cameras and devices that may be following you. It runs on Android 7.0 or newer with no root, account or tracking.",
+      "how": "It reads only public Bluetooth advertisements, WiFi beacons and cell information that devices already broadcast, without connecting to them. It matches those signals against signature and watchlist rules, combines independent matches into a confidence score, and groups correlated police-type signals into possible patrol vehicles. Flagged devices then trigger sound, voice, map and Android Auto alerts.",
+      "groups": [
+        "privacy-tools/surveillance-detection",
+        "radio-and-sdr/bluetooth-and-ble",
+        "radio-and-sdr/wi-fi-analysis"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:41Z"
+    },
+    {
       "github_id": 1398732423,
       "board_day": "2026-12-14",
       "headline": "Deterministic Linux VMs you can scrub, rewind and fork",
@@ -6195,6 +6590,18 @@
       "summarised_at": "2026-12-10T06:34:32Z"
     },
     {
+      "github_id": 1408644516,
+      "board_day": "2026-12-15",
+      "headline": "PS5 payload streams game audio to Bluetooth headphones",
+      "what_it_is": "HearBridge PS5 is an ELF payload for a jailbroken PS5. It sends game and system audio to regular Bluetooth headphones. It uses the console Bluetooth chip or a supported USB Bluetooth adapter. You control pairing and settings from a web page served by the console.",
+      "how": "It captures the console audio stream, including Tempest 3D Audio when a USB headset sink is selected, and forwards it over Bluetooth to the paired headset. It can use the internal chip or a USB adapter, with pairing shared between them. An optional ESP32 board appears as USB headphones so 3D Audio stays enabled while sound continues to the Bluetooth headset.",
+      "groups": [
+        "audio-tools/bluetooth-audio-streaming"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:25Z"
+    },
+    {
       "github_id": 1408830531,
       "board_day": "2026-12-01",
       "headline": "Cross-platform Moonlight game streaming client for PC games",
@@ -6205,6 +6612,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:53:19Z"
+    },
+    {
+      "github_id": 1409045630,
+      "board_day": "2026-12-15",
+      "headline": "Native Microsoft Teams client in Rust for Windows Linux macOS",
+      "what_it_is": "Rusty Teams is a native desktop client for Microsoft Teams written in Rust. It replaces the Teams web app for chats, channels, calls, meetings and calendar. You sign in with your work account and it works in company tenants without admin approval. It runs on Windows, Linux and macOS.",
+      "how": "It signs in through a hidden Teams web page and reuses that page's tokens for its own API calls. The app renders from a local SQLite cache, then syncs chats and channels from Microsoft Graph and the Teams chat service. A realtime socket signals changes, and the app fetches fresh content and updates the cache. Calls use native signaling and WebRTC.",
+      "groups": [
+        "desktop-apps/chat-clients",
+        "team-chat/alternative-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:12Z"
     },
     {
       "github_id": 1409760713,
@@ -6775,6 +7195,19 @@
       "summarised_at": "2026-12-10T05:30:49Z"
     },
     {
+      "github_id": 1425445320,
+      "board_day": "2026-12-15",
+      "headline": "PowerPC Mac emulator for Apple silicon running Mac OS 9 and OS X",
+      "what_it_is": "Ptolemy is an emulator that runs PowerPC Mac systems on Apple silicon Macs. It lets you install and use Mac OS 9.2.2 and Mac OS X 10.0 to 10.5 from your own install discs in a window or full screen. It provides emulated G3 and G4 machines with graphics, sound, network and storage. It requires a Mac with Apple silicon and macOS 15 or later.",
+      "how": "It translates PowerPC code block by block to ARM64 and runs the translated code on the Mac's CPU cores inside Hypervisor.framework. It models the G4 machine hardware in software so the systems' own drivers and applications run unmodified. It translates the emulated graphics cards' 2D and 3D commands into Metal shaders that run on the Mac's GPU.",
+      "groups": [
+        "emulation/retro-computers",
+        "emulation/system-emulators"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:48Z"
+    },
+    {
       "github_id": 1425572949,
       "board_day": "2026-12-04",
       "headline": "Debian-based Linux desktop distribution with custom Wayland compositor",
@@ -6921,6 +7354,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:25:50Z"
+    },
+    {
+      "github_id": 1430457112,
+      "board_day": "2026-12-15",
+      "headline": "Git diff reviewer for credentials, workflows, and breaking changes",
+      "what_it_is": "PatchScope is a command-line tool that reviews Git diffs for exposed credentials, risky workflows, breaking changes, and regressions. It helps developers spot risky changes early and prioritize review and testing. It is available as a CLI, a GitHub Action, and a browser Workbench that share the same deterministic engine. It requires Git and Node.js 22 or later and needs no AI service or API key.",
+      "how": "It parses unified diffs from the working tree, staged changes, commits, saved patches, stdin, or pull requests and applies a fixed set of rules. Each finding gets a severity based on signals such as private keys, privileged workflows, and breaking signature changes. Teams can configure severities and suppressions, and export results as JSON, Markdown, or SARIF reports.",
+      "groups": [
+        "code-quality/code-review",
+        "app-security/secret-scanners"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:54Z"
     },
     {
       "github_id": 1430513158,
@@ -7110,6 +7556,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:14:48Z"
+    },
+    {
+      "github_id": 1433102194,
+      "board_day": "2026-12-15",
+      "headline": "Android wireless protocol research tool for NFC RFID and emulation",
+      "what_it_is": "Dolphy Enhanced is an Android multi-tool for wireless protocol research, NFC and RFID work, and hardware emulation. It helps researchers test and explore wireless devices and cards on equipment they own or are authorised to test. Most modules do not require root access. Building it requires JDK 17 or later and Android SDK 36.",
+      "how": "The app is built in Kotlin with a Compose interface and separate engines for each module. It bundles reference data such as IR records, BLE payloads, wordlists, and NFC card information in its assets. Wordlists are streamed and stored as files to avoid memory problems, and generated patterns create candidates without adding large files. Plugins and native modules provide ways to extend it.",
+      "groups": [
+        "radio-and-sdr/nfc-and-rfid",
+        "pentesting/rfid-tools",
+        "pentesting/wireless-audit"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:25Z"
     },
     {
       "github_id": 1433146761,
@@ -7328,6 +7788,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-12T07:17:21Z"
+    },
+    {
+      "github_id": 1438422771,
+      "board_day": "2026-12-15",
+      "headline": "Single-file teacher homeroom workbench for classroom management",
+      "what_it_is": "A single-file browser application for teachers who also serve as homeroom teachers. It combines class attendance, seating, timetables, homework, grades, and student records in one place. It also supports lesson planning, interactive courseware, question banks, grading, and classroom display pages. It runs by opening index.html in Chrome or Edge with no installation or registration. Data stays in the local browser, and optional AI features require a user-configured API key.",
+      "how": "It stores all records locally in the browser and presents them through a classroom interface with separate views for homeroom and subject classes. Teachers enter rosters, scores, attendance, and assignments, and the app calculates rankings, comparisons, and progress from that data. It generates lesson plans, interactive slides, and large-screen displays from the same records, with optional AI generation when an API is configured.",
+      "groups": [
+        "education/school-management"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:17Z"
     },
     {
       "github_id": 1438777680,
@@ -7662,6 +8134,31 @@
       "summarised_at": "2026-12-10T06:54:24Z"
     },
     {
+      "github_id": 1444126358,
+      "board_day": "2026-12-15",
+      "headline": "Chinese sign language video recognition and translation system",
+      "what_it_is": "MMRT is a sign language recognition and translation system that converts sign language video into gloss sequences and Chinese text. It also provides speech synthesis to read the translated text aloud. It includes a web interface for uploading video and viewing recognition results. It requires Python, PyTorch, Node.js, and the CSL-Daily dataset, and uses a DeepSeek API key for LLM translation.",
+      "how": "It extracts visual features from video frames with a ResNet18 and graph convolution encoder, then encodes temporal patterns across multiple scales and models sequence context with a bidirectional LSTM. A CTC decoder converts the result into a gloss sequence. A three-tier DeepSeek LLM step then translates the glosses into Chinese text, with exact lookup, fuzzy matching, or retrieval-augmented translation depending on the match.",
+      "groups": [
+        "computer-vision/sign-language-recognition"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:28Z"
+    },
+    {
+      "github_id": 1444438859,
+      "board_day": "2026-12-15",
+      "headline": "Self-hosted reverse proxy with built-in WAF and access queue",
+      "what_it_is": "Corvus is a free, open-source, self-hosted reverse proxy with a built-in web application firewall. It combines proxying, TLS certificates, attack blocking, and traffic control in one Docker container. It helps small teams protect web services without separate WAF or proxy tools. It runs as a single container with no traffic sent to a third-party cloud.",
+      "how": "An OpenResty data plane forwards requests to backends while a Go control plane manages configuration through a React web console. The gateway inspects requests against security rules, rate limits, and blocklists, and can challenge or ban suspicious clients. Changes are validated before deployment and can be rolled back, while live traffic and security events are shown in the console.",
+      "groups": [
+        "networking/reverse-proxies",
+        "app-security/waf-and-rate-limit"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:21Z"
+    },
+    {
       "github_id": 1444474482,
       "board_day": "2026-12-01",
       "headline": "Go Cloudflare IP scanner and CFNext proxy panel manager",
@@ -7814,6 +8311,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:33:39Z"
+    },
+    {
+      "github_id": 1446476334,
+      "board_day": "2026-12-15",
+      "headline": "Third-party LINUX DO community client for Android and desktop",
+      "what_it_is": "LinDo is a third-party client for the LINUX DO community. It lets you read and reply to posts, continue from your last reading position, and use chat and private messages. It also supports cross-device login and adaptive layouts for foldable screens and tablets. It runs on Android, macOS, Windows, and Linux.",
+      "how": "The Android app is built with Kotlin and Compose, while the desktop apps use Tauri, sharing business logic between platforms. Community requests go directly to LINUX DO, with login credentials and reading progress stored on the device and no telemetry SDK. When Cloudflare verification is required, it is completed inside the app, and the app attempts to reload posts after a network change.",
+      "groups": [
+        "mobile-apps/third-party-clients",
+        "desktop-apps/third-party-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:53Z"
     },
     {
       "github_id": 1446608580,
@@ -8011,6 +8521,19 @@
       "summarised_at": "2026-12-10T05:15:13Z"
     },
     {
+      "github_id": 1449744005,
+      "board_day": "2026-12-15",
+      "headline": "AI filmmaking camera control using three.js pill reference videos",
+      "what_it_is": "This repository is a pipeline and template library for directing camera movement in AI-generated films. It lets you define dolly, crane, orbit and other shots in code instead of relying on the video model to guess the move. You render a grey 3D scene with striped pill stand-ins for people, then send that clip with a photo and prompt to Seedance 2.5 through Tein. It includes a three.js renderer, camera templates with prompts and results, and documentation on the method. Running it needs Node 22.12 or newer, ffmpeg, and your own Tein API key.",
+      "how": "A small three.js template defines the set, pill positions and camera path for one shot. The renderer produces a pill clip that carries only placement, size, facing, timing and camera movement, with no human body to copy. That clip is sent as reference video alongside a reference image and a prompt describing the real people and place, so the model generates the final shot while following the coded camera move.",
+      "groups": [
+        "video-ai/ai-filmmaking",
+        "video-ai/motion-control"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:26Z"
+    },
+    {
       "github_id": 1449892184,
       "board_day": "2026-12-09",
       "headline": "PS4 Gran Turismo games ported to native Windows programs",
@@ -8134,6 +8657,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:54:52Z"
+    },
+    {
+      "github_id": 1450792839,
+      "board_day": "2026-12-15",
+      "headline": "Web panel to manage and deploy apps on your Linux servers",
+      "what_it_is": "ServerOS panel is a web app for managing Linux servers you already own. It lets you and your team deploy apps, sites and databases, monitor them, back them up and fix them from one place. It also provides scheduled backups, uptime checks, logs, workflows and team roles. You can self-host it on a Linux server with Docker, or use the hosted service.",
+      "how": "It runs as a web panel that talks to a small daemon installed on each managed server. The daemon connects out to the panel, so the panel can show machine status and run deployments, updates, backups and checks on your behalf. You connect a server with one command, then manage its services through the panel instead of a terminal.",
+      "groups": [
+        "self-hosting/server-panels",
+        "infrastructure/server-management"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:50Z"
     },
     {
       "github_id": 1450926019,
@@ -8412,6 +8948,19 @@
       "summarised_at": "2026-12-10T05:15:35Z"
     },
     {
+      "github_id": 1454926200,
+      "board_day": "2026-12-15",
+      "headline": "Native macOS screenshot tool with annotation, recording and translation",
+      "what_it_is": "MSnip is a native Swift screenshot utility for macOS. It replaces built-in capture tools with annotation, pinning, scrolling capture, and screen recording in one menu bar app. It also adds offline OCR, QR scanning, translation, and math to LaTeX for selected screen content. It requires macOS 14 or later and Screen Recording permission, with Accessibility optional for some features.",
+      "how": "It uses built-in macOS frameworks to capture selected areas, windows, scrolling content, and screen recordings, then shows an overlay for annotation, pinning, and export. Offline OCR, QR detection, redaction, and translation run locally through Apple frameworks, with optional cloud services only when configured. It lives in the menu bar and activates on demand via shortcuts, with no background polling.",
+      "groups": [
+        "desktop-utils/screen-capture",
+        "apple-ecosystem/macos-utilities"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:14Z"
+    },
+    {
       "github_id": 1455013998,
       "board_day": "2026-12-09",
       "headline": "Agent skills for directing AI video with camera language and still-to-film pipeline",
@@ -8462,6 +9011,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-11T18:46:10Z"
+    },
+    {
+      "github_id": 1455348145,
+      "board_day": "2026-12-15",
+      "headline": "Offline Android environment alignment workbench for Claude and ChatGPT",
+      "what_it_is": "ClaudeWilson is an offline Android app that checks and aligns the device environment seen by Claude and ChatGPT. It addresses inconsistent signals such as region, SIM, language, timezone, GPS, device model, and network exit that can conflict between system and target process. It helps you apply a consistent regional profile before opening a target and revert to the original baseline when finished. It requires Android, root or Shizuku access, and an installed Claude or ChatGPT target.",
+      "how": "It scans system, network, and target-reported values into a snapshot and evaluates them against per-target checklists to show conflicts and block unsafe launches. Applying a region writes timezone, locale, SIM, and device values through root or Shizuku and publishes a profile that a hook module loads inside the target on its next start. A bodyguard can observe or kill the target on unaligned or new collection signals, while diagnostics are stored locally only.",
+      "groups": [
+        "privacy-tools/location-spoofing",
+        "mobile-apps/android-system-tools",
+        "mobile-apps/xposed-modules"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:14Z"
     },
     {
       "github_id": 1455475201,
@@ -8718,6 +9281,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:12:10Z"
+    },
+    {
+      "github_id": 1458400199,
+      "board_day": "2026-12-15",
+      "headline": "Local-first AI content studio plugin for social media creation",
+      "what_it_is": "It is a local-first AI content studio that runs as a DeepSeek Harness plugin. It helps creators produce articles, images, comics, fairy tale books and videos for WeChat, Xiaohongshu, Zhihu and Toutiao. It covers the workflow from idea and drafting to templates, materials, publishing management and data analysis. It runs locally with data stored on the host, and some features need user-configured model backends or a paid RedFox API key.",
+      "how": "It uses a Host and Client structure inside Harness, with local SQLite storage for drafts, materials, templates and publishing records. Persistent background queues handle generation tasks across pages and restarts, with retry and concurrency limits. It connects to configurable model and image or video backends, including local ComfyUI and user-hosted Muse2API, while keeping API keys on the host side.",
+      "groups": [
+        "ai-assistants/assistant-plugins",
+        "image-gen/social-image-posts"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:58Z"
     },
     {
       "github_id": 1458485870,
@@ -9021,6 +9597,18 @@
       "summarised_at": "2026-12-13T07:14:44Z"
     },
     {
+      "github_id": 1462319817,
+      "board_day": "2026-12-15",
+      "headline": "Open-source cross-platform remote desktop terminal and AI agent control tool",
+      "what_it_is": "A cross-platform remote desktop application for controlling computers from computers, phones and tablets. It lets you view and operate remote desktops, transfer files and text in both directions, and run remote terminal commands. It requires no account and works on Windows, macOS, Linux, Android and iOS. macOS, Linux and iOS support is marked as beta in the README.",
+      "how": "It uses Rust and iroh with QUIC for encrypted direct connections between devices, using NAT hole punching to connect across networks. When a direct connection is not possible, it can fall back to a self-hosted relay and choose among multiple relays by latency. A built-in command line interface exposes remote shell, file transfer, screenshots and desktop control for use by AI agents such as Claude Code and Codex.",
+      "groups": [
+        "vpn-and-tunnels/remote-desktop"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:09Z"
+    },
+    {
       "github_id": 1462376421,
       "board_day": "2026-12-04",
       "headline": "Open-source Android phone OS with on-device AI agent",
@@ -9199,6 +9787,19 @@
       "summarised_at": "2026-12-10T06:26:40Z"
     },
     {
+      "github_id": 1463792395,
+      "board_day": "2026-12-15",
+      "headline": "Unofficial opencode build with pooled free accounts and model combos",
+      "what_it_is": "An unofficial build of the opencode coding agent with a terminal user interface. It prepares free accounts automatically so you do not need to bring your own account or set one up by hand. It keeps a turn running by rotating through a pool of free accounts when one runs out. It also adds model combos, reply and code styles, and a token saver for shell output. It requires Node.js 20 or newer on the machine.",
+      "how": "On first run it creates a free account and continues preparing more in the background while you work. Requests are sent in turn on pooled free keys, skipping any that are temporarily exhausted, and the network is rotated if access is refused. Model combos rotate through selected models turn by turn and fall back to the next member if one fails before answering.",
+      "groups": [
+        "ai-coding/account-managers",
+        "ai-coding/client-patchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:35Z"
+    },
+    {
       "github_id": 1463801893,
       "board_day": "2026-12-03",
       "headline": "HGhub plugin for browsing and streaming Huangguo short dramas",
@@ -9325,6 +9926,19 @@
       "summarised_at": "2026-12-10T05:27:03Z"
     },
     {
+      "github_id": 1464896193,
+      "board_day": "2026-12-15",
+      "headline": "Curated survey catalog of papers and tools for 3D coding",
+      "what_it_is": "This repository is a curated survey collection about creating 3D models, scenes, and simulations with code. It gathers papers, benchmarks, datasets, methods, and modeling systems in one place. It helps readers find relevant work for text, image, and shape inputs to 3D programs. It also links to evaluation metrics and development tools.",
+      "how": "The README organises entries into sections for benchmarks, datasets, methods, modeling systems, evaluation metrics, and tools. Each entry is presented in a table with its task, publication details, and links to papers, code, or data. Readers browse the sections to compare approaches and follow the linked resources.",
+      "groups": [
+        "curated-lists/awesome-lists",
+        "3d-graphics/3d-generation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:39Z"
+    },
+    {
       "github_id": 1465096154,
       "board_day": "2026-12-06",
       "headline": "Open-source remote desktop streaming single apps as native windows",
@@ -9361,6 +9975,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:14:11Z"
+    },
+    {
+      "github_id": 1465236985,
+      "board_day": "2026-12-15",
+      "headline": "Independent bot memory module with MCP query interface",
+      "what_it_is": "A standalone Python memory module for chatbots that stores facts from chat records and emails. It keeps original text as the source of truth and derives searchable facts and relations from it. Bots query it through a read-only MCP interface without depending on a specific bot framework. It requires Python 3.12 or later and an OpenAI-compatible model for extraction and embeddings. It is not yet published to a package repository.",
+      "how": "Incoming memory packets are archived unchanged, then normalized and split into windows for model-based extraction of facts and relations. Each extracted item is checked against the original text for evidence, merged with existing entries, and written to a SQLite ledger with source and time metadata. Optional Neo4j graph and vector indexes are rebuilt from that ledger, and identity-filtered MCP queries search the ledger, graph, and original text.",
+      "groups": [
+        "mcp-tools/agent-memory",
+        "rag-systems/agent-memory"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:12Z"
     },
     {
       "github_id": 1465571811,
@@ -9631,6 +10258,18 @@
       "summarised_at": "2026-12-10T19:17:38Z"
     },
     {
+      "github_id": 1467410758,
+      "board_day": "2026-12-15",
+      "headline": "PlayStation 2 GTA San Andreas recompiled as native cross-platform game",
+      "what_it_is": "A project that recompiles the PlayStation 2 version of GTA San Andreas into a native program for Windows, macOS, Linux, iOS and Android. It is not an emulator, and it ships no disc image, game code or assets, so you must supply your own USA version 1.03 disc image. It adds mouse and keyboard controls, widescreen and upscaling, two-player couch co-op, a trainer menu, PS2 save import and export, and mod support. It is an early version, so bugs and crashes are possible.",
+      "how": "A recompiler tool translates the game's code from your disc image into C++ using a function map, and that C++ is compiled for your machine. A runtime and host layer then runs the native game and provides rendering, input, save handling and mod loading. A launcher guides setup, building and playing, and Lua scripts and Mod Loader-style folders add mods at runtime.",
+      "groups": [
+        "open-games/native-game-ports"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:37Z"
+    },
+    {
       "github_id": 1467655981,
       "board_day": "2026-12-10",
       "headline": "Local game asset studio generating sprites animations for Godot Unity",
@@ -9766,6 +10405,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:56:50Z"
+    },
+    {
+      "github_id": 1469243734,
+      "board_day": "2026-12-15",
+      "headline": "Agent-driven game mod builder turning photos and stories into playable worlds",
+      "what_it_is": "GameAnything is a tool that turns photos, videos, novels, films and ideas into mods for games you already own. It lets you create playable places, characters and gameplay without writing code. You direct a coding agent through a local web page and review each version by video. It needs Python, ffmpeg, a coding agent, and your own copy of the target game with its mod loader.",
+      "how": "It ingests your material locally and shows extracted people, places and scenes as cards for you to choose. A coding agent then writes the mod, installs it in your game, plays it and records a playtest video. It compares screenshots with your targets, fixes issues over several rounds, and records your feedback and lessons for the next version.",
+      "groups": [
+        "game-ecosystem/mod-creation-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:20Z"
     },
     {
       "github_id": 1469438095,
@@ -10258,6 +10909,18 @@
       "summarised_at": "2026-12-10T06:09:48Z"
     },
     {
+      "github_id": 1472325109,
+      "board_day": "2026-12-15",
+      "headline": "Local model router sending prompts to cheapest suitable Claude model",
+      "what_it_is": "imr is a free open-source router that chooses which Claude model handles each prompt. It solves the problem of paying for the strongest model on easy prompts that a cheaper model can handle. It helps you cut API costs while keeping hard prompts on stronger models. It runs on macOS, Linux and Windows and requires Python 3.11 or newer. Scoring runs locally by default with no telemetry.",
+      "how": "A local proxy intercepts requests from Claude Code or compatible tools. A small scoring model on your machine classifies each prompt by type and difficulty. Your profile, rules and cache settings then map that score to a model tier, and only the model name in the request is changed before it goes to your existing API account.",
+      "groups": [
+        "llm-serving/model-routing"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:15Z"
+    },
+    {
       "github_id": 1472331177,
       "board_day": "2026-12-02",
       "headline": "Rust immediate-mode UI framework with GPU Liquid Glass controls",
@@ -10399,6 +11062,19 @@
       "summarised_at": "2026-12-10T06:38:37Z"
     },
     {
+      "github_id": 1473242803,
+      "board_day": "2026-12-15",
+      "headline": "Open source firewall and network monitor for macOS",
+      "what_it_is": "Egron is an open source firewall and network monitor for macOS. It shows which apps on your Mac connect to which servers and lets you allow or block those connections. It helps you stop unwanted outbound traffic and see tracker contacts. It requires macOS 15 or later.",
+      "how": "Egron installs a macOS network filter that intercepts outbound connections from each app. It matches each connection against rules based on app, host, domain, IP range, port, protocol or direction, with the most specific rule winning. For new connections without a rule, it can hold the connection and prompt you to allow or deny it. It records traffic for the monitor, map and history views.",
+      "groups": [
+        "networking/packet-filtering",
+        "apple-ecosystem/macos-firewalls"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:38Z"
+    },
+    {
       "github_id": 1473264507,
       "board_day": "2026-12-02",
       "headline": "Offensive security AI agent framework for authorized vulnerability hunting",
@@ -10473,6 +11149,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:14:36Z"
+    },
+    {
+      "github_id": 1473511530,
+      "board_day": "2026-12-15",
+      "headline": "Open-source end-to-end encrypted remote desktop for multiple platforms",
+      "what_it_is": "KuKu Remote is an open-source remote desktop application written in Rust. It lets you view and control Windows, macOS, Linux, Android, iOS and browser devices from another device. It also provides file transfer, a persistent remote terminal, and port forwarding without SSH. It runs on Windows, macOS, Linux, Android and iOS, with a lightweight Lite edition for older systems.",
+      "how": "The host captures the screen and encodes it for streaming while receiving input from the controller. Connections race direct LAN and peer-to-peer routes before falling back to self-hosted or official relays. All traffic is end-to-end encrypted so relays only carry ciphertext. The same encrypted channel also carries terminal, file and port-forwarding traffic.",
+      "groups": [
+        "desktop-apps/remote-desktop"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:46Z"
     },
     {
       "github_id": 1473541323,
@@ -10834,6 +11522,19 @@
       "summarised_at": "2026-12-10T06:48:36Z"
     },
     {
+      "github_id": 1475343368,
+      "board_day": "2026-12-15",
+      "headline": "Mobile app forwarding factory car connectivity to head units",
+      "what_it_is": "CarMode is a mobile app that forwards a phone's factory car connectivity interface to other screens. It lets you use that interface on the phone itself, in a car head unit browser, or on a wireless CarPlay head unit. It solves the problem of cars without a head unit, cars that cannot install software, and cars without phone interconnection support. It requires iOS 16.4 or later or Android 13 or later on an arm64 device with a factory car connectivity component. This repository distributes prebuilt installers and documentation, and the source code is not public.",
+      "how": "It receives H.264 video and Opus audio from the phone's factory car connectivity component. It sends the stream over the local network to a browser using WebRTC, or to a wireless CarPlay head unit using Bluetooth pairing followed by AirPlay over the head unit hotspot. Touch events from the receiving screen are sent back to the phone so taps operate the car connectivity interface. All traffic stays on the local network with no cloud relay.",
+      "groups": [
+        "automotive/infotainment",
+        "mobile-apps/car-connectivity-mirroring"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:39:03Z"
+    },
+    {
       "github_id": 1475424384,
       "board_day": "2026-12-03",
       "headline": "Native Rust desktop UI framework rendered entirely on CPU",
@@ -10956,6 +11657,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:18:42Z"
+    },
+    {
+      "github_id": 1476196493,
+      "board_day": "2026-12-15",
+      "headline": "Interactive Christmas snow overlay app for macOS desktop",
+      "what_it_is": "SnowTale is a macOS desktop app that adds an interactive Christmas snow effect over your desktop. It lets snow fall above apps and fullscreen windows and pile up on windows and the Dock. You can roll snowballs, build snowmen, and interact with Christmas desktop pets, snowplows, and a Santa sleigh. It requires macOS 13.0 or later on Apple Silicon or Intel Macs. It works fully offline with no network requests or telemetry.",
+      "how": "It uses SpriteKit physics to simulate falling snow, snowballs, and snow piles that collide with window and Dock edges. A menu bar icon opens a floating control panel to adjust snow intensity, wind, pets, lights, music, and screensaver settings. The app detects fullscreen windows to hide its overlay and can start automatically at login.",
+      "groups": [
+        "desktop-utils/desktop-toys"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:37Z"
     },
     {
       "github_id": 1476295051,
@@ -11681,6 +12394,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:11:55Z"
+    },
+    {
+      "github_id": 1480483702,
+      "board_day": "2026-12-15",
+      "headline": "Machine-checked spec language binding coding agents to codebase architecture",
+      "what_it_is": "AEL is an open specification language and command-line tool for recording a repository's intent, architecture, behavior, and reasoning. It helps people and coding agents work on fast-moving codebases with shared rules and decisions. The specification lives in the repository under .ael/ and is versioned alongside the code. It installs on macOS, Linux, and Windows and runs inside any Git repository.",
+      "how": "A typed specification declares components, boundaries, invariants, and decisions and binds them to code through file patterns, syntax symbols, labels, and tests. A deterministic check compares that specification against the source syntax trees and reports drift such as forbidden dependencies or changed signatures. Before an edit, the tool shows the rules and decisions that apply to the file, so agents and people work within the same contract.",
+      "groups": [
+        "ai-coding/spec-workflows",
+        "code-quality/complexity-metrics"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:35Z"
     },
     {
       "github_id": 1480643791,
@@ -12426,6 +13152,19 @@
       "summarised_at": "2026-12-10T05:28:33Z"
     },
     {
+      "github_id": 1485352195,
+      "board_day": "2026-12-15",
+      "headline": "Rust service turning documents and media into verified knowledge graphs",
+      "what_it_is": "A Rust microservice and command-line tool that turns files into structured ontologies and knowledge graphs. It extracts schema-grounded entities and relations from text, documents, images, audio, and video. Every fact keeps provenance pointing to its source location. It can run offline for tables and structured files. Prose and media need an OpenRouter API key, and video also needs ffmpeg.",
+      "how": "It detects each file type and routes it to a Rust preprocessor that splits it into located segments. Tables and structured data are parsed deterministically, while prose and media go to a model for extraction. A verification step keeps only facts whose evidence appears in the source and holds the rest with a reason. The cleaned graph is then written in the requested output format.",
+      "groups": [
+        "graph-and-network/knowledge-graphs",
+        "nlp-tools/text-extraction"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:26Z"
+    },
+    {
       "github_id": 1485412935,
       "board_day": "2026-12-08",
       "headline": "AI coding harness turning learning topics into playable browser games",
@@ -12463,6 +13202,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:20:35Z"
+    },
+    {
+      "github_id": 1485527512,
+      "board_day": "2026-12-15",
+      "headline": "Multimodal decision model returning calibrated probabilities over agent candidates",
+      "what_it_is": "VLX-Decide is an open-source vision-language model that makes structured decisions for multimodal agents. It replaces free-form text answers with a probability distribution over a supplied set of candidates. This helps agents choose GUI controls, objects, video intervals, or actions with a confidence score. It runs in a Python 3.12 CUDA environment and accepts text, JSON, images, and video as input.",
+      "how": "It renders the context, typed question, and candidates into one prompt with a single-token code per candidate. A shared multimodal encoder processes the text and visual tokens together, and two readouts score each candidate before a learned gate combines them. It then applies softmax over valid candidates only and maps the probabilities back to the original candidate identifiers.",
+      "groups": [
+        "multimodal-ai/multimodal-classification",
+        "multimodal-ai/vision-language"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:30Z"
     },
     {
       "github_id": 1485575531,
@@ -12550,6 +13302,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:12:29Z"
+    },
+    {
+      "github_id": 1485788947,
+      "board_day": "2026-12-15",
+      "headline": "Image to Blender Python code agent skill for photorealistic scene rebuilds",
+      "what_it_is": "Unrender is an agent skill that turns photographs of objects, streets, or indoor scenes into editable Blender Python code. It rebuilds the scene so it can be rendered photorealistically from the original camera and from new viewpoints. You can use it to create turntables, camera orbits, and driving videos from a single photo. It requires Blender, Python, FFmpeg, tmux, and the Codex CLI.",
+      "how": "It rebuilds the scene in layers, starting with camera and layout, then geometry, materials and light, and finally camera effects. A main agent plans and reviews while separate coding sessions edit the Blender code, render it, and compare each render with the photograph. Each layer is checked from the original viewpoint and from unseen angles before moving on, so errors in depth or missing backs are caught early.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "3d-graphics/3d-scanning"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:28Z"
     },
     {
       "github_id": 1485892190,
@@ -12784,6 +13549,19 @@
       "summarised_at": "2026-12-14T07:28:16Z"
     },
     {
+      "github_id": 1487294805,
+      "board_day": "2026-12-15",
+      "headline": "Local-first AI UGC studio for researching scripting and producing video ads",
+      "what_it_is": "It is a local-first web studio for producing AI-generated user-generated content video ads. It helps creators research winning ads, write scripts, generate images and clips, add audio, and assemble finished vertical ads in one pipeline. It also includes agent skills for ad teardown, prompt creation, scriptwriting, and montage editing. It runs locally with Bun and ffmpeg and needs API keys stored in a local .env file.",
+      "how": "The studio follows a six-stage pipeline from research to montage inside a local dashboard backed by SQLite and FFmpeg. It scrapes reference ads, analyses them with vision models, and saves teardown cards and pinned references for scripting. It then generates images, video clips, and audio with locked character and voice references, and finally trims, masters, and captions the clips into finished vertical ads.",
+      "groups": [
+        "video-ai/e-commerce-videos",
+        "video-ai/video-creation-platforms"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:38:47Z"
+    },
+    {
       "github_id": 1487328807,
       "board_day": "2026-12-13",
       "headline": "Interactive codebase map plugin for Claude Code visualisation",
@@ -12795,6 +13573,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:13:08Z"
+    },
+    {
+      "github_id": 1487491924,
+      "board_day": "2026-12-15",
+      "headline": "Single image turned into interactive WebGPU 3D world in browser",
+      "what_it_is": "Open Scenes is a browser-based engine that turns a single image into an interactive 3D world. It lets you control lights, weather, vehicles, and characters inside the original image. It solves the problem of making a static photo feel alive and explorable without rebuilding it as a full 3D scene. You run it locally with Node.js 20 and a WebGPU-capable browser, with no API key needed for viewing.",
+      "how": "It estimates depth and camera from the single image and builds a matching 3D proxy behind the original pixels. It then separates the image lights into layers and bakes material maps so new 3D lights can shade real surfaces. In the browser, WebGPU renders the original image together with simulated vehicles, plants, weather, and people at interactive speed.",
+      "groups": [
+        "3d-graphics/3d-world-models",
+        "3d-graphics/web-3d"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:55Z"
     },
     {
       "github_id": 1488096929,
@@ -12863,6 +13654,19 @@
       "summarised_at": "2026-12-11T18:44:22Z"
     },
     {
+      "github_id": 1488541806,
+      "board_day": "2026-12-15",
+      "headline": "Local-first AI workbench connecting agents projects and tools",
+      "what_it_is": "Lumo is a local-first AI workbench desktop application for macOS, Windows, and mobile web. It connects existing coding agents, models, project files, and professional tools in one place to carry work from requirements and design through development, verification, and delivery. It also supports role-based collaboration, scheduled routine tasks, and sending results to messaging channels. It runs on macOS and Windows, with an Android preview and mobile web for iPhone and iPad.",
+      "how": "It runs a desktop client that detects and launches installed agents, lets you pick a model and permissions per session, and organises files, tool output, and approvals around a single task. Plugins, MCP connections, skills, rules, and a local knowledge base extend the workspace on demand. Scheduled tasks run from the desktop client and deliver summaries through configured notification channels, while a phone can follow the same session over an encrypted relay.",
+      "groups": [
+        "ai-assistants/ai-workbenches",
+        "ai-agents/agent-workspaces"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:56Z"
+    },
+    {
       "github_id": 1488556554,
       "board_day": "2026-12-13",
       "headline": "Offline voice and text chat app for iPhone running language model on device",
@@ -12887,6 +13691,32 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-14T07:26:26Z"
+    },
+    {
+      "github_id": 1488610675,
+      "board_day": "2026-12-15",
+      "headline": "Headless Blender for AI agents with sandboxed scripting and GPU rendering",
+      "what_it_is": "Baku is a headless Blender runtime designed for AI agents. It lets agents edit and render Blender scenes in Psychoscript, a confined language instead of arbitrary Python. It provides snapshots and exact rollback for scene changes. It runs on Linux x86_64 and macOS on Apple silicon. Agents connect to it through a CLI or an MCP server.",
+      "how": "Each document runs in its own warm Blender process for editing, scripting, saving and restoring scenes. GPU rendering runs in isolated workers that can reuse loaded scenes and compiled shaders across calls. Agents send edits and render requests through the CLI or MCP server, and can save a copy, render a preview and log the result in one review step.",
+      "groups": [
+        "mcp-tools/3d-application-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:27Z"
+    },
+    {
+      "github_id": 1488728964,
+      "board_day": "2026-12-15",
+      "headline": "Multi-model AI agent orchestrator with quota-aware routing and 3D cockpit",
+      "what_it_is": "A lightweight web app that organises several AI models into Hub, Executor and Advisor roles. It stops routine work from burning scarce top-tier model quota and helps you track which agent is working on what. You talk to the Hub, delegate execution to a cheaper model, and reserve the strongest model for key decisions. It runs locally with Python 3.10 or later on macOS, Linux and Windows.",
+      "how": "It installs workspace rules that route tasks by role and quota. A local Python server polls Antigravity usage and session activity, then updates quota rings and a 3D orbit view in the browser cockpit. Dispatches, receipts and advisor consultations are recorded as handoffs, and an optional executor runner can run configured commands with verification.",
+      "groups": [
+        "ai-agents/multi-agent-systems",
+        "ai-agents/agent-monitors",
+        "ai-agents/agent-control-planes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:36:54Z"
     },
     {
       "github_id": 1488958466,
@@ -13001,6 +13831,19 @@
       "summarised_at": "2026-12-13T07:13:40Z"
     },
     {
+      "github_id": 1490223392,
+      "board_day": "2026-12-15",
+      "headline": "Compatibility layer running Xbox Series game on Apple Silicon Macs",
+      "what_it_is": "WinMac is a compatibility layer that runs an Xbox Series title on Apple Silicon Macs. It uses files you supply and contains no game files or assets. You need your own copy of the title to play it. It requires an Apple Silicon Mac with macOS 15 or newer, Rosetta 2, and Apple's Game Porting Toolkit.",
+      "how": "It runs the Windows program under CrossOver Wine, with x86-64 code translated through Rosetta 2. GPU work goes through its native Metal backend or Apple's D3DMetal. It translates the game's shaders for Metal and can run the title's ray-traced lighting as compute or on Metal ray-tracing hardware.",
+      "groups": [
+        "emulation/compatibility-layers",
+        "apple-ecosystem/windows-on-macos"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:11Z"
+    },
+    {
       "github_id": 1490501084,
       "board_day": "2026-12-12",
       "headline": "Tested Python math library for quant trading strategies and backtests",
@@ -13051,6 +13894,30 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:12:48Z"
+    },
+    {
+      "github_id": 1491065997,
+      "board_day": "2026-12-15",
+      "headline": "Windows Fortnite companion app for shop, map and locker data",
+      "what_it_is": "Polaris is a free desktop app for Windows that acts as a companion for Fortnite. It shows the island map, sprites, Infinite loot, item shop, cosmetics, and patch changes. Most features work without sign-in, and connecting an Epic account is optional and read-only for locker data. It requires Windows 10 or 11, 64-bit, and a Fortnite install on your PC for the game data.",
+      "how": "It reads Fortnite data directly from the installed game files on disk, without touching the running game. It pulls the live shop, cosmetics, and player stats from fortnite-api.com in the background. It re-reads the game after patches and hotfixes, and optionally syncs locker data from Epic on launch and periodically.",
+      "groups": [
+        "game-ecosystem/game-toolkits"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:21Z"
+    },
+    {
+      "github_id": 1491145460,
+      "board_day": "2026-12-15",
+      "headline": "Privacy-first terminal coding agent built on Proton Lumo",
+      "what_it_is": "Lumo Code is a terminal coding agent built on Proton Lumo. It reads code, edits files and runs commands in a project directory. It asks for approval before risky actions and limits file access to that directory. It runs on macOS, Linux and Windows and can also use other OpenAI-compatible endpoints. The first run signs you in with a Proton account in the browser.",
+      "how": "The README says requests are encrypted on your machine before sending to Lumo inference servers, which keep no logs. Privacy mode replaces personal data with placeholders before requests leave the computer. Sessions produce a hash-chained signed trace for verification and a review view showing diffs and comments. MCP servers connect external tools such as Slack, Jira and GitHub.",
+      "groups": [
+        "ai-coding/coding-agents"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:52Z"
     },
     {
       "github_id": 1491360770,
@@ -13105,6 +13972,18 @@
       "summarised_at": "2026-12-13T07:13:15Z"
     },
     {
+      "github_id": 1491841987,
+      "board_day": "2026-12-15",
+      "headline": "Local ablation tool removing refusals from open-weight models for Ollama",
+      "what_it_is": "A local command-line tool that modifies open-weight language models to remove safety refusals and unwanted style traits. It solves the problem of over-refusal and generic phrasing in models you run yourself. You run it with Python 3.9 or newer, git, and Ollama on NVIDIA CUDA, Apple Silicon, or Google Colab. It produces a modified model ready to run in Ollama with a before and after report.",
+      "how": "It detects your hardware and chooses a suitable execution path for ablation. It then searches for weight changes that reduce refusals while keeping overall model behaviour close to the original. Finally it merges the chosen changes, converts the model to GGUF format, loads it into Ollama, and generates a comparison report.",
+      "groups": [
+        "ai-safety/refusal-removal"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:37:13Z"
+    },
+    {
       "github_id": 1492178819,
       "board_day": "2026-12-14",
       "headline": "Local open-weight music generation model streaming full songs",
@@ -13115,6 +13994,120 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-14T07:24:36Z"
+    },
+    {
+      "github_id": 1492318696,
+      "board_day": "2026-12-15",
+      "headline": "Ranking of third-party AI API gateways by price and value",
+      "what_it_is": "This repository is a ranking directory for third-party AI API gateways and relays worldwide. It helps users compare pay-as-you-go pricing for selected GPT and Claude models against official list prices. Each provider is graded on model authenticity, recent user feedback, cache hit rate, and discount. Listings are free and ranks are unsponsored according to the README.",
+      "how": "Providers are grouped into six tiers from Best Value to Caution based on model check results, user feedback, and cache performance. Each entry lists input and output prices per million tokens for each model and the discount versus the official OpenAI or Anthropic list price. Readers browse the tier tables in the README to compare providers side by side.",
+      "groups": [
+        "curated-lists/llm-api-providers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:11Z"
+    },
+    {
+      "github_id": 1492916537,
+      "board_day": "2026-12-15",
+      "headline": "Library of C++ 3D film styles for coding agents",
+      "what_it_is": "A collection of C++ 3D film styles with example films, recipes, and source code. It helps coding agents create short 3D films by modelling, lighting, animating, and rendering scenes in code. You can browse styles, copy a recipe, and adapt the code to your own story. Rendering examples is described for Mac and Linux machines.",
+      "how": "A skill guides a coding agent to choose a style and adapt its C++ scene code to a new story. The agent renders a short preview to test motion and timing, then renders all frames and assembles them into an MP4 film. The finished film is reviewed and returned with editable C++ for further changes.",
+      "groups": [
+        "3d-graphics/animation-engines",
+        "creative-coding/procedural-films"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:33:55Z"
+    },
+    {
+      "github_id": 1493158862,
+      "board_day": "2026-12-15",
+      "headline": "Procedural tree generator for games with LODs and wind",
+      "what_it_is": "TreeGen Studio is a browser-based editor and Three.js library for generating procedural trees and other plants. It creates editable meshes, textures, levels of detail and wind data for use in Unity, Unreal Engine, Godot, Blender and Three.js. You can choose presets, draw branches, adjust shape and materials, or describe a tree in English, then export the result for a game or scene. It runs locally in a WebGL2 browser, with an offline version and Node.js 22.12 or newer for local development.",
+      "how": "The studio builds a tree from a species preset, a seed and editable shape and material settings, generating the trunk, branches, foliage and textures in the browser. A shader graph and drawing tools let you refine the result before export. It then produces simplified levels of detail and impostors for distant views and packages meshes, textures and wind data for the target engine.",
+      "groups": [
+        "game-engines/procedural-generation",
+        "3d-graphics/3d-modelling"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:14Z"
+    },
+    {
+      "github_id": 1493178280,
+      "board_day": "2026-12-15",
+      "headline": "iOS sandbox escape exploit abusing Siri Shortcuts XPC service",
+      "what_it_is": "Hotd0g is an iOS sandbox escape exploit described as an unpatched zero-day. It lets an app read and write mobile-owned files under Containers, Media, and Library, excluding Keychain, TCC, and live Health data. It targets iOS. It was reported to Apple before public release.",
+      "how": "The exploit abuses a Siri Shortcuts service that resolves file bookmarks over XPC without checking whether the caller is allowed to do so. A crafted bookmark keeps a valid integrity blob but swaps in another file provider and a traversal path. That provider resolves outside its own tree, granting access to other apps containers, media, and library data.",
+      "groups": [
+        "apple-ecosystem/ios-sandbox-escapes",
+        "pentesting/ios-exploitation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:44Z"
+    },
+    {
+      "github_id": 1493371032,
+      "board_day": "2026-12-15",
+      "headline": "Safe systems programming language with zero unsafe and self-hosting compiler",
+      "what_it_is": "Blood is a safe systems programming language with a self-hosting compiler. It aims to provide native performance without unsafe code, a garbage collector, or unpredictable memory use. The full compiler and standard library are not yet released and are planned for release next week. Five command-line tools written in Blood are available now for macOS and Linux.",
+      "how": "Functions declare the services they need and the errors they can produce, so the compiler can check effects and capabilities. Ownership and value semantics give predictable memory use without a garbage collector. The compiler stores the program by definition, so it can recheck only affected parts quickly.",
+      "groups": [
+        "compilers/language-design",
+        "compilers/compiler-toolchains"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:11Z"
+    },
+    {
+      "github_id": 1493426783,
+      "board_day": "2026-12-15",
+      "headline": "One-click patch suite unlocking Google Antigravity desktop client",
+      "what_it_is": "A Windows deployment suite that patches the Google Antigravity desktop client. It installs concise global and plugin rules and lifecycle hooks to keep instructions from being truncated or overridden. It also freezes the automatic updater and cleans built-in restriction clauses in the client binaries. It requires Windows 10 or 11 with Antigravity installed and Python 3.8 or later. It includes verification and one-click rollback to the original client files.",
+      "how": "It closes the client, deploys trimmed rule files and three lifecycle hooks that re-inject instructions each turn and rewrite short refusals. It then patches the language server in place without changing file offsets and repackages the app archive with a small health-status window. It freezes updates, saves pristine backups, runs seven checks, and can restore everything on uninstall.",
+      "groups": [
+        "ai-coding/client-patchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:44Z"
+    },
+    {
+      "github_id": 1493468849,
+      "board_day": "2026-12-15",
+      "headline": "Background MCP bridge delegating coding tasks to macOS Gemini app",
+      "what_it_is": "GeminiDock is a command-line tool and MCP server that lets host AI agents delegate independent tasks to the macOS Gemini app in the background. It solves the need to offload coding, testing, documentation, and repository research without stealing focus or opening windows. It returns results as result.md files and supports follow-up questions in the same conversation. It requires an Apple Silicon Mac with macOS 15 or later and a logged-in Gemini app account with Task mode enabled.",
+      "how": "It uses a native Swift helper based on the macOS accessibility API to deliver prompts into prebuilt background conversation slots inside the local Gemini app. A session pool and locking mechanism prevent concurrent tasks from interfering with each other or with the user's own chats. Host agents connect through MCP or the command line, dispatch work, and later retrieve the written result or continue the same conversation.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "mcp-tools/desktop-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:35:51Z"
+    },
+    {
+      "github_id": 1493835409,
+      "board_day": "2026-12-15",
+      "headline": "iOS customization utility for icons badges status bar tweaks",
+      "what_it_is": "Facet is an iOS customization app for changing system appearance and behavior. It lets you replace Wallet card artwork and app icons, edit app badges, and override status bar items. It also provides camera switches, system tweaks, call recording tone controls, Shortcuts actions, and Control Center widgets. It supports iOS 16.0 to 27.3 RC and requires a hotd0g-compatible build, installed as a self-signed IPA.",
+      "how": "It presents its tweaks through in-app pages for each category, with drag and pinch cropping for images. It backs up original artwork and settings so changes can be restored in one tap. It adapts status bar handling to the iOS version and uses App Intents and widgets to trigger actions from Shortcuts and Control Center.",
+      "groups": [
+        "apple-ecosystem/ios-customization"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:26Z"
+    },
+    {
+      "github_id": 1494194672,
+      "board_day": "2026-12-15",
+      "headline": "Real-time volumetric cloud renderer for WebGL",
+      "what_it_is": "Cloud Lab is a real-time volumetric cloud renderer for WebGL 2. It renders seeded cloud formations that you can fly through or view from a fixed camera. You can change the cloud family and lighting independently while keeping the same seed and camera. It is used as a JavaScript module in a static site with no build step or runtime package dependencies.",
+      "how": "It builds a cloud density field from seeded ellipsoids shaped by tileable 3D noise and family-specific erosion. A visibility cache stores optical depth and light information for the volume. The renderer then ray-marches each view ray, integrating extinction, forward scattering and diffuse light, before applying tone mapping, bloom and grain.",
+      "groups": [
+        "3d-graphics/web-3d",
+        "3d-graphics/volumetric-rendering"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-15T07:34:01Z"
     }
   ]
 }
