@@ -196,7 +196,7 @@ What every page holds to, each checked by a test in `tests/`:
   is 174,603 bytes, the heaviest board day 182,335 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 379,391 bytes, History 96,222,
   Baseline 132,176, Languages 65,569, Search 62,798, How it works 71,358,
-  For agents 51,884, the README card builder 58,096, the heaviest month's
+  For agents 51,884, the README card builder 58,312, the heaviest month's
   page, October 2026's, 79,183
   (#320), and the not-found page 50,481. The root's script is 44,989 bytes,
   and the largest `history.json`, the board of 14 December 2026's, 1,007,072.
@@ -379,9 +379,10 @@ Preview cards or a subsequent change of rank visibility asks the service
 for the three pictures. The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser. A sentence beneath the buttons
-explains when to use each one and stays in view after a copy (#333).
-With scripts off the page gives the Markdown to edit by hand.
+image address or the link to the chooser. The three copy buttons sit one
+above the next. Each has a short explanation beside it, or below it on a
+phone, which stays in view after a copy (#333). With scripts off the page
+gives the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
