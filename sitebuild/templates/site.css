@@ -7,6 +7,9 @@
 {% include "css/baseline-table.css" %}
 {% include "css/how-it-works.css" %}
 {% include "css/search.css" %}
+{% if template == "readme-card.html" %}
+{% include "css/readme-card.css" %}
+{% endif %}
 {% include "css/languages.css" %}
 {% include "css/responsive.css" %}
 {% include "css/cards.css" %}

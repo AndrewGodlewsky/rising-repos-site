@@ -19,6 +19,9 @@
 {% if template == "search.html" %}
 {% include "search.js" %}
 {% endif %}
+{% if template == "readme-card.html" %}
+{% include "readme-card.js" %}
+{% endif %}
 {% if template == "not-found.html" %}
 {% include "not-found.js" %}
 {% endif %}

@@ -334,11 +334,12 @@ address, and no page depends on it.
 _Avoid_: API, backend, search engine
 
 **README card**:
-The picture of a repository's best rank on any board, and the board day it
-first reached it, that its owner can show in the repository's README, with a
-link under it to that board day. The query service draws it and answers its
-link, which an owner pastes once and never has to change. An opened row
-offered the snippet to paste until the redesign of the opened row in #487.
+The picture an owner can put in a repository's README to show it made a
+board. The owner chooses Summit, Switchback or Plain and whether to show the
+best rank. The first two include the board day it first reached that rank.
+The query service draws the picture and leads its link to that board day.
+The owner can copy the Markdown from the builder an opened row links to
+and keep it when the repository reaches a new best (#333).
 _Avoid_: badge (the word its address uses), shield, card on its own (a card is
 a row in the Cards layout)
 

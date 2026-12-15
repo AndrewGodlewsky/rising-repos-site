@@ -1,0 +1,39 @@
+{# Keep the designs at their README size, with a little room on either side for the selected edge (#333). #}
+.builder, .about-card { max-width: 1080px; }
+.builder { margin: 8px 0 28px; }
+.setup, .lookup, .actions, .rank-choice, .designs { display: flex; flex-wrap: wrap; gap: 10px; }
+.setup { gap: 20px 32px; align-items: start; }
+.repository { flex: 1 1 420px; min-width: 0; }
+.builder fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.builder legend, .builder label { padding: 0; font-size: 15px; font-weight: 500; }
+.lookup, .rank-choice, .designs, .actions { margin-top: 8px; }
+.builder button, .builder input[type=text], .builder textarea, .builder .rank-choice label {
+  padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface);
+  color: var(--text); font: 500 14px/20px var(--sans);
+}
+.builder button, .builder input[type=radio], .builder fieldset label { cursor: pointer; }
+.builder input[type=text] { min-width: 0; flex: 1 1 250px; font-size: 16px; font-weight: 400; }
+.builder input::placeholder { color: var(--text-3); opacity: 1; }
+.builder button:hover, .builder fieldset label:hover { background: var(--raised); }
+.builder button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.builder button.primary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rank-choice label, .designs label > span { display: flex; align-items: center; gap: 8px; }
+.builder input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.builder input:focus-visible, .builder textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.builder .progress, .builder .hint { margin-top: 10px; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+#choices { margin-top: 24px; }
+.designs { gap: 16px; }
+.designs label { flex: 1 1 302px; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }
+.designs .drawing { justify-content: center; margin: 14px 0 6px; min-height: 96px; }
+.drawing img { display: block; max-width: 100%; height: auto; }
+.builder fieldset label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.embed { margin-top: 24px; }
+.builder textarea, .manual { display: block; width: 100%; margin-top: 8px; font: 400 13px/1.6 var(--mono); overflow-wrap: anywhere; resize: vertical; }
+.about-card { border-top: 1px solid var(--line); padding: 24px 0 36px; }
+.about-card h2 { font-size: 20px; font-weight: 500; }
+.about-card p { margin-top: 8px; max-width: 680px; color: var(--text-2); }
+@media (max-width: 520px) {
+  .lookup button, .actions .primary { width: 100%; }
+  .builder .rank-choice label, .actions button { padding-inline: 9px; }
+  .builder textarea { min-height: 112px; }
+}

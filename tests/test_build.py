@@ -26,6 +26,7 @@ from sitebuild import (
     MONTH,
     NOT_FOUND,
     PAGES,
+    README_CARD,
     SEARCH,
     STATIC,
     TEMPLATES,
@@ -102,6 +103,7 @@ class TheBuild(BuildTest):
                     BASELINE,
                     LANGUAGES,
                     SEARCH,
+                    README_CARD,
                     NOT_FOUND,
                     board_day_page(NEWEST),
                     board_day_page(OLDER),
@@ -134,6 +136,7 @@ class TheBuild(BuildTest):
                 BASELINE,
                 LANGUAGES,
                 SEARCH,
+                README_CARD,
                 NOT_FOUND,
                 BOARD_DAY,
                 BOARD_DAY_MORE,
@@ -749,6 +752,10 @@ class TheBoardDays(BuildTest):
                 SEARCH: [
                     "Find any repository that has been on a daily board by the words in its name or description, "
                     "narrowed by language or recent board days."
+                ],
+                README_CARD: [
+                    "Show that your repository made the Rising Repos board. Choose a design and decide whether to "
+                    "show your best rank."
                 ],
             },
         )

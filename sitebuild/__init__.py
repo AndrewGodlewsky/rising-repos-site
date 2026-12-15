@@ -100,6 +100,7 @@ from sitebuild.paths import (
     MONTH,
     NOT_FOUND,
     PAGES,
+    README_CARD,
     SEARCH,
     SHARE_IMAGE,
     SITE,
@@ -142,6 +143,7 @@ __all__ = [
     "NOT_FOUND",
     "PAGES",
     "RAMP",
+    "README_CARD",
     "SHARE_IMAGE",
     "SITE",
     "STATIC",
@@ -358,6 +360,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "newest": boards[0],
         "days_address": address(DAYS),
         "search_address": address(SEARCH),
+        "readme_card_address": address(README_CARD),
         "languages_address": address(LANGUAGES),
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
@@ -525,6 +528,7 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
             "short_months": " ".join(SHORT_MONTHS),
         },
     )
+    yield README_CARD, README_CARD, {}
     yield NOT_FOUND, NOT_FOUND, _missing(boards)
 
 

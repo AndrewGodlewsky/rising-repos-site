@@ -285,6 +285,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    (#221, #232). So it has 4 px of room on the left and under it, inside its own edge, which the same negative margin
    gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
 .more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
+.readme-link { display: block; width: fit-content; margin-top: 12px; font-size: 14px; }
 {# An opened row's parts down its left, and its column of facts (#487). What its summary says the repository is
    stands first, in a card with an edge in the accent, the colour of the site's own marks, as the prototype the owner
    chose drew it; how it works is plain prose under the candles, at a reading measure, in td.wy's ink and 14 px size

@@ -33,6 +33,7 @@ from test_old_board import (
     assert_one_script_of_the_sites_own_parts,
     assert_policy_is_otherwise_as_it_was,
     assert_script_allowed,
+    may_fetch,
 )
 from test_owner_text import GITHUB
 from test_page_weight import (
@@ -55,6 +56,7 @@ from sitebuild import (
     LANGUAGES,
     MINUS,
     NOT_FOUND,
+    README_CARD,
     SEARCH,
     WINDOW,
     address,
@@ -296,7 +298,7 @@ class EveryPublishedBoard(unittest.TestCase):
         among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
         board has rows to place; How it works's examples (#214); and the not-found page's message (#411)."""
         parts = ["theme.js"]
-        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH) and not MONTH_PAGE.fullmatch(path):
+        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
         if path in self.shows and self.shows[path]["rows"]:
             parts.append("filters.js")
@@ -306,6 +308,8 @@ class EveryPublishedBoard(unittest.TestCase):
             parts.append("how-it-works.js")
         if path == SEARCH:
             parts.append("search.js")
+        if path == README_CARD:
+            parts.append("readme-card.js")
         if path == NOT_FOUND:
             parts.append("not-found.js")
         return tuple(parts)
@@ -328,6 +332,7 @@ class EveryPublishedBoard(unittest.TestCase):
             BASELINE,
             LANGUAGES,
             SEARCH,
+            README_CARD,
             NOT_FOUND,
             LICENCE,
             "sitemap.xml",
@@ -375,7 +380,7 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 assert_script_allowed(self, page)
                 parts = self.parts(path)
-                assert_policy_is_otherwise_as_it_was(self, page, fetches="filters.js" in parts or "search.js" in parts)
+                assert_policy_is_otherwise_as_it_was(self, page, fetches=may_fetch(parts))
 
     def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_its_own_page(self):
         """So does the address a board's table gives its script for the history that an opened row fetches. A link to

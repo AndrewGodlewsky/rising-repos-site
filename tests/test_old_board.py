@@ -30,6 +30,7 @@ from sitebuild import (
     HOW_IT_WORKS,
     LANGUAGES,
     NOT_FOUND,
+    README_CARD,
     SEARCH,
     board_day_page,
     long_date,
@@ -59,6 +60,7 @@ PARTS = {
     HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
+    README_CARD: ("theme.js", "readme-card.js"),
     NOT_FOUND: ("theme.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
@@ -207,6 +209,11 @@ def assert_script_allowed(test: unittest.TestCase, page: Page) -> None:
     """The policy's `script-src` names one source: the SHA-256 of the exact text of the page's one script."""
     digest = base64.b64encode(hashlib.sha256(script_of(page).encode("utf-8")).digest()).decode("ascii")
     test.assertEqual(page.directives()["script-src"], [f"'sha256-{digest}'"])
+
+
+def may_fetch(parts: tuple[str, ...]) -> bool:
+    """Only a board with rows, Search and the README card builder may fetch from the site (#242, #333)."""
+    return not {"filters.js", "search.js", "readme-card.js"}.isdisjoint(parts)
 
 
 def assert_policy_is_otherwise_as_it_was(test: unittest.TestCase, page: Page, *, fetches: bool) -> None:
@@ -376,8 +383,8 @@ class TheNotice(BuildTest):
     def test_the_one_request_a_board_may_make_is_its_own_board_days_history_from_the_sites_own_address(self):
         """A board with rows may fetch only same-origin files: its tail rows (more-rows.json) on interaction, its
         board day's history.json, its bucketed summary chunk (/summaries/<hex>.json) on hover or open, and /api/repo/
-        when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). The policy lets only boards with
-        rows and the archive search page fetch from the site's own address (connect-src 'self')."""
+        when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). Search and the README card
+        builder may fetch from the site's own address too (#333)."""
         page = self.pages[BOARD]
         self.assertEqual(
             re.findall(r"\bfetch\(([^,]*),", script_of(page)),
@@ -392,10 +399,7 @@ class TheNotice(BuildTest):
         self.assertEqual(table.attrs["data-history"], f"/days/{NEWEST}/history.json")
         for path, page in self.pages.items():
             with self.subTest(path):
-                self.assertEqual(
-                    "fetch(" in script_of(page),
-                    "filters.js" in PARTS[path] or "search.js" in PARTS[path],
-                )
+                self.assertEqual("fetch(" in script_of(page), may_fetch(PARTS[path]))
 
 
 class TheTheme(BuildTest):
@@ -476,15 +480,13 @@ class ThePolicy(BuildTest):
     def test_the_policy_is_otherwise_as_it_was_and_only_a_board_with_rows_may_fetch_from_its_own_address(self):
         for path, page in self.pages.items():
             with self.subTest(path):
-                assert_policy_is_otherwise_as_it_was(
-                    self, page, fetches="filters.js" in PARTS[path] or "search.js" in PARTS[path]
-                )
+                assert_policy_is_otherwise_as_it_was(self, page, fetches=may_fetch(PARTS[path]))
 
     def test_the_not_found_page_and_how_it_works_carry_no_notice(self):
         """The notice hides what an old board's page holds, and none of these pages holds a board. How it works carries
         its examples besides the theme (#214), Search carries its search client (#242), the not-found page its message
         for a board day's address that holds no page (#411), and the page for agents the theme alone."""
-        for path in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH):
+        for path in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD):
             with self.subTest(path):
                 page = self.pages[path]
                 self.assertEqual(PARTS[path][0], "theme.js")

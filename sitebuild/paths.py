@@ -22,6 +22,7 @@ HOW_IT_WORKS = "how-it-works/index.html"
 FOR_AGENTS = "for-agents/index.html"
 BASELINE = "baseline/index.html"
 SEARCH = "search/index.html"
+README_CARD = "readme-card/index.html"
 LANGUAGES = "languages/index.html"
 MONTH = "months/{month}/index.html"
 BASELINE_NAME = "Baseline"
@@ -42,6 +43,7 @@ PAGES = {
     FOR_AGENTS: "for-agents.html",
     BASELINE: "baseline.html",
     SEARCH: "search.html",
+    README_CARD: "readme-card.html",
     LANGUAGES: "languages.html",
     MONTH: "month.html",
     NOT_FOUND: "not-found.html",
@@ -56,6 +58,7 @@ PAGES = {
 - `HOW_IT_WORKS` draws how the boards are ranked as one flow diagram of the checks a repository goes through, for
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
 - `BASELINE` draws each repository on the newest board by its usual pace against its recent pace, and lists them.
+- `README_CARD` lets a reader preview a repository's card and copy the Markdown for its README (#333).
 - `LANGUAGES` draws how many repositories of each of the main languages were on each board of the last 30 days,
   with each one's count on the newest board and its change from the board a week before (#310).
 - `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
@@ -65,8 +68,8 @@ PAGES = {
   404.html at its root is taken for a single-page app, and every such address gets the root page and the
   status 200.
 
-page.html names the templates whose pages carry the notice of an old board: every one but not-found.html and
-how-it-works.html, whose text the notice's hiding of an old board would hide.
+page.html names the templates whose pages carry the notice of an old board. Pages such as the README card
+builder hold no board for the notice to hide (#333).
 """
 
 DESCRIBED_FORMULA = 3
