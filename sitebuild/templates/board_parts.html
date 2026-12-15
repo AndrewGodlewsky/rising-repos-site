@@ -43,7 +43,7 @@
 {% set owner, _, name = row.full_name.partition("/") %}
 <tr role="row" data-o="{{ mark.on }}"{% if explained and row.language %} data-l="{{ row.language }}"{% endif %}>
 <td class="rk{% if position <= 3 %} podium{% endif %}{% if position <= top %} lead{% endif %}" role="cell">{{ row.rank }}</td>
-<th scope="row" class="re" role="rowheader"><a href="https://github.com/{{ row.full_name }}" target="_blank" title="Opens on GitHub"><span class="ow">{{ owner }}/</span><span class="nm">{{ name[:-3] }}<span>{{ name[-3:] }}</span></span></a>{% if mark.status == "new" %} <b class="new">New</b>{% endif %}</th>
+<th scope="row" class="re" role="rowheader"><a href="https://github.com/{{ row.full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span class="ow">{{ owner }}/</span><span class="nm">{{ name[:-3] }}<span>{{ name[-3:] }}</span></span></a>{% if mark.status == "new" %} <b class="new">New</b>{% endif %}</th>
 {% if headline %}
 <td class="de" role="cell" dir="auto"{% if scripted and row.description %} data-d="{{ row.description }}"{% endif %}>{{ headline }}</td>
 {% elif row.description %}

@@ -18,8 +18,10 @@ import contextlib
 import unittest
 
 from helpers import BuildTest, read_json
+from test_months import MonthTest
+from test_progressive_board import make_rows
 
-from sitebuild import BOARD
+from sitebuild import BOARD, INITIAL_ROWS
 from sitebuild.fonts.characters import CHARACTERS
 from sitework.layout import chrome, published, served
 
@@ -104,6 +106,21 @@ def drawn(content: str) -> str:
     """The characters a computed `content` draws: what is inside its first pair of quotes. What follows a slash is
     the text a screen reader is given in their place."""
     return content.split('"')[1] if content.count('"') >= 2 else ""
+
+
+class TheReferrer(MonthTest):
+    def test_only_github_repository_links_on_every_built_page_share_the_origin(self):
+        """Include a completed month and a board long enough to have a continuation page (RisingRepos#424)."""
+        self.october()
+        self.write_board({**read_json(self.board_file()), "rows": make_rows(INITIAL_ROWS + 1)})
+        for path, page in self.build_pages().items():
+            with self.subTest(path=path):
+                for link in page.all("a"):
+                    if link.attrs.get("href", "").startswith(GITHUB):
+                        self.assertEqual(link.attrs.get("referrerpolicy"), "strict-origin")
+                        self.assertNotIn("noreferrer", link.attrs.get("rel", "").split())
+                    else:
+                        self.assertNotIn("referrerpolicy", link.attrs)
 
 
 class LinkTest(BuildTest):
