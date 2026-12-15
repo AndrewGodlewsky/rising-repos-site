@@ -17,6 +17,7 @@ from sitebuild import (
     HOW_IT_WORKS,
     LANGUAGES,
     NOT_FOUND,
+    README_CARD,
     SEARCH,
     board_day_page,
     share_lines,
@@ -69,6 +70,7 @@ class TheCard(BuildTest):
                 BASELINE,
                 LANGUAGES,
                 SEARCH,
+                README_CARD,
                 NOT_FOUND,
                 board_day_page(NEWEST),
                 board_day_page(OLDER),
@@ -148,6 +150,7 @@ class TheCanonical(BuildTest):
             (DAYS, f"{SITE}/days/"),
             (BASELINE, f"{SITE}/baseline/"),
             (SEARCH, f"{SITE}/search/"),
+            (README_CARD, f"{SITE}/readme-card/"),
             (HOW_IT_WORKS, f"{SITE}/how-it-works/"),
             (FOR_AGENTS, f"{SITE}/for-agents/"),
         ):
@@ -171,6 +174,7 @@ class TheImage(BuildTest):
             (DAYS, newest),
             (BASELINE, newest),
             (SEARCH, newest),
+            (README_CARD, newest),
             (HOW_IT_WORKS, newest),
             (FOR_AGENTS, newest),
             (NOT_FOUND, newest),
@@ -234,6 +238,7 @@ class TheDescriptions(BuildTest):
             "board day": [described[board_day_page(NEWEST)], described[board_day_page(OLDER)]],
             "history": [described[DAYS]],
             "baseline": [described[BASELINE]],
+            "README card": [described[README_CARD]],
             "how it works": [described[HOW_IT_WORKS]],
         }
         for kind, descriptions in kinds.items():

@@ -455,6 +455,12 @@
         wrap.appendChild(more);
       }
     }
+    {# Keep the chooser off the board until the reader follows its link (#333). #}
+    if (NAME.test(row.name)) {
+      var chooser = make("a", "readme-link", "Get README card");
+      chooser.href = "/readme-card/?repo=" + row.name;
+      wrap.appendChild(chooser);
+    }
     opened.appendChild(wrap);
   }
   {# A row the reader opened is brought into view once it has opened, in the list and the cards alike (#357): its top

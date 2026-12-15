@@ -19,10 +19,10 @@
 <meta name="robots" content="noindex">
 {% endif %}
 {# The page loads nothing but itself, with its type inside it as data: addresses. The scripts it may run are named by
-   the hash of their text: the page's one script, site.js. A board with rows and the archive search page may also
-   fetch from the site's own address on reader interaction (history.json and /api/, #242). #}
+   the hash of their text: the page's one script, site.js. A board with rows, Search and the README card builder
+   may also fetch from the site's own address (#242, #333). #}
 {% set script %}{% include "site.js" %}{% endset %}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{ script|script_hash }}';{% if (filtering and board.rows) or template == 'search.html' %} connect-src 'self';{% endif %} style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{ script|script_hash }}';{% if (filtering and board.rows) or template in ('search.html', 'readme-card.html') %} connect-src 'self';{% endif %} style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <title>{% block title %}{% endblock %}</title>
 {# Each kind of page describes itself; the page for an address that holds none keeps the site's own description. #}
 <meta name="description" content="{% block description %}GitHub repositories gaining stars faster than their own pace predicts, on a new board each day.{% endblock %}">

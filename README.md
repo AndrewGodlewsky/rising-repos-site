@@ -72,6 +72,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
+| `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`. How it works links here with the name left blank. |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
@@ -165,13 +166,14 @@ What every page holds to, each checked by a test in `tests/`:
   `sitebuild/templates/site.js`, written in the page, made of the parts it
   uses: the theme, on every page; the notice of an old board, on every board
   day's page, the root among them, History, Baseline, and Languages; a
-  board's filters and opened rows, on a board with rows; and the chart's
-  readout, on Baseline.
+  board's filters and opened rows, on a board with rows, the chart's readout
+  on Baseline, and each of Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
-  forbids every request but the page itself, and on a board with rows, a
-  same-origin fetch for `more-rows.json`, `history.json`,
-  `/summaries/<hex>.json`, or `/api/repo/`. No page lets scripts
+  allows a board with rows to fetch `more-rows.json`, `history.json`,
+  `/summaries/<hex>.json` or `/api/repo/` from the site. Search may fetch
+  `/api/search` and the README card builder may fetch `/api/badge/` from
+  the same site (#242, #333). No page lets scripts
   run through `'unsafe-inline'`, and no element has an event-handler
   attribute. With scripts turned off a page is whole: boards up to 50 rows list
   every row inline, longer boards list ranks 1–50 inline and link their
@@ -189,23 +191,22 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 13 December 2026, without
-  `--noindex`, on `site-data/`, once the redesign of the row in #487 took out
-  its reason and the drawing of its own pace: the root is 174,656 bytes, the
-  heaviest board day is 182,057 bytes, the heaviest continuation page
-  (`/days/2026-10-19/more/`) is 379,303 bytes, History 95,964, Baseline 99,756,
-  Languages 65,448, Search 62,798, How it works 71,312, For agents 51,884, the
-  heaviest month's page, October 2026's, 79,183 (#320), and the not-found page
-  50,481, each under it. The root's script is 44,799 bytes, and the largest
-  `history.json`, the board of 13 December 2026's, 498,556. On the board the
-  size tests make up, 316 made-up rows, each description the longest the
-  contract allows (350 characters) and holding characters that escaping
-  lengthens, and each star history the one whose line is the longest a row
-  draws, the heaviest page is 458,445 bytes, 91,555 under the limit. The size
+  2026 (#184). Measured by `sitework weigh` on 14 December 2026, without
+  `--noindex`, on `site-data/`, with the README card builder (#333), the root
+  is 174,603 bytes, the heaviest board day 182,335 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 379,391 bytes, History 96,222,
+  Baseline 132,176, Languages 65,569, Search 62,798, How it works 71,358,
+  For agents 51,884, the heaviest month's page, October 2026's, 79,183
+  (#320), and the not-found page 50,481. The root's script is 44,989 bytes,
+  and the largest `history.json`, the board of 14 December 2026's, 1,007,072.
+  The size tests make up a board of 316 rows. Each description is the
+  longest the contract allows (350 characters) and holds characters that
+  escaping lengthens. Each star history draws the longest line a row can
+  hold. The heaviest page is 458,533 bytes, 91,467 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350; `sitework weigh` builds the board without them, so its root, 204,023
-  bytes, reads about 20,000 less than the test's, 223,764, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 204,262
+  bytes, reads about 20,000 less than the test's, 224,003, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -215,8 +216,8 @@ What every page holds to, each checked by a test in `tests/`:
   run of its own, with its date (#329).
 
   The four faces are about 35,000 bytes of every page. The script on a board
-  with rows holds its filters, progressive tail loading, and opened rows, and
-  elsewhere only the theme and the notice of an old board. What an opened
+  with rows holds its filters, progressive tail loading, and opened rows.
+  The builder's script runs only on its own page. What an opened
   row shows beyond its line is in `history.json`, not in the page, every word
   and figure of it written by the build, with repository summaries stored once
   in shared `/summaries/<hex>.json` buckets referenced by a compact `br` pair
@@ -240,9 +241,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 13 December
-  2026, after #487, it came to 59,575 bytes with the zlib-ng that Python 3.14
-  uses on Windows, 95,425 under the budget, and the real root came to 60,779
+  zlib that packed them, so a change measures it there (#120). On 14 December
+  2026, with #333, it came to 59,647 bytes with the zlib-ng that Python 3.14
+  uses on Windows, 95,353 under the budget, and the real root came to 60,900
   bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -305,7 +306,7 @@ text held back the same board measures 0.0003 in Chrome on this machine. What
 is left is the rows' own boxes: when the name that re-wraps is a board's
 first, the rows under it still move by a line as the text appears, which
 measured 0.011. Having the faces ready before the first layout would end
-that too. Three of the faces are copied into the query service for the README
+that too. Two of the faces are copied into the query service for the README
 card, so a change to them is copied there as well ("The README card", below).
 
 | Role | Family | Where |
@@ -350,13 +351,35 @@ on a row under the pointer, 4.66:1. A visited repository dims from the ink to
 they have opened. No colour but the three hues and the neutrals is set, and the
 test holds that too.
 
-**The README card.** The query service draws each repository's README card in
-copies of this look (AndrewGodlewsky/rising-repos-api, `src/card.rs` and
-`fonts/`, #333): Rising Sans 400 and 500 and Rising Mono 500, byte for byte, and
-the light theme's `--bg`, `--line-strong`, `--text`, `--text-2`, `--text-3`, and
-`--accent`, with the site's icon as the page's own icon draws it. A change to
-those faces, those tokens, or the icon is copied there too, or the card no
-longer looks like the site.
+**The README card.** The query service draws a self-contained SVG for each
+repository on a board (#333, AndrewGodlewsky/rising-repos-api#4). Summit and
+Switchback are 272 by 96 px and show the board day the repository first
+reached its best rank. Summit draws the mountain in colour. Switchback
+follows its outline with a dotted trail. Plain is 190 by 64 px and omits the
+date. All three use a white arrow on green. Changes to Rising Sans 400 and
+500 go to the service's copies in `fonts/` too.
+
+An owner may show any best rank on the ribbon or leave the number off.
+For example, this Markdown shows Switchback without the rank. Its link still
+opens the repository's row on the board day it first reached its best rank.
+
+```markdown
+[![Ranked on Rising Repos](https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide)](https://risingrepos.com/api/go/magnitudedev/magnitude)
+```
+
+The image takes `style=summit`, `style=switchback` or `style=plain` and
+`rank=show` or `rank=hide`. Existing addresses give Summit with the rank.
+The owner pastes the Markdown once. A new best changes both the picture
+and where the link leads, and a tie keeps the first board day.
+
+**The builder.** Share `/readme-card/?repo=owner/name` in a GitHub issue
+to let the owner choose. The address fills in the name. Only a press of
+Preview cards or a subsequent change of rank visibility asks the service
+for the three pictures. The page shows the replies as images at data
+addresses, so the policy for images stays the same. Selecting a design
+changes the Markdown without another request. The owner can also copy the
+image address or the link to the chooser. With scripts off the page gives
+the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
