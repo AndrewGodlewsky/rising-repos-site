@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", function () {
   var snippet = document.getElementById("snippet");
   var manual = document.getElementById("manual-copy");
   var copied = document.getElementById("copy-status");
-  var hint = copied.textContent;
   var initial = status.textContent;
   var site = form.dataset.site;
   var designs = Array.from(form.elements.design);
@@ -35,7 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function selectDesign() {
     manual.hidden = true;
-    copied.textContent = hint;
+    copied.textContent = "";
     snippet.value = links().markdown;
   }
 

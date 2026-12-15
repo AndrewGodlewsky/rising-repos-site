@@ -191,12 +191,13 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 14 December 2026, without
+  2026 (#184). Measured by `sitework weigh` on 15 December 2026, without
   `--noindex`, on `site-data/`, with the README card builder (#333), the root
   is 174,603 bytes, the heaviest board day 182,335 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 379,391 bytes, History 96,222,
   Baseline 132,176, Languages 65,569, Search 62,798, How it works 71,358,
-  For agents 51,884, the heaviest month's page, October 2026's, 79,183
+  For agents 51,884, the README card builder 58,096, the heaviest month's
+  page, October 2026's, 79,183
   (#320), and the not-found page 50,481. The root's script is 44,989 bytes,
   and the largest `history.json`, the board of 14 December 2026's, 1,007,072.
   The size tests make up a board of 316 rows. Each description is the
@@ -241,7 +242,7 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 14 December
+  zlib that packed them, so a change measures it there (#120). On 15 December
   2026, with #333, it came to 59,647 bytes with the zlib-ng that Python 3.14
   uses on Windows, 95,353 under the budget, and the real root came to 60,900
   bytes.
@@ -378,8 +379,9 @@ Preview cards or a subsequent change of rank visibility asks the service
 for the three pictures. The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser. With scripts off the page gives
-the Markdown to edit by hand.
+image address or the link to the chooser. A sentence beneath the buttons
+explains when to use each one and stays in view after a copy (#333).
+With scripts off the page gives the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
