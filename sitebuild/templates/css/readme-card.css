@@ -21,6 +21,7 @@
 .builder input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .builder input:focus-visible, .builder textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .builder .progress, .builder .hint { margin-top: 10px; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+.builder .hint strong { color: var(--text); font-weight: 500; }
 #choices { margin-top: 24px; }
 .designs { gap: 16px; }
 .designs label { flex: 1 1 302px; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }

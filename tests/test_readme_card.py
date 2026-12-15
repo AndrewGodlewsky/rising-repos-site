@@ -49,6 +49,13 @@ class TheReadmeCard(BuildTest):
             self.assertEqual(page.evaluate("window.copied"), url)
             page.get_by_role("button", name="Copy chooser link").click()
             self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={name}")
+            expect(page.get_by_text("Chooser link copied.")).to_be_visible()
+            expect(
+                page.get_by_text(
+                    "Use Copy Markdown for a clickable README card, Copy image URL for the image alone, "
+                    "or Copy chooser link to share all six options in a GitHub issue."
+                )
+            ).to_be_visible()
             self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
             page.close()
 
