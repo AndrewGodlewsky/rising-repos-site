@@ -88,6 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
         link.appendChild(make("span", "ow", fullName.slice(0, slash)));
         link.appendChild(make("span", "nm", fullName.slice(slash)));
         link.href = "https://github.com/" + fullName;
+        link.referrerPolicy = "strict-origin";
         link.target = "_blank";
         link.title = "Opens on GitHub";
         top.appendChild(link);

@@ -686,6 +686,7 @@ class TheNameOfAResult(BuildTest):
         self.assertEqual(link.count(), 1)
         self.assertEqual(link.inner_text(), "zzet/gortex")
         self.assertEqual(link.get_attribute("title"), "Opens on GitHub")
+        self.assertEqual(link.get_attribute("referrerpolicy"), "strict-origin")
         search = page.url
         with page.context.expect_page() as opening:
             link.click()

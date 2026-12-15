@@ -319,7 +319,10 @@
     var owner = slash >= 0 ? item.n.slice(0, slash) : "";
     var repo = slash >= 0 ? item.n.slice(slash + 1) : item.n;
     var link = make("a");
-    if (NAME.test(item.n)) link.href = "https://github.com/" + item.n;
+    if (NAME.test(item.n)) {
+      link.href = "https://github.com/" + item.n;
+      link.referrerPolicy = "strict-origin";
+    }
     link.target = "_blank";
     link.title = "Opens on GitHub";
     link.appendChild(make("span", "ow", owner + "/"));

@@ -223,6 +223,7 @@ class ProgressiveBoardLoading(BuildTest):
                 has=phone.locator("th.re a[href='https://github.com/example-org/repo-060']"),
             )
             opened60.locator(".op .brief").wait_for()
+            self.assertEqual(opened60.locator("th.re a").get_attribute("referrerpolicy"), "strict-origin")
             self.assertGreater(phone.evaluate("window.scrollY"), 0)
             self.assertFalse(
                 phone.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")

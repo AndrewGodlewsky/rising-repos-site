@@ -47,6 +47,13 @@ rank: it words and rounds the numbers the file gives. Where the page's script
 runs, a switch at the end of the filter lays the same rows out as cards, a grid
 of boxes, and keeps that choice (see "The cards" in the design note).
 
+When a reader follows a repository name to GitHub, the link's
+`referrerpolicy="strict-origin"` lets the browser send just the site's origin
+(`https://risingrepos.com/`) so the repository's owner may see Rising Repos
+in GitHub's traffic report (AndrewGodlewsky/RisingRepos#424). The page's path,
+search terms and filters stay private. Other links and requests keep the
+site's `no-referrer` policy.
+
 Above the rows, a board's page says what changes how it reads: that it is an
 earlier board, that its ranking is provisional while the data file says the
 score is, which star bands it holds back, and how many repositories could not
