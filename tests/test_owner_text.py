@@ -105,7 +105,8 @@ class OwnerWrittenText(BuildTest):
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):
-        expected = [(f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows]
+        expected = [("https://risingrepos.com/api/discover?format=html", "Search all board days by task or topic")]
+        expected.extend((f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows)
         self.assertEqual(
             [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))], expected
         )

@@ -10,7 +10,7 @@ import re
 from helpers import BuildTest
 from test_build import site_bar
 
-from sitebuild import FOR_AGENTS, SITE
+from sitebuild import BOARD, FOR_AGENTS, SITE
 from sitebuild.agent_copy import OWNER_LINE
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -23,6 +23,19 @@ REPO_EXAMPLE = "https://risingrepos.com/api/repo/pallets/flask"
 
 
 class TheLlmsTxt(BuildTest):
+    def test_a_first_visit_links_to_discovery_before_the_board_rows_and_the_guide_examples(self):
+        pages = self.build_pages()
+        target = f"{SITE}/api/discover?format=html"
+        main = pages[BOARD].one("main")
+        links = [link.attrs["href"] for link in main.all("a")]
+        self.assertIn(target, links)
+        self.assertLess(
+            links.index(target), next(i for i, url in enumerate(links) if url.startswith("https://github.com/"))
+        )
+        self.assertEqual(pages[FOR_AGENTS].one("article").all("a")[0].attrs["href"], target)
+        text = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(f"{SITE}/api/discover?q=", text.split("A row of a board")[0])
+
     def text(self) -> str:
         self.build_pages()
         return (self.out / "llms.txt").read_text(encoding="utf-8")

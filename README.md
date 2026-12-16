@@ -223,12 +223,12 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 15 December 2026, without
-  `--noindex`, on `site-data/`, with the discovery links (#509), the root
-  is 176,849 bytes, the heaviest board day 183,870 bytes, the heaviest
+  2026 (#184). Measured by `sitework weigh` on 16 December 2026, without
+  `--noindex`, on `site-data/`, with the discovery link (#515), the root
+  is 177,040 bytes, the heaviest board day 184,061 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 389,367 bytes, History 96,481,
   Baseline 149,445, Languages 65,504, Search 63,134, How it works 71,358,
-  For agents 54,285, the README card builder 58,312, the heaviest month's
+  For agents 54,645, the README card builder 58,312, the heaviest month's
   page, October 2026's, 80,633
   (#320), and the not-found page 50,481. The root's script is 45,048 bytes,
   and the largest `history.json`, the board of 15 December 2026's, 1,143,786.
@@ -238,8 +238,8 @@ What every page holds to, each checked by a test in `tests/`:
   hold. The heaviest page is 466,247 bytes, 83,753 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 205,797
-  bytes, reads about 20,000 less than the test's, 225,538, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 205,988
+  bytes, reads about 20,000 less than the test's, 225,729, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -274,9 +274,9 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 15 December
-  2026, with #509, it came to 59,711 bytes with the zlib-ng that Python 3.14
-  uses on Windows, 95,289 under the budget, and the real root came to 61,178
+  zlib that packed them, so a change measures it there (#120). On 16 December
+  2026, with #515, it came to 59,781 bytes with the zlib-ng that Python 3.14
+  uses on Windows, 95,219 under the budget, and the real root came to 61,254
   bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -516,7 +516,13 @@ made the board on this day" otherwise. About this board carries the board's
 state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
 
-**The filter.** Over the rows, where the page's script runs: All or New, each
+**The filter.** On each board a link just below the filter opens
+repository discovery across all board days (#515). It uses the usual
+14 px link text, stays when scripts are off and sends no request until
+followed. Both guides distinguish the archive from a single board and
+from the excerpts a site search can return.
+
+Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); the star bands,
 from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most often on the
