@@ -21,6 +21,10 @@ They link to [discovery](https://risingrepos.com/api/discover?format=html),
 the [service index](https://risingrepos.com/api/) and its OpenAPI document.
 The [access notes](docs/agent-access.md) describe the read-only MCP tools.
 
+Run `uv run --locked python docs/benchmark.py` to check five paths through the live site.
+The [discovery benchmark](docs/benchmark.md) also gives the questions and
+scorecard for comparing fresh agent visits before and after a change (#530).
+
 The query service also reads `/catalogue.tsv` (#505). This separate file
 keeps `/repos.tsv` in its original format. Its first seven columns match
 that file. Each row then gives the GitHub id, the generated README
