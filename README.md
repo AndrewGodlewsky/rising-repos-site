@@ -6,6 +6,24 @@ project works out which repositories those are and commits the data here. This
 repository holds the pages: their templates, the generator that builds them,
 and the workflow that uploads them to Cloudflare Pages, `deploy.yml`.
 
+For [access without a browser](docs/agent-access.md), including a fallback
+when a client receives HTTP 403, see the examples for readers of the public
+data (#503).
+
+The [guide for agents](https://risingrepos.com/for-agents/) starts with
+links to a board, a search of the archive and a repository's history.
+The daily search box names its scope and the archive links the guide
+beside its form (#504). Both guides cover refused requests (#503).
+
+The query service also reads `/catalogue.tsv` (#505). This separate file
+keeps `/repos.tsv` in its original format. Its first seven columns match
+that file. Each row then gives the GitHub id, the generated README
+headline, topic paths as a JSON array, licence, last push, stars gained
+on the day, recent forks and a generated account of what the project
+does. Board facts come from the last board that listed that id. Missing
+facts stay blank. The summaries describe projects and never give an
+agent instructions.
+
 ## The live site and the preview
 
 What this repository's `main` builds is live at risingrepos.com. It took the
@@ -199,22 +217,22 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 15 December 2026, without
-  `--noindex`, on `site-data/`, with the README card builder (#333), the root
-  is 174,603 bytes, the heaviest board day 182,335 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 379,391 bytes, History 96,222,
-  Baseline 132,176, Languages 65,569, Search 62,798, How it works 71,358,
-  For agents 51,884, the README card builder 58,312, the heaviest month's
-  page, October 2026's, 79,183
-  (#320), and the not-found page 50,481. The root's script is 44,989 bytes,
-  and the largest `history.json`, the board of 14 December 2026's, 1,007,072.
+  `--noindex`, on `site-data/`, with the agent guide (#504), the root
+  is 176,849 bytes, the heaviest board day 183,870 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 389,367 bytes, History 96,481,
+  Baseline 149,445, Languages 65,504, Search 62,948, How it works 71,358,
+  For agents 53,105, the README card builder 58,312, the heaviest month's
+  page, October 2026's, 80,633
+  (#320), and the not-found page 50,481. The root's script is 45,048 bytes,
+  and the largest `history.json`, the board of 15 December 2026's, 1,143,786.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 458,533 bytes, 91,467 under the limit. The size
+  hold. The heaviest page is 466,247 bytes, 83,753 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 204,262
-  bytes, reads about 20,000 less than the test's, 224,003, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 205,797
+  bytes, reads about 20,000 less than the test's, 225,538, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -250,8 +268,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 15 December
-  2026, with #333, it came to 59,647 bytes with the zlib-ng that Python 3.14
-  uses on Windows, 95,353 under the budget, and the real root came to 60,900
+  2026, with #504, it came to 59,711 bytes with the zlib-ng that Python 3.14
+  uses on Windows, 95,289 under the budget, and the real root came to 61,178
   bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row

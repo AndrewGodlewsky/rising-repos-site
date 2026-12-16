@@ -69,7 +69,7 @@ from sitebuild import (
     summary_bucket_path,
     summary_buckets,
 )
-from sitebuild.agent_copy import BOARD_JSON
+from sitebuild.agent_copy import BOARD_JSON, REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE
 from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
 
@@ -339,7 +339,7 @@ class EveryPublishedBoard(unittest.TestCase):
             "robots.txt",
             "feed.xml",
         ]
-        expected += ["latest.md", "latest.json", "repos.tsv", "llms.txt"]
+        expected += ["latest.md", "latest.json", "repos.tsv", "catalogue.tsv", "llms.txt"]
         expected += [
             board_day_page(day).replace("index.html", name) for day in days for name in ("board.md", "board.json")
         ]
@@ -396,12 +396,19 @@ class EveryPublishedBoard(unittest.TestCase):
         elsewhere = {address(path) + place for path, page in self.pages.items() for place in places(page)}
         for path, page in self.pages.items():
             with self.subTest(path):
-                asked = [href.split("?", 1)[0] for href, _ in page.links() if not href.startswith(GITHUB)]
+                examples = (
+                    {REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE} if path == FOR_AGENTS else set()
+                )
+                asked = [
+                    href.split("?", 1)[0]
+                    for href, _ in page.links()
+                    if not href.startswith(GITHUB) and href not in examples
+                ]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
                 asked += [table.attrs["data-more"] for table in page.all("table") if "data-more" in table.attrs]
                 self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
-    def test_the_only_links_off_the_site_are_each_rows_to_its_own_repository_on_github(self):
+    def test_external_links_are_only_board_repositories_and_the_fixed_agent_examples(self):
         """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
         A month's page links each repository it lists, and each was on one of that month's boards (#320). No other
         page has one, so no value an owner wrote is made a link."""
@@ -411,6 +418,12 @@ class EveryPublishedBoard(unittest.TestCase):
             BASELINE: self.boards[0]["rows"],
         }
         for path, page in self.pages.items():
+            if path == FOR_AGENTS:
+                self.assertEqual(
+                    {href for href, _ in page.links() if not href.startswith(("/", "#"))},
+                    {REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE},
+                )
+                continue
             if MONTH_PAGE.fullmatch(path):
                 month = path.split("/")[1]
                 named = {row["full_name"] for b in self.boards if b["board_day"][:7] == month for row in b["rows"]}

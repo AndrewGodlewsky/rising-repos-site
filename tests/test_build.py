@@ -121,6 +121,7 @@ class TheBuild(BuildTest):
                     "latest.md",
                     "latest.json",
                     "repos.tsv",
+                    "catalogue.tsv",
                     "llms.txt",
                     *[summary_bucket_path(bucket) for bucket in summary_buckets(read_summaries(self.data))],
                 ]

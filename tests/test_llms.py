@@ -36,7 +36,7 @@ class TheLlmsTxt(BuildTest):
         )
         self.assertEqual(
             [line for line in lines if line.startswith("## ")],
-            ["## Boards as text", "## Search every repository", "## More"],
+            ["## Start with a question", "## Boards as text", "## Search every repository", "## More"],
         )
 
     def test_llms_txt_holds_prose_only_before_its_first_section_and_only_links_after_it(self):
@@ -47,7 +47,7 @@ class TheLlmsTxt(BuildTest):
             if (
                 line
                 and not line.startswith("## ")
-                and line not in ("Boards as text", "Search every repository", "More")
+                and line not in ("Start with a question", "Boards as text", "Search every repository", "More")
             ):
                 with self.subTest(line):
                     self.assertRegex(line, r"^- \[[^\]]+\]\(https://risingrepos\.com/[^)\s]*\)(: .+)?$")
@@ -135,14 +135,15 @@ class TheLlmsTxt(BuildTest):
         # A browser downloads a tab-separated file, so its address is given as text and not as a link.
         self.assertIn(f"{SITE}/repos.tsv", page.one("article").text())
 
-    def test_the_for_agents_page_names_the_query_services_addresses_as_text_and_not_as_links(self):
-        # The owner's tests open every link of the site as a page, and the service answers from another repository.
+    def test_the_agent_guide_links_to_working_examples_without_a_script(self):
         article = self.build_pages()[FOR_AGENTS].one("article")
+        guide = (self.out / "llms.txt").read_text(encoding="utf-8")
         hrefs = [link.attrs["href"] for link in article.all("a")]
-        for example in (SEARCH_EXAMPLE, REPO_EXAMPLE):
+        for example in (SEARCH_EXAMPLE, REPO_EXAMPLE, "https://risingrepos.com/api/search?q=windows+debloat"):
             with self.subTest(example):
-                self.assertIn(example, article.text())
-                self.assertFalse([href for href in hrefs if API in href], hrefs)
+                self.assertIn(example, hrefs)
+                self.assertIn(example, guide)
+        self.assertIn("403", article.text())
 
     def test_the_for_agents_page_tells_an_agent_nothing_it_must_do(self):
         text = self.build_pages()[FOR_AGENTS].one("article").text().lower()

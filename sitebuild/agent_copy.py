@@ -241,6 +241,12 @@ SUMMARY = "GitHub repositories gaining stars faster than their own usual pace, r
 # the addresses its launch was checked on, and the words say what it answers as rising-repos-site#173 settled it.
 SEARCH_EXAMPLE = f"{SITE}/api/search?q=pdf"
 REPO_EXAMPLE = f"{SITE}/api/repo/pallets/flask"
+WINDOWS_EXAMPLE = f"{SITE}/api/search?q=windows+debloat"
+ACCESS = (
+    "A 403 means the request was refused. A client can identify itself with its own User-Agent, such as"
+    " BoardReader/1.0. If headers are fixed, the public board index and dated daily files are also on GitHub."
+)
+SOURCE_INDEX = "https://raw.githubusercontent.com/AndrewGodlewsky/rising-repos-site/main/site-data/boards/index.json"
 SEARCH_ABOUT = (
     "at /api/search?q=<words>, every repository that has been on a board whose name or description holds each word,"
     " case-blind and up to 8 words, newest board day first and then by rank that day; lang=<language> keeps one"
@@ -278,6 +284,9 @@ def guide(boards: list[dict], history: History) -> dict:
         "search_example": SEARCH_EXAMPLE,
         "search_about": SEARCH_ABOUT,
         "repo_example": REPO_EXAMPLE,
+        "windows_example": WINDOWS_EXAMPLE,
+        "access_note": ACCESS,
+        "source_index": SOURCE_INDEX,
         "repo_about": REPO_ABOUT,
     }
 
