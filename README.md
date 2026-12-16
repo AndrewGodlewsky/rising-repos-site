@@ -227,8 +227,8 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with readable row labels (#517, #519), the root
   is 180,068 bytes, the heaviest board day 187,115 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 410,572 bytes, History 96,481,
-  Baseline 149,445, Languages 65,504, Search 63,134, How it works 71,358,
-  For agents 55,526, the README card builder 58,312, the heaviest month's
+  Baseline 149,445, Languages 65,504, Search 63,523, How it works 71,358,
+  For agents 55,847, the README card builder 58,312, the heaviest month's
   page, October 2026's, 80,633
   (#320), and the not-found page 50,481. The root's script is 45,197 bytes,
   and the largest `history.json`, the board of 15 December 2026's, 1,143,786.
@@ -1143,7 +1143,13 @@ For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
 
-**Search.** At `/search/`, once the script runs, a form over the results: a
+**Search.** At `/search/`, three text links above the form open live
+searches for self-hosted photo albums, PDF extraction in Python and
+Windows performance (#525). They use the ordinary body links and work
+without scripts. Both agent guides take the same searches from
+`agent_copy.TASK_SEARCHES`. Following a result opens its profile.
+
+Once the script runs, a form over the results: a
 search box, a menu of every language any board has listed, a menu of board
 windows, and the Search button. The two menus look as a board's do, from the
 one rule a board's filter shares with them: 38 px tall, with a field's edge

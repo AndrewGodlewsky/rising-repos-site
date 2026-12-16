@@ -10,7 +10,7 @@ import re
 from helpers import BuildTest
 from test_build import site_bar
 
-from sitebuild import BOARD, FOR_AGENTS, SITE
+from sitebuild import BOARD, FOR_AGENTS, SEARCH, SITE
 from sitebuild.agent_copy import OWNER_LINE
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -20,6 +20,13 @@ API = "/api/"
 # (AndrewGodlewsky/rising-repos-api#1, Task 7 of its plan).
 SEARCH_EXAMPLE = "https://risingrepos.com/api/search?q=pdf"
 REPO_EXAMPLE = "https://risingrepos.com/api/repo/pallets/flask"
+
+
+TASK_LINKS = {
+    "https://risingrepos.com/api/discover?q=self-hosted+photo+album&format=html",
+    "https://risingrepos.com/api/discover?q=pdf+extraction&lang=Python&format=html",
+    "https://risingrepos.com/api/discover?q=improving+Windows+performance&format=html",
+}
 
 
 class TheLlmsTxt(BuildTest):
@@ -35,6 +42,10 @@ class TheLlmsTxt(BuildTest):
         self.assertEqual(pages[FOR_AGENTS].one("article").all("a")[0].attrs["href"], target)
         text = (self.out / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(f"{SITE}/api/discover?q=", text.split("A row of a board")[0])
+        for url in TASK_LINKS:
+            self.assertIn(f"]({url.removesuffix('&format=html')})", text)
+            for page in (SEARCH, FOR_AGENTS):
+                self.assertIn(url, [href for href, label in pages[page].links() if label.strip()])
         for guide in (text, pages[FOR_AGENTS].one("article").text()):
             for field in ("profile_url", "last_rank", "best_rank", "first_best_day", "best_board_url", "last_30_days"):
                 self.assertIn(field, guide)

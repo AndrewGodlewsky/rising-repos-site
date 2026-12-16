@@ -24,6 +24,7 @@
 {% endblock %}
 {% block main %}
 <p>Looking for a particular task? <a href="{{ site }}/api/discover?format=html">Search README summaries</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both work without scripts. <a href="{{ agents_address }}">See examples for agents</a>.</p>
+<p>{% include "task_links.html" %}</p>
 <noscript>
 <div class="message">
 <p class="message-title">Search without scripts using the links above.</p>
