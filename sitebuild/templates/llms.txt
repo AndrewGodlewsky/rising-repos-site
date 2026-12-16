@@ -14,6 +14,14 @@ A row of a board is one line with the marks below.
 
 {{ owner_line }}
 
+{{ access_note }} The index is {{ source_index }}. Replace index.json with days/{{ newest_day }}/daily.json for that day's rows.
+
+## Start with a question
+
+- [What's rising today?]({{ site }}/latest.json): all rows in rank order. Check board_day and published_at.
+- [Which projects do a job?]({{ windows_example }}): the archive spans all board days. A daily board's search covers only that day. Check project claims against the README.
+- [When did a repository rank?]({{ repo_example }}): all appearances and ranks for pallets/flask.
+
 ## Boards as text
 
 - [The newest board, as text]({{ site }}/latest.md): in parts that each name the next

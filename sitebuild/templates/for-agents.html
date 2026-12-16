@@ -2,8 +2,7 @@
 {# What /llms.txt says, as a page of the site, so that the link in the bar leads to a page like the others (#178). Every
    word that /llms.txt repeats is given by agent_copy.guide, which renders both, so that the two cannot drift. The
    address of /repos.tsv is text and not a link: a browser downloads a tab-separated file, and the owner's tests follow
-   every link of the site to a page that opens. The query service's addresses are text for the same reason: they are
-   answered from another repository, and no page of a build that the owner's tests open holds them (#180). #}
+   every link of the site to a page that opens. The query examples point to the live service (#504). #}
 {% block title %}Rising Repos: rising GitHub repositories as text, for agents{% endblock %}
 {% block description %}The boards as text and JSON, what a row's marks mean, and when a board appears, for a visiting agent.{% endblock %}
 {% block band %}
@@ -22,6 +21,13 @@
 {% endblock %}
 {% block main %}
 <article class="prose">
+<h2>Start with a question</h2>
+<ul>
+<li>What's rising today? Read <a href="/latest.md">the board as text</a> or <a href="/latest.json">all rows as JSON</a>. Check the board day and follow each part's next link.</li>
+<li>Which projects do a job? <a href="{{ search_address }}">Search the archive</a> across all board days. Try <a href="{{ windows_example }}">Windows debloat</a>. A daily board's search covers only that day.</li>
+<li>When did a repository rank? See <a href="{{ repo_example }}">the history of pallets/flask</a> for every appearance and its best rank.</li>
+</ul>
+<p>Check project claims against the repository's README. Star growth measures interest, not safety or performance.</p>
 <p>{{ about }}</p>
 <h2>Boards as text</h2>
 <ul>
@@ -39,9 +45,11 @@
 </ul>
 <h2>Search every repository</h2>
 <ul>
-<li>A search by words: {{ search_about }}. For example, {{ search_example }}</li>
-<li>One repository's boards: {{ repo_about }}. For example, {{ repo_example }}</li>
+<li><a href="{{ search_example }}">Search for PDF projects</a> {{ search_about }}.</li>
+<li><a href="{{ repo_example }}">Look up a repository</a> {{ repo_about }}.</li>
 </ul>
+<h2>Reading without a browser</h2>
+<p>{{ access_note }} The <a href="{{ source_index }}">board index</a> lists dates newest first. Replace index.json with days/{{ newest_day }}/daily.json for that day's rows.</p>
 <h2>Reading a row</h2>
 <p>A row of a board is one line with the marks below.</p>
 <ul>

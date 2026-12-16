@@ -18,7 +18,7 @@
 <nav aria-label="Board days">
 {{ board_days(board, before, after, newest, heading=True) }}
 </nav>
-{% if board.rows %}<div class="js-only" role="search"><label class="sr" for="day-q">Search by name or description</label><input type="search" id="day-q" placeholder="Search" autocomplete="off" spellcheck="false"></div>{% endif %}
+{% if board.rows %}<div class="js-only" role="search"><label class="sr" for="day-q">Search by name or description</label><input type="search" id="day-q" placeholder="Search this board" autocomplete="off" spellcheck="false"></div>{% endif %}
 </div>
 </div>
 {% endblock %}
@@ -84,7 +84,7 @@
    is right from the first frame. #}
 <div class="segments js-only" id="layout" role="group" aria-label="View"><button type="button" data-layout="" aria-pressed="true">List</button><button type="button" data-layout="cards" aria-pressed="false">Cards</button></div>
 <label class="sr" for="q">Search by name or description</label>
-<input class="js-only" type="search" id="q" placeholder="Search" autocomplete="off" spellcheck="false">
+<input class="js-only" type="search" id="q" placeholder="Search this board" autocomplete="off" spellcheck="false">
 <p class="sr" id="shown" aria-live="polite"></p>
 {% endif %}
 </div>
