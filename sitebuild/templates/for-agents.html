@@ -24,8 +24,9 @@
 <h2>Start with a question</h2>
 <ul>
 <li>What's rising today? Read <a href="/latest.md">the board as text</a> or <a href="/latest.json">all rows as JSON</a>. Check the board day and follow each part's next link.</li>
-<li>Which projects do a job? <a href="{{ search_address }}">Search the archive</a> across all board days. Try <a href="{{ windows_example }}">Windows debloat</a>. A daily board's search covers only that day.</li>
-<li>When did a repository rank? See <a href="{{ repo_example }}">the history of pallets/flask</a> for every appearance and its best rank.</li>
+<li>Which projects do a job? Try <a href="{{ site }}/api/discover?q=improving+Windows+performance&amp;format=html">improving Windows performance</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both cover all board days.</li>
+<li>What does a project do? The <a href="{{ site }}/api/profile/pallets/flask?format=html">Flask profile</a> includes a generated summary, dated figures and every rank. Its numeric GitHub ID gives it a permanent link.</li>
+<li>Looking for particular words? <a href="{{ search_address }}">Search the archive</a> by name and description, for example <a href="{{ windows_example }}">Windows debloat</a>. A daily board's search covers only that day.</li>
 </ul>
 <p>Check project claims against the repository's README. Star growth measures interest, not safety or performance.</p>
 <p>{{ about }}</p>
@@ -44,11 +45,14 @@
 <li>All of this, as one plain text file: <a href="/llms.txt">{{ site }}/llms.txt</a></li>
 </ul>
 <h2>Search every repository</h2>
+<p>Discovery searches project names, owner descriptions, generated README summaries and topics. Each hit explains its match. Use mode=literal for the original words or order=newest for recent appearances first. Board ranks stay the same.</p>
+<p>See the <a href="{{ site }}/api/">API examples</a> and <a href="{{ site }}/api/openapi.json">OpenAPI description</a>. Discovery, topics and profiles return Markdown by default, with format=json or format=html available. Follow the next link for another 20 results.</p>
 <ul>
 <li><a href="{{ search_example }}">Search for PDF projects</a> {{ search_about }}.</li>
 <li><a href="{{ repo_example }}">Look up a repository</a> {{ repo_about }}.</li>
 </ul>
 <h2>Reading without a browser</h2>
+<p>For a read-only MCP connection, use Streamable HTTP at <code>{{ site }}/api/mcp</code> without a key. The six tools search the archive, read the newest board, look up a repository, show its ranking history, find similar projects and compare two to five repositories.</p>
 <p>{{ access_note }} The <a href="{{ source_index }}">board index</a> lists dates newest first. Replace index.json with days/{{ newest_day }}/daily.json for that day's rows.</p>
 <h2>Reading a row</h2>
 <p>A row of a board is one line with the marks below.</p>

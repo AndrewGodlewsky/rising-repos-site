@@ -49,13 +49,14 @@ class TheSearchPage(BuildTest):
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
         with served(self.out) as site, chrome() as browser:
-            # With scripts off, the page renders a clear noscript fallback with no /api/ links.
+            # Both alternatives are ordinary links and need no script (#508).
             no_js = browser.new_context(java_script_enabled=False, viewport={"width": 1440, "height": 900})
             plain = no_js.new_page()
             plain.goto(f"{site}/{SEARCH.removesuffix('index.html')}", wait_until="load")
-            self.assertIn("Archive search needs scripts turned on.", plain.locator("main").inner_text())
-            self.assertFalse(
-                any("/api/" in href for href in plain.locator("a[href]").evaluate_all("a => a.map(x => x.href)"))
+            self.assertIn("Search without scripts", plain.locator("main").inner_text())
+            self.assertEqual(
+                {href for href in plain.locator("a[href]").evaluate_all("a => a.map(x => x.href)") if "/api/" in href},
+                {"https://risingrepos.com/api/discover?format=html", "https://risingrepos.com/api/topics?format=html"},
             )
             no_js.close()
 

@@ -144,6 +144,14 @@ class TheLlmsTxt(BuildTest):
                 self.assertIn(example, hrefs)
                 self.assertIn(example, guide)
         self.assertIn("403", article.text())
+        for path in ("", "openapi.json", "discover?q=improving+Windows+performance", "topics", "profile/pallets/flask"):
+            url = f"{SITE}/api/{path}"
+            with self.subTest(url):
+                self.assertIn(url, guide)
+                self.assertTrue(any(href.split("&format=")[0].removesuffix("?format=html") == url for href in hrefs))
+        for copy in (guide, article.text()):
+            self.assertIn(f"{SITE}/api/mcp", copy)
+            self.assertIn("Streamable HTTP", copy)
 
     def test_the_for_agents_page_tells_an_agent_nothing_it_must_do(self):
         text = self.build_pages()[FOR_AGENTS].one("article").text().lower()

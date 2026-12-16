@@ -23,10 +23,10 @@
 </div>
 {% endblock %}
 {% block main %}
-<p>Looking for data without a browser? <a href="{{ agents_address }}">See the API examples for agents</a>.</p>
+<p>Looking for a particular task? <a href="{{ site }}/api/discover?format=html">Search README summaries</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both work without scripts. <a href="{{ agents_address }}">See examples for agents</a>.</p>
 <noscript>
 <div class="message">
-<p class="message-title">Archive search needs scripts turned on.</p>
+<p class="message-title">Search without scripts using the links above.</p>
 <p>Every board day is listed in <a href="{{ days_address }}">History</a>, and the full archive is described on <a href="{{ agents_address }}">For agents</a>.</p>
 </div>
 </noscript>

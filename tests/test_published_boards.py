@@ -73,6 +73,21 @@ from sitebuild.agent_copy import BOARD_JSON, REPO_EXAMPLE, SEARCH_EXAMPLE, SOURC
 from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
 
+DISCOVERY_LINKS = {
+    SEARCH: {"https://risingrepos.com/api/discover?format=html", "https://risingrepos.com/api/topics?format=html"},
+    FOR_AGENTS: {
+        REPO_EXAMPLE,
+        SEARCH_EXAMPLE,
+        SOURCE_INDEX,
+        WINDOWS_EXAMPLE,
+        "https://risingrepos.com/api/",
+        "https://risingrepos.com/api/openapi.json",
+        "https://risingrepos.com/api/discover?q=improving+Windows+performance&format=html",
+        "https://risingrepos.com/api/topics?format=html",
+        "https://risingrepos.com/api/profile/pallets/flask?format=html",
+    },
+}
+
 MEASURES = ("commits", "prs_merged", "issues_opened", "issues_closed")
 """The four counts of a row's activity, in the order its file and its opened row give them
 (AndrewGodlewsky/RisingRepos#405)."""
@@ -396,9 +411,7 @@ class EveryPublishedBoard(unittest.TestCase):
         elsewhere = {address(path) + place for path, page in self.pages.items() for place in places(page)}
         for path, page in self.pages.items():
             with self.subTest(path):
-                examples = (
-                    {REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE} if path == FOR_AGENTS else set()
-                )
+                examples = DISCOVERY_LINKS.get(path, set())
                 asked = [
                     href.split("?", 1)[0]
                     for href, _ in page.links()
@@ -418,10 +431,10 @@ class EveryPublishedBoard(unittest.TestCase):
             BASELINE: self.boards[0]["rows"],
         }
         for path, page in self.pages.items():
-            if path == FOR_AGENTS:
+            if path in DISCOVERY_LINKS:
                 self.assertEqual(
                     {href for href, _ in page.links() if not href.startswith(("/", "#"))},
-                    {REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE},
+                    DISCOVERY_LINKS[path],
                 )
                 continue
             if MONTH_PAGE.fullmatch(path):

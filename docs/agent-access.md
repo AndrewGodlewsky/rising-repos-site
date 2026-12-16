@@ -5,6 +5,77 @@ to read the boards. An archive search runs on the server. It covers every
 repository that has appeared on a board. A search box on a daily board only
 filters that day.
 
+## Choosing a source
+
+- For the board, use [the latest JSON](https://risingrepos.com/latest.json).
+  Check the board day and publication time. For one language, try the
+  [newest Python results][python].
+  This uses the newest board with entries. Keep its date with the answer.
+- For a task such as
+  [improving Windows performance](https://risingrepos.com/api/discover?q=improving+Windows+performance),
+  discovery checks the archive, including generated summaries and topics.
+  Each match says why it appeared. Related words can widen the answer.
+  Use `mode=literal` to turn that off, or
+  [search names and descriptions][words]
+  for the original search. Relevance never changes a board rank.
+- For ideas, browse the [topic directory](https://risingrepos.com/api/topics).
+  Each topic links to the matching projects. Follow the next page for 20
+  more. A repository without an assigned topic still appears in discovery.
+- For a citation, use the numeric link in a
+  [repository profile](https://risingrepos.com/api/profile/pallets/flask).
+  It survives a rename. The last observation, best rank and first day at
+  that rank can differ. The links to dated boards give the evidence.
+
+The [service index](https://risingrepos.com/api/) links to the
+[OpenAPI description](https://risingrepos.com/api/openapi.json). Discovery,
+profiles and topics return Markdown by default. Set `format=html` for a
+page without scripts or `format=json` for data.
+
+[python]: https://risingrepos.com/api/discover?lang=Python&since=1&order=newest
+[words]: https://risingrepos.com/api/search?q=windows+debloat
+
+## Connecting a tool client
+
+Add a remote MCP server using Streamable HTTP at
+`https://risingrepos.com/api/mcp`. It takes no key. The endpoint expects
+JSON-RPC POST requests. Opening it as a page returns 405.
+
+The six read-only tools are `search_repositories`,
+`get_trending_repositories`, `get_repository`, `get_ranking_history`,
+`find_similar_repositories` and `compare_repositories`. Similarity counts
+shared topics. Compare two to five distinct repositories and check their
+dates. The [service README](https://github.com/AndrewGodlewsky/rising-repos-api#connecting-an-mcp-client)
+has a configuration example.
+
+## Checking the answers
+
+On 15 December 2026 the [five baseline questions][baseline]
+were checked against that day's 300 published rows and the earlier boards.
+These were direct reads of public data with an identified client, without
+JavaScript. They check the answers available to a reader. They do not measure
+how often a new agent chooses the right link on its own.
+
+| Question | Source | Answer on that board day |
+| --- | --- | --- |
+| Top five Python projects | `/latest.json`, filtered by language | Ranks 9, 13, 14, 15 and 21 |
+| PDF in the name or description | `/api/search?q=pdf&since=1&format=json` | One project, at rank 28 |
+| Meaning of New | `/llms.txt` | No earlier appearance under that name |
+| Earlier boards and best rank of pallets/flask | `/api/repo/pallets/flask?format=json` | One, at rank 179 on 11 September 2026 |
+| Ranks 280 to 285 | `/latest.json` | All six names agreed with the daily file |
+
+[baseline]: research/2026-11-26-visiting-agent-baseline.md
+
+The four responses totalled 113,900 characters, counting the full JSON
+board once. For a smaller answer, the newest board with entries is also
+available in 20-row pages at `/api/discover?since=1&page=14`. Page 14 ends
+with rank 280 and page 15 starts with rank 281 on a board this long.
+
+The extra discovery question was “improving Windows performance”. The
+original name and description search had no matches. Discovery returned
+all six reference projects on its first page. Some other matches were
+disk cleaners or tweaks for individual applications. Check each project's
+scope before recommending it.
+
 ## When a request fails
 
 An HTTP 403 means the request was refused. It says nothing about whether
