@@ -6,9 +6,11 @@ project works out which repositories those are and commits the data here. This
 repository holds the pages: their templates, the generator that builds them,
 and the workflow that uploads them to Cloudflare Pages, `deploy.yml`.
 
-For [access without a browser](docs/agent-access.md), including a fallback
-when a client receives HTTP 403, see the examples for readers of the public
-data (#503).
+If risingrepos.com returns HTTP 403, the [GitHub archive
+reader](docs/search_archive.py) can search the boards, summaries and topics
+using Python alone (#503). Try `python -I docs/search_archive.py --latest`
+or see the [examples for clients with fixed
+headers](docs/agent-access.md#search-the-github-snapshot).
 
 The [guide for agents](https://risingrepos.com/for-agents/) starts with
 links to a board, a search of the archive and a repository's history.
