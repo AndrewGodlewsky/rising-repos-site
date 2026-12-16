@@ -3295,6 +3295,13 @@
       "description": "Shortest-path, flow, community detection, and graph libraries."
     },
     {
+      "id": "algorithms/incremental-computation",
+      "domain": "algorithms",
+      "name": "Incremental Computation",
+      "path": "Algorithms > Incremental Computation",
+      "description": "Libraries for incremental and self-adjusting computation that efficiently update derived data when inputs change."
+    },
+    {
       "id": "algorithms/optimisation",
       "domain": "algorithms",
       "name": "Optimisation",
@@ -3790,6 +3797,13 @@
       "name": "Hardware Diagnostics",
       "path": "Apple Ecosystem > Hardware Diagnostics",
       "description": "Tools that inspect macOS hardware, battery, and system health and run interactive tests to verify a Mac's condition."
+    },
+    {
+      "id": "apple-ecosystem/home-screen-widgets",
+      "domain": "apple-ecosystem",
+      "name": "Home Screen Widgets",
+      "path": "Apple Ecosystem > Home Screen Widgets",
+      "description": "Home screen widgets for iPhone and iPad that display concise, up-to-date information directly on the home screen."
     },
     {
       "id": "apple-ecosystem/icloud-clients",
@@ -7418,6 +7432,13 @@
       "description": "Semantic, instance, and promptable mask segmentation models."
     },
     {
+      "id": "computer-vision/self-supervised-learning",
+      "domain": "computer-vision",
+      "name": "Self-Supervised Learning",
+      "path": "Computer Vision > Self-Supervised Learning",
+      "description": "Models and frameworks that learn visual representations from unlabeled images or video using self-supervised objectives such as masked prediction or contrastive learning."
+    },
+    {
       "id": "computer-vision/sign-language-recognition",
       "domain": "computer-vision",
       "name": "Sign Language Recognition",
@@ -9460,6 +9481,13 @@
       "name": "Chart Libraries",
       "path": "Data Viz > Chart Libraries",
       "description": "Canvas, SVG, and WebGL charts for line, bar, and statistical plots."
+    },
+    {
+      "id": "data-viz/chat-analytics",
+      "domain": "data-viz",
+      "name": "Chat Analytics",
+      "path": "Data Viz > Chat Analytics",
+      "description": "Dashboards that analyze personal or team messaging records to surface topics, activity, links, and people insights."
     },
     {
       "id": "data-viz/color-palettes",
@@ -18233,6 +18261,13 @@
       "description": "Tools and models that generate or edit images, video, audio, and text from prompts across multiple modalities."
     },
     {
+      "id": "multimodal-ai/multimodal-recommendation",
+      "domain": "multimodal-ai",
+      "name": "Multimodal Recommendation",
+      "path": "Multimodal AI > Multimodal Recommendation",
+      "description": "Libraries and research frameworks that use multiple modalities such as images, text, and audio to recommend items to users."
+    },
+    {
       "id": "multimodal-ai/multimodal-translation",
       "domain": "multimodal-ai",
       "name": "Multimodal Translation",
@@ -18784,6 +18819,13 @@
       "name": "Language Detection",
       "path": "NLP Tools > Language Detection",
       "description": "Fast script identification, transliteration, and Unicode normalisation."
+    },
+    {
+      "id": "nlp-tools/pronunciation-prediction",
+      "domain": "nlp-tools",
+      "name": "Pronunciation Prediction",
+      "path": "NLP Tools > Pronunciation Prediction",
+      "description": "Tools that predict pronunciation, readings, or pitch accent from written text for furigana, text-to-speech, and accessibility applications."
     },
     {
       "id": "nlp-tools/sentiment-analysis",
