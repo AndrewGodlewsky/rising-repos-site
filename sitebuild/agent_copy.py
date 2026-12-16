@@ -242,6 +242,12 @@ SUMMARY = "GitHub repositories gaining stars faster than their own usual pace, r
 SEARCH_EXAMPLE = f"{SITE}/api/search?q=pdf"
 REPO_EXAMPLE = f"{SITE}/api/repo/pallets/flask"
 WINDOWS_EXAMPLE = f"{SITE}/api/search?q=windows+debloat"
+DISCOVERY = f"{SITE}/api/discover"
+DISCOVERY_NOTE = (
+    "For repositories, search all board days with /api/discover?q= followed by a few keywords."
+    " Add &lang=Python for a language or &since=1 for the newest board with entries."
+    " A board filter covers one day. General site search finds page excerpts that can omit column headings."
+)
 ACCESS = (
     "A 403 means the request was refused. A client can identify itself with its own User-Agent, such as"
     " BoardReader/1.0. If headers are fixed, the public board index and dated daily files are also on GitHub."
@@ -285,6 +291,8 @@ def guide(boards: list[dict], history: History) -> dict:
         "search_about": SEARCH_ABOUT,
         "repo_example": REPO_EXAMPLE,
         "windows_example": WINDOWS_EXAMPLE,
+        "discovery": DISCOVERY,
+        "discovery_note": DISCOVERY_NOTE,
         "access_note": ACCESS,
         "source_index": SOURCE_INDEX,
         "repo_about": REPO_ABOUT,
