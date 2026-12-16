@@ -4,6 +4,11 @@
 
 {{ discovery_note }} Try {{ discovery }}?q=pdf+extraction&lang=Python&format=json
 
+Check omitted terms on partial matches. For a best rank, try {{ site }}/api/profile/datalab-to/lift?format=json
+{{ rank_note }}
+
+{{ gain_note }}
+
 {{ about }}
 
 {{ appears }}

@@ -86,6 +86,8 @@ DISCOVERY_LINKS = {
         "https://risingrepos.com/api/discover?q=improving+Windows+performance&format=html",
         "https://risingrepos.com/api/topics?format=html",
         "https://risingrepos.com/api/profile/pallets/flask?format=html",
+        "https://risingrepos.com/api/profile/datalab-to/lift?format=html",
+        "https://risingrepos.com/api/discover?lang=Rust&since=1&order=newest&format=html",
     },
 }
 
@@ -201,7 +203,7 @@ def owner_wrote(element: Element) -> bool:
     """Whether what `element` holds is a repository owner's words and not the site's: a row's description; its name,
     where it is a link and where the row's disclosure repeats it; and the languages the language filter lists."""
     return (
-        (element.tag == "td" and element.classes() == ["de"])
+        (element.tag == "td" and element.classes() in (["de"], ["lang"]))
         or (element.tag == "a" and element.attrs["href"].startswith(GITHUB))
         or element.tag == "summary"
         or (element.tag == "select" and element.attrs.get("id") == "language")
@@ -523,6 +525,7 @@ class EveryPublishedBoard(unittest.TestCase):
                         row.cells["de"].text(),
                         [element.tag for element in row.cells["de"].all()],
                         row.line.attrs.get("data-l"),
+                        row.cells["lang"].text(),
                         row.cells["st"].text(),
                     )
                     for row in self.rows(path, board)
@@ -540,6 +543,7 @@ class EveryPublishedBoard(unittest.TestCase):
                         ),
                         [],
                         row["language"],
+                        row["language"] or "No language",
                         f"{row['stars']:,}",
                     )
                     for row in board["rows"]
@@ -566,7 +570,10 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    shown, gain = row.cells["gr"].text(), row.filed["gained_1_day"]
+                    text, gain = row.cells["gr"].text(), row.filed["gained_1_day"]
+                    shown = text.removesuffix(" on the day")
+                    if shown == text:
+                        faults.append((row.name, text, "missing day"))
                     counted = gain is not None and GAIN.fullmatch(shown) and number(shown) == gain
                     if not (counted or (gain is None and shown == NO_COUNT)):
                         faults.append((row.name, shown, gain))
@@ -580,7 +587,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 faults = []
                 for row in self.rows(path, board):
                     cell = row.cells["gr"]
-                    marked = [(cell.text(), " ".join(sorted(set(cell.classes()) - {"gr", "g"})))]
+                    shown = cell.text().removesuffix(" on the day")
+                    marked = [(shown, " ".join(sorted(set(cell.classes()) - {"gr", "g"})))]
                     marked += [(seen[3], seen[4]) for seen in row.opened["on"]]
                     wrong = [(written, mark) for written, mark in marked if mark != colour(written)]
                     gains = [fact for fact in row.opened["facts"] if fact[0].startswith("Gained in")]
@@ -1052,7 +1060,7 @@ class EveryPublishedBoard(unittest.TestCase):
                     if bool(item.get("nw")) != is_new:
                         faults.append((filed["full_name"], "nw", item.get("nw"), is_new))
                     if payload["explained"]:
-                        if item.get("g") != row_cells["gr"].text():
+                        if f"{item.get('g')} on the day" != row_cells["gr"].text():
                             faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
                         gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")
                         if (item.get("gc") or "") != gr_extra:

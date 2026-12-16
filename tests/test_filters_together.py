@@ -725,7 +725,7 @@ class TheOftenCount(BuildTest):
             page.goto(f"{site}/?sort=gained", wait_until="load")
             shown = page.evaluate(
                 "() => [...document.querySelectorAll('table.chart > tbody > tr')]"
-                ".map(r => r.querySelector('td.gr').textContent.trim())"
+                ".map(r => r.querySelector('td.gr').firstChild.textContent.trim())"
             )
             page.close()
             self.assertEqual(shown, ["+42", "0", "\N{MINUS SIGN}5", "\N{MINUS SIGN}20", "\N{EN DASH}"])

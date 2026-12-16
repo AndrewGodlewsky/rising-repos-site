@@ -155,9 +155,8 @@ class TheBuild(BuildTest):
         self.assertEqual(page.one("h1").text(), "The daily board for 9 Nov 2026")
 
     def test_the_board_lists_every_row_in_the_files_order_with_its_rank_name_description_language_and_stars(self):
-        """The language is the row's data-l, which the language filter reads. The row shows it once opened, from
-        the board day's history (tests/test_history.py). The line under a row's name is its summary's headline, or,
-        with none, its own description (#487)."""
+        """The filter reads data-l and a text reader gets the same language from its cell (#517).
+        The line under a row's name is its summary's headline, or, with none, its own description (#487)."""
         rows = read_json(self.board_file())["rows"]
         headlines = {github_id: summary["headline"] for github_id, summary in read_summaries(self.data).items()}
         shown = self.build_pages()[BOARD].rows()
@@ -187,7 +186,8 @@ class TheBuild(BuildTest):
                 "Repository",
                 "Description",
                 "More on the repository",
-                "Stars gained",
+                "Language",
+                "Stars gained on the board day",
                 "Last 30 days",
                 "Total stars",
             ],
@@ -200,7 +200,7 @@ class TheBuild(BuildTest):
         self.assertEqual(month, ["Last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
-            ["Description", "More on the repository"],
+            ["Description", "More on the repository", "Language"],
         )
         for row in page.rows():
             self.assertEqual(
@@ -213,6 +213,7 @@ class TheBuild(BuildTest):
         (no_language,) = [
             element for element in self.build_pages()[BOARD].rows() if "octocat/Hello-World" in element.text()
         ]
+        self.assertIn("No language", no_language.text())
         self.assertNotIn("data-l", no_language.attrs)
         self.assertFalse(languages & set(no_language.text().split()), no_language.text())
         self.assertNotIn("None", no_language.text().split())
@@ -929,7 +930,7 @@ class TheRow(BuildTest):
         for row in table.all("tr"):
             self.assertEqual(row.attrs["role"], "row")
             roles = [cell.attrs["role"] for cell in row.all() if cell.tag in ("td", "th") and cell.parent is row]
-            self.assertIn(roles, (["columnheader"] * 7, ["cell", "rowheader", "cell", "cell", "cell", "cell", "cell"]))
+            self.assertIn(roles, (["columnheader"] * 8, ["cell", "rowheader"] + ["cell"] * 6))
 
     def test_the_owner_and_the_name_are_one_run_of_text_so_a_search_for_owner_slash_name_finds_the_row(self):
         for row in read_json(self.board_file())["rows"]:
@@ -961,7 +962,7 @@ class TheRow(BuildTest):
                 [".", "why", "why", "why"],
             ],
         )
-        self.assertRegex(self.phone, r'td\.gr\.g::after \{ content: " on the day"; \}')
+        self.assertIn("td.gr span { color: var(--text-3);", self.phone)
 
     def test_on_a_desktop_the_figures_sit_beside_the_name_and_the_description_under_their_headings(self):
         self.assertEqual(
@@ -1011,7 +1012,9 @@ class TheGrowthColumn(BuildTest):
         )
         page = self.build_pages()[BOARD]
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], ["+147", "−600", "0", "–", "+12"])
+        self.assertEqual(
+            [cell.text() for cell in cells], [f"{gain} on the day" for gain in ("+147", "−600", "0", "–", "+12")]
+        )
         self.assertEqual(
             [sorted(set(cell.classes()) - {"gr", "g"}) for cell in cells], [[], ["loss"], ["nil"], ["nil"], []]
         )
@@ -1063,7 +1066,7 @@ class TheGrowthColumn(BuildTest):
         rows = read_json(self.board_file())["rows"]
         page = self.build_pages()[BOARD]
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], [gained(row) for row in rows])
+        self.assertEqual([cell.text() for cell in cells], [gained(row) + " on the day" for row in rows])
         self.assertTrue(all("g" in cell.classes() for cell in cells))
         self.assertIn("Most stars gained", [option.text() for option in page.all("option")])
 
@@ -1077,7 +1080,7 @@ class TheGrowthColumn(BuildTest):
         (heading,) = [heading for heading in page.one("thead").all("th") if "gr" in heading.classes()]
         self.assertEqual(heading.text(), "Stars a day over the last 2 days")
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], [per_day(row) for row in rows])
+        self.assertEqual([cell.text() for cell in cells], [per_day(row) + " a day" for row in rows])
         self.assertFalse(any("g" in cell.classes() for cell in cells))
         self.assertIn("Most stars a day", [option.text() for option in page.all("option")])
 
@@ -1094,7 +1097,7 @@ class TheGrowthColumn(BuildTest):
         board = read_json(self.board_file())
         self.write_board({**board, "rows": [{**board["rows"][0], "recent_stars": -13}, *board["rows"][1:]]})
         cell = [cell for cell in self.build_pages()[BOARD].rows()[0].all("td") if "gr" in cell.classes()][0]
-        self.assertEqual((cell.text(), sorted(cell.classes())), ("−6.5", ["gr", "loss"]))
+        self.assertEqual((cell.text(), sorted(cell.classes())), ("−6.5 a day", ["gr", "loss"]))
 
 
 def strings(value) -> list[str]:

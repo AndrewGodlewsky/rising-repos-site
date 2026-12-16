@@ -115,7 +115,7 @@ class TheAgentCopy(BuildTest):
             fields = self.row_fields(text)
             cells = {cell.classes()[0]: cell.text() for cell in row.all("td")}
             with self.subTest(text=text):
-                self.assertEqual(fields[2], "gained " + cells["gr"])
+                self.assertEqual(fields[2] + " on the day", "gained " + cells["gr"])
                 self.assertEqual(fields[3], "stars " + cells["st"])
 
     def test_a_rows_line_gives_what_it_gained_over_the_last_30_days_as_the_page_does(self):
@@ -231,7 +231,7 @@ class TheAgentCopy(BuildTest):
         for text, row in zip(self.lines_of(), rows, strict=True):
             shown = row.all("td")[-3].text()
             with self.subTest(text=text):
-                self.assertEqual(self.row_fields(text)[2], f"gained {shown} a day")
+                self.assertEqual(self.row_fields(text)[2], f"gained {shown}")
         self.assertIn("- gained: stars a day", self.parts_of()[0])
 
     def test_a_board_whose_file_predates_the_rows_numbers_has_a_copy_without_the_figures_the_page_lacks(self):

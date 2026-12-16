@@ -35,6 +35,9 @@ class TheLlmsTxt(BuildTest):
         self.assertEqual(pages[FOR_AGENTS].one("article").all("a")[0].attrs["href"], target)
         text = (self.out / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(f"{SITE}/api/discover?q=", text.split("A row of a board")[0])
+        for guide in (text, pages[FOR_AGENTS].one("article").text()):
+            for field in ("profile_url", "last_rank", "best_rank", "first_best_day", "best_board_url", "last_30_days"):
+                self.assertIn(field, guide)
 
     def text(self) -> str:
         self.build_pages()
