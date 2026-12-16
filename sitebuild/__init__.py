@@ -357,6 +357,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
     common = {
+        "task_searches": agent_copy.TASK_SEARCHES,
         "newest": boards[0],
         "days_address": address(DAYS),
         "search_address": address(SEARCH),

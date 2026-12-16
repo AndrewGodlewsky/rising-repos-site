@@ -2,7 +2,7 @@
 
 > {{ summary }}
 
-{{ discovery_note }} Try {{ discovery }}?q=pdf+extraction&lang=Python&format=json
+{{ discovery_note }} Try {{ pdf_extraction }}&format=json
 
 Check omitted terms on partial matches. For a best rank, try {{ site }}/api/profile/datalab-to/lift?format=json
 {{ rank_note }}
@@ -26,7 +26,10 @@ A row of a board is one line with the marks below.
 ## Start with a question
 
 - [What's rising today?]({{ site }}/latest.json): all rows in rank order. Check board_day and published_at.
-- [Which projects do a job?]({{ site }}/api/discover?q=improving+Windows+performance): relevance across names, descriptions, generated README summaries and topics. Each hit explains its match. Use mode=literal to disable related terms or order=newest for recent appearances first.
+{% for link in task_links %}
+- {{ link }}: follow the project name for its profile and rank history.
+{% endfor %}
+- [Search by task]({{ discovery }}): relevance across names, descriptions, generated README summaries and topics. Each hit explains its match. Use mode=literal to disable related terms or order=newest for recent appearances first.
 - [Which topics are available?]({{ site }}/api/topics): filter by q, then follow a topic link. Lists have 20 results per page. Follow next until null.
 - [What does this project do?]({{ site }}/api/profile/pallets/flask): dated figures, generated summary and history. Cite profile_url by GitHub ID. Check claims against the README.
 - [Which names or descriptions contain these words?]({{ windows_example }}): the archive spans all board days. A daily board's search covers only that day.

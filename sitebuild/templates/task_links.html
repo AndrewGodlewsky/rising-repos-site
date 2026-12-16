@@ -1,0 +1,1 @@
+Try {% for label, url in task_searches %}{% if not loop.first %}{{ " or " if loop.last else ", " }}{% endif %}<a href="{{ url }}&amp;format=html">{{ label }}</a>{% endfor %}.

@@ -29,6 +29,7 @@ from urllib.parse import parse_qs, urlsplit
 from helpers import Element, Page, build, read_json
 from test_build import LICENCE, history_file, strings, wrong_signs
 from test_history import told
+from test_llms import TASK_LINKS
 from test_old_board import (
     assert_one_script_of_the_sites_own_parts,
     assert_policy_is_otherwise_as_it_was,
@@ -74,7 +75,11 @@ from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
 
 DISCOVERY_LINKS = {
-    SEARCH: {"https://risingrepos.com/api/discover?format=html", "https://risingrepos.com/api/topics?format=html"},
+    SEARCH: {
+        "https://risingrepos.com/api/discover?format=html",
+        "https://risingrepos.com/api/topics?format=html",
+        *TASK_LINKS,
+    },
     FOR_AGENTS: {
         "https://risingrepos.com/api/discover?format=html",
         REPO_EXAMPLE,
@@ -83,7 +88,7 @@ DISCOVERY_LINKS = {
         WINDOWS_EXAMPLE,
         "https://risingrepos.com/api/",
         "https://risingrepos.com/api/openapi.json",
-        "https://risingrepos.com/api/discover?q=improving+Windows+performance&format=html",
+        *TASK_LINKS,
         "https://risingrepos.com/api/topics?format=html",
         "https://risingrepos.com/api/profile/pallets/flask?format=html",
         "https://risingrepos.com/api/profile/datalab-to/lift?format=html",

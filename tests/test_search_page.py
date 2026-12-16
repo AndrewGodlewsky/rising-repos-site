@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
+from test_llms import TASK_LINKS
 from test_page_weight import typical_rows
 from test_repository_link import NAME_PARTS, TURNED, drawn
 from test_the_language_and_order_menus import LONG
@@ -56,7 +57,11 @@ class TheSearchPage(BuildTest):
             self.assertIn("Search without scripts", plain.locator("main").inner_text())
             self.assertEqual(
                 {href for href in plain.locator("a[href]").evaluate_all("a => a.map(x => x.href)") if "/api/" in href},
-                {"https://risingrepos.com/api/discover?format=html", "https://risingrepos.com/api/topics?format=html"},
+                {
+                    "https://risingrepos.com/api/discover?format=html",
+                    "https://risingrepos.com/api/topics?format=html",
+                    *TASK_LINKS,
+                },
             )
             no_js.close()
 

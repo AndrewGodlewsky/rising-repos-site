@@ -243,6 +243,13 @@ SEARCH_EXAMPLE = f"{SITE}/api/search?q=pdf"
 REPO_EXAMPLE = f"{SITE}/api/repo/pallets/flask"
 WINDOWS_EXAMPLE = f"{SITE}/api/search?q=windows+debloat"
 DISCOVERY = f"{SITE}/api/discover"
+# A reader that can follow a link may be unable to submit a search form (#525).
+PDF_EXTRACTION = f"{DISCOVERY}?q=pdf+extraction&lang=Python"
+TASK_SEARCHES = (
+    ("self-hosted photo albums", f"{DISCOVERY}?q=self-hosted+photo+album"),
+    ("PDF extraction in Python", PDF_EXTRACTION),
+    ("improving Windows performance", f"{DISCOVERY}?q=improving+Windows+performance"),
+)
 DISCOVERY_NOTE = (
     "For repositories, search all board days with /api/discover?q= followed by a few keywords."
     " Add &lang=Python for a language or &since=1 for the newest board with entries."
@@ -302,6 +309,8 @@ def guide(boards: list[dict], history: History) -> dict:
         "repo_example": REPO_EXAMPLE,
         "windows_example": WINDOWS_EXAMPLE,
         "discovery": DISCOVERY,
+        "pdf_extraction": PDF_EXTRACTION,
+        "task_links": [f"[Search for {label}]({url})" for label, url in TASK_SEARCHES],
         "discovery_note": DISCOVERY_NOTE,
         "rank_note": RANK_NOTE,
         "gain_note": GAIN_NOTE,
