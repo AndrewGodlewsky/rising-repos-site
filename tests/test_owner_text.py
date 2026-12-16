@@ -137,6 +137,8 @@ class OwnerWrittenLanguage(BuildTest):
         page = self.build_pages()[BOARD]
         (row,) = [element for element in page.rows() if MARKUP_ROW in element.text()]
         self.assertEqual(row.attrs["data-l"], self.LANGUAGE)
+        (language,) = [cell for cell in row.all("td") if "lang" in cell.classes()]
+        self.assertEqual((language.text(), language.all()), (self.LANGUAGE, []))
         self.assertNotIn("onmouseover", row.attrs)
         self.assertIn(self.LANGUAGE, [option.text() for option in page.all("option")])
         self.assertEqual(page.html.lower().count("<script"), 1)

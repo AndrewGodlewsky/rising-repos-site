@@ -25,10 +25,13 @@
 <h2>Start with a question</h2>
 <ul>
 <li>What's rising today? Read <a href="/latest.md">the board as text</a> or <a href="/latest.json">all rows as JSON</a>. Check the board day and follow each part's next link.</li>
+<li>Which Rust repositories rank highest? Open <a href="{{ discovery }}?lang=Rust&amp;since=1&amp;order=newest&amp;format=html">Rust on the newest board with entries</a> in board order.</li>
 <li>Which projects do a job? Try <a href="{{ discovery }}?q=improving+Windows+performance&amp;format=html">improving Windows performance</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>.</li>
 <li>What does a project do? The <a href="{{ site }}/api/profile/pallets/flask?format=html">Flask profile</a> includes a generated summary, dated figures and every rank. Its numeric GitHub ID gives it a permanent link.</li>
 <li>Looking for particular words? <a href="{{ search_address }}">Search the archive</a> by name and description, for example <a href="{{ windows_example }}">Windows debloat</a>. A daily board's search covers only that day.</li>
 </ul>
+<p>To verify a best rank, try <a href="{{ site }}/api/profile/datalab-to/lift?format=html">the history of Lift</a>. {{ rank_note }}</p>
+<p>{{ gain_note }}</p>
 <p>Check project claims against the repository's README. Star growth measures interest, not safety or performance.</p>
 <p>{{ about }}</p>
 <h2>Boards as text</h2>
@@ -46,7 +49,7 @@
 <li>All of this, as one plain text file: <a href="/llms.txt">{{ site }}/llms.txt</a></li>
 </ul>
 <h2>Search every repository</h2>
-<p>Discovery searches project names, owner descriptions, generated README summaries and topics. Each hit explains its match. Use mode=literal for the original words or order=newest for recent appearances first. Board ranks stay the same.</p>
+<p>Discovery searches project names, owner descriptions, generated README summaries and topics. Each hit explains its match. For partial matches, check which terms were omitted. Use mode=literal for the original words or order=newest for recent appearances first. Board ranks stay the same.</p>
 <p>See the <a href="{{ site }}/api/">API examples</a> and <a href="{{ site }}/api/openapi.json">OpenAPI description</a>. Discovery, topics and profiles return Markdown by default, with format=json or format=html available. Follow the next link for another 20 results.</p>
 <ul>
 <li><a href="{{ search_example }}">Search for PDF projects</a> {{ search_about }}.</li>

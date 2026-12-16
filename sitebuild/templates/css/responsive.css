@@ -72,7 +72,7 @@
     column-gap: 16px;
   }
   .chart tbody tr { grid-template-areas: "rank repository growth own stars" ". description growth own language" ". why why why why"; }
-  .chart tbody tr[data-l]::after { justify-self: end; align-self: start; margin-top: 2px; }
+  td.lang { justify-self: end; align-self: start; margin-top: 2px; }
 {% if plain %}
   .chart.plain thead tr, .chart.plain tbody tr { grid-template-areas: "rank repository language language stars" ". description language language stars"; }
 {% endif %}
@@ -83,7 +83,7 @@
   .chart thead .mo { grid-area: own; }
   .chart thead .gr { grid-area: growth; }
   td.gr { margin-top: 0; padding-top: 1px; align-self: start; font-size: 15px; }
-  td.gr::after, td.gr.g::after { content: none; }
+  td.gr span { display: none; }
   td.mo { align-self: start; margin-top: 0; padding-top: 4px; }
   td.mo svg { width: 96px; }
   .chart thead .st { grid-area: stars; text-align: right; }

@@ -224,22 +224,22 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 16 December 2026, without
-  `--noindex`, on `site-data/`, with the discovery link (#515), the root
-  is 177,040 bytes, the heaviest board day 184,061 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 389,367 bytes, History 96,481,
+  `--noindex`, on `site-data/`, with readable row labels (#517, #519), the root
+  is 180,068 bytes, the heaviest board day 187,115 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 410,572 bytes, History 96,481,
   Baseline 149,445, Languages 65,504, Search 63,134, How it works 71,358,
-  For agents 54,645, the README card builder 58,312, the heaviest month's
+  For agents 55,526, the README card builder 58,312, the heaviest month's
   page, October 2026's, 80,633
-  (#320), and the not-found page 50,481. The root's script is 45,048 bytes,
+  (#320), and the not-found page 50,481. The root's script is 45,197 bytes,
   and the largest `history.json`, the board of 15 December 2026's, 1,143,786.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 466,247 bytes, 83,753 under the limit. The size
+  hold. The heaviest page is 485,082 bytes, 64,918 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 205,988
-  bytes, reads about 20,000 less than the test's, 225,729, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 209,522
+  bytes, reads about 20,000 less than the test's, 229,263, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -275,9 +275,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 16 December
-  2026, with #515, it came to 59,781 bytes with the zlib-ng that Python 3.14
-  uses on Windows, 95,219 under the budget, and the real root came to 61,254
-  bytes.
+  2026, with #517 and #519, it came to 59,916 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 95,084 under the budget, and the real root
+  came to 61,398 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -606,7 +606,15 @@ may have been kept off, and About this board says so. `History` in
 `sitebuild/__init__.py` works it out at build time by comparing lists: the
 site computes no score and no rank.
 
-**A row.** On a phone a row is stacked: the rank and the name on the first line;
+**A row.** Each row has a language cell, which reads "No language" when
+GitHub lists none (#517). A phone shows it below the figures and a wider
+screen under the stars. The gain's period is text too, beside the figure
+on a phone and in a card, and in the heading on a wide list (#519). The
+longer change keeps the number of days observed. Both agent guides give
+the same advice on reading those spans and verifying the first day of
+a best rank against the linked history (#518).
+
+On a phone a row is stacked: the rank and the name on the first line;
 the line under the name at the row's full width, cut to one line; then the day's
 gain with "on the day" after it, the line of its stars, and the total stars at
 the right; and the chevron under the rank. From 768 px up a row has five
@@ -916,7 +924,7 @@ opened row is: `--surface`, a 1 px edge in `--line`, 12 px corners, and 16 px
 inside. It holds its row's own cells, and no other, from top to bottom: the rank
 as a chip that reads "#1", the top three on the accent as in the list, the top
 ten in it, and the rest in the third ink, each but the top three's on the raised
-surface, with the row's language at the right of that line, from its `data-l`,
+surface, with the row's language cell at the right of that line,
 and the chevron at the card's top right; the name, with its New mark, and in the
 "Most often" order its count; the line under its name, cut to three lines; and
 under a rule, the day's gain with "on the day" after it, the line of its stars,

@@ -27,7 +27,7 @@ REGISTER: dict[str, dict[str, str]] = {
             " summary"
         ),
         "Language": "agent copy: language",
-        "Stars gained": "agent copy: growth",
+        "Stars gained on the board day": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
         # A row's stars over the last 30 days, which took the place of its own pace (#477): the agent copy gives what
         # the line shows a reader in figures, what it gained over the days drawn. Since #487 it is headed as Languages

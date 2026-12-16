@@ -31,9 +31,8 @@
        -Infinity so unknown gains sort last, even after losses (#239). #}
     var grew = row.querySelector("td.gr");
     var parsed = grew ? parseFloat(grew.textContent.replace(/[+,]/g, "").replace("−", "-")) : NaN;
-    {# The language: in the row's data-l, or in its own cell on a board whose file predates the rows' numbers. #}
-    var cell = row.querySelector("td.language");
-    var written = row.getAttribute("data-l") || (cell ? cell.textContent : "");
+    {# An unlisted language has a label in its cell, but no value to filter by (#517). #}
+    var written = row.getAttribute("data-l") || "";
     var description = row.querySelector(".de");
     {# The search reads the name, which is the link's text, and the line under it: a summary's headline, or the
        repository's own description, and that description, in data-d, where the headline took its place (#487). The
@@ -64,6 +63,8 @@
     };
   }
   var rows = [].slice.call(table.querySelectorAll("tbody tr")).map(indexRow);
+  {# Every row on a board uses the same period, including those loaded later (#519). #}
+  var period = table.querySelector("td.gr span");
   var body = table.tBodies[0];
   var moreUrl = table.getAttribute("data-more");
   var moreNote = document.getElementById("more-rows-note");
@@ -311,7 +312,7 @@
   function buildTailRow(item, index, explained, box) {
     var tr = role(make("tr"), "row");
     tr.setAttribute("data-o", String(item.o || 0));
-    if (explained && item.l) tr.setAttribute("data-l", item.l);
+    if (item.l) tr.setAttribute("data-l", item.l);
     tr.appendChild(role(make("td", "rk", String(item.r)), "cell"));
     var th = role(make("th", "re"), "rowheader");
     th.scope = "row";
@@ -353,10 +354,13 @@
       details.appendChild(make("div", "op"));
       wy.appendChild(details);
       tr.appendChild(wy);
-      tr.appendChild(role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell"));
+      tr.appendChild(role(make("td", "lang", item.l || "No language"), "cell"));
+      var growth = role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell");
+      growth.appendChild(make("span", "", period.textContent));
+      tr.appendChild(growth);
       tr.appendChild(stars(item, box));
     } else {
-      tr.appendChild(role(make("td", "language", item.l), "cell"));
+      tr.appendChild(role(make("td", "language", item.l || "No language"), "cell"));
     }
     tr.appendChild(role(make("td", "st", item.s), "cell"));
     return indexRow(tr, index);

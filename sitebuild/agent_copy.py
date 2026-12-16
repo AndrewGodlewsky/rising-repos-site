@@ -248,6 +248,16 @@ DISCOVERY_NOTE = (
     " Add &lang=Python for a language or &since=1 for the newest board with entries."
     " A board filter covers one day. General site search finds page excerpts that can omit column headings."
 )
+RANK_NOTE = (
+    "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"
+    " with best_rank on first_best_day, the earliest day at that rank. Cite best_board_url for the row."
+    " Ranks after 50 are on the continuation page."
+)
+GAIN_NOTE = (
+    "The daily gain is the change on the board day. An older row marked a day gives an average."
+    " For the longer change, use last_30_days and quote the span shown, which can be shorter than 30 days."
+    " A dash means the count was unavailable."
+)
 ACCESS = (
     "A 403 means the request was refused. A client can identify itself with its own User-Agent, such as"
     " BoardReader/1.0. If headers are fixed, the public board index and dated daily files are also on GitHub."
@@ -293,6 +303,8 @@ def guide(boards: list[dict], history: History) -> dict:
         "windows_example": WINDOWS_EXAMPLE,
         "discovery": DISCOVERY,
         "discovery_note": DISCOVERY_NOTE,
+        "rank_note": RANK_NOTE,
+        "gain_note": GAIN_NOTE,
         "access_note": ACCESS,
         "source_index": SOURCE_INDEX,
         "repo_about": REPO_ABOUT,
