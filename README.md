@@ -742,18 +742,23 @@ and under the rest on a phone:
   places use the latest name for the GitHub ID. A phone places the preview
   just after the summary. The pictures load only for opened rows, one design
   at a time, using the same image policy as the chooser.
-- **Domains and labels**, where its summary gives groups: each domain once, by
-  its name, at 13 px and 500 in `--text`, and the labels of its groups under it
-  as small chips, 12 px in `--text-2` inside a 1 px `--line-strong` edge, so
-  that colour keeps its three jobs (P7, P8). A summary holds three groups at
-  most, so all of them show. They are not a list of terms and values, which the
-  facts under them are;
-- its facts in two columns (#534), including its move since the board day before, its multiple, under formula 3
-  its pace for size and the forks it gained over its recent days, its gains over
-  7 and 30 days, its language, the language its README is written in where its
-  summary gives `readme_language` (#487), its licence, its star band, when it
-  was created and last pushed to, its first board, a name it was listed under
-  before, how many of the last boards it was on, and its best rank on them.
+- **Domains and labels** shows each domain once, at 13 px and 500 in
+  `--text`. Its labels follow underneath in `--text-2`, separated by middle
+  dots. A summary holds at most three groups, so all of them show.
+- **Board history** gives the best rank on the boards in the window, the
+  move since the board day before, the number of appearances in the window
+  and the first board that listed the repository.
+- **Growth** gives the multiple, the pace for size and forks gained under
+  formula 3, and the gains over 7 and 30 days where the board supplies them.
+- **Repository** gives the language, the README language where the summary
+  supplies it, the licence, the star band, the dates of creation and last
+  push, and any earlier name.
+
+The topics share the 15 px headings and small icons of the left column.
+Each fact has a line of its own, with a 12.5 px term on the left and a
+13.5 px value on the right. The best rank, multiple and pace use 13 px
+Rising Mono. A move and an earlier name take the full line under their
+terms. A topic with no entries takes no space (#487).
 
 Across both, under them, the strip shows the last 30 board days with a
 link and rank for each appearance. The whole "GitHub activity · last 30 days"
@@ -889,7 +894,7 @@ for each. A row that a shared `?open=` address opens keeps the scroll it had,
 its line centred in the window, and the script scrolls nothing when a row
 is closed.
 
-The move comes first among the facts, under a term that names the board day
+The move follows the best rank in Board history, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
 GitHub id, had there with its rank now (#309): "Up 62 places, from #63" in
 the accent, "Down 1 place, from #7" in the red, "Kept its place", or, for a
