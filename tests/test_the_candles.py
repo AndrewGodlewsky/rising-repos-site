@@ -63,7 +63,7 @@ PART = """row => {
       };
     }),
     figure: box(figure),
-    svg: !!figure.querySelector("svg"),
+    svg: !!figure.querySelector(".candles-plot svg"),
     note: (figure.querySelector(".drawing-note") || {}).textContent || null,
     said: (figure.querySelector("p.sr") || {}).textContent || null,
     listed: [...figure.querySelectorAll("ul.sr li")].map(item => item.textContent),
