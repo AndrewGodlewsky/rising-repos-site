@@ -243,7 +243,14 @@
   var counting = false;
   function activity(act, said, words) {
     var box = figureOf("activity", "");
-    var toggle = box.firstChild.appendChild(make("button", "act-toggle", words.title));
+    var toggle = box.firstChild.appendChild(make("button", "act-toggle"));
+    var icon = toggle.appendChild(shape("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }));
+    icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
+    icon.appendChild(shape("path", { d: "M8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1" }));
+    var title = toggle.appendChild(make("span", "act-title", words.title));
+    title.id = "activity-title-" + captions;
+    box.setAttribute("aria-labelledby", title.id);
+    var action = toggle.appendChild(make("span", "act-action", "Show calendar"));
     var panel = box.appendChild(make("div", "act-panel"));
     panel.id = "activity-" + captions;
     panel.hidden = true;
@@ -253,6 +260,7 @@
     toggle.addEventListener("click", function () {
       panel.hidden = !panel.hidden;
       toggle.setAttribute("aria-expanded", String(!panel.hidden));
+      action.textContent = panel.hidden ? "Show calendar" : "Hide calendar";
     });
     if (!act) {
       panel.appendChild(make("p", "act-note", words.none));
