@@ -752,8 +752,8 @@ class TheBoardDays(BuildTest):
                     "2026 to 9 November 2026, as GitHub named each repository's language on its board day."
                 ],
                 SEARCH: [
-                    "Find any repository that has been on a daily board by the words in its name or description, "
-                    "narrowed by language or recent board days."
+                    "Find any repository that has been on a daily board by name or task. "
+                    "Narrow your search by language or recent board days."
                 ],
                 README_CARD: [
                     "Show that your repository made the Rising Repos board. Choose a design and decide whether to "

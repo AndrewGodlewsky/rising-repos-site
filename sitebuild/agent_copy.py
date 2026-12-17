@@ -274,7 +274,9 @@ SEARCH_ABOUT = (
     "at /api/search?q=<words>, every repository that has been on a board whose name or description holds each word,"
     " case-blind and up to 8 words, newest board day first and then by rank that day; lang=<language> keeps one"
     " language, and since=<n> the newest n board days; 20 to a page, with page=<n> for another, and format=json for"
-    " the same as JSON"
+    " the same as JSON. The Search page uses /api/discover instead. Its order=relevance default puts the best"
+    " matches first. Other orders are newest, name (name matches first), stars, boards and best (best rank)."
+    " Each result gives the number of board days as board_count"
 )
 REPO_ABOUT = (
     "at /api/repo/<owner>/<name>, every board day one repository was on, with its rank there, and format=json for the"

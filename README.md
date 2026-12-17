@@ -208,7 +208,7 @@ What every page holds to, each checked by a test in `tests/`:
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
   `/summaries/<hex>.json` or `/api/repo/` from the site. Search may fetch
-  `/api/search` and the README card builder may fetch `/api/badge/` from
+  `/api/discover` and `/api/profile/`, and the README card builder may fetch `/api/badge/` from
   the same site (#242, #333). No page lets scripts
   run through `'unsafe-inline'`, and no element has an event-handler
   attribute. With scripts turned off a page is whole: boards up to 50 rows list
@@ -1150,7 +1150,7 @@ For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
 
-**Search.** At `/search/`, three text links above the form open live
+**Search.** At `/search/`, three text links below the form open live
 searches for self-hosted photo albums, PDF extraction in Python and
 Windows performance (#525). They use the ordinary body links and work
 without scripts. Both agent guides take the same searches from
@@ -1176,21 +1176,29 @@ turned arrow after it. It opens the repository on GitHub in a new tab, titled
 to 17 px, and a visited one does not dim. A name not held to owner/name is no
 link, and is shown whole as plain text (#383).
 
-Each result ends with the board day the repository was last on and its rank
-there. The day is in the site's short form, "28 Nov 2026", as the day bar and
+Below the form, Order sorts all matches before paging, by best match unless
+the reader chooses newest board first, name matches first, most stars, most
+board days or best rank (#533). A search looks for a name or a task across
+the archive, including README summaries. Each result says which words matched
+where, which were missing in a partial match, how many boards listed the
+repository and its best rank. The board count opens its full history on
+demand, newest first, from the profile under its GitHub ID. Only days on
+which the name differed need an entry in the page's table of earlier names.
+
+Each result gives the last board day and the rank there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and
 the script words it from the months the build writes into the page from
 `SHORT_MONTHS`. It links to that board day with the repository's row named by
 `?open=`, so the board opens the row and scrolls it into view, as it does for
 a shared address. Only a name held to owner/name is put into the address, and
-a board that does not list the name, as for one renamed since, opens no row
+a board that does not list the name opens no row
 and loads at its top (#308).
 
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the two menus are set from the address, a menu
-it does not name reads all, and the page it names is asked for again; an
+Back or Forward the box and the three menus are set from the address, a menu
+it does not name takes its default, and the page it names is asked for again; an
 address with no words asks for nothing, and a step that changes only the
 fragment, as "Back to the top" does, asks for nothing and leaves the form as
 the reader left it. After Previous or Next the keyboard stays on the button
