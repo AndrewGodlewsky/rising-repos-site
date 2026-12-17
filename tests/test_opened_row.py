@@ -93,7 +93,7 @@ RING = 4
 LINE = """(row) => {
   const opened = row.querySelector(".op");
   const table = opened.querySelector("table");
-  const part = [...opened.children].find((child) => child.contains(table));
+  const part = table.parentElement;
   const line = [...opened.querySelectorAll("p")].find((p) => p.textContent.includes("Every board day is in"));
   const edges = (thing) => {
     const box = thing.getBoundingClientRect();
@@ -234,7 +234,7 @@ class TheBoardsItWasOn(BuildTest):
         path.write_text(json.dumps(history), encoding="utf-8")
 
     def test_the_table_of_the_boards_it_was_on_is_named_with_the_number_of_board_days_it_covers(self):
-        """#221: the table covers only the board days the strip above it does, and its name says how many. The
+        """#221: the table covers only the board days the strip below it does, and its name says how many. The
         example's newest board has one board before it, so the window is its two board days."""
         self.earlier()
         self.history()
@@ -278,7 +278,7 @@ class TheBoardsItWasOn(BuildTest):
                     with self.subTest(before=before, width=width):
                         self.whole(self.opened(browser, site, width).evaluate(LINE))
 
-    def test_the_line_of_earlier_boards_and_its_table_start_where_the_strip_of_board_days_above_them_starts(self):
+    def test_the_line_of_earlier_boards_and_its_table_start_where_the_strip_of_board_days_below_them_starts(self):
         """#232: the room on the left that keeps the line's focus ring whole moves none of its words, nor the
         table's, out of line with the opened row's strip of its last 30 board days, on a phone or wider."""
         self.with_earlier_boards(ONE_BEFORE)

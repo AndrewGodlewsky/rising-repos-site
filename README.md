@@ -724,27 +724,8 @@ bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
 - its stars over the last 30 days, as candles (below);
 - how it works, the summary's `how`, under "How it works", at a reading measure
   of 680 px, a paragraph to each run of text between blank lines;
-- its activity on GitHub over the 30 UTC days before the board day, from the
-  file's `activity`, as an activity calendar a week to a line, Monday first,
-  under weekdays named Mon to Sun, with a list of each day's counts for a
-  screen reader, in words the build writes as the row's `act_said`, which a
-  box's title gives too; a row whose activity was not read, or a measure
-  GitHub gave no counts for, says so and draws no days, never a quiet month
-  (AndrewGodlewsky/RisingRepos#405). Five buttons choose its view: All
-  activity, pressed at first, shades each day by `level`, the file's one scale
-  for every repository, and Commits, PRs merged, Issues opened, and Issues
-  closed each shade that measure alone, against its own busiest day of it. The
-  chosen view is filled with `--accent`, its words in `--on-accent`, and the
-  buttons are edged in `--line-strong`, so that they read as buttons. Beside
-  them, Shade or Count, pressed as a filter is, chooses whether each box also
-  writes its count, in `--text` at 12 px in Rising Mono: the four measures
-  summed under All activity, or the one measure's, written as a candle's gain
-  is, and nothing on a day with none. The choice holds for each row opened
-  after it on the page. Each box is up to 72 by 38 px, and on a phone the
-  seven share the width. The owner chose the look from prototypes in #487, at
-  the smallest of three sizes, and took out the sentences that stood under the
-  days, what a shade means and that the days are UTC days, since a reader sees
-  what the shades mean.
+- a table of the boards it was on, captioned "The boards it was on, of the
+  last 30", or fewer on the site's first board days (#534).
 
 On its right, in a column of 280 px behind a rule in `--line` from 768 px up,
 and under the rest on a phone:
@@ -755,17 +736,39 @@ and under the rest on a phone:
   that colour keeps its three jobs (P7, P8). A summary holds three groups at
   most, so all of them show. They are not a list of terms and values, which the
   facts under them are;
-- its facts: its move since the board day before, its multiple, under formula 3
+- its facts in two columns (#534), including its move since the board day before, its multiple, under formula 3
   its pace for size and the forks it gained over its recent days, its gains over
   7 and 30 days, its language, the language its README is written in where its
   summary gives `readme_language` (#487), its licence, its star band, when it
   was created and last pushed to, its first board, a name it was listed under
   before, how many of the last boards it was on, and its best rank on them.
 
-Across both, under them: its last 30 board days, each a link to that board,
-carrying its rank there; and a table of the boards it was on among those, which
-its caption says: "The boards it was on, of the last 30", or fewer on the
-site's first board days. Each board day of the strip and the table, and each
+Across both, under them, the strip shows the last 30 board days with a
+link and rank for each appearance. The GitHub activity calendar follows.
+
+The calendar shows activity on GitHub over the 30 UTC days before the board
+day from the file's `activity`, a week to a line, Monday first,
+under weekdays named Mon to Sun, with a list of each day's counts for a
+screen reader, in words the build writes as the row's `act_said`, which a
+box's title gives too; a row whose activity was not read, or a measure
+GitHub gave no counts for, says so and draws no days, never a quiet month
+(AndrewGodlewsky/RisingRepos#405). Five buttons choose its view: All
+activity, pressed at first, shades each day by `level`, the file's one scale
+for every repository, and Commits, PRs merged, Issues opened, and Issues
+closed each shade that measure alone, against its own busiest day of it. The
+chosen view is filled with `--accent`, its words in `--on-accent`, and the
+buttons are edged in `--line-strong`, so that they read as buttons. Beside
+them, Shade or Count, pressed as a filter is, chooses whether each box also
+writes its count, in `--text` at 12 px in Rising Mono: the four measures
+summed under All activity, or the one measure's, written as a candle's gain
+is, and nothing on a day with none. The choice holds for each row opened
+after it on the page. Each box is up to 72 by 38 px, and on a phone the
+seven share the width. The owner chose the look from prototypes in #487, at
+the smallest of three sizes, and took out the sentences that stood under the
+days, what a shade means and that the days are UTC days, since a reader sees
+what the shades mean.
+
+Each board day of the strip and the table, and each
 that "Show all earlier boards" lists, links to its board with the repository's
 row opened by `?open=`, under the name that board listed it by, so the board
 brings the row into view (#462). A repository renamed since is listed on its

@@ -224,9 +224,9 @@ class OpenedRowSummaries(BuildTest):
         page.evaluate("document.fonts.ready.then(() => true)")
         return page
 
-    def test_an_opened_row_shows_what_it_is_in_a_card_then_its_stars_then_how_it_works_then_its_activity(self):
+    def test_an_opened_row_shows_what_it_is_in_a_card_then_its_stars_then_how_it_works_then_its_boards(self):
         """#487: an opened row starts with what its summary says it is, in a card with no heading and no repeat of
-        the headline its closed row already shows, then its candles, then how it works, then its activity, all as
+        the closed row's headline, then its candles, how it works and its boards (#534). The summary is
         text alone, however the model's words came from a README's markup (P5, P6), and with no page scrolling
         sideways at either width (P15)."""
         shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
@@ -243,7 +243,7 @@ class OpenedRowSummaries(BuildTest):
                     page = self.open_board(browser, site, width)
                     row = self.open_row_named(page, "octocat/Spoon-Knife")
                     parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-                    self.assertEqual(parts, ["brief", "candles", "how", "activity"])
+                    self.assertEqual(parts, ["brief", "candles", "how", "more-days-wrap"])
                     self.assertEqual(row.locator(".op .brief").inner_text().strip(), spoon["what_it_is"])
                     self.assertEqual(
                         row.locator(".op .how p").all_inner_texts(),
@@ -257,7 +257,7 @@ class OpenedRowSummaries(BuildTest):
                     markup = self.open_row_named(page, "rising-repos-example/markup-in-description")
                     self.assertIn("<img src=x onerror=alert(1)>", markup.locator(".op .brief").text_content())
                     self.assertIn('<script>alert("how")</script>', markup.locator(".op .how").text_content())
-                    self.assertEqual(markup.locator(".op .lt").locator("script, img, b, a").count(), 0)
+                    self.assertEqual(markup.locator(".op .brief, .op .how").locator("script, img, b, a").count(), 0)
                     wider = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
                     self.assertFalse(wider, f"page overflowed horizontally at {width} px")
                     page.close()
@@ -298,9 +298,10 @@ class OpenedRowSummaries(BuildTest):
             page = self.open_board(browser, site, DESKTOP)
             row = self.open_row_named(page, "octocat/Hello-World")
             parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-            self.assertEqual(parts, ["candles", "activity"])
+            self.assertEqual(parts, ["candles", "more-days-wrap"])
             self.assertEqual(row.locator(".op .dm").count(), 0)
             self.assertTrue(row.locator(".op .fa").is_visible())
+            self.assertTrue(row.locator(".op .run + .activity").is_visible())
             page.close()
 
     def test_a_row_whose_summary_cannot_be_had_still_draws_its_candles_facts_and_activity(self):
@@ -312,8 +313,9 @@ class OpenedRowSummaries(BuildTest):
             page.goto(site, wait_until="load")
             row = self.open_row_named(page, "octocat/Spoon-Knife")
             parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-            self.assertEqual(parts, ["candles", "activity"])
+            self.assertEqual(parts, ["candles", "more-days-wrap"])
             self.assertTrue(row.locator(".op .fa").is_visible())
+            self.assertTrue(row.locator(".op .run + .activity").is_visible())
             page.close()
 
 

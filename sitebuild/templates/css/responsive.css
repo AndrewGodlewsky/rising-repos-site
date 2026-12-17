@@ -35,11 +35,11 @@
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# An opened row's parts down the left, and its column of facts, 280 px, on the right; its run of board days and the
-     boards it was on across both, under them (#487). #}
+     activity calendar across both, under them (#534). #}
   .op { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 32px; row-gap: 24px; padding: 20px 24px; }
   .op .side { grid-column: 2; grid-row: 1; padding-left: 24px; border-left: 1px solid var(--line); }
-  .op .fa { grid-template-columns: 1fr; gap: 12px; }
-  .op .run, .op .more-days-wrap { grid-column: 1 / -1; }
+  .op .fa { gap: 12px 8px; }
+  .op .run, .op .activity { grid-column: 1 / -1; }
   .more-days { display: table; }
   .more-days caption { display: table-caption; }
   .more-days tbody { display: table-row-group; }

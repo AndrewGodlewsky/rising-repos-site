@@ -321,7 +321,7 @@
       return "/days/" + day + "/" + (NAME.test(name) ? "?open=" + name : "");
     }
 
-    {# What it is, its candles, how it works, and its activity, down the left; the domains and labels of its summary
+    {# What it is, its candles, how it works, and its board days, down the left; the domains and labels of its summary
        and its facts, each a term and its value, and a loss's class, in a column on the right (#487). #}
     var left = make("div", "lt"), side = make("div", "side");
     opened.appendChild(left);
@@ -329,7 +329,6 @@
     if (summary) left.appendChild(card(summary));
     if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
     if (summary) left.appendChild(how(summary));
-    if (data.activity && "act" in entry) left.appendChild(activity(entry.act, entry.act_said, data.activity));
     if (summary && summary.groups && summary.groups.length) side.appendChild(domains(summary.groups));
     var facts = make("dl", "fa");
     side.appendChild(facts);
@@ -341,7 +340,7 @@
     });
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
-       board; the others are quiet. The table under it says the same in words, so the strip is hidden from readers.
+       board; the others are quiet. The table above it says the same in words, so the strip is hidden from readers.
        On a phone the strip wraps into rows of ten, or of six on the narrowest, and each row starts with the board
        day of its first cell, as the build words it, so a day with no board moves no label. So each cell that can
        start a row of either has one before it, which the stylesheet draws for the rows it lays out (#443). #}
@@ -461,7 +460,8 @@
       chooser.href = "/readme-card/?repo=" + row.name;
       wrap.appendChild(chooser);
     }
-    opened.appendChild(wrap);
+    left.appendChild(wrap);
+    if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
   }
   {# A row the reader opened is brought into view once it has opened, in the list and the cards alike (#357): its top
      comes to rest 16 px under what stays stuck at the top of the window, the day bar and, in the list from 768 px up,
