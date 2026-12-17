@@ -747,7 +747,10 @@ and under the rest on a phone:
 - its facts in two columns (#534), including its move since the board day before, its multiple, under formula 3
   its pace for size and the forks it gained over its recent days, its gains over
   7 and 30 days, its language, the language its README is written in where its
-  summary gives `readme_language` (#487), its licence, its star band, when it
+  summary gives `readme_language` (#487), its licence, its star band, whether an
+  organisation or one person owns it and how many people committed to its
+  default branch, from a file that carries them, with "Not counted by GitHub"
+  for a count GitHub did not give (AndrewGodlewsky/RisingRepos#426), when it
   was created and last pushed to, its first board, a name it was listed under
   before, how many of the last boards it was on, and its best rank on them.
 

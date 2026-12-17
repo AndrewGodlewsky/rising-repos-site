@@ -32,6 +32,16 @@ ABOUT = ("license", "created_at", "pushed_at")
 SPDX id, which the owner chose and the contract marks untrusted, when it was created, and when it was last pushed to.
 The opened row shows them from the history file, as text."""
 
+
+def contributors_words(count: int | None) -> str:
+    """How many people committed to the default branch of a row's repository, over all its history, as an opened
+    row words it: the count GitHub gave, with what it covers, or that GitHub gave none, which it does for a history it
+    finds too large to count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count."""
+    if count is None:
+        return "Not counted by GitHub"
+    return f"{count:,} {'person' if count == 1 else 'people'} who committed to the default branch"
+
+
 WINDOW = 14
 """How many board days the "Most often" order counts, its own board included: two weeks of boards."""
 
@@ -266,7 +276,8 @@ def facts(
     it and `was` its earlier name, as `History` finds them; `about` says whether the board gives a licence, creation, or
     last push for any row, `bands` are the board's star bands, and `formula` is the module of the formula that ranked
     the board, whose own facts follow the row's multiple (#428). `readme_language` is the language its README is written
-    in, where its summary gives it, which follows its language (#487)."""
+    in, where its summary gives it, which follows its language (#487). The row's owner and contributors follow its star
+    band, from a file that carries them (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
         grew = formula.growth(row)
@@ -284,6 +295,13 @@ def facts(
         told.append(["Licence", licence_label(row.get("license"))])
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
+    # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null
+    # where RisingRepos has no reading of the row, which says nothing, and a reading with no count says so.
+    owned = row.get("owned_by_organisation")
+    if owned is not None:
+        told.append(["Owner", "An organisation" if owned else "One person"])
+    if row.get("contributors") is not None or owned is not None:
+        told.append(["Contributors", contributors_words(row.get("contributors"))])
     for name, term in (("created_at", "Created"), ("pushed_at", "Last pushed")):
         if about and row.get(name):
             told.append([term, day_name(row[name][:10])])

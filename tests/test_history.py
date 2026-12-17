@@ -108,6 +108,8 @@ class TheHistoryFile(Boards):
                 ["Language", "TypeScript"],
                 ["Licence", "MIT"],
                 ["Star band", "200–1k"],
+                ["Owner", "An organisation"],
+                ["Contributors", "14 people who committed to the default branch"],
                 ["Created", "18 Oct 2026"],
                 ["Last pushed", "9 Nov 2026"],
                 ["First on a board", "This board"],
@@ -125,6 +127,18 @@ class TheHistoryFile(Boards):
                 self.assertEqual(told(entry)["Licence"], licence_label(row["license"]))
                 self.assertFalse({"sum", "pace", "said"} & set(entry))
         self.assertNotIn("formula", self.history())
+
+    def test_an_opened_row_says_who_owns_it_and_how_many_contributed_and_nothing_where_neither_was_read(self):
+        """AndrewGodlewsky/RisingRepos#426: an opened row says whether an organisation or one person owns its
+        repository, and how many people committed to its default branch, saying what the count covers. A row read with
+        no count says GitHub did not count it, never 0, and a row the file gives no reading of says neither."""
+        self.build_pages()
+        rows, entries = self.newest_rows(), self.history()["rows"]
+        by_name = {row["full_name"]: told(entry) for row, entry in zip(rows, entries, strict=True)}
+        uncounted = by_name["rising-repos-example/no-description"]
+        self.assertEqual((uncounted["Owner"], uncounted["Contributors"]), ("One person", "Not counted by GitHub"))
+        unread = by_name["octocat/Hello-World"]
+        self.assertFalse({"Owner", "Contributors"} & set(unread))
 
     def test_a_row_whose_summary_gives_its_readmes_language_shows_it_after_its_language(self):
         """#487: the language its README is written in follows the language it is written in, where its summary gives
