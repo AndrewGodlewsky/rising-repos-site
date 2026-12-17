@@ -188,6 +188,17 @@ class History:
             if github_id in self.by_id[at] and self.by_id[at][github_id]["full_name"].lower() != name
         }
 
+    def earlier_names(self) -> dict[int, list[tuple[str, str]]]:
+        """Let Search open a result on each board by the name it held then, storing only changes (#533)."""
+        newest: dict[int, str] = {}
+        names: dict[int, list[tuple[str, str]]] = {}
+        for board in self.boards:
+            for row in board["rows"]:
+                identity, name = row["github_id"], row["full_name"]
+                if newest.setdefault(identity, name.lower()) != name.lower():
+                    names.setdefault(identity, []).append((board["board_day"], name))
+        return names
+
     def known(self, number: int) -> bool:
         """Whether what is new on the board at `number` can be told: there is a board before it, and it is
         comparable."""

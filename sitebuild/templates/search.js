@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var q = document.getElementById("archive-q");
   var lang = document.getElementById("archive-lang");
   var since = document.getElementById("archive-since");
+  var order = document.getElementById("archive-order");
+  var guide = document.getElementById("archive-guide");
   var status = document.getElementById("archive-status");
   var results = document.getElementById("archive-results");
   var pager = document.getElementById("archive-pager");
@@ -21,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The months as the site's short date writes them, which the build writes into the page from the one list every
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
+  var names = JSON.parse(results.getAttribute("data-names"));
   var token = 0;
   {# The address's query that the page last ran a search for, or read on load, so that a step Back or Forward that
      changes only the fragment, as "Back to the top" does, asks for nothing and leaves the form alone (#425). #}
@@ -47,6 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (words) params.set("q", words);
     if (lang.value) params.set("lang", lang.value);
     if (since.value) params.set("since", since.value);
+    if (order.value) params.set("order", order.value);
     if (page && page > 1) params.set("page", String(page));
     return params;
   }
@@ -60,13 +64,56 @@ document.addEventListener("DOMContentLoaded", function () {
     else status.focus();
   }
 
+  function boardLink(day, name) {
+    var link = make("a");
+    link.href = "/days/" + day + "/" + (REPO_NAME.test(name) ? "?open=" + name : "");
+    var when = make("time", "", Number(day.slice(8)) + " " + MONTHS[day.slice(5, 7) - 1] + " " + day.slice(0, 4));
+    when.setAttribute("datetime", day);
+    link.appendChild(when);
+    return link;
+  }
+
+  {# Profiles follow a repository's identity through moves. Each day opens the name that board used (#533). #}
+  function historyFor(repo, fullName) {
+    var box = make("details", "search-history");
+    var list = make("p");
+    var count = repo.board_count;
+    box.appendChild(make("summary", "", count + (count === 1 ? " board day" : " board days")));
+    box.appendChild(list);
+    list.setAttribute("aria-live", "polite");
+    var requested = false;
+    box.addEventListener("toggle", function () {
+      if (!box.open || requested) return;
+      requested = true;
+      list.textContent = "Loading board history…";
+      fetch("/api/profile/" + repo.github_id + "?format=json").then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      }).then(function (profile) {
+        var earlier = Object.fromEntries(names[repo.github_id] || []);
+        clear(list);
+        profile.history.slice().reverse().forEach(function (entry) {
+          if (!ISO_DAY.test(entry.day) || !Number.isInteger(entry.rank)) return;
+          var link = boardLink(entry.day, earlier[entry.day] || fullName);
+          link.appendChild(document.createTextNode(" · #" + entry.rank));
+          list.appendChild(link);
+        });
+        if (!list.firstChild) throw new Error("Missing history");
+      }).catch(function () {
+        list.textContent = "Board history is unavailable. Close and reopen to try again.";
+        requested = false;
+      });
+    });
+    return box;
+  }
+
   function render(data, page) {
     clear(results);
     clear(pager);
     pager.hidden = true;
-    var items = data && Array.isArray(data.repositories) ? data.repositories : [];
-    var matches = typeof data.matches === "number" ? data.matches : items.length;
-    var totalPages = typeof data.pages === "number" ? data.pages : 1;
+    var items = data.results;
+    var matches = typeof data.total === "number" ? data.total : items.length;
+    var totalPages = Math.ceil(matches / data.page_size);
     var shownPage = typeof data.page === "number" ? data.page : page;
     if (!items.length) {
       status.textContent = "No repository in the archive matches that search.";
@@ -75,11 +122,14 @@ document.addEventListener("DOMContentLoaded", function () {
     status.textContent = matches === 1
       ? "1 repository matched."
       : matches.toLocaleString("en-US") + " repositories matched (page " + shownPage + " of " + totalPages + ").";
+    if (Number.isInteger(data.name_matches)) {
+      status.textContent += " " + data.name_matches + (data.name_matches === 1 ? " name match." : " name matches.");
+    }
     var fragment = document.createDocumentFragment();
     items.forEach(function (repo) {
       var li = make("li", "search-item");
       var top = make("div", "search-item-head");
-      var fullName = typeof repo.full_name === "string" ? repo.full_name : "";
+      var fullName = typeof repo.repository === "string" ? repo.repository : "";
       {# A name held to owner/name is drawn as a board's row draws it, from the same rules: the owner and its slash
          muted, the name underlined, and the mark after it that it opens on GitHub in a new tab (#383). #}
       if (REPO_NAME.test(fullName)) {
@@ -108,23 +158,27 @@ document.addEventListener("DOMContentLoaded", function () {
       if (typeof repo.last_board_day === "string" && ISO_DAY.test(repo.last_board_day)) {
         var day = repo.last_board_day;
         var seen = make("span", "search-seen", "Last on ");
-        var dayLink = make("a", "");
-        dayLink.href = "/days/" + day + "/" + (REPO_NAME.test(fullName) ? "?open=" + fullName : "");
-        var when = make("time", "", Number(day.slice(8)) + " " + MONTHS[day.slice(5, 7) - 1] + " " + day.slice(0, 4));
-        when.setAttribute("datetime", day);
-        dayLink.appendChild(when);
-        seen.appendChild(dayLink);
+        seen.appendChild(boardLink(day, fullName));
         if (typeof repo.last_rank === "number") {
           seen.appendChild(document.createTextNode(", rank " + repo.last_rank));
         }
         meta.appendChild(seen);
       }
+      if (Number.isInteger(repo.best_rank)) meta.appendChild(make("strong", "", "Best rank #" + repo.best_rank));
       top.appendChild(meta);
       li.appendChild(top);
-      var descText = typeof repo.description === "string" && repo.description.trim() ? repo.description : "";
+      var descText = repo.generated_headline || repo.owner_description || "";
       var desc = make("p", descText ? "search-desc" : "search-desc none", descText || "No description");
       if (descText) desc.dir = "auto";
       li.appendChild(desc);
+      if (Array.isArray(repo.matched) && repo.matched.length) {
+        var why = "Matched " + repo.matched.join(", ") + ".";
+        if (Array.isArray(repo.omitted) && repo.omitted.length) why += " Missing words: " + repo.omitted.join(", ") + ".";
+        li.appendChild(make("p", "search-why", why));
+      }
+      if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0 && repo.board_count > 0) {
+        li.appendChild(historyFor(repo, fullName));
+      }
       fragment.appendChild(li);
     });
     results.appendChild(fragment);
@@ -159,6 +213,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
     shown = location.search;
+    guide.hidden = !!params.get("q");
     if (!params.get("q")) {
       ++token;
       clear(results);
@@ -171,16 +226,17 @@ document.addEventListener("DOMContentLoaded", function () {
     apiParams.set("format", "json");
     var id = ++token;
     status.textContent = "Searching the archive\u2026";
-    fetch("/api/search?" + apiParams.toString(), { credentials: "same-origin" })
+    fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
       .then(function (response) {
         if (!response.ok) throw new Error(response.status);
         return response.json();
       })
       .then(function (data) {
         if (id !== token) return;
+        if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         render(data, page);
         if (pressed !== undefined) keep(pressed);
-      }, function () {
+      }).catch(function () {
         if (id !== token) return;
         clear(results);
         clear(pager);
@@ -190,6 +246,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
+  order.addEventListener("change", function () { run(1, true); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     run(1, true);
@@ -203,6 +260,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var initLang = (initial.get("lang") || "").toLowerCase();
     var initSince = initial.get("since") || "";
     q.value = initial.get("q") || "";
+    order.value = initial.get("order") || "";
+    if (order.selectedIndex < 0) order.selectedIndex = 0;
     lang.value = "";
     since.value = "";
     [].forEach.call(lang.options, function (opt) { if (opt.value && opt.value.toLowerCase() === initLang) lang.value = opt.value; });

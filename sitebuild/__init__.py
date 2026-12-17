@@ -525,6 +525,7 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
         SEARCH,
         SEARCH,
         {
+            "earlier_names": history.earlier_names(),
             "languages": sorted(
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,

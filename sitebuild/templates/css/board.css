@@ -23,7 +23,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    as specific as the ring's `select:focus-visible` in chrome.css and comes after it, so that a menu keeps its 10 px
    corner when the keyboard is on it. #}
 {% if filtering or template == "search.html" %}
-.toolbar select, .search-form select { height: 38px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.toolbar select, .search-form select, .search-order select { height: 38px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
 {% endif %}
 
 {# The board: a toolbar of filters, then the ranked list #}
