@@ -224,11 +224,9 @@ class OpenedRowSummaries(BuildTest):
         page.evaluate("document.fonts.ready.then(() => true)")
         return page
 
-    def test_an_opened_row_shows_what_it_is_in_a_card_then_its_stars_then_how_it_works_then_its_boards(self):
-        """#487: an opened row starts with what its summary says it is, in a card with no heading and no repeat of
-        the closed row's headline, then its candles, how it works and its boards (#534). The summary is
-        text alone, however the model's words came from a README's markup (P5, P6), and with no page scrolling
-        sideways at either width (P15)."""
+    def test_an_opened_row_pairs_how_it_works_with_its_boards_below_the_stars_where_they_fit(self):
+        """#487, #534: the summary and candles take the full measure. The prose and boards share the next
+        line on a wide screen and stack on a narrow one. The summary stays plain text (P5, P6)."""
         shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
         shard = read_json(shard_path)
         (spoon,) = [item for item in shard["summaries"] if item["github_id"] == SPOON]
@@ -238,12 +236,24 @@ class OpenedRowSummaries(BuildTest):
         write_json(shard_path, shard)
         self.build_pages()
         with served(self.out) as site, chrome() as browser:
-            for width in (PHONE, DESKTOP):
+            for width in (PHONE, 768, 1024, 1140, DESKTOP):
                 with self.subTest(width=width):
                     page = self.open_board(browser, site, width)
                     row = self.open_row_named(page, "octocat/Spoon-Knife")
                     parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
                     self.assertEqual(parts, ["brief", "candles", "how", "more-days-wrap"])
+                    brief, stars, how, boards = row.locator(".op .lt > *").evaluate_all(
+                        "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
+                    )
+                    self.assertAlmostEqual(brief["width"], stars["width"], delta=1)
+                    self.assertGreater(how["top"], stars["bottom"])
+                    if width >= 1140:
+                        self.assertAlmostEqual(how["top"], boards["top"], delta=1)
+                        self.assertGreater(boards["left"], how["right"])
+                    else:
+                        self.assertGreater(boards["top"], how["bottom"])
+                    self.assertAlmostEqual(boards["right"], stars["right"], delta=1)
+                    self.assertFalse(row.locator(".more-days-wrap").evaluate("w => w.scrollWidth > w.clientWidth"))
                     self.assertEqual(row.locator(".op .brief").inner_text().strip(), spoon["what_it_is"])
                     self.assertEqual(
                         row.locator(".op .how p").all_inner_texts(),
@@ -278,7 +288,7 @@ class OpenedRowSummaries(BuildTest):
             row = self.open_row_named(page, "octocat/Spoon-Knife")
             domains = row.locator(".op .side .dm")
             self.assertEqual(domains.get_attribute("aria-label"), "Domains and labels")
-            self.assertEqual(domains.locator("p.dh").inner_text(), "Domains and labels")
+            self.assertEqual(domains.locator(".part-title").inner_text(), "Domains and labels")
             self.assertEqual(domains.locator("p.dn").all_inner_texts(), ["Git Tools", "Education"])
             self.assertEqual(
                 domains.locator("ul").evaluate_all(
@@ -288,6 +298,25 @@ class OpenedRowSummaries(BuildTest):
             )
             side = row.locator(".op .side > *").evaluate_all("parts => parts.map(part => part.className)")
             self.assertEqual(side, ["readme-preview", "dm", "fa"])
+            topics = row.locator(".fa > div").evaluate_all(
+                """groups => groups.map(g => [g.getAttribute('aria-label'),
+                   [...g.querySelectorAll('dt')].map(t => t.textContent)])"""
+            )
+            names = ["Board history", "Growth", "Repository"]
+            self.assertEqual([name for name, _ in topics], names)
+            self.assertEqual(row.locator(".fa .part-title").all_inner_texts(), names)
+            self.assertEqual(topics[0][1], ["Best board rank", "On the last 2 boards", "First on a board"])
+            self.assertEqual(
+                topics[1][1], ["Multiple", "Pace for size", "Forks gained", "Gained in 7 days", "Gained in 30 days"]
+            )
+            for term in ("Language", "Licence", "Star band", "Created", "Last pushed"):
+                self.assertIn(term, topics[2][1])
+            history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
+            shown = row.locator(".fa dl > div").evaluate_all(
+                "pairs => pairs.map(p => [p.querySelector('dt').textContent, p.querySelector('dd').textContent])"
+            )
+            entry = next(r for r in history["rows"] if r.get("br") and r["br"][1] == str(SPOON))
+            self.assertCountEqual(shown, [fact[:2] for fact in entry["facts"]])
             plain = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
             self.assertEqual(plain.locator(".op .dm").count(), 0)
             page.close()

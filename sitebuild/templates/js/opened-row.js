@@ -76,18 +76,41 @@
     return element;
   }
 
-  {# What the summary says the repository is, in a card with an accent edge, with no heading and no repeat of the
+  function headingIcon(path) {
+    var icon = shape("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+    icon.appendChild(shape("path", { d: path }));
+    return icon;
+  }
+  function calendarIcon() {
+    var icon = headingIcon("M8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1");
+    icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
+    return icon;
+  }
+  function topic(title, path, className) {
+    var box = role(make("div", className), "group");
+    box.setAttribute("aria-label", title);
+    box.appendChild(make("p", "part-title", title)).prepend(headingIcon(path));
+    return box;
+  }
+
+  {# What the summary says the repository is, with an accent edge, with no heading and no repeat of the
      headline the closed row already shows; and how it works, under its candles (#487). Every field is untrusted text a
      model wrote from a repository's README, placed through make()/textContent alone, with no link made (P5, P6,
      AndrewGodlewsky/RisingRepos#374). `how` splits on blank lines into paragraphs. #}
-  function card(s) {
+  function brief(s) {
     var box = make("div", "brief");
-    box.appendChild(make("p", "", s.what_it_is || ""));
+    var text = s.what_it_is || "", end = text.search(/[.!?](?=\s|$)/);
+    var p = box.appendChild(make("p"));
+    if (end < 0) p.textContent = text;
+    else {
+      p.appendChild(make("span", "", text.slice(0, end + 1)));
+      p.appendChild(document.createTextNode(text.slice(end + 1)));
+    }
     return box;
   }
   function how(s) {
     var box = make("div", "how");
-    box.appendChild(make("p", "part-title", "How it works"));
+    box.appendChild(make("p", "part-title", "How it works")).prepend(headingIcon("M7 6l-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"));
     (s.how || "").split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
     return box;
   }
@@ -96,9 +119,7 @@
      the build resolves it from taxonomy.json, or a domain alone. A summary holds three groups at most, so all show
      (#487). #}
   function domains(groups) {
-    var box = role(make("div", "dm"), "group");
-    box.setAttribute("aria-label", "Domains and labels");
-    box.appendChild(make("p", "dh", "Domains and labels"));
+    var box = topic("Domains and labels", "M3 4h8l10 10-7 7L3 10Z M8 8a1 1 0 1 0 0 .01", "dm");
     var lists = [];
     groups.forEach(function (path) {
       var at = path.indexOf(" > ");
@@ -111,6 +132,38 @@
       }
       if (at >= 0) found[1].appendChild(make("li", "", path.slice(at + 3)));
     });
+    return box;
+  }
+  {# The sequence in history.json varies by formula and by which facts a row has. Use the terms the build
+     supplies, so a missing fact leaves no gap and a new one is still shown under Repository (#487). #}
+  function factsByTopic(facts) {
+    var box = make("div", "fa"), board = [], growth = [], repo = [];
+    facts.forEach(function (fact) {
+      var term = fact[0];
+      if (term === "Best board rank") board[0] = fact;
+      else if (term.startsWith("Since ")) board[1] = fact;
+      else if (term.startsWith("On the last ")) board[2] = fact;
+      else if (term === "First on a board") board[3] = fact;
+      else if (term === "Multiple" || term === "Pace for size" || term === "Forks gained" || term.startsWith("Gained in ")) growth.push(fact);
+      else repo.push(fact);
+    });
+    function add(title, path, entries) {
+      if (!entries.length) return;
+      var group = box.appendChild(topic(title, path));
+      var list = group.appendChild(make("dl"));
+      entries.forEach(function (fact) {
+        var term = fact[0], full = term.startsWith("Since ") || term === "Listed before as";
+        var pair = list.appendChild(make("div", full ? "wide" : ""));
+        pair.appendChild(make("dt", "", term));
+        var value = pair.appendChild(make("dd", fact[2], fact[1]));
+        if (term === "Best board rank") value.classList.add("best-rank");
+        if (term === "Best board rank" || term === "Multiple" || term === "Pace for size") value.classList.add("num");
+        if (fact[1] === "Not known") value.classList.add("unknown");
+      });
+    }
+    add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
+    add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth);
+    add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
     return box;
   }
   {# A day's gain as its candle's label writes it: in full under 1,000, to one place of thousands under 10,000 with a
@@ -137,6 +190,7 @@
      `paint`, which `open` calls once the row is open, when the plot has a width to measure. #}
   function candles(counts, spans, words, best) {
     var box = figureOf("candles", "Its stars over the last 30 days");
+    box.firstChild.prepend(headingIcon("M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6"));
     var days = [];
     for (var at = 1; at < counts.length; at++) {
       if (counts[at] !== null && counts[at - 1] !== null) days.push({ at: at, from: counts[at - 1], to: counts[at] });
@@ -163,10 +217,18 @@
       var width = Math.round(plot.clientWidth) || 340, inset = 6;
       var longest = Math.max.apply(null, marks.map(function (n) { return thousands(Math.round(n)).length; }));
       var margin = Math.ceil(longest * 6.6) + 12, step = (width - margin - inset) / (counts.length - 1);
-      var turned = step < 20, room = turned ? 40 : 20, bottom = 190 + room, height = bottom + 22;
+      var turned = step < 20, room = turned ? 40 : 20, bottom = 141 + room, height = bottom + 22;
       function y(n) { return high === low ? (bottom + room) / 2 : room + 8 + (1 - (n - low) / (high - low)) * (bottom - room - 16); }
       function x(day) { return inset + (day - 1) * step; }
       var svg = shape("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
+      {# Mark the time before the first pair of counts without moving the dates or drawing a zero gain (#534). #}
+      if (days[0].at > 1) {
+        var id = "gap-" + box.firstChild.id;
+        var pattern = shape("pattern", { id: id, width: 7, height: 7, patternUnits: "userSpaceOnUse" });
+        pattern.appendChild(shape("path", { d: "M0 7L7 0", stroke: "var(--line)" }));
+        svg.appendChild(shape("defs", {})).appendChild(pattern);
+        svg.appendChild(shape("rect", { width: x(days[0].at), y: room + 8, height: bottom - room - 16, fill: "url(#" + id + ")", opacity: 0.54 }));
+      }
       marks.forEach(function (n) {
         svg.appendChild(shape("line", { "class": "grid", x1: 0, x2: width - margin + 4, y1: y(n), y2: y(n) }));
         svg.appendChild(shape("text", { "class": "axis", x: width - margin + 8, y: y(n) + 4 })).textContent = thousands(Math.round(n));
@@ -244,9 +306,7 @@
   function activity(act, said, words) {
     var box = figureOf("activity", "");
     var toggle = box.firstChild.appendChild(make("button", "act-toggle"));
-    var icon = toggle.appendChild(shape("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }));
-    icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
-    icon.appendChild(shape("path", { d: "M8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1" }));
+    toggle.appendChild(calendarIcon());
     var title = toggle.appendChild(make("span", "act-title", words.title));
     title.id = "activity-title-" + captions;
     box.setAttribute("aria-labelledby", title.id);
@@ -348,20 +408,13 @@
     var left = make("div", "lt"), side = make("div", "side");
     opened.appendChild(left);
     opened.appendChild(side);
-    if (summary) left.appendChild(card(summary));
+    if (summary) left.appendChild(brief(summary));
     if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
     if (summary) left.appendChild(how(summary));
     var latest = entry.latest || row.name;
     if (NAME.test(latest)) side.appendChild(readmePreview(latest));
     if (summary && summary.groups && summary.groups.length) side.appendChild(domains(summary.groups));
-    var facts = make("dl", "fa");
-    side.appendChild(facts);
-    entry.facts.forEach(function (fact) {
-      var pair = make("div");
-      pair.appendChild(make("dt", "", fact[0]));
-      pair.appendChild(make("dd", fact[2], fact[1]));
-      facts.appendChild(pair);
-    });
+    side.appendChild(factsByTopic(entry.facts));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table above it says the same in words, so the strip is hidden from readers.
@@ -401,7 +454,7 @@
        its role, as the board's own do: some browsers stop telling assistive technology that a table whose display
        changes is a table. #}
     var list = role(make("table", "more-days"), "table");
-    list.appendChild(make("caption", "part-title", "The boards it was on, of the last " + days.length));
+    list.appendChild(make("caption", "part-title", "The boards it was on, of the last " + days.length)).prepend(calendarIcon());
     var names = ["Board day", "Rank", "Total stars", "Stars a day", "Multiple"];
     var head = role(role(list.createTHead(), "rowgroup").insertRow(), "row");
     names.forEach(function (name) {

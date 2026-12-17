@@ -4,7 +4,7 @@
     var box = role(make("div", "readme-preview"), "group");
     box.setAttribute("aria-label", "README card for " + repo);
     var head = box.appendChild(make("div", "readme-head"));
-    head.appendChild(make("strong", "", "README card"));
+    head.appendChild(make("strong", "part-title", "README card")).prepend(headingIcon("M3 5h18v14H3z M3 10h18 M7 14h4"));
     var chooser = head.appendChild(make("a", "readme-link", "Full chooser"));
     chooser.setAttribute("aria-label", "Get README card · Full chooser");
     chooser.href = "/readme-card/?repo=" + repo;
@@ -58,7 +58,8 @@
     async function showCard() {
       var request = ++revision;
       var design = designs[index];
-      current.textContent = design + " " + (index + 1) + " / " + designs.length;
+      current.textContent = design + " ";
+      current.appendChild(make("span", "", (index + 1) + " / " + designs.length));
       var links = cardLinks(table.dataset.site, repo, design.toLowerCase(), rank.checked ? "show" : "hide");
       copy.hidden = true;
       manual.hidden = img.hidden = true;
