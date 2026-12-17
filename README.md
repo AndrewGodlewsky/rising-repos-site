@@ -1174,7 +1174,13 @@ check and number is formula 3's, which
 `how-it-works.html` by hand from RisingRepos's code, since a board day's file
 brings none of the formula's rules. So when RisingRepos raises the formula's
 version, the diagram is redrawn from that code and `DESCRIBED_FORMULA` raised
-in the same change (AGENTS.md, "How it works is written for one formula"). The
+in the same change (AGENTS.md, "How it works is written for one formula").
+Three checks are not the formula's, and change with no new version: who is
+followed, every repository at the star floor or above that is not archived,
+the held band, and, after it, a repository of a kind the site never lists,
+such as adult content, malware, or piracy, which RisingRepos leaves off a
+board while keeping its score. The first and the last were drawn when
+AndrewGodlewsky/RisingRepos#434 found the page saying otherwise. The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, four questions are answered in plain

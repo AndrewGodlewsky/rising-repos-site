@@ -81,18 +81,24 @@ ORDER = [
     ("answer", "yes"),
     ("off", "Left off"),
     ("answer", "no"),
+    ("check", "Is it of a kind the site never lists?"),
+    ("answer", "yes"),
+    ("off", "Not listed"),
+    ("answer", "no"),
     ("finish", "On the board"),
 ]
 """The diagram top to bottom, in the order formula 3 makes its checks (#428): each stage, each check and step, each way
-off the board, and the word on each branch. A check's way off is NO and its way on YES, but for the held band, whose
-way off is YES. Formula 3 needs no history before a repository's last three counts, sets no loss aside, and checks
-its new stars, its two steps, its score, and a fork gained."""
+off the board, and the word on each branch. A check's way off is NO and its way on YES, but for the held band and the
+kind the site never lists, whose ways off are YES. The last check is RisingRepos's boards.py's, which leaves such a
+repository off after the held band (AndrewGodlewsky/RisingRepos#417, AndrewGodlewsky/RisingRepos#434). Formula 3
+needs no history before a repository's last three counts, sets no loss aside, and checks its new stars, its two steps,
+its score, and a fork gained."""
 
 PATHS = {
-    "Breaks out": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held"],
+    "Breaks out": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held", "listed"],
     "Fast but steady": ["followed", "today", "recent", "score", "twenty", "steps", "three"],
     "One big day": ["followed", "today", "recent", "score", "twenty", "steps"],
-    "Just found": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held"],
+    "Just found": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held", "listed"],
 }
 """The boxes each example passes through. Breaks out and Just found go on to "On the board"; each other example stops
 at its last box, at that check's way off."""
@@ -263,7 +269,6 @@ class TheDiagram(BuildTest):
         and the order by recent pace over the stars to the power 0.75 (#428)."""
         text = self.flow(self.page()).text()
         for words in (
-            "every repository it has seen at 200 stars or more, the star floor",
             "two days, or three when it has no count on one of the two days before the board day",
             "If a day it was missed had a partial or missing snapshot, the board counts it among the unranked.",
             "new stars stars on the board day above its highest count from 14 days before its recent days to their"
@@ -287,6 +292,35 @@ class TheDiagram(BuildTest):
         ):
             with self.subTest(words):
                 self.assertIn(words, text)
+
+    def test_it_says_no_archived_repository_is_counted_and_no_repository_of_a_kind_the_site_never_lists_is_on_a_board(
+        self,
+    ):
+        """Two rules that are not the formula's, and that RisingRepos changed without raising its version
+        (AndrewGodlewsky/RisingRepos#434): a collection run counts no archived repository, and only those at the star
+        floor or above that day (AndrewGodlewsky/RisingRepos#61), and a board leaves off a rising repository of adult or
+        sexual content, malware, piracy, or the like (AndrewGodlewsky/RisingRepos#417). So the diagram's first check,
+        its last, the foot of "On the board", and the answer on why a repository is not on the board all say so, and
+        none says a repository once seen at 200 stars stays followed, or that a board lists every one that rises."""
+        page = self.page()
+        main = page.one("main")
+        flow = self.flow(page).text()
+        for words in (
+            "every repository with 200 stars or more, the star floor, that is not archived",
+            "An archived repository is never on a board.",
+            "Rising Repos lists no repository of adult or sexual content, malware, piracy, or the like.",
+            "It keeps its score, and the rows below close up.",
+            "it lists every repository that rises and is not left off",
+        ):
+            with self.subTest(words):
+                self.assertIn(words, flow)
+        (answer,) = [p for p in main.all("p") if p.text().startswith("Because it is growing at about its usual pace")]
+        for words in ("or it has fewer than 200 stars, or is archived", "a kind the site never lists"):
+            with self.subTest(words):
+                self.assertIn(words, answer.text())
+        for words in ("seen at 200", "lists every repository that rises,"):
+            with self.subTest(words):
+                self.assertNotIn(words, main.text())
 
     def test_it_states_no_rule_of_formula_2_that_formula_3_does_not_have(self):
         """No loss set aside, no 15 days of counts, no twelve-day baseline, no floor under it, no least excess by size,
@@ -361,7 +395,7 @@ class TheDiagramOnScreen(unittest.TestCase):
                 seen = self.measure(screen)
                 self.assertLessEqual(seen["sideways"], 0, "the page scrolls sideways")
                 self.assertLessEqual(seen["examples"]["bottom"], seen["flow"]["top"] + 1, "the figures are not above")
-                self.assertEqual(len(seen["checks"]), 8)
+                self.assertEqual(len(seen["checks"]), 9)
                 for check in seen["checks"]:
                     self.assertGreaterEqual(check["way"]["top"], check["box"]["bottom"] - 1, "a way off is not under")
                     self.assertLessEqual(check["way"]["right"], screen[0], "a way off reaches past the screen")
@@ -371,7 +405,7 @@ class TheDiagramOnScreen(unittest.TestCase):
         self.assertLessEqual(seen["sideways"], 0, "the page scrolls sideways")
         self.assertGreaterEqual(seen["examples"]["left"], seen["flow"]["right"] - 1, "the figures are not beside it")
         self.assertLess(seen["examples"]["top"], seen["flow"]["bottom"], "the figures are not beside it")
-        self.assertEqual(len(seen["checks"]), 8)
+        self.assertEqual(len(seen["checks"]), 9)
         for check in seen["checks"]:
             self.assertGreaterEqual(check["way"]["left"], check["box"]["right"] - 1, "a way off is not to the right")
             self.assertLess(check["way"]["top"], check["box"]["bottom"], "a way off is not beside its check")
