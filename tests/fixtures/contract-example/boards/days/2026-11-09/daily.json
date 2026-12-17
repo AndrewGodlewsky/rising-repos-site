@@ -278,7 +278,9 @@
           1,
           1
         ]
-      }
+      },
+      "owned_by_organisation": true,
+      "contributors": 14
     },
     {
       "rank": 2,
@@ -496,7 +498,9 @@
           0,
           0
         ]
-      }
+      },
+      "owned_by_organisation": false,
+      "contributors": null
     },
     {
       "rank": 3,
@@ -553,7 +557,9 @@
       "gained_1_day": 350,
       "gained_7_days": 703,
       "gained_30_days": 982,
-      "activity": null
+      "activity": null,
+      "owned_by_organisation": null,
+      "contributors": null
     },
     {
       "rank": 4,
@@ -610,7 +616,9 @@
       "gained_1_day": 97,
       "gained_7_days": 146,
       "gained_30_days": 307,
-      "activity": null
+      "activity": null,
+      "owned_by_organisation": null,
+      "contributors": null
     },
     {
       "rank": 5,
@@ -667,7 +675,9 @@
       "gained_1_day": 16,
       "gained_7_days": 25,
       "gained_30_days": -39,
-      "activity": null
+      "activity": null,
+      "owned_by_organisation": null,
+      "contributors": null
     }
   ]
 }

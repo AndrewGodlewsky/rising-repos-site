@@ -469,8 +469,19 @@ _Avoid_: bot, AI user
 
 **Repository's owner**:
 Whoever controls a repository on a board, and wrote its name, its description,
-its language, and its licence.
+its language, and its licence. On GitHub it is an organisation or one person,
+and an opened row says which, where the board day's file gives it
+(AndrewGodlewsky/RisingRepos#426).
 _Avoid_: author, maintainer
+
+**Contributors**:
+How many people committed to a repository's default branch over all its
+history, as GitHub counted them on the board day, those it links to no account
+among them. Because the count covers the whole history, a fork counts the
+authors of the repository it came from too. An opened row gives the count with
+what it covers, or says GitHub did not count them, and never gives 0 in place
+of a count (AndrewGodlewsky/RisingRepos#426).
+_Avoid_: committers, maintainers, team
 
 **Owner-written text**:
 What a repository's owner wrote, which the site does not trust: it is shown as

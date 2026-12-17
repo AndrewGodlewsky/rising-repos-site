@@ -168,9 +168,9 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
     `history` or one that varies as real ones do (`varied_history`), the gains that history gives, a license, and when
     the repository was created and last pushed to; and its pace for size, which formula 3 added (#428), from its count
     where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
-    read it carries. The page shows the day's gain and the line of the star history (#477); the rest is in the board
-    day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
-    before them."""
+    read it carries, and no owner or contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. The
+    page shows the day's gain and the line of the star history (#477); the rest is in the board day's history.json.
+    They are worked out from the row, not drawn, so a seeded generator draws the rows it drew before them."""
     history = history or varied_history(row)
 
     def since(days: int) -> int | None:
@@ -187,6 +187,8 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
         "gained_30_days": since(30),
         "pace_for_size": row["recent_stars"] / row["recent_days"] / max(history[30 - row["recent_days"]], 1) ** 0.75,
         "activity": None,
+        "owned_by_organisation": None,
+        "contributors": None,
     }
 
 
