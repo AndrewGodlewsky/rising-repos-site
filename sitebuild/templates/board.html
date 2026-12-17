@@ -1,6 +1,16 @@
 {% extends "page.html" %}
 {% from "nav.html" import board_days %}
 {% from "board_parts.html" import board_head, board_notes, board_row %}
+{% macro board_search(id) %}
+<div class="js-only board-query" role="search">
+<label class="sr" for="{{ id }}">Search by name or description</label>
+<input type="search" id="{{ id }}" placeholder="Search this board" autocomplete="off" spellcheck="false">
+<div class="segments scope" role="group" aria-label="Search scope">
+<button type="button" aria-pressed="true"{% if template == "latest.html" %} data-day="{{ board.board_day }}"{% endif %}>This board</button>
+<button type="button" data-archive="{{ search_address }}">All days</button>
+</div>
+</div>
+{% endmacro %}
 {# A board day's board at the board day's own address; latest.html is the same board at the site's root. The page
    reads top to bottom as: the day bar, whose date is the page's heading; any note that changes how the
    board reads, in the open; the filter bar and the ranked list; and at the foot, the board's plain facts and what
@@ -18,7 +28,7 @@
 <nav aria-label="Board days">
 {{ board_days(board, before, after, newest, heading=True) }}
 </nav>
-{% if board.rows %}<div class="js-only" role="search"><label class="sr" for="day-q">Search by name or description</label><input type="search" id="day-q" placeholder="Search this board" autocomplete="off" spellcheck="false"></div>{% endif %}
+{% if board.rows %}{{ board_search("day-q") }}{% endif %}
 </div>
 </div>
 {% endblock %}
@@ -83,8 +93,7 @@
    cards. Its pressed look also follows the root's mark, which the script sets before the board is parsed, so that it
    is right from the first frame. #}
 <div class="segments js-only" id="layout" role="group" aria-label="View"><button type="button" data-layout="" aria-pressed="true">List</button><button type="button" data-layout="cards" aria-pressed="false">Cards</button></div>
-<label class="sr" for="q">Search by name or description</label>
-<input class="js-only" type="search" id="q" placeholder="Search this board" autocomplete="off" spellcheck="false">
+{{ board_search("q") }}
 <p class="sr" id="shown" aria-live="polite"></p>
 {% endif %}
 </div>

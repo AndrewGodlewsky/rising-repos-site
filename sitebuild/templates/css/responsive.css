@@ -27,9 +27,8 @@
   {% if filtering %}
   {# The search is in the day bar from here up, at the bar's right-hand end, and the filter keeps its row (#213). The
      filter's label goes with its box, which a screen reader would otherwise hear naming nothing. #}
-  .toolbar [for=q], .toolbar input[type="search"] { display: none; }
-  .strip [role=search] { display: block; flex: 0 1 280px; min-width: 160px; }
-  .strip input { width: 100%; }
+  .toolbar .board-query { display: none; }
+  .strip [role=search] { display: block; flex: 0 1 400px; min-width: 220px; }
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
   #bands { display: flex; flex: initial; order: 0; }
   .toolbar select { flex: none; order: 0; }

@@ -67,7 +67,8 @@ CONTROLS = """() => {
     right: toolbar.getBoundingClientRect().right,
     controls: [...toolbar.children].filter(c => c.checkVisibility() && !c.classList.contains('sr')).map(c => {
       const r = c.getBoundingClientRect();
-      return {id: c.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
+      const id = c.querySelector('input[type=search]')?.id || c.id;
+      return {id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
     }),
   };
 }"""
