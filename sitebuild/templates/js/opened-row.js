@@ -137,14 +137,15 @@
   {# The sequence in history.json varies by formula and by which facts a row has. Use the terms the build
      supplies, so a missing fact leaves no gap and a new one is still shown under Repository (#487). #}
   function factsByTopic(facts) {
-    var box = make("div", "fa"), board = [], growth = [], repo = [];
+    var box = make("div", "fa"), board = [], growth = [], gains = [], repo = [];
     facts.forEach(function (fact) {
       var term = fact[0];
       if (term === "Best board rank") board[0] = fact;
-      else if (term.startsWith("Since ")) board[1] = fact;
-      else if (term.startsWith("On the last ")) board[2] = fact;
+      else if (term.startsWith("On the last ")) board[1] = fact;
+      else if (term.startsWith("Since ")) board[2] = fact;
       else if (term === "First on a board") board[3] = fact;
-      else if (term === "Multiple" || term === "Pace for size" || term === "Forks gained" || term.startsWith("Gained in ")) growth.push(fact);
+      else if (term === "Multiple" || term === "Pace for size" || term === "Forks gained" || term === "Star band") growth.push(fact);
+      else if (term.startsWith("Gained in ")) gains.push(fact);
       else repo.push(fact);
     });
     function add(title, path, entries) {
@@ -152,17 +153,20 @@
       var group = box.appendChild(topic(title, path));
       var list = group.appendChild(make("dl"));
       entries.forEach(function (fact) {
-        var term = fact[0], full = term.startsWith("Since ") || term === "Listed before as";
-        var pair = list.appendChild(make("div", full ? "wide" : ""));
+        var term = fact[0], kind = "";
+        if (term === "Best board rank" || term.startsWith("On the last ")) kind = "standing";
+        else if (term.startsWith("Since ") || term === "Listed before as") kind = "wide";
+        else if (term === "First on a board" || term === "Created" || term === "Last pushed") kind = "date";
+        var pair = list.appendChild(make("div", kind));
         pair.appendChild(make("dt", "", term));
         var value = pair.appendChild(make("dd", fact[2], fact[1]));
         if (term === "Best board rank") value.classList.add("best-rank");
-        if (term === "Best board rank" || term === "Multiple" || term === "Pace for size") value.classList.add("num");
+        if (term === "Multiple" || term === "Pace for size") value.classList.add("num");
         if (fact[1] === "Not known") value.classList.add("unknown");
       });
     }
     add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
-    add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth);
+    add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth.concat(gains));
     add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
     return box;
   }
@@ -533,6 +537,20 @@
     }
     left.appendChild(wrap);
     if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
+    {# Use the space below the table when the strip fits, allowing 24 px per rank and 2 px between ranks.
+       Only the two columns decide this. Opening the calendar must never move its own button (#487, #534). #}
+    function fit() {
+      var room = side.offsetHeight - left.offsetHeight;
+      var width = 30 * 24 + 29 * 2;
+      opened.classList.toggle("tucked", left.clientWidth >= width &&
+        room >= run.offsetHeight + parseFloat(getComputedStyle(opened).rowGap));
+    }
+    if (window.ResizeObserver) {
+      var sizes = new ResizeObserver(fit);
+      sizes.observe(left);
+      sizes.observe(side);
+    }
+    return fit;
   }
   {# A row the reader opened is brought into view once it has opened, in the list and the cards alike (#357): its top
      comes to rest 16 px under what stays stuck at the top of the window, the day bar and, in the list from 768 px up,
@@ -570,10 +588,11 @@
       return (entry && entry.br ? loadSummary(entry.br) : Promise.resolve(null)).then(function (summary) {
         var stale = opened.querySelector(".more-wait");
         if (stale) opened.removeChild(stale);
-        draw(row, data, opened, summary);
+        var fit = draw(row, data, opened, summary);
         {# The candles are drawn once the row is open, at the width their plot is shown at. #}
         details.open = true;
         Array.prototype.forEach.call(opened.querySelectorAll(".candles-plot"), function (plot) { plot.paint(); });
+        fit();
         details.setAttribute("data-drawn", "1");
       });
     }, function () {

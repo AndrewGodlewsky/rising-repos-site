@@ -253,6 +253,17 @@ class OpenedRowSummaries(BuildTest):
                     else:
                         self.assertGreater(boards["top"], how["bottom"])
                     self.assertAlmostEqual(boards["right"], stars["right"], delta=1)
+                    strip, activity = row.locator(".op .run, .op .activity").evaluate_all(
+                        "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
+                    )
+                    self.assertGreater(strip["top"], boards["bottom"])
+                    self.assertGreater(activity["top"], strip["bottom"])
+                    self.assertAlmostEqual(strip["right"], activity["right"], delta=1)
+                    if width == DESKTOP:
+                        self.assertAlmostEqual(strip["right"], stars["right"], delta=1)
+                        self.assertLess(strip["top"] - boards["bottom"], 32)
+                    elif width >= 768:
+                        self.assertGreater(strip["right"], stars["right"])
                     self.assertFalse(row.locator(".more-days-wrap").evaluate("w => w.scrollWidth > w.clientWidth"))
                     self.assertEqual(row.locator(".op .brief").inner_text().strip(), spoon["what_it_is"])
                     self.assertEqual(
@@ -307,10 +318,23 @@ class OpenedRowSummaries(BuildTest):
             self.assertEqual(row.locator(".fa .part-title").all_inner_texts(), names)
             self.assertEqual(topics[0][1], ["Best board rank", "On the last 2 boards", "First on a board"])
             self.assertEqual(
-                topics[1][1], ["Multiple", "Pace for size", "Forks gained", "Gained in 7 days", "Gained in 30 days"]
+                topics[1][1],
+                ["Multiple", "Pace for size", "Forks gained", "Star band", "Gained in 7 days", "Gained in 30 days"],
             )
-            for term in ("Language", "Licence", "Star band", "Created", "Last pushed"):
+            for term in ("Language", "Licence", "Created", "Last pushed"):
                 self.assertIn(term, topics[2][1])
+            for label, neighbour in (
+                ("Best board rank", "On the last 2 boards"),
+                ("Multiple", "Pace for size"),
+                ("Language", "Licence"),
+            ):
+                left, right = row.locator(".fa dt").evaluate_all(
+                    "(terms, names) => names.map(n => terms.find(t => t.textContent === n)"
+                    ".getBoundingClientRect().toJSON())",
+                    [label, neighbour],
+                )
+                self.assertAlmostEqual(left["top"], right["top"], delta=1)
+                self.assertLess(left["right"], right["left"])
             history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
             shown = row.locator(".fa dl > div").evaluate_all(
                 "pairs => pairs.map(p => [p.querySelector('dt').textContent, p.querySelector('dd').textContent])"
