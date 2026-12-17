@@ -269,6 +269,18 @@
   [q, bar].forEach(function (box) {
     if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); ensureMore(); apply(); write(started); });
   });
+  {# Leave board filters on this history entry. Only the words belong to the archive (#532). #}
+  document.querySelectorAll(".board-query").forEach(function (field) {
+    var box = field.querySelector("input"), allDays = field.querySelector("[data-archive]");
+    var local = field.querySelector("[aria-pressed]");
+    if (local.dataset.day === new Date().toISOString().slice(0, 10)) local.textContent = "Today";
+    local.addEventListener("click", function () { box.focus(); });
+    allDays.addEventListener("click", function () {
+      var url = new URL(allDays.dataset.archive, location.href);
+      if (box.value.trim()) url.searchParams.set("q", box.value.trim());
+      location.assign(url);
+    });
+  });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   if (age) age.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   {# Show any age, in the line that names the age chosen (#418): the board again at any age, with the rest of the view

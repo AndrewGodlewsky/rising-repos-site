@@ -72,7 +72,11 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
 .age-note button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {% endif %}
-.toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
+.toolbar .board-query { order: -1; flex: 1 1 100%; }
+.board-query { position: relative; min-width: 0; }
+.board-query input[type="search"] { width: 100%; padding-right: 150px; }
+.board-query .scope { position: absolute; top: 3px; right: 3px; flex-wrap: nowrap; border: 0; padding: 0; }
+.scope button { padding: 0 8px; white-space: nowrap; }
 {# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).
    So below 768 px the star bands and the two menus come later in the toolbar's order, and All and New and the switch
    share a line, the switch at its right-hand end by its margin in cards.css. The order is the stylesheet's alone, so

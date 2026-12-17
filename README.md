@@ -536,7 +536,10 @@ width, and
 from 768 px up is in the day bar (#213). The page holds a box in each place,
 the stylesheet draws one of them by the width, and the script keeps the two
 holding the same words, so that a window made wider or narrower keeps the
-search in view. In the order by most often, each row says after its name the
+search in view. The switch inside the right edge of the field marks the
+local search as Today when the root shows the current UTC day and This board otherwise. All days
+opens Search with the same words, leaving the filters and sort order on
+the board for Back (#532). In the order by most often, each row says after its name the
 count it is sorted by, "on 8 of 14 boards": the build writes both numbers,
 and the script only places them (#186). A band the board holds back has no
 row, so its button is
