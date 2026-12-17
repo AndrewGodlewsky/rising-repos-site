@@ -97,8 +97,9 @@ class TheMove(BuildTest):
                     self.assertNotIn(SINCE, terms)
                     continue
                 words, token = expected
-                self.assertEqual(terms[:2], ["Best board rank", SINCE])
-                term, said, ink = seen["facts"][1]
+                self.assertEqual(terms[0], "Best board rank")
+                self.assertTrue(terms[1].startswith("On the last "))
+                term, said, ink = seen["facts"][2]
                 self.assertEqual((term, said), (SINCE, words))
                 self.assertEqual(ink, seen["inks"][token])
                 self.assertEqual(terms.count(SINCE), 1)
