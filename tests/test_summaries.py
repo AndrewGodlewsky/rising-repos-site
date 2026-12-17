@@ -224,11 +224,9 @@ class OpenedRowSummaries(BuildTest):
         page.evaluate("document.fonts.ready.then(() => true)")
         return page
 
-    def test_an_opened_row_shows_what_it_is_in_a_card_then_its_stars_then_how_it_works_then_its_boards(self):
-        """#487: an opened row starts with what its summary says it is, in a card with no heading and no repeat of
-        the closed row's headline, then its candles, how it works and its boards (#534). The summary is
-        text alone, however the model's words came from a README's markup (P5, P6), and with no page scrolling
-        sideways at either width (P15)."""
+    def test_an_opened_row_pairs_how_it_works_with_its_boards_below_the_stars_where_they_fit(self):
+        """#487, #534: the summary and candles take the full measure. The prose and boards share the next
+        line on a wide screen and stack on a narrow one. The summary stays plain text (P5, P6)."""
         shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
         shard = read_json(shard_path)
         (spoon,) = [item for item in shard["summaries"] if item["github_id"] == SPOON]
@@ -238,12 +236,24 @@ class OpenedRowSummaries(BuildTest):
         write_json(shard_path, shard)
         self.build_pages()
         with served(self.out) as site, chrome() as browser:
-            for width in (PHONE, DESKTOP):
+            for width in (PHONE, 768, 1024, 1140, DESKTOP):
                 with self.subTest(width=width):
                     page = self.open_board(browser, site, width)
                     row = self.open_row_named(page, "octocat/Spoon-Knife")
                     parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
                     self.assertEqual(parts, ["brief", "candles", "how", "more-days-wrap"])
+                    brief, stars, how, boards = row.locator(".op .lt > *").evaluate_all(
+                        "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
+                    )
+                    self.assertAlmostEqual(brief["width"], stars["width"], delta=1)
+                    self.assertGreater(how["top"], stars["bottom"])
+                    if width >= 1140:
+                        self.assertAlmostEqual(how["top"], boards["top"], delta=1)
+                        self.assertGreater(boards["left"], how["right"])
+                    else:
+                        self.assertGreater(boards["top"], how["bottom"])
+                    self.assertAlmostEqual(boards["right"], stars["right"], delta=1)
+                    self.assertFalse(row.locator(".more-days-wrap").evaluate("w => w.scrollWidth > w.clientWidth"))
                     self.assertEqual(row.locator(".op .brief").inner_text().strip(), spoon["what_it_is"])
                     self.assertEqual(
                         row.locator(".op .how p").all_inner_texts(),

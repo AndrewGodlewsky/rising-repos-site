@@ -717,15 +717,19 @@ a row fetches the board day's lean `history.json` once, and where the row's
 `br` pair names a summary bucket, fetches `/summaries/<hex>.json` once per
 bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
 
-- what its summary says the repository is, its `what_it_is`, in a card on
-  `--bg`, with a 1 px `--line` edge, a 3 px `--accent` edge on its left, and 8
-  px corners, at 15 px in `--text`. It has no heading, and does not repeat the
-  headline the closed row already shows;
-- its stars over the last 30 days, as candles (below);
-- how it works, the summary's `how`, under "How it works", at a reading measure
-  of 680 px, a paragraph to each run of text between blank lines;
-- a table of the boards it was on, captioned "The boards it was on, of the
-  last 30", or fewer on the site's first board days (#534).
+- The summary's `what_it_is` stands beside a 3 px rule in `--accent`, at
+  15 px in `--text-2`. The first sentence stands out at 500 in `--text`.
+  The summary has no heading and leaves the headline to the closed row.
+- Its stars over the last 30 days appear as candles between two fine rules.
+- "How it works" gives the summary's `how`, a paragraph to each run of text
+  between blank lines, up to 680 px wide.
+- The table lists "The boards it was on, of the last 30", or fewer on the
+  site's first board days (#534).
+
+The summary and the chart take the full width beside the facts. Where that
+leaves at least 631 px, "How it works" and the table sit side by side below
+the chart, with a fine rule between them. In less room they stack. The chart,
+prose and table have 15 px headings with small icons in `--accent` (#534).
 
 On its right, in a column of 280 px behind a rule in `--line` from 768 px up,
 and under the rest on a phone:
@@ -793,14 +797,16 @@ day and a rank and no name.
 Every field of a summary is untrusted text a model wrote from a README, placed
 through `textContent` with no link made (P5, P6,
 AndrewGodlewsky/RisingRepos#374). A row with no summary, or whose summary cannot
-be had, shows no card, no How it works, and no domains and labels, and the rest
-as ever.
+be had, omits the summary, How it works, and the domains and labels. Its table
+takes the full width beside the facts.
 
 **Its candles.** One a day, for the 30 days of `star_history` after its first
 count: from the count the day before to that day's, in the accent where it
 gained and `--loss` where it lost, a flat mark of 1.5 px in `--text-3` for a day
-that gained none, and a gap where either count is missing, never a 0 (#487). The
-file holds one count a day, so a candle has no wicks. Over each candle stands
+that gained none, and a gap where either count is missing, never a 0 (#487).
+Faint diagonal lines mark the days before the first candle. The range from the
+lowest to the highest count takes 125 px. The file holds one count a day, so
+a candle has no wicks. Over each candle stands
 its gain, in Rising Mono at 500, 10 px, in `--text-2`, since a figure wears the
 text's colours and its candle carries its sign: in full under 1,000, to one
 place of thousands under 10,000 with a nought after the point left off, "+1.3k"
@@ -912,7 +918,7 @@ each row would leave a cell under 24 px, and below 375 px ten cells a row
 are under 24 px too, and at 320 px narrower than a rank of three figures.
 The script puts a label before each cell that can start a row of ten or of
 six, and the stylesheet draws those of the rows it lays out. The strip and
-its labels are hidden from a screen reader, which has the table under it.
+its labels are hidden from a screen reader, which has the table above it.
 
 The table of the boards it was on has five columns: the board day, and its
 rank, total stars, stars a day, and multiple there. On a phone they do not
@@ -925,7 +931,8 @@ from there. A figure that does not fit the line goes on to the next, whole,
 so nothing is cut on a narrower screen either. The row of headings is cut to
 a pixel there, as the board's own is, so a screen reader still has it, and
 the table and each of its parts names its role, as the board's do. From
-768 px up it is a table under its headings.
+768 px up it is a table under its headings, with dates aligned to the left
+and figures to the right. The headings can wrap to keep the figures whole.
 
 **The cards.** A switch at the right-hand end of the filter's row, "List" and
 "Cards", the filter's own segmented control in a group named "View", turns a

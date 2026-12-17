@@ -332,16 +332,15 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   .op .brief { order: -2; }
   .readme-preview { order: -1; margin-bottom: 0; }
 }
-{# An opened row's parts down its left, and its column of facts (#487). What its summary says the repository is
-   stands first, in a card with an edge in the accent, the colour of the site's own marks, as the prototype the owner
-   chose drew it; how it works is plain prose under the candles, at a reading measure, in td.wy's ink and 14 px size
-   (AndrewGodlewsky/RisingRepos#374). The domains and labels of its summary head the facts: each domain in the ink, at
-   500, and its labels as small chips with a neutral edge, so that colour keeps its three jobs (P7, P8). #}
-.lt { display: grid; gap: 20px; align-content: start; min-width: 0; }
-.brief { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.how { max-width: 680px; line-height: 1.5; overflow-wrap: anywhere; }
+{# The summary and candles span the space beside the facts. How it works and the table share it where they fit
+   (#487, #534). On a phone the README preview comes between the summary and the candles. #}
+.lt { display: grid; gap: 22px 25px; align-content: start; min-width: 0; }
+.lt .part-title { font-size: 15px; line-height: 1.32; letter-spacing: -0.018em; }
+.lt .part-title svg { width: 17px; height: 17px; margin-right: 8px; vertical-align: -3px; fill: none; stroke: var(--accent); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.brief { padding: 3px 0 3px 17px; border-left: 3px solid var(--accent); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; text-wrap: pretty; }
+.brief span { color: var(--text); font-weight: 500; }
+.how { max-width: 680px; line-height: 1.62; overflow-wrap: anywhere; text-wrap: pretty; }
 .how p + p { margin-top: 8px; }
-.how .part-title { margin-bottom: 6px; }
 .dm { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .dm .dh { color: var(--text-3); font-size: 12px; }
 .dm .dn { margin: 8px 0 4px; color: var(--text); font-size: 13px; font-weight: 500; }
@@ -352,6 +351,9 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    round them recessive, in the line and the third ink; each day's gain over its candle in the second ink, since a
    figure wears the text's colours and its candle carries its sign. The chart is drawn at the width it is shown at, a
    unit to a pixel, so its type keeps these sizes at any width of window. A day a reader points at is lit, and its words stand over the chart. #}
+.candles { border-block: 1px solid var(--line); padding: 18px 0 15px; min-width: 0; }
+.candles .part-title { margin-bottom: 4px; }
+.candles .drawing-note { color: var(--text-2); font-size: 13px; }
 .candles-plot { position: relative; }
 .candles-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .candles .grid { stroke: var(--line); stroke-width: 1; }
@@ -371,8 +373,9 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .chart .more-days thead tr, .chart .more-days tbody tr { background: none; box-shadow: none; cursor: auto; }
 .chart .more-days tbody tr { display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .more-days th, .more-days td { white-space: nowrap; }
-.more-days tbody th { flex: 1 1 100%; color: var(--text); }
+.more-days tbody th { flex: 1 1 100%; color: var(--text); font-size: 14px; }
 .more-days td { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.more-days td:nth-child(2) { color: var(--text); font-weight: 500; }
 .more-days td::before { content: attr(data-h); display: block; color: var(--text-3); font: 400 12px/1.5 var(--sans); }
 .more-days td.gain { color: var(--accent); }
 

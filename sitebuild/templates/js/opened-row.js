@@ -76,18 +76,35 @@
     return element;
   }
 
-  {# What the summary says the repository is, in a card with an accent edge, with no heading and no repeat of the
+  function headingIcon(path) {
+    var icon = shape("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+    icon.appendChild(shape("path", { d: path }));
+    return icon;
+  }
+  function calendarIcon() {
+    var icon = headingIcon("M8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1");
+    icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
+    return icon;
+  }
+
+  {# What the summary says the repository is, with an accent edge, with no heading and no repeat of the
      headline the closed row already shows; and how it works, under its candles (#487). Every field is untrusted text a
      model wrote from a repository's README, placed through make()/textContent alone, with no link made (P5, P6,
      AndrewGodlewsky/RisingRepos#374). `how` splits on blank lines into paragraphs. #}
-  function card(s) {
+  function brief(s) {
     var box = make("div", "brief");
-    box.appendChild(make("p", "", s.what_it_is || ""));
+    var text = s.what_it_is || "", end = text.search(/[.!?](?=\s|$)/);
+    var p = box.appendChild(make("p"));
+    if (end < 0) p.textContent = text;
+    else {
+      p.appendChild(make("span", "", text.slice(0, end + 1)));
+      p.appendChild(document.createTextNode(text.slice(end + 1)));
+    }
     return box;
   }
   function how(s) {
     var box = make("div", "how");
-    box.appendChild(make("p", "part-title", "How it works"));
+    box.appendChild(make("p", "part-title", "How it works")).prepend(headingIcon("M7 6l-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"));
     (s.how || "").split(/\n{2,}/).forEach(function (p) { box.appendChild(make("p", "", p)); });
     return box;
   }
@@ -137,6 +154,7 @@
      `paint`, which `open` calls once the row is open, when the plot has a width to measure. #}
   function candles(counts, spans, words, best) {
     var box = figureOf("candles", "Its stars over the last 30 days");
+    box.firstChild.prepend(headingIcon("M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6"));
     var days = [];
     for (var at = 1; at < counts.length; at++) {
       if (counts[at] !== null && counts[at - 1] !== null) days.push({ at: at, from: counts[at - 1], to: counts[at] });
@@ -163,10 +181,18 @@
       var width = Math.round(plot.clientWidth) || 340, inset = 6;
       var longest = Math.max.apply(null, marks.map(function (n) { return thousands(Math.round(n)).length; }));
       var margin = Math.ceil(longest * 6.6) + 12, step = (width - margin - inset) / (counts.length - 1);
-      var turned = step < 20, room = turned ? 40 : 20, bottom = 190 + room, height = bottom + 22;
+      var turned = step < 20, room = turned ? 40 : 20, bottom = 141 + room, height = bottom + 22;
       function y(n) { return high === low ? (bottom + room) / 2 : room + 8 + (1 - (n - low) / (high - low)) * (bottom - room - 16); }
       function x(day) { return inset + (day - 1) * step; }
       var svg = shape("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
+      {# Mark the time before the first pair of counts without moving the dates or drawing a zero gain (#534). #}
+      if (days[0].at > 1) {
+        var id = "gap-" + box.firstChild.id;
+        var pattern = shape("pattern", { id: id, width: 7, height: 7, patternUnits: "userSpaceOnUse" });
+        pattern.appendChild(shape("path", { d: "M0 7L7 0", stroke: "var(--line)" }));
+        svg.appendChild(shape("defs", {})).appendChild(pattern);
+        svg.appendChild(shape("rect", { width: x(days[0].at), y: room + 8, height: bottom - room - 16, fill: "url(#" + id + ")", opacity: 0.54 }));
+      }
       marks.forEach(function (n) {
         svg.appendChild(shape("line", { "class": "grid", x1: 0, x2: width - margin + 4, y1: y(n), y2: y(n) }));
         svg.appendChild(shape("text", { "class": "axis", x: width - margin + 8, y: y(n) + 4 })).textContent = thousands(Math.round(n));
@@ -244,9 +270,7 @@
   function activity(act, said, words) {
     var box = figureOf("activity", "");
     var toggle = box.firstChild.appendChild(make("button", "act-toggle"));
-    var icon = toggle.appendChild(shape("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }));
-    icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
-    icon.appendChild(shape("path", { d: "M8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1" }));
+    toggle.appendChild(calendarIcon());
     var title = toggle.appendChild(make("span", "act-title", words.title));
     title.id = "activity-title-" + captions;
     box.setAttribute("aria-labelledby", title.id);
@@ -348,7 +372,7 @@
     var left = make("div", "lt"), side = make("div", "side");
     opened.appendChild(left);
     opened.appendChild(side);
-    if (summary) left.appendChild(card(summary));
+    if (summary) left.appendChild(brief(summary));
     if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
     if (summary) left.appendChild(how(summary));
     var latest = entry.latest || row.name;
@@ -401,7 +425,7 @@
        its role, as the board's own do: some browsers stop telling assistive technology that a table whose display
        changes is a table. #}
     var list = role(make("table", "more-days"), "table");
-    list.appendChild(make("caption", "part-title", "The boards it was on, of the last " + days.length));
+    list.appendChild(make("caption", "part-title", "The boards it was on, of the last " + days.length)).prepend(calendarIcon());
     var names = ["Board day", "Rank", "Total stars", "Stars a day", "Multiple"];
     var head = role(role(list.createTHead(), "rowgroup").insertRow(), "row");
     names.forEach(function (name) {

@@ -40,13 +40,24 @@
   .op .side { grid-column: 2; grid-row: 1; padding-left: 24px; border-left: 1px solid var(--line); }
   .op .fa { gap: 12px 8px; }
   .op .run, .op .activity { grid-column: 1 / -1; }
-  .more-days { display: table; }
+  {# The list and cards leave different widths beside the facts. Measure that space, so a row with no
+     summary or too little room for both parts keeps the full width for its boards (#534). #}
+  .lt { container-type: inline-size; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .lt > * { grid-column: 1 / -1; }
+  @container (min-width: 631px) {
+    .lt > .how { grid-column: 1; }
+    .lt > .how + .more-days-wrap { grid-column: 2; border-left: 1px solid var(--line); margin-left: 0; padding-left: clamp(15px, 10cqi - 53px, 22px); }
+  }
+  .more-days { display: table; width: 100%; }
   .more-days caption { display: table-caption; }
   .more-days tbody { display: table-row-group; }
   .chart .more-days thead { position: static; display: table-header-group; background: none; border: 0; }
   .chart .more-days thead tr, .chart .more-days tbody tr { display: table-row; padding: 0; border: 0; }
-  .chart .more-days th, .chart .more-days td { display: table-cell; padding: 6px 16px 6px 0; border-top: 1px solid var(--line); }
-  .chart .more-days thead th { border-top: 0; color: var(--text-3); }
+  .chart .more-days th, .chart .more-days td { display: table-cell; padding: 9px 4px; border-top: 1px solid var(--line); text-align: right; }
+  .chart .more-days th:first-child { padding-left: 0; text-align: left; }
+  .chart .more-days :is(th, td):last-child { padding-right: 0; }
+  .chart .more-days thead th { border-top: 0; border-bottom: 1px solid var(--line-strong); color: var(--text-2); font-size: 12px; white-space: normal; }
+  .chart .more-days tbody th { white-space: normal; }
   .more-days td::before { content: none; }
   .drawing-plot { height: 180px; }
   .run-days { grid-template-columns: repeat(30, minmax(0, 1fr)); }
