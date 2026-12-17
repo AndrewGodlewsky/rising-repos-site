@@ -113,13 +113,12 @@ class TheCalendar(BuildTest):
         figure.wait_for()
         return page, figure, words
 
-    def test_it_draws_thirty_days_after_how_it_works_shaded_by_level_from_the_first_days_weekday(self):
-        """It stands last of the opened row's parts down its left: after what it is, its candles, and how it works,
-        the first row's summary giving the example's row all three (#487)."""
+    def test_it_draws_thirty_days_after_the_rank_strip_shaded_by_level_from_the_first_days_weekday(self):
+        """The activity calendar follows the full-width rank strip under the table and facts (#534)."""
         _, figure, words = self.opened(BUSY, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["caption"], words["title"])
-        self.assertEqual(seen["after"], "how")
+        self.assertEqual(seen["after"], "run")
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual(seen["blanks"], words["first"])
         self.assertEqual(seen["pressed"], [[label, str(n == 0).lower()] for n, label in enumerate(words["labels"])])
