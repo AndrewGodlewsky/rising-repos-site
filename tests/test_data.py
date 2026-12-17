@@ -15,7 +15,7 @@ from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "4ddb13d407567fac27073d4ca038c83401a3bfdc631de19873bc9ea8cd14c05b",
+    "contract/daily.schema.json": "61c4fef7c44d8f60feb71831591a9081189fa09d1a332a42fd8d8bc25b491082",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
     "contract/summaries.schema.json": "99d0181b7a512bc9733a55a92964518ba571bf416d0f1cb01a8c7d0d9c4dc1ee",
@@ -36,8 +36,8 @@ and 30 days, its license, and when its repository was created and last pushed to
 each row's pace for size and the forks it gained, with both board days ranked by formula 3 (#428); since
 AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382, the two-level canonical taxonomy and monthly
 repository summary shards; since AndrewGodlewsky/RisingRepos#405, each row's activity on GitHub over the 30 days
-before its board day, with each day's level; and since AndrewGodlewsky/RisingRepos#426, whose branch's commit
-594d04fcc38e69990728b8aa4ca429e89913ba6c the daily schema and the example of 2026-11-09 are copied from, whether an
+before its board day, with each day's level; and since AndrewGodlewsky/RisingRepos#426, whose merge
+823ddac0882311a5b3699d45814149d563148c55 the daily schema and the example of 2026-11-09 are copied from, whether an
 organisation owns each row's repository and how many people committed to it. A change to the contract reaches this
 copy by a pull request here that changes these too."""
 

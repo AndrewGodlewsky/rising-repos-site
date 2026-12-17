@@ -140,6 +140,18 @@ class TheHistoryFile(Boards):
         unread = by_name["octocat/Hello-World"]
         self.assertFalse({"Owner", "Contributors"} & set(unread))
 
+    def test_a_row_with_a_count_and_no_owner_shows_the_count_alone_with_its_thousands_parted(self):
+        """AndrewGodlewsky/RisingRepos#426: GitHub can give an owner of neither kind, whose row carries a count and no
+        owner. The count is still a reading, so the row shows it, with its thousands parted (P6), and says nothing of
+        an owner it was not given."""
+        board = read_json(self.board_file())
+        board["rows"][0] |= {"owned_by_organisation": None, "contributors": 3345}
+        write_json(self.board_file(), board)
+        self.build_pages()
+        first = told(self.history()["rows"][0])
+        self.assertNotIn("Owner", first)
+        self.assertEqual(first["Contributors"], "3,345 people who committed to the default branch")
+
     def test_a_row_whose_summary_gives_its_readmes_language_shows_it_after_its_language(self):
         """#487: the language its README is written in follows the language it is written in, where its summary gives
         it, and a row whose summary does not give it has no such fact."""

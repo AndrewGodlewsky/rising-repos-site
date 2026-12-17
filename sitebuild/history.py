@@ -33,15 +33,6 @@ SPDX id, which the owner chose and the contract marks untrusted, when it was cre
 The opened row shows them from the history file, as text."""
 
 
-def contributors_words(count: int | None) -> str:
-    """How many people committed to the default branch of a row's repository, over all its history, as an opened
-    row words it: the count GitHub gave, with what it covers, or that GitHub gave none, which it does for a history it
-    finds too large to count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count."""
-    if count is None:
-        return "Not counted by GitHub"
-    return f"{count:,} {'person' if count == 1 else 'people'} who committed to the default branch"
-
-
 WINDOW = 14
 """How many board days the "Most often" order counts, its own board included: two weeks of boards."""
 
@@ -257,6 +248,15 @@ class History:
         }
         self._rows[number] = result
         return result
+
+
+def contributors_words(count: int | None) -> str:
+    """How many people committed to the default branch of a row's repository, over all its history, as an opened
+    row words it: the count GitHub gave, with what it covers, or that GitHub gave none, which it does for a history it
+    finds too large to count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count."""
+    if count is None:
+        return "Not counted by GitHub"
+    return f"{count:,} {'person' if count == 1 else 'people'} who committed to the default branch"
 
 
 def facts(
