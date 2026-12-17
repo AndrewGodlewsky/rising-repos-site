@@ -1039,8 +1039,9 @@ class EveryPublishedBoard(unittest.TestCase):
     def test_each_opened_row_says_its_owner_and_its_contributors_as_its_file_gives_them(self):
         """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#426): a row whose file says who owns its repository says
         "An organisation" or "One person", and its contributors as the count with its thousands parted, one person or
-        that many people, or "Not counted by GitHub" where the file gives no count; a row whose file gives neither says
-        neither. Every board day in site-data/ whose rows carry the fields is tried, whatever its counts."""
+        that many people, or "Not counted by GitHub" where the file gives no count; a row whose file gives a count and
+        no owner says the count alone, and a row whose file gives neither says neither. Every board day in site-data/
+        whose rows carry the fields is tried, whatever its counts."""
         for board in self.boards:
             if not board["rows"] or "contributors" not in board["rows"][0]:
                 continue
@@ -1048,7 +1049,7 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(history_file(board["board_day"])):
                 faults = []
                 for row, entry in zip(board["rows"], history["rows"], strict=True):
-                    said = {fact[0]: fact[1] for fact in entry["facts"]}
+                    said = told(entry)
                     owned, count = row["owned_by_organisation"], row["contributors"]
                     owner = None if owned is None else "An organisation" if owned else "One person"
                     if owned is None and count is None:

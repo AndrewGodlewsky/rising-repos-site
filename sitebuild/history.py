@@ -296,7 +296,8 @@ def facts(
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
     # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null
-    # where RisingRepos has no reading of the row, which says nothing, and a reading with no count says so.
+    # where RisingRepos has no reading of the row, which says nothing, and a reading with no count says so. A count with
+    # no owner, where GitHub gave the owner as neither kind, is still said, alone.
     owned = row.get("owned_by_organisation")
     if owned is not None:
         told.append(["Owner", "An organisation" if owned else "One person"])
