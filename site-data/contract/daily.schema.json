@@ -269,7 +269,7 @@
             "minimum": 1
           },
           "star_history": {
-            "description": "The repository's star count on each of the 31 snapshot days from 30 days before the board day to the board day, oldest first, so that the last is `stars`. A count is null when RisingRepos holds no snapshot of the repository for that day, as for a partial day that missed it, a missing day, or a day before it reached the star floor, and is never 0 or another day's count in its place. The counts are matched to the repository by `github_id`, so a repository that was renamed keeps them. A fact shown beside the score: it changes no score and no rank.",
+            "description": "The repository's star count on each of the 31 snapshot days from 30 days before the board day to the board day, oldest first, so that the last is `stars`. A count comes from the repository's snapshot that day, or on a day it has none, from the count RisingRepos collected that day of a young repository below the star floor: one created in the 30 days before that day, with 50 stars or more. A count is null when RisingRepos holds neither for that day, as for a partial day that missed it, a missing day, or a day before the repository reached 50 stars, or reached the star floor when it was created more than 30 days before, and is never 0 or another day's count in its place. The counts are matched to the repository by `github_id`, so a repository that was renamed keeps them. A fact shown beside the score: it changes no score and no rank.",
             "type": "array",
             "minItems": 31,
             "maxItems": 31,
