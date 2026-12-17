@@ -151,6 +151,7 @@ class History:
         self.boards = boards  # newest first, as the index is
         self.by_id = [{row["github_id"]: row for row in board["rows"]} for board in boards]
         self.named = [{row["full_name"].lower() for row in board["rows"]} for board in boards]
+        self.latest_name: dict[int, str] = {}
         self.first: dict[int, int] = {}
         self.first_named: dict[str, int] = {}
         for number in range(len(boards) - 1, -1, -1):  # oldest first, so the first number kept is the oldest board
@@ -158,6 +159,7 @@ class History:
                 self.first.setdefault(github_id, number)
             for row in boards[number]["rows"]:
                 self.first_named.setdefault(row["full_name"].lower(), number)
+                self.latest_name[row["github_id"]] = row["full_name"]
         self._rows: dict[int, dict] = {}
 
     def was(self, number: int, row: dict) -> str | None:
@@ -190,12 +192,11 @@ class History:
 
     def earlier_names(self) -> dict[int, list[tuple[str, str]]]:
         """Let Search open a result on each board by the name it held then, storing only changes (#533)."""
-        newest: dict[int, str] = {}
         names: dict[int, list[tuple[str, str]]] = {}
         for board in self.boards:
             for row in board["rows"]:
                 identity, name = row["github_id"], row["full_name"]
-                if newest.setdefault(identity, name.lower()) != name.lower():
+                if self.latest_name[identity].lower() != name.lower():
                     names.setdefault(identity, []).append((board["board_day"], name))
         return names
 
@@ -545,6 +546,10 @@ def history_file(
         if older:
             best = min([rank for _, rank in older] + [seen[1] for seen in on])
             entry["before"] = before_words(older, days[0], best)
+        # A card on an older board still asks for the latest name of that GitHub ID (#536).
+        latest = history.latest_name[row["github_id"]]
+        if latest != row["full_name"]:
+            entry["latest"] = latest
         named = history.listed_as(number, row)
         if named:
             entry["named"] = named

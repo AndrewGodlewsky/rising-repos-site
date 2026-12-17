@@ -3,7 +3,11 @@
   {# The day bar's search box, which is drawn from 768 px up in the place of the filter's, which a phone draws. The two
      hold the same words, so that the box a reader sees is the search at whatever width the window has (#213). #}
   var bar = document.getElementById("day-q");
-  function say(words) { [q, bar].forEach(function (box) { if (box && box.value !== words) box.value = words; }); }
+  function say(words) {
+    [q, bar].forEach(function (box) { if (box && box.value !== words) box.value = words; });
+    var query = words.trim() ? new URLSearchParams({ q: words.trim() }).toString() : "";
+    document.querySelectorAll(".board-query .scope a").forEach(function (link) { link.search = query; });
+  }
   var kinds = document.getElementById("kinds");
   var bands = document.getElementById("bands");
   var language = document.getElementById("language");
@@ -271,15 +275,10 @@
   });
   {# Leave board filters on this history entry. Only the words belong to the archive (#532). #}
   document.querySelectorAll(".board-query").forEach(function (field) {
-    var box = field.querySelector("input"), allDays = field.querySelector("[data-archive]");
+    var box = field.querySelector("input");
     var local = field.querySelector("[aria-pressed]");
     if (local.dataset.day === new Date().toISOString().slice(0, 10)) local.textContent = "Today";
     local.addEventListener("click", function () { box.focus(); });
-    allDays.addEventListener("click", function () {
-      var url = new URL(allDays.dataset.archive, location.href);
-      if (box.value.trim()) url.searchParams.set("q", box.value.trim());
-      location.assign(url);
-    });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   if (age) age.addEventListener("change", function () { ensureMore(); apply(); write(true); });

@@ -287,7 +287,7 @@ class OpenedRowSummaries(BuildTest):
                 [[git[0]["name"], git[1]["name"]], ["Coding Tutorials"]],
             )
             side = row.locator(".op .side > *").evaluate_all("parts => parts.map(part => part.className)")
-            self.assertEqual(side, ["dm", "fa"])
+            self.assertEqual(side, ["readme-preview", "dm", "fa"])
             plain = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
             self.assertEqual(plain.locator(".op .dm").count(), 0)
             page.close()

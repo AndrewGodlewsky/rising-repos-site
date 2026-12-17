@@ -358,6 +358,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     found = months.months(boards)
     common = {
         "task_searches": agent_copy.TASK_SEARCHES,
+        "card_designs": ("Summit", "Switchback", "Plain"),
         "newest": boards[0],
         "days_address": address(DAYS),
         "search_address": address(SEARCH),

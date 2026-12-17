@@ -317,6 +317,9 @@
     return box;
   }
 
+{% include "js/card-tools.js" %}
+{% include "js/row-card.js" %}
+
   function draw(row, data, opened, summary) {
     var entry = data.rows[row.index];
     var days = data.days, dates = data.dates;
@@ -340,6 +343,8 @@
     if (summary) left.appendChild(card(summary));
     if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
     if (summary) left.appendChild(how(summary));
+    var latest = entry.latest || row.name;
+    if (NAME.test(latest)) side.appendChild(readmePreview(latest));
     if (summary && summary.groups && summary.groups.length) side.appendChild(domains(summary.groups));
     var facts = make("dl", "fa");
     side.appendChild(facts);
@@ -464,12 +469,6 @@
         });
         wrap.appendChild(more);
       }
-    }
-    {# Keep the chooser off the board until the reader follows its link (#333). #}
-    if (NAME.test(row.name)) {
-      var chooser = make("a", "readme-link", "Get README card");
-      chooser.href = "/readme-card/?repo=" + row.name;
-      wrap.appendChild(chooser);
     }
     left.appendChild(wrap);
     if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));

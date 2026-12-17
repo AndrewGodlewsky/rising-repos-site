@@ -39,7 +39,7 @@
 <fieldset>
 <legend>Choose a design</legend>
 <div class="designs">
-{% for design in ("Summit", "Switchback", "Plain") %}
+{% for design in card_designs %}
 <label>
 <span><input type="radio" name="design" value="{{ design|lower }}"{% if loop.first %} checked{% endif %}>{{ design }}</span>
 <span class="drawing"><img alt="" width="{{ 190 if design == 'Plain' else 272 }}" height="{{ 64 if design == 'Plain' else 96 }}"></span>

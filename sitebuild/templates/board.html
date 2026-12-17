@@ -7,7 +7,7 @@
 <input type="search" id="{{ id }}" placeholder="Search this board" autocomplete="off" spellcheck="false">
 <div class="segments scope" role="group" aria-label="Search scope">
 <button type="button" aria-pressed="true"{% if template == "latest.html" %} data-day="{{ board.board_day }}"{% endif %}>This board</button>
-<button type="button" data-archive="{{ search_address }}">All days</button>
+<a href="{{ search_address }}">All days</a>
 </div>
 </div>
 {% endmacro %}
@@ -111,7 +111,7 @@
    formula the board's file names (sitebuild/formulas.py): each row's reason and multiple are its words (#428). #}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
-<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-site="{{ site }}" data-designs="{{ card_designs|join(' ') }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
 {{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
 {% for row in board.rows[:initial_rows] %}

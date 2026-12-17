@@ -207,7 +207,7 @@ What every page holds to, each checked by a test in `tests/`:
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
-  `/summaries/<hex>.json` or `/api/repo/` from the site. Search may fetch
+  `/summaries/<hex>.json` or `/api/repo/` from the site. Opening a row can also request its selected README card from `/api/badge/`. Search may fetch
   `/api/discover` and `/api/profile/`, and the README card builder may fetch `/api/badge/` from
   the same site (#242, #333). No page lets scripts
   run through `'unsafe-inline'`, and no element has an event-handler
@@ -730,6 +730,14 @@ bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
 On its right, in a column of 280 px behind a rule in `--line` from 768 px up,
 and under the rest on a phone:
 
+- a README card preview above the facts (#536). It starts with Summit and
+  the repository's best rank. Previous and Next cycle through Summit,
+  Switchback and Plain. Show rank stays set independently. Copy Markdown
+  copies the linked card shown, with a selectable field if the clipboard
+  refuses it. A failed preview offers a retry and keeps the full chooser available. Both
+  places use the latest name for the GitHub ID. A phone places the preview
+  just after the summary. The pictures load only for opened rows, one design
+  at a time, using the same image policy as the chooser.
 - **Domains and labels**, where its summary gives groups: each domain once, by
   its name, at 13 px and 500 in `--text`, and the labels of its groups under it
   as small chips, 12 px in `--text-2` inside a 1 px `--line-strong` edge, so
