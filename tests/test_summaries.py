@@ -242,7 +242,9 @@ class OpenedRowSummaries(BuildTest):
                     row = self.open_row_named(page, "octocat/Spoon-Knife")
                     parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
                     self.assertEqual(parts, ["brief", "candles", "how", "more-days-wrap"])
-                    brief, stars, how, boards = row.locator(".op .lt > *").evaluate_all(
+                    # Opening the row can scroll it into view. Compare all six boxes in the same frame (#357).
+                    boxes = row.locator(".op .lt > *, .op .run, .op .activity")
+                    brief, stars, how, boards, strip, activity = boxes.evaluate_all(
                         "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
                     )
                     self.assertAlmostEqual(brief["width"], stars["width"], delta=1)
@@ -253,9 +255,6 @@ class OpenedRowSummaries(BuildTest):
                     else:
                         self.assertGreater(boards["top"], how["bottom"])
                     self.assertAlmostEqual(boards["right"], stars["right"], delta=1)
-                    strip, activity = row.locator(".op .run, .op .activity").evaluate_all(
-                        "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
-                    )
                     self.assertGreater(strip["top"], boards["bottom"])
                     self.assertGreater(activity["top"], strip["bottom"])
                     self.assertAlmostEqual(strip["right"], activity["right"], delta=1)
