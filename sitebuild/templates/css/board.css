@@ -233,11 +233,24 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    so that they read as buttons; the view chosen is filled with the accent, as a top-three rank is, and Shade or Count
    is pressed as a filter is. In forced colours the boxes keep their shades, since a shade is the figure, and each
    takes the system's edge. Only the pages with a filter bar run the script that draws it. #}
+.activity { container-type: inline-size; }
 .activity .part-title { margin: 0; }
-.act-toggle { display: flex; gap: 10px; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-top: 1px solid var(--line); color: var(--text); background: transparent; font: 500 14px/1.4 var(--sans); text-align: left; cursor: pointer; }
-.act-toggle::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); margin-right: 4px; }
-.act-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
-.act-toggle:hover { color: var(--accent); }
+.act-toggle { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); background: var(--surface); font: 500 14px/1.4 var(--sans); text-align: left; cursor: pointer; }
+.act-toggle:hover { border-color: var(--accent); background: var(--bg); }
+.act-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; }
+.act-title { text-wrap: balance; }
+.act-action { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 7px 10px; color: var(--accent); border: 1px solid currentColor; border-radius: 8px; font: 500 13px/1.3 var(--sans); white-space: nowrap; }
+.act-action::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.act-toggle[aria-expanded="true"] .act-action::after { transform: translateY(2px) rotate(225deg); }
+@container (max-width: 460px) {
+  .act-toggle svg { display: none; }
+  .act-toggle { gap: 6px; padding: 9px 8px; }
+  .act-action { gap: 6px; padding: 7px; font-size: 12px; }
+}
+@container (max-width: 235px) {
+  .act-toggle { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .act-action { margin-left: 0; }
+}
 .act-panel { max-width: 640px; }
 .act-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 14px; }
 .act-views { border-color: var(--line-strong); }

@@ -53,7 +53,7 @@ SAID = [f"Day {n}: in the build's words" for n in range(30)]
 """Made-up words for each day of a row with counts."""
 
 SEEN = """(figure) => ({
-  caption: figure.querySelector("figcaption").textContent,
+  caption: document.getElementById(figure.getAttribute("aria-labelledby")).textContent,
   cells: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.className),
   blanks: figure.querySelectorAll(".act-days .blank").length,
   titles: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.title),
@@ -119,19 +119,23 @@ class TheCalendar(BuildTest):
         """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535)."""
         page, figure, _ = self.opened(BUSY, said=SAID, width=PHONE, expand=False)
         toggle = figure.get_by_role("button", name="GitHub activity · last 30 days")
+        action = toggle.get_by_text("Show calendar", exact=True)
+        self.assertTrue(action.is_visible())
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
         self.assertFalse(figure.locator(".act-head").is_visible())
         self.assertFalse(figure.locator(".act-days").is_visible())
         self.assertTrue(page.locator(".op .run").is_visible())
         toggle.press("Enter")
         self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        self.assertTrue(toggle.get_by_text("Hide calendar", exact=True).is_visible())
         figure.get_by_role("button", name="Commits").click()
         figure.get_by_role("button", name="Count").click()
         toggle.press("Space")
+        self.assertTrue(action.is_visible())
         self.assertFalse(figure.locator(".act-days").is_visible())
         page.keyboard.press("Tab")
         self.assertFalse(figure.evaluate("f => f.contains(document.activeElement)"))
-        toggle.click()
+        action.click()
         self.assertTrue(figure.locator(".act-days").is_visible())
         for label in ("Commits", "Count"):
             self.assertEqual(figure.get_by_role("button", name=label).get_attribute("aria-pressed"), "true")
@@ -233,6 +237,7 @@ class TheCalendar(BuildTest):
         for width, cards in ((DESKTOP, True), (PHONE, False), (PHONE, True)):
             with self.subTest(width=width, cards=cards):
                 page, figure, _ = self.opened(BUSY, said=SAID, width=width, cards=cards)
+                self.assertEqual(figure.locator(".act-toggle svg").is_visible(), width == DESKTOP)
                 self.assertEqual(len(figure.evaluate(SEEN)["cells"]), 30)
                 wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 self.assertLessEqual(wide, 0)

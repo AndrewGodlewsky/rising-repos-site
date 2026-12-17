@@ -752,11 +752,12 @@ and under the rest on a phone:
   before, how many of the last boards it was on, and its best rank on them.
 
 Across both, under them, the strip shows the last 30 board days with a
-link and rank for each appearance. A button labelled
-"GitHub activity · last 30 days" follows, with a chevron pointing down
-when closed and up when open. It starts closed. The button shows or hides
-the calendar, its controls and notes together. Closing it keeps the chosen
-measure and display for the next look (#535).
+link and rank for each appearance. The whole "GitHub activity · last 30 days"
+row is one button. A calendar icon precedes the title where space permits.
+An outlined "Show calendar" on the right changes to "Hide calendar" and the
+chevron turns up when the row opens. The calendar starts closed. Its controls
+and notes open with it. Closing it keeps the chosen measure and display for
+the next look (#535).
 
 The calendar shows activity on GitHub over the 30 UTC days before the board
 day from the file's `activity`, a week to a line, Monday first,
