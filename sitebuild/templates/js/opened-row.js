@@ -242,9 +242,20 @@
      list and not a table, so that the opened row's one table stays the boards it was on. #}
   var counting = false;
   function activity(act, said, words) {
-    var box = figureOf("activity", words.title);
+    var box = figureOf("activity", "");
+    var toggle = box.firstChild.appendChild(make("button", "act-toggle", words.title));
+    var panel = box.appendChild(make("div", "act-panel"));
+    panel.id = "activity-" + captions;
+    panel.hidden = true;
+    toggle.type = "button";
+    toggle.setAttribute("aria-controls", panel.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    });
     if (!act) {
-      box.appendChild(make("p", "act-note", words.none));
+      panel.appendChild(make("p", "act-note", words.none));
       return box;
     }
     var head = make("div", "act-head");
@@ -301,7 +312,7 @@
     }
     buttons(views, words.labels, function (n) { shown = n; });
     buttons(modes, words.views, function (n) { counting = n === 1; });
-    [head, grid, note, list].forEach(function (part) { box.appendChild(part); });
+    [head, grid, note, list].forEach(function (part) { panel.appendChild(part); });
     show();
     return box;
   }

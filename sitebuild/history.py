@@ -328,7 +328,7 @@ def activity_words(board_day: str, read: bool) -> dict:
     of the days, which each row's `act_said` words. Until #487 the words also said, under the days, what a shade means
     and that the days are UTC days; the owner took that out, since a reader sees what the shades mean."""
     words = {
-        "title": "Its activity on GitHub over the last 30 days",
+        "title": "GitHub activity · last 30 days",
         "none": "Its activity on GitHub was not read for this board day.",
     }
     if not read:

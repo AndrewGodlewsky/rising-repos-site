@@ -88,7 +88,7 @@ class TheCalendar(BuildTest):
     def setUp(self):
         """Every test reads the one build that `setUpClass` made."""
 
-    def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False):
+    def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True):
         """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
         card; the page, the activity calendar's figure, and the file's words."""
         words = {}
@@ -111,7 +111,30 @@ class TheCalendar(BuildTest):
         row.locator("summary").first.click()
         figure = row.locator("figure.activity")
         figure.wait_for()
+        if expand:
+            figure.get_by_role("button", name="GitHub activity · last 30 days").click()
         return page, figure, words
+
+    def test_activity_starts_closed_and_remembers_the_measure_and_mode_after_reopening(self):
+        """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535)."""
+        page, figure, _ = self.opened(BUSY, said=SAID, width=PHONE, expand=False)
+        toggle = figure.get_by_role("button", name="GitHub activity · last 30 days")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        self.assertFalse(figure.locator(".act-head").is_visible())
+        self.assertFalse(figure.locator(".act-days").is_visible())
+        self.assertTrue(page.locator(".op .run").is_visible())
+        toggle.press("Enter")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        figure.get_by_role("button", name="Commits").click()
+        figure.get_by_role("button", name="Count").click()
+        toggle.press("Space")
+        self.assertFalse(figure.locator(".act-days").is_visible())
+        page.keyboard.press("Tab")
+        self.assertFalse(figure.evaluate("f => f.contains(document.activeElement)"))
+        toggle.click()
+        self.assertTrue(figure.locator(".act-days").is_visible())
+        for label in ("Commits", "Count"):
+            self.assertEqual(figure.get_by_role("button", name=label).get_attribute("aria-pressed"), "true")
 
     def test_it_draws_thirty_days_after_the_rank_strip_shaded_by_level_from_the_first_days_weekday(self):
         """The activity calendar follows the full-width rank strip under the table and facts (#534)."""
