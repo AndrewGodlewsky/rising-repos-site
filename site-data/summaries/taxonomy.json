@@ -873,6 +873,13 @@
       "description": "Tools that build editable 3D scenes to plan camera moves, character blocking, and reference renders for film or video production."
     },
     {
+      "id": "3d-graphics/3d-resource-directories",
+      "domain": "3d-graphics",
+      "name": "3D Resource Directories",
+      "path": "3D Graphics > 3D Resource Directories",
+      "description": "Curated directories of 3D software, assets, textures, tutorials, and learning materials for artists."
+    },
+    {
       "id": "3d-graphics/3d-scanning",
       "domain": "3d-graphics",
       "name": "3D Scanning",
@@ -2628,6 +2635,13 @@
       "name": "Agent Device Control",
       "path": "AI Coding > Agent Device Control",
       "description": "Tools that let coding agents inspect, control, and verify apps running on mobile, desktop, web, or TV devices and simulators."
+    },
+    {
+      "id": "ai-coding/agent-edit-replay",
+      "domain": "ai-coding",
+      "name": "Agent Edit Replay",
+      "path": "AI Coding > Agent Edit Replay",
+      "description": "Tools that replay coding agent file edits live in an editor so developers can watch and review changes grouped by prompt."
     },
     {
       "id": "ai-coding/agent-extensions",
@@ -4667,6 +4681,13 @@
       "description": "OS GUI automation clicking buttons, forms, and native apps."
     },
     {
+      "id": "automation/durable-workflows",
+      "domain": "automation",
+      "name": "Durable Workflows",
+      "path": "Automation > Durable Workflows",
+      "description": "Libraries that checkpoint code-defined workflows and steps in a database so programs can reliably resume after crashes or interruptions."
+    },
+    {
       "id": "automation/file-watchers",
       "domain": "automation",
       "name": "File Watchers",
@@ -5395,6 +5416,13 @@
       "description": "Tools that transfer browser login sessions, cookies, or authentication state from a user's browser to an agent's browser."
     },
     {
+      "id": "browser-extensions/age-verification-bypass",
+      "domain": "browser-extensions",
+      "name": "Age Verification Bypass",
+      "path": "Browser Extensions > Age Verification Bypass",
+      "description": "Browser extensions that bypass age verification checks and age-gate popups to allow access to age-restricted pages without submitting identification."
+    },
+    {
       "id": "browser-extensions/agent-extensions",
       "domain": "browser-extensions",
       "name": "Agent Extensions",
@@ -5428,6 +5456,13 @@
       "name": "AI Content Detection",
       "path": "Browser Extensions > AI Content Detection",
       "description": "Browser extensions that detect, score, or flag AI-generated text, media, or comments on web pages."
+    },
+    {
+      "id": "browser-extensions/ai-content-filters",
+      "domain": "browser-extensions",
+      "name": "AI Content Filters",
+      "path": "Browser Extensions > AI Content Filters",
+      "description": "Browser extensions that use AI models to semantically filter or hide unwanted posts and content based on user-defined topics."
     },
     {
       "id": "browser-extensions/anti-bot-detection",
@@ -6527,6 +6562,13 @@
       "name": "Regex CLI",
       "path": "CLI Tools > Regex CLI",
       "description": "Command-line tools that generate, test, or transform regular expressions from the terminal."
+    },
+    {
+      "id": "cli-tools/server-management",
+      "domain": "cli-tools",
+      "name": "Server Management",
+      "path": "CLI Tools > Server Management",
+      "description": "Command-line tools that configure and administer Linux servers, including system settings, networking, SSH, and container services from the terminal."
     },
     {
       "id": "cli-tools/skill-management-cli",
@@ -16798,6 +16840,13 @@
       "description": "Tools that help PR teams find news opportunities, draft pitches, and track media coverage and mentions."
     },
     {
+      "id": "marketing/referral-programs",
+      "domain": "marketing",
+      "name": "Referral Programs",
+      "path": "Marketing > Referral Programs",
+      "description": "Tools that run referral and loyalty programs by tracking referred signups and purchases, attributing events, and managing rewards and fulfillment."
+    },
+    {
       "id": "marketing/seo-tools",
       "domain": "marketing",
       "name": "SEO Tools",
@@ -21460,6 +21509,13 @@
       "description": "Prompts that guide AI assistants to review a user's chat history and memory to produce evidence-based personal reflection and self-assessment."
     },
     {
+      "id": "prompt-and-context/selective-context-delivery",
+      "domain": "prompt-and-context",
+      "name": "Selective Context Delivery",
+      "path": "Prompt & Context > Selective Context Delivery",
+      "description": "Tools that present agents with a menu of available guidance and deliver only the selected items and their materials on demand."
+    },
+    {
       "id": "prompt-and-context/story-generation",
       "domain": "prompt-and-context",
       "name": "Story Generation",
@@ -22291,6 +22347,13 @@
       "name": "Protocol Reversing",
       "path": "Reverse Eng > Protocol Reversing",
       "description": "Traffic capture decoders and undocumented protocol analysers."
+    },
+    {
+      "id": "reverse-eng/region-bypass",
+      "domain": "reverse-eng",
+      "name": "Region Bypass",
+      "path": "Reverse Eng > Region Bypass",
+      "description": "Tools that patch binaries or modify client checks to remove geographic or regional restrictions on software access."
     },
     {
       "id": "robotics/behavior-trees",
@@ -25588,6 +25651,13 @@
       "name": "Remote Desktop",
       "path": "VPN & Tunnels > Remote Desktop",
       "description": "Low-latency RDP, VNC, and WebRTC remote screen control servers."
+    },
+    {
+      "id": "vpn-and-tunnels/remote-session-managers",
+      "domain": "vpn-and-tunnels",
+      "name": "Remote Session Managers",
+      "path": "VPN & Tunnels > Remote Session Managers",
+      "description": "Desktop applications that store, organize, and launch remote connections across multiple protocols such as RDP, SSH, VNC, and Telnet from a unified interface."
     },
     {
       "id": "vpn-and-tunnels/reverse-tunnels",

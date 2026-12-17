@@ -34,12 +34,16 @@
   .toolbar select { flex: none; order: 0; }
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
-  {# An opened row's parts down the left, and its column of facts, 280 px, on the right; its run of board days and the
-     activity calendar across both, under them (#534). #}
-  .op { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 32px; row-gap: 24px; padding: 20px 24px; }
+  {# Measure the two columns at their own heights. When there is room under the table, the facts span
+     the strip and calendar too. Only the last row takes any spare height (#487, #534). #}
+  .op { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; column-gap: 32px; row-gap: 24px; padding: 20px 24px; }
   .op .side { grid-column: 2; grid-row: 1; padding-left: 24px; border-left: 1px solid var(--line); }
-  .side > * + * { margin-top: 16px; }
+  .side > * + * { margin-top: 13px; }
   .op .run, .op .activity { grid-column: 1 / -1; }
+  .op.tucked { grid-template-rows: max-content 1fr; }
+  .op.tucked:has(.activity) { grid-template-rows: max-content max-content 1fr; }
+  .op.tucked .side { grid-row: 1 / -1; }
+  .op.tucked .run, .op.tucked .activity { grid-column: 1; }
   {# The list and cards leave different widths beside the facts. Measure that space, so a row with no
      summary or too little room for both parts keeps the full width for its boards (#534). #}
   .lt { container-type: inline-size; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
