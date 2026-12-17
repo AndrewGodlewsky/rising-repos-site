@@ -19,17 +19,11 @@ document.addEventListener("DOMContentLoaded", function () {
     return /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
   }
 
-  function imagePath(style) {
-    return "/api/badge/" + repo + "?style=" + style + "&rank=" + form.elements.rank.value;
-  }
-
-  function links() {
-    var image = site + imagePath(form.elements.design.value);
-    return {
-      image: image,
-      markdown: "[![Ranked on Rising Repos](" + image + ")](" + site + "/api/go/" + repo + ")",
-      chooser: site + form.dataset.path + "?repo=" + repo
-    };
+{% include "js/card-tools.js" %}
+  function links(style) {
+    var result = cardLinks(site, repo, style || form.elements.design.value, form.elements.rank.value);
+    result.chooser = site + form.dataset.path + "?repo=" + repo;
+    return result;
   }
 
   function selectDesign() {
@@ -56,17 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var current = revision;
     status.textContent = "Loading cards for " + repo + "\u2026";
     try {
-      var pictures = await Promise.all(designs.map(async function (design) {
-        var response = await fetch(imagePath(design.value));
-        if (!response.ok) throw new Error(response.status);
-        if (!(response.headers.get("Content-Type") || "").startsWith("image/svg+xml")) throw new Error();
-        var svg = await response.text();
-        var image = new Image();
-        image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-        await image.decode();
-        {# A screen reader hears the common rank and day once, in the status, from the service's own title. #}
-        var title = /<title>([^<]+)<\/title>/.exec(svg);
-        return { src: image.src, title: title ? title[1] : "" };
+      var pictures = await Promise.all(designs.map(function (design) {
+        return cardPicture(links(design.value).path);
       }));
       {# An earlier response must never label a later repository's Markdown (#333). #}
       if (current !== revision) return;

@@ -276,8 +276,9 @@ class TheSearchInTheDayBar(BuildTest):
                 page.get_by_role("searchbox").fill(words)
                 self.assertEqual(page.evaluate(SHOWN), [])
                 board = page.url
-                switch = page.get_by_role("button", name="All days", exact=True)
+                switch = page.get_by_role("link", name="All days", exact=True)
                 self.assertEqual(switch.count(), 1)
+                self.assertEqual(parse_qs(urlparse(switch.get_attribute("href")).query), {"q": [words]})
                 switch.click()
                 page.wait_for_url("**/search/?**")
                 self.assertEqual(parse_qs(urlparse(page.url).query), {"q": [words]})

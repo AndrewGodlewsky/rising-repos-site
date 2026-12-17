@@ -380,9 +380,10 @@ class TheNotice(BuildTest):
                 self.assertEqual(keys.count('"theme"'), 3)
                 self.assertLessEqual(set(keys) - {'"theme"'}, {'"layout"'} if "filters.js" in PARTS[path] else set())
 
-    def test_the_one_request_a_board_may_make_is_its_own_board_days_history_from_the_sites_own_address(self):
+    def test_a_board_requests_only_its_rows_history_summaries_badges_and_earlier_boards_from_its_own_site(self):
         """A board with rows may fetch only same-origin files: its tail rows (more-rows.json) on interaction, its
-        board day's history.json, its bucketed summary chunk (/summaries/<hex>.json) on hover or open, and /api/repo/
+        board day's history.json, its bucketed summary chunk (/summaries/<hex>.json) on hover or open, the selected
+        README card (/api/badge/) once a row opens (#536), and /api/repo/
         when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). Search and the README card
         builder may fetch from the site's own address too (#333)."""
         page = self.pages[BOARD]
@@ -392,9 +393,12 @@ class TheNotice(BuildTest):
                 'table.getAttribute("data-more")',
                 'table.getAttribute("data-history")',
                 '"/summaries/" + bucket + ".json"',
+                "path",
                 '"/api/repo/" + row.name + "?format=json"',
             ],
         )
+        self.assertIn('var path = "/api/badge/" + repo + "?style=" + style + "&rank=" + rank;', script_of(page))
+        self.assertIn('fetch(path, { mode: "same-origin" })', script_of(page))
         (table,) = page.all("table")
         self.assertEqual(table.attrs["data-history"], f"/days/{NEWEST}/history.json")
         for path, page in self.pages.items():
