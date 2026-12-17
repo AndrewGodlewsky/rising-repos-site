@@ -288,7 +288,7 @@ class OpenedRowSummaries(BuildTest):
             row = self.open_row_named(page, "octocat/Spoon-Knife")
             domains = row.locator(".op .side .dm")
             self.assertEqual(domains.get_attribute("aria-label"), "Domains and labels")
-            self.assertEqual(domains.locator("p.dh").inner_text(), "Domains and labels")
+            self.assertEqual(domains.locator(".part-title").inner_text(), "Domains and labels")
             self.assertEqual(domains.locator("p.dn").all_inner_texts(), ["Git Tools", "Education"])
             self.assertEqual(
                 domains.locator("ul").evaluate_all(
@@ -298,6 +298,25 @@ class OpenedRowSummaries(BuildTest):
             )
             side = row.locator(".op .side > *").evaluate_all("parts => parts.map(part => part.className)")
             self.assertEqual(side, ["readme-preview", "dm", "fa"])
+            topics = row.locator(".fa > div").evaluate_all(
+                """groups => groups.map(g => [g.getAttribute('aria-label'),
+                   [...g.querySelectorAll('dt')].map(t => t.textContent)])"""
+            )
+            names = ["Board history", "Growth", "Repository"]
+            self.assertEqual([name for name, _ in topics], names)
+            self.assertEqual(row.locator(".fa .part-title").all_inner_texts(), names)
+            self.assertEqual(topics[0][1], ["Best board rank", "On the last 2 boards", "First on a board"])
+            self.assertEqual(
+                topics[1][1], ["Multiple", "Pace for size", "Forks gained", "Gained in 7 days", "Gained in 30 days"]
+            )
+            for term in ("Language", "Licence", "Star band", "Created", "Last pushed"):
+                self.assertIn(term, topics[2][1])
+            history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
+            shown = row.locator(".fa dl > div").evaluate_all(
+                "pairs => pairs.map(p => [p.querySelector('dt').textContent, p.querySelector('dd').textContent])"
+            )
+            entry = next(r for r in history["rows"] if r.get("br") and r["br"][1] == str(SPOON))
+            self.assertCountEqual(shown, [fact[:2] for fact in entry["facts"]])
             plain = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
             self.assertEqual(plain.locator(".op .dm").count(), 0)
             page.close()

@@ -86,6 +86,12 @@
     icon.appendChild(shape("rect", { x: 3, y: 5, width: 18, height: 16, rx: 3 }));
     return icon;
   }
+  function topic(title, path, className) {
+    var box = role(make("div", className), "group");
+    box.setAttribute("aria-label", title);
+    box.appendChild(make("p", "part-title", title)).prepend(headingIcon(path));
+    return box;
+  }
 
   {# What the summary says the repository is, with an accent edge, with no heading and no repeat of the
      headline the closed row already shows; and how it works, under its candles (#487). Every field is untrusted text a
@@ -113,9 +119,7 @@
      the build resolves it from taxonomy.json, or a domain alone. A summary holds three groups at most, so all show
      (#487). #}
   function domains(groups) {
-    var box = role(make("div", "dm"), "group");
-    box.setAttribute("aria-label", "Domains and labels");
-    box.appendChild(make("p", "dh", "Domains and labels"));
+    var box = topic("Domains and labels", "M3 4h8l10 10-7 7L3 10Z M8 8a1 1 0 1 0 0 .01", "dm");
     var lists = [];
     groups.forEach(function (path) {
       var at = path.indexOf(" > ");
@@ -128,6 +132,38 @@
       }
       if (at >= 0) found[1].appendChild(make("li", "", path.slice(at + 3)));
     });
+    return box;
+  }
+  {# The sequence in history.json varies by formula and by which facts a row has. Use the terms the build
+     supplies, so a missing fact leaves no gap and a new one is still shown under Repository (#487). #}
+  function factsByTopic(facts) {
+    var box = make("div", "fa"), board = [], growth = [], repo = [];
+    facts.forEach(function (fact) {
+      var term = fact[0];
+      if (term === "Best board rank") board[0] = fact;
+      else if (term.startsWith("Since ")) board[1] = fact;
+      else if (term.startsWith("On the last ")) board[2] = fact;
+      else if (term === "First on a board") board[3] = fact;
+      else if (term === "Multiple" || term === "Pace for size" || term === "Forks gained" || term.startsWith("Gained in ")) growth.push(fact);
+      else repo.push(fact);
+    });
+    function add(title, path, entries) {
+      if (!entries.length) return;
+      var group = box.appendChild(topic(title, path));
+      var list = group.appendChild(make("dl"));
+      entries.forEach(function (fact) {
+        var term = fact[0], full = term.startsWith("Since ") || term === "Listed before as";
+        var pair = list.appendChild(make("div", full ? "wide" : ""));
+        pair.appendChild(make("dt", "", term));
+        var value = pair.appendChild(make("dd", fact[2], fact[1]));
+        if (term === "Best board rank") value.classList.add("best-rank");
+        if (term === "Best board rank" || term === "Multiple" || term === "Pace for size") value.classList.add("num");
+        if (fact[1] === "Not known") value.classList.add("unknown");
+      });
+    }
+    add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
+    add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth);
+    add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
     return box;
   }
   {# A day's gain as its candle's label writes it: in full under 1,000, to one place of thousands under 10,000 with a
@@ -378,14 +414,7 @@
     var latest = entry.latest || row.name;
     if (NAME.test(latest)) side.appendChild(readmePreview(latest));
     if (summary && summary.groups && summary.groups.length) side.appendChild(domains(summary.groups));
-    var facts = make("dl", "fa");
-    side.appendChild(facts);
-    entry.facts.forEach(function (fact) {
-      var pair = make("div");
-      pair.appendChild(make("dt", "", fact[0]));
-      pair.appendChild(make("dd", fact[2], fact[1]));
-      facts.appendChild(pair);
-    });
+    side.appendChild(factsByTopic(entry.facts));
 
     {# The running 30 board days, oldest first: a day a board listed it carries its rank that day and links to that
        board; the others are quiet. The table above it says the same in words, so the strip is hidden from readers.
