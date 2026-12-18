@@ -1168,19 +1168,22 @@ worked example before the
 diagram, is lit in the markup with its figures, so the page is whole with
 scripts off, and the buttons show only with them on. The star bands under "Is
 its star band held today?" are the newest board's own, worded as its filter
-words them, and so is the band an example on the board falls in. Every other
-check and number is formula 3's, which
+words them, and so is the band an example on the board falls in. Every check
+and number from "Was it counted on the board day?" to "Did it gain a fork?",
+and the order of a board, is formula 3's, which
 `DESCRIBED_FORMULA` in `sitebuild/__init__.py` names, written into
 `how-it-works.html` by hand from RisingRepos's code, since a board day's file
 brings none of the formula's rules. So when RisingRepos raises the formula's
 version, the diagram is redrawn from that code and `DESCRIBED_FORMULA` raised
 in the same change (AGENTS.md, "How it works is written for one formula").
-Three checks are not the formula's, and change with no new version: who is
-followed, every repository at the star floor or above that is not archived,
-the held band, and, after it, a repository of a kind the site never lists,
-such as adult content, malware, or piracy, which RisingRepos leaves off a
-board while keeping its score. The first and the last were drawn when
-AndrewGodlewsky/RisingRepos#434 found the page saying otherwise. The
+The other three checks are written by hand from RisingRepos's code too, but
+are not the formula's, so RisingRepos changes them with no new version and
+the page's notice never shows for them: "Is it followed?", which its
+collection decides (every repository at the star floor or above that is not
+archived), the hold, and the exclusion, which its board decides (a rising
+repository of a kind the site never lists, left off while it keeps its score,
+AndrewGodlewsky/RisingRepos#417). A change to any of the three is redrawn by
+whoever hears of it (AndrewGodlewsky/RisingRepos#434). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, four questions are answered in plain

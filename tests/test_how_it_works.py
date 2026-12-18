@@ -83,16 +83,16 @@ ORDER = [
     ("answer", "no"),
     ("check", "Is it of a kind the site never lists?"),
     ("answer", "yes"),
-    ("off", "Not listed"),
+    ("off", "Excluded"),
     ("answer", "no"),
     ("finish", "On the board"),
 ]
-"""The diagram top to bottom, in the order formula 3 makes its checks (#428): each stage, each check and step, each way
-off the board, and the word on each branch. A check's way off is NO and its way on YES, but for the held band and the
-kind the site never lists, whose ways off are YES. The last check is RisingRepos's boards.py's, which leaves such a
-repository off after the held band (AndrewGodlewsky/RisingRepos#417, AndrewGodlewsky/RisingRepos#434). Formula 3
-needs no history before a repository's last three counts, sets no loss aside, and checks its new stars, its two steps,
-its score, and a fork gained."""
+"""The diagram top to bottom, in the order RisingRepos makes its checks: each stage, each check and step, each way off
+the board, and the word on each branch. A check's way off is NO and its way on YES, but for the hold and the exclusion,
+whose ways off are YES. The checks from the board day's count to the fork are formula 3's (#428), which needs no
+history before a repository's last three counts, sets no loss aside, and checks its new stars, its two steps, its
+score, and a fork gained. Who is followed is RisingRepos's collection's, and the hold and then the exclusion are its
+board's (AndrewGodlewsky/RisingRepos#417, AndrewGodlewsky/RisingRepos#434)."""
 
 PATHS = {
     "Breaks out": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held", "listed"],
@@ -309,16 +309,20 @@ class TheDiagram(BuildTest):
             "every repository with 200 stars or more, the star floor, that is not archived",
             "An archived repository is never on a board.",
             "Rising Repos lists no repository of adult or sexual content, malware, piracy, or the like.",
+            "or the site's owner excludes one, and the owner can let one back on.",
             "It keeps its score, and the rows below close up.",
-            "it lists every repository that rises and is not left off",
+            "it lists each rising repository that no hold or exclusion keeps off",
         ):
             with self.subTest(words):
                 self.assertIn(words, flow)
         (answer,) = [p for p in main.all("p") if p.text().startswith("Because it is growing at about its usual pace")]
-        for words in ("or it has fewer than 200 stars, or is archived", "a kind the site never lists"):
+        for words in (
+            "or it has fewer than 200 stars, or is archived",
+            "or it is excluded, as a kind the site never lists",
+        ):
             with self.subTest(words):
                 self.assertIn(words, answer.text())
-        for words in ("seen at 200", "lists every repository that rises,"):
+        for words in ("seen at 200", "every repository that rises"):
             with self.subTest(words):
                 self.assertNotIn(words, main.text())
 

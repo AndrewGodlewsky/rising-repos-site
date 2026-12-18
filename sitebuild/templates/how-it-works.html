@@ -1,17 +1,18 @@
 {% extends "page.html" %}
 {# How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, in the order
-   RisingRepos makes them (#214), for the formula `described` names (DESCRIBED_FORMULA). Every check and number in it
-   is that formula's, written here by hand from RisingRepos's src/risingrepos/scoring.py and src/risingrepos/boards.py,
-   since a board day's file brings the ranking and the star bands and none of the formula's rules. So when RisingRepos
-   raises the formula's version, this diagram has to be redrawn from that code, and DESCRIBED_FORMULA raised with it
-   (AGENTS.md, "How it works is written for one formula"). Until then the page says first that it does not describe the
-   newest board's formula, so that it is never taken for that formula's description. The star bands alone come from the
-   newest board's file, as its filter's do, since the site keeps no limits of its own. Some checks are not the formula's,
-   and a change to them raises no version, so no notice shows when they change: who is followed, which RisingRepos's
-   collection and scoring decide (no archived repository is counted or scored, AndrewGodlewsky/RisingRepos#61 and
-   AndrewGodlewsky/RisingRepos#347), the held band, and which rising repositories the site never lists, which boards.py
-   decides (AndrewGodlewsky/RisingRepos#417). AndrewGodlewsky/RisingRepos#434 found the first and the last out of date
-   here and drew them. #}
+   RisingRepos makes them (#214), for the formula `described` names (DESCRIBED_FORMULA). Every check and number from
+   "Was it counted on the board day?" to "Did it gain a fork?", and the order of a board, is that formula's, written here
+   by hand from RisingRepos's src/risingrepos/scoring.py and src/risingrepos/boards.py, since a board day's file brings
+   the ranking and the star bands and none of the formula's rules. So when RisingRepos raises the formula's version,
+   this diagram has to be redrawn from that code, and DESCRIBED_FORMULA raised with it (AGENTS.md, "How it works is
+   written for one formula"). Until then the page says first that it does not describe the newest board's formula, so
+   that it is never taken for that formula's description. The other three checks are written by hand from RisingRepos's
+   code too, but are not the formula's, so RisingRepos changes them with no new version and the notice never shows for
+   them: "Is it followed?", which its collection decides (no archived repository is counted or scored,
+   AndrewGodlewsky/RisingRepos#61, AndrewGodlewsky/RisingRepos#347), the hold, and the exclusion, which boards.py
+   decides (AndrewGodlewsky/RisingRepos#417). A change to any of them is redrawn here by whoever hears of it
+   (AndrewGodlewsky/RisingRepos#434). The star bands alone come from the newest board's file, as its filter's do, since
+   the site keeps no limits of its own. #}
 {% block title %}Rising Repos: how rising GitHub repositories are ranked{% endblock %}
 {% block description %}How a board is ranked: each repository's new stars over its last two or three days against its usual pace.{% endblock %}
 {% block band %}
@@ -152,11 +153,11 @@
 </div>
 <div class="spine lit" data-to="listed"><span class="answer">no</span></div>
 <div class="step check lit pass" data-step="listed">
-<div class="box"><p class="ask">Is it of a kind the site never lists?</p><p class="says">Rising Repos lists no repository of adult or sexual content, malware, piracy, or the like. A word in its name or description, a reading of its README, or the site's owner keeps one off, and the owner can let one back on.</p></div>
-<div class="way"><span class="branch"><span class="answer">yes</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Not listed</p><p class="off-says">It keeps its score, and the rows below close up.</p></div></div>
+<div class="box"><p class="ask">Is it of a kind the site never lists?</p><p class="says">Rising Repos lists no repository of adult or sexual content, malware, piracy, or the like. A word in its name or description, a reading of its README, or the site's owner excludes one, and the owner can let one back on.</p></div>
+<div class="way"><span class="branch"><span class="answer">yes</span></span><div class="off"><span class="stops">Stops here</span><p class="off-name">Excluded</p><p class="off-says">It keeps its score, and the rows below close up.</p></div></div>
 </div>
 <div class="spine lit" data-to="finish"><span class="answer">no</span></div>
-<div class="finish lit" data-step="finish"><p class="finish-name">On the board</p><p class="says">Ordered by pace for size, highest first: its recent pace ÷ its stars when its recent days begin, to the power 0.75, so that a small repository's gain counts for more than the same gain of a large one. Ties go by GitHub id. A board has no set length: it lists every repository that rises and is not left off, and is empty when there is none.</p></div>
+<div class="finish lit" data-step="finish"><p class="finish-name">On the board</p><p class="says">Ordered by pace for size, highest first: its recent pace ÷ its stars when its recent days begin, to the power 0.75, so that a small repository's gain counts for more than the same gain of a large one. Ties go by GitHub id. A board has no set length: it lists each rising repository that no hold or exclusion keeps off, and is empty when there is none.</p></div>
 <div class="key"><p class="key-title">Key</p><ul>
 <li><i class="k-check" aria-hidden="true"></i>A check</li>
 <li><i class="k-step" aria-hidden="true"></i>A step that works something out</li>
@@ -176,7 +177,7 @@
 <h2 id="trending">How is it different from GitHub's Trending list?</h2>
 <p>Each repository is measured against its own usual pace, and not against the others. A list of the most stars gained is mostly led by the largest repositories, which gain the most stars on an ordinary day. On a board, a repository of 52,000 stars that keeps gaining about 400 a day, as it always has, is not rising, and one of 4,200 stars that goes from 30 a day to 260 is. A board is then ordered by each repository's pace for its size, so a small repository breaking out can lead a board that a large, steady one is not on. The diagram above gives each check in order.</p>
 <h2 id="left-off">Why is a fast-growing repository not on the board?</h2>
-<p>Because it is growing at about its usual pace, however fast that is, and its score is under 3. Or one day brought nearly all of its gain; or it gained fewer than 20 new stars, or no fork; or it was not counted on enough of its last days; or it has fewer than 200 stars, or is archived, so it is not counted at all; or its star band is held back that day; or it is of a kind the site never lists, such as adult content, malware, or piracy. Each is a way off the board in the diagram.</p>
+<p>Because it is growing at about its usual pace, however fast that is, and its score is under 3. Or one day brought nearly all of its gain; or it gained fewer than 20 new stars, or no fork; or it was not counted on enough of its last days; or it has fewer than 200 stars, or is archived, so it is not counted at all; or its star band is held back that day; or it is excluded, as a kind the site never lists, such as adult content, malware, or piracy. Each is a way off the board in the diagram.</p>
 <h2 id="follow">How can I follow the boards?</h2>
 <p>The newest board is at <a href="/">the site's root</a>, every earlier board is in <a href="{{ days_address }}">History</a>, and <a href="{{ search_address }}">Search</a> finds any repository that has been on a board. The boards are also an Atom feed, at /feed.xml, and a visiting agent can read each board as text or as JSON, or search them all, as <a href="{{ agents_address }}">For agents</a> says.</p>
 {# The licence asks that a modified font keep IBM's notice and licence, and not use the reserved name:
