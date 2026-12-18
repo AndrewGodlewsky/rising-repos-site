@@ -105,8 +105,13 @@ class TheLinkToARow(BuildTest):
         shown = group.get_by_text(self.address(), exact=True)
         expect(shown).to_be_visible()
         self.assertTrue(shown.evaluate("(e) => getComputedStyle(e).fontFamily").startswith('"Rising Mono"'))
-        button = group.get_by_role("button", name="Copy link to this row").bounding_box()
-        self.assertGreaterEqual(shown.bounding_box()["y"], button["y"] + button["height"])
+        # Opening the row scrolls it into view, smoothly, so the button and the address are measured in one frame
+        # (#357): on GitHub's runner the page moved between two measurements.
+        button_bottom, address_top = group.evaluate(
+            "(group) => [group.querySelector('button').getBoundingClientRect().bottom,"
+            " group.querySelector('.row-link-address').getBoundingClientRect().top]"
+        )
+        self.assertGreaterEqual(address_top, button_bottom)
 
     def test_a_copy_says_copied_on_the_button_and_to_a_screen_reader_and_the_button_comes_back(self):
         page = self.open()
