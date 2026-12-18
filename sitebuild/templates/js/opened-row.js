@@ -164,6 +164,11 @@
         if (term === "Multiple" || term === "Pace for size") value.classList.add("num");
         if (fact[1] === "Not known") value.classList.add("unknown");
       });
+      {# The count's words are short, so that it fits its half of the line as the facts beside it do, and what it
+         covers is said once, under the list (AndrewGodlewsky/RisingRepos#432). #}
+      if (entries.some(function (fact) { return fact[0] === "Contributors"; })) {
+        group.appendChild(make("p", "drawing-note", "Contributors are the people who committed to the default branch, over all its history."));
+      }
     }
     add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
     add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth.concat(gains));

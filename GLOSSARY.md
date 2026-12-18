@@ -487,9 +487,10 @@ _Avoid_: author, maintainer
 How many people committed to a repository's default branch over all its
 history, as GitHub counted them on the board day, those it links to no account
 among them. Because the count covers the whole history, a fork counts the
-authors of the repository it came from too. An opened row gives the count with
-what it covers, or says GitHub did not count them, and never gives 0 in place
-of a count (AndrewGodlewsky/RisingRepos#426).
+authors of the repository it came from too. An opened row gives the count, as
+"14 people", with a note under its Repository facts that says what it covers
+(AndrewGodlewsky/RisingRepos#432), or says "Not counted", and never gives 0 in
+place of a count (AndrewGodlewsky/RisingRepos#426).
 _Avoid_: committers, maintainers, team
 
 **Owner-written text**:

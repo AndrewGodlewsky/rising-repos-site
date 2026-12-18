@@ -754,9 +754,11 @@ and under the rest on a phone:
 - **Repository** gives the language, the README language where the summary
   supplies it, the licence, whether an organisation or one person owns the
   repository and how many people committed to its default branch where the
-  board supplies them, with "Not counted by GitHub" for a count GitHub did not
-  give (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
-  and any earlier name.
+  board supplies them, with "Not counted" for a count GitHub did not give
+  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
+  any earlier name. The count is short, as "14 people", so that it fits its half
+  of a line, and a note under the topic's facts says what it covers
+  (AndrewGodlewsky/RisingRepos#432).
 
 The topics share the 15 px headings and small icons of the left column.
 Short facts sit two to a line, with 12 px terms above 13 px values. The
@@ -1570,9 +1572,9 @@ against the schema shipped with it before it writes a page:
   all its history, are optional to the pages the same way: a file whose rows
   lack them builds as before, and its opened rows show neither. A row whose two
   fields are both null was not read for them, and its opened row shows neither;
-  a row with an owner and no count says "Not counted by GitHub", never 0, and a
-  row with a count and no owner, whose owner GitHub gave as neither kind, shows
-  the count alone.
+  a row with an owner and no count says "Not counted", never 0, and a row with
+  a count and no owner, whose owner GitHub gave as neither kind, shows the count
+  alone.
 - `summaries/taxonomy.json` and `summaries/months/<YYYY-MM>/summaries.json`
   (AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#374,
   AndrewGodlewsky/RisingRepos#382) are optional when absent so older data

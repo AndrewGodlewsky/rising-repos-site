@@ -32,7 +32,6 @@ ABOUT = ("license", "created_at", "pushed_at")
 SPDX id, which the owner chose and the contract marks untrusted, when it was created, and when it was last pushed to.
 The opened row shows them from the history file, as text."""
 
-
 WINDOW = 14
 """How many board days the "Most often" order counts, its own board included: two weeks of boards."""
 
@@ -252,11 +251,13 @@ class History:
 
 def contributors_words(count: int | None) -> str:
     """How many people committed to the default branch of a row's repository, over all its history, as an opened
-    row words it: the count GitHub gave, with what it covers, or that GitHub gave none, which it does for a history it
-    finds too large to count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count."""
+    row words it: the count GitHub gave, or that GitHub gave none, which it does for a history it finds too large to
+    count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count. The words are short so
+    that the fact fits its half of the row's line as the facts beside it do, and the note the opened row sets under its
+    Repository facts says what the count covers (AndrewGodlewsky/RisingRepos#432)."""
     if count is None:
-        return "Not counted by GitHub"
-    return f"{count:,} {'person' if count == 1 else 'people'} who committed to the default branch"
+        return "Not counted"
+    return f"{count:,} {'person' if count == 1 else 'people'}"
 
 
 def facts(
