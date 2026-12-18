@@ -214,7 +214,8 @@ jobs:
           fi
           unexpected=$(find site -type f \
             ! -name '*.html' ! -name '*.json' ! -name '*.md' ! -name '*.tsv' \
-            ! -name '*.txt' ! -name '*.xml' ! -name '*.png' -print -quit)
+            ! -name '*.txt' ! -name '*.xml' ! -name '*.png' \
+            ! -path 'site/favicon.ico' ! -path 'site/favicon.svg' ! -path 'site/site.webmanifest' -print -quit)
           if [ -n "$unexpected" ]; then
             echo "::error::The build made an unexpected file: $unexpected. Only static files are uploaded."
             exit 1
@@ -227,8 +228,9 @@ jobs:
         # a request has to pass both. The build writes the page's own, so a
         # commit that reached main could write a looser one. This one is the
         # wall behind it, and allows only what a page uses today: its inline
-        # script and styles, its type and icon as data: addresses, and a fetch
-        # from the site's own address (#353). It lists no hash, because a hash
+        # script and styles, its type and images as data: addresses, and its
+        # own icons, manifest and data (#353, ADR 0013). A second policy stops
+        # code running when the SVG is opened directly. A hash
         # beside 'unsafe-inline' switches 'unsafe-inline' off (CSP Level 3,
         # 6.7.3.2): the page's own policy is what allows the one script, by its
         # hash. frame-ancestors is here because a <meta> policy cannot carry
@@ -236,11 +238,15 @@ jobs:
         run: |
           cat <<'EOF' > site/_headers
           /*
-            Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+            Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
             X-Frame-Options: DENY
             X-Content-Type-Options: nosniff
             Referrer-Policy: no-referrer
             Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+          /favicon.svg
+            Content-Security-Policy: default-src 'none'; sandbox
+          /site.webmanifest
+            Content-Type: application/manifest+json
           EOF
 
       - name: Write the IndexNow key

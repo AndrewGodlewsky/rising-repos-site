@@ -27,7 +27,7 @@ from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import Element, Page, build, read_json
-from test_build import LICENCE, history_file, strings, wrong_signs
+from test_build import ICONS, LICENCE, history_file, strings, wrong_signs
 from test_history import told
 from test_llms import TASK_LINKS
 from test_old_board import (
@@ -358,6 +358,7 @@ class EveryPublishedBoard(unittest.TestCase):
             README_CARD,
             NOT_FOUND,
             LICENCE,
+            *ICONS,
             "sitemap.xml",
             "robots.txt",
             "feed.xml",

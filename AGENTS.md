@@ -196,12 +196,13 @@ work reaches `main` through a pull request.
   gzipped size measured on Windows reads about 2% lower than the workflow's.
   A change that still cannot fit, once it has tried, asks the keeper, as
   docs/workflow/README.md, "The keeper", says, and moves no number itself.
-- **The page requests nothing.** Its styles, its one script, its icon, and its
-  type are inside it, and its Content-Security-Policy allows that script by
-  the hash of its text. A second script, an inline event handler, or a request
-  to another site is refused by the browser. The policy lets a board with rows
-  fetch from the site's own address, which the script uses for the board day's
-  `history.json` alone. A change that breaks this fails
+- **The page requests nothing from another site.** Its styles, its one script
+  and its type are inside it. The browser may fetch the icons and manifest
+  from this site (ADR 0013). The page's Content-Security-Policy allows the
+  script by the hash of its text. A second script, an inline event handler,
+  or a request to another site is refused by the browser. The policy lets
+  boards with rows, Search and the README card builder fetch their data from
+  the site's own address. A change that breaks this fails
   `tests/test_page_weight.py` or the policy's tests in
   `tests/test_old_board.py`.
 - **The type is a renamed cut of IBM Plex.** The licence reserves the name

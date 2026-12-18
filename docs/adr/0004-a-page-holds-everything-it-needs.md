@@ -10,7 +10,8 @@ handler, or a request to another site.
 
 ## Status
 
-Accepted. No single record holds it. Its reasons are written in three places:
+Accepted. [0013](0013-publish-the-sites-icons.md) replaces the part about
+keeping the icon inside each page. The original reasons are in three places.
 
 - No third-party code runs on a public site (RisingRepos's decision record
   0010).
@@ -38,4 +39,4 @@ Accepted. No single record holds it. Its reasons are written in three places:
 `tests/test_page_weight.py::PageWeight::test_no_page_carries_a_script_but_the_sites_own_and_each_page_forbids_every_other`,
 `tests/test_old_board.py::ThePolicy::test_the_policy_lets_the_script_run_by_the_hash_of_its_exact_text`,
 and
-`tests/test_old_board.py::ThePolicy::test_the_policy_is_otherwise_as_it_was_and_only_a_board_with_rows_may_fetch_from_its_own_address`.
+`tests/test_old_board.py::ThePolicy::test_each_page_allows_local_icons_and_only_pages_that_use_data_may_fetch_it`.

@@ -172,7 +172,7 @@ What every page holds to, each checked by a test in `tests/`:
   Each address is whole, on `https://risingrepos.com` (`SITE` in
   `sitebuild/__init__.py`), since a crawler reads it away from the page; the
   preview's pages name the live site's too. No browser fetches any of them:
-  a crawler fetches `og:image`, so the policy's `img-src data:` stands, and
+  a crawler fetches `og:image`, and
   the size test leaves a canonical link out of what a page fetches. The
   image is drawn at build time by `sitebuild/share.py`, with Pillow, in the
   site's own faces, as the design note's "The share image" says. The tags
@@ -217,33 +217,34 @@ What every page holds to, each checked by a test in `tests/`:
   row shows before it is opened, and no control shows that would do nothing:
   a row, whose opened view the script draws, offers nothing to open (#487).
 - **Nothing from another site.** The page requests nothing from another
-  address. Its type is inside it: the four faces are `data:` addresses in its
-  stylesheet, so no font file is fetched or published. Its styles, its script,
-  and its icon are in the page too. The script stores two things in the
-  browser, the reader's choice of theme, under `theme` in `localStorage`, and
-  on a board the reader's choice of the cards, under `layout`, which holds only
-  the word `cards` (#227), and sends nothing anywhere.
+  site. Its type is inside it. The four faces are `data:` addresses in its
+  stylesheet, so no font file is fetched or published. Its styles and script
+  are in the page too. Its icons and manifest are on this site
+  ([0013](docs/adr/0013-publish-the-sites-icons.md)). The script stores the
+  reader's choice of theme under `theme` in `localStorage` and, on a board,
+  the choice of cards under `layout`, which holds only the word `cards`
+  (#227). Both choices stay in the browser.
 - **Its size.** A page, with its styles, its script, and its type, stays within
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 18 December 2026, without
-  `--noindex`, on `site-data/`, with #490, the root
-  is 196,745 bytes, the heaviest board day 203,058 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 414,694 bytes, History 97,260,
+  `--noindex`, on `site-data/`, with #491, the root
+  is 199,072 bytes, the heaviest board day 205,385 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,260,
   Baseline 141,366, Languages 65,441, Search 99,289, How it works 72,234,
   For agents 56,095, the README card builder 58,491, the heaviest month's
   page, October 2026's, 80,633
-  (#320), and the not-found page 50,481. The root's script is 54,695 bytes,
+  (#320), and the not-found page 50,481. The root's script is 56,451 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,162,920.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 489,204 bytes, 60,796 under the limit. The size
+  hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 225,505
-  bytes, reads about 20,000 less than the test's, 245,246, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 227,832
+  bytes, reads about 20,000 less than the test's, 247,573, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -279,9 +280,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 18 December
-  2026, with #490, it came to 63,884 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 91,116 under the budget, and the real root
-  came to 65,434 bytes.
+  2026, with #491, it came to 64,316 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 90,684 under the budget, and the real root
+  came to 65,856 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -427,6 +428,16 @@ back to the browser's own setting clears the kept choice, so the site follows
 the browser again, with no third state on the switch. The theme's script runs
 in the `<head>`, so a kept choice applies before the page is first drawn.
 Without the script the switch is not shown and the site follows the browser.
+
+**The site's icon.** The rising arrow from the bar is green on a dark square.
+`sitebuild/icons.py` draws it from one outline. Every page names the same
+`/favicon.ico` (16, 32 and 48 px), `/favicon-96x96.png` and `/favicon.svg`,
+so a search engine can fetch the mark and a browser can pick its size.
+The web app manifest at `/site.webmanifest` names 192 and 512 px PNGs.
+Its extra 512 px copy for Android and the 180 px `/apple-touch-icon.png`
+leave room for a phone to crop the square to a circle.
+The size test counts all the icon files linked from the page and the
+manifest, even though a browser can choose among them.
 
 **The site's bar.** On every page: the mark and "Rising Repos", which links to
 the newest board; History, Baseline, Languages, Search, and How it works, the one the page is
@@ -717,6 +728,20 @@ a row fetches the board day's lean `history.json` once, and where the row's
 `br` pair names a summary bucket, fetches `/summaries/<hex>.json` once per
 bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
 
+- Its own link heads it, in a group named "Link to this row" (#491): a
+  button "Copy link to this row", a button "Share…" where the browser has a
+  share sheet (`navigator.share`), and under them the address they give, at
+  12 px in Rising Mono and `--text-2`, broken anywhere so that it stays whole
+  on a phone. The buttons take the README card's shape, 36 px high, a 1 px
+  edge in `--line-strong`, 8 px corners, and 500 at 13 px in `--text` on
+  `--surface`, without its fill, so that the card keeps the one filled
+  button of the opened row, as the owner asked on the issue. A copy reads
+  "Copied" on its button for two seconds, at the width the button had, and
+  a status a screen reader hears says it too. Where the browser refuses the
+  copy, the address is selected and a line under it says "Copy the selected
+  link." On a phone it is the first part of the opened row, above the
+  summary; from 768 px up it heads the left column, level with the README
+  card at the head of the right.
 - The summary's `what_it_is` stands beside a 3 px rule in `--accent`, at
   15 px in `--text-2`. The first sentence stands out at 500 in `--text`.
   The summary has no heading and leaves the headline to the closed row.
@@ -916,6 +941,17 @@ and then opened that board and no row (#490). The script takes the board day's
 address from the build, as the folder of the board's `history.json`, and once
 no row is open the address is the root's again, with the rest of the view
 kept. A board day's own page writes its own address, as it always did.
+
+So that a reader need not find that address in the bar, an opened row begins
+with "Copy link to this row", and "Share…" where the browser has a share
+sheet, over the address they give (#491). It is the board day's own address
+on the live site,
+`https://risingrepos.com/days/<board day>/?open=<owner>/<name>`, on the root
+as on the board day's page, made as the bar's is, from the folder of the
+board's `history.json` and the row's own name, and never read from the bar.
+The share sheet is given the repository's name as its title. The README card
+in the same opened row keeps its own controls, which copy the card's Markdown
+and lead to the chooser.
 
 The move follows the pair of figures in Board history, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
@@ -1719,8 +1755,11 @@ Its Content-Security-Policy is a wall behind each page's own (#353). A browser
 holds a page to both at once, and a request has to pass each. The page's own
 policy, which the build writes, allows the page's one script by the hash of
 its text. The header's allows what a page uses and nothing more: inline script
-and styles, images and type as `data:` addresses, and a fetch from the site's
-own address. So if a commit that reached `main` loosened a page's own policy,
+and styles, images and type as `data:` addresses, and images, the manifest
+and data from the site's own address. The upload check admits ICO, SVG and
+web manifest files only as `/favicon.ico`, `/favicon.svg` and
+`/site.webmanifest`. A second policy on the SVG forbids scripts even when
+opened directly. So if a commit that reached `main` loosened a page's policy,
 a script on that page still could not load another script, send anything to
 another site, show an image from one, or post a form. It could still send the
 reader to another address. The header lists no hash, because a hash beside
