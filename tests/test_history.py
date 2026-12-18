@@ -6,29 +6,27 @@ goes by name: a repository whose name, in any case, was on no earlier board is n
 new name and still lists the boards it was on before. The site computes no score and no rank: it compares lists, and
 words each figure as the page's own cells word it."""
 
+import re
+import shutil
 import unittest
 
-from helpers import FORMULA_2, BuildTest, read_json, write_json
+from helpers import BuildTest, read_json, write_json
 
 from sitebuild import (
     BOARD,
     HISTORY_WINDOW,
-    MINUS,
     History,
     biggest_day,
     board_day_page,
     day_name,
     figure,
-    formula_2,
     formula_3,
     gain_class,
     history_file,
     licence_label,
     month_words,
     per_day,
-    rounded,
     short_date,
-    times,
 )
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -50,12 +48,6 @@ class Boards(BuildTest):
     def new_marks(self, page) -> list[str]:
         """The repositories the board marks New, by name."""
         return [row.all("a")[0].text() for row in page.rows() if any("new" in mark.classes() for mark in row.all("b"))]
-
-
-def formula_2_rows() -> list[dict]:
-    """The rows of the example's newest board as formula 2 ranked it, which a board day of site-data/ still holds
-    until every board day is published again with formula 3 (#428)."""
-    return read_json(FORMULA_2)["rows"]
 
 
 def told(entry: dict) -> dict[str, str]:
@@ -99,92 +91,122 @@ class TheHistoryFile(Boards):
                 )
                 self.assertNotIn("Listed before as", told(entry))
 
-    def test_each_row_gives_its_facts_its_sum_and_the_words_and_numbers_of_its_drawings_from_the_file(self):
+    def test_each_row_gives_its_facts_and_its_stars_from_the_file(self):
         """The script places what the file words and writes no figure of its own, so an opened row says what the
-        board says, in its words. `pace` is what a formula 3 row's drawing is drawn from: its usual pace a day and its
-        stars above its own trend, each to two places, and its recent days, and the file names formula 3, so that the
-        script draws it as formula 3's. Its facts give its pace for size and the forks it gained after its multiple
-        (#428)."""
+        board says, in its words. Its facts give its pace for size and the forks it gained after its multiple (#428),
+        and its stars are the 31 counts its candles are drawn from (#487)."""
         self.build_pages()
-        self.assertEqual(self.history()["formula"], 3)
         rows, entries = self.newest_rows(), self.history()["rows"]
         self.assertEqual(
             entries[0]["facts"],
             [
-                ["Multiple", "74\N{MULTIPLICATION SIGN}"],
+                ["Multiple", "74×"],
                 ["Pace for size", "0.551"],
                 ["Forks gained", "6 in 2 days"],
                 ["Gained in 7 days", "+97"],
                 ["Gained in 30 days", "Not known"],
                 ["Language", "TypeScript"],
                 ["Licence", "MIT"],
-                ["Star band", "200\N{EN DASH}1k"],
+                ["Star band", "200–1k"],
+                ["Owner", "An organisation"],
+                ["Contributors", "14 people who committed to the default branch"],
                 ["Created", "18 Oct 2026"],
                 ["Last pushed", "9 Nov 2026"],
                 ["First on a board", "This board"],
                 ["On the last 2 boards", "1 of 2"],
-                ["Best rank in them", "1"],
-            ],
-        )
-        self.assertEqual(
-            entries[0]["said"],
-            [
-                "+95 above its own trend",
-                "At its usual pace: +1.3",
-                "Usual pace, 0.65 a day",
-                "Its usual pace is 0.65 stars a day. Over its last 2 days it gained 96 new stars, where that pace would"
-                " have given 1.3: 95 above its own trend.",
-                "Its stars, day by day, where a gap is a day with no count. The dashed line is its usual pace over its"
-                " last 2 days, carried on from its count where they start.",
-                "16 days before",
-                "The last 2 days",
+                ["Best board rank", "1"],
             ],
         )
         for row, entry in zip(rows, entries, strict=True):
             with self.subTest(row["full_name"]):
-                self.assertEqual(
-                    entry["pace"],
-                    [float(rounded(row["divided_by"], 2)), float(rounded(row["excess"], 2)), row["recent_days"]],
-                )
-                self.assertEqual(entry["sum"], formula_3.why(row)["detail"])
                 self.assertEqual(entry["stars"], row["star_history"])
                 self.assertEqual(len(entry["stars"]), 31)
                 self.assertEqual(told(entry)["Multiple"], formula_3.growth(row)["multiple"])
                 self.assertEqual(told(entry)["Pace for size"], figure(row["pace_for_size"], 3))
                 self.assertEqual(told(entry)["Forks gained"], f"{row['recent_forks']} in {row['recent_days']} days")
                 self.assertEqual(told(entry)["Licence"], licence_label(row["license"]))
-                self.assertIn(f"Usual pace, {figure(row['divided_by'], 2)} a day", entry["said"])
-        # Under formula 3 every row's stars above its own trend are what its drawing labels its gain with.
-        self.assertTrue(all(entry["said"][0].endswith("above its own trend") for entry in entries))
+                self.assertFalse({"sum", "pace", "said"} & set(entry))
+        self.assertNotIn("formula", self.history())
 
-    def test_a_formula_3_rows_drawing_starts_from_where_its_recent_days_start_or_from_a_higher_count_before(self):
-        """Its dashed line ends as far under the board day's count as its stars above its own trend, so it starts from
-        its count where its recent days start, or, where its count had stood higher in the 14 days before them, from
-        that high, which the note says. A row read over three days runs over 17 days (#428)."""
+    def test_an_opened_row_says_who_owns_it_and_how_many_contributed_and_nothing_where_neither_was_read(self):
+        """AndrewGodlewsky/RisingRepos#426: an opened row says whether an organisation or one person owns its
+        repository, and how many people committed to its default branch, saying what the count covers. A row read with
+        no count says GitHub did not count it, never 0, and a row the file gives no reading of says neither."""
         self.build_pages()
-        entries = self.history()["rows"]
-        notes = [entry["said"][4].rsplit("carried on from ", 1)[1] for entry in entries]
-        high = "its highest count in the 14 days before them, since only the stars above it are new."
-        start = "its count where they start."
-        self.assertEqual(notes, [start, start, start, high, high])
-        self.assertEqual([entry["said"][5:] for entry in entries][3], ["17 days before", "The last 3 days"])
+        rows, entries = self.newest_rows(), self.history()["rows"]
+        by_name = {row["full_name"]: told(entry) for row, entry in zip(rows, entries, strict=True)}
+        uncounted = by_name["rising-repos-example/no-description"]
+        self.assertEqual((uncounted["Owner"], uncounted["Contributors"]), ("One person", "Not counted by GitHub"))
+        unread = by_name["octocat/Hello-World"]
+        self.assertFalse({"Owner", "Contributors"} & set(unread))
 
-    def test_the_rows_own_pace_cell_and_its_opened_table_write_its_paces_alike(self):
-        """The closed row's own-pace cell, which a screen reader reads, gives the usual pace as the drawing does and the
-        recent pace as the table of days and the growth column write stars a day, whole from 10."""
+    def test_a_row_with_a_count_and_no_owner_shows_the_count_alone_with_its_thousands_parted(self):
+        """AndrewGodlewsky/RisingRepos#426: GitHub can give an owner of neither kind, whose row carries a count and no
+        owner. The count is still a reading, so the row shows it, with its thousands parted (P6), and says nothing of
+        an owner it was not given."""
+        board = read_json(self.board_file())
+        board["rows"][0] |= {"owned_by_organisation": None, "contributors": 3345}
+        write_json(self.board_file(), board)
+        self.build_pages()
+        first = told(self.history()["rows"][0])
+        self.assertNotIn("Owner", first)
+        self.assertEqual(first["Contributors"], "3,345 people who committed to the default branch")
+
+    def test_a_row_whose_summary_gives_its_readmes_language_shows_it_after_its_language(self):
+        """#487: the language its README is written in follows the language it is written in, where its summary gives
+        it, and a row whose summary does not give it has no such fact."""
+        shard_path = self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+        shard = read_json(shard_path)
         rows = self.newest_rows()
-        page = self.build_pages()[BOARD]
-        cells = [[cell for cell in row.all("td") if "pc" in cell.classes()][0].text() for row in page.rows()]
+        ids = {row["github_id"] for row in rows}
+        given, other = [item for item in shard["summaries"] if item["github_id"] in ids][:2]
+        given["readme_language"] = "English"
+        write_json(shard_path, shard)
+        self.build_pages()
+        by_id = dict(zip((row["github_id"] for row in rows), self.history()["rows"], strict=True))
+        terms = [fact[0] for fact in by_id[given["github_id"]]["facts"]]
+        self.assertEqual(terms[terms.index("Language") + 1], "README language")
+        self.assertEqual(told(by_id[given["github_id"]])["README language"], "English")
+        self.assertNotIn("README language", told(by_id[other["github_id"]]))
+
+    def test_the_file_names_each_of_the_31_days_of_a_rows_stars_for_its_candles(self):
+        """#487: an opened row's candles give, for a day a reader points at, its date, so the file names the 31 days
+        its stars are counted on, oldest first, ending on the board day, once for every row."""
+        self.build_pages()
+        spans = self.history()["spans"]
+        self.assertEqual(len(spans), 31)
+        self.assertEqual((spans[0], spans[-2], spans[-1]), ("Sat 10 Oct", "Sun 8 Nov", "Mon 9 Nov"))
+
+    def test_the_agent_copys_pace_and_the_opened_table_write_a_rows_paces_alike(self):
+        """The agent copy gives a row's recent pace as the table of days and the growth column write stars a day, whole
+        from 10. The row's own cell wrote them so too, until its stars over 30 days took its place (#477), and its
+        opened drawing wrote its usual pace so, until the redesign took the drawing out (#487)."""
+        rows = self.newest_rows()
+        self.build_pages()
+        copy = read_json(self.out / board_day_page(NEWEST).replace("index.html", "board.json"))
         entries = self.history()["rows"]
         self.assertEqual(
-            cells,
+            [row["pace"] for row in copy["rows"]],
             [f"Usual {figure(row['divided_by'], 2)} a day, then {per_day(row).lstrip('+')} a day" for row in rows],
         )
-        self.assertEqual(
-            [entry["said"][2] for entry in entries],
-            [f"Usual pace, {figure(row['divided_by'], 2)} a day" for row in rows],
-        )
         self.assertEqual([entry["on"][-1][3] for entry in entries], [per_day(row) for row in rows])
+
+    def test_a_rows_line_and_its_opened_line_give_its_first_and_last_counts_and_its_gain_alike(self):
+        """STANDARDS.md P20 (#477): a row's line of its stars over 30 days and its opened row's line of the same counts
+        write its first and last counts one way, and what the row shows it gained over the days drawn is, for a row
+        counted all 30 days, its opened row's "Gained in 30 days"."""
+        rows = self.newest_rows()
+        page = self.build_pages()[BOARD]
+        cells = [[cell for cell in row.all("td") if "mo" in cell.classes()][0] for row in page.rows()]
+        entries = self.history()["rows"]
+        self.assertTrue(any(row["star_history"][0] is not None for row in rows))
+        for row, cell, entry in zip(rows, cells, entries, strict=True):
+            with self.subTest(row["full_name"]):
+                (said,) = [span.text() for span in cell.all("span") if "sr" in span.classes()]
+                ends = re.fullmatch(r"From ([\d,]+) to ([\d,]+) stars over \d+ days?", said).groups()
+                self.assertEqual(ends, tuple(label.split(": ")[1] for label in entry["month"][:2]))
+                if row["star_history"][0] is not None:
+                    self.assertEqual(cell.all("p")[0].text(), told(entry)["Gained in 30 days"] + " in 30 days")
 
     def test_noassertion_licence_is_plain_prose_and_missing_language_uses_sentence_case(self):
         """#239: NOASSERTION becomes plain prose and missing Language matches sentence-case fallbacks."""
@@ -200,56 +222,6 @@ class TheHistoryFile(Boards):
         self.assertEqual(told(entries[0])["Licence"], "Other (not identified)")
         self.assertEqual(told(entries[1])["Licence"], "None given")
         self.assertEqual(told(entries[2])["Licence"], "MIT")
-
-    def test_a_falling_pace_is_written_with_the_true_minus_and_its_own_pace_takes_no_plus(self):
-        """AndrewGodlewsky/RisingRepos#199: every figure below 0 takes the true minus. Only formula 2 gave a falling
-        baseline, which formula 3 takes as 0, so a formula 2 row holds it (#428)."""
-        (row,) = [row for row in formula_2_rows() if row["baseline"] < 0]
-        pace, said = formula_2.drawing_words(row)
-        usual, own = figure(-pace[0], 2), times(-pace[2] * pace[0])
-        self.assertEqual(said[1:3], [f"At its own pace: {MINUS}{own}", f"Usual pace, {MINUS}{usual} a day"])
-        self.assertIn(f"its usual pace was {MINUS}{usual} stars a day", said[3])
-        self.assertTrue(said[3].endswith(f"would have given {MINUS}{own}."), said[3])
-        _, said = formula_2.drawing_words({**row, "recent_stars": -13})
-        self.assertEqual(said[0], f"{MINUS}13 in {row['recent_days']} days")
-        self.assertIn(f"it gained {MINUS}13,", said[3])
-
-    def test_a_one_day_row_whose_day_before_was_set_aside_words_that_loss_for_its_drawings_note(self):
-        """#267: the ranking set aside the day before the board day, which lost 563 stars, and kept the board day's
-        216, as it did for deeplethe/sandstorm on the board of 27 November 2026. The drawing's note names that loss,
-        worded by the build as every figure is, so a loss of 1,938, as Orkas-AI/Orkas's that day, parts its
-        thousands."""
-        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
-        for before, kept, loss in ((6111, 216, "563"), (20000, 332, "1,938")):
-            fell = before - int(loss.replace(",", ""))
-            counts = [*row["star_history"][:28], before, fell, fell + kept]
-            with self.subTest(loss=loss):
-                said = formula_2.drawing_words({**row, "baseline": 1.42, "recent_stars": kept, "star_history": counts})[
-                    1
-                ]
-                self.assertEqual(
-                    said[4:],
-                    [f"The loss of {loss} the day before was set aside as bad data, so the line runs flat across it."],
-                )
-
-    def test_a_day_with_no_count_adds_nothing_to_the_change(self):
-        """#329: the data contract lets a count of `star_history` be empty, as for a day RisingRepos missed. A one-day
-        row with no count on the day before the board day, or on the day before that, gives no step to tell which day
-        was set aside, so its drawing is worded as it was, with no clause, and the build does not fail."""
-        (row,) = [row for row in formula_2_rows() if row["recent_days"] == 1]
-        for empty in (28, 29):
-            counts = list(row["star_history"])
-            counts[empty] = None
-            with self.subTest(empty=empty):
-                self.assertEqual(len(formula_2.drawing_words({**row, "star_history": counts})[1]), 4)
-
-    def test_a_two_day_row_and_a_one_day_row_whose_loss_was_on_the_board_day_add_no_clause(self):
-        """#267: only a row whose ranking set aside the day before the board day names a loss under its drawing. The
-        formula 2 example's one-day row lost its stars on the board day, and kept the day before, so it and every
-        two-day row give the four words of a drawing as they did."""
-        for row in formula_2_rows():
-            with self.subTest(row["full_name"], days=row["recent_days"]):
-                self.assertEqual(len(formula_2.drawing_words(row)[1]), 4)
 
     def test_a_row_gives_the_words_of_its_line_of_stars_over_a_month_and_none_without_two_counts(self):
         counts = [None] * 10 + [380, 381] + [None] + list(range(382, 400))
@@ -634,6 +606,93 @@ class TheBiggestDay(unittest.TestCase):
             biggest_day({"star_history": counts, "gained_1_day": None}, "2026-12-02"),
             [3, "+355 on 5 Nov, its biggest day", sentence],
         )
+
+
+class TheActivity(Boards):
+    """AndrewGodlewsky/RisingRepos#405: an opened row's activity calendar of its last 30 days, which the build
+    carries in history.json so that the board page itself carries none of it."""
+
+    def test_a_row_carries_its_five_arrays_in_order(self):
+        self.build_pages()
+        read = self.newest_rows()[0]["activity"]
+        names = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
+        self.assertEqual(self.history()["rows"][0]["act"], [read[name] for name in names])
+
+    def test_a_row_whose_activity_is_null_carries_null(self):
+        self.build_pages()
+        nulls = [n for n, row in enumerate(self.newest_rows()) if row["activity"] is None]
+        self.assertTrue(nulls)
+        for n in nulls:
+            self.assertIn("act", self.history()["rows"][n])
+            self.assertIsNone(self.history()["rows"][n]["act"])
+            self.assertNotIn("act_said", self.history()["rows"][n])
+
+    def test_each_day_is_worded_by_the_build_with_every_count_github_gave_and_its_thousands_parted(self):
+        """P6 and P12: the build words each day, with each count's thousands parted by a comma and its name for one or
+        for more than one, and leaves out a measure GitHub gave no counts for."""
+        board = read_json(self.board_file())
+        board["rows"][0]["activity"]["commits"][2] = 2144
+        write_json(self.board_file(), board)
+        self.build_pages()
+        rows = self.history()["rows"]
+        self.assertEqual(len(rows[0]["act_said"]), 30)
+        self.assertEqual(
+            rows[0]["act_said"][:3],
+            [
+                "Sat 10 Oct: 0 commits, 0 pull requests merged, 1 issue opened, 0 issues closed",
+                "Sun 11 Oct: 1 commit, 0 pull requests merged, 0 issues opened, 0 issues closed",
+                "Mon 12 Oct: 2,144 commits, 2 pull requests merged, 3 issues opened, 1 issue closed",
+            ],
+        )
+        self.assertEqual(rows[1]["act_said"][0], "Sat 10 Oct: 0 commits, 0 pull requests merged")  # issues turned off
+
+    def test_a_row_with_no_count_of_any_measure_is_not_worded(self):
+        board = read_json(self.board_file())
+        board["rows"][1]["activity"] = {name: [None] * 30 for name in board["rows"][1]["activity"]}
+        write_json(self.board_file(), board)
+        self.build_pages()
+        entry = self.history()["rows"][1]
+        self.assertEqual(entry["act"], [[None] * 30] * 5)
+        self.assertNotIn("act_said", entry)
+
+    def test_the_words_come_with_a_board_whose_rows_carry_activity_and_not_with_one_whose_rows_do_not(self):
+        """A board day published before RisingRepos read activity has no `activity` on its rows: the site reads
+        it, and its history.json gives no row an `act` and the board no words, so that no activity calendar is drawn."""
+        self.build_pages()
+        self.assertIn("activity", self.history())
+        shutil.rmtree(self.out)
+        self.drop_row_fields("activity")
+        self.build_pages()
+        history = self.history()
+        self.assertNotIn("activity", history)
+        self.assertFalse([entry for entry in history["rows"] if "act" in entry])
+
+    def test_a_board_on_which_no_row_was_read_carries_only_the_words_its_rows_say(self):
+        """P4: a board day published again with `activity` null on every row, as each before the stage ran was,
+        carries the activity calendar's title and its note alone, which is all its opened rows draw."""
+        board = read_json(self.board_file())
+        for row in board["rows"]:
+            row["activity"] = None
+        write_json(self.board_file(), board)
+        self.build_pages()
+        self.assertEqual(sorted(self.history()["activity"]), ["none", "title"])
+
+    def test_the_words_name_the_windows_utc_days_from_its_first_weekday_and_each_view(self):
+        self.build_pages()
+        words = self.history()["activity"]
+        self.assertEqual(words["first"], 5)  # 10 Oct 2026, the first of the 30 days before 9 Nov, is a Saturday
+        self.assertEqual(words["weekdays"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        self.assertEqual(words["labels"], ["All activity", "Commits", "PRs merged", "Issues opened", "Issues closed"])
+        self.assertEqual(words["views"], ["Shade", "Count"])
+        self.assertEqual(len(words["nothing"]), 5)
+
+    def test_the_words_hold_no_key_to_the_shades_which_the_owner_took_out(self):
+        """#487: the owner took the sentences under the days out, what a shade means and that the days are UTC days,
+        since a reader sees what the shades mean, so the file carries neither."""
+        self.build_pages()
+        words = self.history()["activity"]
+        self.assertNotIn("legends", words)
+        self.assertNotIn("key", words)
 
 
 if __name__ == "__main__":

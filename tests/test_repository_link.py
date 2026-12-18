@@ -18,8 +18,11 @@ import contextlib
 import unittest
 
 from helpers import BuildTest, read_json
+from repository_mark import MARKED, UNDER
+from test_months import MonthTest
+from test_progressive_board import make_rows
 
-from sitebuild import BOARD
+from sitebuild import BOARD, INITIAL_ROWS
 from sitebuild.fonts.characters import CHARACTERS
 from sitework.layout import chrome, published, served
 
@@ -31,12 +34,6 @@ TITLE = "Opens on GitHub"
 
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
-
-MARKED = (
-    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
-)
-"""Run on a repository's link: the part of it that the stylesheet draws the mark after, which follows the name's last
-letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
 
 MARK = f"""(link) => {{
   const after = getComputedStyle(({MARKED})(link), "::after");
@@ -54,18 +51,6 @@ MARK = f"""(link) => {{
 }}"""
 """Run on a row's link: what the stylesheet draws after the name and how, in what type, the link's own colour and
 type, and the link's text as a reader sees it."""
-
-UNDER = """(link) => {
-  const lines = [...link.getClientRects()].filter((box) => box.width > 0);
-  const text = document.createRange();
-  text.selectNodeContents(link);
-  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
-  return lines.at(-1).top - letters.at(-1).top;
-}"""
-"""Run on a repository's link: how far the link's last line lies below the line of its last letters, in pixels. The
-link's own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters
-alone, so a mark that begins a line of its own leaves the first a line below the second, and a mark on the line of
-the last letters leaves them level."""
 
 ACROSS = """(link) => {
   const lines = [...link.getClientRects()].filter((box) => box.width > 0);
@@ -115,6 +100,21 @@ def drawn(content: str) -> str:
     """The characters a computed `content` draws: what is inside its first pair of quotes. What follows a slash is
     the text a screen reader is given in their place."""
     return content.split('"')[1] if content.count('"') >= 2 else ""
+
+
+class TheReferrer(MonthTest):
+    def test_only_github_repository_links_on_every_built_page_share_the_origin(self):
+        """Include a completed month and a board long enough to have a continuation page (RisingRepos#424)."""
+        self.october()
+        self.write_board({**read_json(self.board_file()), "rows": make_rows(INITIAL_ROWS + 1)})
+        for path, page in self.build_pages().items():
+            with self.subTest(path=path):
+                for link in page.all("a"):
+                    if link.attrs.get("href", "").startswith(GITHUB):
+                        self.assertEqual(link.attrs.get("referrerpolicy"), "strict-origin")
+                        self.assertNotIn("noreferrer", link.attrs.get("rel", "").split())
+                    else:
+                        self.assertNotIn("referrerpolicy", link.attrs)
 
 
 class LinkTest(BuildTest):

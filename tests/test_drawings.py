@@ -1,9 +1,9 @@
 """The two drawings: that a mark is where its figures say (#50).
 
 `pace_chart` places every row of a board on Baseline's chart, by its usual pace across and its recent pace up,
-and `own_pace` draws one row's two paces as levels. The tests of a built page see that each drawing is there and
-what it says. The mutation report on `sitebuild/` (#47) changed where a mark is put 247 ways that no test
-noticed, the name of a guide among them.
+and `stars_line` draws one row's stars over the last 30 days as a line (#477). The tests of a built page see that
+each drawing is there and what it says. The mutation report on `sitebuild/` (#47) changed where a mark is put 247
+ways that no test noticed, the name of a guide among them.
 
 A test of each coordinate would take its value from a run of the code. These hold what a reader could lose: a
 dot at the tick of its pace, a row on the guide of its multiple, rows that sit close under one label, a higher
@@ -14,10 +14,10 @@ drawing's room or its size leaves them standing, and a mark put in the wrong pla
 import math
 import re
 import unittest
-from types import ModuleType
 
-from sitebuild import PACE_SCALE, TOP, formula_2, formula_3, own_pace, pace_chart
+from sitebuild import TOP, formula_2, formula_3, pace_chart, stars_line
 from sitebuild.charts import GLYPH, PHONE_PLOT
+from sitebuild.formatting import MINUS, STARS_BOX
 
 DOT = re.compile(r"M([\d.-]+) ([\d.-]+)h0")
 """A dot in one of the chart's two paths: how far across it is and how far down, in hundredths of the plot."""
@@ -43,15 +43,42 @@ def dots(drawn: dict) -> list[tuple[float, float]]:
     return [(float(across), float(down)) for across, down in DOT.findall(drawn["lead"] + drawn["rest"])]
 
 
-def levels(row: dict, formula: ModuleType = formula_2) -> dict[str, float]:
-    """The levels of a row's own pace, by their names in its style, as a board ranked by `formula` draws them."""
-    return {name: float(value) for name, value in re.findall(r"--(\w):([\d.]+)", own_pace(row, formula)["style"])}
+PATH = re.compile(r"[MmLlHhVvZz]|-?[\d.]+")
+"""A command of a path, or one of its numbers."""
 
 
-def pace(usual: float, recent: float, days: int = 2) -> dict:
-    """A formula 2 row whose usual pace and recent pace are these, over `days` recent days: its usual pace was its
-    baseline."""
-    return {"baseline": usual, "recent_stars": recent * days, "recent_days": days}
+def runs(d: str) -> list[list[tuple[float, float]]]:
+    """Each stretch of the path `d`, as its points in the box's own units, across and down, from the commands the
+    stars' line and its fill are written in: a move begins a stretch, a pair after a move or a line is a line to it,
+    and a lowercase command is from the point before, but for a path's first move, which is from the box's corner."""
+    stretches: list[list[tuple[float, float]]] = []
+    tokens = PATH.findall(d)
+    x = y = 0.0
+    command, at, start = "", 0, (0.0, 0.0)
+    while at < len(tokens):
+        token = tokens[at]
+        if token.isalpha():
+            command, at = token, at + 1
+            if command in "Zz":
+                x, y = start
+            continue
+        if command in "Hh":
+            x = float(token) + (x if command == "h" else 0)
+            at += 1
+        elif command in "Vv":
+            y = float(token) + (y if command == "v" else 0)
+            at += 1
+        else:
+            dx, dy = float(token), float(tokens[at + 1])
+            relative = command.islower() and not (command == "m" and not stretches)
+            x, y = (x + dx, y + dy) if relative else (dx, dy)
+            at += 2
+            if command in "Mm":
+                stretches.append([])
+                start = (x, y)
+                command = "l" if command == "m" else "L"
+        stretches[-1].append((x, y))
+    return stretches
 
 
 class BaselinesChart(unittest.TestCase):
@@ -160,55 +187,94 @@ class BaselinesChart(unittest.TestCase):
         self.assertLess(dots(drawn)[0][0], across["1"], "the slowest dot is not left of 1")
 
 
-class ARowsOwnPace(unittest.TestCase):
-    def test_a_recent_pace_above_the_usual_is_drawn_higher_and_one_below_it_lower(self):
-        above, level, below = levels(pace(10, 80)), levels(pace(10, 10)), levels(pace(10, 2))
-        self.assertLess(above["r"], above["u"])
-        self.assertEqual(level["r"], level["u"])
-        self.assertGreater(below["r"], below["u"])
-        # The usual pace is the same in all three, and so is its level.
-        self.assertEqual({above["u"], level["u"], below["u"]}, {level["u"]})
+class TheStarsLine(unittest.TestCase):
+    """A row's stars over the last 30 days, drawn in its cell in place of its own pace (#477): one line through its
+    `star_history`, each day one equal step across, on its own scale, with a soft fill under it and what it gained
+    under the line."""
 
-    def test_ten_times_the_pace_is_the_same_step_up_wherever_it_starts(self):
-        usual = [levels(pace(value, value))["u"] for value in (0.5, 5, 50, 500, 5000)]
-        steps = [lower - higher for lower, higher in zip(usual, usual[1:], strict=False)]
-        # Each level is written to a hundredth, so two steps may differ by that and no more.
-        self.assertLess(max(steps) - min(steps), 0.011, steps)
-        self.assertGreater(min(steps), 0.1)
+    def test_a_rows_line_steps_one_equal_step_a_day_from_its_lowest_count_at_the_bottom_to_its_highest_at_the_top(self):
+        width, height = STARS_BOX
+        counts = [1000 + day * day * 7 for day in range(31)]
+        (run,) = runs(stars_line({"star_history": counts})["line"])
+        self.assertEqual(len(run), 31)
+        # The same 31 steps in every row: each day is one equal step across the whole box, whatever its counts.
+        self.assertEqual([x for x, _ in run], [width * day / 30 for day in range(31)])
+        (other,) = runs(stars_line({"star_history": [50_000 - day for day in range(31)]})["line"])
+        self.assertEqual([x for x, _ in other], [x for x, _ in run])
+        # Its lowest count is at the bottom and its highest at the top, with the rest between them as far up as
+        # their counts are, so that the line shows the shape of its rise and not its size.
+        low, high = run[0][1], run[-1][1]
+        self.assertEqual(low, max(y for _, y in run))
+        self.assertEqual(high, min(y for _, y in run))
+        self.assertGreater(low, height * 0.8)
+        self.assertLess(high, height * 0.2)
+        for (_, y), count in zip(run, counts, strict=True):
+            self.assertAlmostEqual((low - y) / (low - high), (count - counts[0]) / (counts[-1] - counts[0]), delta=0.03)
+        # A row whose count fell is drawn falling, from the top down.
+        self.assertLess(other[0][1], other[-1][1])
 
-    def test_a_pace_off_either_end_of_the_scale_sits_at_that_end_and_the_scale_is_the_same_for_every_row(self):
-        bottom, top = PACE_SCALE
-        self.assertEqual(levels(pace(bottom / 100, bottom / 100))["u"], levels(pace(bottom, bottom))["u"])
-        self.assertEqual(levels(pace(top * 100, top * 100))["u"], levels(pace(top, top))["u"])
-        # A falling pace sits on the bottom with them, and the bottom is lower down than the top.
-        self.assertEqual(levels(pace(-3, -3))["u"], levels(pace(bottom, bottom))["u"])
-        self.assertGreater(levels(pace(bottom, bottom))["u"], levels(pace(top, top))["u"])
-        # Both ends are inside the row's small chart, which a level measures from 0 at its top to 1 at its foot.
-        self.assertTrue(0 < levels(pace(top, top))["u"] < levels(pace(bottom, bottom))["u"] < 1)
+    def test_the_soft_fill_runs_under_each_stretch_of_the_line_down_to_the_floor(self):
+        width, height = STARS_BOX
+        counts = [None] * 5 + [200 + day for day in range(10)] + [None] + [300 + day for day in range(15)]
+        drawn = stars_line({"star_history": counts})
+        stretches, filled = runs(drawn["line"]), runs(drawn["fill"])
+        self.assertEqual(len(stretches), 2)
+        self.assertEqual(len(filled), 2)
+        for stretch, area in zip(stretches, filled, strict=True):
+            # Each area runs along its stretch of the line, then down to the floor under its last day and back
+            # along the floor to under its first.
+            self.assertEqual(area, [*stretch, (stretch[-1][0], height), (stretch[0][0], height)])
 
-    def test_the_recent_pace_is_what_was_gained_over_the_recent_days_it_was_gained_in(self):
-        # 40 stars in two days and 20 in the one day the loss rule kept are the same pace, at the same level.
-        two, one = (
-            {"baseline": 5, "recent_stars": 40, "recent_days": 2},
-            {"baseline": 5, "recent_stars": 20, "recent_days": 1},
+    def test_a_row_counted_for_fewer_days_starts_its_line_at_its_first_count_part_way_across(self):
+        width, _ = STARS_BOX
+        counts = [None] * 27 + [10_000, 11_200, 13_400, 15_502]
+        (run,) = runs(stars_line({"star_history": counts})["line"])
+        self.assertEqual([x for x, _ in run], [width * day / 30 for day in (27, 28, 29, 30)])
+        (area,) = runs(stars_line({"star_history": counts})["fill"])
+        self.assertEqual(min(x for x, _ in area), width * 27 / 30)
+
+    def test_a_day_with_no_count_is_a_gap_in_the_line_and_never_drawn_as_0(self):
+        width, height = STARS_BOX
+        counts = [5000 + 40 * day for day in range(31)]
+        counts[12] = None
+        stretches = runs(stars_line({"star_history": counts})["line"])
+        self.assertEqual(
+            [[x for x, _ in stretch] for stretch in stretches],
+            [
+                [width * day / 30 for day in range(12)],
+                [width * day / 30 for day in range(13, 31)],
+            ],
         )
-        self.assertEqual(levels(two)["r"], levels(one)["r"])
-        self.assertNotEqual(levels(two)["r"], levels({**two, "recent_stars": 400})["r"])
+        # A count of 0 would sit far under the lowest count, 5,000, at the foot of the scale or below it: no point
+        # is lower than the first day's, which is the lowest count there is.
+        self.assertEqual(max(y for stretch in stretches for _, y in stretch), stretches[0][0][1])
+        self.assertLess(stretches[0][0][1], height)
+        # A board day whose day before has no count still ends the line, with no stretch to draw, so that its dot
+        # stands on it.
+        counts[29] = None
+        last = runs(stars_line({"star_history": counts})["line"])[-1]
+        self.assertEqual(set(last), {(width, last[0][1])})
 
-    def test_when_the_loss_rule_kept_one_day_the_usual_pace_runs_thirteen_of_the_fourteen_days(self):
-        self.assertAlmostEqual(levels(pace(10, 80, days=1))["e"], 13 / 14, places=3)
-        self.assertNotIn("e", levels(pace(10, 80, days=2)))
+    def test_under_the_line_a_row_shows_what_it_gained_over_the_days_drawn_and_how_many_days(self):
+        def under(counts: list) -> str:
+            drawn = stars_line({"star_history": counts})
+            return f"{drawn['gained']} {drawn['days']}"
 
-    def test_a_formula_3_rows_usual_level_is_what_its_score_divides_by_and_three_recent_days_start_a_day_sooner(self):
-        """Its score is its recent pace over `divided_by`, so that is the level its gain is drawn against, whatever its
-        own baseline was; and its recent days are two or three, the three drawn from 11 of the 14 days (#428)."""
-        row = {"baseline": 0.2, "divided_by": 10, "recent_stars": 160, "recent_days": 2}
-        self.assertEqual(levels(row, formula_3)["u"], levels(pace(10, 80))["u"])
-        self.assertNotEqual(levels(row, formula_3)["u"], levels(pace(0.2, 80))["u"])
-        self.assertNotIn("s", levels(row, formula_3))
-        three = levels({**row, "recent_stars": 240, "recent_days": 3}, formula_3)
-        self.assertAlmostEqual(three["s"], 11 / 14, places=3)
-        self.assertEqual(three["r"], levels(row, formula_3)["r"])
+        self.assertEqual(under([18_968 + day * 166 for day in range(31)][:30] + [24_116]), "+5,148 in 30 days")
+        self.assertEqual(under([None] * 27 + [1_000, 3_000, 5_000, 6_502]), "+5,502 in 3 days")
+        self.assertEqual(under([None] * 29 + [700, 820]), "+120 in 1 day")
+        self.assertEqual(under([None] * 20 + [900] * 5 + [None] * 5 + [780]), f"{MINUS}120 in 10 days")
+        self.assertEqual(under([400] * 31), "0 in 30 days")
+
+    def test_a_screen_reader_hears_the_line_as_its_first_and_last_counts_and_the_days_they_span(self):
+        counts = [18_968, *([None] * 29), 24_116]
+        self.assertEqual(stars_line({"star_history": counts})["said"], "From 18,968 to 24,116 stars over 30 days")
+        self.assertEqual(
+            stars_line({"star_history": [None] * 28 + [12, 30, 75]})["said"], "From 12 to 75 stars over 2 days"
+        )
+
+    def test_a_row_with_one_count_alone_has_no_line_and_no_figure(self):
+        self.assertIsNone(stars_line({"star_history": [None] * 30 + [480]}))
 
 
 if __name__ == "__main__":

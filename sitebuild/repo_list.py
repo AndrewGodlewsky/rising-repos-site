@@ -6,6 +6,8 @@ between the two repositories: a change to a field, its order, or the opening lin
 is changed with it.
 """
 
+import json
+
 from sitebuild.agent_copy import one_line
 
 LIST_FORMAT = 1
@@ -17,7 +19,11 @@ board day, its rank that day, every board day it was on with its rank there (`20
 description, last."""
 
 
-def repo_list(boards: list[dict]) -> str:
+EXTRA = ("github_id", "headline", "topics", "license", "pushed_at", "gained_1_day", "recent_forks", "what_it_is")
+"""The extra columns of catalogue.tsv, format 1. An absent figure stays empty (#505, #507)."""
+
+
+def repo_list(boards: list[dict], *, summaries: dict[int, dict] | None = None) -> str:
     """The list's text for `boards`, newest first: its format line, its field line, and one line for each GitHub id on
     any board, which a rename or a transfer keeps, under the name, language, and stars of the newest board that listed
     it. A tab or a line break in a name, a language, or a description is made a space (P5). Walking oldest first, the
@@ -27,12 +33,26 @@ def repo_list(boards: list[dict]) -> str:
         for row in board["rows"]:
             found.setdefault(row["github_id"], {"days": []})["days"].append(f"{board['board_day']}:{row['rank']}")
             found[row["github_id"]].update(row=row, day=board["board_day"])
-    lines = [f"# rising-repos list, format {LIST_FORMAT}", "\t".join(FIELDS)]
+    lines = (
+        [f"# rising-repos list, format {LIST_FORMAT}", "\t".join(FIELDS)]
+        if summaries is None
+        else ["# rising-repos catalogue, format 1", "\t".join(FIELDS + EXTRA)]
+    )
     for seen in found.values():
         row = seen["row"]
+        extra = ()
+        if summaries is not None:
+            summary = summaries.get(row["github_id"], {})
+            extra = (
+                row["github_id"],
+                summary.get("headline", ""),
+                json.dumps(summary.get("groups", []), ensure_ascii=False, separators=(",", ":")),
+                *(row.get(key) for key in ("license", "pushed_at", "gained_1_day", "recent_forks")),
+                summary.get("what_it_is", ""),
+            )
         lines.append(
             "\t".join(
-                one_line(str(field))
+                one_line(str(field)) if field is not None else ""
                 for field in (
                     row["full_name"],
                     row["language"] or "",
@@ -41,6 +61,7 @@ def repo_list(boards: list[dict]) -> str:
                     row["rank"],
                     ",".join(seen["days"]),
                     row["description"] or "",
+                    *extra,
                 )
             )
         )

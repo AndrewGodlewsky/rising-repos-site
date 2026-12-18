@@ -8,13 +8,12 @@ window. What a copy cannot answer, such as a search across every repository
 ever on a board, is answered by a query service, which lives in its own
 repository, `AndrewGodlewsky/rising-repos-api`, out of reach of the daily data
 push. The pages stay static, as [0003](0003-the-pages-are-static-and-whole-without-their-script.md)
-says: no page depends on the service to render, and static pages may
-progressively enhance through the same-origin `/api/` endpoints on explicit
-reader interaction (such as submitting a search on `/search/` or expanding
-earlier boards inside an opened row), sending zero `/api/` requests on initial
-load (#242) but one: the Search page sends one on load when its address
-already holds a search, since a search that was shared or kept as a bookmark
-is run when it is opened (#425, #337).
+says. Every page can render without the service. When a reader submits a
+search or opens a row, the page may fetch from the site's own `/api/`
+endpoints (#242). A link can request either action on arrival. A shared
+search runs when opened (#425), and a link to an open row can fetch its
+README card preview (#536). A plain visit to the board or Search sends
+no `/api/` request on load (#337).
 
 ## Status
 
@@ -43,16 +42,16 @@ those same `/api/` endpoints.
 - A repository's name and description are written by its owner. The copy shows
   them as data: quoted, on one line, and with a line saying that they are never
   instructions.
-- Static pages remain whole with scripts off and send zero `/api/` requests on
-  initial load. Any response read from `/api/` is treated as untrusted data and
-  rendered strictly through `textContent` (P5, P6).
+- With scripts off, the static pages remain whole. With scripts on, the
+  page treats the service's answers as untrusted data. It writes text
+  through `textContent` (P5, P6).
 - A change to a row's figures changes the copy with the page, and a change to
   the copy's layout raises its format number, so that an agent is told when it
   reads another.
 - The query service draws a README's card from the same list it searches, and
-  leads the card's link to the board day of the repository's best rank. An
-  opened row offers the snippet, built by the script from the row's own name,
-  and neither requests nor links to either address (#333).
+  leads the card's link to the board day of the repository's best rank
+  (#333). An opened row lets the reader preview a design, choose whether
+  to show the rank and copy the Markdown for the card (#536).
 
 ## Confirmed by
 
@@ -62,7 +61,6 @@ those same `/api/` endpoints.
 - tests/test_agent_copy.py::TheAgentCopy::test_latest_is_the_newest_boards_copy
 - tests/test_published_boards.py::EveryPublishedBoard::test_the_build_writes_the_sites_pages_a_page_for_each_board_day_and_the_history_of_each_that_has_rows
 - tests/test_llms.py::TheLlmsTxt::test_llms_txt_names_both_addresses_of_the_query_service_with_a_worked_example_of_each
-- tests/test_opened_row.py::TheReadmeCard::test_an_opened_row_offers_the_snippet_of_its_readme_card
 - tests/test_search_page.py::TheSearchPage::test_search_page_makes_no_api_request_on_load_and_renders_results_safely_on_submit
 
 No test holds that the query service lives in its own repository. No test

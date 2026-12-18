@@ -1,6 +1,6 @@
 {# The board's search, filters, order, progressive tail loading, and opened rows. Without this script a board of up to
    50 rows is whole inline, a longer board lists ranks 1–50 inline and links ranks 51+ on its continuation page, and a
-   row's chevron opens it on its reason line. With the script, boards over 50 rows fetch more-rows.json on first user
+   row offers nothing to open, since what it opens on is drawn by the script (#487). With the script, boards over 50 rows fetch more-rows.json on first user
    interaction (scroll, pointer, filter/search, or Ctrl+F) and append ranks 51+ seamlessly. It reads each row's name,
    description, total stars, growth figure, and New mark from its cells, and its language and how many of the last 14
    boards listed it from its data- attributes. The All and New buttons count what the search and the other filters

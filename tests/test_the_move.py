@@ -1,6 +1,6 @@
 """How each row moved since the board day before, in a browser (#309).
 
-The board is a ranking, and a closed row gives only its place today. Once a row or a card is opened, its first fact
+The board is a ranking, and a closed row gives only its place today. Once a row or a card is opened, its board history
 says how it moved since the board day before, and names that day: up or down so many places, from its rank then, in
 the accent or the red as a gain or a loss is; that it kept its place; or that it is back after a gap. A New row has its
 New mark, and says nothing of a move. The owner chose that the move is shown only once a row or card is opened, and
@@ -37,9 +37,9 @@ MARKS = ("Since ", "from #", "place", "Back after a gap", "\N{UPWARDS ARROW}", "
 """What a move is written with, none of which a closed row or card shows."""
 
 FACTS = """(row) => {
-  const facts = [...row.querySelectorAll('.op dl.fa > div')];
+  const facts = [...row.querySelectorAll('.op .fa dl > div')];
   const probe = document.createElement('span');
-  row.querySelector('.op dl.fa').appendChild(probe);
+  row.querySelector('.op .fa').appendChild(probe);
   const inks = {};
   for (const token of ['--accent', '--loss', '--text']) {
     probe.style.color = `var(${token})`;
@@ -90,17 +90,25 @@ class TheMove(BuildTest):
             with self.subTest(rank=at + 1):
                 row = rows.nth(at)
                 row.locator("td.wy summary").click()
-                row.locator(".op dl.fa").wait_for()
+                row.locator(".op .fa").wait_for()
                 seen = row.evaluate(FACTS)
                 terms = [fact[0] for fact in seen["facts"]]
                 if expected is None:
                     self.assertNotIn(SINCE, terms)
                     continue
                 words, token = expected
-                term, said, ink = seen["facts"][0]
+                self.assertEqual(terms[0], "Best board rank")
+                self.assertTrue(terms[1].startswith("On the last "))
+                term, said, ink = seen["facts"][2]
                 self.assertEqual((term, said), (SINCE, words))
                 self.assertEqual(ink, seen["inks"][token])
                 self.assertEqual(terms.count(SINCE), 1)
+                move = row.get_by_role("group", name="Board history", exact=True).get_by_text(SINCE, exact=True)
+                self.assertTrue(
+                    move.evaluate(
+                        "t => t.nextElementSibling.getBoundingClientRect().top >= t.getBoundingClientRect().bottom"
+                    )
+                )
 
     def test_an_opened_row_in_the_list_says_how_it_moved_since_the_board_day_before_in_its_colour(self):
         for width in (PHONE, DESKTOP):
@@ -132,7 +140,7 @@ class TheMove(BuildTest):
                         self.assert_no_move(page)
                         first = rows.first
                         first.locator("td.wy summary").click()
-                        first.locator(".op dl.fa").wait_for()
+                        first.locator(".op .fa").wait_for()
                         first.locator("td.wy summary").click()
                         page.wait_for_function(
                             "() => !document.querySelector('table.chart > tbody > tr details[open]')"

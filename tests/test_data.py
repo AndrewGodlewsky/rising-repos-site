@@ -11,31 +11,35 @@ from unittest import mock
 from helpers import EXAMPLE, BuildTest, read_json, write_json
 
 import sitebuild
-from sitebuild import BOARD
+from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "e04be042862ed177652fcdc56a775aebcadcb22906480260cfb3622964f03689",
+    "contract/daily.schema.json": "61c4fef7c44d8f60feb71831591a9081189fa09d1a332a42fd8d8bc25b491082",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
-    "contract/summaries.schema.json": "18636bb615cfe7db9af8e55556bb2688aaea72730f3a96d2b1d672003e1fb7d8",
+    "contract/summaries.schema.json": "99d0181b7a512bc9733a55a92964518ba571bf416d0f1cb01a8c7d0d9c4dc1ee",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
-    "boards/days/2026-11-09/daily.json": "c1a36f4aa330557398d3965889b48a068f2f9b3bedc3a78edd1b06cf42d1378a",
+    "boards/days/2026-11-09/daily.json": "99ed4af47d60f8ca1b9e3841d6b55a8fdc874c9a8e585d927cf9bff16e892249",
     "boards/days/2026-11-08/daily.json": "535effdb442c29d066a231e73e1fb97a6dc65c998d3dbaccad3b5c6e1d507a99",
     "summaries/taxonomy.json": "06b9579a803f842ff423d9d2dee4760ebf5de59c3ff9a2bc89f3ee18ded26955",
     "summaries/months/2026-11/summaries.json": "39e2dd4b09be69a2c88b92b0d0154db4f533bd2c179b408bf9c318066cc13a4f",
 }
 """The SHA-256 of each file the example copies, by its path under site-data/: the schemas and the example in
-RisingRepos's src/risingrepos/publishing/contract/ at 0a914e21a61de4c3adaef7f7ad0a2616afb9201f, which gives a board
-the start time of the update behind it (RisingRepos#51), the number of the formula that ranked it (RisingRepos#47),
-for each row, its score and the figures behind it (AndrewGodlewsky/RisingRepos#49), and the board's state, the star
-bands it holds back with the counts its own day's snapshot missed, and the earlier days its ranking lacked
-(AndrewGodlewsky/RisingRepos#13). For the redesign (AndrewGodlewsky/RisingRepos#192) it also gives the star bands,
-and for each row its star history, its gains over 1, 7, and 30 days, its license, and when its repository was created
-and last pushed to; since AndrewGodlewsky/RisingRepos#339, each row's pace for size and the forks it gained, with both
-board days ranked by formula 3 (#428); and since AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382,
-the two-level canonical taxonomy and monthly repository summary shards. A change to the contract reaches this copy by
-a pull request here that changes these too."""
+RisingRepos's src/risingrepos/publishing/contract/ at a1d0114c4a06ce5cb82995e443ceac8439c83b95, the merge of
+AndrewGodlewsky/RisingRepos#409, which gives a board the start time of the update behind it (RisingRepos#51), the number
+of the formula that ranked it (RisingRepos#47), for each row, its score and the figures behind it
+(AndrewGodlewsky/RisingRepos#49), and the board's state, the star bands it holds back with the counts its own day's
+snapshot missed, and the earlier days its ranking lacked (AndrewGodlewsky/RisingRepos#13). For the redesign
+(AndrewGodlewsky/RisingRepos#192) it also gives the star bands, and for each row its star history, its gains over 1, 7,
+and 30 days, its license, and when its repository was created and last pushed to; since AndrewGodlewsky/RisingRepos#339,
+each row's pace for size and the forks it gained, with both board days ranked by formula 3 (#428); since
+AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382, the two-level canonical taxonomy and monthly
+repository summary shards; since AndrewGodlewsky/RisingRepos#405, each row's activity on GitHub over the 30 days
+before its board day, with each day's level; and since AndrewGodlewsky/RisingRepos#426, whose merge
+823ddac0882311a5b3699d45814149d563148c55 the daily schema and the example of 2026-11-09 are copied from, whether an
+organisation owns each row's repository and how many people committed to it. A change to the contract reaches this
+copy by a pull request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)
@@ -144,12 +148,49 @@ class TheDataFiles(BuildTest):
             kept = {key: value for key, value in entry.items() if key not in unread}
             return {**kept, "facts": [fact for fact in entry["facts"] if fact[0] not in untold]}
 
+        # Nor does it name the days the star counts are counted on, which only the counts need (#487).
         self.assertEqual(
             read_json(history),
-            {**history_with_them, "rows": [without_them(entry) for entry in history_with_them["rows"]]},
+            {
+                **{key: value for key, value in history_with_them.items() if key != "spans"},
+                "rows": [without_them(entry) for entry in history_with_them["rows"]],
+            },
         )
         self.assertTrue(all("stars" in entry for entry in history_with_them["rows"]))
         self.assertEqual({fact[0] for entry in history_with_them["rows"] for fact in entry["facts"]} & untold, untold)
+
+    def test_a_long_board_day_file_from_before_the_fields_for_the_redesign_builds_and_its_later_rows_show_no_line(self):
+        """#477: a board from a file with no `star_history` builds, and its rows show no line and no figure. A board
+        longer than `INITIAL_ROWS` also writes its later rows into its continuation page and into more-rows.json, for
+        the script to draw, so those give no row a line either, and more-rows.json gives no box to draw one in."""
+        self.as_formula_2()
+        board = read_json(self.board_file())
+        first = board["rows"]
+        rows = [
+            {
+                **first[(rank - 1) % len(first)],
+                "rank": rank,
+                "github_id": 990000000 + rank,
+                "full_name": f"example-org/before-{rank:03d}",
+            }
+            for rank in range(1, INITIAL_ROWS + 11)
+        ]
+        self.write_board({**board, "rows": rows})
+        self.drop_fields(*REDESIGN_FIELDS)
+        self.drop_row_fields(*REDESIGN_ROW_FIELDS)
+        self.assertNotIn("star_history", self.board_file().read_text(encoding="utf-8"))
+        day = board["board_day"]
+        pages = self.build_pages()
+        more = read_json(self.out / board_day_page(day).replace("index.html", "more-rows.json"))
+        self.assertEqual(len(more["rows"]), 10)
+        self.assertNotIn("box", more)
+        for item in more["rows"]:
+            self.assertEqual({"ml", "mf", "mt", "mg", "md"} & set(item), set(), item["r"])
+        later = pages[board_day_more_page(day)].rows()
+        self.assertEqual(len(later), 10)
+        for row in later:
+            cell = row.all("td")[-2]
+            self.assertEqual((cell.all("svg"), cell.all("p")), ([], []), row.all("td")[0].text())
 
     def test_every_board_days_file_is_checked_and_an_older_one_that_does_not_match_fails_the_build(self):
         board = read_json(self.board_file("2026-11-08"))

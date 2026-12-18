@@ -9,16 +9,19 @@ from playwright.sync_api import expect
 from owner_tests.scenario import (
     Scenario,
     board,
+    boards_it_was_on,
     column,
     heading,
     names,
     needs_made_up_boards,
     number,
     opener,
-    reason,
     rows,
     the_day,
 )
+
+NOT_LOADED = "The rest of this row could not be loaded."
+"""What an opened row says when its history cannot be had."""
 
 NOTES = {
     "an earlier board": re.compile(r"An earlier board"),
@@ -80,18 +83,19 @@ class ABoard(Scenario):
                 self.assertRegex(gain, r"^([+−-]?[\d,]+|[–—-])$")
                 self.assertRegex(stars, r"^[\d,]+$")
 
-    def test_a_row_opens_on_the_reason_it_is_on_the_board_with_scripts_on_or_off(self):
-        """Sentence 4. The first row's reason does not show until the row is opened, and then it does: with scripts
-        on, with scripts off, and with scripts on when nothing the page asks for after it has loaded arrives, which is
-        how the history an opened row fetches fails."""
-        for scripts in (True, False):
-            with self.subTest(scripts=scripts):
-                page = self.reader(scripts=scripts)
-                self.visit(page)
-                self.given(rows(page).count(), "the newest board lists no repository")
-                expect(reason(rows(page).first)).to_be_hidden()
-                opener(rows(page).first).click()
-                expect(reason(rows(page).first)).to_be_visible()
+    def test_a_row_opens_on_what_its_history_gives_it_with_scripts_on_and_offers_nothing_to_open_with_them_off(self):
+        """Sentence 4. With scripts on, the first row shows none of what its history gives it until it is opened,
+        and then it does, the table of the boards it was on among it; and when nothing the page asks for after it has
+        loaded arrives, which is how the history an opened row fetches fails, it still opens, and says that the rest
+        could not be loaded. With scripts off, no row offers to open, since it would open on nothing, and the first
+        row still shows its gain and its total stars (#487)."""
+        page = self.reader()
+        self.visit(page)
+        self.given(rows(page).count(), "the newest board lists no repository")
+        first = rows(page).first
+        expect(boards_it_was_on(first)).to_be_hidden()
+        opener(first).click()
+        expect(boards_it_was_on(first)).to_be_visible()
         with self.subTest("the history does not arrive"):
             page = self.reader()
             page.route(
@@ -100,7 +104,13 @@ class ABoard(Scenario):
             )
             self.visit(page)
             opener(rows(page).first).click()
-            expect(reason(rows(page).first)).to_be_visible()
+            expect(rows(page).first.get_by_text(NOT_LOADED)).to_be_visible()
+        with self.subTest(scripts=False):
+            page = self.reader(scripts=False)
+            self.visit(page)
+            expect(opener(rows(page).first)).to_be_hidden()
+            gain, stars = column(page, "Stars gained")[0], column(page, "Total stars")[0]
+            self.assertTrue(gain.strip() and stars.strip())
 
     @needs_made_up_boards
     def test_a_board_says_above_its_rows_when_it_is_earlier_provisional_holds_a_band_back_or_could_not_rank_some(self):

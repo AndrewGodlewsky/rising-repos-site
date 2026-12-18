@@ -6,6 +6,8 @@ from types import ModuleType
 from typing import NamedTuple
 
 from sitebuild.formatting import (
+    STARS_VIEWBOX,
+    WEEKDAYS,
     day_name,
     figure,
     gain_class,
@@ -16,6 +18,8 @@ from sitebuild.formatting import (
     per_day_class,
     short_date,
     signed,
+    stars_line,
+    weekday_date,
 )
 from sitebuild.formulas import formula_of
 from sitebuild.paths import INITIAL_ROWS, summary_bucket
@@ -27,6 +31,7 @@ ABOUT = ("license", "created_at", "pushed_at")
 """The facts the data contract gives each row since AndrewGodlewsky/RisingRepos#197, by its names: its licence as an
 SPDX id, which the owner chose and the contract marks untrusted, when it was created, and when it was last pushed to.
 The opened row shows them from the history file, as text."""
+
 
 WINDOW = 14
 """How many board days the "Most often" order counts, its own board included: two weeks of boards."""
@@ -147,6 +152,7 @@ class History:
         self.boards = boards  # newest first, as the index is
         self.by_id = [{row["github_id"]: row for row in board["rows"]} for board in boards]
         self.named = [{row["full_name"].lower() for row in board["rows"]} for board in boards]
+        self.latest_name: dict[int, str] = {}
         self.first: dict[int, int] = {}
         self.first_named: dict[str, int] = {}
         for number in range(len(boards) - 1, -1, -1):  # oldest first, so the first number kept is the oldest board
@@ -154,6 +160,7 @@ class History:
                 self.first.setdefault(github_id, number)
             for row in boards[number]["rows"]:
                 self.first_named.setdefault(row["full_name"].lower(), number)
+                self.latest_name[row["github_id"]] = row["full_name"]
         self._rows: dict[int, dict] = {}
 
     def was(self, number: int, row: dict) -> str | None:
@@ -183,6 +190,16 @@ class History:
             for at in range(number + 1, len(self.boards))
             if github_id in self.by_id[at] and self.by_id[at][github_id]["full_name"].lower() != name
         }
+
+    def earlier_names(self) -> dict[int, list[tuple[str, str]]]:
+        """Let Search open a result on each board by the name it held then, storing only changes (#533)."""
+        names: dict[int, list[tuple[str, str]]] = {}
+        for board in self.boards:
+            for row in board["rows"]:
+                identity, name = row["github_id"], row["full_name"]
+                if self.latest_name[identity].lower() != name.lower():
+                    names.setdefault(identity, []).append((board["board_day"], name))
+        return names
 
     def known(self, number: int) -> bool:
         """Whether what is new on the board at `number` can be told: there is a board before it, and it is
@@ -233,6 +250,15 @@ class History:
         return result
 
 
+def contributors_words(count: int | None) -> str:
+    """How many people committed to the default branch of a row's repository, over all its history, as an opened
+    row words it: the count GitHub gave, with what it covers, or that GitHub gave none, which it does for a history it
+    finds too large to count and for an empty repository (AndrewGodlewsky/RisingRepos#426). Never 0 for no count."""
+    if count is None:
+        return "Not counted by GitHub"
+    return f"{count:,} {'person' if count == 1 else 'people'} who committed to the default branch"
+
+
 def facts(
     row: dict,
     on: list[list],
@@ -242,13 +268,16 @@ def facts(
     about: bool,
     bands: list[Band],
     formula: ModuleType,
+    readme_language: str | None = None,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. `on` is the
     row's entries in its history and `days` the board days they are placed in; `first` is the first board that listed
     it and `was` its earlier name, as `History` finds them; `about` says whether the board gives a licence, creation, or
     last push for any row, `bands` are the board's star bands, and `formula` is the module of the formula that ranked
-    the board, whose own facts follow the row's multiple (#428)."""
+    the board, whose own facts follow the row's multiple (#428). `readme_language` is the language its README is written
+    in, where its summary gives it, which follows its language (#487). The row's owner and contributors follow its star
+    band, from a file that carries them (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
         grew = formula.growth(row)
@@ -260,10 +289,20 @@ def facts(
             said = [f"Gained in {count} days", "Not known" if gain is None else signed(figure(gain, 0))]
             told.append([*said, "loss"] if gain is not None and gain < 0 else said)
     told.append(["Language", row.get("language") or "Not given"])
+    if readme_language:
+        told.append(["README language", readme_language])
     if about:
         told.append(["Licence", licence_label(row.get("license"))])
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
+    # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null
+    # where RisingRepos has no reading of the row, which says nothing, and a reading with no count says so. A count with
+    # no owner, where GitHub gave the owner as neither kind, is still said, alone.
+    owned = row.get("owned_by_organisation")
+    if owned is not None:
+        told.append(["Owner", "An organisation" if owned else "One person"])
+    if row.get("contributors") is not None or owned is not None:
+        told.append(["Contributors", contributors_words(row.get("contributors"))])
     for name, term in (("created_at", "Created"), ("pushed_at", "Last pushed")):
         if about and row.get(name):
             told.append([term, day_name(row[name][:10])])
@@ -271,14 +310,100 @@ def facts(
     if was:
         told.append(["Listed before as", was])
     told.append([f"On the last {len(days)} boards", f"{len(on)} of {len(days)}"])
-    told.append(["Best rank in them", str(min(entry[1] for entry in on))])
+    told.append(["Best board rank", str(min(entry[1] for entry in on))])
     return told
 
 
+ACTIVITY = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
+"""The arrays of a row's `activity` (AndrewGodlewsky/RisingRepos#405), in the order an opened row's `act` gives them:
+the day's combined level, then the four counts."""
+
+ACTIVITY_WINDOW = 30
+"""The days a row's activity covers: the 30 UTC days that end the day before its board day."""
+
+MEASURES = (
+    ("Commits", "commit", "commits", "No commits to count: the repository is empty or has no default branch."),
+    (
+        "PRs merged",
+        "pull request merged",
+        "pull requests merged",
+        "No merged pull requests to count: the repository is empty or has no default branch.",
+    ),
+    ("Issues opened", "issue opened", "issues opened", "No issues to count: the repository has issues turned off."),
+    ("Issues closed", "issue closed", "issues closed", "No issues to count: the repository has issues turned off."),
+)
+"""Each of the four counts of `ACTIVITY` after the level: its button's label, its name for one and for more than one,
+and what its view says when GitHub gave no counts of it."""
+
+
+def activity_words(board_day: str, read: bool) -> dict:
+    """The words of every opened row's activity calendar on the board of `board_day`, once for the board's history.json
+    (AndrewGodlewsky/RisingRepos#405). `title` heads the activity calendar and `none` is what a row with no reading
+    says. On a board where some row was `read`, the rest follows: `first` is the weekday of the window's first day, 0
+    for Monday, so that the activity calendar's first week starts with blank days and every day sits under its weekday;
+    `weekdays` heads its columns; `labels` names the buttons of its five views, all activity and each of the four
+    measures, and `pick` the buttons together; `views` names the two ways a box shows its day, by its shade alone or
+    with its count written in it too, and `view` those two together (#487); `nothing` is what each view says when the
+    row has no counts of it; `quiet` is what a view with none on any day says; and `list` names the screen reader's list
+    of the days, which each row's `act_said` words. Until #487 the words also said, under the days, what a shade means
+    and that the days are UTC days; the owner took that out, since a reader sees what the shades mean."""
+    words = {
+        "title": "GitHub activity · last 30 days",
+        "none": "Its activity on GitHub was not read for this board day.",
+    }
+    if not read:
+        return words
+    window = activity_window(board_day)
+    return words | {
+        "first": date.fromisoformat(window[0]).weekday(),
+        "weekdays": [name[:3] for name in WEEKDAYS],
+        "labels": ["All activity", *(label for label, _, _, _ in MEASURES)],
+        "pick": "Show all activity or one measure",
+        "views": ["Shade", "Count"],
+        "view": "Show each day by",
+        "nothing": ["No counts to shade: GitHub gave none for it.", *(none for _, _, _, none in MEASURES)],
+        "quiet": "None on any of the 30 days.",
+        "list": "Its activity, day by day",
+    }
+
+
+def activity_window(board_day: str) -> list[str]:
+    """The 30 UTC days a row's activity covers, oldest first: those that end the day before `board_day`."""
+    start = date.fromisoformat(board_day) - timedelta(days=ACTIVITY_WINDOW)
+    return [(start + timedelta(days=n)).isoformat() for n in range(ACTIVITY_WINDOW)]
+
+
+def activity_said(activity: dict, board_day: str) -> list[str] | None:
+    """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
+    GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
+    for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
+    counted = [
+        (name, words) for name, words in zip(ACTIVITY[1:], MEASURES, strict=True) if activity[name][0] is not None
+    ]
+    if not counted:
+        return None
+    return [
+        weekday_date(day)
+        + ": "
+        + ", ".join(
+            f"{activity[name][n]:,} {one if activity[name][n] == 1 else many}" for name, (_, one, many, _) in counted
+        )
+        for n, day in enumerate(activity_window(board_day))
+    ]
+
+
+def star_days(board_day: str) -> list[str]:
+    """The 31 days a row's `star_history` counts its stars on, oldest first, ending on `board_day`, each as 'Mon 9
+    Nov', which an opened row's candles give for the day a reader points at (#487)."""
+    end = date.fromisoformat(board_day)
+    return [weekday_date((end - timedelta(days=30 - n)).isoformat()) for n in range(31)]
+
+
 def month_words(counts: list[int | None], day: str) -> list[str] | None:
-    """The words of an opened row's line of its stars over the 31 days `counts` gives, to the board day `day`: [its
-    first count and the day of it, its last count and the board day, and the whole of it in a sentence for a screen
-    reader]. None when fewer than two days have a count, since there is no line to draw."""
+    """The words of an opened row's candles of its stars over the 31 days `counts` gives, to the board day `day`:
+    [its first count and the day of it, its last count and the board day, and the whole of it in a sentence for a
+    screen reader, which is all the candles read since #487]. None when fewer than two days have a count, since there
+    are no candles to draw."""
     known = [count for count in counts if count is not None]
     if len(known) < 2:
         return None
@@ -294,9 +419,10 @@ def month_words(counts: list[int | None], day: str) -> list[str] | None:
 
 
 def biggest_day(row: dict, day: str) -> list | None:
-    """The day of an opened row's line of its stars over 30 days on which it gained the most, to the board day `day`
-    (#419): [its place among the row's 31 counts, the label beside its dot, and the sentence under the line], which a
-    screen reader hears after the line's own words, and a fourth, what it hears in the sentence's place, where the
+    """The day of an opened row's candles of its stars over 30 days on which it gained the most, to the board day
+    `day` (#419): [its place among the row's 31 counts, the label that stood beside its dot on the line the candles
+    took the place of in #487, and the sentence under the candles], which a screen reader hears after the chart's own
+    words, and a fourth, what it hears in the sentence's place, where the
     sentence does not name the day and the gain. A day's gain is its count less the day before's, and only where both
     days have a count, since a gain across a day with none could have come on either. So where the stars gained across a
     run of days with no count are more than the largest gain of a day, a day of that run could have gained more, and the
@@ -381,18 +507,22 @@ def history_file(
     stars, its stars a day over its recent days, the class that colours those (AndrewGodlewsky/RisingRepos#199), and
     its multiple], each figure as the board writes it and '—' where that board gave none. A day it was off the board has
     no entry, so the strip leaves it quiet, never a zero. Each figure is worded by the formula that ranked its own
-    board (#428). Each row gives its `facts`, as `facts` words them, and a row with a score gives `sum`, the sum behind
-    its reason, and the numbers and the words of its drawing, from its formula's `drawing_words`, as `pace` and `said`.
-    `formula` names that formula, the version of the module `formulas.formula_of` gave the board, so that the script
-    draws each row's drawing as that formula does and never tells it from the numbers themselves (#428). A row whose
+    board (#428). Each row gives its `facts`, as `facts` words them. Until #487 a row with a score gave the sum behind
+    its reason and the words of its drawing of its own pace, and the file named the formula that drew it; the redesign
+    of the opened row took those out. A row whose
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
     many, the first, and its best rank on any board, from `before_words`, since the table lists those board days
     alone (#221). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, `month` the words of its line, from `month_words`, and `best` its biggest day, from `biggest_day` (#419).
+    none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
+    (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
     A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
     A row whose repository an earlier board listed under another name gives `named`, each such board day with that
-    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462)."""
+    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).
+    From a file that carries it (AndrewGodlewsky/RisingRepos#405), `act` is the row's activity over the 30 days before
+    the board day, its arrays in `ACTIVITY`'s order, or null where it was not read, and `act_said` each day in words,
+    from `activity_said`, where it has a count; the file gives the activity calendar's words once, as `activity`, from
+    `activity_words`; the board page itself carries none of it."""
     span = list(range(min(len(boards), number + HISTORY_WINDOW) - 1, number - 1, -1))  # oldest first
     days = [boards[at]["board_day"] for at in span]
     by_id = [history.by_id[at] for at in span]
@@ -424,7 +554,10 @@ def history_file(
             else:
                 on.append([place, seen["rank"], f"{seen['stars']:,}", "—", "nil", "—"])
         first = boards[history.first[row["github_id"]]]["board_day"]
-        told = facts(row, on, days, first, history.was(number, row), about, bands, formula)
+        summary = (summaries or {}).get(row["github_id"], {})
+        told = facts(
+            row, on, days, first, history.was(number, row), about, bands, formula, summary.get("readme_language")
+        )
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)
         entry = {"on": on, "facts": [move, *told] if move else told}
@@ -432,12 +565,13 @@ def history_file(
         if older:
             best = min([rank for _, rank in older] + [seen[1] for seen in on])
             entry["before"] = before_words(older, days[0], best)
+        # A card on an older board still asks for the latest name of that GitHub ID (#536).
+        latest = history.latest_name[row["github_id"]]
+        if latest != row["full_name"]:
+            entry["latest"] = latest
         named = history.listed_as(number, row)
         if named:
             entry["named"] = named
-        if "score" in row:
-            entry["sum"] = formula.why(row)["detail"]
-            entry["pace"], entry["said"] = formula.drawing_words(row)
         if "star_history" in row:
             entry["stars"] = row["star_history"]
             month = month_words(row["star_history"], days[-1])
@@ -448,13 +582,23 @@ def history_file(
                 entry["best"] = best
         if summaries and row["github_id"] in summaries:
             entry["br"] = [summary_bucket(row["github_id"]), str(row["github_id"])]
+        if "activity" in row:
+            activity = row["activity"]
+            entry["act"] = None if activity is None else [activity[name] for name in ACTIVITY]
+            said = None if activity is None else activity_said(activity, days[-1])
+            if said:
+                entry["act_said"] = said
         rows.append(entry)
-    return {
-        "formula": formula.VERSION,
+    made = {
         "days": days,
         "dates": [[short_date(day), day_name(day)] for day in days],
         "rows": rows,
     }
+    if any("stars" in entry for entry in rows):
+        made["spans"] = star_days(days[-1])
+    if any("act" in entry for entry in rows):
+        made["activity"] = activity_words(days[-1], any(entry.get("act") for entry in rows))
+    return made
 
 
 def summary_buckets(summaries: Mapping[int, dict]) -> dict[str, dict[str, dict]]:
@@ -468,11 +612,17 @@ def summary_buckets(summaries: Mapping[int, dict]) -> dict[str, dict[str, dict]]
     return dict(sorted(buckets.items()))
 
 
-def more_rows_file(boards: list[dict], history: History, number: int) -> dict:
+def more_rows_file(
+    boards: list[dict], history: History, number: int, *, headlines: Mapping[int, str] | None = None
+) -> dict:
     """Pre-worded tail rows past `INITIAL_ROWS` for `days/<board day>/more-rows.json`, fetched on first user
     interaction so initial board HTML stays fast while search, filters, sort, and scrolling cover the full board
     (docs/adr/0011, AndrewGodlewsky/RisingRepos#387). Every figure is worded here so the script writes text alone
-    (P5, P6)."""
+    (P5, P6), and each row's line of its stars over 30 days is drawn here, so that the script draws the line the
+    continuation page draws (#477): `ml` its line and `mf` its fill, `mt` what a screen reader hears, and `mg` and `md`
+    what it gained and over how many days. `box` is the viewBox every row's line is drawn in. `d` is the line under
+    its name: the headline of its summary in `headlines`, by its id, or else its own description, and `dd` its own
+    description where a headline took its place, which the search reads as well (#487)."""
     board = boards[number]
     board_rows = board["rows"]
     explained = bool(board_rows) and "score" in board_rows[0]
@@ -484,24 +634,28 @@ def more_rows_file(boards: list[dict], history: History, number: int) -> dict:
         item: dict[str, object] = {
             "r": row["rank"],
             "n": row["full_name"],
-            "d": row.get("description") or "",
+            "d": (headlines or {}).get(row["github_id"]) or row.get("description") or "",
             "l": row.get("language") or "",
             "o": mark["on"],
             "s": f"{row['stars']:,}",
         }
+        if row.get("description") and item["d"] != row["description"]:
+            item["dd"] = row["description"]
         if mark["status"] == "new":
             item["nw"] = 1
         if explained:
-            pace = own_pace(row, formula)
+            pace, line = own_pace(row, formula), stars_line(row)
             item["g"] = gained(row) if gains else per_day(row)
             item["gc"] = (f"g{gain_class(row.get('gained_1_day'))}" if gains else per_day_class(row)).strip()
-            item["ps"] = pace["style"]
+            if line:
+                item.update(ml=line["line"], mf=line["fill"], mt=line["said"], mg=line["gained"], md=line["days"])
             if pace["multiple"]:
                 item["pm"] = pace["multiple"]
-            item["pt"] = pace["text"]
-            item["rs"] = formula.why(row)["line"]
         tail.append(item)
-    return {"explained": explained, "rows": tail}
+    made = {"explained": explained, "rows": tail}
+    if any("ml" in item for item in tail):
+        made["box"] = STARS_VIEWBOX
+    return made
 
 
 def calendar(boards: list[dict], history: History) -> list[dict]:

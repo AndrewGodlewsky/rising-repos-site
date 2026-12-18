@@ -29,10 +29,12 @@ from urllib.parse import parse_qs, urlsplit
 from helpers import Element, Page, build, read_json
 from test_build import LICENCE, history_file, strings, wrong_signs
 from test_history import told
+from test_llms import TASK_LINKS
 from test_old_board import (
     assert_one_script_of_the_sites_own_parts,
     assert_policy_is_otherwise_as_it_was,
     assert_script_allowed,
+    may_fetch,
 )
 from test_owner_text import GITHUB
 from test_page_weight import (
@@ -55,6 +57,7 @@ from sitebuild import (
     LANGUAGES,
     MINUS,
     NOT_FOUND,
+    README_CARD,
     SEARCH,
     WINDOW,
     address,
@@ -67,9 +70,38 @@ from sitebuild import (
     summary_bucket_path,
     summary_buckets,
 )
-from sitebuild.agent_copy import BOARD_JSON
+from sitebuild.agent_copy import BOARD_JSON, REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE
 from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
+
+DISCOVERY_LINKS = {
+    SEARCH: {
+        "https://risingrepos.com/api/discover?format=html",
+        "https://risingrepos.com/api/topics?format=html",
+        *TASK_LINKS,
+    },
+    FOR_AGENTS: {
+        "https://risingrepos.com/api/discover?format=html",
+        REPO_EXAMPLE,
+        SEARCH_EXAMPLE,
+        SOURCE_INDEX,
+        WINDOWS_EXAMPLE,
+        "https://risingrepos.com/api/",
+        "https://risingrepos.com/api/openapi.json",
+        *TASK_LINKS,
+        "https://risingrepos.com/api/topics?format=html",
+        "https://risingrepos.com/api/profile/pallets/flask?format=html",
+        "https://risingrepos.com/api/profile/datalab-to/lift?format=html",
+        "https://risingrepos.com/api/discover?lang=Rust&since=1&order=newest&format=html",
+    },
+}
+
+MEASURES = ("commits", "prs_merged", "issues_opened", "issues_closed")
+"""The four counts of a row's activity, in the order its file and its opened row give them
+(AndrewGodlewsky/RisingRepos#405)."""
+
+COUNT = re.compile(r"\d[\d,]*(?= )")
+"""A count as a day's words write it, before the name of what it counts."""
 
 FIGURE = r"(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)(?:\.[0-9]*[1-9])?"
 """A figure as the site writes one, without its sign: its thousands parted by commas, and no 0 at the end of its
@@ -110,7 +142,7 @@ def month_end(month: str) -> str:
 
 
 PACES = re.compile(rf"Usual ({MINUS}?{FIGURE}) a day, then ({MINUS}?{FIGURE}) a day")
-"""What a row's own-pace cell says for a screen reader: its usual pace, then its recent pace, in stars a day."""
+"""What a row's agent copy says of its pace: its usual pace, then its recent pace, in stars a day."""
 
 MULTIPLE = re.compile(rf"{MINUS}?{FIGURE}×")
 """A row's recent pace as a multiple of its usual pace, as the site writes one: "26×"."""
@@ -146,39 +178,37 @@ def colour(written: str) -> str:
 
 def cells(line: Element) -> dict[str, Element]:
     """A row's cells, in order, each by the first of its classes, which names its column: rk its rank, re its
-    repository, de its description, wy why it is on the board, gr its growth, pc its own pace, and st its stars."""
+    repository, de the line under its name, wy its chevron, gr its growth, mo its stars over the last 30 days, and
+    st its stars."""
     return {cell.classes()[0]: cell for cell in line.children if isinstance(cell, Element)}
 
 
 class Row(NamedTuple):
     """A row of a published board, in each place that gives it: `filed`, as its board day's file has it; `line`, its
-    <tr> on the page, and `cells`, that row's cells; and `opened`, its entry in the board day's history.json, which
-    the page shows once a reader opens the row."""
+    <tr> on the page, and `cells`, that row's cells; `opened`, its entry in the board day's history.json, which the
+    page shows once a reader opens the row; and `copied`, its entry in the board day's agent copy, as JSON."""
 
     filed: dict
     line: Element
     cells: dict[str, Element]
     opened: dict
+    copied: dict
 
     @property
     def name(self) -> str:
         return self.filed["full_name"]
 
-    def reason(self) -> str:
-        """The row's line: why it is on the board, in words."""
-        (line,) = [p for p in self.cells["wy"].all("p") if "ln" in p.classes()]
-        return line.text()
-
     def paces(self) -> tuple[str, str]:
-        """The row's usual pace and its recent pace, as its own-pace cell writes them."""
-        return PACES.fullmatch(self.cells["pc"].text()).groups()
+        """The row's usual pace and its recent pace, as its agent copy writes them. Its own cell wrote them until its
+        stars over the last 30 days took its place (#477)."""
+        return PACES.fullmatch(self.copied["pace"]).groups()
 
 
 def owner_wrote(element: Element) -> bool:
     """Whether what `element` holds is a repository owner's words and not the site's: a row's description; its name,
     where it is a link and where the row's disclosure repeats it; and the languages the language filter lists."""
     return (
-        (element.tag == "td" and element.classes() == ["de"])
+        (element.tag == "td" and element.classes() in (["de"], ["lang"]))
         or (element.tag == "a" and element.attrs["href"].startswith(GITHUB))
         or element.tag == "summary"
         or (element.tag == "select" and element.attrs.get("id") == "language")
@@ -270,10 +300,11 @@ class EveryPublishedBoard(unittest.TestCase):
         row in the file and its entry in the board day's history. A page or a history that holds another number of
         rows than the file fails here."""
         lines, opened = self.all_row_lines(path, board), self.histories[board["board_day"]]["rows"]
+        copied = read_json(self.out / board_day_page(board["board_day"]).replace("index.html", BOARD_JSON))["rows"]
         self.assertEqual((len(lines), len(opened)), (len(board["rows"]), len(board["rows"])))
         return [
-            Row(filed, line, cells(line), entry)
-            for filed, line, entry in zip(board["rows"], lines, opened, strict=True)
+            Row(filed, line, cells(line), entry, copy)
+            for filed, line, entry, copy in zip(board["rows"], lines, opened, copied, strict=True)
         ]
 
     def opened(self) -> Iterator[tuple[str, list[tuple[str, dict]]]]:
@@ -290,7 +321,7 @@ class EveryPublishedBoard(unittest.TestCase):
         among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
         board has rows to place; How it works's examples (#214); and the not-found page's message (#411)."""
         parts = ["theme.js"]
-        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH) and not MONTH_PAGE.fullmatch(path):
+        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
         if path in self.shows and self.shows[path]["rows"]:
             parts.append("filters.js")
@@ -300,6 +331,8 @@ class EveryPublishedBoard(unittest.TestCase):
             parts.append("how-it-works.js")
         if path == SEARCH:
             parts.append("search.js")
+        if path == README_CARD:
+            parts.append("readme-card.js")
         if path == NOT_FOUND:
             parts.append("not-found.js")
         return tuple(parts)
@@ -322,13 +355,14 @@ class EveryPublishedBoard(unittest.TestCase):
             BASELINE,
             LANGUAGES,
             SEARCH,
+            README_CARD,
             NOT_FOUND,
             LICENCE,
             "sitemap.xml",
             "robots.txt",
             "feed.xml",
         ]
-        expected += ["latest.md", "latest.json", "repos.tsv", "llms.txt"]
+        expected += ["latest.md", "latest.json", "repos.tsv", "catalogue.tsv", "llms.txt"]
         expected += [
             board_day_page(day).replace("index.html", name) for day in days for name in ("board.md", "board.json")
         ]
@@ -369,7 +403,7 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 assert_script_allowed(self, page)
                 parts = self.parts(path)
-                assert_policy_is_otherwise_as_it_was(self, page, fetches="filters.js" in parts or "search.js" in parts)
+                assert_policy_is_otherwise_as_it_was(self, page, fetches=may_fetch(parts))
 
     def test_every_link_within_the_site_leads_to_a_file_the_build_wrote_or_to_a_place_on_its_own_page(self):
         """So does the address a board's table gives its script for the history that an opened row fetches. A link to
@@ -385,12 +419,19 @@ class EveryPublishedBoard(unittest.TestCase):
         elsewhere = {address(path) + place for path, page in self.pages.items() for place in places(page)}
         for path, page in self.pages.items():
             with self.subTest(path):
-                asked = [href.split("?", 1)[0] for href, _ in page.links() if not href.startswith(GITHUB)]
+                examples = DISCOVERY_LINKS.get(path, set())
+                if path in self.shows:
+                    examples = {"https://risingrepos.com/api/discover?format=html"}
+                asked = [
+                    href.split("?", 1)[0]
+                    for href, _ in page.links()
+                    if not href.startswith(GITHUB) and href not in examples
+                ]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
                 asked += [table.attrs["data-more"] for table in page.all("table") if "data-more" in table.attrs]
                 self.assertEqual([href for href in asked if href not in written | places(page) | elsewhere], [])
 
-    def test_the_only_links_off_the_site_are_each_rows_to_its_own_repository_on_github(self):
+    def test_external_links_are_only_board_repositories_and_the_fixed_agent_examples(self):
         """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
         A month's page links each repository it lists, and each was on one of that month's boards (#320). No other
         page has one, so no value an owner wrote is made a link."""
@@ -400,6 +441,12 @@ class EveryPublishedBoard(unittest.TestCase):
             BASELINE: self.boards[0]["rows"],
         }
         for path, page in self.pages.items():
+            if path in DISCOVERY_LINKS:
+                self.assertEqual(
+                    {href for href, _ in page.links() if not href.startswith(("/", "#"))},
+                    DISCOVERY_LINKS[path],
+                )
+                continue
             if MONTH_PAGE.fullmatch(path):
                 month = path.split("/")[1]
                 named = {row["full_name"] for b in self.boards if b["board_day"][:7] == month for row in b["rows"]}
@@ -411,9 +458,14 @@ class EveryPublishedBoard(unittest.TestCase):
                 continue
             with self.subTest(path):
                 rows = lists.get(path, [])
+                discovery = (
+                    [("https://risingrepos.com/api/discover?format=html", "Search all board days by task or topic")]
+                    if path in self.shows
+                    else []
+                )
                 self.assertEqual(
                     [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
-                    [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
+                    discovery + [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
                 )
 
     def test_each_rows_link_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
@@ -467,7 +519,8 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each(self):
         """A description is compared as a reader sees it, its runs of white space as one, and its cell holds text
-        alone: an owner's markup makes no element."""
+        alone: an owner's markup makes no element. The line is the summary's headline where the repository has one,
+        and its own description where it has none (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 shown = [
@@ -477,6 +530,7 @@ class EveryPublishedBoard(unittest.TestCase):
                         row.cells["de"].text(),
                         [element.tag for element in row.cells["de"].all()],
                         row.line.attrs.get("data-l"),
+                        row.cells["lang"].text(),
                         row.cells["st"].text(),
                     )
                     for row in self.rows(path, board)
@@ -485,9 +539,16 @@ class EveryPublishedBoard(unittest.TestCase):
                     (
                         str(row["rank"]),
                         [(GITHUB + row["full_name"], row["full_name"])],
-                        " ".join((row["description"] or "No description").split()),
+                        " ".join(
+                            (
+                                self.summaries.get(row["github_id"], {}).get("headline")
+                                or row["description"]
+                                or "No description"
+                            ).split()
+                        ),
                         [],
                         row["language"],
+                        row["language"] or "No language",
                         f"{row['stars']:,}",
                     )
                     for row in board["rows"]
@@ -495,13 +556,16 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual(shown, filed)
 
     def test_each_row_has_a_cell_under_every_heading_of_its_board_and_no_cell_the_site_fills_is_empty(self):
-        """The description's cell is its owner's to fill, and the test above compares it with the file."""
+        """The description's cell is its owner's to fill, and the test above compares it with the file. A row of the
+        continuation page leaves its cell under the heading of the disclosure empty, since that page runs no script to
+        draw what a row would open on (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 headings = [heading.classes()[0] for heading in self.pages[path].one("thead").all("th")]
                 faults = []
-                for row in self.rows(path, board):
-                    empty = [name for name, cell in row.cells.items() if name != "de" and not cell.text()]
+                for place, row in enumerate(self.rows(path, board)):
+                    left = ("de", "wy") if place >= INITIAL_ROWS else ("de",)
+                    empty = [name for name, cell in row.cells.items() if name not in left and not cell.text()]
                     if list(row.cells) != headings or empty:
                         faults.append((row.name, list(row.cells), empty))
                 self.assertEqual(faults, [])
@@ -511,7 +575,10 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    shown, gain = row.cells["gr"].text(), row.filed["gained_1_day"]
+                    text, gain = row.cells["gr"].text(), row.filed["gained_1_day"]
+                    shown = text.removesuffix(" on the day")
+                    if shown == text:
+                        faults.append((row.name, text, "missing day"))
                     counted = gain is not None and GAIN.fullmatch(shown) and number(shown) == gain
                     if not (counted or (gain is None and shown == NO_COUNT)):
                         faults.append((row.name, shown, gain))
@@ -525,7 +592,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 faults = []
                 for row in self.rows(path, board):
                     cell = row.cells["gr"]
-                    marked = [(cell.text(), " ".join(sorted(set(cell.classes()) - {"gr", "g"})))]
+                    shown = cell.text().removesuffix(" on the day")
+                    marked = [(shown, " ".join(sorted(set(cell.classes()) - {"gr", "g"})))]
                     marked += [(seen[3], seen[4]) for seen in row.opened["on"]]
                     wrong = [(written, mark) for written, mark in marked if mark != colour(written)]
                     gains = [fact for fact in row.opened["facts"] if fact[0].startswith("Gained in")]
@@ -534,31 +602,26 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((row.name, wrong))
                 self.assertEqual(faults, [])
 
-    def test_each_rows_line_and_its_opened_view_give_the_same_gain_and_the_same_multiple_or_none(self):
-        """The line's first half is the label of the opened row's drawing. Its multiple is the one among the row's
-        facts and in its table of boards, and where the line gives none, neither does, and the sum behind the line
-        writes the score out instead."""
+    def test_each_rows_multiple_is_the_same_on_its_closed_row_among_its_facts_and_in_its_table_or_none_in_each(self):
+        """The multiple a closed row carries, in its cell of its stars over 30 days, is the one among the opened row's
+        facts and in its table of boards, and where one gives none, none does. The line of the opened row's reason held
+        this until the redesign took it out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    line, opened = row.reason(), row.opened
-                    places = (line, told(opened)["Multiple"], opened["on"][-1][5])
+                    opened = row.opened
+                    places = (row.cells["mo"].attrs.get("data-m") or "", told(opened)["Multiple"], opened["on"][-1][5])
                     multiples = {found.group() if (found := MULTIPLE.search(place)) else None for place in places}
-                    agree = (
-                        line.partition(" · ")[0] == opened["said"][0]
-                        and len(multiples) == 1
-                        and opened["sum"].startswith("Score ") == (multiples == {None})
-                    )
-                    if not agree:
-                        faults.append((row.name, line, opened["said"][0], places[1:], opened["sum"]))
+                    if len(multiples) != 1:
+                        faults.append((row.name, places))
                 self.assertEqual(faults, [])
 
     def test_each_row_states_only_the_rules_and_figures_of_the_formula_that_ranked_its_board(self):
         """#428: a board that formula 3 ranked gives each row's pace for size and the forks it gained among its facts,
-        as its file gives them, says a row was held to the pace expected of its size alone exactly where its star
-        history has no count in the 14 days before its recent days, and states no rule of formula 2. A board that
-        formula 2 ranked says nothing of formula 3's. site-data/ holds one formula's boards, or both while a publish
+        as its file gives them, and states no rule of formula 2. A board that formula 2 ranked says nothing of formula
+        3's. The sum behind a row's reason said where a row was held to the pace expected of its size alone, until the
+        redesign took it out (#487). site-data/ holds one formula's boards, or both while a publish
         of every board day with formula 3 is under way."""
         formula_2_words = ("floor", "losing stars", "left out", "12 days", "counts as 1")
         formula_3_words = ("new stars", "expected of a repository of its size", "Pace for size", "Forks gained")
@@ -568,82 +631,65 @@ class EveryPublishedBoard(unittest.TestCase):
                 continue
             three = board.get("formula_version", 2) >= 3
             for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                words = " ".join([entry["sum"], *entry["said"], *(fact[0] for fact in entry["facts"])])
+                words = " ".join(fact[0] for fact in entry["facts"])
                 if not three:
                     if any(word in words for word in formula_3_words):
                         faults.append((board["board_day"], row["full_name"], words))
                     continue
-                facts, start = told(entry), 30 - row["recent_days"]
-                alone = all(count is None for count in row["star_history"][start - 14 : start])
+                facts = told(entry)
                 right = (
                     abs(number(facts["Pace for size"]) - row["pace_for_size"]) <= 0.0005 + 1e-12
                     and facts["Forks gained"] == f"{row['recent_forks']:,} in {row['recent_days']} days"
-                    and ("It has no count in the 14 days before" in entry["sum"]) == alone
                     and not any(word in words for word in formula_2_words)
                 )
                 if not right:
-                    faults.append((board["board_day"], row["full_name"], entry["sum"], entry["facts"][:4]))
+                    faults.append((board["board_day"], row["full_name"], entry["facts"][:4]))
         self.assertEqual(faults, [])
 
-    def test_each_row_writes_its_usual_pace_and_its_recent_pace_one_way_in_its_cell_and_in_its_opened_view(self):
-        """The usual pace is in the row's own-pace cell, in the label and the sentence of its opened drawing, where
-        the drawing's line is drawn, and in the sum behind its line, which gives a falling pace as a loss, without
-        its minus. The recent pace is in the cell and in the opened row's table of boards, which signs it. A board
-        that formula 2 ranked words its drawing's sentence one way and one that formula 3 ranked another, so either
-        holds (#428)."""
+    def test_each_row_writes_its_recent_pace_one_way_in_its_agent_copy_and_its_opened_table(self):
+        """The recent pace is in the agent copy and in the opened row's table of boards, which signs it. The row's own
+        cell gave it until its stars over 30 days took its place (#477), and the opened drawing and the sum behind the
+        row's reason gave its usual pace, which the agent copy still gives, until the redesign took both out (#487)."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 faults = []
                 for row in self.rows(path, board):
-                    if not PACES.fullmatch(row.cells["pc"].text()):
-                        faults.append((row.name, row.cells["pc"].text()))
+                    if not PACES.fullmatch(row.copied["pace"] or ""):
+                        faults.append((row.name, row.copied["pace"]))
                         continue
-                    (usual, recent), opened = row.paces(), row.opened
-                    sentence = (f"its usual pace was {usual} stars a day", f"Its usual pace is {usual} stars a day")
-                    agree = (
-                        opened["said"][2] == f"Usual pace, {usual} a day"
-                        and any(words in opened["said"][3] for words in sentence)
-                        and opened["pace"][0] == number(usual)
-                        and f" {usual.removeprefix(MINUS)} a day" in opened["sum"]
-                        and opened["on"][-1][3].removeprefix("+") == recent
-                    )
-                    if not agree:
-                        faults.append((row.name, usual, recent, opened["said"], opened["sum"], opened["on"][-1]))
+                    _, recent = row.paces()
+                    if row.opened["on"][-1][3].removeprefix("+") != recent:
+                        faults.append((row.name, recent, row.opened["on"][-1]))
                 self.assertEqual(faults, [])
 
-    def test_a_one_day_row_names_the_loss_set_aside_the_day_before_exactly_when_its_counts_show_one(self):
-        """#267: a row whose ranking kept one recent day, the board day, whose step is its gain where the step of
-        the day before is not, had that day before set aside, and the note under its drawing names the loss its
-        counts show then. No other row names one. The published boards hold such rows, among them
-        deeplethe/sandstorm on 27 November 2026. Only formula 2 set a day aside, so a board that formula 3 ranked holds
-        none, and its drawing's words go on past the fourth with its note and its axis instead (#428)."""
-        faults, named = [], 0
-        formula_2 = [board for board in self.boards if board.get("formula_version", 2) < 3]
-        for board in formula_2:
-            if not board["rows"]:
-                continue
-            for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
-                if "said" not in entry:
-                    continue
-                counts = row.get("star_history")
-                kept = row["recent_days"] == 1 and counts and counts[30] - counts[29] == row["recent_stars"]
-                lost = counts[28] - counts[29] if kept and counts[29] - counts[28] != row["recent_stars"] else None
-                said = [
-                    int(found.group(1).replace(",", "")) if (found := SET_ASIDE.fullmatch(clause)) else clause
-                    for clause in entry["said"][4:]
-                ]
-                if said != ([] if lost is None else [lost]):
-                    faults.append((board["board_day"], row["full_name"], counts and counts[28:], entry["said"][4:]))
-                named += lost is not None
-        self.assertEqual(faults, [])
-        if formula_2:
-            self.assertGreater(named, 0)
-        for board in self.boards:
-            entries = self.histories[board["board_day"]]["rows"] if board["rows"] else []
-            for row, entry in zip(board["rows"], entries, strict=True):
-                if board not in formula_2 and any(SET_ASIDE.fullmatch(clause) for clause in entry["said"]):
-                    faults.append((board["board_day"], row["full_name"], entry["said"]))
-        self.assertEqual(faults, [])
+    def test_each_rows_figure_and_words_give_its_first_and_last_counts_and_the_days_between_them(self):
+        """STANDARDS.md C19 (#477): every row of every published board draws its stars over the last 30 days, and
+        under the line gives its last count less its first, with the days between them, as a gain is written, and a
+        screen reader hears its first and last counts and those days. Its agent copy gives what the line gives."""
+        for path, board in self.with_rows():
+            with self.subTest(path):
+                faults = []
+                for row in self.rows(path, board):
+                    counts = [(day, count) for day, count in enumerate(row.filed["star_history"]) if count is not None]
+                    (first_day, first), (last_day, last) = counts[0], counts[-1]
+                    days = last_day - first_day
+                    span = f"{days} {'day' if days == 1 else 'days'}"
+                    gain = f"{last - first:,}".replace("-", MINUS)
+                    gain = gain if gain == "0" or gain.startswith(MINUS) else "+" + gain
+                    cell = row.cells["mo"]
+                    said = [part.text() for part in cell.all("span") if "sr" in part.classes()]
+                    under = [p.text() for p in cell.all("p")]
+                    paths = [shape.attrs.get("d") for shape in cell.all("path")]
+                    right = (
+                        said == [f"From {first:,} to {last:,} stars over {span}"]
+                        and under == [f"{gain} in {span}"]
+                        and len(paths) == 2
+                        and all(paths)
+                        and row.copied["last_30_days"] == under[0]
+                    )
+                    if not right:
+                        faults.append((row.name, said, under, paths, row.copied["last_30_days"]))
+                self.assertEqual(faults[:5], [])
 
     def test_each_opened_rows_biggest_day_is_its_largest_gain_between_two_counted_days(self):
         """#419: the day an opened row's 30-day line gained the most stars, where it gained any, counting a day's
@@ -726,8 +772,9 @@ class EveryPublishedBoard(unittest.TestCase):
         self.assertLessEqual({"named", "untold"}, kinds)
 
     def test_the_baseline_page_lists_the_newest_boards_rows_with_the_rank_usual_pace_and_multiple_of_each(self):
-        """As the row on the board gives them. Its table's columns are the rank, the repository, the baseline a day,
-        the recent pace a day, which it writes to two places where a board writes it whole from 10, and the growth."""
+        """As the row on the board, and its agent copy, give them. Its table's columns are the rank, the repository,
+        the baseline a day, the recent pace a day, which it writes to two places where a board writes it whole from
+        10, and the growth."""
         newest = self.boards[0]
         listed = []
         for line in self.pages[BASELINE].rows():
@@ -738,7 +785,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 row.cells["rk"].text(),
                 [GITHUB + row.name],
                 row.paces()[0],
-                found.group() if (found := MULTIPLE.search(row.reason())) else NO_FIGURE,
+                found.group() if (found := MULTIPLE.search(row.cells["mo"].attrs.get("data-m") or "")) else NO_FIGURE,
             )
             for row in (self.rows(BOARD, newest) if newest["rows"] else [])
         ]
@@ -785,7 +832,7 @@ class EveryPublishedBoard(unittest.TestCase):
                     on, facts = row.opened["on"], told(row.opened)
                     said = (
                         facts.get(f"On the last {days} boards"),
-                        facts.get("Best rank in them"),
+                        facts.get("Best board rank"),
                         row.line.attrs.get("data-o"),
                     )
                     counted = (
@@ -954,6 +1001,68 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((row["full_name"], bucket_entry, source))
                 self.assertEqual(faults, [])
 
+    def test_each_opened_rows_activity_words_each_day_with_its_own_counts_and_their_thousands_parted(self):
+        """AndrewGodlewsky/RisingRepos#405, P6 and P12: a row whose file carries its activity is worded by the build,
+        each of its 30 days as that UTC day, oldest first, then each count GitHub gave for it in the file's order, with
+        its thousands parted by commas; a row with no count of any measure is not worded, and a board on which no row
+        was read carries no more of the activity calendar's words than its rows' note. Every board day in site-data/ is
+        tried, whatever its rows' counts."""
+        for board in self.boards:
+            if not board["rows"] or "activity" not in board["rows"][0]:
+                continue
+            history = self.histories[board["board_day"]]
+            first = date.fromisoformat(board["board_day"]) - timedelta(days=30)
+            with self.subTest(history_file(board["board_day"])):
+                faults = []
+                for row, entry in zip(board["rows"], history["rows"], strict=True):
+                    read = row["activity"]
+                    measures = [] if read is None else [read[name] for name in MEASURES if read[name][0] is not None]
+                    said = entry.get("act_said")
+                    if not measures:
+                        if said is not None:
+                            faults.append((row["full_name"], "worded with no count"))
+                        continue
+                    for n, words in enumerate(said or [None] * 30):
+                        day = first + timedelta(days=n)
+                        label = f"{day:%a} {day.day} {day:%b}: "
+                        counts = [measure[n] for measure in measures]
+                        if words is None or not words.startswith(label):
+                            faults.append((row["full_name"], n, words))
+                        elif [int(figure.replace(",", "")) for figure in COUNT.findall(words[len(label) :])] != counts:
+                            faults.append((row["full_name"], n, words, counts))
+                        elif re.search(r"\d{4}", words[len(label) :]):
+                            faults.append((row["full_name"], n, words, "thousands not parted"))
+                if not any(row.get("activity") for row in board["rows"]):
+                    self.assertEqual(sorted(history["activity"]), ["none", "title"])
+                self.assertEqual(faults[:5], [])
+
+    def test_each_opened_row_says_its_owner_and_its_contributors_as_its_file_gives_them(self):
+        """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#426): a row whose file says who owns its repository says
+        "An organisation" or "One person", and its contributors as the count with its thousands parted, one person or
+        that many people, or "Not counted by GitHub" where the file gives no count; a row whose file gives a count and
+        no owner says the count alone, and a row whose file gives neither says neither. Every board day in site-data/
+        whose rows carry the fields is tried, whatever its counts."""
+        for board in self.boards:
+            if not board["rows"] or "contributors" not in board["rows"][0]:
+                continue
+            history = self.histories[board["board_day"]]
+            with self.subTest(history_file(board["board_day"])):
+                faults = []
+                for row, entry in zip(board["rows"], history["rows"], strict=True):
+                    said = told(entry)
+                    owned, count = row["owned_by_organisation"], row["contributors"]
+                    owner = None if owned is None else "An organisation" if owned else "One person"
+                    if owned is None and count is None:
+                        contributors = None
+                    elif count is None:
+                        contributors = "Not counted by GitHub"
+                    else:
+                        people = "person" if count == 1 else "people"
+                        contributors = f"{count:,} {people} who committed to the default branch"
+                    if (said.get("Owner"), said.get("Contributors")) != (owner, contributors):
+                        faults.append((row["full_name"], said.get("Owner"), said.get("Contributors")))
+                self.assertEqual(faults[:5], [])
+
     def test_each_split_boards_more_rows_json_matches_its_continuation_page_rows(self):
         """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#387): every field in each published board's more-rows.json
         matches the corresponding static row rendered on its continuation page."""
@@ -969,7 +1078,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     expected = {
                         "r": int(row_cells["rk"].text()),
                         "n": filed["full_name"],
-                        "d": filed.get("description") or "",
+                        "d": self.summaries.get(filed["github_id"], {}).get("headline")
+                        or filed.get("description")
+                        or "",
                         "l": filed.get("language") or "",
                         "o": int(line.attrs["data-o"]),
                         "s": row_cells["st"].text(),
@@ -981,24 +1092,28 @@ class EveryPublishedBoard(unittest.TestCase):
                     if bool(item.get("nw")) != is_new:
                         faults.append((filed["full_name"], "nw", item.get("nw"), is_new))
                     if payload["explained"]:
-                        (reason_p,) = [p for p in row_cells["wy"].all("p") if "ln" in p.classes()]
-                        if item.get("rs") != reason_p.text():
-                            faults.append((filed["full_name"], "rs", item.get("rs"), reason_p.text()))
-                        if item.get("g") != row_cells["gr"].text():
+                        if f"{item.get('g')} on the day" != row_cells["gr"].text():
                             faults.append((filed["full_name"], "g", item.get("g"), row_cells["gr"].text()))
                         gr_extra = " ".join(c for c in row_cells["gr"].classes() if c != "gr")
                         if (item.get("gc") or "") != gr_extra:
                             faults.append((filed["full_name"], "gc", item.get("gc"), gr_extra))
-                        if item.get("ps") != row_cells["pc"].attrs.get("style"):
-                            faults.append(
-                                (filed["full_name"], "ps", item.get("ps"), row_cells["pc"].attrs.get("style"))
-                            )
-                        if item.get("pt") != row_cells["pc"].text():
-                            faults.append((filed["full_name"], "pt", item.get("pt"), row_cells["pc"].text()))
-                        if item.get("pm") != row_cells["pc"].attrs.get("data-m"):
-                            faults.append(
-                                (filed["full_name"], "pm", item.get("pm"), row_cells["pc"].attrs.get("data-m"))
-                            )
+                        month = row_cells["mo"]
+                        (fill, line) = month.all("path")
+                        (said,) = [span.text() for span in month.all("span") if "sr" in span.classes()]
+                        (under,) = month.all("p")
+                        drawn = {
+                            "ml": line.attrs["d"],
+                            "mf": fill.attrs["d"],
+                            "mt": said,
+                            "mg": under.children[0].strip(),
+                            "md": under.all("span")[0].text(),
+                            "pm": month.attrs.get("data-m"),
+                        }
+                        for key, value in drawn.items():
+                            if item.get(key) != value:
+                                faults.append((filed["full_name"], key, item.get(key), value))
+                        if payload["box"] != month.all("svg")[0].attrs["viewbox"]:
+                            faults.append((filed["full_name"], "box", payload["box"]))
                 self.assertEqual(faults, [])
 
 

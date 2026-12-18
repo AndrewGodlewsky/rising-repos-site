@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, read_json, write_json
-from test_repository_link import MARKED, UNDER
+from repository_mark import MARKED, UNDER
 
 from sitebuild import DAYS, SITE
 from sitework.layout import chrome, published, served

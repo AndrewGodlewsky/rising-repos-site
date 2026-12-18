@@ -22,8 +22,8 @@ A reader comes back each day to see what is rising. So a page is quick to
 take in, quiet, and plain about what each thing on it does. The figures are
 what the reader came for, and everything round them is a quiet logbook: paper
 and ink, with colour kept for meaning. The dashed line of a repository's own
-pace is the one mark that recurs, in a row, in an opened row, and on
-Baseline.
+pace is the one mark that recurs, in an opened row and on Baseline, and as the
+dashed floor under each row's line of its stars.
 
 A new part earns its place the same way. It says what it has to say in words
 and figures first, and takes a colour, a box, or a drawing only where that
@@ -43,12 +43,12 @@ a page that already does the nearest job, and build from it.
 | A flow of steps, each with a way out | How it works' diagram: a spine in the third ink, a diamond for a check, a square for a step, an oval for the start and the end, a dashed edge for a way off, and a key along its foot (#214) | `.flow`, `.spine`, `.step`, `.box`, `.way`, `.off`, `.finish`, `.key` |
 | A choice among a few | The filter's buttons, each with `aria-pressed` | `.segments button` |
 | A choice of how to see the same things | The board's layout, List or Cards: the filter's buttons, at the right-hand end of its row, and on a phone of All and New's line (#270), whose pressed look also follows the root's mark, so that it is right from the first frame (#227) | `#layout` |
-| One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 280 px or wider, 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
+| One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 304 px or wider (#487), 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
 | A mark of where the reader is, among links | The site bar's link to the page it is on: a 2 px underline in the accent, set 7 px lower than a plain underline, unlike a link in running text, whose line is 1 px in `--line-strong`, and never taken by a link under the pointer, which only darkens (#385) | `.site nav a[aria-current]` |
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
 | One action at the end of a sentence, which gives back what the sentence says is left out | Show any age, at the end of the line that names the age chosen: a link in running text's underline, in the text's ink, and no edge, so that the line holds no control's box (#418) | `.age-note button` |
-| Text for a reader to copy, such as a snippet to paste | The README card's part of an opened row: the text in Rising Mono in a box on the page's colour, wrapping anywhere so a phone never scrolls sideways, and a Copy button under it that says when it has copied, or asks the reader to select the text when the browser refuses (#333) | `.readme .snippet`, `.readme .copy` |
-| A plain-text summary and group tags in an opened row | The README summary block: prose capped at 680 px with `overflow-wrap: anywhere`, using `--text` and `--text-2`, and neutral 12 px bordered group tags matching `.re .often` (AndrewGodlewsky/RisingRepos#374) | `.brief`, `.brief-head`, `.brief-tags` |
+| A plain-text summary and its groups in an opened row | The summary has a 3 px `--accent` edge on its left. How it works takes up to 680 px. Both wrap long words. Each domain stands above its labels, separated by middle dots (AndrewGodlewsky/RisingRepos#374, #487) | `.brief`, `.how`, `.dm` |
+| Facts by topic in a narrow column | A 15 px heading with a small icon starts each topic. Short facts sit side by side with a 12 px term above each value. Best rank and appearances stand out at 17 px. Dates line up on the right. A move or a former name gets the full width under its term (#487) | `.side .part-title`, `.fa`, `.fa .wide` |
 | A choice among many | The filter's list of languages | `.toolbar select` |
 | A choice among a few that has no room of its own | The Age menu: the last segment of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387) | `.age`, `#age` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
@@ -103,8 +103,9 @@ sentence of a note, and everything else is 400.
 
 | Size | What takes it |
 | --- | --- |
+| 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
-| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a stage of How it works' diagram, and the README card's snippet, in Rising Mono |
+| 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, and a stage of How it works' diagram, in Rising Mono |
 | 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |
@@ -130,7 +131,7 @@ that file's docstring says how.
 - Under a row of Languages on a phone, the room of the leader's line: 2 px,
   the line of 13 px at 1.45, and 8 px, worked out from the line's size and
   height, which the rule shares with the line, so that it follows them (#410).
-- A page's content is at most 1,200 px wide, with 16 px at each side, and
+- A page's content is at most 1,320 px wide (#487), with 16 px at each side, and
   32 px from 768 px up (`.wrap`).
 - Running text keeps a measure: 640 px for an opening line, a notice, or a
   note; 680 px for How it works' note on the type, and 62 characters in a box
@@ -172,8 +173,8 @@ board lists (#213). A control whose options come from the data is given its
 width by the layout, so that the filter lies alike on every board: below
 768 px the language and order menus share one row in equal halves, and from
 768 px up the language menu is 150 px wide, and a name longer than that ends
-in an ellipsis (#185). A board's cards lie as many to a line as fit at 280 px or
-wider, 16 px apart: three in the site's column of 1,200 px, two at a 768 px
+in an ellipsis (#185). A board's cards lie as many to a line as fit at 304 px or
+wider, 16 px apart: three in the site's column of 1,320 px, two at a 768 px
 window, and one on a phone (#227).
 
 ### Movement

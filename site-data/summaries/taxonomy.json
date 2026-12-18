@@ -873,6 +873,13 @@
       "description": "Tools that build editable 3D scenes to plan camera moves, character blocking, and reference renders for film or video production."
     },
     {
+      "id": "3d-graphics/3d-resource-directories",
+      "domain": "3d-graphics",
+      "name": "3D Resource Directories",
+      "path": "3D Graphics > 3D Resource Directories",
+      "description": "Curated directories of 3D software, assets, textures, tutorials, and learning materials for artists."
+    },
+    {
       "id": "3d-graphics/3d-scanning",
       "domain": "3d-graphics",
       "name": "3D Scanning",
@@ -885,6 +892,13 @@
       "name": "3D World Models",
       "path": "3D Graphics > 3D World Models",
       "description": "Generative models that create explorable, 3D-consistent worlds and scenes from images, video, or prompts for interactive exploration."
+    },
+    {
+      "id": "3d-graphics/ai-3d-assistants",
+      "domain": "3d-graphics",
+      "name": "AI 3D Assistants",
+      "path": "3D Graphics > AI 3D Assistants",
+      "description": "Native 3D creation applications that embed AI agents inside the scene to assist with modeling, animation, and editing."
     },
     {
       "id": "3d-graphics/ai-generation-extensions",
@@ -1111,6 +1125,13 @@
       "description": "Libraries that render 3D geometry in software on the CPU without a GPU, including for embedded and low-power hardware."
     },
     {
+      "id": "3d-graphics/spatial-acceleration",
+      "domain": "3d-graphics",
+      "name": "Spatial Acceleration",
+      "path": "3D Graphics > Spatial Acceleration",
+      "description": "Libraries that build bounding volume hierarchies or other spatial acceleration structures to speed up raycasting, intersection, and closest-point queries on 3D geometry."
+    },
+    {
       "id": "3d-graphics/super-resolution",
       "domain": "3d-graphics",
       "name": "Super Resolution",
@@ -1137,6 +1158,13 @@
       "name": "UV Unwrapping",
       "path": "3D Graphics > UV Unwrapping",
       "description": "Tools for UV unwrapping and mapping 3D model surfaces for texturing."
+    },
+    {
+      "id": "3d-graphics/volumetric-rendering",
+      "domain": "3d-graphics",
+      "name": "Volumetric Rendering",
+      "path": "3D Graphics > Volumetric Rendering",
+      "description": "Repositories that render volumetric effects such as clouds, fog, and smoke by ray-marching through 3D density fields in real time."
     },
     {
       "id": "3d-graphics/vulkan-layers",
@@ -2609,6 +2637,13 @@
       "description": "Tools that let coding agents inspect, control, and verify apps running on mobile, desktop, web, or TV devices and simulators."
     },
     {
+      "id": "ai-coding/agent-edit-replay",
+      "domain": "ai-coding",
+      "name": "Agent Edit Replay",
+      "path": "AI Coding > Agent Edit Replay",
+      "description": "Tools that replay coding agent file edits live in an editor so developers can watch and review changes grouped by prompt."
+    },
+    {
       "id": "ai-coding/agent-extensions",
       "domain": "ai-coding",
       "name": "Agent Extensions",
@@ -3274,6 +3309,13 @@
       "description": "Shortest-path, flow, community detection, and graph libraries."
     },
     {
+      "id": "algorithms/incremental-computation",
+      "domain": "algorithms",
+      "name": "Incremental Computation",
+      "path": "Algorithms > Incremental Computation",
+      "description": "Libraries for incremental and self-adjusting computation that efficiently update derived data when inputs change."
+    },
+    {
       "id": "algorithms/optimisation",
       "domain": "algorithms",
       "name": "Optimisation",
@@ -3771,6 +3813,13 @@
       "description": "Tools that inspect macOS hardware, battery, and system health and run interactive tests to verify a Mac's condition."
     },
     {
+      "id": "apple-ecosystem/home-screen-widgets",
+      "domain": "apple-ecosystem",
+      "name": "Home Screen Widgets",
+      "path": "Apple Ecosystem > Home Screen Widgets",
+      "description": "Home screen widgets for iPhone and iPad that display concise, up-to-date information directly on the home screen."
+    },
+    {
       "id": "apple-ecosystem/icloud-clients",
       "domain": "apple-ecosystem",
       "name": "iCloud Clients",
@@ -3923,6 +3972,13 @@
       "name": "macOS File Search",
       "path": "Apple Ecosystem > macOS File Search",
       "description": "macOS applications that provide local search and discovery across files and media libraries on the Mac."
+    },
+    {
+      "id": "apple-ecosystem/macos-firewalls",
+      "domain": "apple-ecosystem",
+      "name": "macOS Firewalls",
+      "path": "Apple Ecosystem > macOS Firewalls",
+      "description": "Tools that monitor and filter outbound network connections on macOS, letting users allow or block traffic by app, host, or destination."
     },
     {
       "id": "apple-ecosystem/macos-installer-images",
@@ -4317,6 +4373,13 @@
       "description": "Tools that repair, recover, or rebuild corrupted audio files while preserving their metadata and audio data."
     },
     {
+      "id": "audio-tools/bluetooth-audio-streaming",
+      "domain": "audio-tools",
+      "name": "Bluetooth Audio Streaming",
+      "path": "Audio Tools > Bluetooth Audio Streaming",
+      "description": "Applications that capture system or game audio and stream it over Bluetooth to wireless headphones or speakers."
+    },
+    {
       "id": "audio-tools/dj-software",
       "domain": "audio-tools",
       "name": "DJ Software",
@@ -4616,6 +4679,13 @@
       "name": "Desktop RPA",
       "path": "Automation > Desktop RPA",
       "description": "OS GUI automation clicking buttons, forms, and native apps."
+    },
+    {
+      "id": "automation/durable-workflows",
+      "domain": "automation",
+      "name": "Durable Workflows",
+      "path": "Automation > Durable Workflows",
+      "description": "Libraries that checkpoint code-defined workflows and steps in a database so programs can reliably resume after crashes or interruptions."
     },
     {
       "id": "automation/file-watchers",
@@ -5346,6 +5416,13 @@
       "description": "Tools that transfer browser login sessions, cookies, or authentication state from a user's browser to an agent's browser."
     },
     {
+      "id": "browser-extensions/age-verification-bypass",
+      "domain": "browser-extensions",
+      "name": "Age Verification Bypass",
+      "path": "Browser Extensions > Age Verification Bypass",
+      "description": "Browser extensions that bypass age verification checks and age-gate popups to allow access to age-restricted pages without submitting identification."
+    },
+    {
       "id": "browser-extensions/agent-extensions",
       "domain": "browser-extensions",
       "name": "Agent Extensions",
@@ -5379,6 +5456,13 @@
       "name": "AI Content Detection",
       "path": "Browser Extensions > AI Content Detection",
       "description": "Browser extensions that detect, score, or flag AI-generated text, media, or comments on web pages."
+    },
+    {
+      "id": "browser-extensions/ai-content-filters",
+      "domain": "browser-extensions",
+      "name": "AI Content Filters",
+      "path": "Browser Extensions > AI Content Filters",
+      "description": "Browser extensions that use AI models to semantically filter or hide unwanted posts and content based on user-defined topics."
     },
     {
       "id": "browser-extensions/anti-bot-detection",
@@ -6480,6 +6564,13 @@
       "description": "Command-line tools that generate, test, or transform regular expressions from the terminal."
     },
     {
+      "id": "cli-tools/server-management",
+      "domain": "cli-tools",
+      "name": "Server Management",
+      "path": "CLI Tools > Server Management",
+      "description": "Command-line tools that configure and administer Linux servers, including system settings, networking, SSH, and container services from the terminal."
+    },
+    {
       "id": "cli-tools/skill-management-cli",
       "domain": "cli-tools",
       "name": "Skill Management CLI",
@@ -7383,6 +7474,20 @@
       "description": "Semantic, instance, and promptable mask segmentation models."
     },
     {
+      "id": "computer-vision/self-supervised-learning",
+      "domain": "computer-vision",
+      "name": "Self-Supervised Learning",
+      "path": "Computer Vision > Self-Supervised Learning",
+      "description": "Models and frameworks that learn visual representations from unlabeled images or video using self-supervised objectives such as masked prediction or contrastive learning."
+    },
+    {
+      "id": "computer-vision/sign-language-recognition",
+      "domain": "computer-vision",
+      "name": "Sign Language Recognition",
+      "path": "Computer Vision > Sign Language Recognition",
+      "description": "Systems that recognize sign language from video or images and translate gestures into gloss sequences or written text."
+    },
+    {
       "id": "computer-vision/sports-video-analysis",
       "domain": "computer-vision",
       "name": "Sports Video Analysis",
@@ -8123,6 +8228,13 @@
       "name": "API Directories",
       "path": "Curated Lists > API Directories",
       "description": "Curated directories of APIs organized by category for developers building applications."
+    },
+    {
+      "id": "curated-lists/app-compatibility-lists",
+      "domain": "curated-lists",
+      "name": "App Compatibility Lists",
+      "path": "Curated Lists > App Compatibility Lists",
+      "description": "Curated lists and trackers reporting which applications work on specific operating systems or devices and what workarounds are needed."
     },
     {
       "id": "curated-lists/application-directories",
@@ -9140,6 +9252,13 @@
       "description": "Metric definitions and governed BI query APIs."
     },
     {
+      "id": "data-analytics/sports-analytics",
+      "domain": "data-analytics",
+      "name": "Sports Analytics",
+      "path": "Data Analytics > Sports Analytics",
+      "description": "Libraries and tools that access, analyze, and visualize sports data such as results, schedules, timing, and telemetry."
+    },
+    {
       "id": "data-analytics/spreadsheet-tools",
       "domain": "data-analytics",
       "name": "Spreadsheet Tools",
@@ -9404,6 +9523,20 @@
       "name": "Chart Libraries",
       "path": "Data Viz > Chart Libraries",
       "description": "Canvas, SVG, and WebGL charts for line, bar, and statistical plots."
+    },
+    {
+      "id": "data-viz/chat-analytics",
+      "domain": "data-viz",
+      "name": "Chat Analytics",
+      "path": "Data Viz > Chat Analytics",
+      "description": "Dashboards that analyze personal or team messaging records to surface topics, activity, links, and people insights."
+    },
+    {
+      "id": "data-viz/color-palettes",
+      "domain": "data-viz",
+      "name": "Color Palettes",
+      "path": "Data Viz > Color Palettes",
+      "description": "Libraries that provide curated color palettes and scales for use in data visualizations and plots."
     },
     {
       "id": "data-viz/data-grids",
@@ -9735,6 +9868,13 @@
       "description": "Books, guides, and tutorials that teach debugging methodologies, techniques, and practical tool recipes."
     },
     {
+      "id": "debugging/deterministic-replay",
+      "domain": "debugging",
+      "name": "Deterministic Replay",
+      "path": "Debugging > Deterministic Replay",
+      "description": "Tools that record deterministic execution and replay, rewind, or fork it from checkpoints to debug flaky or nondeterministic failures."
+    },
+    {
       "id": "debugging/interactive-debuggers",
       "domain": "debugging",
       "name": "Interactive Debuggers",
@@ -9908,6 +10048,13 @@
       "name": "Representation Learning",
       "path": "Deep Learning > Representation Learning",
       "description": "Frameworks and methods for learning useful latent representations through self-supervised, masked, or predictive objectives."
+    },
+    {
+      "id": "deep-learning/research-collections",
+      "domain": "deep-learning",
+      "name": "Research Collections",
+      "path": "Deep Learning > Research Collections",
+      "description": "Repositories that curate published machine learning papers together with their reference code implementations across multiple topics."
     },
     {
       "id": "deep-learning/research-ideation",
@@ -11135,6 +11282,13 @@
       "description": "Tools for finding and downloading academic papers and research PDFs from identifiers, titles, or search queries."
     },
     {
+      "id": "downloaders/ai-model-downloaders",
+      "domain": "downloaders",
+      "name": "AI Model Downloaders",
+      "path": "Downloaders > AI Model Downloaders",
+      "description": "Tools for downloading, verifying, and seeding open-weight AI models and datasets from repositories or peer-to-peer networks."
+    },
+    {
       "id": "downloaders/app-downloaders",
       "domain": "downloaders",
       "name": "App Downloaders",
@@ -12036,6 +12190,13 @@
       "name": "Wrong Question Notebooks",
       "path": "Education > Wrong Question Notebooks",
       "description": "Tools that help students collect, organize, and review incorrect exam questions with explanations and additional practice."
+    },
+    {
+      "id": "electronics-and-pcb/breadboard-tools",
+      "domain": "electronics-and-pcb",
+      "name": "Breadboard Tools",
+      "path": "Electronics & PCB > Breadboard Tools",
+      "description": "Tools that turn schematics or netlists into breadboard layouts and step-by-step prototyping guides."
     },
     {
       "id": "electronics-and-pcb/circuit-sim",
@@ -13275,6 +13436,13 @@
       "name": "AI Game Generation",
       "path": "Game Engines > AI Game Generation",
       "description": "Harnesses and CLIs that use AI assistants and templates to scaffold, build, verify, and publish playable games."
+    },
+    {
+      "id": "game-engines/animation-compression",
+      "domain": "game-engines",
+      "name": "Animation Compression",
+      "path": "Game Engines > Animation Compression",
+      "description": "Libraries that compress and decompress game animation clips to reduce memory use and speed runtime pose sampling."
     },
     {
       "id": "game-engines/animation-rigging",
@@ -14908,6 +15076,13 @@
       "description": "Tools that generate diagrams, plots, and figures for research papers from paper text and captions."
     },
     {
+      "id": "image-gen/agentic-image-editing",
+      "domain": "image-gen",
+      "name": "Agentic Image Editing",
+      "path": "Image Gen > Agentic Image Editing",
+      "description": "Tools that use vision-language agents to iteratively inspect generated or edited images and write code to correct defects or apply edits without fine-tuning the underlying model."
+    },
+    {
       "id": "image-gen/ai-canvas-workspaces",
       "domain": "image-gen",
       "name": "AI Canvas Workspaces",
@@ -14955,6 +15130,13 @@
       "name": "Editor Plugins",
       "path": "Image Gen > Editor Plugins",
       "description": "Plugins and companion apps that add prompt-based generative AI editing features to existing image editors."
+    },
+    {
+      "id": "image-gen/efficient-diffusion-models",
+      "domain": "image-gen",
+      "name": "Efficient Diffusion Models",
+      "path": "Image Gen > Efficient Diffusion Models",
+      "description": "Diffusion image generation models that lower parameter or compute cost through weight sharing, sparse experts, or adaptive inference strategies."
     },
     {
       "id": "image-gen/fashion-reference-galleries",
@@ -15095,6 +15277,13 @@
       "name": "Picture Book Generators",
       "path": "Image Gen > Picture Book Generators",
       "description": "Tools that generate illustrated children's picture books or storybooks from story ideas, characters, and scene text."
+    },
+    {
+      "id": "image-gen/pixel-space-models",
+      "domain": "image-gen",
+      "name": "Pixel Space Models",
+      "path": "Image Gen > Pixel Space Models",
+      "description": "Image generation models that generate and edit images directly in RGB pixel space without a latent autoencoder."
     },
     {
       "id": "image-gen/portrait-reference-galleries",
@@ -16651,6 +16840,13 @@
       "description": "Tools that help PR teams find news opportunities, draft pitches, and track media coverage and mentions."
     },
     {
+      "id": "marketing/referral-programs",
+      "domain": "marketing",
+      "name": "Referral Programs",
+      "path": "Marketing > Referral Programs",
+      "description": "Tools that run referral and loyalty programs by tracking referred signups and purchases, attributing events, and managing rewards and fulfillment."
+    },
+    {
       "id": "marketing/seo-tools",
       "domain": "marketing",
       "name": "SEO Tools",
@@ -17041,6 +17237,13 @@
       "name": "Live TV & DVR",
       "path": "Media Servers > Live TV & DVR",
       "description": "IPTV playlists, EPG guides, and tuner recording servers."
+    },
+    {
+      "id": "media-servers/media-artwork",
+      "domain": "media-servers",
+      "name": "Media Artwork",
+      "path": "Media Servers > Media Artwork",
+      "description": "Collections of posters, backdrops, actor avatars, and other artwork images indexed for use in self-hosted media libraries."
     },
     {
       "id": "media-servers/media-client-cores",
@@ -17708,6 +17911,13 @@
       "description": "Mobile apps that record phone and app calls on the device with local playback, transcription, search, and export features."
     },
     {
+      "id": "mobile-apps/car-connectivity-mirroring",
+      "domain": "mobile-apps",
+      "name": "Car Connectivity Mirroring",
+      "path": "Mobile Apps > Car Connectivity Mirroring",
+      "description": "Mobile apps that forward a phone's factory CarPlay or Android Auto interface to external vehicle head units or browsers over a local network."
+    },
+    {
       "id": "mobile-apps/content-aggregators",
       "domain": "mobile-apps",
       "name": "Content Aggregators",
@@ -17932,6 +18142,13 @@
       "description": "Mobile apps for monitoring and configuring routers and network equipment from a phone."
     },
     {
+      "id": "mobile-apps/screen-effects",
+      "domain": "mobile-apps",
+      "name": "Screen Effects",
+      "path": "Mobile Apps > Screen Effects",
+      "description": "Mobile apps that apply real-time visual effects or illusions to the device display over other apps."
+    },
+    {
       "id": "mobile-apps/screen-translation",
       "domain": "mobile-apps",
       "name": "Screen Translation",
@@ -18091,6 +18308,13 @@
       "name": "Multimodal Generation",
       "path": "Multimodal AI > Multimodal Generation",
       "description": "Tools and models that generate or edit images, video, audio, and text from prompts across multiple modalities."
+    },
+    {
+      "id": "multimodal-ai/multimodal-recommendation",
+      "domain": "multimodal-ai",
+      "name": "Multimodal Recommendation",
+      "path": "Multimodal AI > Multimodal Recommendation",
+      "description": "Libraries and research frameworks that use multiple modalities such as images, text, and audio to recommend items to users."
     },
     {
       "id": "multimodal-ai/multimodal-translation",
@@ -18646,6 +18870,13 @@
       "description": "Fast script identification, transliteration, and Unicode normalisation."
     },
     {
+      "id": "nlp-tools/pronunciation-prediction",
+      "domain": "nlp-tools",
+      "name": "Pronunciation Prediction",
+      "path": "NLP Tools > Pronunciation Prediction",
+      "description": "Tools that predict pronunciation, readings, or pitch accent from written text for furigana, text-to-speech, and accessibility applications."
+    },
+    {
       "id": "nlp-tools/sentiment-analysis",
       "domain": "nlp-tools",
       "name": "Sentiment Analysis",
@@ -18896,6 +19127,13 @@
       "name": "Chat Messaging",
       "path": "Notifications > Chat Messaging",
       "description": "Gateways and services that deliver notifications through chat and messaging applications such as WeChat, Telegram, and WhatsApp."
+    },
+    {
+      "id": "notifications/email-sending",
+      "domain": "notifications",
+      "name": "Email Sending",
+      "path": "Notifications > Email Sending",
+      "description": "Platforms for sending transactional and bulk email via API or SMTP with contact and subscription management, scheduling, and delivery and engagement tracking."
     },
     {
       "id": "notifications/email-templates",
@@ -19610,6 +19848,13 @@
       "name": "Overlay Games",
       "path": "Open Games > Overlay Games",
       "description": "Games that overlay playable gameplay onto existing application windows, system dialogs, or desktop interfaces."
+    },
+    {
+      "id": "open-games/pinball-games",
+      "domain": "open-games",
+      "name": "Pinball Games",
+      "path": "Open Games > Pinball Games",
+      "description": "Open-source pinball games, simulators, and table editors where players use flippers to guide a ball and score points on custom or recreated tables."
     },
     {
       "id": "open-games/puzzle-and-board",
@@ -20592,6 +20837,13 @@
       "description": "Tools that use leaked or exposed API tokens or credentials to access accounts and extract data from online services."
     },
     {
+      "id": "pentesting/vulnerability-disclosures",
+      "domain": "pentesting",
+      "name": "Vulnerability Disclosures",
+      "path": "Pentesting > Vulnerability Disclosures",
+      "description": "Repositories that publicly disclose verified vulnerabilities with technical analysis, impact details, and proof-of-concept exploits."
+    },
+    {
       "id": "pentesting/vulnerability-management",
       "domain": "pentesting",
       "name": "Vulnerability Management",
@@ -20611,6 +20863,13 @@
       "name": "Web Exploitation",
       "path": "Pentesting > Web Exploitation",
       "description": "HTTP interceptors, fuzzers, and web vulnerability testing suites."
+    },
+    {
+      "id": "pentesting/webshell-bypass",
+      "domain": "pentesting",
+      "name": "WebShell Bypass",
+      "path": "Pentesting > WebShell Bypass",
+      "description": "Guides and tools that teach techniques for making WebShells evade antivirus, WAF, and other security detection."
     },
     {
       "id": "pentesting/windows-privilege-escalation",
@@ -21248,6 +21507,13 @@
       "name": "Reflection Prompts",
       "path": "Prompt & Context > Reflection Prompts",
       "description": "Prompts that guide AI assistants to review a user's chat history and memory to produce evidence-based personal reflection and self-assessment."
+    },
+    {
+      "id": "prompt-and-context/selective-context-delivery",
+      "domain": "prompt-and-context",
+      "name": "Selective Context Delivery",
+      "path": "Prompt & Context > Selective Context Delivery",
+      "description": "Tools that present agents with a menu of available guidance and deliver only the selected items and their materials on demand."
     },
     {
       "id": "prompt-and-context/story-generation",
@@ -22083,6 +22349,13 @@
       "description": "Traffic capture decoders and undocumented protocol analysers."
     },
     {
+      "id": "reverse-eng/region-bypass",
+      "domain": "reverse-eng",
+      "name": "Region Bypass",
+      "path": "Reverse Eng > Region Bypass",
+      "description": "Tools that patch binaries or modify client checks to remove geographic or regional restrictions on software access."
+    },
+    {
       "id": "robotics/behavior-trees",
       "domain": "robotics",
       "name": "Behavior Trees",
@@ -22368,6 +22641,13 @@
       "name": "Rust Runtimes",
       "path": "Runtimes > Rust Runtimes",
       "description": "Alternative Rust interpreters, JIT compilers, and live execution engines that run Rust programs without the standard toolchain."
+    },
+    {
+      "id": "runtimes/sandboxed-interpreters",
+      "domain": "runtimes",
+      "name": "Sandboxed Interpreters",
+      "path": "Runtimes > Sandboxed Interpreters",
+      "description": "Interpreters and runtimes that execute untrusted code in a confined environment without ambient access to the host system."
     },
     {
       "id": "runtimes/wasm-runtimes",
@@ -23448,6 +23728,13 @@
       "description": "ASR models and local dictation tools transcribing spoken audio."
     },
     {
+      "id": "speech-ai/speech-tool-calling",
+      "domain": "speech-ai",
+      "name": "Speech Tool Calling",
+      "path": "Speech AI > Speech Tool Calling",
+      "description": "Models that convert spoken commands directly into structured function or tool calls without an intermediate transcript."
+    },
+    {
       "id": "speech-ai/speech-translation",
       "domain": "speech-ai",
       "name": "Speech Translation",
@@ -23938,6 +24225,13 @@
       "description": "HTTP recorders, test doubles, and ephemeral container test fixtures."
     },
     {
+      "id": "testing/model-testing",
+      "domain": "testing",
+      "name": "Model Testing",
+      "path": "Testing > Model Testing",
+      "description": "Tools that explore modeled actions, states, and interleavings to find concurrency, state, and protocol bugs."
+    },
+    {
       "id": "testing/property-testing",
       "domain": "testing",
       "name": "Property Testing",
@@ -24167,6 +24461,13 @@
       "name": "Trip Planners",
       "path": "Travel & Transit > Trip Planners",
       "description": "Self-hosted itineraries, packing lists, and travel logs."
+    },
+    {
+      "id": "ui-components/agent-avatars",
+      "domain": "ui-components",
+      "name": "Agent Avatars",
+      "path": "UI Components > Agent Avatars",
+      "description": "Reusable components that render interactive avatars for AI agents and bots with expressive states, moods, and gaze movement."
     },
     {
       "id": "ui-components/ai-chat-components",
@@ -24547,6 +24848,13 @@
       "description": "Procedural logo makers, badge generators, and icon editors."
     },
     {
+      "id": "vector-design/icon-search",
+      "domain": "vector-design",
+      "name": "Icon Search",
+      "path": "Vector Design > Icon Search",
+      "description": "Tools that retrieve icons or vector graphics by matching freehand sketches or images based on visual similarity."
+    },
+    {
       "id": "vector-design/image-slicing",
       "domain": "vector-design",
       "name": "Image Slicing",
@@ -24841,11 +25149,25 @@
       "description": "Tools that restyle existing videos with AI-generated visuals while preserving original motion, framing, and expression."
     },
     {
+      "id": "video-ai/video-summarization",
+      "domain": "video-ai",
+      "name": "Video Summarization",
+      "path": "Video AI > Video Summarization",
+      "description": "Tools that download or import videos and produce transcripts, timestamped summaries, chapters, and searchable notes from their content."
+    },
+    {
       "id": "video-ai/video-upscalers",
       "domain": "video-ai",
       "name": "Video Upscalers",
       "path": "Video AI > Video Upscalers",
       "description": "Frame interpolation, restoration, and video super-resolution tools."
+    },
+    {
+      "id": "video-ai/virtual-try-on",
+      "domain": "video-ai",
+      "name": "Virtual Try-On",
+      "path": "Video AI > Virtual Try-On",
+      "description": "Tools that replace clothing in videos with a target garment while preserving the person's motion, appearance, and scene."
     },
     {
       "id": "video-tools/ad-skippers",
@@ -25329,6 +25651,13 @@
       "name": "Remote Desktop",
       "path": "VPN & Tunnels > Remote Desktop",
       "description": "Low-latency RDP, VNC, and WebRTC remote screen control servers."
+    },
+    {
+      "id": "vpn-and-tunnels/remote-session-managers",
+      "domain": "vpn-and-tunnels",
+      "name": "Remote Session Managers",
+      "path": "VPN & Tunnels > Remote Session Managers",
+      "description": "Desktop applications that store, organize, and launch remote connections across multiple protocols such as RDP, SSH, VNC, and Telnet from a unified interface."
     },
     {
       "id": "vpn-and-tunnels/reverse-tunnels",

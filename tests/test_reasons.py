@@ -1,12 +1,12 @@
-"""A row explains its place on the board with figures that anyone can set against its star count, and opens on its
-score and the sum behind it; a page explains in plain sentences how a board is ranked (AndrewGodlewsky/RisingRepos#49).
-Since AndrewGodlewsky/RisingRepos#199 the page holds each row's line, in the disclosure that opens it, and the sum
-comes with the rest of what an opened row shows, in its board day's history.json.
+"""A row is on the board for its score, a multiple of its usual pace under formula 3, which its closed row carries, and
+a page explains in plain sentences how a board is ranked (AndrewGodlewsky/RisingRepos#49). The line that gave each row's
+reason in its opened view, and the sum behind it, went with the redesign of the opened row (#487): an opened row gives
+its multiple among its facts (tests/test_history.py), and the closed row in its cell of its stars over 30 days.
 
-The example's newest board is ranked by formula 3, and has one row for each way the page words one of its rows: an own
+The example's newest board is ranked by formula 3, and has one row for each way formula 3 reads one of its rows: an own
 pace before the recent days under the usual pace, no count before them, three recent days, and a count that had stood
-higher before them. A board ranked by formula 2 keeps formula 2's words, from the example's newest board as it was under
-formula 2 (#428).
+higher before them. A board ranked by formula 2 keeps formula 2's multiples, from the example's newest board as it was
+under formula 2 (#428).
 """
 
 import shutil
@@ -14,94 +14,15 @@ import unittest
 
 from helpers import BuildTest, read_json, shipped, write_json
 
-from sitebuild import BOARD, DESCRIBED_FORMULA, HOW_IT_WORKS, board_day_page, figure, formula_2, formula_3, times
+from sitebuild import BOARD, DESCRIBED_FORMULA, HOW_IT_WORKS, figure, formula_2, formula_3, times
 
 NUMBERS = ("baseline", "divided_by", "excess", "recent_days", "recent_stars", "days_left_out", "score")
-"""The fields a row's reason is read from, as the data contract names them."""
-
-EXAMPLE_REASONS = {
-    "rising-repos-example/markup-in-description": (
-        "+95 above its own trend · 74× its usual pace",
-        "That multiple is its score: 96 new stars ÷ 2 days ÷ its usual 0.65 a day. Its usual pace blends its own 0.29"
-        " a day before those 2 days with the higher pace expected of a repository of its size.",
-    ),
-    "rising-repos-example/no-description": (
-        "+43 above its own trend · 19× its usual pace",
-        "That multiple is its score: 45 new stars ÷ 2 days ÷ its usual 1.2 a day. It has no count in the 14 days before"
-        " those 2 days, so its usual pace is the pace expected of a repository of its size.",
-    ),
-    "octocat/Spoon-Knife": (
-        "+614 above its own trend · 25× its usual pace",
-        "That multiple is its score: 640 new stars ÷ 2 days ÷ its usual 12.82 a day. Its usual pace blends its own"
-        " 12.43 a day before those 2 days with the higher pace expected of a repository of its size.",
-    ),
-    "rising-repos-example/text-beyond-ascii": (
-        "+123 above its own trend · 15× its usual pace",
-        "That multiple is its score: 132 new stars ÷ 3 days ÷ its usual 2.91 a day. It is read over 3 days, not 2,"
-        " since it has no count on one of the 2 days before the board day. It had stood higher in the 14 days before"
-        " those 3 days, and only its stars above that high are new. Its usual pace blends its own 1.86 a day before"
-        " those 3 days with the higher pace expected of a repository of its size.",
-    ),
-    "octocat/Hello-World": (
-        "+18 above its own trend · 7.9× its usual pace",
-        "That multiple is its score: 21 new stars ÷ 2 days ÷ its usual 1.33 a day. It had stood higher in the 14 days"
-        " before those 2 days, and only its stars above that high are new. Its usual pace blends its own pace before"
-        " those 2 days, which gained it no stars, with the higher pace expected of a repository of its size.",
-    ),
-}
-"""What each row of the example's newest board says, by its name: its line, and the sum its opened view adds. Each
-figure is the row's own, as formula 3 gave it (AndrewGodlewsky/RisingRepos#339): `excess`, `score`, `recent_stars`,
-`recent_days`, `divided_by`, and `baseline`, rounded. Which sentences follow the sum is read from its star history: no
-count in the 14 days before its recent days, a count on its recent days' first day under one in those days, and a
-missing day that makes them three."""
-
-FORMULA_2_REASONS = {
-    "rising-repos-example/markup-in-description": (
-        "+96 above its own trend · its usual pace was under 1 star a day",
-        "Score 48 = 96 stars ÷ 2 days ÷ 1: its usual 0.25 a day counts as 1 star a day.",
-    ),
-    "octocat/Spoon-Knife": (
-        "+615 above its own trend · 26× its usual pace",
-        "That multiple is its score: 640 stars ÷ 2 days ÷ its usual 12.5 a day.",
-    ),
-    "rising-repos-example/text-beyond-ascii": (
-        "+150 in 1 day · 20× its usual pace",
-        "That multiple is its score: 150 stars ÷ 1 day ÷ its usual 7.5 a day. A recent day that lost too many stars to"
-        " be believed is left out.",
-    ),
-    "octocat/Hello-World": (
-        "+30 in 2 days · it had been losing stars",
-        "Score 15 = 30 stars ÷ 2 days ÷ 1: it lost 0.5 a day before, which counts as 1 star a day.",
-    ),
-    "rising-repos-example/no-description": (
-        "+11 above its own trend · 4× its usual pace",
-        "That multiple is its score: 14 stars ÷ 2 days ÷ its usual 1.75 a day.",
-    ),
-}
-"""What each row of the example's newest board said while formula 2 ranked it, as a board day that formula 2 ranked
-still says it: a usual pace at the floor or over it, one under the floor, a falling one, and a recent pace that kept
-one day."""
-
-
-def reasons(page, history: dict) -> dict[str, tuple[str, str]]:
-    """Each row's reason, by the repository's name: the text of its line, which the page holds, and the sum behind
-    it, which the board day's history gives the opened row."""
-    found = {}
-    for row, entry in zip(page.rows(), history["rows"], strict=True):
-        (link,) = row.all("a")
-        (line,) = [p for p in row.all("p") if "ln" in p.classes()]
-        found[link.text()] = (line.text(), entry["sum"])
-    return found
+"""The fields a row's score is read from, as the data contract names them."""
 
 
 class TheReason(BuildTest):
     def newest(self) -> dict:
         return read_json(self.board_file())
-
-    def shown(self, path: str = BOARD) -> dict[str, tuple[str, str]]:
-        """Build, and read each row's reason on the page at `path`, a page of the newest board."""
-        page = self.build_pages()[path]
-        return reasons(page, read_json(self.out / board_day_page("2026-11-09").replace("index.html", "history.json")))
 
     def with_numbers(self, numbers: dict) -> dict:
         """The example's newest board with its first row given `numbers`, written as its file."""
@@ -113,7 +34,6 @@ class TheReason(BuildTest):
     def test_the_example_is_ranked_by_formula_3_and_holds_a_row_of_each_kind_its_rows_are_worded_by(self):
         board = self.newest()
         self.assertEqual(board["formula_version"], 3)
-        self.assertEqual({row["full_name"] for row in board["rows"]}, set(EXAMPLE_REASONS))
 
         def kinds(row: dict) -> set[str]:
             counts = row["star_history"]
@@ -129,40 +49,21 @@ class TheReason(BuildTest):
         found = set().union(*(kinds(row) for row in board["rows"]))
         self.assertEqual(found, {"three days", "no count before", "stood higher", "own pace under its usual"})
 
-    def test_each_row_says_why_it_is_on_the_board_and_opens_on_its_score_and_the_sum_behind_it(self):
-        """Under formula 3 every row's score is a multiple of its usual pace, the divisor the file gives, so the line
-        gives the stars above its own trend and that multiple. Each opens on the sum that gives its score from its new
-        stars and its recent days, naming the multiple as the score, and then on what its usual pace was made of: its
-        own pace before its recent days blended with the pace expected of its size, or that pace alone where it has no
-        count before them (#428)."""
-        self.assertEqual(self.shown(), EXAMPLE_REASONS)
+    def multiple(self) -> str | None:
+        """Build, and read the multiple the closed first row carries."""
+        return pace_multiples(self.build_pages()[BOARD])[0]
 
-    def test_each_board_days_page_gives_the_same_reasons_as_the_root(self):
-        self.assertEqual(self.shown(board_day_page("2026-11-09")), EXAMPLE_REASONS)
-
-    def test_a_row_whose_own_pace_is_over_its_usual_pace_says_the_pace_for_its_size_is_lower(self):
-        """Its usual pace is its own pace blended with the pace expected of its size, so it lies between the two: under
-        its own pace when the pace for its size is the lower one (#428)."""
-        self.with_numbers({"baseline": 2.5, "divided_by": 1.9})
-        _, opened = self.shown()["rising-repos-example/markup-in-description"]
-        self.assertTrue(
-            opened.endswith(
-                "Its usual pace blends its own 2.5 a day before those 2 days with the lower pace expected of a"
-                " repository of its size."
-            ),
-            opened,
-        )
-
-    def test_closed_rows_carry_the_score_multiple_on_the_pace_cell(self):
+    def test_closed_rows_carry_the_score_multiple_on_the_stars_cell(self):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], which every formula 3 row has."""
         rows = self.newest()["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])
         self.assertEqual(actual, [formula_3.growth(row)["multiple"] for row in rows])
         self.assertTrue(all(value and value.endswith("\N{MULTIPLICATION SIGN}") for value in actual))
 
-    def test_the_line_opens_without_a_script_and_from_the_keyboard(self):
+    def test_a_row_opens_on_a_summary_named_for_it_and_the_page_holds_nothing_of_what_it_opens_on(self):
         """A <details> opens on its <summary>, a control a browser gives a keyboard and assistive technology itself,
-        named for its row. Without the script it opens on the line; the script adds the rest once its file is in."""
+        named for its row. What it opens on, the script draws once the row's history is in, so the page holds an empty
+        part for it, and with scripts off the stylesheet shows no control that would open it on nothing (#487)."""
         for row in self.build_pages()[BOARD].rows():
             (cell,) = [cell for cell in row.all("td") if "wy" in cell.classes()]
             self.assertEqual(cell.attrs["role"], "cell")
@@ -170,7 +71,8 @@ class TheReason(BuildTest):
             self.assertEqual(details.children[0].tag, "summary")
             self.assertEqual(details.children[0].text(), f"More on {row.all('a')[0].text()}")
             self.assertNotIn("open", details.attrs)
-            self.assertEqual(len([p for p in details.all("p") if "ln" in p.classes()]), 1)
+            (part,) = [element for element in details.all("div") if "op" in element.classes()]
+            self.assertEqual((part.all(), part.text()), ([], ""))
 
     def test_a_large_multiple_is_given_in_full_without_a_cap(self):
         """The highest score of formula 2 to 14 November 2026, on 5 October, as a formula 3 row would carry it."""
@@ -184,18 +86,12 @@ class TheReason(BuildTest):
                 "excess": 4711.333333333333,
             }
         )
-        line, opened = self.shown()["rising-repos-example/markup-in-description"]
-        self.assertEqual(line, "+4,711 above its own trend · 1,286× its usual pace")
-        self.assertTrue(
-            opened.startswith("That multiple is its score: 4,715 new stars ÷ 2 days ÷ its usual 1.83 a day.")
-        )
+        self.assertEqual(self.multiple(), "1,286×")
 
     def test_the_page_works_out_no_score_and_shows_the_numbers_its_file_gives(self):
         """A score the file gives that its stars do not give is shown as the file gives it: the site only rounds."""
         self.with_numbers({"score": 99.25, "excess": 1234.5})
-        line, opened = self.shown()["rising-repos-example/markup-in-description"]
-        self.assertEqual(line, "+1,235 above its own trend · 99× its usual pace")
-        self.assertTrue(opened.startswith("That multiple is its score: 96 new stars ÷ 2 days ÷ its usual 0.65 a day."))
+        self.assertEqual(self.multiple(), "99×")
 
     def test_a_board_whose_file_predates_the_rows_numbers_builds_and_gives_no_row_a_reason(self):
         """As site-data/ holds its files until RisingRepos's publish writes every board day with the numbers."""
@@ -215,12 +111,13 @@ class TheReason(BuildTest):
         self.assertEqual(page.all("details"), [])
         self.assertEqual([cell for cell in page.all("td") if "wy" in cell.classes()], [])
         self.assertEqual([heading.text() for heading in page.one("thead").all("th") if "why" in heading.text()], [])
-        self.assertNotIn("its usual pace", page.body_text())
+        self.assertEqual(pace_multiples(page), [None] * len(board["rows"]))
 
 
 def pace_multiples(page) -> list[str | None]:
-    """The multiple each closed row's pace cell carries, in `data-m`, in the board's order (#236)."""
-    return [[cell for cell in row.all("td") if "pc" in cell.classes()][0].attrs.get("data-m") for row in page.rows()]
+    """The multiple each closed row carries, in `data-m`, in the board's order (#236), on its cell before its total
+    stars: the cell of its stars over 30 days, which took the place of the cell of its own pace (#477)."""
+    return [row.all("td")[-2].attrs.get("data-m") for row in page.rows()]
 
 
 class AFormula2Board(BuildTest):
@@ -230,10 +127,6 @@ class AFormula2Board(BuildTest):
     def setUp(self):
         super().setUp()
         self.as_formula_2()
-
-    def shown(self) -> dict[str, tuple[str, str]]:
-        page = self.build_pages()[BOARD]
-        return reasons(page, read_json(self.out / "days" / "2026-11-09" / "history.json"))
 
     def test_its_rows_are_of_each_kind_formula_2_words_differently(self):
         board = read_json(self.board_file())
@@ -249,15 +142,7 @@ class AFormula2Board(BuildTest):
         kinds = {"a recent day left out", "losing stars", "under the floor", "at the floor or over it"}
         self.assertEqual({kind(row) for row in board["rows"]}, kinds)
 
-    def test_a_board_ranked_by_formula_2_keeps_formula_2s_words(self):
-        """Above the floor, the line gives the stars above its own trend and its multiple of its usual pace. Under the
-        floor it gives no multiple, which would be of the floor and not of the repository's pace. After losing stars,
-        and with a recent day left out, it gives the stars gained, since the stars above its own trend are not what
-        the file counts there. Each opens on the sum that gives its score from the stars and the days: with the score
-        written out where the line gives no multiple, and naming the multiple as the score where it does."""
-        self.assertEqual(self.shown(), FORMULA_2_REASONS)
-
-    def test_closed_rows_carry_the_score_multiple_on_the_pace_cell_when_baseline_meets_the_floor(self):
+    def test_closed_rows_carry_the_score_multiple_on_the_stars_cell_when_baseline_meets_the_floor(self):
         """#236: closed scored rows carry data-m matching growth(row)['multiple'], omitting it below the floor."""
         rows = read_json(self.board_file())["rows"]
         actual = pace_multiples(self.build_pages()[BOARD])
@@ -273,9 +158,7 @@ class AFormula2Board(BuildTest):
             {"score": 640.0, "recent_stars": 1280, "baseline": 0.9166666666666666, "excess": 1278.1666666666667}
         )
         self.write_board(board)
-        line, _ = self.shown()["rising-repos-example/markup-in-description"]
-        self.assertEqual(line, "+1,278 above its own trend · its usual pace was under 1 star a day")
-        self.assertNotIn("×", line)
+        self.assertIsNone(pace_multiples(self.build_pages()[BOARD])[0])
 
 
 class TheNumbers(unittest.TestCase):

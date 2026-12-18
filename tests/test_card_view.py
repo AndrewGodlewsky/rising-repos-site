@@ -67,7 +67,8 @@ CONTROLS = """() => {
     right: toolbar.getBoundingClientRect().right,
     controls: [...toolbar.children].filter(c => c.checkVisibility() && !c.classList.contains('sr')).map(c => {
       const r = c.getBoundingClientRect();
-      return {id: c.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
+      const id = c.querySelector('input[type=search]')?.id || c.id;
+      return {id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
     }),
   };
 }"""
@@ -103,7 +104,7 @@ ROWS = """() => {
         inside: parseFloat(look.paddingRight) + parseFloat(look.borderRightWidth),
         rank: box(row.querySelector('td.rk')), repository: box(row.querySelector('th.re')),
         description: box(row.querySelector('td.de')), chevron: box(row.querySelector('td.wy summary')),
-        gain: box(row.querySelector('td.gr')), pace: box(row.querySelector('td.pc')),
+        gain: box(row.querySelector('td.gr')), month: box(row.querySelector('td.mo')),
         stars: box(row.querySelector('td.st')),
       };
     }),
@@ -126,17 +127,18 @@ LAID = """() => ({
 
 BOX = """element => {
   const look = getComputedStyle(element);
+  const language = element.querySelector(':scope > td.lang');
   const sides = name => ['Top', 'Right', 'Bottom', 'Left'].map(side => look[name.replace('*', side)]);
   return {
     display: look.display, edge: sides('border*Width'), padding: sides('padding*'), background: look.backgroundColor,
     corners: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => look[`border${corner}Radius`]),
-    after: getComputedStyle(element, '::after').content,
-    afterPlace: (after => [after.gridColumnStart, after.gridRowStart, after.justifySelf, after.marginRight,
-                           after.fontSize])(getComputedStyle(element, '::after')),
+    language: language && language.textContent,
+    place: language && (s => [s.gridColumnStart, s.gridRowStart, s.justifySelf, s.marginRight,
+                             s.fontSize])(getComputedStyle(language)),
   };
 }"""
 """How an element's own box is drawn: its display, the width of its edge and its padding on each side, its
-background, its four corners, what its ::after draws, and where and at what size: its grid area's column and row,
+background, its four corners, and the text, position and size of its language cell, including its grid area,
 how it is set along the line, the room at its right, and the size of its type."""
 
 DAYS = f"""row => {{
@@ -165,11 +167,13 @@ DETAIL = """row => {
   return {
     row: across(row),
     opened: across(opened),
-    facts: across(opened.querySelector('.fa')),
-    drawing: across(opened.querySelector('.drawing')),
+    facts: across(opened.querySelector('.side')),
+    candles: across(opened.querySelector('.candles')),
+    stars: across(row.querySelector('td.st')),
   };
 }"""
-"""Run on an opened row: the left and right edges of the row, of what it opened, of its facts, and of its drawing."""
+"""Run on an opened row: the left and right edges of the row, of what it opened, of its column of facts, of its
+candles, and of its cell of total stars."""
 
 WIDE = (LAPTOP, 1180, DESKTOP, 1920)
 """The widths of the screens an opened card's detail is held at: the laptop's, which the list's cap of 960 px on an
@@ -391,13 +395,28 @@ class TheList(CardTest):
                     page.close()
             context.close()
 
-    def test_in_the_list_an_opened_rows_detail_stays_960_px_wide_at_1440_and_1920_px(self):
-        """In the list an opened row's detail lies under the Repository column, and keeps the cap of 960 px that
-        only the cards drop (#386)."""
+    def test_in_the_list_an_opened_rows_detail_runs_from_under_its_name_to_its_total_stars_at_1440_and_1920_px(self):
+        """In the list an opened row's detail lies under the Repository column and reaches the right edge of its total
+        stars: the redesign dropped the cap of 960 px it kept, so that its candles and its facts have the room of the
+        page's wider column (#487)."""
         for width in (DESKTOP, 1920):
             with self.subTest(width=width):
                 seen = self.detail(width, cards=False)
-                self.assertAlmostEqual(seen["opened"]["right"] - seen["opened"]["left"], 960, delta=1)
+                self.assertAlmostEqual(seen["opened"]["right"], seen["stars"]["right"], delta=1)
+                self.assertGreater(seen["opened"]["right"] - seen["opened"]["left"], 960)
+
+    def test_at_1440_and_1920_px_the_pages_column_is_1320_px_wide_and_on_a_phone_it_is_the_screens(self):
+        """#487: the owner widened the page's column from 1,200 px to 1,320 px, so that a board and an opened row have
+        more room on a wide screen; a phone keeps the screen's width, less its edges."""
+        for width, column in ((DESKTOP, 1320), (1920, 1320), (PHONES[0][0], PHONES[0][0])):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                widths = page.evaluate(
+                    "[...document.querySelectorAll('.wrap')].map(wrap => wrap.getBoundingClientRect().width)"
+                )
+                self.assertTrue(widths)
+                self.assertEqual({round(seen) for seen in widths}, {column})
+                page.close()
 
     def test_a_board_with_no_rows_shows_no_switch_even_with_view_cards_in_the_address(self):
         for query in ("", "?view=cards"):
@@ -428,10 +447,10 @@ class TheCards(CardTest):
                 self.assertTrue(all(len(line) <= across for line in laid))
                 self.assertLessEqual(seen["sideways"], 0)
                 for row in seen["rows"]:
-                    for part in ("gain", "pace", "stars"):
+                    for part in ("gain", "month", "stars"):
                         self.assertTrue(row[part]["fits"], (row["name"], part, width))
-                    self.assertLessEqual(row["gain"]["right"], row["pace"]["left"] + 0.5, row["name"])
-                    self.assertLessEqual(row["pace"]["right"], row["stars"]["left"] + 0.5, row["name"])
+                    self.assertLessEqual(row["gain"]["right"], row["month"]["left"] + 0.5, row["name"])
+                    self.assertLessEqual(row["month"]["right"], row["stars"]["left"] + 0.5, row["name"])
                     self.assertLessEqual(row["stars"]["right"], row["right"] - row["inside"] + 0.5, row["name"])
                 page.close()
 
@@ -441,14 +460,15 @@ class TheCards(CardTest):
         seen = page.evaluate(ROWS)
         drawn = page.evaluate(
             """() => [...document.querySelectorAll('table.chart > tbody > tr')].map(row => {
-              const after = getComputedStyle(row, '::after');
+              const language = row.querySelector('td.lang');
+              const after = getComputedStyle(language);
               return {
                 cells: [...row.children].filter(cell => cell.checkVisibility()).map(cell => cell.classList[0]),
                 rank: row.querySelector('td.rk').textContent,
                 hash: getComputedStyle(row.querySelector('td.rk'), '::before').content,
                 language: row.getAttribute('data-l'),
-                after: [after.content, after.gridColumnStart, after.gridRowStart, after.justifySelf],
-                gain: getComputedStyle(row.querySelector('td.gr'), '::after').content,
+                after: [language.textContent, after.gridColumnStart, after.gridRowStart, after.justifySelf],
+                gain: row.querySelector('td.gr span').innerText.trim(),
                 stars: getComputedStyle(row.querySelector('td.st'), '::after').content,
                 often: !!row.querySelector('th.re .often') && row.querySelector('th.re .often').checkVisibility(),
                 isNew: !!row.querySelector('th.re b.new') && row.querySelector('th.re b.new').checkVisibility(),
@@ -459,20 +479,20 @@ class TheCards(CardTest):
         news = 0
         for row, card in zip(seen["rows"], drawn, strict=True):
             with self.subTest(row["name"]):
-                self.assertEqual(card["cells"], ["rk", "re", "de", "wy", "gr", "pc", "st"])
+                self.assertEqual(card["cells"], ["rk", "re", "de", "wy", "lang", "gr", "mo", "st"])
                 self.assertEqual(card["rank"], str(by_name[row["name"]]["rank"]))
                 self.assertIn('"#"', card["hash"])
                 self.assertLessEqual(row["rank"]["bottom"], row["repository"]["top"] + 0.5)
                 self.assertLessEqual(row["repository"]["bottom"], row["description"]["top"] + 0.5)
                 self.assertLessEqual(row["description"]["bottom"], row["gain"]["top"] + 0.5)
-                self.assertAlmostEqual(row["gain"]["top"], row["pace"]["top"], delta=1)
+                self.assertAlmostEqual(row["gain"]["top"], row["month"]["top"], delta=1)
                 self.assertAlmostEqual(row["gain"]["top"], row["stars"]["top"], delta=1)
                 self.assertLess(row["chevron"]["bottom"], row["repository"]["top"] + 0.5)
                 self.assertAlmostEqual(row["chevron"]["right"], row["right"] - 10, delta=2)
                 self.assertEqual(card["language"], by_name[row["name"]]["language"])
                 self.assertEqual(card["after"][1:], ["language", "language", "end"])
-                self.assertNotIn(card["after"][0], ("none", "normal"))
-                self.assertEqual(card["gain"], '" on the day"')
+                self.assertEqual(card["after"][0], card["language"] or "No language")
+                self.assertEqual(card["gain"], "on the day")
                 self.assertEqual(card["stars"], '" stars"')
                 self.assertTrue(card["often"])
                 news += card["isNew"]
@@ -559,8 +579,6 @@ class TheCards(CardTest):
         for was, now in zip(before["rows"][:4], opened["rows"][:4], strict=True):
             self.assertAlmostEqual(was["left"], now["left"], delta=1)
             self.assertAlmostEqual(was["top"], now["top"], delta=1)
-        self.assertTrue(fifth.locator(".op .rs .ln").inner_text().strip())
-        self.assertTrue(fifth.locator(".op .su").inner_text().strip())
         self.assertTrue(fifth.locator(".op .fa").is_visible())
         fifth.locator("td.de").click()
         self.assertFalse(fifth.locator("details").evaluate("details => details.open"))
@@ -579,16 +597,13 @@ class TheCards(CardTest):
                 right = seen["row"]["right"] - seen["opened"]["right"]
                 self.assertAlmostEqual(left, right, delta=1)
 
-    def test_at_1440_px_an_opened_cards_facts_stay_280_px_wide_and_its_drawing_is_at_least_140_px_wider_than_the_lists(
-        self,
-    ):
-        """The facts keep their column of 280 px, and the drawing, the part a card is opened for, takes the room the
-        detail gains: about 140 px more than an opened row has in the list, whose detail stays at 960 px (#386)."""
+    def test_at_1440_px_an_opened_cards_facts_stay_280_px_wide_and_its_candles_take_the_rest(self):
+        """The facts keep their column of 280 px, and the candles, the part a card is opened for, take the room the
+        detail has beside them (#386, #487)."""
         carded = self.detail(DESKTOP, cards=True)
-        listed = self.detail(DESKTOP, cards=False)
         width = {name: part["right"] - part["left"] for name, part in carded.items()}
         self.assertAlmostEqual(width["facts"], 280, delta=1)
-        self.assertGreaterEqual(width["drawing"] - (listed["drawing"]["right"] - listed["drawing"]["left"]), 140)
+        self.assertAlmostEqual(carded["candles"]["right"] + 32, carded["facts"]["left"], delta=1)
 
     def test_the_keyboard_opens_a_card_from_its_chevron_which_shows_its_ring(self):
         page = self.as_cards(self.open())
@@ -679,18 +694,19 @@ class TheChoice(CardTest):
         last.close()
         context.close()
 
-    def test_list_view_shows_language_from_data_l_and_cards_view_clamps_long_language_names(self):
-        """#235: List view displays row language via data-l and Cards view clamps long language names cleanly."""
+    def test_list_view_shows_language_as_text_and_cards_view_clamps_long_language_names(self):
+        """#235: List view displays each language as text and Cards view clamps long language names cleanly."""
         for width, height in ((DESKTOP, 900), PHONES[1]):
             with self.subTest(view="list", width=width):
                 page = self.open(width=width, height=height)
                 seen = page.evaluate(
                     """() => {
                       const row = document.querySelector('table.chart > tbody > tr[data-l]');
-                      const after = getComputedStyle(row, '::after');
+                      const language = row.querySelector('td.lang');
+                      const after = getComputedStyle(language);
                       return {
                         sideways: document.documentElement.scrollWidth - window.innerWidth,
-                        content: after.content,
+                        content: language.textContent,
                         overflow: after.overflow,
                         ellipsis: after.textOverflow,
                       };
@@ -705,7 +721,8 @@ class TheChoice(CardTest):
             seen = page.evaluate(
                 """() => {
                   const row = document.querySelector('table.chart > tbody > tr[data-l]');
-                  const after = getComputedStyle(row, '::after');
+                  const language = row.querySelector('td.lang');
+                  const after = getComputedStyle(language);
                   return {
                     sideways: document.documentElement.scrollWidth - window.innerWidth,
                     overflow: after.overflow,
@@ -766,10 +783,10 @@ class TheOpenedCardsTable(CardTest):
         for width, height in self.WIDTHS:
             with self.subTest(width=width):
                 carded, _ = self.opened(width, height, cards=True)
-                self.assertEqual([row["after"] for row in carded["rows"]], ["none", "none"])
+                self.assertEqual([row["language"] for row in carded["rows"]], [None, None])
 
     def test_with_a_card_opened_every_card_of_the_board_keeps_its_edge_corners_grid_and_language(self):
-        """Each card is a grid, with a 1 px edge and 12 px corners, and its language after it from its data-l, at
+        """Each card is a grid, with a 1 px edge and 12 px corners, and its language in a cell at
         the right of its first line, clear of the chevron, as the design note's "The cards" has it, the opened one
         too. The list's own rule gives a row with a language the same words after it, so the language's place and
         size are held as well as its words (#266)."""
@@ -781,8 +798,8 @@ class TheOpenedCardsTable(CardTest):
                     self.assertEqual(card["display"], "grid")
                     self.assertEqual(card["edge"], ["1px"] * 4)
                     self.assertEqual(card["corners"], ["12px"] * 4)
-                    self.assertEqual(card["after"], f'"{card.get("l") or ""}"')
-                    self.assertEqual(card["afterPlace"], ["language", "language", "end", "32px", "13px"])
+                    self.assertEqual(card["language"], card.get("l") or "No language")
+                    self.assertEqual(card["place"], ["language", "language", "end", "32px", "13px"])
 
 
 if __name__ == "__main__":

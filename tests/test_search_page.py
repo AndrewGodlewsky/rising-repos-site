@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
+from test_llms import TASK_LINKS
 from test_page_weight import typical_rows
 from test_repository_link import NAME_PARTS, TURNED, drawn
 from test_the_language_and_order_menus import LONG
@@ -18,7 +19,7 @@ from sitework.layout import chrome, published, served
 
 class TheSearchPage(BuildTest):
     def test_search_page_makes_no_api_request_on_load_and_renders_results_safely_on_submit(self):
-        """#242, ADR 0010: /search/ sends zero /api/ requests on initial load, fetches /api/search?format=json only on
+        """#242, ADR 0010: /search/ sends zero /api/ requests on initial load, fetches /api/discover?format=json only on
         explicit submit, escapes hostile owner-written fields via textContent (P5, P6), paginates, and degrades
         gracefully offline or with scripts off."""
         self.build_pages()
@@ -32,45 +33,50 @@ class TheSearchPage(BuildTest):
             page = 2 if "page=2" in route.request.url else 1
             payload = {
                 "format": 1,
-                "matches": 25,
+                "total": 25,
                 "page": page,
-                "pages": 2,
-                "repositories": [
+                "page_size": 20,
+                "results": [
                     {
-                        "full_name": "octocat/Hello-World" if page == 1 else "octocat/Spoon-Knife",
+                        "repository": "octocat/Hello-World" if page == 1 else "octocat/Spoon-Knife",
                         "language": "Python",
                         "stars": 12345,
                         "last_board_day": "2026-11-09",
                         "last_rank": 3,
-                        "description": "<img src=x onerror=alert(1)> Safe <b>description</b>",
+                        "owner_description": "<img src=x onerror=alert(1)> Safe <b>description</b>",
                     }
                 ],
             }
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
         with served(self.out) as site, chrome() as browser:
-            # With scripts off, the page renders a clear noscript fallback with no /api/ links.
+            # Both alternatives are ordinary links and need no script (#508).
             no_js = browser.new_context(java_script_enabled=False, viewport={"width": 1440, "height": 900})
             plain = no_js.new_page()
             plain.goto(f"{site}/{SEARCH.removesuffix('index.html')}", wait_until="load")
-            self.assertIn("Archive search needs scripts turned on.", plain.locator("main").inner_text())
-            self.assertFalse(
-                any("/api/" in href for href in plain.locator("a[href]").evaluate_all("a => a.map(x => x.href)"))
+            self.assertIn("Search without scripts", plain.locator("main").inner_text())
+            self.assertEqual(
+                {href for href in plain.locator("a[href]").evaluate_all("a => a.map(x => x.href)") if "/api/" in href},
+                {
+                    "https://risingrepos.com/api/discover?format=html",
+                    "https://risingrepos.com/api/topics?format=html",
+                    *TASK_LINKS,
+                },
             )
             no_js.close()
 
             # With scripts on, initial load sends zero /api/ requests.
             page = browser.new_page(viewport={"width": 1440, "height": 900})
-            page.route("**/api/search*", mock_search)
+            page.route("**/api/discover*", mock_search)
             page.goto(f"{site}/{SEARCH.removesuffix('index.html')}", wait_until="load")
             self.assertEqual(seen_urls, [])
 
-            # Submitting a search queries /api/search?q=pdf&format=json and renders safely.
+            # Submitting a search queries /api/discover?q=pdf&format=json and renders safely.
             page.locator("#archive-q").fill("pdf")
             page.locator(".search-go").click()
             page.locator(".search-item").first.wait_for()
             self.assertEqual(len(seen_urls), 1)
-            self.assertIn("/api/search?q=pdf&format=json", seen_urls[0])
+            self.assertIn("/api/discover?q=pdf&format=json", seen_urls[0])
             self.assertEqual(page.locator("#archive-results img, #archive-results b").count(), 0)
             self.assertIn("<img src=x onerror=alert(1)>", page.locator(".search-desc").first.inner_text())
             self.assertEqual(
@@ -89,6 +95,52 @@ class TheSearchPage(BuildTest):
                 "() => document.getElementById('archive-status').textContent.includes('could not be reached')"
             )
             page.close()
+
+    def test_a_task_result_shows_its_best_rank_and_opens_its_history_under_each_days_name(self):
+        """The archive uses the repository's identity even when its earlier name has changed (#533)."""
+        row = read_json(self.board_file())["rows"][0]
+        old = read_json(self.board_file("2026-11-08"))
+        self.write_board({**old, "state": "rows", "rows": [{**row, "full_name": "before/pdf"}]})
+        self.build_pages()
+        item = {
+            "repository": row["full_name"],
+            "github_id": row["github_id"],
+            "best_rank": 1,
+            "board_count": 2,
+            "matched": ["pdf in generated headline"],
+            "omitted": ["tables"],
+        }
+        history = [{"day": "2026-11-08", "rank": 1}, {"day": "2026-11-09", "rank": 1}]
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": 360, "height": 780})
+            page.set_default_timeout(4000)
+            asked = []
+
+            def profile(route):
+                asked.append(route.request.url)
+                route.fulfill(json={"history": history})
+
+            page.route("**/api/profile/*", profile)
+            page.route(
+                "**/api/discover*", lambda route: route.fulfill(json={"results": [item], "total": 1, "page_size": 20})
+            )
+            page.goto(f"{site}/search/?q=pdf+tables&order=best")
+            self.assertEqual(page.locator("#archive-order").input_value(), "best")
+            result = page.locator(".search-item")
+            self.assertIn("Best rank #1", result.inner_text())
+            self.assertIn("pdf in generated headline", result.inner_text())
+            self.assertIn("Missing words: tables", result.inner_text())
+            self.assertEqual(asked, [])
+            result.get_by_text("2 board days").click()
+            self.assertEqual(
+                result.locator("details a").last.get_attribute("href"), "/days/2026-11-08/?open=before/pdf"
+            )
+            self.assertEqual(asked, [f"{site}/api/profile/{row['github_id']}?format=json"])
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            with page.expect_request("**/api/discover?q=pdf+tables&order=stars&format=json"):
+                page.locator("#archive-order").select_option("stars")
+            page.go_back()
+            self.assertEqual(page.locator("#archive-order").input_value(), "best")
 
     def test_an_opened_row_with_earlier_boards_fetches_and_renders_them_on_click(self):
         """#242: when an opened row has boards older than the 30-day window, clicking 'Show all earlier boards'
@@ -366,7 +418,7 @@ TYPE_A_WORD = "Type a word to search. A language or a board window narrows a sea
 FIRST_STATUS = "Enter words, then press Search. A language or a board window narrows them."
 """What the status line says before any search (#306)."""
 
-WHAT_IT_FINDS = "by the words in its name or description, narrowed by language or recent board days."
+WHAT_IT_FINDS = "by name or task. Narrow your search by language or recent board days."
 """How the lede and the description in the head end, so that neither promises a search by language alone (#306)."""
 
 
@@ -387,7 +439,7 @@ class ASearchWithNoWords(BuildTest):
         cls.browser = cls.enterClassContext(chrome())
 
     def open(self, query: str = ""):
-        """The Search page with `query` as its address's query, with every request to `/api/search` noted in
+        """The Search page with `query` as its address's query, with every request to `/api/discover` noted in
         `self.asked` and answered with one repository of a match that runs to two pages."""
         self.asked: list[str] = []
 
@@ -395,10 +447,10 @@ class ASearchWithNoWords(BuildTest):
             self.asked.append(route.request.url)
             payload = {
                 "format": 1,
-                "matches": 25,
+                "total": 25,
                 "page": 1,
-                "pages": 2,
-                "repositories": [{"full_name": "octocat/Hello-World", "language": "Rust", "stars": 12345}],
+                "page_size": 20,
+                "results": [{"repository": "octocat/Hello-World", "language": "Rust", "stars": 12345}],
             }
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
@@ -406,7 +458,7 @@ class ASearchWithNoWords(BuildTest):
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.built))
-        page.route("**/api/search*", answer)
+        page.route("**/api/discover*", answer)
         page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}{query}", wait_until="load")
         return page
 
@@ -456,32 +508,19 @@ class ASearchWithNoWords(BuildTest):
         def hold(route):
             held.append(route)
 
-        page.route("**/api/search*", hold)
+        page.route("**/api/discover*", hold)
         page.locator("#archive-q").fill("agent")
-        page.locator(".search-go").click()
+        with page.expect_request("**/api/discover*"):
+            page.locator(".search-go").click()
         page.wait_for_function(
             "said => document.getElementById('archive-status')?.textContent === said", arg="Searching the archive…"
         )
-        for _ in range(40):
-            if held:
-                break
-            page.wait_for_timeout(50)
         self.assertEqual(len(held), 1)
         page.locator("#archive-q").fill("")
         page.locator(".search-go").click()
-        held[0].fulfill(
-            status=200,
-            content_type="application/json",
-            body=json.dumps(
-                {
-                    "format": 1,
-                    "matches": 25,
-                    "page": 1,
-                    "pages": 2,
-                    "repositories": [{"full_name": "octocat/Hello-World"}],
-                }
-            ),
-        )
+        # Release the same valid two-page answer as the other tests in this class (#337).
+        with page.expect_event("requestfinished", predicate=lambda request: "/api/discover?" in request.url):
+            held[0].fallback()
         page.wait_for_timeout(250)
         self.assertEqual(page.locator("#archive-results li").count(), 0)
         self.assertTrue(page.locator("#archive-pager").is_hidden())
@@ -505,7 +544,7 @@ class ASearchWithNoWords(BuildTest):
         page.locator(".search-go").click()
         page.locator(".search-item").first.wait_for()
         self.assertEqual(len(self.asked), 1)
-        self.assertIn("/api/search?q=agent&lang=Rust&format=json", self.asked[0])
+        self.assertIn("/api/discover?q=agent&lang=Rust&format=json", self.asked[0])
         self.assertEqual(page.locator(".search-name").all_text_contents(), ["octocat/Hello-World"])
 
 
@@ -555,9 +594,9 @@ class TheBoardDayLinkOfAResult(BuildTest):
         page = context.new_page()
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.built))
-        answer = {"format": 1, "matches": len(repositories), "page": 1, "pages": 1, "repositories": [*repositories]}
+        answer = {"format": 1, "total": len(repositories), "page": 1, "page_size": 20, "results": [*repositories]}
         page.route(
-            "**/api/search*",
+            "**/api/discover*",
             lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(answer)),
         )
         page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}?q=word", wait_until="load")
@@ -566,7 +605,7 @@ class TheBoardDayLinkOfAResult(BuildTest):
 
     def result(self, name: str, day: str = NEWEST) -> dict:
         """A repository as the query service answers a search with it, last on the board day `day` at rank 30."""
-        return {"full_name": name, "language": "Rust", "stars": 1234, "last_board_day": day, "last_rank": 30}
+        return {"repository": name, "language": "Rust", "stars": 1234, "last_board_day": day, "last_rank": 30}
 
     def follow(self, page) -> dict:
         """Follow the first result's board-day link, and say where the board day's page landed once it loaded and
@@ -661,12 +700,12 @@ class TheNameOfAResult(BuildTest):
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.built))
         repositories = [
-            {"full_name": name, "language": "Go", "stars": 1234, "last_board_day": NEWEST, "last_rank": 3}
+            {"repository": name, "language": "Go", "stars": 1234, "last_board_day": NEWEST, "last_rank": 3}
             for name in names
         ]
-        answer = {"format": 1, "matches": len(names), "page": 1, "pages": 1, "repositories": repositories}
+        answer = {"format": 1, "total": len(names), "page": 1, "page_size": 20, "results": repositories}
         page.route(
-            "**/api/search*",
+            "**/api/discover*",
             lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(answer)),
         )
         page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}?q=agent", wait_until="load")
@@ -726,6 +765,7 @@ class TheNameOfAResult(BuildTest):
         self.assertEqual(link.count(), 1)
         self.assertEqual(link.inner_text(), "zzet/gortex")
         self.assertEqual(link.get_attribute("title"), "Opens on GitHub")
+        self.assertEqual(link.get_attribute("referrerpolicy"), "strict-origin")
         search = page.url
         with page.context.expect_page() as opening:
             link.click()
@@ -769,7 +809,7 @@ class TheBackButtonOnSearch(BuildTest):
 
     def open(self, query: str = "?q=rust", scheme: str = "light", number: int = 1):
         """The Search page with `query` as its address's query, reached from the newest board, once it lists page
-        `number` of a search for "rust" when the query holds one, with every request to `/api/search` noted in
+        `number` of a search for "rust" when the query holds one, with every request to `/api/discover` noted in
         `self.asked` and answered with one repository named for the search's words and page, of a match of 379 that
         runs to 19 pages."""
         self.asked: list[str] = []
@@ -780,10 +820,10 @@ class TheBackButtonOnSearch(BuildTest):
             number = int(asked.get("page", ["1"])[0])
             payload = {
                 "format": 1,
-                "matches": 379,
+                "total": 379,
                 "page": number,
-                "pages": PAGES,
-                "repositories": [{"full_name": f"octo/{asked['q'][0]}-{number}", "language": "Rust", "stars": 1}],
+                "page_size": 20,
+                "results": [{"repository": f"octo/{asked['q'][0]}-{number}", "language": "Rust", "stars": 1}],
             }
             route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
 
@@ -791,7 +831,7 @@ class TheBackButtonOnSearch(BuildTest):
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.built))
-        page.route("**/api/search*", answer)
+        page.route("**/api/discover*", answer)
         page.goto(f"{self.site}/", wait_until="load")
         page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}{query}", wait_until="load")
         if query:
@@ -882,7 +922,7 @@ class TheBackButtonOnSearch(BuildTest):
         self.assertEqual(
             (page.locator("#archive-lang").input_value(), page.locator("#archive-since").input_value()), ("", "")
         )
-        self.assertIn("/api/search?q=rust&format=json", self.asked[-1])
+        self.assertIn("/api/discover?q=rust&format=json", self.asked[-1])
 
     def test_back_after_the_first_search_shows_the_empty_search_page_as_it_loaded(self):
         page = self.open("")

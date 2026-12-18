@@ -28,7 +28,6 @@ from sitebuild.formatting import (
     MINUS,
     MONTHS,
     NEW_UNTOLD,
-    PACE_SCALE,
     SHORT_MONTHS,
     WEEKDAYS,
     clock,
@@ -57,6 +56,7 @@ from sitebuild.formatting import (
     short_date,
     signed,
     star_run,
+    stars_line,
     times,
     took,
     utc_time,
@@ -100,6 +100,7 @@ from sitebuild.paths import (
     MONTH,
     NOT_FOUND,
     PAGES,
+    README_CARD,
     SEARCH,
     SHARE_IMAGE,
     SITE,
@@ -140,9 +141,9 @@ __all__ = [
     "MONTHS",
     "NEW_UNTOLD",
     "NOT_FOUND",
-    "PACE_SCALE",
     "PAGES",
     "RAMP",
+    "README_CARD",
     "SHARE_IMAGE",
     "SITE",
     "STATIC",
@@ -204,6 +205,7 @@ __all__ = [
     "short_date",
     "signed",
     "star_run",
+    "stars_line",
     "summary_bucket",
     "summary_bucket_path",
     "summary_buckets",
@@ -213,6 +215,18 @@ __all__ = [
     "utc_time",
     "why_none",
 ]
+
+
+LINE_MOST = 350
+"""The most characters a row's line under its name holds: the most a repository's description may, as
+site-data/contract/daily.schema.json says, so that a headline, which may run to 1,000, makes no page heavier than a
+description made it (#487)."""
+
+
+def shown_headline(headline: str) -> str:
+    """A summary's headline as a row's line shows it: whole where it fits in `LINE_MOST` characters, and otherwise cut
+    to one short of that and ended with an ellipsis, as RisingRepos ends a description it cut."""
+    return headline if len(headline) <= LINE_MOST else headline[: LINE_MOST - 1] + "\N{HORIZONTAL ELLIPSIS}"
 
 
 def share_lines(board: dict) -> list[share.Line]:
@@ -320,6 +334,7 @@ def _render_environment() -> Environment:
         gained_class=lambda row: gain_class(row.get("gained_1_day")),
         per_day_class=per_day_class,
         own_pace=own_pace,
+        stars_line=stars_line,
         baseline_figure=lambda value: figure(value, 2),
         script_hash=lambda text: script_hash(str(text)),
         compact_css=compact_css,
@@ -342,9 +357,12 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
     common = {
+        "task_searches": agent_copy.TASK_SEARCHES,
+        "card_designs": ("Summit", "Switchback", "Plain"),
         "newest": boards[0],
         "days_address": address(DAYS),
         "search_address": address(SEARCH),
+        "readme_card_address": address(README_CARD),
         "languages_address": address(LANGUAGES),
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
@@ -356,6 +374,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "initial_rows": INITIAL_ROWS,
         "font_faces": font_faces(),
         "newest_month": found[0].month if found else None,
+        # Each summarised repository's headline, by its id, which a row shows under its name in place of its own
+        # description (#487).
+        "headlines": {github_id: shown_headline(summary["headline"]) for github_id, summary in repo_summaries.items()},
     }
     history = History(boards)
     guide = agent_copy.guide(boards, history)
@@ -392,7 +413,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
             )
             if len(board["rows"]) > INITIAL_ROWS:
                 (day_dir / "more-rows.json").write_text(
-                    json.dumps(more_rows_file(boards, history, number), separators=(",", ":")),
+                    json.dumps(
+                        more_rows_file(boards, history, number, headlines=common["headlines"]), separators=(",", ":")
+                    ),
                     encoding="utf-8",
                 )
     if repo_summaries:
@@ -412,6 +435,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         (out / path).write_text(text, encoding="utf-8", newline="\n")
     # What the query service reads: every repository that has been on a board, with its history (#177).
     (out / "repos.tsv").write_text(repo_list.repo_list(boards), encoding="utf-8", newline="\n")
+    (out / "catalogue.tsv").write_text(
+        repo_list.repo_list(boards, summaries=repo_summaries), encoding="utf-8", newline="\n"
+    )
     # What a visiting agent finds first, and what tells it the above is there (#178).
     # The file is plain text, so the templates' escaping, which would turn each apostrophe into an entity, is
     # not wanted: every value of the guide is the build's own fixed words, and no repository's owner wrote any of
@@ -500,6 +526,7 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
         SEARCH,
         SEARCH,
         {
+            "earlier_names": history.earlier_names(),
             "languages": sorted(
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,
@@ -507,6 +534,7 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
             "short_months": " ".join(SHORT_MONTHS),
         },
     )
+    yield README_CARD, README_CARD, {}
     yield NOT_FOUND, NOT_FOUND, _missing(boards)
 
 
