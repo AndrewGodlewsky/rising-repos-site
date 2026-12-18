@@ -19,7 +19,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from sitebuild import agent_copy, crawl, languages, months, repo_list, share
+from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.contract import summaries as read_summaries
@@ -391,6 +391,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(unquoted(page), encoding="utf-8", newline="\n")
     shutil.copytree(STATIC, out / "static")
+    icons.write(out)
     # Each board day's share image, which a link's card shows, its history.json (prefetched on row hover, touch, focus,
     # or opening), any split tail rows, and shared summary buckets. Share images are drawn in parallel because Pillow
     # releases the GIL while encoding PNGs (#253); layouts are computed upfront so the cached FreeType font objects

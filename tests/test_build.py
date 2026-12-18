@@ -55,6 +55,16 @@ HOLD_FIELDS = ("state", "holds", "missed_stars", "unranked")
 """The fields that AndrewGodlewsky/RisingRepos#13 added, which a file published before them lacks."""
 
 LICENCE = "static/fonts/OFL.txt"
+ICONS = (
+    "favicon.ico",
+    "favicon.svg",
+    "favicon-96x96.png",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "site.webmanifest",
+)
 
 
 def history_file(day: str) -> str:
@@ -111,6 +121,7 @@ class TheBuild(BuildTest):
                     share_image(NEWEST),
                     share_image(OLDER),
                     LICENCE,
+                    *ICONS,
                     "sitemap.xml",
                     "robots.txt",
                     "feed.xml",
@@ -516,7 +527,7 @@ class TheBuild(BuildTest):
         self.assertEqual(page.meta("rr:published-at"), [])
         self.assertEqual(page.all("time"), [])
 
-    def test_each_pages_theme_colour_is_its_background_in_each_scheme_and_its_icon_is_inside_it(self):
+    def test_each_page_names_its_theme_colours_and_links_to_the_sites_icons_and_manifest(self):
         """The browser's own bar takes the page's background, light or dark as the browser's setting is. A reader's
         choice of theme on the page cannot reach it: a meta tag the script changed would be read only by some
         browsers."""
@@ -531,8 +542,20 @@ class TheBuild(BuildTest):
                 themes = [element for element in page.all("meta") if element.attrs.get("name") == "theme-color"]
                 self.assertEqual({element.attrs["media"]: element.attrs["content"] for element in themes}, expected)
                 self.assertEqual(len(themes), 2)
-                (icon,) = [link for link in page.all("link") if link.attrs.get("rel") == "icon"]
-                self.assertTrue(icon.attrs["href"].startswith("data:image/svg+xml,"), icon.attrs["href"][:40])
+                self.assertEqual(
+                    [
+                        (link.attrs["rel"], link.attrs["href"], link.attrs.get("sizes"), link.attrs.get("type"))
+                        for link in page.one("head").all("link")
+                        if link.attrs.get("rel") in ("icon", "apple-touch-icon", "manifest")
+                    ],
+                    [
+                        ("icon", "/favicon.ico", "16x16 32x32 48x48", None),
+                        ("icon", "/favicon-96x96.png", "96x96", "image/png"),
+                        ("icon", "/favicon.svg", "any", "image/svg+xml"),
+                        ("apple-touch-icon", "/apple-touch-icon.png", "180x180", None),
+                        ("manifest", "/site.webmanifest", None, None),
+                    ],
+                )
 
     def test_pages_built_for_the_preview_ask_search_engines_not_to_index_them(self):
         for path, page in self.build_pages("--noindex").items():
@@ -564,7 +587,7 @@ class TheBuild(BuildTest):
 
 class TheType(BuildTest):
     """AndrewGodlewsky/RisingRepos#199: the site is set in Rising Sans and Rising Mono, modified versions of IBM Plex
-    Sans and IBM Plex Mono, inside each page, so that its figures are one width on every system and the page is one
+    Sans and IBM Plex Mono, inside each page, so that its figures are one width on every system without a font
     request. The SIL Open Font License travels with them, published beside the pages and named on How it works."""
 
     FACES = [("Rising Sans", "400"), ("Rising Sans", "500"), ("Rising Mono", "400"), ("Rising Mono", "500")]
@@ -651,7 +674,7 @@ class TheType(BuildTest):
                 outside = sorted({ch for ch in page.body_text() if ch not in allowed})
                 self.assertEqual([f"U+{ord(ch):04X} ({ch})" for ch in outside], [])
 
-    def test_no_share_images_skips_pngs_and_still_writes_every_page(self):
+    def test_no_share_images_skips_share_pngs_and_still_writes_every_page(self):
         """#253: internal tools that weigh or inspect HTML pages can skip drawing share.png files."""
         pages = self.build_pages("--no-share-images")
         self.assertIn(BOARD, pages)

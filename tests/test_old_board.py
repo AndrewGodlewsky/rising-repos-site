@@ -110,11 +110,11 @@ LAYOUT_TOUCHES = {
 in this browser, and marks the root element for the cards when either asks for them, before the board is parsed."""
 
 POLICY = (
-    "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'"
+    "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; "
+    "manifest-src 'self'; base-uri 'none'; form-action 'none'"
 )
-"""Each page's Content-Security-Policy but for the directive that lets its one script run, and, on a board with rows,
-the one that lets it fetch the board day's history from the site's own address: no request but the page, and its
-type inside it as data: addresses."""
+"""Every page may load the site's icons and manifest. The hash of its script and the permission to fetch data
+depend on the page."""
 
 HOUR, DAY, SECOND = timedelta(hours=1), timedelta(days=1), timedelta(seconds=1)
 
@@ -481,7 +481,7 @@ class ThePolicy(BuildTest):
             with self.subTest(path):
                 assert_script_allowed(self, page)
 
-    def test_the_policy_is_otherwise_as_it_was_and_only_a_board_with_rows_may_fetch_from_its_own_address(self):
+    def test_each_page_allows_local_icons_and_only_pages_that_use_data_may_fetch_it(self):
         for path, page in self.pages.items():
             with self.subTest(path):
                 assert_policy_is_otherwise_as_it_was(self, page, fetches=may_fetch(PARTS[path]))
