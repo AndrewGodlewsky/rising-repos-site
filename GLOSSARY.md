@@ -135,6 +135,14 @@ Leaving a star band off a board because the board day's own snapshot missed
 star counts in it, and saying so on the board. A board with a hold is held.
 _Avoid_: hide, suppress, skip
 
+**Exclusion**:
+Leaving a rising repository off a board because it is of a kind the site never
+lists, such as adult or sexual content, malware, or piracy. RisingRepos keeps
+its score, and the rows below it close up, as they do under a hold. A
+repository so left off is excluded. How it works draws it as the check after
+the hold (AndrewGodlewsky/RisingRepos#417).
+_Avoid_: left off (the hold's way off), not listed, filtered, banned
+
 **Unranked**:
 Said of a repository that could not be ranked for a board day, because a day
 its score needs is partial or missing. The file gives how many there were, and
