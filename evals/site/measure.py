@@ -437,7 +437,8 @@ def _measure(lighthouse: list[str], page: str, profile: str, stem: Path) -> Meas
             return CouldNotMeasure(f"run {run} of {RUNS}: {error}")
         # _numbers has read the report's requests, so reading them again cannot fail.
         requests = _requests(report)
-        for address in requests.not_counted:
+        # Each address once: a page that loads one refused script twice has two rows for it, in one run.
+        for address in dict.fromkeys(requests.not_counted):
             not_counted.setdefault(address, []).append(run)
         if requests.in_page:
             in_page.setdefault(requests.in_page, []).append(run)

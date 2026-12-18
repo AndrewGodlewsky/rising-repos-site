@@ -428,6 +428,24 @@ class TheRequestsCounted(EvalTest):
                 outcome = self.evaluate()
                 self.assertIn(f"- `{TAG}`, {words}: {self.LEFT_OUT}.", self.section(outcome, "phone"))
 
+    def test_a_request_left_out_twice_in_a_run_gives_that_run_once_and_every_run_only_when_it_was_in_each(self):
+        """A page that loads one refused script twice has two rows for it in a run's report. Requests leaves out
+        both, and the summary gives the run once, so an address left out of three runs is not said to be left out of
+        every run (AndrewGodlewsky/RisingRepos#177)."""
+        twice = report(rows=[self.PAGE, unanswered(TAG), unanswered(TAG)], issues=policy_issues(TAG))
+        sent = report(rows=[self.PAGE], issues=policy_issues())
+        for runs, words in (
+            ([twice, twice, twice, sent, sent], "in runs 1, 2, and 3"),
+            ([sent, twice, sent, twice, sent], "in runs 2 and 4"),
+            ([twice] * 5, "in every run"),
+        ):
+            with self.subTest(words):
+                self.calls.unlink(missing_ok=True)
+                self.plan(phone=runs, desktop=[report()])
+                phone = self.section(self.evaluate(), "phone")
+                self.assertIn(f"- `{TAG}`, {words}: {self.LEFT_OUT}.", phone)
+                self.assertIn("| Requests | 1 | 1 to 1 |", phone)
+
     def test_a_script_that_was_sent_counts(self):
         self.assertEqual(self.requests([self.PAGE, answered("https://cdn.example.com/app.js", "Script")]), 2)
 
