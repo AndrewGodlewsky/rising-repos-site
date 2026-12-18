@@ -1873,6 +1873,13 @@ decides whatever a script can, so that an agent's judgement is spent only
 where nothing else serves. They reach git and GitHub's CLI through one
 function, which each test replaces, so no test reaches GitHub.
 
+**When Confirm stops retrying.** A cache can serve an old page for ten
+minutes. Confirm allows eleven attempts, one minute apart. If every failure
+matches one on the commit before the merge, it stops immediately. If the
+same tests fail three times running with changing details, it also stops
+(#550). Either result is a failure. Only the comparison with the earlier
+commit can say which tests failed before the change.
+
 **Two kinds of tests.** The owner's tests, in `owner_tests/`, are plain
 sentences about what a reader can do on the site, each driven through a real
 browser from outside, so that a feature changes a page round them and leaves
