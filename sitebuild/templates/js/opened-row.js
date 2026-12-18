@@ -164,10 +164,16 @@
         if (term === "Multiple" || term === "Pace for size") value.classList.add("num");
         if (fact[1] === "Not known") value.classList.add("unknown");
       });
+      return group;
     }
     add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
     add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth.concat(gains));
-    add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
+    var repository = add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
+    {# The count's words are short, so that it fits its half of the line as the facts beside it do, and what it covers
+       is said once, under the Repository facts (AndrewGodlewsky/RisingRepos#432). #}
+    if (repo.some(function (fact) { return fact[0] === "Contributors"; })) {
+      repository.appendChild(make("p", "drawing-note", "Contributors are the people who committed to the default branch, over all its history."));
+    }
     return box;
   }
   {# A day's gain as its candle's label writes it: in full under 1,000, to one place of thousands under 10,000 with a
