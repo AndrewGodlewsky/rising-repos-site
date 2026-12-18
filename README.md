@@ -227,23 +227,23 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 16 December 2026, without
-  `--noindex`, on `site-data/`, with readable row labels (#517, #519), the root
-  is 180,068 bytes, the heaviest board day 187,115 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 410,572 bytes, History 96,481,
-  Baseline 149,445, Languages 65,504, Search 63,523, How it works 71,358,
-  For agents 55,847, the README card builder 58,312, the heaviest month's
+  2026 (#184). Measured by `sitework weigh` on 18 December 2026, without
+  `--noindex`, on `site-data/`, with #490, the root
+  is 196,745 bytes, the heaviest board day 203,058 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 414,694 bytes, History 97,260,
+  Baseline 141,366, Languages 65,441, Search 99,289, How it works 72,234,
+  For agents 56,095, the README card builder 58,491, the heaviest month's
   page, October 2026's, 80,633
-  (#320), and the not-found page 50,481. The root's script is 45,197 bytes,
-  and the largest `history.json`, the board of 15 December 2026's, 1,143,786.
+  (#320), and the not-found page 50,481. The root's script is 54,695 bytes,
+  and the largest `history.json`, the board of 16 December 2026's, 1,162,920.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 485,082 bytes, 64,918 under the limit. The size
+  hold. The heaviest page is 489,204 bytes, 60,796 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 209,522
-  bytes, reads about 20,000 less than the test's, 229,263, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 225,505
+  bytes, reads about 20,000 less than the test's, 245,246, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -278,10 +278,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 16 December
-  2026, with #517 and #519, it came to 59,916 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 95,084 under the budget, and the real root
-  came to 61,398 bytes.
+  zlib that packed them, so a change measures it there (#120). On 18 December
+  2026, with #490, it came to 63,884 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 91,116 under the budget, and the real root
+  came to 65,434 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -904,6 +904,16 @@ so that opening many rows from the keyboard does not lay the board out again
 for each. A row that a shared `?open=` address opens keeps the scroll it had,
 its line centred in the window, and the script scrolls nothing when a row
 is closed.
+
+An opened row names itself in the address, as `?open=` and its name, in
+place of the address's entry in the history, so that a reader can share it
+(#238). On the root the address is then the board day's own,
+`/days/2026-12-13/?open=…`, and not the root's: the root shows whichever board
+is newest, so its `?open=` named the row only until the next board day was out,
+and then opened that board and no row (#490). The script takes the board day's
+address from the build, as the folder of the board's `history.json`, and once
+no row is open the address is the root's again, with the rest of the view
+kept. A board day's own page writes its own address, as it always did.
 
 The move follows the pair of figures in Board history, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
