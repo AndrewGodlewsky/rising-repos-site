@@ -10,7 +10,7 @@
    code too, but are not the formula's, so RisingRepos changes them with no new version and the notice never shows for
    them: "Is it followed?", which its collection decides (no archived repository is counted or scored,
    AndrewGodlewsky/RisingRepos#61, AndrewGodlewsky/RisingRepos#347), the hold, and the exclusion, which boards.py
-   decides (AndrewGodlewsky/RisingRepos#417). A change to any of them is redrawn here by whoever hears of it
+   decides (AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of them redraws it here
    (AndrewGodlewsky/RisingRepos#434). The star bands alone come from the newest board's file, as its filter's do, since
    the site keeps no limits of its own. #}
 {% block title %}Rising Repos: how rising GitHub repositories are ranked{% endblock %}
@@ -169,9 +169,10 @@
 <article class="prose">
 {# What the site is, as answers to the questions people put to search engines and AI assistants, each heading worded
    as its question, since within a site the page whose title and paragraphs match the question asked is the one cited
-   (#315). Every figure here is the formula's that DESCRIBED_FORMULA names, as the diagram's are, so that redrawing
-   the page for a new formula redraws these too. It says what Rising Repos does and nothing of how GitHub ranks its
-   own Trending list, which GitHub has not published. /llms.txt and For agents link the first answer by its id. #}
+   (#315). Every figure here is the diagram's, the formula's that DESCRIBED_FORMULA names and the star floor of who is
+   followed, so that redrawing the diagram redraws these too. It says what Rising Repos does and nothing of how GitHub
+   ranks its own Trending list, which GitHub has not published. /llms.txt and For agents link the first answer by its
+   id. #}
 <h2 id="what-it-is">What is Rising Repos?</h2>
 <p>Rising Repos is a daily board of the GitHub repositories gaining stars faster than their own pace predicts. Once a day, RisingRepos counts the stars of every repository it follows, and the board lists those whose last two or three days brought new stars at three times their usual pace or more. A new board is published each day, and every board since the first, for {{ first_day|long_date }}, stays at its own address.</p>
 <h2 id="trending">How is it different from GitHub's Trending list?</h2>
