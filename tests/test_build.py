@@ -26,6 +26,7 @@ from sitebuild import (
     MONTH,
     NOT_FOUND,
     PAGES,
+    README_CARD,
     SEARCH,
     STATIC,
     TEMPLATES,
@@ -102,6 +103,7 @@ class TheBuild(BuildTest):
                     BASELINE,
                     LANGUAGES,
                     SEARCH,
+                    README_CARD,
                     NOT_FOUND,
                     board_day_page(NEWEST),
                     board_day_page(OLDER),
@@ -119,6 +121,7 @@ class TheBuild(BuildTest):
                     "latest.md",
                     "latest.json",
                     "repos.tsv",
+                    "catalogue.tsv",
                     "llms.txt",
                     *[summary_bucket_path(bucket) for bucket in summary_buckets(read_summaries(self.data))],
                 ]
@@ -134,6 +137,7 @@ class TheBuild(BuildTest):
                 BASELINE,
                 LANGUAGES,
                 SEARCH,
+                README_CARD,
                 NOT_FOUND,
                 BOARD_DAY,
                 BOARD_DAY_MORE,
@@ -151,9 +155,10 @@ class TheBuild(BuildTest):
         self.assertEqual(page.one("h1").text(), "The daily board for 9 Nov 2026")
 
     def test_the_board_lists_every_row_in_the_files_order_with_its_rank_name_description_language_and_stars(self):
-        """The language is the row's data-l, which the language filter reads. The row shows it once opened, from
-        the board day's history (tests/test_history.py)."""
+        """The filter reads data-l and a text reader gets the same language from its cell (#517).
+        The line under a row's name is its summary's headline, or, with none, its own description (#487)."""
         rows = read_json(self.board_file())["rows"]
+        headlines = {github_id: summary["headline"] for github_id, summary in read_summaries(self.data).items()}
         shown = self.build_pages()[BOARD].rows()
         self.assertEqual(len(shown), len(rows))
         for row, element in zip(rows, shown, strict=True):
@@ -163,15 +168,15 @@ class TheBuild(BuildTest):
                 [(link.attrs["href"], link.text()) for link in element.all("a")],
                 [(f"https://github.com/{row['full_name']}", row["full_name"])],
             )
-            self.assertIn(row["description"] or "No description", text)
+            self.assertIn(headlines.get(row["github_id"]) or row["description"] or "No description", text)
             self.assertEqual(element.attrs.get("data-l"), row["language"])
             self.assertRegex(text, rf"(^|\s){row['stars']:,}(\s|$)")
 
     def test_the_boards_column_headings_name_each_figure_and_say_the_last_is_total_stars(self):
         """The description and the reason have no heading on the screen, since a row's name heads them, and keep
-        one a screen reader reads, so that every cell of a row has its column's heading. The own pace's says what its
-        drawings set side by side: under formula 3 its usual pace and then its recent days, two or three, and under
-        formula 2 the last 14 days (#428)."""
+        one a screen reader reads, so that every cell of a row has its column's heading. The row's stars over the
+        last 30 days are headed "Last 30 days", under either formula, where "Against its own pace" was (#477), and the
+        gain "Stars gained", each with no second line under it (#487)."""
         page = self.build_pages()[BOARD]
         headings = page.one("thead").all("th")
         self.assertEqual(
@@ -180,21 +185,22 @@ class TheBuild(BuildTest):
                 "Rank",
                 "Repository",
                 "Description",
-                "More: why it is on the board",
+                "More on the repository",
+                "Language",
                 "Stars gained on the board day",
-                "Against its own pace usual, then recent",
+                "Last 30 days",
                 "Total stars",
             ],
         )
         shutil.rmtree(self.out)
         self.as_formula_2()
-        own = [
-            heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "pc" in heading.classes()
+        month = [
+            heading.text() for heading in self.build_pages()[BOARD].one("thead").all("th") if "mo" in heading.classes()
         ]
-        self.assertEqual(own, ["Against its own pace the last 14 days"])
+        self.assertEqual(month, ["Last 30 days"])
         self.assertEqual(
             [heading.text() for heading in headings if "sr" in heading.classes()],
-            ["Description", "More: why it is on the board"],
+            ["Description", "More on the repository", "Language"],
         )
         for row in page.rows():
             self.assertEqual(
@@ -207,6 +213,7 @@ class TheBuild(BuildTest):
         (no_language,) = [
             element for element in self.build_pages()[BOARD].rows() if "octocat/Hello-World" in element.text()
         ]
+        self.assertIn("No language", no_language.text())
         self.assertNotIn("data-l", no_language.attrs)
         self.assertFalse(languages & set(no_language.text().split()), no_language.text())
         self.assertNotIn("None", no_language.text().split())
@@ -624,6 +631,9 @@ class TheType(BuildTest):
             start, _, end = span.partition("-")
             for code in range(int(start, 16), int(end or start, 16) + 1):
                 allowed.add(chr(code))
+        # A summary's headline is written by a model from an owner's README, as a description is by its owner, so
+        # it goes, as the owner's text does, for words of the site's own alone.
+        shutil.rmtree(self.data / "summaries")
         board = read_json(self.board_file())
         rows = [
             {
@@ -742,8 +752,12 @@ class TheBoardDays(BuildTest):
                     "2026 to 9 November 2026, as GitHub named each repository's language on its board day."
                 ],
                 SEARCH: [
-                    "Find any repository that has been on a daily board by the words in its name or description, "
-                    "narrowed by language or recent board days."
+                    "Find any repository that has been on a daily board by name or task. "
+                    "Narrow your search by language or recent board days."
+                ],
+                README_CARD: [
+                    "Show that your repository made the Rising Repos board. Choose a design and decide whether to "
+                    "show your best rank."
                 ],
             },
         )
@@ -916,7 +930,7 @@ class TheRow(BuildTest):
         for row in table.all("tr"):
             self.assertEqual(row.attrs["role"], "row")
             roles = [cell.attrs["role"] for cell in row.all() if cell.tag in ("td", "th") and cell.parent is row]
-            self.assertIn(roles, (["columnheader"] * 7, ["cell", "rowheader", "cell", "cell", "cell", "cell", "cell"]))
+            self.assertIn(roles, (["columnheader"] * 8, ["cell", "rowheader"] + ["cell"] * 6))
 
     def test_the_owner_and_the_name_are_one_run_of_text_so_a_search_for_owner_slash_name_finds_the_row(self):
         for row in read_json(self.board_file())["rows"]:
@@ -948,7 +962,7 @@ class TheRow(BuildTest):
                 [".", "why", "why", "why"],
             ],
         )
-        self.assertRegex(self.phone, r'td\.gr\.g::after \{ content: " on the day"; \}')
+        self.assertIn("td.gr span { color: var(--text-3);", self.phone)
 
     def test_on_a_desktop_the_figures_sit_beside_the_name_and_the_description_under_their_headings(self):
         self.assertEqual(
@@ -998,7 +1012,9 @@ class TheGrowthColumn(BuildTest):
         )
         page = self.build_pages()[BOARD]
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], ["+147", "−600", "0", "–", "+12"])
+        self.assertEqual(
+            [cell.text() for cell in cells], [f"{gain} on the day" for gain in ("+147", "−600", "0", "–", "+12")]
+        )
         self.assertEqual(
             [sorted(set(cell.classes()) - {"gr", "g"}) for cell in cells], [[], ["loss"], ["nil"], ["nil"], []]
         )
@@ -1050,7 +1066,7 @@ class TheGrowthColumn(BuildTest):
         rows = read_json(self.board_file())["rows"]
         page = self.build_pages()[BOARD]
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], [gained(row) for row in rows])
+        self.assertEqual([cell.text() for cell in cells], [gained(row) + " on the day" for row in rows])
         self.assertTrue(all("g" in cell.classes() for cell in cells))
         self.assertIn("Most stars gained", [option.text() for option in page.all("option")])
 
@@ -1064,7 +1080,7 @@ class TheGrowthColumn(BuildTest):
         (heading,) = [heading for heading in page.one("thead").all("th") if "gr" in heading.classes()]
         self.assertEqual(heading.text(), "Stars a day over the last 2 days")
         cells = [[cell for cell in row.all("td") if "gr" in cell.classes()][0] for row in page.rows()]
-        self.assertEqual([cell.text() for cell in cells], [per_day(row) for row in rows])
+        self.assertEqual([cell.text() for cell in cells], [per_day(row) + " a day" for row in rows])
         self.assertFalse(any("g" in cell.classes() for cell in cells))
         self.assertIn("Most stars a day", [option.text() for option in page.all("option")])
 
@@ -1081,7 +1097,7 @@ class TheGrowthColumn(BuildTest):
         board = read_json(self.board_file())
         self.write_board({**board, "rows": [{**board["rows"][0], "recent_stars": -13}, *board["rows"][1:]]})
         cell = [cell for cell in self.build_pages()[BOARD].rows()[0].all("td") if "gr" in cell.classes()][0]
-        self.assertEqual((cell.text(), sorted(cell.classes())), ("−6.5", ["gr", "loss"]))
+        self.assertEqual((cell.text(), sorted(cell.classes())), ("−6.5 a day", ["gr", "loss"]))
 
 
 def strings(value) -> list[str]:
@@ -1162,10 +1178,10 @@ class TheSigns(BuildTest):
         found = [(where, match) for where, text in texts for match in wrong_signs(text)]
         self.assertEqual(found, [])
         shown = " ".join(self.words(pages[BOARD]) + self.words(pages[BASELINE]))
-        self.assertIn("Usual \N{MINUS SIGN}0.02 a day", shown)
+        # The board's rows no longer write a pace, which their stars over 30 days took the place of (#477), and the
+        # agent copy of the board, which still does, writes the falling one with the true minus.
+        self.assertIn("Usual \N{MINUS SIGN}0.02 a day", (self.out / "days" / NEWEST / "board.md").read_text("utf-8"))
         self.assertIn("\N{MINUS SIGN}600", shown)
-        own = [entry["said"][1] for entry in histories[0]["rows"]]
-        self.assertEqual([own[0], own[rows.index(falling)]], ["At its own pace: 0", "At its own pace: 0"])
 
 
 class TheBands(BuildTest):

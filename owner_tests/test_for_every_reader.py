@@ -164,17 +164,23 @@ set on is worked out as the browser paints it, a see-through colour laid over th
 
 class ForEveryReader(Scenario):
     def test_with_scripts_off_every_row_is_listed_and_no_control_shows_that_would_do_nothing(self):
-        """Sentence 21. With scripts off the newest board lists every row it lists with them on, in the same order.
-        No page of any kind shows a control: with scripts off, the filter and the theme switch would do nothing. A
-        row's disclosure is the browser's own, and sentence 4 holds that it still opens."""
+        """Sentence 21. With scripts off the newest board lists every row it lists with them on, in the same order: a
+        board of more than 50 rows lists its first 50 on its page, and the rest on the page its link to them leads to,
+        which the reader follows (STANDARDS.md, P3; #479). No page of any kind shows a control: with scripts off, the
+        filter and the theme switch would do nothing. A row's disclosure is the browser's own, and sentence 4 holds
+        that it still opens."""
         on = self.reader()
         self.visit(on)
         listed = names(on)
         self.given(listed, "the newest board lists no repository")
         off = self.reader(scripts=False)
         self.visit(off)
-        expect(rows(off)).to_have_count(len(listed))
-        self.assertEqual(names(off), listed)
+        seen = names(off)
+        rest = off.get_by_role("link", name=re.compile(r"^View repositories \d+–\d+$"))
+        if rest.count():
+            rest.click()
+            seen += names(off)
+        self.assertEqual(seen, listed)
         for place in self.each_kind_of_page(off):
             off.goto(place)
             for role in CONTROLS:

@@ -10,7 +10,7 @@ import re
 from helpers import BuildTest
 from test_build import site_bar
 
-from sitebuild import FOR_AGENTS, SITE
+from sitebuild import BOARD, FOR_AGENTS, SEARCH, SITE
 from sitebuild.agent_copy import OWNER_LINE
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -22,7 +22,34 @@ SEARCH_EXAMPLE = "https://risingrepos.com/api/search?q=pdf"
 REPO_EXAMPLE = "https://risingrepos.com/api/repo/pallets/flask"
 
 
+TASK_LINKS = {
+    "https://risingrepos.com/api/discover?q=self-hosted+photo+album&format=html",
+    "https://risingrepos.com/api/discover?q=pdf+extraction&lang=Python&format=html",
+    "https://risingrepos.com/api/discover?q=improving+Windows+performance&format=html",
+}
+
+
 class TheLlmsTxt(BuildTest):
+    def test_a_first_visit_links_to_discovery_before_the_board_rows_and_the_guide_examples(self):
+        pages = self.build_pages()
+        target = f"{SITE}/api/discover?format=html"
+        main = pages[BOARD].one("main")
+        links = [link.attrs["href"] for link in main.all("a")]
+        self.assertIn(target, links)
+        self.assertLess(
+            links.index(target), next(i for i, url in enumerate(links) if url.startswith("https://github.com/"))
+        )
+        self.assertEqual(pages[FOR_AGENTS].one("article").all("a")[0].attrs["href"], target)
+        text = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(f"{SITE}/api/discover?q=", text.split("A row of a board")[0])
+        for url in TASK_LINKS:
+            self.assertIn(f"]({url.removesuffix('&format=html')})", text)
+            for page in (SEARCH, FOR_AGENTS):
+                self.assertIn(url, [href for href, label in pages[page].links() if label.strip()])
+        for guide in (text, pages[FOR_AGENTS].one("article").text()):
+            for field in ("profile_url", "last_rank", "best_rank", "first_best_day", "best_board_url", "last_30_days"):
+                self.assertIn(field, guide)
+
     def text(self) -> str:
         self.build_pages()
         return (self.out / "llms.txt").read_text(encoding="utf-8")
@@ -36,7 +63,7 @@ class TheLlmsTxt(BuildTest):
         )
         self.assertEqual(
             [line for line in lines if line.startswith("## ")],
-            ["## Boards as text", "## Search every repository", "## More"],
+            ["## Start with a question", "## Boards as text", "## Search every repository", "## More"],
         )
 
     def test_llms_txt_holds_prose_only_before_its_first_section_and_only_links_after_it(self):
@@ -47,7 +74,7 @@ class TheLlmsTxt(BuildTest):
             if (
                 line
                 and not line.startswith("## ")
-                and line not in ("Boards as text", "Search every repository", "More")
+                and line not in ("Start with a question", "Boards as text", "Search every repository", "More")
             ):
                 with self.subTest(line):
                     self.assertRegex(line, r"^- \[[^\]]+\]\(https://risingrepos\.com/[^)\s]*\)(: .+)?$")
@@ -135,14 +162,23 @@ class TheLlmsTxt(BuildTest):
         # A browser downloads a tab-separated file, so its address is given as text and not as a link.
         self.assertIn(f"{SITE}/repos.tsv", page.one("article").text())
 
-    def test_the_for_agents_page_names_the_query_services_addresses_as_text_and_not_as_links(self):
-        # The owner's tests open every link of the site as a page, and the service answers from another repository.
+    def test_the_agent_guide_links_to_working_examples_without_a_script(self):
         article = self.build_pages()[FOR_AGENTS].one("article")
+        guide = (self.out / "llms.txt").read_text(encoding="utf-8")
         hrefs = [link.attrs["href"] for link in article.all("a")]
-        for example in (SEARCH_EXAMPLE, REPO_EXAMPLE):
+        for example in (SEARCH_EXAMPLE, REPO_EXAMPLE, "https://risingrepos.com/api/search?q=windows+debloat"):
             with self.subTest(example):
-                self.assertIn(example, article.text())
-                self.assertFalse([href for href in hrefs if API in href], hrefs)
+                self.assertIn(example, hrefs)
+                self.assertIn(example, guide)
+        self.assertIn("403", article.text())
+        for path in ("", "openapi.json", "discover?q=improving+Windows+performance", "topics", "profile/pallets/flask"):
+            url = f"{SITE}/api/{path}"
+            with self.subTest(url):
+                self.assertIn(url, guide)
+                self.assertTrue(any(href.split("&format=")[0].removesuffix("?format=html") == url for href in hrefs))
+        for copy in (guide, article.text()):
+            self.assertIn(f"{SITE}/api/mcp", copy)
+            self.assertIn("Streamable HTTP", copy)
 
     def test_the_for_agents_page_tells_an_agent_nothing_it_must_do(self):
         text = self.build_pages()[FOR_AGENTS].one("article").text().lower()

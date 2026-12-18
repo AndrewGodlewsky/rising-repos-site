@@ -12,14 +12,24 @@ import re
 from types import ModuleType
 from typing import NamedTuple
 
-from sitebuild.formatting import NEW_UNTOLD, gained, long_date, new_means, own_pace, per_day, repositories
+from sitebuild.formatting import (
+    NEW_UNTOLD,
+    gained,
+    long_date,
+    new_means,
+    own_pace,
+    per_day,
+    repositories,
+    stars_line,
+)
 from sitebuild.formulas import formula_of
 from sitebuild.history import History
 from sitebuild.paths import HOW_IT_WORKS, SITE, address, board_day_page, day_address
 
-AGENT_FORMAT = 1
+AGENT_FORMAT = 2
 """The version of the agent copy's layout, which each part and the JSON state. It rises when a line changes what it
-holds, so that an agent that read one layout is told when it is reading another."""
+holds, so that an agent that read one layout is told when it is reading another. It rose to 2 when each row gave what
+it gained over the last 30 days, which a row's line of its stars shows a reader (#477)."""
 
 LIMIT = 35_000
 """The most characters a part holds, header included: under the 40,000 that the smallest reading window takes in word
@@ -67,7 +77,9 @@ def entry(
     file gives them, and the stars a day over the recent days when it does not, as the page chooses its column. A file
     from before the rows' numbers (`explained` false) has neither that column nor the pace, as the page has neither,
     and they are None. The pace is worded by `formula`, the module of the formula that ranked the board, as the page's
-    is (#428)."""
+    is (#428). `last_30_days` is what the row's line of its stars over the last 30 days says under it, "+5,148 in 30
+    days" (#477), and None where the page draws no line."""
+    drawn = stars_line(row) if explained else None
     return {
         "rank": row["rank"],
         "full_name": row["full_name"],
@@ -75,6 +87,7 @@ def entry(
         "growth": (gained(row) if gains else per_day(row) + " a day") if explained else None,
         "stars": "{:,}".format(row["stars"]),
         "pace": own_pace(row, formula)["text"] if explained else None,
+        "last_30_days": f"{drawn['gained']} {drawn['days']}" if drawn else None,
         "new": new,
         "earlier": earlier and earlier._asdict(),
         "description": row["description"],
@@ -97,6 +110,7 @@ def line(
     description = json.dumps(one_line(said["description"] or ""), ensure_ascii=False)
     figures = (
         f" | gained {said['growth']} | stars {said['stars']} | pace: {said['pace']}"
+        + (f" | last 30 days {said['last_30_days']}" if said["last_30_days"] else "")
         if explained
         else (f" | stars {said['stars']}")
     )
@@ -140,6 +154,14 @@ def marks(*, gains: bool, new: str | None, explained: bool = True, formula: Modu
         *([f"- gained: {growth}"] if explained else []),
         "- stars: the total stars on the board day.",
         *([f"- pace: its usual stars a day, then {formula.PACE_MARK}."] if explained else []),
+        *(
+            [
+                "- last 30 days: the stars it gained from its first count in the last 30 days to the board day, and"
+                " over how many days."
+            ]
+            if explained
+            else []
+        ),
         f"- new: {new or 'not told on this board.'}",
         "- earlier: how many earlier boards it was on, the first board day, and its best rank there.",
     ]
@@ -219,11 +241,42 @@ SUMMARY = "GitHub repositories gaining stars faster than their own usual pace, r
 # the addresses its launch was checked on, and the words say what it answers as rising-repos-site#173 settled it.
 SEARCH_EXAMPLE = f"{SITE}/api/search?q=pdf"
 REPO_EXAMPLE = f"{SITE}/api/repo/pallets/flask"
+WINDOWS_EXAMPLE = f"{SITE}/api/search?q=windows+debloat"
+DISCOVERY = f"{SITE}/api/discover"
+# A reader that can follow a link may be unable to submit a search form (#525).
+PDF_EXTRACTION = f"{DISCOVERY}?q=pdf+extraction&lang=Python"
+TASK_SEARCHES = (
+    ("self-hosted photo albums", f"{DISCOVERY}?q=self-hosted+photo+album"),
+    ("PDF extraction in Python", PDF_EXTRACTION),
+    ("improving Windows performance", f"{DISCOVERY}?q=improving+Windows+performance"),
+)
+DISCOVERY_NOTE = (
+    "For repositories, search all board days with /api/discover?q= followed by a few keywords."
+    " Add &lang=Python for a language or &since=1 for the newest board with entries."
+    " A board filter covers one day. General site search finds page excerpts that can omit column headings."
+)
+RANK_NOTE = (
+    "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"
+    " with best_rank on first_best_day, the earliest day at that rank. Cite best_board_url for the row."
+    " Ranks after 50 are on the continuation page."
+)
+GAIN_NOTE = (
+    "The daily gain is the change on the board day. An older row marked a day gives an average."
+    " For the longer change, use last_30_days and quote the span shown, which can be shorter than 30 days."
+    " A dash means the count was unavailable."
+)
+ACCESS = (
+    "A 403 means the request was refused. A client can identify itself with its own User-Agent, such as"
+    " BoardReader/1.0. If headers are fixed, the public board index and dated daily files are also on GitHub."
+)
+SOURCE_INDEX = "https://raw.githubusercontent.com/AndrewGodlewsky/rising-repos-site/main/site-data/boards/index.json"
 SEARCH_ABOUT = (
     "at /api/search?q=<words>, every repository that has been on a board whose name or description holds each word,"
     " case-blind and up to 8 words, newest board day first and then by rank that day; lang=<language> keeps one"
     " language, and since=<n> the newest n board days; 20 to a page, with page=<n> for another, and format=json for"
-    " the same as JSON"
+    " the same as JSON. The Search page uses /api/discover instead. Its order=relevance default puts the best"
+    " matches first. Other orders are newest, name (name matches first), stars, boards and best (best rank)."
+    " Each result gives the number of board days as board_count"
 )
 REPO_ABOUT = (
     "at /api/repo/<owner>/<name>, every board day one repository was on, with its rank there, and format=json for the"
@@ -256,6 +309,15 @@ def guide(boards: list[dict], history: History) -> dict:
         "search_example": SEARCH_EXAMPLE,
         "search_about": SEARCH_ABOUT,
         "repo_example": REPO_EXAMPLE,
+        "windows_example": WINDOWS_EXAMPLE,
+        "discovery": DISCOVERY,
+        "pdf_extraction": PDF_EXTRACTION,
+        "task_links": [f"[Search for {label}]({url})" for label, url in TASK_SEARCHES],
+        "discovery_note": DISCOVERY_NOTE,
+        "rank_note": RANK_NOTE,
+        "gain_note": GAIN_NOTE,
+        "access_note": ACCESS,
+        "source_index": SOURCE_INDEX,
         "repo_about": REPO_ABOUT,
     }
 

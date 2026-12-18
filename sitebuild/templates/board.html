@@ -1,6 +1,16 @@
 {% extends "page.html" %}
 {% from "nav.html" import board_days %}
 {% from "board_parts.html" import board_head, board_notes, board_row %}
+{% macro board_search(id) %}
+<div class="js-only board-query" role="search">
+<label class="sr" for="{{ id }}">Search by name or description</label>
+<input type="search" id="{{ id }}" placeholder="Search this board" autocomplete="off" spellcheck="false">
+<div class="segments scope" role="group" aria-label="Search scope">
+<button type="button" aria-pressed="true"{% if template == "latest.html" %} data-day="{{ board.board_day }}"{% endif %}>This board</button>
+<a href="{{ search_address }}">All days</a>
+</div>
+</div>
+{% endmacro %}
 {# A board day's board at the board day's own address; latest.html is the same board at the site's root. The page
    reads top to bottom as: the day bar, whose date is the page's heading; any note that changes how the
    board reads, in the open; the filter bar and the ranked list; and at the foot, the board's plain facts and what
@@ -18,7 +28,7 @@
 <nav aria-label="Board days">
 {{ board_days(board, before, after, newest, heading=True) }}
 </nav>
-{% if board.rows %}<div class="js-only" role="search"><label class="sr" for="day-q">Search by name or description</label><input type="search" id="day-q" placeholder="Search" autocomplete="off" spellcheck="false"></div>{% endif %}
+{% if board.rows %}{{ board_search("day-q") }}{% endif %}
 </div>
 </div>
 {% endblock %}
@@ -31,9 +41,9 @@
 {# The growth column gives the stars gained on the board day when the file carries them (RisingRepos#194), and the
    stars a day over the recent days when it does not. #}
 {% set gains = board.rows and "gained_1_day" in board.rows[0] %}
-{# A board whose file gives its rows their numbers (RisingRepos#49): each row then shows its multiple, which the
-   order "Biggest multiple first" sorts by. A file older than the numbers gives no row one, so its menu does not
-   offer that order (#445). #}
+{# A board whose file gives its rows their numbers (RisingRepos#49): each row then carries its multiple, which the
+   order "Biggest multiple first" sorts by and shows (#477). A file older than the numbers gives no row one, so its
+   menu does not offer that order (#445). #}
 {% set explained = board.rows and "score" in board.rows[0] %}
 <section class="board" aria-labelledby="list-title">
 <div class="toolbar">
@@ -83,11 +93,11 @@
    cards. Its pressed look also follows the root's mark, which the script sets before the board is parsed, so that it
    is right from the first frame. #}
 <div class="segments js-only" id="layout" role="group" aria-label="View"><button type="button" data-layout="" aria-pressed="true">List</button><button type="button" data-layout="cards" aria-pressed="false">Cards</button></div>
-<label class="sr" for="q">Search by name or description</label>
-<input class="js-only" type="search" id="q" placeholder="Search" autocomplete="off" spellcheck="false">
+{{ board_search("q") }}
 <p class="sr" id="shown" aria-live="polite"></p>
 {% endif %}
 </div>
+<p class="discover"><a href="{{ discovery }}?format=html">Search all board days by task or topic</a></p>
 {% if board.rows %}
 {# The age chosen, said in words (#418). Closed, the Age menu shows no words, so a board opened from a shared address
    with an age chosen looked only short. The build writes the line once for each age, with the count the menu gives,
@@ -98,15 +108,14 @@
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the
-   formula the board's file names (sitebuild/formulas.py): each row's reason and own pace are its words, and so is
-   the pace column's subheading, which says what its drawings set side by side (#428). #}
+   formula the board's file names (sitebuild/formulas.py): each row's reason and multiple are its words (#428). #}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
    attribute of its own for it (#387). #}
-<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-site="{{ site }}" data-designs="{{ card_designs|join(' ') }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
 {{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
 {% for row in board.rows[:initial_rows] %}
-{{ board_row(row, history.marks[loop.index0], loop.index, top, explained, gains, formula) }}
+{{ board_row(row, history.marks[loop.index0], loop.index, top, explained, gains, formula, headlines.get(row.github_id)) }}
 {% endfor %}
 </tbody>
 </table>

@@ -93,7 +93,7 @@ RING = 4
 LINE = """(row) => {
   const opened = row.querySelector(".op");
   const table = opened.querySelector("table");
-  const part = [...opened.children].find((child) => child.contains(table));
+  const part = table.parentElement;
   const line = [...opened.querySelectorAll("p")].find((p) => p.textContent.includes("Every board day is in"));
   const edges = (thing) => {
     const box = thing.getBoundingClientRect();
@@ -118,7 +118,9 @@ STARTS = """(row) => {
   const opened = row.querySelector(".op");
   const line = [...opened.querySelectorAll("p")].find((p) => p.textContent.includes("Every board day is in"));
   const left = (thing) => thing.getBoundingClientRect().left;
-  return { strip: left(opened.querySelector(".run")), table: left(opened.querySelector("table")), line: left(line) };
+  const how = opened.querySelector(".how");
+  return { strip: left(opened.querySelector(".run")), how: how && left(how),
+           table: left(opened.querySelector("table")), line: left(line) };
 }"""
 """Run on a board's row once it is opened: where the strip of its last board days, the table of the boards it was
 on, and the line of earlier boards start on the left."""
@@ -234,7 +236,7 @@ class TheBoardsItWasOn(BuildTest):
         path.write_text(json.dumps(history), encoding="utf-8")
 
     def test_the_table_of_the_boards_it_was_on_is_named_with_the_number_of_board_days_it_covers(self):
-        """#221: the table covers only the board days the strip above it does, and its name says how many. The
+        """#221: the table covers only the board days the strip below it does, and its name says how many. The
         example's newest board has one board before it, so the window is its two board days."""
         self.earlier()
         self.history()
@@ -278,16 +280,20 @@ class TheBoardsItWasOn(BuildTest):
                     with self.subTest(before=before, width=width):
                         self.whole(self.opened(browser, site, width).evaluate(LINE))
 
-    def test_the_line_of_earlier_boards_and_its_table_start_where_the_strip_of_board_days_above_them_starts(self):
-        """#232: the room on the left that keeps the line's focus ring whole moves none of its words, nor the
-        table's, out of line with the opened row's strip of its last 30 board days, on a phone or wider."""
+    def test_the_line_of_earlier_boards_starts_at_the_left_edge_of_its_table_in_either_layout(self):
+        """#232, #534: the room for the focus ring keeps the line aligned with its table. The leftmost
+        column starts where the strip of board days below it starts."""
         self.with_earlier_boards(ONE_BEFORE)
         with served(self.out) as site, chrome() as browser:
             for width in (PHONE, NARROW, DESKTOP):
                 with self.subTest(width=width):
                     seen = self.opened(browser, site, width).evaluate(STARTS)
-                    self.assertAlmostEqual(seen["table"], seen["strip"], delta=0.5)
-                    self.assertAlmostEqual(seen["line"], seen["strip"], delta=0.5)
+                    self.assertAlmostEqual(seen["line"], seen["table"], delta=0.5)
+                    if width == DESKTOP and seen["how"] is not None:
+                        self.assertAlmostEqual(seen["how"], seen["strip"], delta=0.5)
+                        self.assertGreater(seen["table"], seen["how"])
+                    else:
+                        self.assertAlmostEqual(seen["table"], seen["strip"], delta=0.5)
 
     def whole(self, seen: dict) -> None:
         """Hold what `LINE` saw: the line of earlier boards, and its link's focus ring, are whole where they are."""
@@ -303,50 +309,6 @@ class TheBoardsItWasOn(BuildTest):
         # 2 px out from it, 2 px wide, falls inside.
         self.assertLessEqual(seen["link"]["bottom"] + RING, seen["part"]["bottom"] + 0.5)
         self.assertGreaterEqual(seen["link"]["left"] - RING, seen["part"]["left"] - 0.5)
-
-
-class TheReadmeCard(BuildTest):
-    """#333: an opened row offers its repository's owner the snippet of a README card, which the query service draws
-    at /api/badge/<owner>/<name> and whose link it leads to the board day of the repository's best rank."""
-
-    def opened(self, browser, site: str, width: int, **options):
-        """The newest board's first row, opened on a screen `width` pixels wide, once its detail has arrived, in a
-        page made with `options`, such as the permissions it is granted. The page is closed with its browser."""
-        page = browser.new_page(viewport={"width": width, "height": 900}, **options)
-        page.clock.set_fixed_time(published(self.out))
-        page.goto(site, wait_until="load")
-        page.evaluate("document.fonts.ready.then(() => true)")
-        row = page.locator("table.chart > tbody > tr").first
-        row.locator("summary").first.click()
-        row.locator(".op table").wait_for()
-        return row
-
-    def test_an_opened_row_offers_the_snippet_of_its_readme_card(self):
-        """#333: the snippet names the row's own repository in the card's address and in its link's."""
-        name = read_json(self.board_file())["rows"][0]["full_name"]
-        self.build_pages()
-        with served(self.out) as site, chrome() as browser:
-            row = self.opened(browser, site, DESKTOP)
-            self.assertEqual(
-                row.locator(".op .readme pre").text_content(),
-                f"[![Rising Repos: best rank on the board](https://risingrepos.com/api/badge/{name})]"
-                f"(https://risingrepos.com/api/go/{name})",
-            )
-            # A board's links lead to GitHub or to a page the build wrote, and the card's address is neither.
-            self.assertEqual(row.locator(".op .readme a").count(), 0)
-
-    def test_the_copy_button_puts_the_snippet_on_the_clipboard(self):
-        """#333: one press copies the snippet as the row shows it, and the button says so."""
-        self.build_pages()
-        with served(self.out) as site, chrome() as browser:
-            row = self.opened(browser, site, DESKTOP, permissions=["clipboard-read", "clipboard-write"])
-            button = row.locator(".op .readme button")
-            button.click()
-            # The clipboard answers through a promise, so the button changes once it has.
-            row.page.wait_for_function("(button) => button.textContent !== 'Copy'", arg=button.element_handle())
-            self.assertEqual(button.text_content(), "Copied")
-            copied = row.page.evaluate("navigator.clipboard.readText()")
-            self.assertEqual(copied, row.locator(".op .readme pre").text_content())
 
 
 if __name__ == "__main__":

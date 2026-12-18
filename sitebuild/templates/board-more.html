@@ -27,7 +27,7 @@
 {{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
 {% for row in board.rows[initial_rows:] %}
-{{ board_row(row, history.marks[loop.index0 + initial_rows], loop.index + initial_rows, top, explained, gains, formula) }}
+{{ board_row(row, history.marks[loop.index0 + initial_rows], loop.index + initial_rows, top, explained, gains, formula, headlines.get(row.github_id), False) }}
 {% endfor %}
 </tbody>
 </table>

@@ -27,28 +27,41 @@
   {% if filtering %}
   {# The search is in the day bar from here up, at the bar's right-hand end, and the filter keeps its row (#213). The
      filter's label goes with its box, which a screen reader would otherwise hear naming nothing. #}
-  .toolbar [for=q], .toolbar input[type="search"] { display: none; }
-  .strip [role=search] { display: block; flex: 0 1 280px; min-width: 160px; }
-  .strip input { width: 100%; }
+  .toolbar .board-query { display: none; }
+  .strip [role=search] { display: block; flex: 0 1 400px; min-width: 220px; }
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
   #bands { display: flex; flex: initial; order: 0; }
   .toolbar select { flex: none; order: 0; }
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
-  .op { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "reason facts" "drawing facts"; column-gap: 32px; row-gap: 24px; max-width: 960px; padding: 20px 24px; }
-  .op .rs { grid-area: reason; }
-  .op .fa { grid-area: facts; grid-template-columns: 1fr; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
-  .op .drawing { grid-area: drawing; }
-  .op.m { grid-template-areas: "reason facts" "drawing facts" "month facts"; grid-template-rows: auto auto 1fr; }
-  .op .month-line { grid-area: month; }
-  .op .brief, .op .run, .op .more-days-wrap, .op .readme { grid-column: 1 / -1; }
-  .more-days { display: table; }
+  {# Measure the two columns at their own heights. When there is room under the table, the facts span
+     the strip and calendar too. Only the last row takes any spare height (#487, #534). #}
+  .op { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; column-gap: 32px; row-gap: 24px; padding: 20px 24px; }
+  .op .side { grid-column: 2; grid-row: 1; padding-left: 24px; border-left: 1px solid var(--line); }
+  .side > * + * { margin-top: 13px; }
+  .op .run, .op .activity { grid-column: 1 / -1; }
+  .op.tucked { grid-template-rows: max-content 1fr; }
+  .op.tucked:has(.activity) { grid-template-rows: max-content max-content 1fr; }
+  .op.tucked .side { grid-row: 1 / -1; }
+  .op.tucked .run, .op.tucked .activity { grid-column: 1; }
+  {# The list and cards leave different widths beside the facts. Measure that space, so a row with no
+     summary or too little room for both parts keeps the full width for its boards (#534). #}
+  .lt { container-type: inline-size; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .lt > * { grid-column: 1 / -1; }
+  @container (min-width: 631px) {
+    .lt > .how { grid-column: 1; }
+    .lt > .how + .more-days-wrap { grid-column: 2; border-left: 1px solid var(--line); margin-left: 0; padding-left: clamp(15px, 10cqi - 53px, 22px); }
+  }
+  .more-days { display: table; width: 100%; }
   .more-days caption { display: table-caption; }
   .more-days tbody { display: table-row-group; }
   .chart .more-days thead { position: static; display: table-header-group; background: none; border: 0; }
   .chart .more-days thead tr, .chart .more-days tbody tr { display: table-row; padding: 0; border: 0; }
-  .chart .more-days th, .chart .more-days td { display: table-cell; padding: 6px 16px 6px 0; border-top: 1px solid var(--line); }
-  .chart .more-days thead th { border-top: 0; color: var(--text-3); }
+  .chart .more-days th, .chart .more-days td { display: table-cell; padding: 9px 4px; border-top: 1px solid var(--line); text-align: right; }
+  .chart .more-days th:first-child { padding-left: 0; text-align: left; }
+  .chart .more-days :is(th, td):last-child { padding-right: 0; }
+  .chart .more-days thead th { border-top: 0; border-bottom: 1px solid var(--line-strong); color: var(--text-2); font-size: 12px; white-space: normal; }
+  .chart .more-days tbody th { white-space: normal; }
   .more-days td::before { content: none; }
   .drawing-plot { height: 180px; }
   .run-days { grid-template-columns: repeat(30, minmax(0, 1fr)); }
@@ -73,7 +86,7 @@
     column-gap: 16px;
   }
   .chart tbody tr { grid-template-areas: "rank repository growth own stars" ". description growth own language" ". why why why why"; }
-  .chart tbody tr[data-l]::after { justify-self: end; align-self: start; margin-top: 2px; }
+  td.lang { justify-self: end; align-self: start; margin-top: 2px; }
 {% if plain %}
   .chart.plain thead tr, .chart.plain tbody tr { grid-template-areas: "rank repository language language stars" ". description language language stars"; }
 {% endif %}
@@ -81,12 +94,12 @@
   .chart thead .rk { grid-area: rank; }
   .chart thead .re { grid-area: repository; }
   .chart thead .language { grid-area: language; }
-  .chart thead .pc { grid-area: own; }
+  .chart thead .mo { grid-area: own; }
   .chart thead .gr { grid-area: growth; }
   td.gr { margin-top: 0; padding-top: 1px; align-self: start; font-size: 15px; }
-  td.gr::after, td.gr.g::after { content: none; }
-  td.pc { align-self: start; margin-top: 0; padding-top: 4px; }
-  td.pc { --w: 96px; --h: 32px; }
+  td.gr span { display: none; }
+  td.mo { align-self: start; margin-top: 0; padding-top: 4px; }
+  td.mo svg { width: 96px; }
   .chart thead .st { grid-area: stars; text-align: right; }
   .chart tbody tr { padding: 12px 0; transition: background-color 400ms var(--ease), box-shadow 400ms var(--ease); }
   .chart tbody tr:first-child { border-top: 0; }

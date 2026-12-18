@@ -22,15 +22,20 @@ REGISTER: dict[str, dict[str, str]] = {
         "Rank": "agent copy: rank",
         "Repository": "agent copy: full_name",
         "Description": "agent copy: description",
-        "More: why it is on the board": (
-            "none: the reason is the row's own figures, which the agent copy's line gives as gained, stars, and pace"
+        "More on the repository": (
+            "none: what a row opens on is drawn by the script from the board day's history.json and the repository's"
+            " summary"
         ),
         "Language": "agent copy: language",
         "Stars gained on the board day": "agent copy: growth",
         "Stars a day over the last 2 days": "agent copy: growth",
-        # The board's own-pace column and Baseline's column of usual paces, each headed in the words of the formula
-        # that ranked the board, so each formula's headings are named here from its own words (#428).
-        **{f"Against its own pace {formula.PACE_SUBHEADING}": PACE_FIGURES for formula in FORMULAS},
+        # A row's stars over the last 30 days, which took the place of its own pace (#477): the agent copy gives what
+        # the line shows a reader in figures, what it gained over the days drawn. Since #487 it is headed as Languages
+        # heads its count of the rows of the boards of the last 30 days, which the agent copy gives row by row for an
+        # agent to count, so the one heading is named here once, by the board's counterpart.
+        "Last 30 days": "agent copy: last_30_days",
+        # Baseline's column of usual paces, headed in the words of the formula that ranked the board, so each
+        # formula's heading is named here from its own words (#428).
         **{f"{formula.BASELINE_COLUMN}, a day": PACE_FIGURES for formula in FORMULAS},
         "Total stars": "agent copy: stars",
         "Recent, a day": PACE_FIGURES,
@@ -43,7 +48,6 @@ REGISTER: dict[str, dict[str, str]] = {
         "Best rank": MONTH_COPY,
         "Stars": MONTH_COPY,
         # Languages (#310), whose figures are counts of the rows of the boards of the last 30 days by their language.
-        "Last 30 days": LANGUAGE_COUNTS,
         "Highest": LANGUAGE_COUNTS,
         "Newest board": LANGUAGE_COUNTS,
         "In a week": LANGUAGE_COUNTS,
@@ -74,6 +78,8 @@ REGISTER: dict[str, dict[str, str]] = {
         "archive-q": "query service: q",
         "archive-lang": "query service: lang",
         "archive-since": "query service: since",
+        "archive-order": "query service: order",
+        "card-repo": "agent copy: full_name",
         "layout": (
             "none: the cards lay out the same rows, in the same order, that the agent copy lists, so a layout is"
             " the reader's alone"
@@ -86,6 +92,10 @@ REGISTER: dict[str, dict[str, str]] = {
         "days/{board_day}/more/index.html": "llms.txt: Boards as text",
         "months/{month}/index.html": "llms.txt: Boards as text",
         "search/index.html": "llms.txt: Search every repository",
+        "readme-card/index.html": (
+            "none: the builder gives readers Markdown for their README. An agent can read the repository's name"
+            " and rank from each board's agent copy (#333)"
+        ),
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",
         "baseline/index.html": "none: its figures are the pace that each row of the agent copy gives",

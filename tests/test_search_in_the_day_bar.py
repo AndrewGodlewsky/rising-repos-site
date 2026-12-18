@@ -267,6 +267,28 @@ class TheSearchInTheDayBar(BuildTest):
                 self.assertEqual(parse_qs(urlparse(page.url).query).get("q"), ["octocat"])
                 page.close()
 
+    def test_all_days_carries_only_the_words_and_back_restores_the_board(self):
+        for width in (390, DESKTOP):
+            with self.subTest(width=width):
+                page = self.open(self.site, width=width)
+                page.locator("#sort").select_option("large")
+                words = "other/project & C++"
+                page.get_by_role("searchbox").fill(words)
+                self.assertEqual(page.evaluate(SHOWN), [])
+                board = page.url
+                switch = page.get_by_role("link", name="All days", exact=True)
+                self.assertEqual(switch.count(), 1)
+                self.assertEqual(parse_qs(urlparse(switch.get_attribute("href")).query), {"q": [words]})
+                switch.click()
+                page.wait_for_url("**/search/?**")
+                self.assertEqual(parse_qs(urlparse(page.url).query), {"q": [words]})
+                self.assertEqual(page.locator("#archive-q").input_value(), words)
+                page.go_back()
+                self.assertEqual(page.url, board)
+                self.assertEqual(page.get_by_role("searchbox").input_value(), words)
+                self.assertEqual(page.locator("#sort").input_value(), "large")
+                page.close()
+
     def test_the_words_searched_stay_in_view_and_the_rows_stay_as_the_window_crosses_768_px(self):
         site = self.site
         page = self.open(site)

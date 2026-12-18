@@ -13,6 +13,22 @@ NEWEST, OLDER, OLDEST = "2026-11-09", "2026-11-08", "2026-11-07"
 
 
 class TheRepositoryList(BuildTest):
+    def test_the_catalogue_adds_summary_and_topics_by_id_even_after_a_rename(self):
+        boards = [
+            {"board_day": NEWEST, "rows": [self.row(2, 12, "new/project"), self.row(1, 13, "other/tool")]},
+            {"board_day": OLDER, "rows": [self.row(4, 12, "old/project")]},
+        ]
+        summaries = {12: {"headline": "Tool\tfor PDF", "groups": ["Documents > PDF"], "what_it_is": "Reads\nPDFs."}}
+        lines = repo_list(boards, summaries=summaries).splitlines()
+        first, second = (dict(zip(lines[1].split("\t"), line.split("\t"), strict=True)) for line in lines[2:])
+        self.assertEqual(first["full_name"], "new/project")
+        self.assertEqual(first["history"], f"{OLDER}:4,{NEWEST}:2")
+        self.assertEqual(first["headline"], "Tool for PDF")
+        self.assertEqual(first["topics"], '["Documents > PDF"]')
+        self.assertEqual(first["what_it_is"], "Reads PDFs.")
+        self.assertEqual(second["headline"], "")
+        self.assertEqual(second["topics"], "[]")
+
     def listed(self) -> list[list[str]]:
         """The built list's lines after the two opening ones, each split into its fields."""
         self.build_pages()

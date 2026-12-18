@@ -3,7 +3,11 @@
   {# The day bar's search box, which is drawn from 768 px up in the place of the filter's, which a phone draws. The two
      hold the same words, so that the box a reader sees is the search at whatever width the window has (#213). #}
   var bar = document.getElementById("day-q");
-  function say(words) { [q, bar].forEach(function (box) { if (box && box.value !== words) box.value = words; }); }
+  function say(words) {
+    [q, bar].forEach(function (box) { if (box && box.value !== words) box.value = words; });
+    var query = words.trim() ? new URLSearchParams({ q: words.trim() }).toString() : "";
+    document.querySelectorAll(".board-query .scope a").forEach(function (link) { link.search = query; });
+  }
   var kinds = document.getElementById("kinds");
   var bands = document.getElementById("bands");
   var language = document.getElementById("language");
@@ -31,19 +35,20 @@
        -Infinity so unknown gains sort last, even after losses (#239). #}
     var grew = row.querySelector("td.gr");
     var parsed = grew ? parseFloat(grew.textContent.replace(/[+,]/g, "").replace("−", "-")) : NaN;
-    {# The language: in the row's data-l, or in its own cell on a board whose file predates the rows' numbers. #}
-    var cell = row.querySelector("td.language");
-    var written = row.getAttribute("data-l") || (cell ? cell.textContent : "");
+    {# An unlisted language has a label in its cell, but no value to filter by (#517). #}
+    var written = row.getAttribute("data-l") || "";
     var description = row.querySelector(".de");
-    {# The search reads the name, which is the link's text, and the description. The cell's own text would bring
-       the New mark with it, and a search for "new" would then show every new row. #}
+    {# The search reads the name, which is the link's text, and the line under it: a summary's headline, or the
+       repository's own description, and that description, in data-d, where the headline took its place (#487). The
+       cell's own text would bring the New mark with it, and a search for "new" would then show every new row. #}
     var name = row.querySelector(".re a").textContent.trim();
-    {# Its multiple, for the "Biggest multiple first" order (#445): the one its own-pace cell shows, as the build wrote
-       it in data-m, "629×" or "1,286×", so the order is the one a reader reads. One below 0 is written with the true
-       minus, which becomes the hyphen first, as a gain's does, so that it sorts below 0 (#455). A row that shows none,
-       as one under formula 2's floor, reads as -Infinity, so it sorts after every row that shows one. #}
-    var pace = row.querySelector("td.pc");
-    var multiple = pace && pace.getAttribute("data-m");
+    {# Its multiple, for the "Biggest multiple first" order (#445): the one the cell of its stars shows in that order,
+       as the build wrote it in data-m, "629×" or "1,286×", so the order is the one a reader reads (#477). One below 0
+       is written with the true minus, which becomes the hyphen first, as a gain's does, so that it sorts below 0
+       (#455). A row that shows none, as one under formula 2's floor, reads as -Infinity, so it sorts after every row
+       that shows one. #}
+    var month = row.querySelector("td.mo");
+    var multiple = month && month.getAttribute("data-m");
     return {
       element: row,
       index: i,
@@ -52,7 +57,8 @@
       language: written,
       age: ages.charAt(i),
       text: (name + " " +
-        (description.classList.contains("none") ? "" : description.textContent)).toLowerCase(),
+        (description.classList.contains("none") ? "" : description.textContent) + " " +
+        (description.getAttribute("data-d") || "")).toLowerCase(),
       stars: stars,
       daily: isNaN(parsed) ? -Infinity : parsed,
       often: Number(row.getAttribute("data-o")) || 0,
@@ -61,6 +67,8 @@
     };
   }
   var rows = [].slice.call(table.querySelectorAll("tbody tr")).map(indexRow);
+  {# Every row on a board uses the same period, including those loaded later (#519). #}
+  var period = table.querySelector("td.gr span");
   var body = table.tBodies[0];
   var moreUrl = table.getAttribute("data-more");
   var moreNote = document.getElementById("more-rows-note");
@@ -150,10 +158,12 @@
         .forEach(function (row) { fragment.appendChild(row.element); });
       body.appendChild(fragment);
     }
-    {# Said to a screen reader only: the buttons carry the counts on the screen. Held steady while tail is in flight. #}
+    {# Said to a screen reader only: the buttons carry the counts on the screen. Held steady while tail is in flight.
+       Until a split board's later rows arrive it holds only its first rows, so it says "50 of 131 shown" and never
+       that all are (#479). #}
     if (!tailPending) {
       var shownTotal = !tailLoaded && unfiltered ? totalRows : rows.length;
-      var shownCount = !tailLoaded && unfiltered ? totalRows : count;
+      var shownCount = count;
       shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
         (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     }
@@ -263,6 +273,13 @@
   [q, bar].forEach(function (box) {
     if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); ensureMore(); apply(); write(started); });
   });
+  {# Leave board filters on this history entry. Only the words belong to the archive (#532). #}
+  document.querySelectorAll(".board-query").forEach(function (field) {
+    var box = field.querySelector("input");
+    var local = field.querySelector("[aria-pressed]");
+    if (local.dataset.day === new Date().toISOString().slice(0, 10)) local.textContent = "Today";
+    local.addEventListener("click", function () { box.focus(); });
+  });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   if (age) age.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   {# Show any age, in the line that names the age chosen (#418): the board again at any age, with the rest of the view
@@ -303,10 +320,10 @@
   });
   {# Build a tail row element from pre-worded more-rows.json data using textContent alone, then index it with the
      shared indexRow helper so inline and tail rows share one model (P5, P6, C17, AndrewGodlewsky/RisingRepos#387). #}
-  function buildTailRow(item, index, explained) {
+  function buildTailRow(item, index, explained, box) {
     var tr = role(make("tr"), "row");
     tr.setAttribute("data-o", String(item.o || 0));
-    if (explained && item.l) tr.setAttribute("data-l", item.l);
+    if (item.l) tr.setAttribute("data-l", item.l);
     tr.appendChild(role(make("td", "rk", String(item.r)), "cell"));
     var th = role(make("th", "re"), "rowheader");
     th.scope = "row";
@@ -314,7 +331,10 @@
     var owner = slash >= 0 ? item.n.slice(0, slash) : "";
     var repo = slash >= 0 ? item.n.slice(slash + 1) : item.n;
     var link = make("a");
-    if (NAME.test(item.n)) link.href = "https://github.com/" + item.n;
+    if (NAME.test(item.n)) {
+      link.href = "https://github.com/" + item.n;
+      link.referrerPolicy = "strict-origin";
+    }
     link.target = "_blank";
     link.title = "Opens on GitHub";
     link.appendChild(make("span", "ow", owner + "/"));
@@ -334,6 +354,7 @@
     tr.appendChild(th);
     var de = role(make("td", item.d ? "de" : "de none", item.d || "No description"), "cell");
     if (item.d) de.dir = "auto";
+    if (item.dd) de.setAttribute("data-d", item.dd);
     tr.appendChild(de);
     if (explained) {
       var wy = role(make("td", "wy"), "cell");
@@ -341,31 +362,38 @@
       var summary = make("summary");
       summary.appendChild(make("span", "sr", "More on " + item.n));
       details.appendChild(summary);
-      var op = make("div", "op");
-      var rs = make("div", "rs");
-      rs.appendChild(make("p", "ln", item.rs));
-      op.appendChild(rs);
-      details.appendChild(op);
+      details.appendChild(make("div", "op"));
       wy.appendChild(details);
       tr.appendChild(wy);
-      tr.appendChild(role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell"));
-      var pc = role(make("td", "pc"), "cell");
-      if (item.ps) {
-        item.ps.split(";").forEach(function (part) {
-          var pair = part.split(":");
-          if (pair.length === 2 && /^--[a-z]$/.test(pair[0]) && /^-?[0-9.]+$/.test(pair[1])) {
-            pc.style.setProperty(pair[0], pair[1]);
-          }
-        });
-      }
-      if (item.pm) pc.setAttribute("data-m", item.pm);
-      pc.appendChild(make("span", "sr", item.pt));
-      tr.appendChild(pc);
+      tr.appendChild(role(make("td", "lang", item.l || "No language"), "cell"));
+      var growth = role(make("td", item.gc ? "gr " + item.gc : "gr", item.g), "cell");
+      growth.appendChild(make("span", "", period.textContent));
+      tr.appendChild(growth);
+      tr.appendChild(stars(item, box));
     } else {
-      tr.appendChild(role(make("td", "language", item.l), "cell"));
+      tr.appendChild(role(make("td", "language", item.l || "No language"), "cell"));
     }
     tr.appendChild(role(make("td", "st", item.s), "cell"));
     return indexRow(tr, index);
+  }
+  {# A tail row's line of its stars over 30 days (#477), as the continuation page's row draws it: the build drew its
+     paths in the box `box` gives, and the script sets them as they are, each only when it is made of the commands
+     and numbers a path of the line is written in, and places the words as text. #}
+  var PATH = /^[MmlVHZh0-9 -]*$/;
+  function stars(item, box) {
+    var cell = role(make("td", "mo"), "cell");
+    if (item.pm) cell.setAttribute("data-m", item.pm);
+    if (item.ml && PATH.test(item.ml) && PATH.test(item.mf) && /^[0-9 ]+$/.test(box)) {
+      var drawing = shape("svg", { viewBox: box, "aria-hidden": "true" });
+      drawing.appendChild(shape("path", { d: item.mf }));
+      drawing.appendChild(shape("path", { d: item.ml }));
+      cell.appendChild(drawing);
+      cell.appendChild(make("span", "sr", item.mt));
+      var gained = make("p", "", item.mg + " ");
+      gained.appendChild(make("span", "", item.md));
+      cell.appendChild(gained);
+    }
+    return cell;
   }
   function needsTail() {
     return !!(kind || band !== "" || language.value || (age && age.value) || sort.value !== "rank" || q.value.trim());
@@ -375,6 +403,9 @@
     if (tailLoaded) return Promise.resolve();
     if (disarmMore) { disarmMore(); disarmMore = null; }
     if (!tailPromise) {
+      {# While the later rows are on their way the table shows only the matches among its first rows, so it says it
+         is busy until they are in or the fetch fails: a screen reader, and the owner's tests, wait for it (#479). #}
+      table.setAttribute("aria-busy", "true");
       tailPromise = fetch(table.getAttribute("data-more"), { credentials: "same-origin" }).then(function (response) {
         if (!response.ok) throw new Error(response.status);
         return response.json();
@@ -382,13 +413,17 @@
         var fragment = document.createDocumentFragment();
         var start = rows.length;
         (payload.rows || []).forEach(function (item, offset) {
-          var built = buildTailRow(item, start + offset, !!payload.explained);
+          var built = buildTailRow(item, start + offset, !!payload.explained, String(payload.box || ""));
           rows.push(built);
           fragment.appendChild(built.element);
         });
         body.appendChild(fragment);
         tailLoaded = true;
         tailPromise = null;
+        {# The table names no file still to fetch once every row is in it, which is how the owner's tests know the
+           board is whole (#479). #}
+        table.removeAttribute("data-more");
+        table.removeAttribute("aria-busy");
         if (moreNote) moreNote.classList.remove("more-failed");
         if (currentOrder !== "rank") currentOrder = "";
         apply();
@@ -396,6 +431,7 @@
         pendingOpenScroll = false;
       }, function () {
         tailPromise = null;
+        table.removeAttribute("aria-busy");
         if (moreNote) moreNote.classList.add("more-failed");
         apply();
         armMore();

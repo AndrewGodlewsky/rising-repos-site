@@ -8,7 +8,18 @@ import xml.etree.ElementTree as ET
 
 from helpers import BuildTest, read_json
 
-from sitebuild import BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, LANGUAGES, SEARCH, SITE, address, day_address
+from sitebuild import (
+    BASELINE,
+    DAYS,
+    FOR_AGENTS,
+    HOW_IT_WORKS,
+    LANGUAGES,
+    README_CARD,
+    SEARCH,
+    SITE,
+    address,
+    day_address,
+)
 from sitebuild.crawl import ATOM_SCHEMA, FEED_DAYS
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -38,6 +49,7 @@ class TheCrawlerFiles(BuildTest):
                     SITE + address(BASELINE),
                     SITE + address(LANGUAGES),
                     SITE + address(SEARCH),
+                    SITE + "/readme-card/",
                     SITE + address(HOW_IT_WORKS),
                     SITE + address(FOR_AGENTS),
                     SITE + day_address(NEWEST),
@@ -54,7 +66,7 @@ class TheCrawlerFiles(BuildTest):
             self.assertEqual(entries[SITE + day_address(day)], moment)
         for page in ("/", address(DAYS), address(BASELINE), address(LANGUAGES)):
             self.assertEqual(entries[SITE + page], published[NEWEST], page)
-        for page in (SEARCH, HOW_IT_WORKS, FOR_AGENTS):
+        for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS):
             self.assertIsNone(entries[SITE + address(page)], page)
 
     def test_the_robots_txt_allows_every_crawler_states_two_signals_and_names_the_sitemap(self):

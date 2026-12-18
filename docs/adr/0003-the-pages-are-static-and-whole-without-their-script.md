@@ -20,15 +20,19 @@ order in the page.
 - The styles and the script are written by hand.
 - The script adds the filter, an opened row's detail, the theme switch, the
   notice of an old board, and the readout of Baseline's chart. Without it a
-  page lists every row, a row opens on its reason, and no control shows that
-  would do nothing.
+  page lists every row, each closed row whole, and no control shows that would
+  do nothing. A row opened on its reason without it too, until the owner's
+  redesign of the opened row in #487 took the reason out: what a row opens on
+  is now all drawn by the script, so without it a row offers nothing to open.
 - The build words and rounds every figure a row shows. The script places
-  them, and words no figure of the file's itself.
+  them, and words no figure of the file's itself, but the gains, the counts,
+  and the dates of an opened row's candles, which it works out from the star
+  counts and the names of the days the file gives (#487).
 
 ## Confirmed by
 
 `tests/test_old_board.py::WithoutScripts::test_with_scripts_off_a_boards_page_holds_its_rows_and_its_publish_time_and_no_notice`,
-`tests/test_reasons.py::TheReason::test_the_line_opens_without_a_script_and_from_the_keyboard`,
+`tests/test_an_opened_row_in_view.py::TheOpenedRowInView::test_with_scripts_off_no_row_offers_to_open_and_each_closed_row_shows_its_line_gain_stars_and_total`,
 and
 `tests/test_old_board.py::TheTheme::test_every_page_carries_the_switch_for_the_script_to_show_and_the_stylesheet_hides_it_without_the_script`,
 for the theme switch. No test holds that the filter's controls are hidden

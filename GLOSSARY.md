@@ -135,6 +135,14 @@ Leaving a star band off a board because the board day's own snapshot missed
 star counts in it, and saying so on the board. A board with a hold is held.
 _Avoid_: hide, suppress, skip
 
+**Exclusion**:
+Leaving a rising repository off a board because it is of a kind the site never
+lists, such as adult or sexual content, malware, or piracy. RisingRepos keeps
+its score, and the rows below it close up, as they do under a hold. A
+repository so left off is excluded. How it works draws it as the check after
+the hold (AndrewGodlewsky/RisingRepos#417).
+_Avoid_: left off (the hold's way off), not listed, filtered, banned
+
 **Unranked**:
 Said of a repository that could not be ranked for a board day, because a day
 its score needs is partial or missing. The file gives how many there were, and
@@ -158,6 +166,22 @@ _Avoid_: hole
 A repository's star counts day by day, up to the board day. A day with no
 count is a gap, never 0.
 _Avoid_: trend, sparkline
+
+**Activity**:
+A repository's work on GitHub on each of the 30 UTC days before its board
+day: its commits to its default branch, its pull requests merged into it, and
+its issues opened and closed, as RisingRepos read them
+(AndrewGodlewsky/RisingRepos#405). A measure GitHub gave no counts for, such
+as the issues of a repository with issues turned off, is said to have none,
+never drawn as days of 0. An opened row draws it as its activity calendar, a
+week to a line; History's month calendars are another thing.
+_Avoid_: contributions, commits (for the four together), calendar (alone)
+
+**Level**:
+A day's activity on one scale for every repository, 0 to 4, which RisingRepos
+works out from its four counts and an opened row's activity calendar shades
+the day by. The site works out no level of its own.
+_Avoid_: heat, intensity
 
 **Formula version**:
 The number of the formula that ranked a board: a whole number that goes up by
@@ -280,8 +304,10 @@ the row's own.
 _Avoid_: tiles, grid view, gallery
 
 **Opened row**:
-A row opened on what lies behind its line: first its reason, and with the
-script its sum, its facts, the boards it was on, and its README card's snippet.
+A row opened, with the script, on what lies behind its line: what its
+summary says it is, its stars over the last 30 days as candles, how it works,
+its activity, its domains and labels, its facts, and the boards it was on
+(#487). With scripts off a row does not open.
 _Avoid_: expanded row, detail panel, drawer, modal
 
 **Reason**:
@@ -316,11 +342,12 @@ address, and no page depends on it.
 _Avoid_: API, backend, search engine
 
 **README card**:
-The picture of a repository's best rank on any board, and the board day it
-first reached it, that its owner can show in the repository's README, with a
-link under it to that board day. The query service draws it and answers its
-link, and an opened row offers the snippet to paste, which an owner pastes once
-and never has to change.
+The picture an owner can put in a repository's README to show it made a
+board. The owner chooses Summit, Switchback or Plain and whether to show the
+best rank. The first two include the board day it first reached that rank.
+The query service draws the picture and leads its link to that board day.
+The owner can copy the Markdown from the builder an opened row links to
+and keep it when the repository reaches a new best (#333).
 _Avoid_: badge (the word its address uses), shield, card on its own (a card is
 a row in the Cards layout)
 
@@ -450,8 +477,19 @@ _Avoid_: bot, AI user
 
 **Repository's owner**:
 Whoever controls a repository on a board, and wrote its name, its description,
-its language, and its licence.
+its language, and its licence. On GitHub it is an organisation or one person,
+and an opened row says which, where the board day's file gives it
+(AndrewGodlewsky/RisingRepos#426).
 _Avoid_: author, maintainer
+
+**Contributors**:
+How many people committed to a repository's default branch over all its
+history, as GitHub counted them on the board day, those it links to no account
+among them. Because the count covers the whole history, a fork counts the
+authors of the repository it came from too. An opened row gives the count with
+what it covers, or says GitHub did not count them, and never gives 0 in place
+of a count (AndrewGodlewsky/RisingRepos#426).
+_Avoid_: committers, maintainers, team
 
 **Owner-written text**:
 What a repository's owner wrote, which the site does not trust: it is shown as

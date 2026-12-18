@@ -30,10 +30,6 @@ answers more slowly than the server on this machine."""
 
 expect.set_options(timeout=WAIT)
 
-REASON = re.compile(r"·.*(usual pace|losing stars)")
-"""The line an opened row starts with: what the repository gained, a dot, and how that stands against its usual
-pace."""
-
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
@@ -82,7 +78,10 @@ def rows_that_open(page: Page) -> Locator:
 
 
 def names(page: Page) -> list[str]:
-    """The name of each row shown, in the order shown."""
+    """The name of each row shown, in the order shown. A long board that is fetching its later rows, for a filter or
+    an order chosen, says it is busy until they are in, and shows only the matches among its first rows till then, so
+    the names are read once it is busy no longer (#479)."""
+    expect(board(page)).not_to_have_attribute("aria-busy", "true", timeout=WAIT)
     return [name.strip() for name in _repository(board(page).get_by_role("rowheader")).all_inner_texts()]
 
 
@@ -114,30 +113,34 @@ def opener(row: Locator) -> Locator:
     return row.locator("summary").first
 
 
-def reason(row: Locator) -> Locator:
-    """The reason a row is on the board, which shows once the row is opened."""
-    return row.get_by_text(REASON).first
-
-
-def open_row(row: Locator) -> None:
-    """Open a row, and wait until it shows its reason."""
-    opener(row).click()
-    expect(reason(row)).to_be_visible()
-
-
 def boards_it_was_on(row: Locator) -> Locator:
     """The table an opened row holds, of the boards it was on, which shows once the history has arrived."""
     return row.get_by_role("table")
 
 
+def open_row(row: Locator) -> None:
+    """Open a row, and wait until it shows what its history gives it: the table of the boards it was on. Everything
+    an opened row shows comes with its history, since the row opens on nothing else (#487)."""
+    opener(row).click()
+    expect(boards_it_was_on(row)).to_be_visible()
+
+
+def opened_rows(page: Page) -> Locator:
+    """The board's rows shown that are open on what their history gives them: each holds its table of the boards it
+    was on."""
+    return rows_that_open(page).filter(has=page.get_by_role("table"))
+
+
 def open_rows(shown: Locator) -> None:
-    """Open each of the rows `shown`, and wait until the last shows what the history gives it. Each is opened from
-    the keyboard, with Enter on its disclosure: over the hundreds of rows of a real board that is several times as
-    quick as the pointer, which waits for the page to stop moving before each press. The disclosures are found
-    once, and not once for each row, for the same reason."""
-    for disclosure in shown.locator("summary").element_handles():
+    """Open each of the rows `shown`, and wait until every one shows what the history gives it. A row with a summary
+    is drawn only once its summary has arrived as well, and those arrive in no set order, so the last row can be
+    drawn before an earlier one (#479). Each is opened from the keyboard, with Enter on its disclosure: over the
+    hundreds of rows of a real board that is several times as quick as the pointer, which waits for the page to stop
+    moving before each press. The disclosures are found once, and not once for each row, for the same reason."""
+    disclosures = shown.locator("summary").element_handles()
+    for disclosure in disclosures:
         disclosure.press("Enter")
-    expect(boards_it_was_on(shown.last)).to_be_visible()
+    expect(boards_it_was_on(shown)).to_have_count(len(disclosures))
 
 
 def facts(row: Locator) -> dict[str, str]:
@@ -205,8 +208,24 @@ class Scenario(unittest.TestCase):
         return context.new_page()
 
     def visit(self, page: Page, path: str = "/") -> Response:
-        """Take the reader to the site's address `path`, and give what the site answered."""
-        return page.goto(self.site.address + path)
+        """Take the reader to the site's address `path`, and give what the site answered.
+
+        A board of more than 50 rows holds its first 50 until the reader first scrolls, and then fetches the rest; its
+        table names the file of rows still to fetch, in `data-more`, until they are in (#479). So with scripts on the
+        reader scrolls once, as a reader does, and the scenario waits until the table names no such file, so that it
+        reads the whole board, or until the board says it shows only its top rows, as it does when the rest could not
+        be fetched. With scripts off the root, which the script marks with `data-js`, has no mark, and the board stays
+        as its page gives it."""
+        answer = page.goto(self.site.address + path)
+        table = board(page)
+        if page.locator("html[data-js]").count() and table.count() and table.get_attribute("data-more") is not None:
+            page.mouse.wheel(0, 1)
+            whole = table.and_(page.locator(":not([data-more])"))
+            only_the_top = page.get_by_text(re.compile(r"^Showing the top \d+ of \d+ repositories"))
+            # The note is in the page, hidden, once the rows are in too. The table stands before it, so the first of
+            # the two is the table once it is whole, and the note only while the table still waits.
+            expect(whole.or_(only_the_top).first).to_be_visible(timeout=WAIT)
+        return answer
 
     def given(self, there: object, missing: str) -> None:
         """Hold a scenario to what it starts from: a board that tells which rows are new, a language to choose. The

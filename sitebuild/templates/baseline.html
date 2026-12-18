@@ -66,7 +66,7 @@
 {% for row in board.rows %}
 {% set grew = formula.growth(row) %}
 {% set owner, _, name = row.full_name.partition("/") %}
-<tr id="b-{{ loop.index }}"><td class="num">{{ row.rank }}</td><th scope="row"><a href="https://github.com/{{ row.full_name }}"><span>{{ owner }}/</span>{{ name }}</a></th><td class="n num">{{ formula.usual_pace(row)|baseline_figure }}</td><td class="n num">{{ (row.recent_stars / row.recent_days)|baseline_figure }}</td><td class="n num">{{ grew.multiple or "—" }}</td></tr>
+<tr id="b-{{ loop.index }}"><td class="num">{{ row.rank }}</td><th scope="row"><a href="https://github.com/{{ row.full_name }}" referrerpolicy="strict-origin"><span>{{ owner }}/</span>{{ name }}</a></th><td class="n num">{{ formula.usual_pace(row)|baseline_figure }}</td><td class="n num">{{ (row.recent_stars / row.recent_days)|baseline_figure }}</td><td class="n num">{{ grew.multiple or "—" }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

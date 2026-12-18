@@ -5,7 +5,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import REASON, Scenario, heading, rows, the_day
+from owner_tests.scenario import Scenario, heading, opened_rows, rows, the_day
 
 BEST = re.compile(r"#(\d+) on (\d{1,2} [A-Z][a-z]+ \d{4})")
 """A best rank as a reader and a screen reader take it in: "#31 on 20 October 2026"."""
@@ -37,7 +37,7 @@ class TheBestRank(Scenario):
                 page.goto(month)
                 rows(page).nth(place).get_by_role("cell").nth(at).get_by_role("link").click()
                 expect(heading(page)).to_have_text(re.compile(rf"\b{the_day(day).day} {day.split()[1][:3]}"))
-                opened = rows(page).filter(has=page.get_by_text(REASON).filter(visible=True))
+                opened = opened_rows(page)
                 expect(opened).to_have_count(1)
                 expect(opened.get_by_role("cell").first).to_have_text(rank)
                 expect(opened).to_be_in_viewport()

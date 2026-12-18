@@ -57,6 +57,8 @@ SEEN = """(row) => {
   });
   return {
     box: edges(row.querySelector(".op").getBoundingClientRect()),
+    side: edges(row.querySelector(".op .side").getBoundingClientRect()),
+    table: edges(row.querySelector(".more-days").getBoundingClientRect()),
     strip: edges(strip.getBoundingClientRect()),
     parts: [...strip.children].filter(shown).map(part),
     under: [...run.querySelector(".run-axis").children].filter(shown).map(part),
@@ -163,6 +165,8 @@ class TheRankStrip(BuildTest):
             with self.subTest(width=width):
                 seen = self.seen(width)
                 parts = seen["parts"]
+                self.assertGreater(seen["strip"]["top"], seen["table"]["bottom"])
+                self.assertAlmostEqual(seen["strip"]["right"], seen["side"]["right"], delta=1)
                 self.assertEqual([part["cell"] for part in parts], [True] * 30)
                 self.assertEqual({round(part["top"]) for part in parts}, {round(parts[0]["top"])})
                 self.assertEqual([part["text"] for part in seen["under"]], ["10 Oct", "9 Nov"])

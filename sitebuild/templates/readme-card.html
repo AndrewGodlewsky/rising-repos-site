@@ -1,0 +1,80 @@
+{% extends "page.html" %}
+{# Each preview comes from the address an owner will paste into the README (#333). #}
+{% block title %}Rising Repos: README cards for GitHub repositories{% endblock %}
+{% block description %}Create a linked README card for any GitHub repository that has appeared on a Rising Repos board. Show its best rank or leave the number off.{% endblock %}
+{% block strip %}
+<nav class="strip" aria-label="Board days">
+<div class="wrap">
+<a class="newest" href="/"><span aria-hidden="true">‹&nbsp;</span>The newest board<span class="sr">, for {{ newest.board_day|long_date }}</span></a>
+<span class="here">README card</span>
+</div>
+</nav>
+{% endblock %}
+{% block band %}
+<div class="head">
+<h1>Get a README card</h1>
+<p class="lede">Show that your repository made the Rising Repos board. Choose a design and decide whether to show your best rank.</p>
+</div>
+{% endblock %}
+{% block main %}
+<form class="builder js-only" id="builder" data-site="{{ site }}" data-path="{{ readme_card_address }}">
+<div class="setup">
+<div class="repository">
+<label for="card-repo">GitHub repository</label>
+<div class="lookup">
+<input id="card-repo" type="text" placeholder="owner/repository or GitHub URL" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<button type="submit" class="primary">Preview cards</button>
+</div>
+</div>
+<fieldset>
+<legend>Ranking</legend>
+<div class="rank-choice">
+<label><input type="radio" name="rank" value="show" checked>Show best rank</label>
+<label><input type="radio" name="rank" value="hide">Hide rank</label>
+</div>
+</fieldset>
+</div>
+<p class="progress" role="status" id="card-status">Any repository that has appeared on a board can show its rank.</p>
+<div id="choices" hidden>
+<fieldset>
+<legend>Choose a design</legend>
+<div class="designs">
+{% for design in card_designs %}
+<label>
+<span><input type="radio" name="design" value="{{ design|lower }}"{% if loop.first %} checked{% endif %}>{{ design }}</span>
+<span class="drawing"><img alt="" width="{{ 190 if design == 'Plain' else 272 }}" height="{{ 64 if design == 'Plain' else 96 }}"></span>
+</label>
+{% endfor %}
+</div>
+</fieldset>
+<div class="embed">
+<label for="snippet">Paste this Markdown into your README</label>
+<textarea id="snippet" readonly spellcheck="false" rows="3"></textarea>
+<div class="actions">
+<button type="button" class="primary" data-copy="markdown" aria-describedby="markdown-help">Copy Markdown</button>
+<p id="markdown-help">Add a clickable card to your README.</p>
+<button type="button" data-copy="image" aria-describedby="image-help">Copy Image URL</button>
+<p id="image-help">Embed just the card image on a website.</p>
+<button type="button" data-copy="chooser" aria-describedby="chooser-help">Copy Chooser Link</button>
+<p id="chooser-help">Share all six options in a GitHub issue.</p>
+</div>
+<p class="progress" id="copy-status" aria-live="polite"></p>
+<textarea id="manual-copy" readonly rows="2" hidden aria-label="Link to copy"></textarea>
+</div>
+</div>
+</form>
+<noscript><p>Turn on scripts to preview cards. You can also copy this Markdown and replace both instances of <code>owner/repository</code> with your repository's name.</p>
+<p class="manual"><code>[![Ranked on Rising Repos]({{ site }}/api/badge/owner/repository?style=summit&amp;rank=show)]({{ site }}/api/go/owner/repository)</code></p>
+<p>For another design, replace <code>summit</code> with <code>switchback</code> or <code>plain</code>. To leave the number off, change <code>show</code> to <code>hide</code>.</p></noscript>
+<div class="about-card">
+<h2>What the card shows</h2>
+<p>Summit and Switchback include the day your repository first reached its best rank. Plain leaves out the date. All three link to that board day, even if you hide the rank on the card.</p>
+<p>Paste the Markdown once. When your project reaches a new best rank, the card and its link change automatically. GitHub may take a little while to show the change.</p>
+</div>
+<footer class="foot">
+<nav class="foot-links" aria-label="At the foot">
+<a href="{{ search_address }}">Search the archive</a>
+<a class="top" href="#top">Back to the top<span aria-hidden="true"> ↑</span></a>
+</nav>
+</footer>
+{% endblock %}

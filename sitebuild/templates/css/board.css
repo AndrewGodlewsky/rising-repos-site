@@ -1,4 +1,5 @@
-{# Segmented controls, shared by a board's filter bar and How it works's examples. #}
+{# Segmented controls, shared by a board's filter bar, How it works's examples, and the buttons of an opened row's
+   activity calendar, which the pages with a filter bar draw (AndrewGodlewsky/RisingRepos#405). #}
 {% if filtering or template == "how-it-works.html" %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
@@ -22,13 +23,14 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    as specific as the ring's `select:focus-visible` in chrome.css and comes after it, so that a menu keeps its 10 px
    corner when the keyboard is on it. #}
 {% if filtering or template == "search.html" %}
-.toolbar select, .search-form select { height: 38px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease); }
+.toolbar select, .search-form select, .search-order select { height: 38px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease); }
 {% endif %}
 
 {# The board: a toolbar of filters, then the ranked list #}
 {% if board_table %}
 .board { margin-top: 24px; }
 {% if filtering %}
+.discover { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
 {# On a phone the band buttons wrapped as words do, and the last fell alone onto a line of its own (#32). So the group
@@ -70,7 +72,13 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
 .age-note button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {% endif %}
-.toolbar input[type="search"] { order: -1; flex: 1 1 100%; }
+.toolbar .board-query { order: -1; flex: 1 1 100%; }
+.board-query { position: relative; min-width: 0; }
+.board-query input[type="search"] { width: 100%; padding-right: 150px; }
+.board-query .scope { position: absolute; top: 3px; right: 3px; flex-wrap: nowrap; border: 0; padding: 0; }
+.scope button, .scope a { padding: 0 8px; white-space: nowrap; }
+.scope a { font: 400 13px/32px var(--sans); border-radius: 8px; text-decoration: none; color: var(--text-2); }
+.scope a:hover { color: var(--text); background: var(--raised); }
 {# On a phone the view's switch had a line of its own under the menus, which pushed the board down by a line (#270).
    So below 768 px the star bands and the two menus come later in the toolbar's order, and All and New and the switch
    share a line, the switch at its right-hand end by its margin in cards.css. The order is the stylesheet's alone, so
@@ -82,6 +90,8 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .filtered-none button { margin-top: 12px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
 .more-link { margin: 16px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 :root[data-js] .more-link:not(.more-failed) { display: none; }
+{# A row opens on what the script draws, and so offers to open only once the script has marked the page (#487, P3). #}
+:root:not([data-js]) td.wy details { display: none; }
 {% endif %}
 {% if template == "board-more.html" %}
 .more-back { margin: 0 0 16px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
@@ -94,16 +104,15 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .chart tbody tr {
   position: relative;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 64px auto;
+  grid-template-columns: 40px minmax(0, 1fr) 116px auto;
   grid-template-areas: "rank repository repository repository" ". description description description" ". growth own stars" ". language language language" ". why why why";
   column-gap: 8px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
-.chart tbody tr[data-l]::after { content: attr(data-l); grid-area: language; margin-top: 2px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: 12px; line-height: 1.4; }
+td.lang { grid-area: language; margin-top: 2px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: 12px; line-height: 1.4; }
 {% if plain %}
 .chart.plain tbody tr { grid-template-areas: "rank repository repository repository" ". description description description" ". language language stars"; }
-.chart.plain tbody tr::after { content: none; }
 {% endif %}
 .chart.clickable tbody tr { cursor: pointer; }
 .chart.clickable tbody tr:hover { background: var(--accent-soft); box-shadow: -16px 0 0 var(--accent-soft), 16px 0 0 var(--accent-soft); }
@@ -155,38 +164,35 @@ td.de { grid-area: description; min-width: 0; max-width: 720px; margin-top: 2px;
 .chart tbody tr:has(details[open]) td.de { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
 td.de.none { color: var(--text-3); }
 td.gr { grid-area: growth; margin-top: 6px; color: var(--accent); font: 500 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
-td.gr::after { content: " a day"; color: var(--text-3); font: 400 13px/1.5 var(--sans); }
-td.gr.g::after { content: " on the day"; }
+td.gr span { color: var(--text-3); font: 400 13px/1.5 var(--sans); }
 {# A loss, in the red and written with the true minus, the same wherever an opened row gives one. A gain of 0, and a
    day the file has no count for, are not a gain, so they are not in the green: the second rule sets them in the
    second ink, and is the one place to change for another. #}
 td.gr.loss, .more-days td.gain.loss, .fa dd.loss { color: var(--loss); }
 td.gr.nil, .more-days td.gain.nil { color: var(--text-2); }
-{# The row's own pace against what it gained, small: the dashed level of its usual pace, the level of its recent
-   days, and the part between in the green, on one log scale for every row. The recent run is the last 2 of 14 days
-   wide, or from `--s` when a formula 3 row's recent days are three, or to `--e` when a formula 2 row's recent pace
-   kept one day, which each formula's `recent_run` writes; `--e` goes with sitebuild/formula_2.py (#428). #}
-td.pc { --w: 64px; --h: 24px; grid-area: own; align-self: center; margin-top: 6px; }
-td.pc::before {
-  content: "";
-  display: block;
-  width: var(--w);
-  height: var(--h);
-  background:
-    linear-gradient(var(--accent), var(--accent)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h) - 1px) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) 2px no-repeat,
-    linear-gradient(var(--gain-soft), var(--gain-soft)) calc(var(--w) * var(--s, 6 / 7)) calc(var(--r) * var(--h)) / calc((var(--e, 1) - var(--s, 6 / 7)) * var(--w)) calc((var(--u) - var(--r)) * var(--h)) no-repeat,
-    repeating-linear-gradient(90deg, var(--text-3) 0 3px, transparent 3px 5px) 0 calc(var(--u) * var(--h)) / var(--w) 1px no-repeat;
-}
-{# The score multiple on a closed row (#236), omitted when the baseline fell under the floor. #}
-td.pc[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--text-2); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-{# In the order "Biggest multiple first" the multiple a row is sorted by is set apart in the accent, the colour of what a
-   repository gained, as the drawing's shaded gain over its usual pace is: the type has no weight above 500, at which
-   the multiple is already set (#445). #}
-.by-multiple td.pc[data-m]::after { color: var(--accent); }
-.drawing svg { display: block; overflow: visible; }
-.drawing .above { fill: var(--gain-soft); stroke: none; }
-.drawing .own { fill: none; stroke: var(--text-3); stroke-width: 1.25; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
-.drawing .gained { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+{# The row's stars over the last 30 days (#477), in place of its own pace: the line through its counts in the accent,
+   with the soft green under it, over a dashed floor along the foot of the box, the mark that the opened row's drawing
+   of its own pace had under it until the redesign took that drawing out (#487). The box is three times as wide as it is high at every width, as its viewBox is
+   (sitebuild/formatting.py, STARS_BOX), so that the line is never stretched and its dot stays round. The dot on the
+   board day's count is the marker the column's heading holds once a page, which the end of every row's line takes,
+   so that no row carries a dot of its own. The line may reach a little past the box, where its dot stands. #}
+td.mo { grid-area: own; align-self: center; min-width: 0; margin-top: 6px; }
+td.mo svg { display: block; width: 72px; overflow: visible; background: repeating-linear-gradient(90deg, var(--text-3) 0 3px, transparent 3px 5px) 0 100% / 100% 1px no-repeat; }
+td.mo path { fill: var(--gain-soft); }
+td.mo path + path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; marker-end: url(#dot); }
+.chart thead svg { position: absolute; width: 0; height: 0; }
+#dot { fill: var(--accent); }
+{# Under the line, what the row gained over the days drawn: the figure in the type's figures, and the days in its
+   words, in the third ink, as " on the day" is beside the day's gain. The column is wide enough for a gain of five
+   figures, "+12,345 in 30 days"; a wider one, or a narrow card, puts the days on a line of their own under it rather
+   than cut it. #}
+td.mo p { margin: 2px 0 0; color: var(--text-2); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: normal; }
+td.mo p span { color: var(--text-3); font: 400 12px/1.2 var(--sans); white-space: nowrap; }
+{# In the order "Biggest multiple first" the row shows the multiple it is sorted by in the figure's place (#236, #477),
+   set apart in the accent, the colour of what a repository gained: the type has no weight above 500, at which the
+   multiple is set (#445). A row with no multiple, whose usual pace formula 2 put under its floor, keeps its figure. #}
+.by-multiple td.mo[data-m] p { display: none; }
+.by-multiple td.mo[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--accent); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.st { grid-area: stars; margin-top: 6px; color: var(--text-2); font: 400 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 td.language { grid-area: language; margin-top: 6px; color: var(--text-3); font-size: 13px; }
 .chart thead .sub { display: block; color: var(--text-3); font-size: 12px; }
@@ -204,52 +210,80 @@ td.wy details[open] summary::before { margin-top: 3px; transform: rotate(-135deg
 td.wy details[aria-busy="true"] summary { background: var(--accent-soft); color: var(--accent); cursor: progress; }
 td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-in-out infinite; }
 .op { display: grid; gap: 20px; margin: 12px 0 8px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: auto; }
-.rs .ln { color: var(--text); font-size: 15px; font-weight: 500; }
-.rs .su { margin-top: 4px; color: var(--text-2); }
 .part-title { display: block; margin-bottom: 10px; color: var(--text); font-size: 13px; font-weight: 500; text-align: left; }
-.fa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; align-content: start; }
-.fa dt { color: var(--text-3); font-size: 12px; }
-.fa dd { margin: 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
-{# A row's move since the board day before, its first fact: a climb in the green, as a gain is, and a fall in the
-   red, by the rule for a loss above (#309). #}
-.fa dd.gain { color: var(--accent); }
+{# Pair short facts, with the two board figures first. Dates, a move and an earlier name take the
+   whole measure. Keep long words inside the column even on the narrowest phone (#487). #}
+.fa, .dm, .side { min-width: 0; overflow-wrap: anywhere; }
+.fa > div, .dm { padding-top: 13px; border-top: 1px solid var(--line); }
+.fa > div + div { margin-top: 13px; }
+.fa dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 0; line-height: 1.4; }
+.fa dt, .fa .unknown { color: var(--text-3); }
+.fa dt { font-size: 12px; }
+.fa dd { margin: 2px 0 0; color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fa dd.num { font: 500 13px/1.4 var(--mono); }
+.fa .best-rank::before { content: "#"; }
+.fa dl:has(.standing) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 8px; }
+.fa .standing dd { font: 500 17px/1.2 var(--sans); letter-spacing: -0.025em; }
+.fa .standing + .standing { border-left: 1px solid var(--line); padding-left: 12px; }
+.fa .date, .fa .wide { grid-column: 1 / -1; }
+.fa .date { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; }
+.fa .date dd { margin: 0; }
+.fa dd.gain { color: var(--accent); font-weight: 500; }
 .more-wait { color: var(--text-3); }
 
-{# The opened row's drawings: its own pace against what it gained, and its stars over 30 days. #}
-.drawing-plot { position: relative; height: 160px; margin: 8px 0 22px; }
-.drawing-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.drawing .floor { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.drawing .mark-days { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.drawing .gained { stroke-width: 2.5; }
-.drawing .ends { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.drawing .tag { position: absolute; padding: 1px 4px; border-radius: 4px; background: var(--surface); white-space: nowrap; font: 400 12px/1.2 var(--mono); pointer-events: none; }
-.drawing .tag.got { transform: translate(-100%, calc(-100% - 6px)); color: var(--accent); font-weight: 500; }
-.drawing .tag.over { transform: translate(-100%, calc(-200% - 10px)); }
-.drawing .tag.own { transform: translate(calc(-100% - 10px), 4px); color: var(--text-2); }
-.drawing .tag.usual { transform: translateY(calc(-100% - 6px)); color: var(--text-3); }
-.drawing-axis { display: grid; grid-template-columns: 12fr 2fr; color: var(--text-3); font: 400 11px/1 var(--mono); }
-.drawing-axis span + span { justify-self: end; white-space: nowrap; }
 .drawing-note { margin-top: 8px; color: var(--text-3); font-size: 12px; line-height: 1.5; }
-.more-before, .readme .copy { margin-top: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 500 12px/1.4 var(--sans); cursor: pointer; }
-.more-before:hover, .readme .copy:hover { border-color: var(--line-strong); background: var(--raised); }
+.more-before { margin-top: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 500 12px/1.4 var(--sans); cursor: pointer; }
+.more-before:hover { border-color: var(--line-strong); background: var(--raised); }
 .more-before:disabled { color: var(--text-3); cursor: progress; }
 .earlier-list { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--text-2); }
 .earlier-list li { white-space: nowrap; }
-.month-plot { position: relative; height: 64px; margin: 8px 0 6px; }
-.month-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.month-line .stars { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-{# The line's biggest day (#419): a dot on the line, as the drawing's dot at the end of what it gained, and its label
-   in the accent, as that drawing's tag, in a strip over the line, with a rule down from the label's edge to the dot,
-   in the third ink, as the drawing's dashed line, since it ties the label to its dot and so carries meaning (P7).
-   The plot gives up its top margin to the strip, so that the rule runs on unbroken, and lets a dot on its edge show
-   whole. #}
-.month-mark { margin: 8px 0 0; color: var(--accent); font: 500 12px/1.2 var(--mono); }
-.month-mark span { display: inline-block; max-width: 100%; padding: 0 0 6px 6px; border-left: 1px solid var(--text-3); }
-.month-mark.left { text-align: right; }
-.month-mark.left span { padding: 0 6px 6px 0; border-left: 0; border-right: 1px solid var(--text-3); }
-.month-mark + .month-plot { margin-top: 0; }
-.month-line .rule { stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.month-line .best { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+{% if filtering %}
+{# Its activity calendar of the 30 days, a week to a line, Monday first: History's four shades, and an unshaded
+   box with a solid edge for a day with none (AndrewGodlewsky/RisingRepos#405). The owner chose its look from three
+   sizes in #487: boxes up to 72 by 38 px, as wide as a phone allows below 768 px, each count in the ink, which meets
+   4.5:1 on every shade, at 12 px in Rising Mono. Its buttons are the filter bar's segments, edged in the stronger line
+   so that they read as buttons; the view chosen is filled with the accent, as a top-three rank is, and Shade or Count
+   is pressed as a filter is. In forced colours the boxes keep their shades, since a shade is the figure, and each
+   takes the system's edge. Only the pages with a filter bar run the script that draws it. #}
+.activity { container-type: inline-size; }
+.activity .part-title { margin: 0; }
+.act-toggle { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); background: var(--surface); font: 500 14px/1.4 var(--sans); text-align: left; cursor: pointer; }
+.act-toggle:hover { border-color: var(--accent); background: var(--bg); }
+.act-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; }
+.act-title { text-wrap: balance; }
+.act-action { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 7px 10px; color: var(--accent); border: 1px solid currentColor; border-radius: 8px; font: 500 13px/1.3 var(--sans); white-space: nowrap; }
+.act-action::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.act-toggle[aria-expanded="true"] .act-action::after { transform: translateY(2px) rotate(225deg); }
+@container (max-width: 460px) {
+  .act-toggle svg { display: none; }
+  .act-toggle { gap: 6px; padding: 9px 8px; }
+  .act-action { gap: 6px; padding: 7px; font-size: 12px; }
+}
+@container (max-width: 235px) {
+  .act-toggle { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .act-action { margin-left: 0; }
+}
+.act-panel { max-width: 640px; }
+.act-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 14px; }
+.act-views { border-color: var(--line-strong); }
+.act-views button { color: var(--text); }
+.act-views button:hover { background: var(--bg); }
+.act-views button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.act-days { display: grid; grid-template-columns: repeat(7, minmax(0, 72px)); gap: 4px; }
+.act-days .wd { color: var(--text-3); font: 500 12px/20px var(--sans); text-align: center; }
+.act-days .act { display: flex; align-items: center; justify-content: center; min-width: 0; height: 38px; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
+.act-days .a-1 { background: var(--shade-1); }
+.act-days .a-2 { background: var(--shade-2); }
+.act-days .a-3 { background: var(--shade-3); }
+.act-days .a-4 { background: var(--shade-4); }
+.act-note { margin: 10px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.4; }
+@media (max-width: 767.98px) {
+  .act-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .act-days .act { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
+}
+{% endif %}
 
 {# The running 30 board days: a day on a board is green and carries its rank; a top-ten day is the full green. #}
 .run-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
@@ -287,25 +321,75 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    (#221, #232). So it has 4 px of room on the left and under it, inside its own edge, which the same negative margin
    gives back, so that its words stay in line with the rest of the opened row and it takes no more room. #}
 .more-days-wrap { overflow-x: auto; margin: 0 0 -4px -4px; padding: 0 0 4px 4px; }
-{# The opened row's README summary and canonical taxonomy groups (AndrewGodlewsky/RisingRepos#374): plain prose at a
-   comfortable reading measure, inheriting td.wy's ink and 14 px size, with neutral bordered group labels so colour
-   keeps its three jobs (P7, P8). #}
-.brief { max-width: 680px; line-height: 1.5; overflow-wrap: anywhere; }
-.brief p { margin-top: 8px; }
-.brief .part-title { margin: 14px 0 0; }
-.brief > :first-child { margin-top: 0; }
-.brief-head { color: var(--text); font-weight: 500; }
-.brief-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; list-style: none; }
-.brief-tags li { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 6px; font: 500 12px/1.4 var(--sans); }
-{# The README card's part of an opened row: its snippet wraps inside the row, in the figures' face (#333). #}
-.readme .snippet { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 400 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+{# The same preview sits above the facts on a wide screen and under the summary on a phone (#536). #}
+.readme-preview { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; color: var(--text); font: 400 13px/1.4 var(--sans); }
+.readme-head, .readme-design, .readme-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.readme-link { color: var(--text-2); font-size: 12px; }
+.readme-art { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 86px; margin-top: 3px; color: var(--text-2); }
+.readme-art img { display: block; max-width: 100%; height: auto; }
+.readme-art span:empty, .readme-status:empty { display: none; }
+.readme-preview button { min-height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--text); background: var(--surface); font: 500 13px/1.3 var(--sans); cursor: pointer; }
+.readme-design { flex-wrap: nowrap; font-weight: 500; }
+.readme-design > span { order: -1; margin-right: auto; }
+.readme-design span span { margin-left: 3px; font: 400 11px var(--mono); color: var(--text-3); }
+.readme-design button { flex: 0 0 32px; min-height: 30px; display: grid; place-items: center; }
+.readme-design button::before { content: ""; border: solid currentColor; border-width: 0 1.5px 1.5px 0; width: 7px; height: 7px; transform: rotate(135deg); }
+.readme-design button:last-child::before { transform: rotate(-45deg); }
+.readme-design button:hover { background: var(--raised); }
+.readme-actions label { display: flex; align-items: center; gap: 5px; min-height: 36px; cursor: pointer; }
+.readme-actions input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.readme-actions button { flex: 1 0 auto; padding: 6px 9px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.readme-preview textarea { box-sizing: border-box; width: 100%; height: 84px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: 12px/1.4 var(--mono); }
+@media (max-width: 767px) {
+  .op .lt, .op .side { display: contents; }
+  .op .brief { order: -2; }
+  .readme-preview { order: -1; }
+}
+{# The summary and candles span the space beside the facts. How it works and the table share it where they fit
+   (#487, #534). On a phone the README preview comes between the summary and the candles. #}
+.lt { display: grid; gap: 22px 25px; align-content: start; min-width: 0; }
+.lt .part-title, .side .part-title { font-size: 15px; line-height: 1.32; letter-spacing: -0.018em; }
+.lt .part-title svg, .side .part-title svg { width: 17px; height: 17px; margin-right: 8px; vertical-align: -3px; fill: none; stroke: var(--accent); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.side .part-title { margin-bottom: 8px; }
+.readme-head .part-title { margin-bottom: 0; }
+.brief { padding: 3px 0 3px 17px; border-left: 3px solid var(--accent); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; text-wrap: pretty; }
+.brief span { color: var(--text); font-weight: 500; }
+.how { max-width: 680px; line-height: 1.62; overflow-wrap: anywhere; text-wrap: pretty; }
+.how p + p { margin-top: 8px; }
+.dm .dn { margin-top: 7px; color: var(--text); font-size: 13px; font-weight: 500; }
+.dm ul { list-style: none; color: var(--text-2); font: 400 12px/1.45 var(--sans); }
+.dm li { display: inline; }
+.dm li + li::before { content: " · "; color: var(--text-3); }
+{# Its stars over the last 30 days, as candles (#487): a gain in the accent and a loss in the red, as a gain and a loss
+   are written on the board; a day that gained none a flat mark in the third ink; the rules and the counts and dates
+   round them recessive, in the line and the third ink; each day's gain over its candle in the second ink, since a
+   figure wears the text's colours and its candle carries its sign. The chart is drawn at the width it is shown at, a
+   unit to a pixel, so its type keeps these sizes at any width of window. A day a reader points at is lit, and its words stand over the chart. #}
+.candles { border-block: 1px solid var(--line); padding: 18px 0 15px; min-width: 0; }
+.candles .part-title { margin-bottom: 4px; }
+.candles .drawing-note { color: var(--text-2); font-size: 13px; }
+.candles-plot { position: relative; }
+.candles-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.candles .grid { stroke: var(--line); stroke-width: 1; }
+.candles .axis { fill: var(--text-3); font: 400 11px var(--mono); }
+.candles .up { fill: var(--accent); }
+.candles .down { fill: var(--loss); }
+.candles .flat { stroke: var(--text-3); stroke-width: 1.5; }
+.candles .gl { fill: var(--text-2); font: 500 10px var(--mono); font-variant-numeric: tabular-nums; }
+.candles .hit { fill: transparent; }
+.candles .hot .hit { fill: var(--text); opacity: 0.06; }
+.candles .tip { position: absolute; top: 0; z-index: 1; transform: translate(-50%, -100%); padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: 400 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; }
+.candles .tip.start { transform: translate(0, -100%); }
+.candles .tip.end { transform: translate(-100%, -100%); }
+.candles .tip[hidden] { display: none; }
 .more-days { display: block; border-collapse: collapse; font-size: 13px; }
 .more-days tbody { display: block; }
 .chart .more-days thead tr, .chart .more-days tbody tr { background: none; box-shadow: none; cursor: auto; }
 .chart .more-days tbody tr { display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .more-days th, .more-days td { white-space: nowrap; }
-.more-days tbody th { flex: 1 1 100%; color: var(--text); }
+.more-days tbody th { flex: 1 1 100%; color: var(--text); font-size: 14px; }
 .more-days td { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.more-days td:nth-child(2) { color: var(--text); font-weight: 500; }
 .more-days td::before { content: attr(data-h); display: block; color: var(--text-3); font: 400 12px/1.5 var(--sans); }
 .more-days td.gain { color: var(--accent); }
 

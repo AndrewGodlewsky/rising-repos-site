@@ -1,0 +1,247 @@
+"""An opened row's activity calendar: its last 30 days of activity on GitHub (AndrewGodlewsky/RisingRepos#405).
+
+A row opened on a board, as a row of the list or as a card, shows its activity over the 30 UTC days before the board day
+as an activity calendar of boxes, a week to a line, Monday first. Under All activity, pressed at first, a day's shade is
+its combined level, on one scale for every repository; each of four buttons shows one measure alone, shaded against the
+row's own busiest day of it, and All activity returns to the combined view. Shade or Count chooses whether each box
+also writes its count: the four measures summed under All activity, or the one measure's (#487). A row whose activity
+was not read says so and draws no boxes, and a measure with no counts says so once its button is chosen: neither is ever
+drawn as a quiet day.
+
+The activity calendar is drawn by the page's script from the board day's history.json, so these open a row in the Chrome
+the machine already has, through Playwright, as tests/test_the_opened_drawing.py does, and hand the page a made-up `act`
+for the newest board's first row, so that each case holds the very counts it needs, with made-up words for its days,
+which the build writes and the script only places (tests/test_history.py words them).
+"""
+
+import math
+import unittest
+
+from helpers import BuildTest
+
+from sitework.layout import chrome, published, served
+
+PHONE, DESKTOP = 390, 1440
+
+HISTORY = "**/history.json"
+
+LEVEL = [0, 1, 2, 3, 4] * 6
+COMMITS = [0, 3, 0, 8, 1, 0] * 5
+PRS = [1, 0, 0, 0, 2, 0] * 5
+OPENED = [0] * 29 + [2]
+CLOSED = [0] * 30
+
+BUSY = [LEVEL, COMMITS, PRS, OPENED, CLOSED]
+"""A row with every measure: a level of each step, commits whose busiest day is 8, and no issues closed at all."""
+
+ISSUES_OFF = [LEVEL, COMMITS, PRS, [None] * 30, [None] * 30]
+"""A row whose repository has issues turned off."""
+
+NOTHING = [[None] * 30] * 5
+"""A row read, whose repository GitHub gave no count of any measure for."""
+
+QUIET = [[0] * 30] * 5
+"""A row read, whose repository did nothing on GitHub on any of the 30 days."""
+
+SUMS = [sum(counts) for counts in zip(COMMITS, PRS, OPENED, CLOSED, strict=True)]
+"""What each day of `BUSY` counts under All activity: its four measures summed."""
+
+BIG = [LEVEL, [1347] + [0] * 29, [0] * 30, [12400] + [0] * 29, [0] * 30]
+"""A row whose first day counts 1,347 commits and 13,747 in all."""
+
+SAID = [f"Day {n}: in the build's words" for n in range(30)]
+"""Made-up words for each day of a row with counts."""
+
+SEEN = """(figure) => ({
+  caption: document.getElementById(figure.getAttribute("aria-labelledby")).textContent,
+  cells: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.className),
+  blanks: figure.querySelectorAll(".act-days .blank").length,
+  titles: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.title),
+  grid: !figure.querySelector(".act-days") || figure.querySelector(".act-days").hidden,
+  key: figure.querySelector(".act-key") ? figure.querySelector(".act-key").textContent : null,
+  note: figure.querySelector(".act-note") ? figure.querySelector(".act-note").textContent : null,
+  noted: !!figure.querySelector(".act-note") && !figure.querySelector(".act-note").hidden,
+  pressed: [...figure.querySelectorAll(".act-views button")].map((b) => [b.textContent, b.ariaPressed]),
+  modes: [...figure.querySelectorAll(".act-mode button")].map((b) => [b.textContent, b.ariaPressed]),
+  written: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.textContent),
+  said: [...figure.querySelectorAll("ul.sr li")].map((li) => li.textContent),
+  list: figure.querySelector("ul.sr") ? figure.querySelector("ul.sr").ariaLabel : null,
+  tables: figure.querySelectorAll("table").length,
+  listed: !!figure.querySelector("ul.sr") && !figure.querySelector("ul.sr").hidden,
+  after: figure.previousElementSibling ? figure.previousElementSibling.className : null,
+})"""
+
+
+class TheCalendar(BuildTest):
+    """One build of the example, served once and opened in one Chrome by every test (#213)."""
+
+    @classmethod
+    def setUpClass(cls):
+        shared = cls()
+        BuildTest.setUp(shared)
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.out = shared.out
+        cls.site = cls.enterClassContext(served(cls.out))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def setUp(self):
+        """Every test reads the one build that `setUpClass` made."""
+
+    def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True):
+        """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
+        card; the page, the activity calendar's figure, and the file's words."""
+        words = {}
+
+        def hand_over(route) -> None:
+            response = route.fetch()
+            history = response.json()
+            entry = {key: value for key, value in history["rows"][0].items() if key != "act_said"}
+            history["rows"][0] = entry | {"act": act} | ({"act_said": said} if said else {})
+            words.update(history["activity"])
+            route.fulfill(response=response, json=history)
+
+        page = self.browser.new_page(viewport={"width": width, "height": 900})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.out))
+        page.route(HISTORY, hand_over)
+        page.goto(self.site + ("?view=cards" if cards else ""), wait_until="load")
+        row = page.locator("table.chart > tbody > tr").first
+        row.locator("summary").first.click()
+        figure = row.locator("figure.activity")
+        figure.wait_for()
+        if expand:
+            figure.get_by_role("button", name="GitHub activity · last 30 days").click()
+        return page, figure, words
+
+    def test_activity_starts_closed_and_remembers_the_measure_and_mode_after_reopening(self):
+        """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535)."""
+        page, figure, _ = self.opened(BUSY, said=SAID, width=PHONE, expand=False)
+        toggle = figure.get_by_role("button", name="GitHub activity · last 30 days")
+        action = toggle.get_by_text("Show calendar", exact=True)
+        self.assertTrue(action.is_visible())
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        self.assertFalse(figure.locator(".act-head").is_visible())
+        self.assertFalse(figure.locator(".act-days").is_visible())
+        self.assertTrue(page.locator(".op .run").is_visible())
+        toggle.press("Enter")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        self.assertTrue(toggle.get_by_text("Hide calendar", exact=True).is_visible())
+        figure.get_by_role("button", name="Commits").click()
+        figure.get_by_role("button", name="Count").click()
+        toggle.press("Space")
+        self.assertTrue(action.is_visible())
+        self.assertFalse(figure.locator(".act-days").is_visible())
+        page.keyboard.press("Tab")
+        self.assertFalse(figure.evaluate("f => f.contains(document.activeElement)"))
+        action.click()
+        self.assertTrue(figure.locator(".act-days").is_visible())
+        for label in ("Commits", "Count"):
+            self.assertEqual(figure.get_by_role("button", name=label).get_attribute("aria-pressed"), "true")
+
+    def test_it_draws_thirty_days_after_the_rank_strip_shaded_by_level_from_the_first_days_weekday(self):
+        """The activity calendar follows the full-width rank strip under the table and facts (#534)."""
+        _, figure, words = self.opened(BUSY, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual(seen["caption"], words["title"])
+        self.assertEqual(seen["after"], "run")
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
+        self.assertEqual(seen["blanks"], words["first"])
+        self.assertEqual(seen["pressed"], [[label, str(n == 0).lower()] for n, label in enumerate(words["labels"])])
+        self.assertEqual(seen["modes"], [["Shade", "true"], ["Count", "false"]])
+        self.assertEqual(set(seen["written"]), {""})
+
+    def test_no_sentence_stands_under_the_days_to_say_what_a_shade_means(self):
+        """#487: the owner took it out, since a reader sees what the shades mean."""
+        _, figure, _ = self.opened(BUSY, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertIsNone(seen["key"])
+        self.assertFalse(seen["noted"])
+
+    def test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it(self):
+        _, figure, _ = self.opened(BUSY, said=SAID)
+        figure.get_by_role("button", name="Count").click()
+        seen = figure.evaluate(SEEN)
+        self.assertEqual(seen["modes"], [["Shade", "false"], ["Count", "true"]])
+        self.assertEqual(seen["written"], [str(count) if count else "" for count in SUMS])
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
+        figure.get_by_role("button", name="Commits").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"], [str(count) if count else "" for count in COMMITS])
+        figure.get_by_role("button", name="Shade").click()
+        self.assertEqual(set(figure.evaluate(SEEN)["written"]), {""})
+
+    def test_a_count_of_1000_or_more_is_written_in_thousands_as_a_candles_gain_is(self):
+        """To one place under 10,000, with a nought after the point left off, and in whole thousands from there."""
+        _, figure, _ = self.opened(BIG, said=SAID)
+        figure.get_by_role("button", name="Count").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"][0], "14k")
+        figure.get_by_role("button", name="Commits").click()
+        self.assertEqual(figure.evaluate(SEEN)["written"][0], "1.3k")
+
+    def test_a_button_shows_its_measure_alone_against_the_rows_busiest_day_and_all_activity_goes_back(self):
+        _, figure, _ = self.opened(BUSY, said=SAID)
+        figure.get_by_role("button", name="Commits").click()
+        seen = figure.evaluate(SEEN)
+        expected = [f"a-{math.ceil(4 * count / max(COMMITS))}" for count in COMMITS]
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], expected)
+        self.assertEqual([state for _, state in seen["pressed"]], ["false", "true", "false", "false", "false"])
+        figure.get_by_role("button", name="All activity").click()
+        seen = figure.evaluate(SEEN)
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
+        self.assertEqual([state for _, state in seen["pressed"]], ["true", "false", "false", "false", "false"])
+
+    def test_a_measure_with_no_day_counted_is_all_unshaded_and_says_so(self):
+        _, figure, words = self.opened(BUSY, said=SAID)
+        figure.get_by_role("button", name="Issues closed").click()
+        seen = figure.evaluate(SEEN)
+        self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
+        self.assertEqual(seen["note"], words["quiet"])
+        self.assertTrue(seen["noted"])
+
+    def test_a_row_with_nothing_on_any_day_says_so_with_all_activity_pressed(self):
+        _, figure, words = self.opened(QUIET, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
+        self.assertEqual((seen["note"], seen["noted"]), (words["quiet"], True))
+
+    def test_a_measure_github_has_no_counts_for_says_so_and_draws_no_days(self):
+        _, figure, words = self.opened(ISSUES_OFF, said=SAID)
+        figure.get_by_role("button", name="Issues opened").click()
+        seen = figure.evaluate(SEEN)
+        self.assertTrue(seen["grid"])
+        self.assertEqual(seen["note"], words["nothing"][3])
+
+    def test_a_row_whose_activity_was_not_read_says_so_and_draws_no_days_and_no_buttons(self):
+        _, figure, words = self.opened(None)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual(seen["note"], words["none"])
+        self.assertEqual((seen["cells"], seen["pressed"], seen["modes"]), ([], [], []))
+
+    def test_a_row_with_no_count_of_any_measure_says_so_and_lists_no_empty_days(self):
+        _, figure, words = self.opened(NOTHING)
+        seen = figure.evaluate(SEEN)
+        self.assertTrue(seen["grid"])
+        self.assertEqual(seen["note"], words["nothing"][0])
+        self.assertFalse(seen["listed"])
+
+    def test_each_day_is_read_in_the_builds_words_in_a_list_and_a_boxs_title(self):
+        _, figure, words = self.opened(BUSY, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual(seen["list"], words["list"])
+        self.assertTrue(seen["listed"])
+        self.assertEqual((seen["said"], seen["titles"]), (SAID, SAID))
+        self.assertEqual(seen["tables"], 0)
+
+    def test_an_opened_card_holds_the_activity_calendar_and_a_phone_scrolls_no_wider_than_its_screen(self):
+        for width, cards in ((DESKTOP, True), (PHONE, False), (PHONE, True)):
+            with self.subTest(width=width, cards=cards):
+                page, figure, _ = self.opened(BUSY, said=SAID, width=width, cards=cards)
+                self.assertEqual(figure.locator(".act-toggle svg").is_visible(), width == DESKTOP)
+                self.assertEqual(len(figure.evaluate(SEEN)["cells"]), 30)
+                wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                self.assertLessEqual(wide, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

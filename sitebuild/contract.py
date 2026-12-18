@@ -140,6 +140,11 @@ def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: di
         }
         if resolved:
             entry["groups"] = resolved
+        # The language the README is written in, which an opened row's facts give after its language. It is optional
+        # and may be null, so that RisingRepos can publish it after the site takes it (#487, RisingRepos#416); only a
+        # given one is kept.
+        if item.get("readme_language"):
+            entry["readme_language"] = item["readme_language"]
         found[github_id] = entry
 
 

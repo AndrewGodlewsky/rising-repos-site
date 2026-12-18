@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from helpers import BuildTest, Page, read_json
+from helpers import BuildTest, Page, read_json, write_json
 
 from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitework import limits
@@ -65,7 +65,10 @@ def requests(page: Page) -> list[str]:
 
 
 def css_addresses(css: str) -> list[str]:
-    return [match.group(2) or match.group(4) for match in CSS_ADDRESS.finditer(css)]
+    """Every address the stylesheet `css` fetches. A `url()` of a fragment alone, as `url(#dot)`, names an element of
+    the page itself, the marker at the end of each row's line of its stars (#477), and fetches nothing."""
+    found = [match.group(2) or match.group(4) for match in CSS_ADDRESS.finditer(css)]
+    return [address for address in found if not address.strip().startswith("#")]
 
 
 def on_this_site(address: str) -> bool:
@@ -130,31 +133,69 @@ records: the rows are formula 3's, its longest, and the test still weighs a boar
 LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
 
 
-def with_redesign_fields(row: dict) -> dict:
-    """`row` with the fields that AndrewGodlewsky/RisingRepos#193 to #197 added to a row: the star history of a
-    repository that gained its recent pace on each of the 31 days, as far as its stars allow, the gains that history
-    gives, a license, and when the repository was created and last pushed to; and its pace for size, which formula 3
-    added (#428), from its count where its recent days start. The page shows the day's gain; the rest is in the board
-    day's history.json. They are worked out from the row, not drawn, so a seeded generator draws the rows it drew
-    before them."""
-    per_day = min(row["recent_stars"] // row["recent_days"], row["stars"] // 31)
-    history = [row["stars"] - per_day * (30 - day) for day in range(31)]
+def varied_history(row: dict) -> list[int | None]:
+    """A star history that varies as the published boards' do (#477), by the row's rank, ending at its stars: of
+    their 36,046 rows on 13 December 2026, a quarter were counted for 7 days or fewer, most of the rest for 30 or
+    31, and 43 in 100 had a day with no count between two that had one. So one row in four is counted for its last 4
+    days alone, one for 12 days with a day uncounted, one for all 31, and one for all but three days. Each day gains
+    a different count, about its recent pace, as a real repository's days do. Its last four days always have a
+    count, as a ranked row's recent days have."""
+    per_day = max(min(row["recent_stars"] // row["recent_days"], row["stars"] // 62), 1)
+    history: list[int | None] = [row["stars"]]
+    for day in range(30, 0, -1):
+        history.insert(0, max(history[0] - per_day * (1 + (row["rank"] * 7 + day * 13) % 9) // 5, 1))
+    kind = row["rank"] % 4
+    if kind == 1:
+        history[:27] = [None] * 27
+    elif kind == 0:
+        history[:19] = [None] * 19
+        history[23] = None
+    elif kind == 3:
+        for day in (6, 7, 19):
+            history[day] = None
+    return history
+
+
+def longest_history(stars: int) -> list[int]:
+    """A star history whose line is the longest a row writes, ending at `stars` (P4): counted all 31 days, its count
+    rising over them and swinging up and down each day by more than its rise, so that every step of its line is two
+    figures long."""
+    return [stars - 4000 * (30 - day) + (150_000 if day % 2 else 0) for day in range(31)]
+
+
+def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> dict:
+    """`row` with the fields that AndrewGodlewsky/RisingRepos#193 to #197 added to a row: its star history,
+    `history` or one that varies as real ones do (`varied_history`), the gains that history gives, a license, and when
+    the repository was created and last pushed to; and its pace for size, which formula 3 added (#428), from its count
+    where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
+    read it carries, and no owner or contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. The
+    page shows the day's gain and the line of the star history (#477); the rest is in the board day's history.json.
+    They are worked out from the row, not drawn, so a seeded generator draws the rows it drew before them."""
+    history = history or varied_history(row)
+
+    def since(days: int) -> int | None:
+        return None if history[30 - days] is None else history[30] - history[30 - days]
+
     return {
         **row,
         "license": LICENSES[row["rank"] % len(LICENSES)],
         "created_at": "2024-03-01T09:30:00Z",
         "pushed_at": "2026-11-09T18:47:03Z",
         "star_history": history,
-        "gained_1_day": history[30] - history[29],
-        "gained_7_days": history[30] - history[23],
-        "gained_30_days": history[30] - history[0],
+        "gained_1_day": since(1),
+        "gained_7_days": since(7),
+        "gained_30_days": since(30),
         "pace_for_size": row["recent_stars"] / row["recent_days"] / max(history[30 - row["recent_days"]], 1) ** 0.75,
+        "activity": None,
+        "owned_by_organisation": None,
+        "contributors": None,
     }
 
 
 def made_up_rows(count: int) -> list[dict]:
     """Rows as long as the contract lets a row be in practice: a description of the most characters it may hold,
-    with characters that escaping makes longer, and the numbers whose reason is the longest the site has written."""
+    with characters that escaping makes longer, the numbers whose reason is the longest the site has written, and the
+    star history whose line is the longest a row draws (#477)."""
     description = ("A made-up row of the largest board, with <markup> & characters escaping lengthens. " * 5)[:349]
     return [
         with_redesign_fields(
@@ -166,10 +207,39 @@ def made_up_rows(count: int) -> list[dict]:
                 "language": "Jupyter Notebook",
                 "stars": 123456 + rank,
                 **LONGEST_NUMBERS,
-            }
+            },
+            longest_history(123456 + rank),
         )
         for rank in range(1, count + 1)
     ]
+
+
+def summarise_at_length(data: Path, rows: list[dict]) -> None:
+    """Give every row a summary whose headline is as long as the contract lets one be, 1,000 characters, with
+    characters that escaping makes longer, in the example's month of summaries (#487). A row with a summary shows its
+    headline, cut to 350 characters, in place of its description, and a page its script runs keeps the description
+    beside it for the search, so a summarised row carries both."""
+    headline = ("A made-up headline of the largest board, with <markup> & characters escaping lengthens. " * 12)[:1000]
+    shard_path = data / "summaries" / "months" / "2026-11" / "summaries.json"
+    shard = read_json(shard_path)
+    ids = {row["github_id"] for row in rows}
+    # The example summarises two of the made-up board's ids already, and each id is summarised once.
+    shard["summaries"] = [item for item in shard["summaries"] if item["github_id"] not in ids]
+    for row in rows:
+        shard["summaries"].append(
+            {
+                "github_id": row["github_id"],
+                "board_day": "2026-11-09",
+                "headline": headline,
+                "what_it_is": "What it is.",
+                "how": "How it works.",
+                "groups": ["none_fit"],
+                "model": "meta/muse-ember",
+                "summarised_at": "2026-11-09T12:00:00Z",
+            }
+        )
+    shard["summaries"].sort(key=lambda item: item["github_id"])
+    write_json(shard_path, shard)
 
 
 def typical_numbers(draw: random.Random) -> dict:
@@ -262,7 +332,9 @@ class PageWeight(BuildTest):
 
     def test_each_page_of_the_largest_board_published_is_within_the_size_limit(self):
         board = read_json(self.board_file())
-        self.write_board({**board, "rows": made_up_rows(LARGEST_BOARD)})
+        rows = made_up_rows(LARGEST_BOARD)
+        self.write_board({**board, "rows": rows})
+        summarise_at_length(self.data, rows)
         pages = self.build_pages()
         more_path = board_day_more_page("2026-11-09")
         more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]
@@ -319,8 +391,9 @@ class TheChecks(unittest.TestCase):
         (out / "day" / "day.css").write_bytes(b"b" * 50)
         html = (
             '<html><head><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="day.css">'
-            '<link rel="icon" href="data:,"></head><body></body></html>'
+            '<link rel="icon" href="data:,"><style>path { marker-end: url(#dot) }</style></head><body></body></html>'
         )
+        # A url() of a fragment alone names an element of the page, and loads no file (#477).
         self.assertEqual(page_weight(out, "day/index.html", Page(html)), len(html) + 150)
 
 

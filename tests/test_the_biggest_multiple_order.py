@@ -1,11 +1,11 @@
 """The order "Biggest multiple first": a board's rows from the biggest multiple of their own usual pace to the smallest
 (#445).
 
-Every row shows its multiple under the drawing of its own pace, and an opened row names it, but a board is ranked by
-pace for size, so the biggest breakouts were scattered down it. This order lists them first, each keeping its rank, with
-every filter, and the address keeps it as `sort=multiple`. While it is chosen, the multiple under each row's drawing is
-set in the accent. The order reads the multiple each row shows, which the build wrote from the file's score, so the
-site computes nothing (B1).
+Every row carries its multiple, and an opened row names it, but a board is ranked by pace for size, so the biggest
+breakouts were scattered down it. This order lists them first, each keeping its rank, with every filter, and the
+address keeps it as `sort=multiple`. While it is chosen, each row shows its multiple in the accent, in the place of what
+it gained under its line of stars, and in every other order it shows none (#477). The order reads the multiple each row
+carries, which the build wrote from the file's score, so the site computes nothing (B1).
 
 What the order does is for a browser to say, so these open the pages in the Chrome the machine already has, as
 `tests/test_card_view.py` does, with the clock at the newest board's publish time, so that no page hides its board.
@@ -52,7 +52,7 @@ SEEN = """() => ({
 """The ranks of the rows shown, in the order shown, the order chosen in the menu, and the address's query."""
 
 FACTS = """() => [...document.querySelectorAll("table.chart > tbody > tr")].map((row) => {
-  const pace = row.querySelector("td.pc");
+  const pace = row.querySelector("td.mo");
   const description = row.querySelector(".de");
   return {
     rank: Number(row.querySelector("td.rk").textContent),
@@ -64,8 +64,8 @@ FACTS = """() => [...document.querySelectorAll("table.chart > tbody > tr")].map(
     fresh: !!row.querySelector(".re .new"),
   };
 })"""
-"""What the page as built says of each row, in rank order: its rank, the multiple its own-pace cell shows, the words a
-search reads, its stars, its language, and whether it is New."""
+"""What the page as built says of each row, in rank order: its rank, the multiple the cell of its stars carries, the
+words a search reads, its stars, its language, and whether it is New."""
 
 BANDS = """() => [...document.querySelectorAll("#bands button[data-below]")].filter((b) => !b.hidden).map((b) => ({
   word: b.getAttribute("data-word"),
@@ -85,13 +85,18 @@ INKS = """(token) => {
   document.body.appendChild(probe);
   const ink = getComputedStyle(probe).color;
   probe.remove();
+  const cells = [...document.querySelectorAll("table.chart > tbody > tr:not([hidden]) td.mo[data-m]")];
   return {
     ink,
-    multiples: [...document.querySelectorAll("table.chart > tbody > tr:not([hidden]) td.pc[data-m]")]
-      .map((cell) => getComputedStyle(cell, "::after").color),
+    multiples: cells.map((cell) => getComputedStyle(cell, "::after").color),
+    shown: cells.map((cell) => getComputedStyle(cell, "::after").content),
+    figures: cells.map((cell) => getComputedStyle(cell.querySelector("p")).display),
+    old: document.querySelectorAll("td.pc, td[style*='--u']").length,
   };
 }"""
-"""The colour the token `token` gives, and the colour each multiple shown under a row's drawing is set in."""
+"""The colour the token `token` gives; for each row shown that has a multiple, the colour its multiple is set in, what
+its cell shows after its figure, and whether its figure, what it gained under its line, shows; and how many cells
+draw the old drawing of a row's own pace."""
 
 
 def times(written: str) -> float:
@@ -187,8 +192,13 @@ class TheBiggestMultipleOrder(ABrowserOnOneBuild):
                 seen = self.open(query=query).evaluate(INKS, "--accent")
                 self.assertEqual(len(seen["multiples"]), 10)
                 self.assertEqual(set(seen["multiples"]), {seen["ink"]})
+                # In the figure's place: the multiple shows, and what the row gained under its line does not.
+                self.assertTrue(all(shown.endswith('×"') for shown in seen["shown"]), seen["shown"])
+                self.assertEqual(set(seen["figures"]), {"none"})
 
-    def test_in_every_other_order_each_rows_multiple_stays_in_the_second_ink(self):
+    def test_in_every_other_order_no_row_or_card_shows_the_old_drawing_or_its_multiple(self):
+        """#477: a row shows its stars over the last 30 days where its own pace was, and what it gained under them, and
+        no longer the drawing of its pace or the multiple under it."""
         orders = self.open().eval_on_selector_all("#sort option", "options => options.map((o) => o.value)")
         others = [order for order in orders if order != ORDER]
         self.assertEqual(len(others), 5)
@@ -196,7 +206,9 @@ class TheBiggestMultipleOrder(ABrowserOnOneBuild):
             with self.subTest(order=order, view=view):
                 seen = self.open(query=f"?sort={order}{view}").evaluate(INKS, "--text-2")
                 self.assertEqual(len(seen["multiples"]), 10)
-                self.assertEqual(set(seen["multiples"]), {seen["ink"]})
+                self.assertEqual(set(seen["shown"]), {"none"})
+                self.assertEqual(set(seen["figures"]), {"block"})
+                self.assertEqual(seen["old"], 0)
 
     def test_with_new_a_band_a_language_an_age_and_a_search_it_orders_only_the_rows_they_let_by(self):
         page = self.open()
