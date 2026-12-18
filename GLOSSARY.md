@@ -141,7 +141,8 @@ lists, such as adult or sexual content, malware, or piracy. RisingRepos keeps
 its score, and the rows below it close up, as they do under a hold. A
 repository so left off is excluded. How it works draws it as the check after
 the hold (AndrewGodlewsky/RisingRepos#417).
-_Avoid_: left off (the hold's way off), not listed, filtered, banned
+_Avoid_: "Left off" as its name (the hold's way off is named so), not listed,
+filtered, banned
 
 **Unranked**:
 Said of a repository that could not be ranked for a board day, because a day

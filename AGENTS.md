@@ -211,8 +211,9 @@ work reaches `main` through a pull request.
 - **A page is whole with scripts off.** The script adds the filters, the sort,
   the search, and an opened row's detail to a board that already lists every
   row. Check a change to a board with scripts off as well as on.
-- **How it works is written for one formula.** Every check and number on it
-  belongs to the formula version that `DESCRIBED_FORMULA` in
+- **How it works is written for one formula.** Every check and number from
+  "Was it counted on the board day?" to "Did it gain a fork?", and the order
+  of a board, belongs to the formula version that `DESCRIBED_FORMULA` in
   `sitebuild/__init__.py` names, and is written into
   `sitebuild/templates/how-it-works.html` by hand: a board day's data brings
   the ranking and the star bands, and none of the formula's rules. When
@@ -222,7 +223,15 @@ work reaches `main` through a pull request.
   notice, or hears of a new formula, raises the change. It redraws the page
   from the score's rules in RisingRepos: `src/risingrepos/scoring.py`, and
   the holds and the order in RisingRepos: `src/risingrepos/boards.py`, and
-  raises `DESCRIBED_FORMULA` in the same change (#214).
+  raises `DESCRIBED_FORMULA` in the same change (#214). The other three
+  checks are written by hand from RisingRepos's code as well, but are not the
+  formula's: "Is it followed?", from its collection (the star floor, and no
+  archived repository), and the hold and the exclusion, from RisingRepos:
+  `src/risingrepos/boards.py`. RisingRepos changes them with no new version,
+  so no notice shows and no check fails. After RisingRepos began to exclude
+  some rising repositories, the page went on saying none was left off
+  (AndrewGodlewsky/RisingRepos#434). So whoever hears of a change to who is
+  followed, the holds, or the exclusions redraws those checks too.
 
 ## How this repository is written
 

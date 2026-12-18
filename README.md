@@ -1182,8 +1182,8 @@ the page's notice never shows for them: "Is it followed?", which its
 collection decides (every repository at the star floor or above that is not
 archived), the hold, and the exclusion, which its board decides (a rising
 repository of a kind the site never lists, left off while it keeps its score,
-AndrewGodlewsky/RisingRepos#417). A change to any of the three is redrawn by
-whoever hears of it (AndrewGodlewsky/RisingRepos#434). The
+AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of the
+three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, four questions are answered in plain
@@ -1191,8 +1191,9 @@ prose, each heading worded as the question people ask: what Rising Repos is,
 how it differs from GitHub's Trending list, why a fast-growing repository is
 not on a board, and how to follow the boards (#315). Within a site, the page
 whose title and paragraphs match the question asked is the one an AI answer
-cites (arXiv 2610.15033). Their figures are the formula's, as the diagram's
-are, so a redraw for a new formula redraws them too, and they say nothing of
+cites (arXiv 2610.15033). Their figures are the diagram's, the formula's and
+the star floor of who is followed, so a redraw of the diagram redraws them
+too, and they say nothing of
 how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
 For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
