@@ -21,7 +21,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import Browser, sync_playwright
+from playwright.sync_api import Browser, BrowserContext, sync_playwright
 
 from owner_tests import made_up
 
@@ -77,12 +77,23 @@ class _Pages(SimpleHTTPRequestHandler):
 
 
 @dataclass(frozen=True)
+class _LiveBrowser:
+    """Keep Chrome's own identity and append the same marker for every reader of the deployed site (#549)."""
+
+    browser: Browser
+    agent: str
+
+    def new_context(self, **settings) -> BrowserContext:
+        return self.browser.new_context(user_agent=self.agent, **settings)
+
+
+@dataclass(frozen=True)
 class Site:
     """Where the site is, the browser that reads it, and, for a site built here, the boards it was built from,
     newest first, and the folder its pages are in. A site that was not built here has neither."""
 
     address: str
-    browser: Browser
+    browser: Browser | _LiveBrowser
     boards: list[dict] | None = None
     pages: Path | None = None
 
@@ -107,6 +118,15 @@ def _open() -> Site:
     browser = playwright.chromium.launch(channel="chrome", headless=True)
     _closing.callback(browser.close)
     if LIVE:
+        from evals.site.measure import DEPLOYED_SITE
+
+        if LIVE == DEPLOYED_SITE:
+            session = browser.new_browser_cdp_session()
+            try:
+                agent = session.send("Browser.getVersion")["userAgent"]
+            finally:
+                session.detach()
+            return Site(LIVE, _LiveBrowser(browser, f"{agent} RisingReposLiveCheck/1.0"))
         return Site(LIVE, browser)
     folder = Path(_closing.enter_context(tempfile.TemporaryDirectory()))
     boards = made_up.boards()
