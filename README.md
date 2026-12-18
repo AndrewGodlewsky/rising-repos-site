@@ -1798,6 +1798,14 @@ file git would commit that holds a string shaped like a GitHub token or a
 Discord webhook address: `tests/test_tokens.py` fails on one and names the
 file, never the value.
 
+When the owner's tests read the deployed site, Chrome appends
+`RisingReposLiveCheck/1.0` to its usual user agent (#549). A local build or a
+different target keeps Chrome's default. The discovery benchmark sends
+`RisingReposBenchmark/1.0`, the stale check sends `rising-repos-site stale check`
+and the site eval's direct requests send `rising-repos-site site eval`.
+Lighthouse keeps its own device settings. A headless browser alone tells us
+nothing about who ran it.
+
 The generator reads `site-data/`, or the folder given with `--data <folder>`.
 It refuses an output folder that already holds files, so remove `dist` before
 building again. The local server answers this machine only, and stops with
