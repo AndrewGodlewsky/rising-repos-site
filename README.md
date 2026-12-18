@@ -172,7 +172,7 @@ What every page holds to, each checked by a test in `tests/`:
   Each address is whole, on `https://risingrepos.com` (`SITE` in
   `sitebuild/__init__.py`), since a crawler reads it away from the page; the
   preview's pages name the live site's too. No browser fetches any of them:
-  a crawler fetches `og:image`, so the policy's `img-src data:` stands, and
+  a crawler fetches `og:image`, and
   the size test leaves a canonical link out of what a page fetches. The
   image is drawn at build time by `sitebuild/share.py`, with Pillow, in the
   site's own faces, as the design note's "The share image" says. The tags
@@ -217,12 +217,13 @@ What every page holds to, each checked by a test in `tests/`:
   row shows before it is opened, and no control shows that would do nothing:
   a row, whose opened view the script draws, offers nothing to open (#487).
 - **Nothing from another site.** The page requests nothing from another
-  address. Its type is inside it: the four faces are `data:` addresses in its
-  stylesheet, so no font file is fetched or published. Its styles, its script,
-  and its icon are in the page too. The script stores two things in the
-  browser, the reader's choice of theme, under `theme` in `localStorage`, and
-  on a board the reader's choice of the cards, under `layout`, which holds only
-  the word `cards` (#227), and sends nothing anywhere.
+  site. Its type is inside it. The four faces are `data:` addresses in its
+  stylesheet, so no font file is fetched or published. Its styles and script
+  are in the page too. Its icons and manifest are on this site
+  ([0013](docs/adr/0013-publish-the-sites-icons.md)). The script stores the
+  reader's choice of theme under `theme` in `localStorage` and, on a board,
+  the choice of cards under `layout`, which holds only the word `cards`
+  (#227). Both choices stay in the browser.
 - **Its size.** A page, with its styles, its script, and its type, stays within
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
@@ -427,6 +428,16 @@ back to the browser's own setting clears the kept choice, so the site follows
 the browser again, with no third state on the switch. The theme's script runs
 in the `<head>`, so a kept choice applies before the page is first drawn.
 Without the script the switch is not shown and the site follows the browser.
+
+**The site's icon.** The rising arrow from the bar is green on a dark square.
+`sitebuild/icons.py` draws it from one outline. Every page names the same
+`/favicon.ico` (16, 32 and 48 px), `/favicon-96x96.png` and `/favicon.svg`,
+so a search engine can fetch the mark and a browser can pick its size.
+The web app manifest at `/site.webmanifest` names 192 and 512 px PNGs.
+Its extra 512 px copy for Android and the 180 px `/apple-touch-icon.png`
+leave room for a phone to crop the square to a circle.
+The size test counts all the icon files linked from the page and the
+manifest, even though a browser can choose among them.
 
 **The site's bar.** On every page: the mark and "Rising Repos", which links to
 the newest board; History, Baseline, Languages, Search, and How it works, the one the page is
@@ -1742,8 +1753,11 @@ Its Content-Security-Policy is a wall behind each page's own (#353). A browser
 holds a page to both at once, and a request has to pass each. The page's own
 policy, which the build writes, allows the page's one script by the hash of
 its text. The header's allows what a page uses and nothing more: inline script
-and styles, images and type as `data:` addresses, and a fetch from the site's
-own address. So if a commit that reached `main` loosened a page's own policy,
+and styles, images and type as `data:` addresses, and images, the manifest
+and data from the site's own address. The upload check admits ICO, SVG and
+web manifest files only as `/favicon.ico`, `/favicon.svg` and
+`/site.webmanifest`. A second policy on the SVG forbids scripts even when
+opened directly. So if a commit that reached `main` loosened a page's policy,
 a script on that page still could not load another script, send anything to
 another site, show an image from one, or post a form. It could still send the
 reader to another address. The header lists no hash, because a hash beside

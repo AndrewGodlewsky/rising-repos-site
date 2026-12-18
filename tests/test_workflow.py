@@ -90,6 +90,9 @@ class TheWorkflow(unittest.TestCase):
             self.assertIn(forbidden, check)
         self.assertIn("find site -type l", check)
         self.assertIn("! -name '*.html'", check)
+        for name in ("favicon.ico", "favicon.svg", "site.webmanifest"):
+            self.assertIn(f"! -path 'site/{name}'", check)
+            self.assertNotIn(f"! -name '*.{name.split('.')[-1]}'", check)
         self.assertLess(
             steps.index("Refuse code that would run on Cloudflare"), steps.index("Upload to Cloudflare Pages")
         )
@@ -113,14 +116,20 @@ class TheWorkflow(unittest.TestCase):
         switches 'unsafe-inline' off, and the page's own policy is what allows the one script, by its hash. No page
         may be framed, which a page's own policy cannot say."""
         headers = step_named(self.deploy, "Write security headers")["run"].splitlines()
-        (policy,) = [line.strip() for line in headers if line.strip().startswith("Content-Security-Policy:")]
+        policy, svg = [line.strip() for line in headers if line.strip().startswith("Content-Security-Policy:")]
+        self.assertEqual(headers[headers.index("/favicon.svg") + 1].strip(), svg)
+        self.assertEqual(svg, "Content-Security-Policy: default-src 'none'; sandbox")
+        self.assertEqual(
+            headers[headers.index("/site.webmanifest") + 1].strip(), "Content-Type: application/manifest+json"
+        )
         self.assertEqual(
             policy.removeprefix("Content-Security-Policy: ").split("; "),
             [
                 "default-src 'none'",
                 "script-src 'unsafe-inline'",
                 "style-src 'unsafe-inline'",
-                "img-src data:",
+                "img-src data: 'self'",
+                "manifest-src 'self'",
                 "font-src data:",
                 "connect-src 'self'",
                 "base-uri 'none'",

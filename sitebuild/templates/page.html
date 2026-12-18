@@ -18,11 +18,11 @@
 {% if noindex %}
 <meta name="robots" content="noindex">
 {% endif %}
-{# The page loads nothing but itself, with its type inside it as data: addresses. The scripts it may run are named by
+{# The icons and manifest come from this site. The type stays inside the page. The scripts it may run are named by
    the hash of their text: the page's one script, site.js. A board with rows, Search and the README card builder
    may also fetch from the site's own address (#242, #333). #}
 {% set script %}{% include "site.js" %}{% endset %}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{ script|script_hash }}';{% if (filtering and board.rows) or template in ('search.html', 'readme-card.html') %} connect-src 'self';{% endif %} style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{ script|script_hash }}';{% if (filtering and board.rows) or template in ('search.html', 'readme-card.html') %} connect-src 'self';{% endif %} style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>{% block title %}{% endblock %}</title>
 {# Each kind of page describes itself; the page for an address that holds none keeps the site's own description. #}
 <meta name="description" content="{% block description %}GitHub repositories gaining stars faster than their own pace predicts, on a new board each day.{% endblock %}">
@@ -45,8 +45,12 @@
 {% block head %}{% endblock %}
 <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
-{# The mark: a rising line on a 16 grid, a level run, a 45-degree rise, and a right-angled head, in one stroke. #}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1a16'/%3E%3Cg fill='none' stroke='%235cc896' stroke-width='4' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M4 24h8l14-14' stroke-linecap='butt'/%3E%3Cpath d='M16 10h10v10'/%3E%3C/g%3E%3C/svg%3E">
+{# Crawlers need a file they can fetch. The last choice suits browsers that can draw the mark at any size. #}
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/site.webmanifest">
 {# The page's one script: the reader's theme, applied before the page is first drawn, and what else the page uses. #}
 <script>{{ script }}</script>
 {% set style %}{% include "site.css" %}{% endset %}

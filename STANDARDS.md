@@ -127,14 +127,14 @@ and
 `tests/test_old_board.py::ThePolicy::test_a_script_changed_without_its_hash_in_the_policy_fails_the_check`.
 
 **P2. A page requests nothing from another site.** Its styles, its script,
-its icon, and its type are inside it.
+and its type are inside it. Its icons and manifest have stable addresses
+on this site ([0013](docs/adr/0013-publish-the-sites-icons.md)).
 
 Held by
 `tests/test_page_weight.py::PageWeight::test_no_page_requests_anything_from_another_site`,
-`tests/test_old_board.py::ThePolicy::test_the_policy_is_otherwise_as_it_was_and_only_a_board_with_rows_may_fetch_from_its_own_address`,
-which refuses a file fetched from the site's own address too,
+`tests/test_old_board.py::ThePolicy::test_each_page_allows_local_icons_and_only_pages_that_use_data_may_fetch_it`,
 `tests/test_build.py::TheType::test_each_page_holds_the_four_faces_as_data_and_no_font_file_is_published`,
-`tests/test_build.py::TheBuild::test_each_pages_theme_colour_is_its_background_in_each_scheme_and_its_icon_is_inside_it`,
+`tests/test_build.py::TheBuild::test_each_page_names_its_theme_colours_and_links_to_the_sites_icons_and_manifest`,
 and the site eval's limit on `requests`, on the live root.
 
 **P3. A page is whole with scripts off.** A board of up to 50 rows lists every
