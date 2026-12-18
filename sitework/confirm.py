@@ -26,6 +26,7 @@ import re
 import sys
 import tempfile
 import time
+from collections import deque
 from pathlib import Path
 
 from sitework import issue, rules, shell
@@ -59,6 +60,8 @@ LIVE_TRIES = 11
 """The owner's tests are tried once, and then once a minute for 10 minutes: a cache can serve the old page for a
 while after a deploy. A failure that the commit before the merge shares is not tried again, since no wait mends it
 (#355)."""
+REPEATED_FAILURES = 3
+"""How many consecutive runs of the same failing tests with changing details end the wait (#550)."""
 NEWEST_RUNS = 20
 """How many of the newest runs of the deploy are read for a commit's run when GitHub lists none by the commit."""
 FAILED = re.compile(r"^(?:FAIL|ERROR): (.+)$", re.MULTILINE)
@@ -202,6 +205,11 @@ def summary(site: str, failing: dict[str, str], shared: list[str]) -> str:
     return "\n".join(lines)
 
 
+def test_names(failing: dict[str, str]) -> set[str]:
+    """Only the retry decision ignores unittest's subtest details after the qualified test name (#550)."""
+    return {name.partition(") ")[0] for name in failing}
+
+
 def live(merge: str) -> dict:
     """Run the owner's tests against the live site, until they pass or the tries run out. The result holds how
     many tests the last try ran, when the runner said.
@@ -216,6 +224,7 @@ def live(merge: str) -> dict:
     from evals.site.measure import DEPLOYED_SITE
 
     earlier = None
+    recent = deque(maxlen=REPEATED_FAILURES)
     for tries in range(1, LIVE_TRIES + 1):
         try:
             printed = owners_tests(DEPLOYED_SITE)
@@ -230,6 +239,19 @@ def live(merge: str) -> dict:
         shared = [name for name, error in failing.items() if kind(earlier.get(name)) == kind(error)]
         if failing and len(shared) == len(failing):
             say(f"Each of the owner's tests that fail on {DEPLOYED_SITE} failed before the change too.")
+            break
+        # A cache can give the same old answer for several minutes. Changing rows in the same assertions
+        # suggest a persistent fault instead. An error or an incomplete run gives no such evidence (#550).
+        if failing and ran(str(failure)) and not re.search(r"^ERROR: ", str(failure), re.MULTILINE):
+            recent.append(failing)
+        else:
+            recent.clear()
+        if (
+            len(recent) == REPEATED_FAILURES
+            and all(test_names(previous) == test_names(failing) for previous in recent)
+            and any(previous != failing for previous in recent)
+        ):
+            say(f"The same tests failed {REPEATED_FAILURES} times with changing details. Stopping at try {tries}.")
             break
         if tries < LIVE_TRIES:
             say(f"The owner's tests do not pass on {DEPLOYED_SITE} yet. Try {tries} of {LIVE_TRIES}.")

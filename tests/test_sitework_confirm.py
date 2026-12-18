@@ -324,6 +324,39 @@ class Confirm(ConfirmTest):
         self.assertEqual(report["failed"], ["live"])
         self.assertIn("FAIL: test_the_table_wraps", printed)
 
+    def test_the_same_tests_naming_different_rows_stop_after_three_failures_without_blame(self):
+        rows = [shell.Failed(str(failing("test_row")).replace("nothing", name)) for name in ("one", "two", "three")]
+        self.answers[OWNERS_TESTS] = InTurn(rows[0], "", rows[1], rows[2])
+        code, report, printed = self.run_command("27")
+        self.assertEqual(code, 1)
+        self.assertEqual(report["live"], {"result": "failed", "tries": 3, "tests": 37})
+        self.assertEqual(self.slept, [60, 60])
+        self.assertIn("The same tests failed 3 times", printed)
+        self.assertIn("test_row found three", printed)
+
+    def test_changing_subtest_rows_count_towards_the_same_test_but_do_not_prove_it_failed_before(self):
+        def row(name):
+            return shell.Failed(str(failing("test_row")).replace("test_row)\n", f"test_row) (repo='{name}')\n"))
+
+        self.answers[OWNERS_TESTS] = InTurn(row("one"), row("old"), row("two"), row("three"))
+        code, report, printed = self.run_command("27")
+        self.assertEqual(code, 1)
+        self.assertEqual(report["live"], {"result": "failed", "tries": 3, "tests": 37})
+        self.assertIn("(repo='three')", printed)
+
+    def test_a_different_test_or_an_error_breaks_the_run_of_repeated_failures(self):
+        first = failing("test_row")
+        second = shell.Failed(str(first).replace("nothing", "a different row"))
+        for interruption in (
+            failing("test_other"),
+            shell.Failed("connection lost"),
+            shell.Failed(str(first).replace("FAIL:", "ERROR:")),
+        ):
+            self.answers[OWNERS_TESTS] = InTurn(first, "", second, interruption, first, second, "")
+            code, report, _ = self.run_command("27")
+            self.assertEqual(code, 0)
+            self.assertEqual(report["live"], {"result": "passed", "tries": 6})
+
     def test_a_failure_the_commit_before_shares_stops_at_once_as_the_sites_own(self):
         shared = failing("test_the_table_wraps")
         self.answers[OWNERS_TESTS] = InTurn(shared, shared)
