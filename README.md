@@ -717,6 +717,20 @@ a row fetches the board day's lean `history.json` once, and where the row's
 `br` pair names a summary bucket, fetches `/summaries/<hex>.json` once per
 bucket (AndrewGodlewsky/RisingRepos#387). An opened row shows, down its left:
 
+- Its own link heads it, in a group named "Link to this row" (#491): a
+  button "Copy link to this row", a button "Share…" where the browser has a
+  share sheet (`navigator.share`), and under them the address they give, at
+  12 px in Rising Mono and `--text-2`, broken anywhere so that it stays whole
+  on a phone. The buttons take the README card's shape, 36 px high, a 1 px
+  edge in `--line-strong`, 8 px corners, and 500 at 13 px in `--text` on
+  `--surface`, without its fill, so that the card keeps the one filled
+  button of the opened row, as the owner asked on the issue. A copy reads
+  "Copied" on its button for two seconds, at the width the button had, and
+  a status a screen reader hears says it too. Where the browser refuses the
+  copy, the address is selected and a line under it says "Copy the selected
+  link." On a phone it is the first part of the opened row, above the
+  summary; from 768 px up it heads the left column, level with the README
+  card at the head of the right.
 - The summary's `what_it_is` stands beside a 3 px rule in `--accent`, at
   15 px in `--text-2`. The first sentence stands out at 500 in `--text`.
   The summary has no heading and leaves the headline to the closed row.
@@ -914,6 +928,17 @@ and then opened that board and no row (#490). The script takes the board day's
 address from the build, as the folder of the board's `history.json`, and once
 no row is open the address is the root's again, with the rest of the view
 kept. A board day's own page writes its own address, as it always did.
+
+So that a reader need not find that address in the bar, an opened row begins
+with "Copy link to this row", and "Share…" where the browser has a share
+sheet, over the address they give (#491). It is the board day's own address
+on the live site,
+`https://risingrepos.com/days/<board day>/?open=<owner>/<name>`, on the root
+as on the board day's page, made as the bar's is, from the folder of the
+board's `history.json` and the row's own name, and never read from the bar.
+The share sheet is given the repository's name as its title. The README card
+in the same opened row keeps its own controls, which copy the card's Markdown
+and lead to the chooser.
 
 The move follows the pair of figures in Board history, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
