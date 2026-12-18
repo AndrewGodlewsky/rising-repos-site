@@ -96,17 +96,16 @@ history before a repository's last three counts, sets no loss aside, and checks 
 score, and a fork gained. Who is followed is RisingRepos's collection's, and the hold and then the exclusion are its
 board's (AndrewGodlewsky/RisingRepos#417, AndrewGodlewsky/RisingRepos#434)."""
 
-PATHS = {
-    "Breaks out": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held", "listed"],
-    "Fast but steady": ["followed", "today", "recent", "score", "twenty", "steps", "three"],
-    "One big day": ["followed", "today", "recent", "score", "twenty", "steps"],
-    "Just found": ["followed", "today", "recent", "score", "twenty", "steps", "three", "fork", "held", "listed"],
-}
-"""The boxes each example passes through. Breaks out and Just found go on to "On the board"; each other example stops
-at its last box, at that check's way off."""
+CHECKS = sum(kind == "check" for kind, _ in ORDER)
+"""How many checks the diagram holds, each with a way off beside it, taken from `ORDER` so that a check added to the
+diagram is counted with no number of its own (AndrewGodlewsky/RisingRepos#435)."""
 
-ON_THE_BOARD = ("Breaks out", "Just found")
-"""The examples whose path ends on the board."""
+EXAMPLES = ("Breaks out", "Fast but steady", "One big day", "Just found")
+"""The four examples, in the order of their buttons. Which boxes each passes through is not listed: the diagram's own
+order gives it, up to where the example stops (AndrewGodlewsky/RisingRepos#435)."""
+
+STEPS = "flow => [...flow.querySelectorAll('[data-step]')].map(element => element.dataset.step)"
+"""Each box of the diagram that an example can light, top to bottom: "begin", each check and step, and "finish"."""
 
 SEEN = """flow => {
   const box = element => element.getBoundingClientRect();
@@ -196,6 +195,15 @@ def setUpModule():
     SHARED.build_pages()
     SITE = unittest.enterModuleContext(served(SHARED.out))
     BROWSER = unittest.enterModuleContext(chrome())
+
+
+def path_to(page, stop):
+    """The boxes an example lights in the diagram on `page`: every box from the top down to `stop`, the check at whose
+    way off it stops, or to "On the board" for None. The flow has no branch that comes back, so its order is the path,
+    and a check added to the diagram is on the path of each example that stops below it
+    (AndrewGodlewsky/RisingRepos#435)."""
+    steps = page.locator(".flow").evaluate(STEPS)
+    return steps[: steps.index(stop or "finish") + 1]
 
 
 def open_page(width_height=DESKTOP, scripts=True):
@@ -401,7 +409,7 @@ class TheDiagramOnScreen(unittest.TestCase):
                 seen = self.measure(screen)
                 self.assertLessEqual(seen["sideways"], 0, "the page scrolls sideways")
                 self.assertLessEqual(seen["examples"]["bottom"], seen["flow"]["top"] + 1, "the figures are not above")
-                self.assertEqual(len(seen["checks"]), 9)
+                self.assertEqual(len(seen["checks"]), CHECKS)
                 for check in seen["checks"]:
                     self.assertGreaterEqual(check["way"]["top"], check["box"]["bottom"] - 1, "a way off is not under")
                     self.assertLessEqual(check["way"]["right"], screen[0], "a way off reaches past the screen")
@@ -411,7 +419,7 @@ class TheDiagramOnScreen(unittest.TestCase):
         self.assertLessEqual(seen["sideways"], 0, "the page scrolls sideways")
         self.assertGreaterEqual(seen["examples"]["left"], seen["flow"]["right"] - 1, "the figures are not beside it")
         self.assertLess(seen["examples"]["top"], seen["flow"]["bottom"], "the figures are not beside it")
-        self.assertEqual(len(seen["checks"]), 9)
+        self.assertEqual(len(seen["checks"]), CHECKS)
         for check in seen["checks"]:
             self.assertGreaterEqual(check["way"]["left"], check["box"]["right"] - 1, "a way off is not to the right")
             self.assertLess(check["way"]["top"], check["box"]["bottom"], "a way off is not beside its check")
@@ -427,7 +435,7 @@ class TheDiagramOnScreen(unittest.TestCase):
                         self.assertTrue(element.is_visible())
             self.assertEqual(
                 sorted(flow.locator("[data-step].lit").evaluate_all("all => all.map(e => e.dataset.step)")),
-                sorted(["begin", *PATHS["Breaks out"], "finish"]),
+                sorted(path_to(page, None)),
             )
             shown = page.locator(".trace").filter(visible=True)
             self.assertEqual(shown.count(), 1)
@@ -476,7 +484,7 @@ class TheFigures(unittest.TestCase):
             context, page = open_page(screen)
             try:
                 page.set_default_timeout(10_000)
-                for name in PATHS:
+                for name in EXAMPLES:
                     page.get_by_role("button", name=name, exact=True).click()
                     cls.seen[screen, name] = page.locator(".trace").filter(visible=True).evaluate(FIGURES)
             finally:
@@ -549,11 +557,10 @@ class TheExamples(unittest.TestCase):
         buttons = self.page.locator(".examples").get_by_role("button")
         self.assertEqual(
             {button.inner_text(): button.get_attribute("aria-pressed") for button in buttons.all()},
-            {each: "true" if each == name else "false" for each in PATHS},
+            {each: "true" if each == name else "false" for each in EXAMPLES},
         )
         seen = self.page.locator(".flow").evaluate(LIT)
-        expected = ["begin", *PATHS[name], *(["finish"] if stop is None else [])]
-        self.assertEqual(sorted(seen["lit"]), sorted(expected))
+        self.assertEqual(sorted(seen["lit"]), sorted(path_to(self.page, stop)))
         self.assertEqual(seen["stops"], [] if stop is None else [stop])
         self.assertEqual(seen["marked"], [] if stop is None else [stop])
         shown = self.page.locator(".trace").filter(visible=True)
