@@ -248,13 +248,20 @@
     if (root.getAttribute("data-layout") === "cards") query.set("view", "cards");
     return query;
   }
+  {# While a row is open, the address is the board day's own, which the build wrote as the folder of the board's
+     history.json, and not the page's: the root shows whichever board is newest, so its ?open= named a row only until
+     the next board day was out (#490, B6, P21). With no row open it is the page's own again. On a board day's own
+     page the two are one address. #}
+  var boardAddress = table.getAttribute("data-history").replace(/[^/]*$/, "");
+  var ownAddress = location.pathname;
   function write(push) {
     var query = view();
     if (q.value.trim()) query.set("q", q.value.trim());
     if (openedName) query.set("open", openedName);
     var search = query.toString() ? "?" + query.toString() : "";
-    if (search === location.search) return;
-    window.history[push ? "pushState" : "replaceState"](null, "", location.pathname + search + location.hash);
+    var path = openedName ? boardAddress : ownAddress;
+    if (path + search === location.pathname + location.search) return;
+    window.history[push ? "pushState" : "replaceState"](null, "", path + search + location.hash);
   }
   function group(buttons, name, set) {
     buttons.forEach(function (button) {

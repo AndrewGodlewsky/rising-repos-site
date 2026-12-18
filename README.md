@@ -905,6 +905,16 @@ for each. A row that a shared `?open=` address opens keeps the scroll it had,
 its line centred in the window, and the script scrolls nothing when a row
 is closed.
 
+An opened row names itself in the address, as `?open=` and its name, in
+place of the address's entry in the history, so that a reader can share it
+(#238). On the root the address is then the board day's own,
+`/days/2026-12-13/?open=…`, and not the root's: the root shows whichever board
+is newest, so its `?open=` named the row only until the next board day was out,
+and then opened that board and no row (#490). The script takes the board day's
+address from the build, as the folder of the board's `history.json`, and once
+no row is open the address is the root's again, with the rest of the view
+kept. A board day's own page writes its own address, as it always did.
+
 The move follows the pair of figures in Board history, under a term that names the board day
 before, "Since 27 Nov 2026", and compares the rank the same repository, by its
 GitHub id, had there with its rank now (#309): "Up 62 places, from #63" in
