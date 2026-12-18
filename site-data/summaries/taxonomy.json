@@ -2112,6 +2112,13 @@
       "description": "AI assistants that support leaders and managers with strategy, finance, people, operations, and other delegated business tasks through specialist agents and approval controls."
     },
     {
+      "id": "ai-assistants/fundraising-assistants",
+      "domain": "ai-assistants",
+      "name": "Fundraising Assistants",
+      "path": "AI Assistants > Fundraising Assistants",
+      "description": "AI assistants that help founders research investors and competitors, prepare business plans and pitch materials, and manage investor outreach for fundraising rounds."
+    },
+    {
       "id": "ai-assistants/government-service-assistants",
       "domain": "ai-assistants",
       "name": "Government Service Assistants",
@@ -2320,6 +2327,13 @@
       "name": "Text Rewriting Assistants",
       "path": "AI Assistants > Text Rewriting Assistants",
       "description": "AI assistants that correct, translate, or rewrite user-typed text in place within other applications."
+    },
+    {
+      "id": "ai-assistants/voice-assistants",
+      "domain": "ai-assistants",
+      "name": "Voice Assistants",
+      "path": "AI Assistants > Voice Assistants",
+      "description": "AI assistants that accept spoken voice input and respond to requests by performing tasks or providing guidance."
     },
     {
       "id": "ai-assistants/voice-vision-interfaces",
@@ -3860,6 +3874,13 @@
       "name": "iOS Customization",
       "path": "Apple Ecosystem > iOS Customization",
       "description": "Tools that apply system tweaks, wallpapers, and interface modifications on iOS and iPadOS using exploits or jailbreak techniques."
+    },
+    {
+      "id": "apple-ecosystem/ios-device-backups",
+      "domain": "apple-ecosystem",
+      "name": "iOS Device Backups",
+      "path": "Apple Ecosystem > iOS Device Backups",
+      "description": "Tools that back up iPhone and iPad devices to external hosts or storage for later restore."
     },
     {
       "id": "apple-ecosystem/ios-downgrade-tools",
@@ -6802,6 +6823,13 @@
       "description": "Controlled fault injection testing distributed resilience."
     },
     {
+      "id": "cloud-native/cloud-platforms",
+      "domain": "cloud-native",
+      "name": "Cloud Platforms",
+      "path": "Cloud Native > Cloud Platforms",
+      "description": "Self-hostable platforms that provision cloud infrastructure services such as Kubernetes clusters, databases, virtual machines, and networking on Kubernetes."
+    },
+    {
       "id": "cloud-native/cloud-storage-csi",
       "domain": "cloud-native",
       "name": "Cloud Storage CSI",
@@ -6863,6 +6891,13 @@
       "name": "Blogging Engines",
       "path": "CMS & Content > Blogging Engines",
       "description": "Lightweight Markdown and self-hosted publishing platforms."
+    },
+    {
+      "id": "cms-and-content/cms-plugin-sdks",
+      "domain": "cms-and-content",
+      "name": "CMS Plugin SDKs",
+      "path": "CMS & Content > CMS Plugin SDKs",
+      "description": "SDKs and libraries that define plugin contracts, hooks, and APIs for extending content management systems with sandboxed plugins."
     },
     {
       "id": "cms-and-content/content-formatting-tools",
@@ -11114,6 +11149,13 @@
       "description": "Converting equations and formulas from images into LaTeX."
     },
     {
+      "id": "document-ocr/ocr-proofreading",
+      "domain": "document-ocr",
+      "name": "OCR Proofreading",
+      "path": "Document OCR > OCR Proofreading",
+      "description": "Tools for reviewing and correcting OCR output by overlaying editable text on source document images."
+    },
+    {
       "id": "document-ocr/pdf-tools",
       "domain": "document-ocr",
       "name": "PDF Tools",
@@ -13326,6 +13368,13 @@
       "description": "Tools that value game inventories and compare item prices across Steam and third-party marketplaces."
     },
     {
+      "id": "game-ecosystem/item-filters",
+      "domain": "game-ecosystem",
+      "name": "Item Filters",
+      "path": "Game Ecosystem > Item Filters",
+      "description": "Filters that highlight, hide, or tier in-game items by value, rarity, or usefulness to speed up loot decisions."
+    },
+    {
       "id": "game-ecosystem/map-generators",
       "domain": "game-ecosystem",
       "name": "Map Generators",
@@ -14073,6 +14122,13 @@
       "name": "Collective Comms",
       "path": "GPU Computing > Collective Comms",
       "description": "Multi-GPU all-reduce, tensor-parallel, and RDMA communication layers."
+    },
+    {
+      "id": "gpu-computing/cross-gpu-memory-sharing",
+      "domain": "gpu-computing",
+      "name": "Cross-GPU Memory Sharing",
+      "path": "GPU Computing > Cross-GPU Memory Sharing",
+      "description": "Repositories that enable direct peer-to-peer sharing of video memory across multiple GPUs, including heterogeneous vendors."
     },
     {
       "id": "gpu-computing/cuda-compatibility",
@@ -19848,6 +19904,13 @@
       "name": "Overlay Games",
       "path": "Open Games > Overlay Games",
       "description": "Games that overlay playable gameplay onto existing application windows, system dialogs, or desktop interfaces."
+    },
+    {
+      "id": "open-games/parkour-games",
+      "domain": "open-games",
+      "name": "Parkour Games",
+      "path": "Open Games > Parkour Games",
+      "description": "Open-source games where players swing, climb, jump, and traverse environments to reach checkpoints, race the clock, or explore freely."
     },
     {
       "id": "open-games/pinball-games",
