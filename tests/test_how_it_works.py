@@ -4,9 +4,10 @@ The page explained the ranking in six sections of prose, which gave the checks o
 them. The owner asked for the flow diagram of the issue in their place: every check of formula 2 in that order, each
 with its way off the board, the star bands the newest board's file states, a key, and four made-up repositories whose
 paths the reader can light. The title block, which names the formula, and "The type", which links to the fonts'
-licence, stay as they were. Since #428 the diagram's score, its four examples, and its answers are formula 3's, from
-RisingRepos's scoring.py and boards.py (AndrewGodlewsky/RisingRepos#339). Who is followed, the hold, and the exclusion
-are RisingRepos's collection's and board's rules, which change with no new version (AndrewGodlewsky/RisingRepos#434).
+licence, stay as they were. Since #428 its checks from "Was it counted on the board day?" to "Did it gain a fork?", and
+the order of a board, are formula 3's, from RisingRepos's scoring.py and boards.py (AndrewGodlewsky/RisingRepos#339).
+Its other three checks, who is followed, the hold, and the exclusion, are RisingRepos's collection's and board's rules,
+which change with no new version (AndrewGodlewsky/RisingRepos#434).
 
 `TheDiagram` reads the built markup. The rest open the page in the Chrome the machine already has, through
 Playwright, as `tests/test_day_bar.py` does, since where a part sits and what the script lights only a browser can

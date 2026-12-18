@@ -222,7 +222,7 @@ work reaches `main` through a pull request.
   happens: no check fails and the build goes on. So whoever meets that
   notice, or hears of a new formula, raises the change. It redraws the page
   from the score's rules in RisingRepos: `src/risingrepos/scoring.py`, and
-  the holds and the order in RisingRepos: `src/risingrepos/boards.py`, and
+  the order in RisingRepos: `src/risingrepos/boards.py`, and
   raises `DESCRIBED_FORMULA` in the same change (#214). The other three
   checks are written by hand from RisingRepos's code as well, but are not the
   formula's: "Is it followed?", from its collection (the star floor, and no

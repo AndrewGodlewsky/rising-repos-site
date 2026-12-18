@@ -75,10 +75,10 @@ builder hold no board for the notice to hide (#333).
 DESCRIBED_FORMULA = 3
 """The version of the scoring formula that how-it-works.html describes. Its page says so, and says plainly when the
 newest board was ranked by another, so that a new formula in RisingRepos never leaves the page describing the wrong
-one unnoticed. That notice is all a new formula sets off: the page's flow diagram is this version's, written by hand
-from RisingRepos's src/risingrepos/scoring.py and src/risingrepos/boards.py, since a board day's file brings none of
-the formula's rules. So when RisingRepos raises the version, the diagram is redrawn from that code and this raised in
-the same change (AGENTS.md, "How it works is written for one formula", #214)."""
+one unnoticed. That notice is all a new formula sets off, since a board day's file brings none of the formula's rules.
+Which of the page's checks are this version's, written by hand from RisingRepos's code, and which are not is for
+AGENTS.md, "How it works is written for one formula", to say. When RisingRepos raises the version, that section's
+checks are redrawn and this raised in the same change (#214)."""
 
 
 def board_day_page(day: str) -> str:
