@@ -2,9 +2,9 @@
 
 Short facts sit two to a line in an opened row. A count worded with what it covers, "14 people who committed to the
 default branch", took three lines in its half where the facts beside it took one or two, and two even on a line of
-its own. The owner chose a short value, "14 people", with one note under the Repository facts that says what the
-count covers. How many lines a value takes is something only a browser can say, so these open the newest board in the
-Chrome the machine already has, through Playwright, as tests/test_the_move.py does.
+its own. The owner chose on 18 December 2026 a short value, "14 people", with one note under the Repository facts
+that says what the count covers. How many lines a value takes is something only a browser can say, so this opens the
+newest board in the Chrome the machine already has, through Playwright, as tests/test_the_move.py does.
 """
 
 from helpers import BuildTest
@@ -24,12 +24,12 @@ READ = """(row) => {
     return new Set([...range.getClientRects()].map(box => Math.round(box.top))).size;
   };
   return {
-    facts: [...row.querySelectorAll('.op .fa dl > div')].map(pair =>
-      [pair.querySelector('dt').textContent, pair.className, lines(pair.querySelector('dd'))]),
+    facts: [...row.querySelectorAll('.op .fa dl > div')].map(pair => [pair.querySelector('dt').textContent,
+      pair.querySelector('dd').textContent, pair.className, lines(pair.querySelector('dd'))]),
     notes: group ? [...group.querySelectorAll('p.drawing-note')].map(note => note.textContent) : [],
   };
 }"""
-"""Run on an opened row: each fact's term, its kind, and the lines its value takes, and the notes under its
+"""Run on an opened row: each fact's term, its words, its kind, and the lines its value takes, and the notes under its
 Repository facts."""
 
 
@@ -58,29 +58,19 @@ class TheContributors(BuildTest):
         row.locator("details[data-drawn]").wait_for(state="attached")
         return row.evaluate(READ)
 
-    def test_a_count_fits_its_half_of_the_line_and_the_note_says_what_it_covers(self):
-        """The count takes one line, and no more than the longest of the other facts that share a line, on a phone
-        and on a desktop; the note under the Repository facts says what it covers, once."""
+    def test_each_row_gives_its_count_on_one_line_and_the_note_only_where_it_has_one(self):
+        """On a phone and on a desktop, a row with a count, and a row read with no count, give the value on one line,
+        as the paired facts beside them take, with the note under the Repository facts, once; a row the file gives no
+        reading of says nothing of contributors and has no note to explain one."""
+        rows = [
+            ("rising-repos-example/markup-in-description", "14 people", [NOTE]),
+            ("rising-repos-example/no-description", "Not counted", [NOTE]),
+            ("octocat/Hello-World", None, []),
+        ]
         for width in (PHONE, DESKTOP):
-            with self.subTest(width=width):
-                read = self.opened(width, "rising-repos-example/markup-in-description")
-                lines = {term: count for term, kind, count in read["facts"] if not kind}
-                count = lines.pop("Contributors")
-                self.assertEqual(count, 1)
-                self.assertLessEqual(count, max(lines.values()))
-                self.assertEqual(read["notes"], [NOTE])
-
-    def test_a_row_with_no_count_says_it_was_not_counted_on_one_line_with_the_note(self):
-        """A row read with no count says "Not counted" on one line, and still carries the note, since its term
-        still names the fact."""
-        for width in (PHONE, DESKTOP):
-            with self.subTest(width=width):
-                read = self.opened(width, "rising-repos-example/no-description")
-                self.assertIn(("Contributors", "", 1), [tuple(fact) for fact in read["facts"]])
-                self.assertEqual(read["notes"], [NOTE])
-
-    def test_a_row_the_file_gives_no_reading_of_has_no_note(self):
-        """A row with neither fact says nothing of contributors, so it has no note to explain one."""
-        read = self.opened(DESKTOP, "octocat/Hello-World")
-        self.assertNotIn("Contributors", [term for term, _, _ in read["facts"]])
-        self.assertEqual(read["notes"], [])
+            for name, value, notes in rows:
+                with self.subTest(width=width, row=name):
+                    read = self.opened(width, name)
+                    told = {term: (words, lines) for term, words, kind, lines in read["facts"] if not kind}
+                    self.assertEqual(told.get("Contributors"), None if value is None else (value, 1))
+                    self.assertEqual(read["notes"], notes)
