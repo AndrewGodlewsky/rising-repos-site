@@ -241,8 +241,8 @@ class TheActivityCalendar(BuildTest):
                         ["LessMore", words["key"][2]],
                     )
                     self.assertEqual(
-                        key.evaluate("k => [...k.querySelectorAll('i')].map((i) => i.className)"),
-                        ["a-0", "a-1", "a-2", "a-3", "a-4"],
+                        key.evaluate("k => [...k.querySelectorAll('.sw')].map((box) => box.className)"),
+                        ["sw a-0", "sw a-1", "sw a-2", "sw a-3", "sw a-4"],
                     )
 
     def test_the_line_under_the_days_gives_the_last_day_at_first_then_the_day_hovered_tapped_or_focused(self):

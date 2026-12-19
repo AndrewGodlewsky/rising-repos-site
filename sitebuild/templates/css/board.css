@@ -282,7 +282,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .act-days .n { line-height: 1; }
 .act-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.4; }
 .act-key > span { display: inline-flex; align-items: center; gap: 4px; }
-.act-key i { width: 14px; height: 14px; border-radius: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.act-key .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .activity .a-1 { background: var(--shade-1); }
 .activity .a-2 { background: var(--shade-2); }
 .activity .a-3 { background: var(--shade-3); }
@@ -293,7 +293,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   .act-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 @media (forced-colors: active) {
-  .act-days .act, .act-key i { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
+  .act-days .act, .act-key .sw { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
 }
 {% endif %}
 

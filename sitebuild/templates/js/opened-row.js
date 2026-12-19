@@ -364,7 +364,7 @@
     list.hidden = !said;
     var key = make("p", "act-key");
     var ramp = hide(key.appendChild(make("span", "", words.key[0])));
-    for (var shade = 0; shade < 5; shade++) ramp.appendChild(make("i", "a-" + shade));
+    for (var shade = 0; shade < 5; shade++) ramp.appendChild(make("span", "sw a-" + shade));
     ramp.appendChild(make("span", "", words.key[1]));
     key.appendChild(make("span", "", words.key[2]));
     var line = role(make("p", "act-day"), "status");
