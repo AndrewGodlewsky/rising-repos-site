@@ -44,6 +44,9 @@ NOTHING = [[None] * 30] * 5
 QUIET = [[0] * 30] * 5
 """A row read, whose repository did nothing on GitHub on any of the 30 days."""
 
+LOW = [[0, 1, 2] * 10, COMMITS, PRS, OPENED, CLOSED]
+"""A row whose busiest level is 2, below the top of the level's scale, 4."""
+
 SUMS = [sum(counts) for counts in zip(COMMITS, PRS, OPENED, CLOSED, strict=True)]
 """What each day of `BUSY` counts under All activity: its four measures summed."""
 
@@ -178,6 +181,13 @@ class TheActivityCalendar(BuildTest):
         self.assertEqual(seen["pressed"], [[label, str(n == 0).lower()] for n, label in enumerate(words["labels"])])
         self.assertEqual(seen["modes"], [["Shade", "true"], ["Count", "false"]])
         self.assertEqual(set(seen["written"]), {""})
+
+    def test_all_activity_shades_each_day_by_its_level_on_the_one_scale_of_4_whatever_the_rows_busiest_level(self):
+        """A day's level is on one scale for every repository, so a row whose busiest level is 2 shades no day as
+        darkly as a level of 4 would be shaded (#475)."""
+        _, figure, _ = self.opened(LOW, said=SAID)
+        seen = figure.evaluate(SEEN)
+        self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LOW[0]])
 
     def test_no_sentence_stands_under_the_days_to_say_what_a_shade_means(self):
         """#487: the owner took it out, since a reader sees what the shades mean."""
