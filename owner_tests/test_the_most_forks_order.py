@@ -35,12 +35,13 @@ class TheMostForksOrder(Scenario):
         self,
     ):
         """Sentence 63. The reader chooses "Most forks gained" in the newest board's Order menu: each row gives the
-        rank it gives by rank, and says under its line of stars the forks it gained and in how many days, "+976 forks
-        in 2 days". The reader opens every row and reads its "Forks gained" among its facts, "976 in 2 days": each
-        row's caption gives the same forks and days, and the forks go from the most to the fewest. On the board
-        afresh, the reader chooses the order and then "By rank": no row says forks under its line. The made-up boards are formula 2's, whose rows carry no forks and whose
-        menu offers no such order, so the sentence reads only a site built from real board days, a live one or the
-        build of site-data/ served with SITE, and is skipped on them."""
+        rank it gives by rank, and says under its line of stars the forks it gained and in how many days, "+976
+        forks in 2 days". The reader opens every row and reads its "Forks gained" among its facts, "976 in 2 days":
+        each row's caption gives the same forks and days, and the forks go from the most to the fewest. On the board
+        afresh, the reader chooses the order and then "By rank": no row says forks under its line. The made-up
+        boards are formula 2's, whose rows carry no forks and whose menu offers no such order, so the sentence reads
+        only a site built from real board days, a live one or the build of site-data/ served with SITE, and is
+        skipped on them."""
         if self.site.boards is not None:
             self.skipTest("the made-up boards are formula 2's, whose rows carry no forks")
         page = self.reader()
