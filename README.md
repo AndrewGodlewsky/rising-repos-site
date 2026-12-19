@@ -229,13 +229,13 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #442, the root
-  is 201,401 bytes, the heaviest board day 208,138 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #457, the root
+  is 202,832 bytes, the heaviest board day 209,458 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,513,
   Baseline 140,015, Languages 66,499, Search 99,740, How it works 71,992,
   For agents 56,088, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 58,312 bytes,
+  (#320), and the not-found page 50,474. The root's script is 58,685 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -243,8 +243,8 @@ What every page holds to, each checked by a test in `tests/`:
   hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 230,585
-  bytes, reads about 20,000 less than the test's, 250,326, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 231,544
+  bytes, reads about 20,000 less than the test's, 251,285, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -280,9 +280,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 19 December
-  2026, with #495, it came to 64,908 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 90,092 under the budget, and the real root
-  came to 66,173 bytes.
+  2026, with #457, it came to 65,150 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 89,850 under the budget, and the real root
+  came to 66,493 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -574,7 +574,22 @@ options, so that a board that lists a long language lies as any other does
 box over them. From 768 px up the language menu is 150 px wide, and the order
 menu, whose options are the same on every board, is as wide as its longest. A
 name too long for its menu ends in an ellipsis there, and the open list shows
-it whole. The Age menu narrows the board by when each repository was created,
+it whole. The language menu gives each language the board lists with its
+count of the whole board, which the build writes, as "Python (63)", in the
+order of the names, after "All languages" with every row's, and last, when
+the board has rows that give no language, "No language named" with theirs
+(#457). An option's value is the bare name, which the address holds, and
+`none` for those rows, or, on a board that lists a language that is that word
+in any case, the first of `none-1`, `none-2`, and on, that none of its
+languages is, since an owner can name a language anything and the address is
+read in any case. Closed, a native menu shows the words of the option
+chosen, count and all, and the owner asked that it show the name alone and
+keep its width. So the name is drawn over the menu's own words, from its
+inside edge to the room the browser keeps for its arrow, on the menu's fill
+and in its ink and type, in forced colours too. The build writes "All
+languages" there, so that the menu is whole from the first frame, and the
+script each name chosen after it. A screen reader hears the menu's
+own words, with the count. The Age menu narrows the board by when each repository was created,
 the file's `created_at`, counted in whole days to the board day, so that an
 earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
@@ -603,7 +618,8 @@ text is, in the text's own ink. It is not a live region, since what a screen
 reader hears of the filter already gives the count. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
-stars, and Rust.", or "the filters:" when nothing is searched), and under it one
+stars, and Rust.", or "the filters:" when nothing is searched; the rows with
+no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:

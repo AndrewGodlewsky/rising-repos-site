@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import Scenario, names, rows
+from owner_tests.scenario import COUNTED, Scenario, names, offered_languages, rows
 
 NONE_SHOWN = re.compile(r"No repository on this board matches")
 """What the board says in place of its rows when the search and the filters leave none."""
@@ -36,12 +36,14 @@ class AViewThatMatchesNothing(Scenario):
         order = page.get_by_role("combobox", name="Order")
         languages = page.get_by_role("combobox", name="Language")
         box = page.get_by_role("searchbox")
-        offered = languages.get_by_role("option").all_inner_texts()[1:]
+        # A language is chosen by its option's value, which is its bare name, and the words of the option chosen
+        # give a name and then its count of the whole board (#457).
+        offered = offered_languages(languages)
         self.given(offered, "the newest board offers no language")
         order.select_option(label="Most stars first")
         ordered = names(page)
-        language = offered[0]
-        languages.select_option(label=language)
+        language = offered[0][0]
+        languages.select_option(value=language)
         box.fill(HELD_BY_NO_ROW)
         expect(rows(page)).to_have_count(0)
         said = page.get_by_text(NONE_SHOWN)
@@ -54,7 +56,8 @@ class AViewThatMatchesNothing(Scenario):
         expect(rows(page)).to_have_count(len(ordered))
         self.assertEqual(names(page), ordered)
         expect(box).to_have_value("")
-        self.assertEqual(languages.evaluate(CHOSEN), "All languages")
+        expect(languages).to_have_value("")
+        self.assertEqual(COUNTED.fullmatch(languages.evaluate(CHOSEN))["name"], "All languages")
         self.assertEqual(order.evaluate(CHOSEN), "Most stars first")
         expect(said).to_be_hidden()
         expect(clear).to_be_hidden()
@@ -64,7 +67,8 @@ class AViewThatMatchesNothing(Scenario):
         expect(page).to_have_url(nothing)
         expect(rows(page)).to_have_count(0)
         expect(box).to_have_value(HELD_BY_NO_ROW)
-        self.assertEqual(languages.evaluate(CHOSEN), language)
+        expect(languages).to_have_value(language)
+        self.assertEqual(COUNTED.fullmatch(languages.evaluate(CHOSEN))["name"], language)
         self.assertEqual(order.evaluate(CHOSEN), "Most stars first")
         expect(said).to_have_text(f"No repository on this board matches the search among {language}.")
 

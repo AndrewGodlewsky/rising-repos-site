@@ -31,7 +31,7 @@
   .strip [role=search] { display: block; flex: 0 1 400px; min-width: 220px; }
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
   #bands { display: flex; flex: initial; order: 0; }
-  .toolbar select { flex: none; order: 0; }
+  .toolbar > select, .lang-menu { flex: none; order: 0; }
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# Measure the two columns at their own heights. When there is room under the table, the facts span

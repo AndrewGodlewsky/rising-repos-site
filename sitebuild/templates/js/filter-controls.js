@@ -11,6 +11,9 @@
   var kinds = document.getElementById("kinds");
   var bands = document.getElementById("bands");
   var language = document.getElementById("language");
+  {# The name chosen in the Language menu, which the stylesheet draws over the menu's own words, since those give the
+     count too (#457). #}
+  var languageName = document.querySelector(".lang-name");
   {# The Age menu (#387), which a board whose rows do not say when they were created does not offer. Each row's age is
      a character of the table's data-a, in the rows' built order, and each option's data-a holds the ages it shows. #}
   var age = document.getElementById("age");
@@ -20,6 +23,9 @@
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
+  {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
+     some case, and nothing on a board where every row gives a language (#457). #}
+  var noLanguage = (language.querySelector("option[data-none]") || {}).value;
   var ages = table.getAttribute("data-a") || "";
   {# The star bands, from their buttons: where each stops (data-below, none for the top band), and its word in the
      address (data-word, "30k-plus"), which the build makes from the band's limits. #}
@@ -108,7 +114,9 @@
     var count = 0, all = 0, fresh = 0;
     var kept = age && age.value ? age.options[age.selectedIndex].getAttribute("data-a") : "";
     rows.forEach(function (row) {
-      var others = (band === "" || row.band === band) && (language.value === "" || row.language === language.value) &&
+      {# The rows that give no language have no data-l (#457). #}
+      var others = (band === "" || row.band === band) &&
+        (language.value === "" || row.language === (language.value === noLanguage ? "" : language.value)) &&
         (!kept || (row.age !== "" && kept.indexOf(row.age) >= 0)) &&
         words.every(function (word) { return row.text.indexOf(word) >= 0; });
       var fits = others && (kind === "" || row.fresh);
@@ -171,6 +179,7 @@
       none.hidden = count > 0 || tailPending;
       if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
     }
+    languageName.textContent = wordsOf(language);
     {# The root's mark of the age chosen, from which the stylesheet draws the line that names it (#418). #}
     if (age) {
       if (age.value) root.setAttribute("data-age", age.value); else root.removeAttribute("data-age");
@@ -181,19 +190,24 @@
     var carried = String(view());
     steps.forEach(function (a) { a.href = a.pathname + (carried && "?" + carried); });
   }
+  {# The words of the option a menu has chosen, without the count after them: "Under 3 months old", "Python". #}
+  function wordsOf(menu) {
+    return menu.options[menu.selectedIndex].text.replace(/ \(\d+\)$/, "");
+  }
+  function lowered(named) {
+    return named.charAt(0).toLowerCase() + named.slice(1);
+  }
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
      an age (#387), a band's label, a language (#33). A search is named "the search" and not by its words, which come
      from the address and so are not written into the page (P22): they stay in view in the search field. #}
   function nothing(searched) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age by its words in the menu, without its count, as "under 3 months old". #}
-    if (age && age.value) {
-      var named = age.options[age.selectedIndex].text.replace(/ \(\d+\)$/, "");
-      chosen.push(named.charAt(0).toLowerCase() + named.slice(1));
-    }
+    {# An age by its words in the menu, as "under 3 months old". #}
+    if (age && age.value) chosen.push(lowered(wordsOf(age)));
     if (band !== "") chosen.push(bandButtonsByNumber[band].textContent + " stars");
-    if (language.value) chosen.push(language.value);
+    {# A language by its name, and the rows that give none by the menu's words, as "no language named" (#457). #}
+    if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
     var last = chosen.pop();
     var listed = chosen.length ? chosen.join(", ") + (chosen.length > 1 ? "," : "") + " and " + last : last;
     return "No repository on this board matches " + (searched ? "the search" + (last ? " among " + listed : "") :

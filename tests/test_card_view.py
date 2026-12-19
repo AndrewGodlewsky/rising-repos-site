@@ -46,7 +46,7 @@ SWITCH = """() => {
   const drawn = [...toolbar.children].filter(c => c.checkVisibility() && !c.classList.contains('sr'));
   return {
     shown: !!group && group.checkVisibility(),
-    ids: drawn.map(c => c.id),
+    ids: drawn.map(c => c.id || c.querySelector('select')?.id || ''),
     tops: drawn.map(c => c.getBoundingClientRect().top),
     right: group ? group.getBoundingClientRect().right : null,
     toolbarRight: toolbar.getBoundingClientRect().right,
@@ -57,9 +57,9 @@ SWITCH = """() => {
       .map(b => [b.textContent.trim(), b.getAttribute('aria-pressed')]),
   };
 }"""
-"""The switch: whether it is drawn, the ids of the filter's drawn controls in order and the tops of each, its right
-edge and the filter's, its role and name, whether it takes the filter's segmented style, and each button's words and
-whether it is pressed."""
+"""The switch: whether it is drawn, the ids of the filter's drawn controls in order, a menu in a holder by its own
+(#457), and the tops of each, its right edge and the filter's, its role and name, whether it takes the filter's
+segmented style, and each button's words and whether it is pressed."""
 
 CONTROLS = """() => {
   const toolbar = document.querySelector('.toolbar');
@@ -67,13 +67,13 @@ CONTROLS = """() => {
     right: toolbar.getBoundingClientRect().right,
     controls: [...toolbar.children].filter(c => c.checkVisibility() && !c.classList.contains('sr')).map(c => {
       const r = c.getBoundingClientRect();
-      const id = c.querySelector('input[type=search]')?.id || c.id;
+      const id = c.querySelector('input[type=search]')?.id || c.id || c.querySelector('select')?.id || '';
       return {id, top: r.top, bottom: r.bottom, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2};
     }),
   };
 }"""
-"""Where the filter draws its controls: its right edge, and each control it draws, by its id, with its box and the
-height of its middle."""
+"""Where the filter draws its controls: its right edge, and each control it draws, by its id, a menu in a holder by its
+own (#457), with its box and the height of its middle."""
 
 FOCUSED = """() => {
   const at = document.activeElement;
@@ -286,7 +286,7 @@ class TheSwitch(CardTest):
 
     def test_at_1440_px_the_switch_ends_the_filters_one_line_on_a_board_listing_digital_command_language(self):
         page = self.open()
-        self.assertIn("DIGITAL Command Language", page.locator("#language option").all_text_contents())
+        self.assertIn("DIGITAL Command Language (1)", page.locator("#language option").all_text_contents())
         seen = page.evaluate(SWITCH)
         self.assertEqual(seen["ids"], ["kinds", "bands", "language", "sort", "layout"])
         self.assertEqual(len({round(top) for top in seen["tops"]}), 1, seen)

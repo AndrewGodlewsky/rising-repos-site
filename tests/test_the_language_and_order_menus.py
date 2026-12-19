@@ -49,12 +49,15 @@ BOXES = """() => {
     search: {...box(search), inFilter: document.querySelector('.toolbar').contains(search)},
     controls: [...document.querySelectorAll('.toolbar > *')]
       .filter(control => control.checkVisibility() && !control.classList.contains('sr') && control !== search)
-      .map(control => ({id: control.id, top: Math.round(control.getBoundingClientRect().top)})),
+      .map(control => ({
+        id: control.id || control.querySelector('select')?.id || '',
+        top: Math.round(control.getBoundingClientRect().top),
+      })),
   };
 }"""
 """The language menu's box; the order menu's box, and the width it takes when nothing but its longest option sets
 it; the search box that is drawn, and whether it is in the filter or in the day bar; and each other control the filter
-draws, by its id, with the height of its top."""
+draws, by its id, a menu in a holder by its own (#457), with the height of its top."""
 
 SHOWN = """() => [...document.querySelectorAll('table.chart tbody tr')]
   .filter(row => row.querySelector('th.re') && row.checkVisibility())
@@ -136,13 +139,13 @@ class TheMenus(BuildTest):
         for width, height in ((390, 844), (1440, 900)):
             with self.subTest(width=width):
                 page = self.open("long", width, height)
-                self.assertIn(LONG, page.locator("#language option").all_text_contents())
+                self.assertIn(f"{LONG} (1)", page.locator("#language option").all_text_contents())
 
     def test_choosing_a_long_language_still_shows_only_its_rows(self):
         for width, height in ((390, 844), (1440, 900)):
             with self.subTest(width=width):
                 page = self.open("long", width, height)
-                page.get_by_role("combobox", name="Language").select_option(label=LONG)
+                page.get_by_role("combobox", name="Language").select_option(LONG)
                 self.assertEqual(page.evaluate(SHOWN), self.long_rows)
                 self.assertEqual(page.evaluate("() => location.search"), "?lang=DIGITAL+Command+Language")
 
