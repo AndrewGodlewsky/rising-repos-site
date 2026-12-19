@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from datetime import UTC, datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
@@ -64,6 +65,7 @@ def report(
     `requests` rows of network-requests, and `issues`, when given, is the report's inspector-issues audit."""
     made = {
         "lighthouseVersion": "13.5.0",
+        "requestedUrl": SITE_PAGE,
         "environment": {"hostUserAgent": CHROME},
         "categories": {"performance": {"score": performance}, "accessibility": {"score": accessibility}},
         "audits": {
@@ -408,7 +410,7 @@ class TheRequestsCounted(EvalTest):
         phone = self.section(outcome, "phone")
         self.assertIn("| Requests | 1 | 1 to 1 | none | at most 2 | pass |", phone)
         self.assertIn(
-            "\nNot counted in Requests, because the page never sent them:\n\n"
+            "\nNot counted in Requests, because the page itself never sent them:\n\n"
             f"- `{TAG}`, in every run: {self.LEFT_OUT}.\n"
             f"- `{other}`, in every run: {self.LEFT_OUT}.\n",
             phone,
@@ -518,7 +520,7 @@ class TheRequestsCounted(EvalTest):
         phone = self.section(outcome, "phone")
         self.assertIn("| Requests | 1 | 1 to 1 | none | at most 2 | pass |", phone)
         self.assertIn(
-            "\nNot counted in Requests, because the page never sent them:\n\n"
+            "\nNot counted in Requests, because the page itself never sent them:\n\n"
             f"- 4 `data:` addresses, in every run: {self.IN_PAGE}.\n",
             phone,
         )
@@ -556,6 +558,89 @@ class TheRequestsCounted(EvalTest):
         ):
             with self.subTest(name):
                 self.assertEqual(self.requests([self.PAGE, row]), 2)
+
+    ICON = (
+        "the page's head names it for the site's icon, and the browser asks for it on its own account, for a tab, a "
+        "bookmark, or an installed app, with nothing on the page waiting for it (ADR 0013)"
+    )
+
+    def test_the_icons_and_manifest_the_head_names_are_left_out_at_the_pages_own_site_and_the_summary_names_them(self):
+        """#562: after #558 every run on risingrepos.com held the page and three rows the browser asked for on its
+        own account, the manifest, favicon.svg, and favicon.ico, each answered. Requests is the page alone."""
+        icons = [
+            answered(f"{DEPLOYED_SITE}/site.webmanifest", "Manifest", transfer=968),
+            answered(f"{DEPLOYED_SITE}/favicon.svg", "Other", transfer=567),
+            answered(f"{DEPLOYED_SITE}/favicon.ico", "Other", transfer=2_975),
+        ]
+        self.plan(phone=[report(rows=[self.PAGE, *icons], issues=policy_issues())], desktop=[report()])
+        outcome = self.evaluate()
+        self.assertEqual(outcome.results["pages"]["/"]["phone"]["requests"]["median"], 1)
+        phone = self.section(outcome, "phone")
+        self.assertIn("| Requests | 1 | 1 to 1 | none | at most 2 | pass |", phone)
+        self.assertIn(
+            "\nNot counted in Requests, because the page itself never sent them:\n\n"
+            f"- `{DEPLOYED_SITE}/site.webmanifest`, in every run: {self.ICON}.\n"
+            f"- `{DEPLOYED_SITE}/favicon.svg`, in every run: {self.ICON}.\n"
+            f"- `{DEPLOYED_SITE}/favicon.ico`, in every run: {self.ICON}.\n",
+            phone,
+        )
+        self.assertNotIn("Not counted", self.section(outcome, "desktop"))
+
+    def test_an_icon_left_out_in_some_runs_is_named_with_those_runs(self):
+        icon = report(rows=[self.PAGE, answered(f"{DEPLOYED_SITE}/favicon.ico", "Other")])
+        page = report(rows=[self.PAGE])
+        self.plan(phone=[page, icon, page, icon, page], desktop=[report()])
+        outcome = self.evaluate()
+        self.assertIn(f"- `{DEPLOYED_SITE}/favicon.ico`, in runs 2 and 4: {self.ICON}.", self.section(outcome, "phone"))
+
+    def test_an_icons_path_at_another_site_or_another_file_at_the_pages_own_site_counts(self):
+        for name, address in (
+            ("the icon's path at another site", "https://example.com/favicon.ico"),
+            ("the icon's path under another name of the site", "https://www.risingrepos.com/favicon.ico"),
+            ("an icon the manifest names but no page's head does", f"{DEPLOYED_SITE}/icon-192.png"),
+            ("the icon's address with a query", f"{DEPLOYED_SITE}/favicon.ico?v=2"),
+            ("the icon's path in a folder", f"{DEPLOYED_SITE}/days/favicon.ico"),
+            ("the board day's history", f"{DEPLOYED_SITE}/days/2026-12-18/history.json"),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.requests([self.PAGE, answered(address, "Other")]), 2)
+
+    def test_an_icon_counts_when_the_report_names_no_page_it_measured(self):
+        icon = answered(f"{DEPLOYED_SITE}/favicon.ico", "Other")
+        for name, measured in (
+            ("no address", None),
+            ("an address that is a number", 5),
+            ("not https", "http://risingrepos.com/"),
+        ):
+            with self.subTest(name):
+                made = report(rows=[self.PAGE, icon])
+                if measured is None:
+                    del made["requestedUrl"]
+                else:
+                    made["requestedUrl"] = measured
+                self.calls.unlink(missing_ok=True)
+                self.plan(phone=[made], desktop=[report()])
+                outcome = self.evaluate()
+                self.assertNotIn("Not counted", outcome.summary)
+                self.assertEqual(outcome.results["pages"]["/"]["phone"]["requests"]["median"], 2)
+
+    def test_the_icons_left_out_are_the_ones_the_template_of_every_page_links_to(self):
+        """ADR 0013: every page's head names the site's icons and its manifest. The eval leaves out those and no
+        others, so a link added to the head, or one taken away, is weighed here."""
+
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.found = set()
+
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                if tag == "link" and attributes.get("rel") in ("icon", "apple-touch-icon", "manifest"):
+                    self.found.add(attributes.get("href"))
+
+        links = Links()
+        links.feed((ROOT / "sitebuild" / "templates" / "page.html").read_text(encoding="utf-8"))
+        self.assertEqual(links.found, set(measure.ICONS))
 
     def test_an_inspector_issues_audit_that_failed_or_is_shaped_otherwise_leaves_nothing_out(self):
         listed = policy_issues(TAG)

@@ -92,6 +92,12 @@ ADDRESS = re.compile(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#][A-Za-z0-9\
 a space, a quotation mark, a backtick, or `|`, so an address can neither break out of the summary's code spans
 nor start a line of the job's log."""
 
+ICONS = ("/favicon.ico", "/favicon-96x96.png", "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest")
+"""The path of each icon, and of the web app manifest, that every page's head names (ADR 0013, #558). The browser
+asks for them on its own account, for a tab, a bookmark, or an installed app, and nothing on the page waits for
+them. So Requests leaves out a row for one of them at the measured page's own site, and the summary names it
+(#562). A test holds these to the links of the template every page is built from."""
+
 ERROR_CODE = re.compile(r"[A-Z][A-Z0-9_]*")
 VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 CHROME = re.compile(r"Chrome/([0-9]+)\.")
@@ -111,6 +117,11 @@ WHY_IN_PAGE = (
     "Lighthouse's total transfer size leaves them out for the same reason"
 )
 """Why the summary says the rows for `data:` addresses were left out of Requests."""
+WHY_ICON = (
+    "the page's head names it for the site's icon, and the browser asks for it on its own account, for a tab, a "
+    "bookmark, or an installed app, with nothing on the page waiting for it (ADR 0013)"
+)
+"""Why the summary says a row for one of ICONS was left out of Requests."""
 
 
 class CouldNotMeasure(Exception):
@@ -137,11 +148,13 @@ def _audit(report: dict, audit: str) -> float:
 
 class Requests(NamedTuple):
     """One report's requests: how many the page sent, the address of each row not counted because the page's
-    policy refused it, in the rows' order, and how many rows were for `data:` addresses, which are not requests."""
+    policy refused it, in the rows' order, how many rows were for `data:` addresses, which are not requests, and
+    the address of each row for one of the site's icons, which the browser asked for on its own account."""
 
     sent: int
     not_counted: list[str]
     in_page: int
+    icons: list[str]
 
 
 def _requests(report: dict) -> Requests:
@@ -158,6 +171,10 @@ def _requests(report: dict) -> Requests:
     holds. Its bytes are in the page, so no request for it leaves the browser, and the eval drops every such row
     (`_in_page`), as Lighthouse's own total transfer size does.
 
+    And the browser asks on its own account for the icons and the manifest that the page's head names, which
+    nothing on the page waits for (ADR 0013). The eval drops a row whose address is exactly one of ICONS at the
+    site of the address the report says it measured (`_icons`), whatever its answer (#562).
+
     Every other row counts, including one that lacks a field or holds one of an unexpected kind, and one whose
     address the summary could not print: the summary names each row it drops, and counts the `data:` ones. Rows
     that are not a list cannot be counted at all, and raise TypeError.
@@ -166,9 +183,27 @@ def _requests(report: dict) -> Requests:
     if not isinstance(rows, list):
         raise TypeError("the network rows are not a list")
     refused = _refused_by_policy(report)
+    own = _icons(report)
     in_page = sum(1 for row in rows if _in_page(row))
-    not_counted = [row["url"] for row in rows if not _in_page(row) and _left_out(row, refused)]
-    return Requests(len(rows) - len(not_counted) - in_page, not_counted, in_page)
+    icons = [row["url"] for row in rows if _is_icon(row, own)]
+    not_counted = [
+        row["url"] for row in rows if not _in_page(row) and not _is_icon(row, own) and _left_out(row, refused)
+    ]
+    return Requests(len(rows) - len(not_counted) - in_page - len(icons), not_counted, in_page, icons)
+
+
+def _is_icon(row: object, own: set[str]) -> bool:
+    """Whether `row` is for one of the addresses in `own`, the site's icons and manifest that `_icons` gives."""
+    return isinstance(row, dict) and isinstance(row.get("url"), str) and row["url"] in own
+
+
+def _icons(report: dict) -> set[str]:
+    """The address of each of ICONS at the site of the page the report measured, as its `requestedUrl` gives it.
+    A report that names no https address the summary can print gives none."""
+    measured = report.get("requestedUrl")
+    if not isinstance(measured, str) or ADDRESS.fullmatch(measured) is None:
+        return set()
+    return {_base(measured) + path for path in ICONS}
 
 
 def _in_page(row: object) -> bool:
@@ -247,7 +282,8 @@ MEASURES = {
 }
 """What the eval reports for each page on each profile, by the key limits.json and accepted.json use. A score is
 out of 100, Largest Contentful Paint is in seconds, the transfer size is in bytes as they crossed the network,
-compressed, and Requests counts the requests the page sent, as `_requests` tells them."""
+compressed, and Requests counts the requests the page sent, as `_requests` tells them: not the site's icons, which
+the browser asks for on its own account (#562)."""
 
 
 class Outcome(NamedTuple):
@@ -259,14 +295,16 @@ class Outcome(NamedTuple):
 
 class Measured(NamedTuple):
     """One page measured on one profile: each number's median and its value in every run, the versions of the
-    tools that measured it, each request that Requests left out, with the runs it was left out of, and each count
-    of `data:` rows it left out, with the runs that had that many."""
+    tools that measured it, each request that Requests left out, with the runs it was left out of, each count
+    of `data:` rows it left out, with the runs that had that many, and each of the site's icons it left out, with
+    the runs it was left out of."""
 
     numbers: dict[str, dict]
     lighthouse: str | None
     chrome: str | None
     not_counted: dict[str, list[int]]
     in_page: dict[int, list[int]]
+    icons: dict[str, list[int]]
 
 
 def evaluate(
@@ -428,7 +466,7 @@ def _wait_until_served(
 
 def _measure(lighthouse: list[str], page: str, profile: str, stem: Path) -> Measured | CouldNotMeasure:
     """`page` measured RUNS times on `profile`, or why it could not be. The first run that fails ends it."""
-    runs, not_counted, in_page = [], {}, {}
+    runs, not_counted, in_page, icons = [], {}, {}, {}
     for run in range(1, RUNS + 1):
         try:
             report = _run_lighthouse(lighthouse, page, profile, Path(f"{stem}-{run}.json"), Path(f"{stem}-{run}.log"))
@@ -441,6 +479,8 @@ def _measure(lighthouse: list[str], page: str, profile: str, stem: Path) -> Meas
             not_counted.setdefault(address, []).append(run)
         if requests.in_page:
             in_page.setdefault(requests.in_page, []).append(run)
+        for address in dict.fromkeys(requests.icons):
+            icons.setdefault(address, []).append(run)
     values = {key: [numbers[key] for numbers in runs] for key in MEASURES}
     # Every run uses the same Lighthouse and the same Chrome, so the last report names them for all.
     version = str(report.get("lighthouseVersion"))
@@ -452,6 +492,7 @@ def _measure(lighthouse: list[str], page: str, profile: str, stem: Path) -> Meas
         chrome.group(1) if chrome else None,
         not_counted,
         in_page,
+        icons,
     )
 
 
@@ -525,12 +566,15 @@ def _section(
             f"| {'none' if accepted is None else measure.show(accepted)} | {bound} | {result} |"
         )
     section = heading + "\n\n" + "\n".join(rows) + "\n"
-    if found.not_counted or found.in_page:
+    if found.not_counted or found.in_page or found.icons:
         section += (
-            "\nNot counted in Requests, because the page never sent them:\n\n"
+            "\nNot counted in Requests, because the page itself never sent them:\n\n"
             + "".join(
                 f"- `{address}`, {_in_runs(left_out_in)}: {WHY_NOT_COUNTED}.\n"
                 for address, left_out_in in found.not_counted.items()
+            )
+            + "".join(
+                f"- `{address}`, {_in_runs(left_out_in)}: {WHY_ICON}.\n" for address, left_out_in in found.icons.items()
             )
             + "".join(
                 f"- {count} `data:` {'address' if count == 1 else 'addresses'}, "

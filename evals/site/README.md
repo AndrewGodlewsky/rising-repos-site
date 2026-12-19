@@ -77,7 +77,7 @@ while the runner is still busy, and the median sets it aside.
 | Largest Contentful Paint | Seconds until the largest text block or image in view is painted. Google calls 2.5 s or less good | Lower |
 | Cumulative Layout Shift | How much content in view moves after it is shown, in the load's largest burst of movement. Google calls 0.1 or less good | Lower |
 | Total transfer size | The bytes of every request the load made, as they crossed the network: compressed | Lower |
-| Requests | How many requests the page sent. One that the page's own content security policy refused is not counted, nor a `data:` address, whose bytes the page holds itself, and the summary says what it left out: see [Requests the page never sent](#requests-the-page-never-sent) | Lower |
+| Requests | How many requests the page sent. One that the page's own content security policy refused is not counted, nor a `data:` address, whose bytes the page holds itself, nor the site's icons and its manifest, which the browser asks for on its own account, and the summary says what it left out: see [Requests the page never sent](#requests-the-page-never-sent) | Lower |
 
 A run that Lighthouse could not finish, or whose report lacks a number, fails
 the eval and the summary says which run and why. What Lighthouse prints goes to
@@ -154,6 +154,22 @@ out for that reason. So does the eval's Requests: it drops every row whose
 address has the scheme `data`, and the summary counts them under each table.
 A row that opens on a reader's click fetches its board day's `history.json`,
 which a load that clicks nothing never asks for.
+
+**The site's icons.** Since #558 every page's head names the site's icons
+and its web app manifest ([ADR 0013](../../docs/adr/0013-publish-the-sites-icons.md)).
+The browser asks for them on its own account, for a tab, a bookmark, or an
+installed app, and nothing on the page waits for them. Each run on
+risingrepos.com after that deploy held four rows: the page, the manifest,
+`favicon.svg`, and `favicon.ico`, each answered, so Requests was 4 against
+its limit of 1 ([run 50406135088](https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/50406135088)).
+The owner chose to leave such rows out (#562). The eval drops a row whose
+address is exactly one of `ICONS` in `measure.py` at the site of the address
+the report says it measured, its `requestedUrl`, whatever its answer, and the
+summary names each under its table. The same path at another site, with a
+query, or in a folder counts, and so does every row of a report that names no
+https address. A test holds `ICONS` to the links of the template every page
+is built from. Their bytes still count in the total transfer size, since they
+crossed the network.
 
 **What it found once it asked.**
 [Run 44025134536](https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/44025134536),
