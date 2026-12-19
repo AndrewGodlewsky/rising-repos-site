@@ -14,9 +14,6 @@
   {# The name chosen in the Language menu, which the stylesheet draws over the menu's own words, since those give the
      count too (#457). #}
   var languageName = document.querySelector(".lang-name");
-  {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
-     some case, and nothing on a board where every row gives a language (#457). #}
-  var noLanguage = (language.querySelector("option[data-none]") || {}).value;
   {# The Age menu (#387), which a board whose rows do not say when they were created does not offer. Each row's age is
      a character of the table's data-a, in the rows' built order, and each option's data-a holds the ages it shows. #}
   var age = document.getElementById("age");
@@ -26,6 +23,9 @@
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
+  {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
+     some case, and nothing on a board where every row gives a language (#457). #}
+  var noLanguage = (language.querySelector("option[data-none]") || {}).value;
   var ages = table.getAttribute("data-a") || "";
   {# The star bands, from their buttons: where each stops (data-below, none for the top band), and its word in the
      address (data-word, "30k-plus"), which the build makes from the band's limits. #}
