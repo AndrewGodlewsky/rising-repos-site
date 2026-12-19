@@ -33,8 +33,10 @@ class TheActivityDay(Scenario):
         its day of the month, and its month as well on the first day and on the 1st. Under the days, a line the
         screen reader hears as a status gives the last day's counts at first, in the words the list gives that day.
         A day tapped gives its own, and the arrow keys then move to the day after and to the same weekday a week
-        later, each giving its own. The days have no role to find them by, so each is found by the date it shows. The
-        made-up boards are formula 2's, whose rows carry no activity, so the sentence reads only a site built from
+        later, each giving its own. The days have no role to find them by, so each is found by the date it shows, and
+        by its place among the days that show the same date: in March of a year that is not a leap year, the 30 days
+        can hold a day of the month twice, as 4 February and 4 March, whose box shows 4 alone (#495). The made-up
+        boards are formula 2's, whose rows carry no activity, so the sentence reads only a site built from
         real board days, a live one or the build of site-data/ served with SITE, and is skipped on them. The reader
         is made as `reader` makes one, with a screen that takes taps, which `reader` does not offer."""
         if self.site.boards is not None:
@@ -54,12 +56,18 @@ class TheActivityDay(Scenario):
         said = activity.get_by_role("list", name=DAYS, exact=True).get_by_role("listitem").all_text_contents()
         self.given(said, "the newest board's first row has no count of its activity")
         dates = [shown_date(words, at == 0) for at, words in enumerate(said)]
-        for date in dates:
-            with self.subTest(date=date):
-                expect(activity.get_by_text(date, exact=True)).to_be_visible()
+
+        def day(at: int):
+            """The box of the day `at` of the 30: of those that show its date, the one in its place among them."""
+            return activity.get_by_text(dates[at], exact=True).nth(dates[:at].count(dates[at]))
+
+        for at, date in enumerate(dates):
+            with self.subTest(date=date, at=at):
+                expect(activity.get_by_text(date, exact=True)).to_have_count(dates.count(date))
+                expect(day(at)).to_be_visible()
         line = activity.get_by_role("status")
         expect(line).to_have_text(said[-1])
-        activity.get_by_text(dates[5], exact=True).tap()
+        day(5).tap()
         expect(line).to_have_text(said[5])
         page.keyboard.press("ArrowRight")
         expect(line).to_have_text(said[6])

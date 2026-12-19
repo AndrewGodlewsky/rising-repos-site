@@ -28,6 +28,7 @@ from sitebuild import (
     per_day,
     short_date,
 )
+from sitebuild.history import activity_words
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
 
@@ -709,6 +710,16 @@ class TheActivity(Boards):
         dates = self.history()["activity"]["dates"]
         # The 30 days before 9 Nov 2026: 10 to 31 October, then 1 to 8 November.
         self.assertEqual(dates, ["10 Oct", *map(str, range(11, 32)), "1 Nov", *map(str, range(2, 9))])
+
+    def test_a_day_of_the_month_that_comes_twice_in_the_30_is_named_by_its_day_alone_in_each_of_its_two_boxes(self):
+        """#495: in March of a year that is not a leap year, the 30 days before a board day from 3 to 29 March hold a
+        day of the month twice. The 30 before 5 March 2027 run from 3 February to 4 March, so 4 February and 4 March
+        each show 4 alone, apart from the first day and the 1st, and the owner's sentence 61, which works out each
+        box's date from the day's words, finds the two by their place."""
+        self.assertEqual(
+            activity_words("2027-03-05", True)["dates"],
+            ["3 Feb", *map(str, range(4, 29)), "1 Mar", *map(str, range(2, 5))],
+        )
 
     def test_the_words_give_the_keys_two_ends_and_the_30_utc_days_it_covers(self):
         """#495, in the place of the key the owner took out in #487: a key under the days runs from Less to More

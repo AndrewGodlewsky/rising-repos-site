@@ -168,7 +168,8 @@ class TheActivityCalendar(BuildTest):
         self.assertEqual(row.locator("figure.activity").count(), 0)
 
     def test_activity_starts_closed_and_remembers_the_measure_and_mode_after_reopening(self):
-        """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535)."""
+        """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535). The key and
+        the line of a day's counts under the days are the calendar's too, and show only while it is open (#495)."""
         page, figure, _ = self.opened(BUSY, said=SAID, width=PHONE, expand=False)
         toggle = figure.get_by_role("button", name="GitHub activity · last 30 days")
         action = toggle.get_by_text("Show calendar", exact=True)
@@ -176,6 +177,8 @@ class TheActivityCalendar(BuildTest):
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
         self.assertFalse(figure.locator(".act-head").is_visible())
         self.assertFalse(figure.locator(".act-days").is_visible())
+        self.assertFalse(figure.locator(".act-key").is_visible())
+        self.assertFalse(figure.locator(".act-day").is_visible())
         self.assertTrue(page.locator(".op .run").is_visible())
         toggle.press("Enter")
         self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
@@ -185,6 +188,8 @@ class TheActivityCalendar(BuildTest):
         toggle.press("Space")
         self.assertTrue(action.is_visible())
         self.assertFalse(figure.locator(".act-days").is_visible())
+        self.assertFalse(figure.locator(".act-key").is_visible())
+        self.assertFalse(figure.locator(".act-day").is_visible())
         page.keyboard.press("Tab")
         self.assertFalse(figure.evaluate("f => f.contains(document.activeElement)"))
         action.click()
@@ -264,7 +269,9 @@ class TheActivityCalendar(BuildTest):
 
     def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
         """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a
-        week up or down, and the day the keyboard is on is drawn with its ring (P14)."""
+        week up or down, and the day the keyboard is on is drawn with its ring (P14). A day pointed at while the
+        keyboard is on another takes the keyboard there, so that the ring and the line name one day, and an arrow key
+        held with Alt, as Alt and Left is the browser's Back, is left to the browser."""
         page, figure, words = self.opened(BUSY, said=SAID)
         figure.get_by_role("button", name=words["views"][-1]).focus()
         line = figure.get_by_role("status")
@@ -284,11 +291,18 @@ class TheActivityCalendar(BuildTest):
         self.assertEqual(page.evaluate(on)[0], -1)
         page.keyboard.press("Shift+Tab")
         self.assertEqual(page.evaluate(on)[0], 22)
+        figure.locator(".act-days .act").nth(3).hover()
+        self.assertEqual(page.evaluate(on)[0], 3)
+        expect(line).to_have_text(SAID[3])
+        left = "new KeyboardEvent('keydown', {key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true})"
+        self.assertTrue(page.evaluate(f"() => document.activeElement.dispatchEvent({left})"))
+        self.assertEqual(page.evaluate(on)[0], 3)
 
     def test_in_count_a_boxs_count_is_centred_and_its_date_stands_apart_in_its_corner_on_a_phone_and_a_desktop(self):
         """#495: the date takes a corner and the count keeps the middle, and neither covers the other, also at 390 px,
-        where the seven boxes of a week share the width, and with the widest count a box writes."""
-        for width in (PHONE, DESKTOP):
+        where the seven boxes of a week share the width, and with the widest count a box writes. The first day's month
+        stays on its line on the narrower phones too, 360 px and 320 px, where it wrapped into the count's place."""
+        for width in (320, 360, PHONE, DESKTOP):
             with self.subTest(width=width):
                 _, figure, _ = self.opened(WIDE, said=SAID, width=width)
                 figure.get_by_role("button", name="Count").click()

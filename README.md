@@ -839,7 +839,12 @@ the dates, so that a reader can tell which line is which week.
 
 Each box writes its day of the month in its top left corner, at 10 px in
 Rising Mono in `--text`, and the first day and each 1st its month as well,
-from the file's `dates`, so that a count keeps the middle (#495). Under the
+from the file's `dates`, so that a count keeps the middle (#495). Where the
+calendar is under 300 px wide, as on a phone 320 px wide, the date is at
+9 px, so that the first day's month stays on its line. In March of a year
+that is not a leap year the 30 days can hold a day of the month twice, as
+4 February and 4 March, and each box shows 4 alone, with the 1st of March
+between them. Under the
 days a key runs from Less, through a box of each shade from a day with none
 to `--shade-4`, as History's ramp key draws them, to More, in `--text-2` at
 13 px, beside the 30 UTC days it covers, from the file's `key`. In forced
@@ -849,11 +854,14 @@ day's counts in the words of `act_said`: the last day's at first, then those
 of the day a reader points at, taps, or reaches from the keyboard. The Tab
 key stops on the days once, at that day, the arrow keys move a day back or
 on, or a week up or down, and the day the keyboard is on takes the focus
-ring. The days were hidden from a screen reader until the keyboard could
-reach them. Now each hides only its own date and count, and has no name or
-title, so that a day reached from the keyboard is spoken once, by the line,
-which is a polite live region, and the list is still where a screen reader
-reads every day.
+ring, in forced colours the system's. A day pointed at while the keyboard
+is on another takes the keyboard too, so that the ring and the line name
+one day, and an arrow key held with Alt, Ctrl, or Meta is left to the
+browser, as Alt and Left is Back. The days were hidden from a screen
+reader until the keyboard could reach them. Now each hides only its own date
+and count, and has no name or title, so that a day reached from the keyboard
+is spoken once, by the line, which is a polite live region, and the list is
+still where a screen reader reads every day.
 
 Each board day of the strip and the table, and each
 that "Show all earlier boards" lists, links to its board with the repository's

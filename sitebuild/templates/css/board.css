@@ -248,7 +248,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
    is pressed as a filter is. Each box writes its day of the month in its top left corner, at 10 px in Rising Mono in
    the ink, so that a count keeps the middle; the key under the days takes History's ramp key's boxes and words, and
    the line of the chosen day is set as a candle's readout is. The day the keyboard is on takes the ring, over the
-   boxes beside it (#495). In forced colours the boxes and the key's keep their shades, since a shade is the figure,
+   boxes beside it, in forced colours the system's, as every other ring is (#495). In forced colours the boxes and the key's keep their shades, since a shade is the figure,
    and each takes the system's edge. Only the pages with a filter bar run the script that draws it. #}
 .activity { container-type: inline-size; }
 .activity .part-title { margin: 0; }
@@ -278,8 +278,11 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .act-days .wd { color: var(--text-3); font: 500 12px/20px var(--sans); text-align: center; }
 .act-days .act { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; height: 38px; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
 .act-days .act:focus-visible { z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
-.act-days .d { position: absolute; top: 2px; left: 4px; font: 400 10px/1 var(--mono); }
+.act-days .d { position: absolute; top: 2px; left: 3px; font: 400 10px/1 var(--mono); }
 .act-days .n { line-height: 1; }
+@container (max-width: 300px) {
+  .act-days .d { left: 2px; font-size: 9px; letter-spacing: -0.04em; }
+}
 .act-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.4; }
 .act-key > span { display: inline-flex; align-items: center; gap: 4px; }
 .act-key .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
@@ -294,6 +297,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 }
 @media (forced-colors: active) {
   .act-days .act, .act-key .sw { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
+  .act-days .act:focus-visible { outline-color: Highlight; }
 }
 {% endif %}
 

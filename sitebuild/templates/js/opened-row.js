@@ -375,14 +375,19 @@
       cells[chosen = n].tabIndex = 0;
       line.textContent = said ? said[n] : "";
     }
+    {# A day pointed at while the keyboard is on another takes the keyboard too, so that the ring and the line name
+       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). #}
     function pick(event) {
       var n = cells.indexOf(event.target.closest(".act"));
-      if (n >= 0) chooseDay(n);
+      if (n < 0) return;
+      if (grid.contains(document.activeElement) && document.activeElement !== cells[n]) cells[n].focus();
+      else chooseDay(n);
     }
     grid.addEventListener("pointerover", pick);
     grid.addEventListener("focusin", pick);
     var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     grid.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       var step = steps[event.key], to = step && cells[cells.indexOf(event.target) + step];
       if (step) event.preventDefault();
       if (to) to.focus();

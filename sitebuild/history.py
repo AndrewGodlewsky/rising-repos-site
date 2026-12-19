@@ -418,9 +418,10 @@ def activity_window(board_day: str) -> list[str]:
 
 
 def activity_said(activity: dict, board_day: str) -> list[str] | None:
-    """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
-    GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
-    for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
+    """Each day of a row's activity in words, for the line under the activity calendar's days and the screen
+    reader's list (#495): the day, and each count GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov:
+    2,144 commits, 1 pull request merged'. None for a row with no count of any measure, which draws no days
+    (AndrewGodlewsky/RisingRepos#405)."""
     counted = [measure for measure in MEASURES if activity[measure.field][0] is not None]
     if not counted:
         return None
