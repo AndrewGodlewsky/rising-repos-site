@@ -170,14 +170,21 @@ The keeper moves them, and the owner can always (#261, docs/workflow/README.md).
 by the time it runs, the pages are already live. The limits were set from the
 first measurement, of the preview on 2026-11-12, by the agent that built this
 eval ([RisingRepos#74](https://github.com/AndrewGodlewsky/RisingRepos/issues/74)).
-Since go-live the eval measures risingrepos.com against those same limits, and
+The first run on risingrepos.com used the preview's limits.
 [RisingRepos#58](https://github.com/AndrewGodlewsky/RisingRepos/issues/58)
-records its first run there, which failed on its count of requests, as
+records that run, which failed on its count of requests, as
 [Requests the page never sent](#requests-the-page-never-sent) explains.
 `accepted.json` was refreshed on 28 November 2026 (#246) from post-redesign live
 [run 46179953367](https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/46179953367)
 (commit `aa2d34de400a3e57d4551eef9af2edc0f4f468a3`) on `https://risingrepos.com`,
 replacing the pre-redesign preview measurement from 2026-11-12.
+
+On 18 December 2026, after the site published its icons (#558), the owner
+raised the request limit from one to four on both profiles. In all ten
+measurements the browser fetched the page, `/site.webmanifest`, `/favicon.svg`
+and `/favicon.ico`. The last three added about 4,800 bytes together.
+`accepted.json` holds the measurements of commit `6bb7d35` from
+[run 50411772802](https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/50411772802).
 
 ## Reading a run
 
