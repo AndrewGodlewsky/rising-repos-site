@@ -1,11 +1,13 @@
-  {# Boards and the chooser share the exact embed and image policy (#536). #}
+  {# Boards and the chooser share the exact embed and image policy (#536). The chooser's address keeps a hidden
+     rank, so that it opens as it was left (#500). #}
   function cardLinks(site, repo, style, rank) {
     var path = "/api/badge/" + repo + "?style=" + style + "&rank=" + rank;
     var image = site + path;
     return {
       path: path,
       image: image,
-      markdown: "[![Ranked on Rising Repos](" + image + ")](" + site + "/api/go/" + repo + ")"
+      markdown: "[![Ranked on Rising Repos](" + image + ")](" + site + "/api/go/" + repo + ")",
+      chooser: "/readme-card/?repo=" + repo + (rank === "hide" ? "&rank=hide" : "")
     };
   }
 

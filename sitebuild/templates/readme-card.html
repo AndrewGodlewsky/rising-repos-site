@@ -17,7 +17,7 @@
 </div>
 {% endblock %}
 {% block main %}
-<form class="builder js-only" id="builder" data-site="{{ site }}" data-path="{{ readme_card_address }}">
+<form class="builder js-only" id="builder" data-site="{{ site }}">
 <div class="setup">
 <div class="repository">
 <label for="card-repo">GitHub repository</label>
@@ -56,7 +56,7 @@
 <button type="button" data-copy="image" aria-describedby="image-help">Copy Image URL</button>
 <p id="image-help">Embed just the card image on a website.</p>
 <button type="button" data-copy="chooser" aria-describedby="chooser-help">Copy Chooser Link</button>
-<p id="chooser-help">Share all six options in a GitHub issue.</p>
+<p id="chooser-help">Share a link that opens with these cards drawn.</p>
 </div>
 <p class="progress" id="copy-status" aria-live="polite"></p>
 <textarea id="manual-copy" readonly rows="2" hidden aria-label="Link to copy"></textarea>

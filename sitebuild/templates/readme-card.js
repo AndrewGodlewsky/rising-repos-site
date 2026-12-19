@@ -1,5 +1,6 @@
-{# A shared address pre-fills the form. Only Preview cards and a subsequent change of rank request pictures
-   (#333). Treat the replies as images, never as markup on this page (P5, P6). #}
+{# An address that names a repository opens with its cards drawn, and with Hide rank chosen when it says so. Else
+   only Preview cards and a later change of rank request pictures, and a visit naming none requests nothing
+   (#333, #500). Treat the replies as images, never as markup on this page (P5, P6). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("builder");
   var input = document.getElementById("card-repo");
@@ -22,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
 {% include "js/card-tools.js" %}
   function links(style) {
     var result = cardLinks(site, repo, style || form.elements.design.value, form.elements.rank.value);
-    result.chooser = site + form.dataset.path + "?repo=" + repo;
+    result.chooser = site + result.chooser;
     return result;
   }
 
@@ -39,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
     status.textContent = initial;
   }
 
-  async function preview() {
+  async function preview(arriving) {
     reset();
     repo = nameOf(input.value);
     if (!repo) {
@@ -49,6 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     var current = revision;
     status.textContent = "Loading cards for " + repo + "\u2026";
+    {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11). #}
+    choices.hidden = !arriving;
     try {
       var pictures = await Promise.all(designs.map(function (design) {
         return cardPicture(links(design.value).path);
@@ -61,18 +64,23 @@ document.addEventListener("DOMContentLoaded", function () {
       status.textContent = "Cards for " + repo + ". " + pictures[0].title;
     } catch (error) {
       if (current !== revision) return;
+      choices.hidden = true;
       status.textContent = error.message === "404"
         ? "No board lists that repository. Check its current GitHub name."
         : "The cards could not be loaded. Try Preview cards again.";
     }
   }
 
-  input.value = nameOf(new URLSearchParams(location.search).get("repo") || "");
+  var query = new URLSearchParams(location.search);
+  input.value = nameOf(query.get("repo") || "");
+  if (query.get("rank") === "hide") form.elements.rank.value = "hide";
   input.addEventListener("input", reset);
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     preview();
   });
+  {# A name that is not a repository's is never written into the field, so preview() asks for one (P22). #}
+  if (query.get("repo")) preview(true);
   form.addEventListener("change", function (event) {
     if (event.target.name === "rank" && repo) preview();
     if (event.target.name === "design") selectDesign();

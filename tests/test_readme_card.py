@@ -1,5 +1,7 @@
 """An owner can choose a README card for any repository that has made a board (#333)."""
 
+import re
+
 from helpers import BuildTest, read_json
 from playwright.sync_api import expect
 
@@ -33,8 +35,8 @@ class TheReadmeCard(BuildTest):
             asked.clear()
             page.get_by_role("link", name="Get README card").click()
             expect(page.get_by_label("GitHub repository")).to_have_value(name)
-            self.assertEqual(asked, [])
-            page.get_by_role("button", name="Preview cards").click()
+            expect(page.get_by_role("button", name="Copy Markdown")).to_be_visible()
+            self.assertEqual(len(asked), 3)
             for rank in ("show", "hide"):
                 if rank == "hide":
                     page.get_by_label("Hide rank").check()
@@ -51,7 +53,9 @@ class TheReadmeCard(BuildTest):
             page.get_by_role("button", name="Copy Image URL").click()
             self.assertEqual(page.evaluate("window.copied"), url)
             page.get_by_role("button", name="Copy Chooser Link").click()
-            self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={name}")
+            self.assertEqual(
+                page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={name}&rank=hide"
+            )
             expect(page.get_by_text("Chooser link copied.")).to_be_visible()
             for width in (390, 1440):
                 page.set_viewport_size({"width": width, "height": 844})
@@ -59,7 +63,7 @@ class TheReadmeCard(BuildTest):
                 for label, description in (
                     ("Copy Markdown", "Add a clickable card to your README."),
                     ("Copy Image URL", "Embed just the card image on a website."),
-                    ("Copy Chooser Link", "Share all six options in a GitHub issue."),
+                    ("Copy Chooser Link", "Share a link that opens with these cards drawn."),
                 ):
                     button = page.get_by_role("button", name=label)
                     box = button.bounding_box()
@@ -184,3 +188,184 @@ class TheReadmeCard(BuildTest):
             self.assertTrue(asked)
             expect(page.get_by_role("button", name="Copy Markdown")).to_be_hidden()
             page.close()
+
+
+NAME = "octocat/Hello-World"
+"""A repository the example's newest board lists, so that the service the tests stand in for has its cards."""
+
+UNLISTED = "octocat/not-listed"
+"""A repository's name that no board lists, which the service answers with 404."""
+
+FIRST_LINE = "Any repository that has appeared on a board can show its rank."
+
+
+class ArrivingByALink(BuildTest):
+    """A link to the chooser that names a repository, from an opened row or shared in an issue, opens with its cards
+    drawn, and one that names none requests nothing, as the owner had it on #500."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the example, served once and opened in one Chrome by every test (#213)."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, address: str, width: int = 1440, scheme: str = "light"):
+        """The page at `address`, on a screen `width` pixels wide in the theme `scheme`, with each request for a
+        card answered, 404 for `UNLISTED`, and noted, with what the page throws or writes to the console as an
+        error, and with a clipboard that keeps what is copied."""
+        page = self.browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.asked = []
+        page.errors = []
+        page.on("pageerror", lambda error: page.errors.append(str(error)))
+        page.on(
+            "console",
+            lambda message: (
+                page.errors.append(message.text)
+                if message.type == "error" and not message.text.startswith("Failed to load resource")
+                else None
+            ),
+        )
+
+        def answer(route):
+            page.asked.append(route.request.url.removeprefix(self.site))
+            if UNLISTED in route.request.url:
+                route.fulfill(status=404, body="Not found")
+            else:
+                route.fulfill(content_type="image/svg+xml", body=IMAGE)
+
+        page.route("**/api/**", answer)
+        page.add_init_script(
+            "Object.defineProperty(navigator, 'clipboard', {value: {writeText: async value => window.copied = value}})"
+        )
+        page.goto(self.site + address)
+        return page
+
+    def assertDrawn(self, page, rank: str):
+        """The three cards are drawn and the Markdown is the first design's, each with `rank`, from one request each."""
+        choices = page.locator("#choices")
+        expect(choices).to_be_visible()
+        for img in choices.locator("img").all():
+            expect(img).to_have_attribute("src", re.compile(r"^data:image/svg\+xml"))
+        self.assertEqual(
+            page.asked,
+            [f"/api/badge/{NAME}?style={style}&rank={rank}" for style in ("summit", "switchback", "plain")],
+        )
+        self.assertEqual(
+            page.get_by_label("Paste this Markdown into your README").input_value(),
+            f"[![Ranked on Rising Repos](https://risingrepos.com/api/badge/{NAME}?style=summit&rank={rank})]"
+            f"(https://risingrepos.com/api/go/{NAME})",
+        )
+
+    def test_a_link_naming_a_listed_repository_opens_with_its_three_cards_and_markdown_drawn(self):
+        for width in (390, 1440):
+            for scheme in ("light", "dark"):
+                with self.subTest(width=width, scheme=scheme):
+                    page = self.open(f"/readme-card/?repo={NAME}", width, scheme)
+                    self.assertDrawn(page, "show")
+                    expect(page.get_by_label("Show best rank")).to_be_checked()
+                    expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. Best rank #142")
+                    self.assertTrue(page.locator("#choices img").first.evaluate("i => i.checkVisibility()"))
+
+    def test_a_link_with_rank_hide_opens_with_hide_rank_chosen_and_each_card_drawn_without_it(self):
+        page = self.open(f"/readme-card/?repo={NAME}&rank=hide")
+        self.assertDrawn(page, "hide")
+        expect(page.get_by_label("Hide rank")).to_be_checked()
+
+    def test_the_chooser_link_copied_carries_hide_rank_only_when_it_is_chosen(self):
+        page = self.open(f"/readme-card/?repo={NAME}&rank=hide")
+        self.assertDrawn(page, "hide")
+        copy = page.get_by_role("button", name="Copy Chooser Link")
+        copy.click()
+        expect(page.get_by_text("Chooser link copied.")).to_be_visible()
+        self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={NAME}&rank=hide")
+        page.get_by_label("Show best rank").check()
+        expect(page.locator("#choices")).to_be_visible()
+        copy.click()
+        self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={NAME}")
+
+    def test_an_opened_rows_full_chooser_link_keeps_hide_rank_and_opens_with_the_cards_drawn(self):
+        page = self.open(f"/?open={NAME}")
+        box = page.locator(".readme-preview")
+        expect(box.locator("img")).to_be_visible()
+        link = box.get_by_role("link", name="Full chooser")
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        box.get_by_label("Show rank").uncheck()
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&rank=hide")
+        box.get_by_label("Show rank").check()
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        box.get_by_label("Show rank").uncheck()
+        page.asked.clear()
+        link.click()
+        expect(page.get_by_label("GitHub repository")).to_have_value(NAME)
+        self.assertDrawn(page, "hide")
+        expect(page.get_by_label("Hide rank")).to_be_checked()
+
+    def test_a_link_naming_a_repository_no_board_lists_says_so_on_arrival(self):
+        page = self.open(f"/readme-card/?repo={UNLISTED}")
+        expect(page.locator("#card-status")).to_have_text(
+            "No board lists that repository. Check its current GitHub name."
+        )
+        self.assertEqual(len(page.asked), 3)
+        expect(page.locator("#choices")).to_be_hidden()
+        expect(page.get_by_role("button", name="Copy Markdown")).to_be_hidden()
+
+    def test_a_link_whose_repo_is_not_a_name_requests_nothing_and_asks_for_one(self):
+        for value in ("../escape", "owner/..", "https://example.com/owner/name"):
+            with self.subTest(value=value):
+                page = self.open(f"/readme-card/?repo={value}")
+                expect(page.locator("#card-status")).to_have_text(
+                    "Enter owner/repository or the repository's full https://github.com/ address."
+                )
+                expect(page.get_by_label("GitHub repository")).to_have_value("")
+                self.assertEqual(page.asked, [])
+
+    def test_a_visit_naming_no_repository_requests_nothing_and_keeps_its_first_line(self):
+        for address in ("/readme-card/", "/readme-card/?repo=", "/readme-card/?rank=hide"):
+            with self.subTest(address=address):
+                page = self.open(address)
+                expect(page.get_by_label("GitHub repository")).to_have_value("")
+                page.wait_for_load_state("networkidle")
+                expect(page.locator("#card-status")).to_have_text(FIRST_LINE)
+                expect(page.locator("#choices")).to_be_hidden()
+                self.assertEqual(page.asked, [])
+
+    def test_typing_a_name_takes_the_cards_away_until_preview_cards_is_pressed(self):
+        page = self.open(f"/readme-card/?repo={NAME}")
+        repo = page.get_by_label("GitHub repository")
+        expect(repo).to_have_value(NAME)
+        page.get_by_role("button", name="Preview cards").click()
+        expect(page.locator("#choices")).to_be_visible()
+        page.wait_for_load_state("networkidle")
+        page.asked.clear()
+        repo.press("End")
+        repo.press_sequentially("x")
+        expect(page.locator("#choices")).to_be_hidden()
+        expect(page.locator("#card-status")).to_have_text(FIRST_LINE)
+        page.wait_for_load_state("networkidle")
+        self.assertEqual(page.asked, [])
+        page.get_by_role("button", name="Preview cards").click()
+        expect(page.locator("#choices")).to_be_visible()
+        self.assertEqual(len(page.asked), 3)
+        self.assertTrue(all(f"/api/badge/{NAME}x?" in asked for asked in page.asked))
+
+    def test_no_arrival_at_the_chooser_throws_or_writes_an_error_to_the_console(self):
+        for address in (
+            f"/readme-card/?repo={NAME}",
+            f"/readme-card/?repo={NAME}&rank=hide",
+            f"/readme-card/?repo={UNLISTED}",
+            "/readme-card/?repo=../escape",
+            "/readme-card/",
+        ):
+            with self.subTest(address=address):
+                page = self.open(address)
+                page.wait_for_load_state("networkidle")
+                page.wait_for_timeout(200)
+                self.assertEqual(page.errors, [])
