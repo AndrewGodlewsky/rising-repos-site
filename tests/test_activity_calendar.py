@@ -18,6 +18,7 @@ import math
 import unittest
 
 from helpers import BuildTest
+from playwright.sync_api import expect
 
 from sitework.layout import chrome, published, served
 
@@ -72,7 +73,7 @@ SEEN = """(figure) => ({
 })"""
 
 
-class TheCalendar(BuildTest):
+class TheActivityCalendar(BuildTest):
     """One build of the example, served once and opened in one Chrome by every test (#213)."""
 
     @classmethod
@@ -114,6 +115,32 @@ class TheCalendar(BuildTest):
         if expand:
             figure.get_by_role("button", name="GitHub activity · last 30 days").click()
         return page, figure, words
+
+    def test_a_row_on_a_board_whose_rows_carry_no_activity_opens_drawn_with_no_activity_calendar(self):
+        """P18 and #475: a board day published before AndrewGodlewsky/RisingRepos#405 gives no row an `act` and the
+        file no activity calendar's words, so its opened row draws the rest of itself and no activity calendar. A
+        row that tried to draw one with no words would never be drawn, and would not open."""
+
+        def hand_over(route) -> None:
+            response = route.fetch()
+            history = {key: value for key, value in response.json().items() if key != "activity"}
+            history["rows"] = [
+                {key: value for key, value in entry.items() if key not in ("act", "act_said")}
+                for entry in history["rows"]
+            ]
+            route.fulfill(response=response, json=history)
+
+        page = self.browser.new_page(viewport={"width": DESKTOP, "height": 900})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.out))
+        page.route(HISTORY, hand_over)
+        page.goto(self.site, wait_until="load")
+        row = page.locator("table.chart > tbody > tr").first
+        row.locator("summary").first.click()
+        expect(row.locator("td.wy details[data-drawn]"), "the row was not drawn").to_have_count(1)
+        self.assertTrue(row.locator(".op .run").is_visible())
+        self.assertEqual(row.locator("figure.activity").count(), 0)
 
     def test_activity_starts_closed_and_remembers_the_measure_and_mode_after_reopening(self):
         """The disclosure keeps the row open, with the calendar out of the tab order while closed (#535)."""
@@ -191,19 +218,17 @@ class TheCalendar(BuildTest):
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LEVEL])
         self.assertEqual([state for _, state in seen["pressed"]], ["true", "false", "false", "false", "false"])
 
-    def test_a_measure_with_no_day_counted_is_all_unshaded_and_says_so(self):
-        _, figure, words = self.opened(BUSY, said=SAID)
-        figure.get_by_role("button", name="Issues closed").click()
-        seen = figure.evaluate(SEEN)
-        self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
-        self.assertEqual(seen["note"], words["quiet"])
-        self.assertTrue(seen["noted"])
-
-    def test_a_row_with_nothing_on_any_day_says_so_with_all_activity_pressed(self):
-        _, figure, words = self.opened(QUIET, said=SAID)
-        seen = figure.evaluate(SEEN)
-        self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
-        self.assertEqual((seen["note"], seen["noted"]), (words["quiet"], True))
+    def test_a_view_with_nothing_on_any_day_is_all_unshaded_and_says_so(self):
+        """A measure with no day counted, once its button is pressed, and a row with nothing on any day, under All
+        activity as it opens: two tests until #475 joined them, each now a subtest."""
+        for act, button in ((BUSY, "Issues closed"), (QUIET, None)):
+            with self.subTest(button=button or "All activity, as it opens"):
+                _, figure, words = self.opened(act, said=SAID)
+                if button:
+                    figure.get_by_role("button", name=button).click()
+                seen = figure.evaluate(SEEN)
+                self.assertEqual({cell.split()[-1] for cell in seen["cells"]}, {"a-0"})
+                self.assertEqual((seen["note"], seen["noted"]), (words["quiet"], True))
 
     def test_a_measure_github_has_no_counts_for_says_so_and_draws_no_days(self):
         _, figure, words = self.opened(ISSUES_OFF, said=SAID)

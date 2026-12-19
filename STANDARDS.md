@@ -222,7 +222,7 @@ Held by
 `tests/test_owner_text.py::TheHistoryFile::test_no_script_template_uses_an_unsafe_dom_sink_or_eval`,
 `tests/test_the_candles.py::TheCandles::test_each_gain_written_over_a_candle_is_its_days_in_full_under_1000_and_in_thousands_above`,
 for a candle's gain,
-`tests/test_activity_calendar.py::TheCalendar::test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it`,
+`tests/test_activity_calendar.py::TheActivityCalendar::test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it`,
 for a count of the activity calendar,
 and the reviewer, for a figure the script would word and for the set of tags.
 

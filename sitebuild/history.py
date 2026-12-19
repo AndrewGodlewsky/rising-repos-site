@@ -316,26 +316,56 @@ def facts(
     return told
 
 
-ACTIVITY = ("level", "commits", "prs_merged", "issues_opened", "issues_closed")
-"""The arrays of a row's `activity` (AndrewGodlewsky/RisingRepos#405), in the order an opened row's `act` gives them:
-the day's combined level, then the four counts."""
+class Measure(NamedTuple):
+    """One of the four counts of a row's activity (AndrewGodlewsky/RisingRepos#405), held in one record so that its
+    words cannot fall out of step with its field (#475): its field in the row's `activity`, its button's label, its
+    name for one and for more than one, and what its view says when GitHub gave no counts of it."""
 
-ACTIVITY_WINDOW = 30
-"""The days a row's activity covers: the 30 UTC days that end the day before its board day."""
+    field: str
+    label: str
+    one: str
+    many: str
+    none: str
+
 
 MEASURES = (
-    ("Commits", "commit", "commits", "No commits to count: the repository is empty or has no default branch."),
-    (
+    Measure(
+        "commits",
+        "Commits",
+        "commit",
+        "commits",
+        "No commits to count: the repository is empty or has no default branch.",
+    ),
+    Measure(
+        "prs_merged",
         "PRs merged",
         "pull request merged",
         "pull requests merged",
         "No merged pull requests to count: the repository is empty or has no default branch.",
     ),
-    ("Issues opened", "issue opened", "issues opened", "No issues to count: the repository has issues turned off."),
-    ("Issues closed", "issue closed", "issues closed", "No issues to count: the repository has issues turned off."),
+    Measure(
+        "issues_opened",
+        "Issues opened",
+        "issue opened",
+        "issues opened",
+        "No issues to count: the repository has issues turned off.",
+    ),
+    Measure(
+        "issues_closed",
+        "Issues closed",
+        "issue closed",
+        "issues closed",
+        "No issues to count: the repository has issues turned off.",
+    ),
 )
-"""Each of the four counts of `ACTIVITY` after the level: its button's label, its name for one and for more than one,
-and what its view says when GitHub gave no counts of it."""
+"""The four counts of a row's activity, in the order an opened row's `act` gives them after the level."""
+
+ACTIVITY = ("level", *(measure.field for measure in MEASURES))
+"""The arrays of a row's `activity` (AndrewGodlewsky/RisingRepos#405), in the order an opened row's `act` gives them:
+the day's combined level, then the four counts."""
+
+ACTIVITY_WINDOW = 30
+"""The days a row's activity covers: the 30 UTC days that end the day before its board day."""
 
 
 def activity_words(board_day: str, read: bool) -> dict:
@@ -359,11 +389,11 @@ def activity_words(board_day: str, read: bool) -> dict:
     return words | {
         "first": date.fromisoformat(window[0]).weekday(),
         "weekdays": [name[:3] for name in WEEKDAYS],
-        "labels": ["All activity", *(label for label, _, _, _ in MEASURES)],
+        "labels": ["All activity", *(measure.label for measure in MEASURES)],
         "pick": "Show all activity or one measure",
         "views": ["Shade", "Count"],
         "view": "Show each day by",
-        "nothing": ["No counts to shade: GitHub gave none for it.", *(none for _, _, _, none in MEASURES)],
+        "nothing": ["No counts to shade: GitHub gave none for it.", *(measure.none for measure in MEASURES)],
         "quiet": "None on any of the 30 days.",
         "list": "Its activity, day by day",
     }
@@ -379,16 +409,15 @@ def activity_said(activity: dict, board_day: str) -> list[str] | None:
     """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
     GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
     for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
-    counted = [
-        (name, words) for name, words in zip(ACTIVITY[1:], MEASURES, strict=True) if activity[name][0] is not None
-    ]
+    counted = [measure for measure in MEASURES if activity[measure.field][0] is not None]
     if not counted:
         return None
     return [
         weekday_date(day)
         + ": "
         + ", ".join(
-            f"{activity[name][n]:,} {one if activity[name][n] == 1 else many}" for name, (_, one, many, _) in counted
+            f"{activity[measure.field][n]:,} {measure.one if activity[measure.field][n] == 1 else measure.many}"
+            for measure in counted
         )
         for n, day in enumerate(activity_window(board_day))
     ]
