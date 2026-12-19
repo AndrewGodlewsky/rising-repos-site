@@ -315,6 +315,18 @@ def own_pace(row: dict, formula: ModuleType) -> dict:
     }
 
 
+def forks_gained(row: dict) -> str | None:
+    """The forks a row gained over its recent days, as the order "Most forks gained" sorts by them and shows them
+    under the row's line of stars (#458): its `recent_forks` as a gain is written, and its own `recent_days` in words,
+    '+976 forks in 2 days', '+1,636 forks in 2 days', or '+1 fork in 3 days'. None for a row whose file gives no
+    forks, as formula 2's rows do not, and whose board then offers no such order."""
+    forks = row.get("recent_forks")
+    if forks is None:
+        return None
+    days = row["recent_days"]
+    return f"{signed(figure(forks, 0))} {'fork' if forks == 1 else 'forks'} in {days} {'day' if days == 1 else 'days'}"
+
+
 def stars_line(row: dict) -> dict | None:
     """A row's stars over the last 30 days, as its cell draws them in place of its own pace (#477): a line through
     each count of its `star_history`, its 31 counts to the board day, oldest first, in a box of `STARS_BOX`.

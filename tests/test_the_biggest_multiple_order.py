@@ -200,7 +200,9 @@ class TheBiggestMultipleOrder(ABrowserOnOneBuild):
         """#477: a row shows its stars over the last 30 days where its own pace was, and what it gained under them, and
         no longer the drawing of its pace or the multiple under it."""
         orders = self.open().eval_on_selector_all("#sort option", "options => options.map((o) => o.value)")
-        others = [order for order in orders if order != ORDER]
+        # "Most forks gained" shows a row's forks in the figure's place, which tests/test_the_most_forks_order.py holds
+        # (#458), and shows no multiple either.
+        others = [order for order in orders if order not in (ORDER, "forks")]
         self.assertEqual(len(others), 5)
         for order, view in itertools.product(others, ("", "&view=cards")):
             with self.subTest(order=order, view=view):

@@ -55,6 +55,9 @@
        that shows one. #}
     var month = row.querySelector("td.mo");
     var multiple = month && month.getAttribute("data-m");
+    {# Its forks, for the "Most forks gained" order (#458), as the build wrote them in data-f, "+1,636 forks in 2 days",
+       whose figure leads. A row that gives none, as formula 2's do, reads as -Infinity, as a row with no multiple does. #}
+    var forks = month && month.getAttribute("data-f");
     return {
       element: row,
       index: i,
@@ -69,6 +72,7 @@
       daily: isNaN(parsed) ? -Infinity : parsed,
       often: Number(row.getAttribute("data-o")) || 0,
       multiple: multiple ? parseFloat(multiple.replace(/,/g, "").replace("−", "-")) : -Infinity,
+      forks: forks ? parseFloat(forks.replace(/[+,]/g, "")) : -Infinity,
       fresh: !!row.querySelector(".re .new")
     };
   }
@@ -87,6 +91,9 @@
      first board days (#186). #}
   var boardsCounted = Number(table.getAttribute("data-w"));
   var countsMade = false;
+  {# Whether each row's forks have been placed under its line, which is done the first time "Most forks gained" is
+     chosen, as the counts of "Most often" are (#458). #}
+  var forksMade = false;
   var kindButtons = [].slice.call(kinds.querySelectorAll("button"));
   var bandButtons = [].slice.call(bands.querySelectorAll("button"));
   var kind = "";
@@ -100,6 +107,7 @@
     rank: function () { return 0; },
     multiple: function (a, b) { return b.multiple - a.multiple; },
     gained: function (a, b) { return b.daily - a.daily; },
+    forks: function (a, b) { return b.forks - a.forks; },
     often: function (a, b) { return b.often - a.often; },
     small: function (a, b) { return a.stars - b.stars; },
     large: function (a, b) { return b.stars - a.stars; }
@@ -155,6 +163,15 @@
     {# In the "Biggest multiple first" order the multiple each row shows under its drawing is set apart, as the count
        of "Most often" is shown in its order alone (#445). #}
     table.classList.toggle("by-multiple", sort.value === "multiple");
+    {# In the "Most forks gained" order each row says the forks it is sorted by under its line of stars, in the place
+       of what it gained in stars: the forks are placed the first time the order is chosen, for every row, so that a
+       row a filter shows later has its own, and the table's class shows them in that order alone (#458). #}
+    var byForks = sort.value === "forks";
+    if (byForks && !forksMade) {
+      forksMade = true;
+      rows.forEach(function (row) { forked(row.element); });
+    }
+    table.classList.toggle("by-forks", byForks);
     {# Only re-sort and re-attach rows when the order actually changes, so typing in the search box or toggling
        filters does not detach and re-insert every row in the table body (#244). #}
     var wanted = orders.hasOwnProperty(sort.value) ? sort.value : "rank";
@@ -193,6 +210,17 @@
   {# The words of the option a menu has chosen, without the count after them: "Under 3 months old", "Python". #}
   function wordsOf(menu) {
     return menu.options[menu.selectedIndex].text.replace(/ \(\d+\)$/, "");
+  }
+  {# Place under a row's line of stars the forks the build wrote in its data-f, as the caption of its stars is laid
+     out: the figure, and the words after it in a span of their own, "+976 " and "forks in 2 days" (#458). #}
+  function forked(row) {
+    var cell = row.querySelector("td.mo");
+    var words = cell && cell.getAttribute("data-f");
+    if (!words) return;
+    var gap = words.indexOf(" ") + 1;
+    var told = make("p", "fk", words.slice(0, gap));
+    told.appendChild(make("span", "", words.slice(gap)));
+    cell.appendChild(told);
   }
   function lowered(named) {
     return named.charAt(0).toLowerCase() + named.slice(1);
@@ -395,6 +423,7 @@
       tr.appendChild(role(make("td", "language", item.l || "No language"), "cell"));
     }
     tr.appendChild(role(make("td", "st", item.s), "cell"));
+    if (forksMade) forked(tr);
     return indexRow(tr, index);
   }
   {# A tail row's line of its stars over 30 days (#477), as the continuation page's row draws it: the build drew its
@@ -404,6 +433,7 @@
   function stars(item, box) {
     var cell = role(make("td", "mo"), "cell");
     if (item.pm) cell.setAttribute("data-m", item.pm);
+    if (item.f) cell.setAttribute("data-f", item.f);
     if (item.ml && PATH.test(item.ml) && PATH.test(item.mf) && /^[0-9 ]+$/.test(box)) {
       var drawing = shape("svg", { viewBox: box, "aria-hidden": "true" });
       drawing.appendChild(shape("path", { d: item.mf }));
