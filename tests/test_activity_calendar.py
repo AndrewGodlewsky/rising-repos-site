@@ -56,18 +56,37 @@ BIG = [LEVEL, [1347] + [0] * 29, [0] * 30, [12400] + [0] * 29, [0] * 30]
 SAID = [f"Day {n}: in the build's words" for n in range(30)]
 """Made-up words for each day of a row with counts."""
 
+WIDE = [LEVEL, [1347] * 30, [0] * 30, [0] * 30, [0] * 30]
+"""A row whose every day writes the widest count a box can, 1.3k, under Count."""
+
+PLACES = """(figure) => [...figure.querySelectorAll(".act-days .act")].map((cell) => {
+  const box = cell.getBoundingClientRect(), date = cell.querySelector(".d").getBoundingClientRect();
+  const count = cell.querySelector(".n").getBoundingClientRect();
+  const within = (r) => r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
+  const middle = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  return {
+    date: cell.querySelector(".d").textContent,
+    corner: [date.left - box.left, date.top - box.top],
+    inside: within(date) && within(count),
+    apart: date.bottom <= count.top || count.bottom <= date.top || date.right <= count.left || count.right <= date.left,
+    centred: middle(count).map((at, n) => at - middle(box)[n]),
+    count: cell.querySelector(".n").textContent,
+  };
+})"""
+"""Where each box puts its date and its count: the date's offset from the box's top left corner, whether both lie inside
+the box and apart, and how far the count's middle is from the box's."""
+
 SEEN = """(figure) => ({
   caption: document.getElementById(figure.getAttribute("aria-labelledby")).textContent,
   cells: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.className),
   blanks: figure.querySelectorAll(".act-days .blank").length,
-  titles: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.title),
   grid: !figure.querySelector(".act-days") || figure.querySelector(".act-days").hidden,
   key: figure.querySelector(".act-key") ? figure.querySelector(".act-key").textContent : null,
   note: figure.querySelector(".act-note") ? figure.querySelector(".act-note").textContent : null,
   noted: !!figure.querySelector(".act-note") && !figure.querySelector(".act-note").hidden,
   pressed: [...figure.querySelectorAll(".act-views button")].map((b) => [b.textContent, b.ariaPressed]),
   modes: [...figure.querySelectorAll(".act-mode button")].map((b) => [b.textContent, b.ariaPressed]),
-  written: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.textContent),
+  written: [...figure.querySelectorAll(".act-days .act")].map((cell) => cell.querySelector(".n").textContent),
   said: [...figure.querySelectorAll("ul.sr li")].map((li) => li.textContent),
   list: figure.querySelector("ul.sr") ? figure.querySelector("ul.sr").ariaLabel : null,
   tables: figure.querySelectorAll("table").length,
@@ -92,9 +111,12 @@ class TheActivityCalendar(BuildTest):
     def setUp(self):
         """Every test reads the one build that `setUpClass` made."""
 
-    def opened(self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True):
+    def opened(
+        self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True, touch: bool = False
+    ):
         """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
-        card; the page, the activity calendar's figure, and the file's words."""
+        card, on a screen that takes taps where `touch` is set; the page, the activity calendar's figure, and the file's
+        words."""
         words = {}
 
         def hand_over(route) -> None:
@@ -105,7 +127,7 @@ class TheActivityCalendar(BuildTest):
             words.update(history["activity"])
             route.fulfill(response=response, json=history)
 
-        page = self.browser.new_page(viewport={"width": width, "height": 900})
+        page = self.browser.new_page(viewport={"width": width, "height": 900}, has_touch=touch)
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.out))
@@ -189,12 +211,94 @@ class TheActivityCalendar(BuildTest):
         seen = figure.evaluate(SEEN)
         self.assertEqual([cell.split()[-1] for cell in seen["cells"]], [f"a-{level}" for level in LOW[0]])
 
-    def test_no_sentence_stands_under_the_days_to_say_what_a_shade_means(self):
-        """#487: the owner took it out, since a reader sees what the shades mean."""
-        _, figure, _ = self.opened(BUSY, said=SAID)
-        seen = figure.evaluate(SEEN)
-        self.assertIsNone(seen["key"])
-        self.assertFalse(seen["noted"])
+    def test_each_box_writes_its_day_of_the_month_in_a_corner_from_the_builds_words(self):
+        """#495: so that a reader can tell which line is which week, each box shows the date the build gives it, in
+        its top left corner."""
+        _, figure, words = self.opened(BUSY, said=SAID)
+        places = figure.evaluate(PLACES)
+        self.assertEqual([place["date"] for place in places], words["dates"])
+        for n, place in enumerate(places):
+            with self.subTest(day=n):
+                self.assertTrue(place["inside"])
+                self.assertLessEqual(max(place["corner"]), 6)
+
+    def test_the_key_and_its_days_stand_under_the_boxes_in_each_of_the_five_views_and_both_modes(self):
+        """#495, in the place of the key the owner took out in #487: Less, a box of each shade from a day with none to
+        the darkest, More, and which 30 days the activity calendar covers, in the build's words. A row with every
+        measure counted shows it in every view and mode, and says nothing under its days as it opens."""
+        _, figure, words = self.opened(BUSY, said=SAID)
+        self.assertFalse(figure.evaluate(SEEN)["noted"])
+        key = figure.locator(".act-key")
+        for mode in words["views"]:
+            figure.get_by_role("button", name=mode).click()
+            for label in words["labels"]:
+                with self.subTest(mode=mode, view=label):
+                    figure.get_by_role("button", name=label).click()
+                    self.assertTrue(key.is_visible())
+                    self.assertGreater(key.bounding_box()["y"], figure.locator(".act-days").bounding_box()["y"])
+                    self.assertEqual(
+                        key.evaluate("k => [...k.childNodes].map((n) => n.textContent)"),
+                        ["LessMore", words["key"][2]],
+                    )
+                    self.assertEqual(
+                        key.evaluate("k => [...k.querySelectorAll('i')].map((i) => i.className)"),
+                        ["a-0", "a-1", "a-2", "a-3", "a-4"],
+                    )
+
+    def test_the_line_under_the_days_gives_the_last_day_at_first_then_the_day_hovered_tapped_or_focused(self):
+        """#495: a day's counts were only in a box's title, which needs a mouse. A line under the days gives the last
+        day's at first, in the words the screen reader's list gives it, and then those of the day a reader points at,
+        taps, or reaches from the keyboard, and a screen reader hears it change, politely."""
+        _, figure, _ = self.opened(BUSY, said=SAID, touch=True)
+        line = figure.get_by_role("status")
+        expect(line).to_have_text(SAID[29])
+        self.assertEqual(line.get_attribute("aria-live"), "polite")
+        self.assertGreater(line.bounding_box()["y"], figure.locator(".act-days").bounding_box()["y"])
+        cells = figure.locator(".act-days .act")
+        cells.nth(3).hover()
+        expect(line).to_have_text(SAID[3])
+        cells.nth(10).tap()
+        expect(line).to_have_text(SAID[10])
+        cells.nth(17).focus()
+        expect(line).to_have_text(SAID[17])
+
+    def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
+        """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a
+        week up or down, and the day the keyboard is on is drawn with its ring (P14)."""
+        page, figure, words = self.opened(BUSY, said=SAID)
+        figure.get_by_role("button", name=words["views"][-1]).focus()
+        line = figure.get_by_role("status")
+        on = """() => {
+          const cells = [...document.querySelectorAll(".act-days .act")], at = cells.indexOf(document.activeElement);
+          const ring = at < 0 ? null : getComputedStyle(document.activeElement);
+          return [at, ring && ring.outlineStyle, ring && ring.outlineWidth];
+        }"""
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate(on), [29, "solid", "2px"])
+        for key, day in (("ArrowLeft", 28), ("ArrowUp", 21), ("ArrowRight", 22), ("ArrowDown", 29), ("ArrowDown", 29)):
+            page.keyboard.press(key)
+            self.assertEqual(page.evaluate(on)[0], day, key)
+            expect(line).to_have_text(SAID[day])
+        page.keyboard.press("ArrowUp")
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate(on)[0], -1)
+        page.keyboard.press("Shift+Tab")
+        self.assertEqual(page.evaluate(on)[0], 22)
+
+    def test_in_count_a_boxs_count_is_centred_and_its_date_stands_apart_in_its_corner_on_a_phone_and_a_desktop(self):
+        """#495: the date takes a corner and the count keeps the middle, and neither covers the other, also at 390 px,
+        where the seven boxes of a week share the width, and with the widest count a box writes."""
+        for width in (PHONE, DESKTOP):
+            with self.subTest(width=width):
+                _, figure, _ = self.opened(WIDE, said=SAID, width=width)
+                figure.get_by_role("button", name="Count").click()
+                places = figure.evaluate(PLACES)
+                self.assertEqual({place["count"] for place in places}, {"1.3k"})
+                for n, place in enumerate(places):
+                    with self.subTest(day=n):
+                        self.assertTrue(place["inside"])
+                        self.assertTrue(place["apart"])
+                        self.assertLessEqual(max(abs(offset) for offset in place["centred"]), 1)
 
     def test_count_writes_each_days_count_in_its_box_summed_under_all_activity_and_the_one_measures_under_it(self):
         _, figure, _ = self.opened(BUSY, said=SAID)
@@ -260,13 +364,27 @@ class TheActivityCalendar(BuildTest):
         self.assertEqual(seen["note"], words["nothing"][0])
         self.assertFalse(seen["listed"])
 
-    def test_each_day_is_read_in_the_builds_words_in_a_list_and_a_boxs_title(self):
+    def test_each_day_is_read_once_in_the_builds_words_in_the_list_and_no_focusable_day_is_hidden_or_named(self):
+        """#495 and the owner on the issue: the days are reached from the keyboard, so no day sits inside a part
+        hidden from a screen reader, and a day carries no name or title of its own, so that one reached from the
+        keyboard is spoken once, by the line under the days. A screen reader hears every day in the list, as before."""
         _, figure, words = self.opened(BUSY, said=SAID)
         seen = figure.evaluate(SEEN)
         self.assertEqual(seen["list"], words["list"])
         self.assertTrue(seen["listed"])
-        self.assertEqual((seen["said"], seen["titles"]), (SAID, SAID))
+        self.assertEqual(seen["said"], SAID)
         self.assertEqual(seen["tables"], 0)
+        hidden = figure.evaluate(
+            'f => f.querySelectorAll(\'[aria-hidden="true"] [tabindex], [aria-hidden="true"][tabindex]\').length'
+        )
+        self.assertEqual(hidden, 0)
+        cells = figure.locator(".act-days .act")
+        self.assertEqual(cells.evaluate_all("cells => cells.filter((cell) => cell.hasAttribute('tabindex')).length"), 30)
+        self.assertEqual(
+            cells.evaluate_all("cells => cells.map((cell) => cell.title + (cell.ariaLabel || ''))"), [""] * 30
+        )
+        for n in range(30):
+            expect(cells.nth(n)).to_have_accessible_name("")
 
     def test_an_opened_card_holds_the_activity_calendar_and_a_phone_scrolls_no_wider_than_its_screen(self):
         for width, cards in ((DESKTOP, True), (PHONE, False), (PHONE, True)):

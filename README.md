@@ -366,7 +366,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--surface` | `#ffffff` | `#181a17` | A control, a card, an opened row, the notice of an old board |
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
-| `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing: 7.21:1, 8.30:1 |
+| `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing, the key under an opened row's activity (#495): 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), and the dates over each row of an opened row's strip of board days on a phone (#443): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
@@ -817,10 +817,10 @@ the next look (#535).
 The calendar shows activity on GitHub over the 30 UTC days before the board
 day from the file's `activity`, a week to a line, Monday first,
 under weekdays named Mon to Sun, with a list of each day's counts for a
-screen reader, in words the build writes as the row's `act_said`, which a
-box's title gives too; a row whose activity was not read, or a measure
-GitHub gave no counts for, says so and draws no days, never a quiet month
-(AndrewGodlewsky/RisingRepos#405). Five buttons choose its view: All
+screen reader, in words the build writes as the row's `act_said`, which
+the line under the days gives too; a row whose activity was not read, or a
+measure GitHub gave no counts for, says so and draws no days, never a quiet
+month (AndrewGodlewsky/RisingRepos#405). Five buttons choose its view: All
 activity, pressed at first, shades each day by `level`, the file's one scale
 for every repository, and Commits, PRs merged, Issues opened, and Issues
 closed each shade that measure alone, against its own busiest day of it. The
@@ -834,7 +834,26 @@ after it on the page. Each box is up to 72 by 38 px, and on a phone the
 seven share the width. The owner chose the look from prototypes in #487, at
 the smallest of three sizes, and took out the sentences that stood under the
 days, what a shade means and that the days are UTC days, since a reader sees
-what the shades mean.
+what the shades mean. #495, the owner's later wish, brought back a key, with
+the dates, so that a reader can tell which line is which week.
+
+Each box writes its day of the month in its top left corner, at 10 px in
+Rising Mono in `--text`, and the first day and each 1st its month as well,
+from the file's `dates`, so that a count keeps the middle (#495). Under the
+days a key runs from Less, through a box of each shade from a day with none
+to `--shade-4`, as History's ramp key draws them, to More, in `--text-2` at
+13 px, beside the 30 UTC days it covers, from the file's `key`. In forced
+colours its boxes keep their shades, as the days do. Under the key a line,
+in `--text` at 12 px in Rising Mono, as a candle's readout is, gives one
+day's counts in the words of `act_said`: the last day's at first, then those
+of the day a reader points at, taps, or reaches from the keyboard. The Tab
+key stops on the days once, at that day, the arrow keys move a day back or
+on, or a week up or down, and the day the keyboard is on takes the focus
+ring. The days were hidden from a screen reader until the keyboard could
+reach them. Now each hides only its own date and count, and has no name or
+title, so that a day reached from the keyboard is spoken once, by the line,
+which is a polite live region, and the list is still where a screen reader
+reads every day.
 
 Each board day of the strip and the table, and each
 that "Show all earlier boards" lists, links to its board with the repository's

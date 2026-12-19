@@ -702,13 +702,22 @@ class TheActivity(Boards):
             ],
         )
 
-    def test_the_words_hold_no_key_to_the_shades_which_the_owner_took_out(self):
-        """#487: the owner took the sentences under the days out, what a shade means and that the days are UTC days,
-        since a reader sees what the shades mean, so the file carries neither."""
+    def test_each_day_is_named_by_its_day_of_the_month_and_the_first_day_and_each_1st_by_its_month_as_well(self):
+        """#495: each box of the activity calendar shows its day of the month in a corner, and the first box and any
+        1st of a month name the month too, so that a reader can tell which line is which week."""
         self.build_pages()
-        words = self.history()["activity"]
-        self.assertNotIn("legends", words)
-        self.assertNotIn("key", words)
+        dates = self.history()["activity"]["dates"]
+        # The 30 days before 9 Nov 2026: 10 to 31 October, then 1 to 8 November.
+        self.assertEqual(dates, ["10 Oct", *map(str, range(11, 32)), "1 Nov", *map(str, range(2, 9))])
+
+    def test_the_words_give_the_keys_two_ends_and_the_30_utc_days_it_covers(self):
+        """#495, in the place of the key the owner took out in #487: a key under the days runs from Less to More
+        across the shades, and says which 30 days the activity calendar covers, and that they are UTC days."""
+        self.build_pages()
+        self.assertEqual(
+            self.history()["activity"]["key"],
+            ["Less", "More", "Sat 10 Oct – Sun 8 Nov, the 30 days before this board (UTC)"],
+        )
 
 
 if __name__ == "__main__":
