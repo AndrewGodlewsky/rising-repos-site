@@ -377,8 +377,11 @@ def activity_words(board_day: str, read: bool) -> dict:
     measures, and `pick` the buttons together; `views` names the two ways a box shows its day, by its shade alone or
     with its count written in it too, and `view` those two together (#487); `nothing` is what each view says when the
     row has no counts of it; `quiet` is what a view with none on any day says; and `list` names the screen reader's list
-    of the days, which each row's `act_said` words. Until #487 the words also said, under the days, what a shade means
-    and that the days are UTC days; the owner took that out, since a reader sees what the shades mean."""
+    of the days, which each row's `act_said` words. `dates` names each day in its box, by its day of the month, and the
+    first day and each 1st by its month as well, so that a reader can tell which line is which week; `key` gives the two
+    ends of the key under the days, from a day with none to the darkest shade, and which 30 UTC days the calendar
+    covers (#495). #487 took a key out, as a reader sees what the shades mean, and #495, the owner's later wish, brought
+    one back with the dates."""
     words = {
         "title": "GitHub activity · last 30 days",
         "none": "Its activity on GitHub was not read for this board day.",
@@ -396,6 +399,15 @@ def activity_words(board_day: str, read: bool) -> dict:
         "nothing": ["No counts to shade: GitHub gave none for it.", *(measure.none for measure in MEASURES)],
         "quiet": "None on any of the 30 days.",
         "list": "Its activity, day by day",
+        "dates": [
+            short_date(day) if n == 0 or day.endswith("-01") else str(date.fromisoformat(day).day)
+            for n, day in enumerate(window)
+        ],
+        "key": [
+            "Less",
+            "More",
+            f"{weekday_date(window[0])} – {weekday_date(window[-1])}, the 30 days before this board (UTC)",
+        ],
     }
 
 
@@ -406,9 +418,10 @@ def activity_window(board_day: str) -> list[str]:
 
 
 def activity_said(activity: dict, board_day: str) -> list[str] | None:
-    """Each day of a row's activity in words, for a box's title and the screen reader's list: the day, and each count
-    GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov: 2,144 commits, 1 pull request merged'. None
-    for a row with no count of any measure, which draws no days (AndrewGodlewsky/RisingRepos#405)."""
+    """Each day of a row's activity in words, for the line under the activity calendar's days and the screen
+    reader's list (#495): the day, and each count GitHub gave for it, its thousands parted by commas, as 'Thu 12 Nov:
+    2,144 commits, 1 pull request merged'. None for a row with no count of any measure, which draws no days
+    (AndrewGodlewsky/RisingRepos#405)."""
     counted = [measure for measure in MEASURES if activity[measure.field][0] is not None]
     if not counted:
         return None

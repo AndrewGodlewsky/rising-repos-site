@@ -55,6 +55,7 @@
     return element;
   }
   function role(element, name) { element.setAttribute("role", name); return element; }
+  function hide(element) { element.setAttribute("aria-hidden", "true"); return element; }
   var SVG = "http://www.w3.org/2000/svg";
   {# A row's name as owner/name and nothing else, which the data contract already holds it to: only such a name is
      put into an address, of the query service's or of a board day's ?open= (P5, #242). #}
@@ -311,8 +312,13 @@
      thousands to one place from there, as a candle's gain is written; a day with none writes nothing, and the choice
      holds for every row opened after it on the page (#487). A view with no counts, a row not read and a measure GitHub
      has none of, draws no days and says why, so that it is never read as days with none; a view with none on every day
-     says that under its days. A screen reader hears each day in a list, in the words a box's title gives on hover: a
-     list and not a table, so that the opened row's one table stays the boards it was on. #}
+     says that under its days. A screen reader hears each day in a list: a list and not a table, so that the opened
+     row's one table stays the boards it was on. Each box shows its day of the month in a corner, and a key under the
+     days runs from Less to More and names the 30 days, both in the build's words; a line under them gives the counts
+     of one day, the last at first, and then the day a reader points at, taps, or reaches with the Tab and arrow keys,
+     which stop on the days once and move a day or a week (#495). The days are reachable, so they are not hidden from
+     a screen reader, as they were; each hides only its own date and count, and has no name, so that a day reached
+     from the keyboard is spoken once, by the line, a polite live region. #}
   var counting = false;
   function activity(act, said, words) {
     var box = figureOf("activity", "");
@@ -343,20 +349,50 @@
     var modes = head.appendChild(role(make("div", "segments act-mode"), "group"));
     modes.setAttribute("aria-label", words.view);
     var grid = make("div", "act-days");
-    grid.setAttribute("aria-hidden", "true");
-    words.weekdays.forEach(function (name) { grid.appendChild(make("span", "wd", name)); });
+    words.weekdays.forEach(function (name) { hide(grid.appendChild(make("span", "wd", name))); });
     for (var blank = 0; blank < words.first; blank++) grid.appendChild(make("span", "blank"));
     var list = make("ul", "sr");
     list.setAttribute("aria-label", words.list);
     var cells = act[0].map(function (_, n) {
       var cell = grid.appendChild(make("span", "act"));
-      if (said) {
-        cell.title = said[n];
-        list.appendChild(make("li", "", said[n]));
-      }
+      hide(cell.appendChild(make("span", "d", words.dates[n])));
+      hide(cell.appendChild(make("span", "n")));
+      cell.tabIndex = -1;
+      if (said) list.appendChild(make("li", "", said[n]));
       return cell;
     });
     list.hidden = !said;
+    var key = make("p", "act-key");
+    var ramp = hide(key.appendChild(make("span", "", words.key[0])));
+    for (var shade = 0; shade < 5; shade++) ramp.appendChild(make("span", "sw a-" + shade));
+    ramp.appendChild(make("span", "", words.key[1]));
+    key.appendChild(make("span", "", words.key[2]));
+    var line = role(make("p", "act-day"), "status");
+    line.setAttribute("aria-live", "polite");
+    var chosen = cells.length - 1;
+    function chooseDay(n) {
+      cells[chosen].tabIndex = -1;
+      cells[chosen = n].tabIndex = 0;
+      line.textContent = said ? said[n] : "";
+    }
+    {# A day pointed at while the keyboard is on another takes the keyboard too, so that the ring and the line name
+       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). #}
+    function pick(event) {
+      var n = cells.indexOf(event.target.closest(".act"));
+      if (n < 0) return;
+      if (grid.contains(document.activeElement) && document.activeElement !== cells[n]) cells[n].focus();
+      else chooseDay(n);
+    }
+    grid.addEventListener("pointerover", pick);
+    grid.addEventListener("focusin", pick);
+    var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    grid.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      var step = steps[event.key], to = step && cells[cells.indexOf(event.target) + step];
+      if (step) event.preventDefault();
+      if (to) to.focus();
+    });
+    chooseDay(chosen);
     var note = make("p", "act-note");
     var shown = 0;
     function count(n) {
@@ -369,14 +405,14 @@
       var counts = act[shown];
       var none = counts[0] === null;
       var top = shown ? Math.max.apply(null, counts) : 4;
-      grid.hidden = none;
+      grid.hidden = key.hidden = line.hidden = none;
       note.hidden = !none && counts.some(Boolean);
       note.textContent = none ? words.nothing[shown] : words.quiet;
       if (none) return;
       cells.forEach(function (cell, n) {
         var written = counting ? count(n) : 0;
         cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / top));
-        cell.textContent = written ? short(written).replace("+", "") : "";
+        cell.lastChild.textContent = written ? short(written).replace("+", "") : "";
       });
     }
     function press(group, at) {
@@ -391,7 +427,7 @@
     }
     buttons(views, words.labels, function (n) { shown = n; });
     buttons(modes, words.views, function (n) { counting = n === 1; });
-    [head, grid, note, list].forEach(function (part) { panel.appendChild(part); });
+    [head, grid, key, line, note, list].forEach(function (part) { panel.appendChild(part); });
     show();
     return box;
   }

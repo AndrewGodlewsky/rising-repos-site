@@ -104,7 +104,8 @@ sentence of a note, and everything else is 400.
 
 | Size | What takes it |
 | --- | --- |
-| 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), in Rising Mono |
+| 9 px | A day's date in its box of the activity calendar where the calendar is under 300 px wide, so that the first day's month stays on its line (#495), in Rising Mono |
+| 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), and a day's date in the corner of its box of the activity calendar, at 400, beside its count (#495), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
 | 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, and a stage of How it works' diagram, in Rising Mono |
 | 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |

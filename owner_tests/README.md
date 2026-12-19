@@ -609,3 +609,20 @@ Sentence 59 came with #462, and reads a live site as it reads the made-up one.
     writes to the machine's.
 
 Sentence 60 came with #491, and reads a live site as it reads the made-up one.
+
+### A day of an opened row's activity (`test_a_rows_activity_day.py`)
+
+61. In an opened row's GitHub activity, each day shows its date, and a day
+    tapped, or reached from it with the arrow keys, has its counts given
+    under the days, in the words a screen reader hears for it.
+    `test_a_day_of_an_opened_rows_activity_tapped_or_reached_with_an_arrow_key_gives_its_counts_under_the_days`
+
+    It does not claim the shades, the five views, Shade or Count, the key,
+    the Tab key, the pointer, a desktop, or what a screen reader hears when a
+    day is reached, which the agents' tests hold. The made-up boards are formula
+    2's, whose rows carry no activity, so it is skipped on them, and reads
+    only a site built from real board days: a live one, or the build of
+    `site-data/` served with `SITE`.
+
+Sentence 61 came with #495, and reads only a live site, or one built from
+`site-data/`.
