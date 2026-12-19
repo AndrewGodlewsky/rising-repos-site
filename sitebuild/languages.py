@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from typing import NamedTuple
 from urllib.parse import quote
 
-from sitebuild.formatting import figure, long_date, signed
+from sitebuild.formatting import figure, holds, long_date, signed
 from sitebuild.history import comparable
 from sitebuild.paths import BOARD, address
 
@@ -103,7 +103,7 @@ def _untold(newest: dict, measured: dict | None, day: str) -> str | None:
     """Why no change in a week is told, in words, or None when one is: the newest board, or the one a week before it,
     did not rank every band, or there is no board a week before it."""
     end = ", so no change in a week is told."
-    if newest.get("state") == "held":
+    if holds(newest) is not None:
         return (
             "The newest board holds some star bands back: its counts leave out their repositories, and no change"
             " in a week is told."
@@ -113,7 +113,7 @@ def _untold(newest: dict, measured: dict | None, day: str) -> str | None:
     if measured is None:
         return f"No board was published for {in_month(day)}" + end
     if not comparable(measured):
-        listed = "held some star bands back" if measured.get("state") == "held" else "listed no repository"
+        listed = "held some star bands back" if holds(measured) is not None else "listed no repository"
         return f"The board of {in_month(day)} {listed}" + end
     return None
 

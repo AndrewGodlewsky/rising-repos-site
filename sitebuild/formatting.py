@@ -134,27 +134,28 @@ def repositories(count: int) -> str:
     return "1 repository" if count == 1 else f"{count:,} repositories"
 
 
-def partial_days(board: dict) -> dict | None:
+def partial_days(board: dict, lacked: list[dict]) -> dict | None:
     """What a board's page says about the partial snapshot days its ranking read: days on which the collector's
     snapshot missed some repositories (RisingRepos#45).
 
     None when the board's file does not say, as a file published before the data contract had `partial_days`
     does not. The page then says nothing about partial days: it neither names one nor says there was none.
     Otherwise `recent` lists, newest first as the file does, the other days over which the ranking measures a recent
-    pace, but for any the file names as a day the ranking lacked (`lacked_days`), whose own note states it. `earlier`
+    pace, but for any of `lacked`, the days the ranking lacked as `lacked_days` gives them, whose own note states it,
+    so that the file's `unranked` is read in one place (AndrewGodlewsky/RisingRepos#166). `earlier`
     is how many days the ranking reads only further back, and `oldest` and `newest` the span they fall in, so that the
     page words one day and many alike.
     """
     if "partial_days" not in board:
         return None
     days = board["partial_days"]
-    lacked = {day["snapshot_day"] for day in board.get("unranked", [])}
+    lacked_on = {day["day"] for day in lacked}
     earlier = [day["snapshot_day"] for day in days if not day["recent"]]
     return {
         "recent": [
             day["snapshot_day"]
             for day in days
-            if day["recent"] and day["snapshot_day"] != board["board_day"] and day["snapshot_day"] not in lacked
+            if day["recent"] and day["snapshot_day"] != board["board_day"] and day["snapshot_day"] not in lacked_on
         ],
         "earlier": len(earlier),
         "oldest": min(earlier, default=None),
@@ -183,15 +184,16 @@ def lacked_days(board: dict) -> list[dict]:
     ]
 
 
-def why_none(board: dict, lacked: list[dict]) -> str | None:
+def why_none(board: dict, held: dict | None, lacked: list[dict]) -> str | None:
     """Why a board that lists no row lists none, as the message under it says, so that a board held back, or one whose
     ranking lacked a day, never reads as a day on which nothing rose (AndrewGodlewsky/RisingRepos#13): "held" when it
-    holds a star band; otherwise "missing" or "unranked" when one of the days its ranking lacked (`lacked`, as
-    `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a repository off, as
-    for a file older than those fields. None for a board that lists rows."""
+    holds a star band (`held`, as `holds` gives it); otherwise "missing" or "unranked" when one of the days its ranking
+    lacked (`lacked`, as `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a
+    repository off, as for a file older than those fields. None for a board that lists rows. It is given both, and
+    reads neither field itself, so that each is read in one place (AndrewGodlewsky/RisingRepos#166)."""
     if board["rows"]:
         return None
-    if board.get("state") == "held":
+    if held is not None:
         return "held"
     kinds = {day["kind"] for day in lacked}
     return next((kind for kind in ("missing", "unranked") if kind in kinds), "none")
@@ -213,7 +215,8 @@ def holds(board: dict) -> dict | None:
 
     None when the board holds none, and when its file is older than the field: the page then says nothing of a
     hold. The site decides no hold. RisingRepos decides each from its record of the board day's snapshot, and the
-    file names the bands and the counts.
+    file names the bands and the counts. It alone reads whether a board is held: every other part asks it
+    (AndrewGodlewsky/RisingRepos#166).
     """
     if board.get("state") != "held":
         return None

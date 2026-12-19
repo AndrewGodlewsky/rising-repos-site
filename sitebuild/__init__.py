@@ -571,14 +571,15 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
     formula whose words its rows take, which is the one its file names (#428)."""
     board = boards[number]
     lacked = lacked_days(board)
+    held = holds(board)
     bands = bands_of(board)
     marks, offered = ages(board)
     return {
         "board": board,
-        "held": holds(board),
+        "held": held,
         "lacked": lacked,
-        "why_none": why_none(board, lacked),
-        "partial": partial_days(board),
+        "why_none": why_none(board, held, lacked),
+        "partial": partial_days(board, lacked),
         "job": daily_job(board),
         "late": made_late(board),
         "before": boards[number + 1] if number + 1 < len(boards) else None,

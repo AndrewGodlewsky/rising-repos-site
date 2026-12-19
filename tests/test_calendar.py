@@ -59,10 +59,17 @@ class TheCalendar(unittest.TestCase):
         self.assertEqual({cells[day]["count"] for day in range(11, 20)}, {None})
 
     def test_a_held_board_is_marked_held_in_the_calendar_and_a_normal_board_is_not(self):
-        """#241: History marks board days whose state is 'held' so readers can spot partial boards at a glance."""
+        """#241: History marks board days whose state is 'held' so readers can spot partial boards at a glance. The
+        held board names the band it holds and the counts its snapshot missed, as a held board's file always does, since
+        `holds` reads them (AndrewGodlewsky/RisingRepos#166)."""
+        row = {"github_id": 1, "full_name": "octo/cat"}
+        hold = {
+            "holds": [{"least_stars": 200, "most_stars": 999}],
+            "missed_stars": [{"least_stars": 281, "most_stars": 286}],
+        }
         held_boards = [
-            {"board_day": "2026-11-11", "state": "rows", "rows": [{"github_id": 1, "full_name": "octo/cat"}]},
-            {"board_day": "2026-11-10", "state": "held", "rows": [{"github_id": 1, "full_name": "octo/cat"}]},
+            {"board_day": "2026-11-11", "state": "rows", "rows": [row]},
+            {"board_day": "2026-11-10", "state": "held", "rows": [row], **hold},
         ]
         weeks = calendar(held_boards, History(held_boards))[0]["weeks"]
         cells = {cell["day"]: cell for week in weeks for cell in week if cell}
