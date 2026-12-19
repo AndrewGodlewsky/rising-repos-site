@@ -5,10 +5,13 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import COUNTED, Scenario, board, names, open_rows, rows
+from owner_tests.scenario import COUNTED, Scenario, board, column, names, open_rows, rows
 
 NOT_GIVEN = "Not given"
 """What an opened row gives for its language when GitHub named none."""
+
+NO_LANGUAGE = "No language"
+"""What a row's language cell says when GitHub named none."""
 
 
 class NoLanguageNamed(Scenario):
@@ -19,17 +22,20 @@ class NoLanguageNamed(Scenario):
         page = self.reader()
         self.visit(page)
         self.given(rows(page).count(), "the newest board lists no repository")
+        # The scenario starts from the board's own rows, and not from the menu, so that a menu that has lost the
+        # choice fails and is not skipped.
+        unnamed = column(page, "Language").count(NO_LANGUAGE)
+        self.given(unnamed, "every repository on the newest board gives a language")
         languages = page.get_by_role("combobox", name="Language")
         last = languages.get_by_role("option").last
-        self.given(last.get_attribute("value") == "none", "every repository on the newest board gives a language")
         counted = COUNTED.fullmatch(last.inner_text().strip())
         self.assertIsNotNone(counted, last.inner_text())
-        self.assertEqual(counted["name"], "No language named")
-        languages.select_option(value="none")
-        expect(languages).to_have_value("none")
+        self.assertEqual((counted["name"], int(counted["count"])), ("No language named", unnamed))
+        chosen = last.get_attribute("value")
+        languages.select_option(value=chosen)
+        expect(languages).to_have_value(chosen)
         left = len(names(page))
-        self.assertEqual(left, int(counted["count"]))
-        self.assertGreater(left, 0)
+        self.assertEqual(left, unnamed)
         open_rows(rows(page))
         # The facts of every row shown, in one reading: a row the filter hides gives none.
         terms = board(page).get_by_role("term").all_inner_texts()
