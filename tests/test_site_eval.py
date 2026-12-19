@@ -401,8 +401,10 @@ class TheRequestsCounted(EvalTest):
         self.assertEqual(policy_issues(TAG), read_json(LIVE_ISSUES))
 
     def test_the_summary_names_each_request_left_out_and_says_why(self):
+        """The tag's row is there twice, as when a page loads one refused script twice: both rows are left out, and
+        the address is named once, in every run (AndrewGodlewsky/RisingRepos#177)."""
         other = "https://example.com/widget.js"
-        rows = [self.PAGE, unanswered(TAG), unanswered(other)]
+        rows = [self.PAGE, unanswered(TAG), unanswered(TAG), unanswered(other)]
         self.plan(phone=[report(rows=rows, issues=policy_issues(TAG, other))], desktop=[report()])
         outcome = self.evaluate()
         phone = self.section(outcome, "phone")
@@ -415,12 +417,18 @@ class TheRequestsCounted(EvalTest):
         )
         self.assertNotIn("Not counted", self.section(outcome, "desktop"))
 
-    def test_the_summary_says_in_which_runs_a_request_was_left_out(self):
+    def test_the_summary_says_in_which_runs_a_request_was_left_out_each_run_once(self):
+        """A run whose report holds the address twice, as when a page loads one refused script twice, is named once.
+        Named once for each row, two such runs and one more made five numbers, read as "in every run"
+        (AndrewGodlewsky/RisingRepos#177)."""
         refused, unread = live(issues=policy_issues(TAG)), live()
+        twice = report(rows=[self.PAGE, unanswered(TAG), unanswered(TAG)], issues=policy_issues(TAG))
         for runs, words in (
             ([unread, refused, unread, unread, unread], "in run 2"),
             ([refused, unread, refused, unread, unread], "in runs 1 and 3"),
             ([refused, refused, unread, refused, unread], "in runs 1, 2, and 4"),
+            ([twice, twice, refused, unread, unread], "in runs 1, 2, and 3"),
+            ([unread, twice, unread, twice, unread], "in runs 2 and 4"),
         ):
             with self.subTest(words):
                 self.calls.unlink(missing_ok=True)
