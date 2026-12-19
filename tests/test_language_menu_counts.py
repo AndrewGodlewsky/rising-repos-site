@@ -214,5 +214,36 @@ class TheMenuInABrowser(BuildTest):
         )
 
 
+NAMED_NONE = ["None", "Rust", None, "None", None, "NONE-1"]
+"""A board whose owners named two repositories' language "None", and one's "NONE-1", beside two rows that give no
+language. The address is read in any case, so "none" could choose either the language or the rows with none."""
+
+
+class ALanguageNamedNone(BuildTest):
+    def test_a_language_named_none_keeps_its_rows_and_no_language_named_takes_a_word_of_its_own(self):
+        """The rows with no language are chosen by "none", or, where a language of the board is that word in any
+        case, by the first of "none-1", "none-2", and on, that none is, so that each choice keeps its own rows."""
+        rows = typical_rows(len(NAMED_NONE))
+        for row, language in zip(rows, NAMED_NONE, strict=True):
+            row["language"] = language
+        self.write_board({**read_json(self.board_file()), "rows": rows})
+        self.build_pages()
+        named = [rank for rank, language in enumerate(NAMED_NONE, 1) if language == "None"]
+        unnamed = [rank for rank, language in enumerate(NAMED_NONE, 1) if language is None]
+        with served(self.out) as site, chrome() as browser:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.set_default_timeout(10_000)
+            page.clock.set_fixed_time(published(self.out))
+            page.goto(site + "/?lang=none", wait_until="load")
+            self.assertEqual(page.input_value("#language"), "None")
+            self.assertEqual(page.evaluate(SHOWN), named)
+            page.select_option("#language", label=f"No language named ({len(unnamed)})")
+            self.assertEqual(page.input_value("#language"), "none-2")
+            self.assertEqual(page.evaluate(SHOWN), unnamed)
+            self.assertEqual(page.evaluate("() => location.search"), "?lang=none-2")
+            page.select_option("#language", "None")
+            self.assertEqual(page.evaluate(SHOWN), named)
+
+
 if __name__ == "__main__":
     unittest.main()

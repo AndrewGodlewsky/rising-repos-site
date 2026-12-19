@@ -83,10 +83,12 @@ class Languages(NamedTuple):
 
 class OnBoard(NamedTuple):
     """One board's rows by their language: each language its rows give, in the order of its name, with how many give
-    it, and how many give no language that GitHub named."""
+    it, how many give no language that GitHub named, and the word that chooses those in the Language menu and the
+    address."""
 
     named: list[tuple[str, int]]
     unnamed: int
+    unnamed_word: str
 
 
 def on_board(board: dict) -> OnBoard:
@@ -97,7 +99,15 @@ def on_board(board: dict) -> OnBoard:
         if row.get("language"):
             counted[row["language"]] = counted.get(row["language"], 0) + 1
     named = sorted(counted.items(), key=lambda item: (item[0].casefold(), item[0]))
-    return OnBoard(named, len(board["rows"]) - sum(counted.values()))
+    # The rows with no language are chosen by "none". A repository's owner can name its language anything, "None"
+    # among them, and the board's script reads the address in any case, so a board that lists such a language
+    # chooses those rows by the first of "none-1", "none-2", and on, that none of its languages is, in any case.
+    taken = {language.casefold() for language in counted}
+    word, number = "none", 0
+    while word in taken:
+        number += 1
+        word = f"none-{number}"
+    return OnBoard(named, len(board["rows"]) - sum(counted.values()), word)
 
 
 def _day(day: str, days: int) -> str:
@@ -167,11 +177,9 @@ def languages(boards: list[dict]) -> Languages:
     totals: dict[str, int] = {}
     counts: dict[str, dict[str, int]] = {}
     for board in within:
-        counted = counts.setdefault(board["board_day"], {})
-        for row in board["rows"]:
-            if row.get("language"):
-                counted[row["language"]] = counted.get(row["language"], 0) + 1
-                totals[row["language"]] = totals.get(row["language"], 0) + 1
+        counts[board["board_day"]] = dict(on_board(board).named)
+        for language, count in counts[board["board_day"]].items():
+            totals[language] = totals.get(language, 0) + count
     shown = sorted(totals, key=lambda language: (-totals[language], language.casefold(), language))[:SHOWN]
     whole = [board["board_day"] for board in reversed(within) if comparable(board)]
     week = _day(newest["board_day"], WEEK)

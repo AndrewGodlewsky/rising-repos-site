@@ -14,6 +14,9 @@
   {# The name chosen in the Language menu, which the stylesheet draws over the menu's own words, since those give the
      count too (#457). #}
   var languageName = document.querySelector(".lang-name");
+  {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
+     some case, and nothing on a board where every row gives a language (#457). #}
+  var noLanguage = (language.querySelector("option[data-none]") || {}).value;
   {# The Age menu (#387), which a board whose rows do not say when they were created does not offer. Each row's age is
      a character of the table's data-a, in the rows' built order, and each option's data-a holds the ages it shows. #}
   var age = document.getElementById("age");
@@ -111,9 +114,9 @@
     var count = 0, all = 0, fresh = 0;
     var kept = age && age.value ? age.options[age.selectedIndex].getAttribute("data-a") : "";
     rows.forEach(function (row) {
-      {# "none" is the choice of the rows that give no language, whose data-l is missing (#457). #}
+      {# The rows that give no language have no data-l (#457). #}
       var others = (band === "" || row.band === band) &&
-        (language.value === "" || row.language === (language.value === "none" ? "" : language.value)) &&
+        (language.value === "" || row.language === (language.value === noLanguage ? "" : language.value)) &&
         (!kept || (row.age !== "" && kept.indexOf(row.age) >= 0)) &&
         words.every(function (word) { return row.text.indexOf(word) >= 0; });
       var fits = others && (kind === "" || row.fresh);
@@ -204,7 +207,7 @@
     if (age && age.value) chosen.push(lowered(wordsOf(age)));
     if (band !== "") chosen.push(bandButtonsByNumber[band].textContent + " stars");
     {# A language by its name, and the rows that give none by the menu's words, as "no language named" (#457). #}
-    if (language.value) chosen.push(language.value === "none" ? lowered(wordsOf(language)) : language.value);
+    if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
     var last = chosen.pop();
     var listed = chosen.length ? chosen.join(", ") + (chosen.length > 1 ? "," : "") + " and " + last : last;
     return "No repository on this board matches " + (searched ? "the search" + (last ? " among " + listed : "") :

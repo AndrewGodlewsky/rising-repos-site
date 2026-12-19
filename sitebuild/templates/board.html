@@ -74,15 +74,16 @@
 </div>
 {# The Language menu gives each language with its count of the whole board, as the Age menu gives each age, and last,
    when the board has rows that give no language, the choice of those rows (#457). An option's value is the bare name,
-   which the address holds, and "none" for those rows. A native menu shows the words of the option chosen when it is
-   closed, and the owner asked that it show the name alone and keep its width, so the name is drawn over the menu's
-   own words, in its own ink on its own fill. The build writes the first, so that the menu is whole from the first
-   frame (P11), and the script writes each name chosen after it. #}
+   which the address holds, and for those rows "none", or a word like it that none of the board's languages is,
+   which data-none marks. A native menu shows the words of the option chosen when it is closed, and the owner asked
+   that it show the name alone and keep its width, so the name is drawn over the menu's own words, in its own ink on
+   its own fill. The build writes the first, so that the menu is whole from the first frame (P11), and the script
+   writes each name chosen after it. #}
 <label class="sr" for="language" id="language-label">Language</label>
 <span class="lang-menu js-only"><select id="language">
 <option value="">All languages ({{ board.rows|length }})</option>
 {% for name, count in languages.named %}<option value="{{ name }}">{{ name }} ({{ count }})</option>{% endfor %}
-{% if languages.unnamed %}<option value="none">No language named ({{ languages.unnamed }})</option>{% endif %}
+{% if languages.unnamed %}<option value="{{ languages.unnamed_word }}" data-none>No language named ({{ languages.unnamed }})</option>{% endif %}
 </select><span class="lang-name" aria-hidden="true">All languages</span></span>
 <label class="sr" for="sort">Order</label>
 <select class="js-only" id="sort">

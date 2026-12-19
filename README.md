@@ -579,7 +579,10 @@ count of the whole board, which the build writes, as "Python (63)", in the
 order of the names, after "All languages" with every row's, and last, when
 the board has rows that give no language, "No language named" with theirs
 (#457). An option's value is the bare name, which the address holds, and
-`none` for those rows. Closed, a native menu shows the words of the option
+`none` for those rows, or, on a board that lists a language that is that word
+in any case, the first of `none-1`, `none-2`, and on, that none of its
+languages is, since an owner can name a language anything and the address is
+read in any case. Closed, a native menu shows the words of the option
 chosen, count and all, and the owner asked that it show the name alone and
 keep its width. So the name is drawn over the menu's own words, from its
 inside edge to the room the browser keeps for its arrow, on the menu's fill
