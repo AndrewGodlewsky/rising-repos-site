@@ -687,6 +687,21 @@ class TheActivity(Boards):
         self.assertEqual(words["views"], ["Shade", "Count"])
         self.assertEqual(len(words["nothing"]), 5)
 
+    def test_each_view_says_in_its_own_words_that_github_gave_no_counts_of_it(self):
+        """#475: each measure's words are held in one record with its field and its label, so that a view never
+        says another's reason for having no counts."""
+        self.build_pages()
+        self.assertEqual(
+            self.history()["activity"]["nothing"],
+            [
+                "No counts to shade: GitHub gave none for it.",
+                "No commits to count: the repository is empty or has no default branch.",
+                "No merged pull requests to count: the repository is empty or has no default branch.",
+                "No issues to count: the repository has issues turned off.",
+                "No issues to count: the repository has issues turned off.",
+            ],
+        )
+
     def test_the_words_hold_no_key_to_the_shades_which_the_owner_took_out(self):
         """#487: the owner took the sentences under the days out, what a shade means and that the days are UTC days,
         since a reader sees what the shades mean, so the file carries neither."""

@@ -305,7 +305,8 @@
      level and the four counts, each 30 numbers or 30 nulls, `said` each day in the build's words, and `words` every
      other word, once for the board. Five buttons choose a view: under All activity, pressed at first, a day's shade is
      its level, on one scale for every repository; each other button shades its measure alone, each day against the
-     row's own busiest day of it: one formula, since the level's own scale is 4. Shade or Count chooses whether each box
+     row's own busiest day of it. One formula shades both, by `top`, the top of the view's scale: 4, the level's own,
+     under All activity, and the row's busiest day under a measure (#475). Shade or Count chooses whether each box
      also writes its count, the four measures summed under All activity or the one measure's, in full under 1,000 and in
      thousands to one place from there, as a candle's gain is written; a day with none writes nothing, and the choice
      holds for every row opened after it on the page (#487). A view with no counts, a row not read and a measure GitHub
@@ -367,14 +368,14 @@
       press(modes, counting ? 1 : 0);
       var counts = act[shown];
       var none = counts[0] === null;
-      var busiest = shown ? Math.max.apply(null, counts) : 4;
+      var top = shown ? Math.max.apply(null, counts) : 4;
       grid.hidden = none;
       note.hidden = !none && counts.some(Boolean);
       note.textContent = none ? words.nothing[shown] : words.quiet;
       if (none) return;
       cells.forEach(function (cell, n) {
         var written = counting ? count(n) : 0;
-        cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / busiest));
+        cell.className = "act a-" + (counts[n] && Math.ceil(4 * counts[n] / top));
         cell.textContent = written ? short(written).replace("+", "") : "";
       });
     }
@@ -588,7 +589,9 @@
       }
     }
     left.appendChild(wrap);
-    if (data.activity && "act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
+    {# The build gives the file the activity calendar's words whenever a row has `act`, so this one test is enough
+       (#475). #}
+    if ("act" in entry) opened.appendChild(activity(entry.act, entry.act_said, data.activity));
     {# Use the space below the table when the strip fits, allowing 24 px per rank and 2 px between ranks.
        Only the two columns decide this. Opening the calendar must never move its own button (#487, #534). #}
     function fit() {

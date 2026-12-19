@@ -96,7 +96,7 @@ DISCOVERY_LINKS = {
     },
 }
 
-MEASURES = ("commits", "prs_merged", "issues_opened", "issues_closed")
+ACTIVITY_COUNTS = ("commits", "prs_merged", "issues_opened", "issues_closed")
 """The four counts of a row's activity, in the order its file and its opened row give them
 (AndrewGodlewsky/RisingRepos#405)."""
 
@@ -1017,7 +1017,9 @@ class EveryPublishedBoard(unittest.TestCase):
                 faults = []
                 for row, entry in zip(board["rows"], history["rows"], strict=True):
                     read = row["activity"]
-                    measures = [] if read is None else [read[name] for name in MEASURES if read[name][0] is not None]
+                    measures = (
+                        [] if read is None else [read[name] for name in ACTIVITY_COUNTS if read[name][0] is not None]
+                    )
                     said = entry.get("act_said")
                     if not measures:
                         if said is not None:
