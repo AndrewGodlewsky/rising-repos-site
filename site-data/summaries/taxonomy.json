@@ -1062,6 +1062,13 @@
       "description": "Tools for placing images, video, and 3D elements in 360-degree panoramas and reshooting them from different viewpoints."
     },
     {
+      "id": "3d-graphics/parametric-face-models",
+      "domain": "3d-graphics",
+      "name": "Parametric Face Models",
+      "path": "3D Graphics > Parametric Face Models",
+      "description": "Statistical parametric models of the human head and face that generate controllable 3D meshes varying identity, expression, and pose."
+    },
+    {
       "id": "3d-graphics/particle-systems",
       "domain": "3d-graphics",
       "name": "Particle Systems",
@@ -2446,6 +2453,13 @@
       "name": "Experiment Logs",
       "path": "AI Benchmarks > Experiment Logs",
       "description": "Repositories that publish complete prompts, model outputs, reasoning traces, code executions, and evaluation artifacts for auditing LLM experiments."
+    },
+    {
+      "id": "ai-benchmarks/failure-analysis-tools",
+      "domain": "ai-benchmarks",
+      "name": "Failure Analysis Tools",
+      "path": "AI Benchmarks > Failure Analysis Tools",
+      "description": "Tools that analyze completed model and agent evaluation runs to discover, classify, and explain recurring failure patterns."
     },
     {
       "id": "ai-benchmarks/game-bot-benchmarks",
@@ -6571,6 +6585,13 @@
       "description": "Watchers, parallel command runners, and retry helpers for the shell."
     },
     {
+      "id": "cli-tools/recording-management-cli",
+      "domain": "cli-tools",
+      "name": "Recording Management CLI",
+      "path": "CLI Tools > Recording Management CLI",
+      "description": "Command-line tools for managing, searching, and exporting screen recordings, transcripts, and summaries from the terminal."
+    },
+    {
       "id": "cli-tools/recruitment-cli",
       "domain": "cli-tools",
       "name": "Recruitment CLI",
@@ -8375,6 +8396,13 @@
       "name": "Claude Code Plugins",
       "path": "Curated Lists > Claude Code Plugins",
       "description": "Curated indexes of Claude Code mods, plugins, and extensions that extend or modify Claude Code behavior."
+    },
+    {
+      "id": "curated-lists/cloud-demo-code",
+      "domain": "curated-lists",
+      "name": "Cloud Demo Code",
+      "path": "Curated Lists > Cloud Demo Code",
+      "description": "Curated collections of standalone demo code and proof-of-concepts illustrating cloud platforms and services for talks, workshops, and learning."
     },
     {
       "id": "curated-lists/cloudflare-tools",
@@ -12458,6 +12486,13 @@
       "description": "Firmware and devices that provide remote HDMI video, keyboard, and mouse access to a target computer over a network."
     },
     {
+      "id": "embedded-systems/keyboard-firmware",
+      "domain": "embedded-systems",
+      "name": "Keyboard Firmware",
+      "path": "Embedded Systems > Keyboard Firmware",
+      "description": "Firmware for custom keyboards that handles key scanning, layouts, and wired or wireless HID connectivity on microcontrollers."
+    },
+    {
       "id": "embedded-systems/motor-control",
       "domain": "embedded-systems",
       "name": "Motor Control",
@@ -14404,6 +14439,13 @@
       "description": "Tools for sending text and images to e-ink and electronic shelf label displays over infrared or other hardware interfaces."
     },
     {
+      "id": "hardware-drivers/fpv-goggles",
+      "domain": "hardware-drivers",
+      "name": "FPV Goggles",
+      "path": "Hardware Drivers > FPV Goggles",
+      "description": "Custom firmware, mod loaders, and feature unlocks for FPV drone goggles and related headset hardware."
+    },
+    {
       "id": "hardware-drivers/game-controllers",
       "domain": "hardware-drivers",
       "name": "Game Controllers",
@@ -15489,6 +15531,13 @@
       "description": "Server provisioning, Ansible-like playbooks, and fleet automation."
     },
     {
+      "id": "infrastructure/feature-flags",
+      "domain": "infrastructure",
+      "name": "Feature Flags",
+      "path": "Infrastructure > Feature Flags",
+      "description": "Platforms for dynamic application configuration, feature flags, and experimentation with context-based targeting and controlled rollouts."
+    },
+    {
       "id": "infrastructure/iac-engines",
       "domain": "infrastructure",
       "name": "IaC Engines",
@@ -15571,6 +15620,13 @@
       "name": "AI Device Platforms",
       "path": "IoT Platforms > AI Device Platforms",
       "description": "Platforms and protocols that connect phones, wearables, cameras, and other networked devices to AI model runtimes for streaming perception, media, and action."
+    },
+    {
+      "id": "iot-platforms/asset-tracking",
+      "domain": "iot-platforms",
+      "name": "Asset Tracking",
+      "path": "IoT Platforms > Asset Tracking",
+      "description": "Self-hosted Bluetooth and crowd-sourced location networks for tracking personal accessories and devices and viewing their location history."
     },
     {
       "id": "iot-platforms/device-fleet",
@@ -17176,6 +17232,13 @@
       "description": "MCP tools that let AI agents run commands, edit files, and perform system tasks on local, remote, or container machines."
     },
     {
+      "id": "mcp-tools/screen-recording-tools",
+      "domain": "mcp-tools",
+      "name": "Screen Recording Tools",
+      "path": "MCP Tools > Screen Recording Tools",
+      "description": "MCP tools that let AI agents record, search, edit, and analyze screen recordings and their transcripts."
+    },
+    {
       "id": "mcp-tools/skill-packs",
       "domain": "mcp-tools",
       "name": "Skill Packs",
@@ -18485,6 +18548,13 @@
       "description": "Apps that track a user's live singing pitch and score or coach performance against a reference melody."
     },
     {
+      "id": "networking/ad-blocking",
+      "domain": "networking",
+      "name": "Ad Blocking",
+      "path": "Networking > Ad Blocking",
+      "description": "Tools that intercept and filter network traffic to block or rewrite advertisements and promotional content in apps and websites."
+    },
+    {
       "id": "networking/api-gateways",
       "domain": "networking",
       "name": "API Gateways",
@@ -19743,6 +19813,13 @@
       "name": "Wage Data",
       "path": "Open Data > Wage Data",
       "description": "Repositories providing wage and salary datasets and tools for searching prevailing pay by occupation and location."
+    },
+    {
+      "id": "open-data/web-directories",
+      "domain": "open-data",
+      "name": "Web Directories",
+      "path": "Open Data > Web Directories",
+      "description": "Repositories publishing downloadable directories of websites, domains, and links with metadata for offline browsing and search."
     },
     {
       "id": "open-games/3d-game-clients",
@@ -23194,6 +23271,13 @@
       "name": "Music Scrobblers",
       "path": "Self-Hosting > Music Scrobblers",
       "description": "Self-hosted music scrobblers that record listening history and provide statistics and insights."
+    },
+    {
+      "id": "self-hosting/network-diagrams",
+      "domain": "self-hosting",
+      "name": "Network Diagrams",
+      "path": "Self-Hosting > Network Diagrams",
+      "description": "Self-hosted tools for visually diagramming and documenting network topology, devices, ports, and connections."
     },
     {
       "id": "self-hosting/offline-knowledge-servers",
