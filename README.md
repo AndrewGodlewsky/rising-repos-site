@@ -229,10 +229,10 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 18 December 2026, without
-  `--noindex`, on `site-data/`, with #556, the root
-  is 199,332 bytes, the heaviest board day 205,645 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 415,258 bytes, History 97,253,
-  Baseline 141,359, Languages 65,434, Search 99,282, How it works 72,227,
+  `--noindex`, on `site-data/`, with #501, the root
+  is 199,339 bytes, the heaviest board day 205,652 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,253,
+  Baseline 141,359, Languages 65,434, Search 99,282, How it works 71,992,
   For agents 56,088, the README card builder 58,484, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 56,718 bytes,
@@ -240,11 +240,11 @@ What every page holds to, each checked by a test in `tests/`:
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 489,768 bytes, 60,232 under the limit. The size
+  hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 228,099
-  bytes, reads about 20,000 less than the test's, 247,840, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 228,106
+  bytes, reads about 20,000 less than the test's, 247,847, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -280,9 +280,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 18 December
-  2026, with #556, it came to 64,348 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 90,652 under the budget, and the real root
-  came to 65,889 bytes.
+  2026, with #501, it came to 64,354 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 90,646 under the budget, and the real root
+  came to 65,895 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -977,9 +977,12 @@ first cell, over that cell, in the axis's 11 px Rising Mono and `--text-3`,
 and only the newest board day stands under the strip, under its last cell.
 The labels are the build's words, `dates` in `history.json`, so a calendar
 day with no board moves none of them. A row holds ten cells from 375 px, and
-six below it: on a 390 px phone the strip is 276 px wide, so a label beside
-each row would leave a cell under 24 px, and below 375 px ten cells a row
-are under 24 px too, and at 320 px narrower than a rank of three figures.
+six below it. That was chosen when an opened row on a phone began under the
+name: a 390 px phone's strip was 276 px wide, so a label beside each row
+would have left a cell under 24 px, and below 375 px ten cells a row were
+under 24 px too, and at 320 px narrower than a rank of three figures. Since
+an opened row takes a phone's whole width (#501), the strip is 332 px wide
+at 390 px and 262 px at 320 px, and its rows are as they were.
 The script puts a label before each cell that can start a row of ten or of
 six, and the stylesheet draws those of the rows it lays out. The strip and
 its labels are hidden from a screen reader, which has the table above it.
@@ -1031,11 +1034,14 @@ it as a row opens, and the opened card takes the whole width of the grid, with
 its edge in the accent. What it opens fills the card's inside, as its line of
 figures does (#386), as an opened row's detail in the list runs from under the
 Repository column to the row's right edge since it dropped its cap of 960 px
-(#487): its facts keep their 280 px, and its candles take the rest. Its table of
-the boards it was on is laid out as in the list, at every width: the cards'
-rules reach the board's own headings, body, and rows, and not those of a table
-inside an opened card (#266). The cards before it keep their places, which can
-leave the end of the line above it empty, and those after it follow on below.
+(#487), and on a phone from the row's own left edge, under the rank (#501).
+From 768 px up its facts keep their 280 px, and its candles take the rest.
+Below 768 px what it opens has 12 px of room at each side, in the list and in a
+card. Its table of the boards it was on is laid out as in the list, at every
+width: the cards' rules reach the board's own headings, body, and rows, and not
+those of a table inside an opened card (#266). The cards before it keep their
+places, which can leave the end of the line above it empty, and those after it
+follow on below.
 The filters, the order, and the search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:
