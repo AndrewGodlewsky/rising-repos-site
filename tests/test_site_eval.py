@@ -401,8 +401,10 @@ class TheRequestsCounted(EvalTest):
         self.assertEqual(policy_issues(TAG), read_json(LIVE_ISSUES))
 
     def test_the_summary_names_each_request_left_out_and_says_why(self):
+        """The tag's row is there twice, as when a page loads one refused script twice: both rows are left out, and
+        the address is named once, in every run (AndrewGodlewsky/RisingRepos#177)."""
         other = "https://example.com/widget.js"
-        rows = [self.PAGE, unanswered(TAG), unanswered(other)]
+        rows = [self.PAGE, unanswered(TAG), unanswered(TAG), unanswered(other)]
         self.plan(phone=[report(rows=rows, issues=policy_issues(TAG, other))], desktop=[report()])
         outcome = self.evaluate()
         phone = self.section(outcome, "phone")
@@ -415,36 +417,24 @@ class TheRequestsCounted(EvalTest):
         )
         self.assertNotIn("Not counted", self.section(outcome, "desktop"))
 
-    def test_the_summary_says_in_which_runs_a_request_was_left_out(self):
+    def test_the_summary_says_in_which_runs_a_request_was_left_out_each_run_once(self):
+        """A run whose report holds the address twice, as when a page loads one refused script twice, is named once.
+        Named once for each row, two such runs and one more made five numbers, read as "in every run"
+        (AndrewGodlewsky/RisingRepos#177)."""
         refused, unread = live(issues=policy_issues(TAG)), live()
+        twice = report(rows=[self.PAGE, unanswered(TAG), unanswered(TAG)], issues=policy_issues(TAG))
         for runs, words in (
             ([unread, refused, unread, unread, unread], "in run 2"),
             ([refused, unread, refused, unread, unread], "in runs 1 and 3"),
             ([refused, refused, unread, refused, unread], "in runs 1, 2, and 4"),
+            ([twice, twice, refused, unread, unread], "in runs 1, 2, and 3"),
+            ([unread, twice, unread, twice, unread], "in runs 2 and 4"),
         ):
             with self.subTest(words):
                 self.calls.unlink(missing_ok=True)
                 self.plan(phone=runs, desktop=[report()])
                 outcome = self.evaluate()
                 self.assertIn(f"- `{TAG}`, {words}: {self.LEFT_OUT}.", self.section(outcome, "phone"))
-
-    def test_a_request_left_out_twice_in_a_run_gives_that_run_once_and_every_run_only_when_it_was_in_each(self):
-        """A page that loads one refused script twice has two rows for it in a run's report. Requests leaves out
-        both, and the summary gives the run once, so an address left out of three runs is not said to be left out of
-        every run (AndrewGodlewsky/RisingRepos#177)."""
-        twice = report(rows=[self.PAGE, unanswered(TAG), unanswered(TAG)], issues=policy_issues(TAG))
-        sent = report(rows=[self.PAGE], issues=policy_issues())
-        for runs, words in (
-            ([twice, twice, twice, sent, sent], "in runs 1, 2, and 3"),
-            ([sent, twice, sent, twice, sent], "in runs 2 and 4"),
-            ([twice] * 5, "in every run"),
-        ):
-            with self.subTest(words):
-                self.calls.unlink(missing_ok=True)
-                self.plan(phone=runs, desktop=[report()])
-                phone = self.section(self.evaluate(), "phone")
-                self.assertIn(f"- `{TAG}`, {words}: {self.LEFT_OUT}.", phone)
-                self.assertIn("| Requests | 1 | 1 to 1 |", phone)
 
     def test_a_script_that_was_sent_counts(self):
         self.assertEqual(self.requests([self.PAGE, answered("https://cdn.example.com/app.js", "Script")]), 2)
