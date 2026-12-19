@@ -29,6 +29,7 @@ from owner_tests.scenario import (
     heading,
     names,
     needs_made_up_boards,
+    offered_languages,
     open_row,
     rows,
     rows_that_open,
@@ -171,8 +172,12 @@ class WhatTheSitePromises(Scenario):
         self.assert_no_owner_made_a_link(page, newest)
         if scripts:
             languages = page.get_by_role("combobox", name="Language")
-            self.assertEqual(languages.get_by_role("option").all_inner_texts().count(made_up.MARKUP_LANGUAGE), 1)
-            languages.select_option(label=made_up.MARKUP_LANGUAGE)
+            # A language is chosen by its option's value, which is its bare name, and the option's words give that
+            # name, as written, and then its count of the whole board (#457).
+            offered = offered_languages(languages)
+            self.assertEqual([language for language, _, _ in offered].count(made_up.MARKUP_LANGUAGE), 1)
+            self.assertIn((made_up.MARKUP_LANGUAGE, made_up.MARKUP_LANGUAGE, 1), offered)
+            languages.select_option(value=made_up.MARKUP_LANGUAGE)
             expect(rows(page)).to_have_count(1)
             self.assertEqual(column(page, "Description"), [made_up.MARKUP])
             open_row(rows(page).first)

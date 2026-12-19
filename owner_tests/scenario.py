@@ -248,3 +248,24 @@ class Scenario(unittest.TestCase):
             places.append(address_of(before))
         places.append(f"{self.site.address}/no-page-is-at-this-address/")
         return list(dict.fromkeys(places))
+
+
+COUNTED = re.compile(r"(?P<name>.+) \((?P<count>\d+)\)")
+"""The words of an option of a board's Language menu: a name, and after it, in brackets, its count of the whole board,
+as "Python (79)" (#457)."""
+
+
+def offered_languages(menu: Locator) -> list[tuple[str, str, int | None]]:
+    """Each language a board's Language menu offers, in its order: the option's value, by which a choice is made and
+    which is the language's bare name, and the name and the count that its words give, or its words whole and no count
+    where they give none. The first option, every language, and "No language named", whose value is "none", choose no
+    one language, and are left out (#457)."""
+    options = menu.get_by_role("option")
+    values = options.evaluate_all("options => options.map(option => option.value)")
+    offered = []
+    for value, words in zip(values, options.all_inner_texts(), strict=True):
+        if value not in ("", "none"):
+            counted = COUNTED.fullmatch(words.strip())
+            name, count = (counted["name"], int(counted["count"])) if counted else (words, None)
+            offered.append((value, name, count))
+    return offered

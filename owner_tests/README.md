@@ -626,3 +626,19 @@ Sentence 60 came with #491, and reads a live site as it reads the made-up one.
 
 Sentence 61 came with #495, and reads only a live site, or one built from
 `site-data/`.
+
+### No language named (`test_no_language_named.py`)
+
+62. On the newest board, when it lists repositories that GitHub named no
+    language for, the Language menu offers "No language named" last, with
+    its count, and choosing it leaves only those repositories, as many as it
+    says, each giving no language once opened.
+    `test_choosing_no_language_named_shows_only_the_repositories_with_no_language_as_many_as_it_says`
+
+    It does not claim the counts of the other options, the name the closed
+    menu shows, the address's `lang=none`, a board with no such repository,
+    or the line that says nothing matches, which the agents' tests hold.
+
+Sentence 62 came with #457, and reads a live site as it reads the made-up
+one. On a day whose newest board names a language for every repository, it
+is skipped.

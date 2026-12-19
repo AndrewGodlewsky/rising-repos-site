@@ -5,7 +5,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import Scenario, boards_it_was_on, heading, names, number, rows
+from owner_tests.scenario import Scenario, boards_it_was_on, heading, names, number, offered_languages, rows
 
 
 class TheLanguages(Scenario):
@@ -30,12 +30,15 @@ class TheLanguages(Scenario):
         self.visit(page)
         languages = page.get_by_role("combobox", name="Language")
         self.given(languages.count(), "the newest board lists no repository, so it offers no Language filter")
-        offered = languages.get_by_role("option").all_inner_texts()[1:]
+        # A language is chosen by its option's value, which is its bare name, and the option's words give that name
+        # and then its count of the whole board, which is the count Languages gives (#457).
+        offered = {language: (name, given) for language, name, given in offered_languages(languages)}
         for language, count in counted.items():
             with self.subTest(language):
                 self.assertEqual(language in offered, count > 0)
                 if count:
-                    languages.select_option(label=language)
+                    self.assertEqual(offered[language], (language, count))
+                    languages.select_option(value=language)
                     expect(rows(page)).to_have_count(count)
 
     def test_following_a_language_or_the_repository_leading_it_opens_the_newest_board_on_it(self):

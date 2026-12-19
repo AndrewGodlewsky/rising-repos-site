@@ -17,6 +17,7 @@ from owner_tests.scenario import (
     names,
     new_names,
     number,
+    offered_languages,
     open_rows,
     opener,
     rows,
@@ -108,15 +109,19 @@ class TheFilterAndAnOpenedRow(Scenario):
         offers, choosing it leaves at least one row, and every row left gives that language."""
         page = self.board_page()
         languages = page.get_by_role("combobox", name="Language")
-        offered = languages.get_by_role("option").all_inner_texts()[1:]
+        # A language is chosen by its option's value, which is its bare name, and the option's words give that name
+        # and then its count of the whole board (#457). "No language named" is no language: sentence 62 holds it.
+        offered = offered_languages(languages)
         self.given(offered, "the newest board offers no language")
         everything = len(names(page))
         seen = 0
-        for language in offered:
+        for language, name, count in offered:
             with self.subTest(language):
-                languages.select_option(label=language)
+                self.assertEqual(name, language)
+                languages.select_option(value=language)
                 left = rows(page).count()
                 self.assertGreater(left, 0)
+                self.assertEqual(count, left)
                 open_rows(rows(page))
                 # The facts of every row shown, in one reading: a row the filter hides gives none.
                 terms = board(page).get_by_role("term").all_inner_texts()
