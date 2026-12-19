@@ -124,12 +124,13 @@ each check, where its box and its way off sit."""
 
 LIT = """flow => ({
   lit: [...flow.querySelectorAll('[data-step].lit')].map(element => element.dataset.step),
+  links: [...flow.querySelectorAll('[data-to].lit')].map(element => element.dataset.to),
   stops: [...flow.querySelectorAll('[data-step].stop')].map(element => element.dataset.step),
   marked: [...flow.querySelectorAll('.stops')].filter(mark => mark.checkVisibility()).map(mark =>
     mark.closest('[data-step]').dataset.step),
 })"""
-"""Which boxes are lit, which is marked as where the chosen example stops, and on which box's way off the words
-"Stops here" are shown."""
+"""Which boxes are lit, the box each lit link leads to, which is marked as where the chosen example stops, and on
+which box's way off the words "Stops here" are shown."""
 
 FIGURES = """trace => {
   const ink = token => {
@@ -560,7 +561,9 @@ class TheExamples(unittest.TestCase):
             {each: "true" if each == name else "false" for each in EXAMPLES},
         )
         seen = self.page.locator(".flow").evaluate(LIT)
-        self.assertEqual(sorted(seen["lit"]), sorted(path_to(self.page, stop)))
+        path = path_to(self.page, stop)
+        self.assertEqual(sorted(seen["lit"]), sorted(path))
+        self.assertEqual(sorted(seen["links"]), sorted(path[1:]), "a link is lit off the path, or one on it is not")
         self.assertEqual(seen["stops"], [] if stop is None else [stop])
         self.assertEqual(seen["marked"], [] if stop is None else [stop])
         shown = self.page.locator(".trace").filter(visible=True)
