@@ -1,11 +1,14 @@
 {% extends "page.html" %}
 {# Languages (#310): how many repositories of each of the main languages were on each board of the last 30 days, as a
    line each, in the second ink, with its highest count, its count on the newest board, and its change from the board a
-   week before. The figures are counts of the boards' own rows, which languages.py makes and words (B1, P20). A board
-   that held a star band back, one that listed nothing, and a day with no board are gaps in a line, and tell no change,
-   so that a hold never reads as a fall (B3). The page is whole with scripts off: each line is drawn by the build, and
-   named in words for a screen reader (P13), by a hidden element and not an attribute or an SVG <title>, so that the
-   language, which its owner wrote, is text (P5) and the page keeps one <title>. It uses Baseline's table, with the line in a column of its own.
+   week before. The figures are counts of the boards' own rows, which languages.py makes and words (B1, P20). Under
+   each count on the newest board is the language's share of every row of it, and the change in a week is of that
+   share, in points, so that a larger or smaller board does not read as every language rising or falling (#442). A
+   board that held a star band back, one that listed nothing, and a day with no board are gaps in a line, and tell no
+   change, so that a hold never reads as a fall (B3), and the newest board gives no share when it is one of them.
+   The page is whole with scripts off: each line is drawn by the build, and named in words for a screen reader (P13),
+   by a hidden element and not an attribute or an SVG <title>, so that the language, which its owner wrote, is text
+   (P5) and the page keeps one <title>. It uses Baseline's table, with the line in a column of its own.
    A language the newest board lists leads to that board filtered to it, and its leader, its row that the file ranks
    first, to that board with the row opened (#375). The language's link is the whole row, which the stylesheet
    stretches it over, so that its count is no link of its own: a reader taps anywhere in the row, and a screen reader
@@ -14,7 +17,7 @@
    column's heading is not shown: the stylesheet shows one of the two, and a screen reader hears the one shown. #}
 {% macro leader(line) %}{% if line.leader %}{% set owner, _, name = line.leader[1].partition("/") %}<a href="{{ line.opens }}">#{{ line.leader[0] }} <span>{{ owner }}/</span>{{ name }}</a>{% else %}<span aria-hidden="true">—</span><span class="sr">None on the newest board</span>{% endif %}{% endmacro %}
 {% block title %}Rising Repos: languages of rising GitHub repositories{% endblock %}
-{% block description %}How many rising GitHub repositories of each language were on each daily board of the last {{ days }} days, with the newest board's count and its change in a week.{% endblock %}
+{% block description %}How many rising GitHub repositories of each language were on each daily board of the last {{ days }} days, with the newest board's count and share, and the change in each share in a week.{% endblock %}
 {% block strip %}
 <nav class="strip" aria-label="Board days">
 <div class="wrap">
@@ -35,10 +38,10 @@
 <section class="figures" aria-labelledby="languages-title">
 <h2 id="languages-title">{% if counted.lines|length == 1 %}The one language on these boards{% else %}The {{ counted.lines|length }} languages with the most repositories on these boards{% endif %}</h2>
 <table class="numbers langs" aria-labelledby="languages-title">
-<thead><tr><th scope="col">Language</th><th scope="col">Last {{ days }} days</th><th scope="col" class="n">Highest</th><th scope="col" class="n">Newest board</th><th scope="col" class="n">In a week</th><th scope="col" class="leader">Leading on the newest board</th></tr></thead>
+<thead><tr><th scope="col">Language</th><th scope="col">Last {{ days }} days</th><th scope="col" class="n">Highest</th><th scope="col" class="n">Newest board</th><th scope="col" class="n change">Share in a week, points</th><th scope="col" class="leader">Leading on the newest board</th></tr></thead>
 <tbody>
 {% for line in counted.lines %}
-<tr><th scope="row">{% if line.board %}<a href="{{ line.board }}" dir="auto">{{ line.language }}</a>{% else %}<bdi>{{ line.language }}</bdi>{% endif %}<p class="folded">Leading: {{ leader(line) }}</p></th><td class="line"><span hidden id="line-{{ loop.index }}">{{ line.words }}</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="line-{{ loop.index }}">{% if line.path %}<path d="{{ line.path }}"/>{% endif %}{% if line.alone %}<path class="alone" d="{{ line.alone }}"/>{% endif %}{% if line.last %}<path class="last" d="{{ line.last }}"/>{% endif %}</svg></td><td class="n num">{% if line.highest %}{{ line.highest[0]|thousands }}<span class="sr"> on {{ line.highest[1]|long_date }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr">None told</span>{% endif %}</td><td class="n num">{{ line.newest|thousands }}</td><td class="n num">{% if line.change %}{{ line.change }}<span class="sr"> from {{ line.since|thousands }} on {{ counted.week|long_date }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr">No change told</span>{% endif %}</td><td class="leader">{{ leader(line) }}</td></tr>
+<tr><th scope="row">{% if line.board %}<a href="{{ line.board }}" dir="auto">{{ line.language }}</a>{% else %}<bdi>{{ line.language }}</bdi>{% endif %}<p class="folded">Leading: {{ leader(line) }}</p></th><td class="line"><span hidden id="line-{{ loop.index }}">{{ line.words }}</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="line-{{ loop.index }}">{% if line.path %}<path d="{{ line.path }}"/>{% endif %}{% if line.alone %}<path class="alone" d="{{ line.alone }}"/>{% endif %}{% if line.last %}<path class="last" d="{{ line.last }}"/>{% endif %}</svg></td><td class="n num">{% if line.highest %}{{ line.highest[0]|thousands }}<span class="sr"> on {{ line.highest[1]|long_date }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr">None told</span>{% endif %}</td><td class="n num">{{ line.newest|thousands }}{% if line.share %} <span class="share">{{ line.share }}</span>{% endif %}</td><td class="n num">{% if line.change %}{{ line.change }}<span class="sr"> points from {{ line.since }} on {{ counted.week|long_date }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr">No change told</span>{% endif %}</td><td class="leader">{{ leader(line) }}</td></tr>
 {% endfor %}
 </tbody>
 </table>
@@ -46,7 +49,10 @@
 <p class="note">Each language opens the newest board filtered to it.</p>
 {% endif %}
 <p class="note">Each line runs from 0, at its foot, to the language's highest count, at its top. A day with no board, and a board that held a star band back or listed no repository, leave a gap.</p>
-<p class="note">{% if counted.untold %}{{ counted.untold }}{% else %}In a week is the newest board's count less the count on the board of {{ counted.week|in_month }}.{% endif %}</p>
+{% if counted.lines[0].share %}
+<p class="note">Under each count is the language's share of every repository on the newest board, those with no language that GitHub named among them.</p>
+{% endif %}
+<p class="note">{% if counted.untold %}{{ counted.untold }}{% else %}{{ counted.example }}{% endif %}</p>
 {% if counted.unnamed %}
 <p class="note">{{ counted.unnamed|repositories }} on the newest board had no language that GitHub named, and {{ "is" if counted.unnamed == 1 else "are" }} left out.</p>
 {% endif %}

@@ -108,7 +108,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
-| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count on the newest board, and its change from the board 7 days before (#310), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
+| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
@@ -367,7 +367,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--raised` | `#efeee8` | `#22241f` | A note above the rows, a control under the pointer, and a card's rank but the top three's |
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing, the key under an opened row's activity (#495): 7.21:1, 8.30:1 |
-| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), and the dates over each row of an opened row's strip of board days on a phone (#443): 5.22:1, 5.84:1 |
+| `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), the dates over each row of an opened row's strip of board days on a phone (#443), and a language's share under its count on Languages (#442): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
@@ -1353,9 +1353,13 @@ days it covers and says that a repository's language is the one GitHub named
 for it on that board day, then Baseline's table, 880 px at most, of the ten
 languages with the most repositories on the boards of those days, the most
 first. A row gives the language, at 500; its line; its highest count; its
-count on the newest board; its change from the board 7 days before, "+5",
-"−2", or "0", which a screen reader hears with the count and the board day it
-is measured from; and its leader, under "Leading on the newest board": the row
+count on the newest board, and under it the language's share of every row of
+that board, those with no language GitHub named among them, as "23.8%", in
+12 px on a 14 px line in `--text-3`, so that the two stand no taller than the
+line; the change in that share from the board 7 days before, under "Share in
+a week, points", to one place, "+1.3", "−4.9", or "0.0", which a screen reader
+hears with "points", the share it is measured from, and that board's day; and
+its leader, under "Leading on the newest board": the row
 of that language the newest board ranks highest, as "#6 owner/name" (#375).
 Where the newest board lists the language, its name is a link to `/?lang=` and
 the language percent-encoded, which the board's filter reads, and the leader a
@@ -1370,7 +1374,7 @@ a link under the pointer. A language the newest board does not list links
 nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
 as "None on the newest board". The leader is a column 19 em wide at the least,
-16 px from the change in a week, which wraps a long name. Below 768 px a sixth
+16 px from the change in share, which wraps a long name. Below 768 px a sixth
 column does not fit a 390 px phone, so the column is hidden, and the leader is
 a second line under the language's name, "Leading:" and its link, in 13 px in
 `--text-2`, with its owner in `--text-3` as Baseline's names have it on a
@@ -1395,13 +1399,25 @@ across one, so that a hold never reads as a fall (B3). Each line is an image
 named in words: the language, its count on the newest board, and its highest
 and lowest counts with the first board day of each (P13). Under the table,
 notes in the quiet aside's type say that each language opens the newest
-board filtered to it, when one does, what the scale and a gap are, which board
-a change is measured from or why none is told, and how many of the newest
-board's repositories had no language GitHub named, which are left out. When
-the newest board holds a band back, the note says that its counts leave out
-that band's repositories. In forced colours the line and its dots take the
-text's colour. Below 768 px a column's
-heading may take two lines, so that the table fits a 390 px phone.
+board filtered to it, when one does, what the scale and a gap are, what a
+share counts, the first language listed worked through as an example of a
+change in share, its counts and shares on both boards, or why no change is
+told, and how many of the newest board's repositories had no language GitHub
+named, which are left out of the list. When the newest board holds a band
+back, the note says that its counts leave out that band's repositories.
+
+A count's change in a week read a larger or a smaller board as every language
+rising or falling: on 19 December 2026 the board had 265 rows against 120 a
+week before, every language's count rose, and five of the ten had a smaller
+share (#442). So the change is of the share, in percentage points, as the
+owner chose, worked out exactly from the two boards' counts and rows and
+rounded once, half up. A held or empty newest board gives no share, since the
+share of every row of it is not known, and no example, so that a hold never
+reads as a fall (B3). The lines and the highest counts are still counts of
+repositories. In forced colours the line and its dots take the text's colour.
+Below 768 px a column's heading may take two lines, so that the table fits a
+390 px phone, and below 1100 px "Share in a week, points" takes two, so that
+the line is not squeezed to 81 px at 768.
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a

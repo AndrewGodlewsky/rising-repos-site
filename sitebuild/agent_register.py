@@ -16,6 +16,10 @@ LANGUAGE_COUNTS = (
     "none: its figures are counts of each board's rows by their language, which each row of the agent copy gives, so"
     " an agent counts them itself"
 )
+LANGUAGE_SHARES = (
+    "none: a language's share of a board is its count over the board's rows, both of which an agent counts itself from"
+    " the rows of the agent copy, each with its language"
+)
 
 REGISTER: dict[str, dict[str, str]] = {
     "column": {
@@ -50,7 +54,9 @@ REGISTER: dict[str, dict[str, str]] = {
         # Languages (#310), whose figures are counts of the rows of the boards of the last 30 days by their language.
         "Highest": LANGUAGE_COUNTS,
         "Newest board": LANGUAGE_COUNTS,
-        "In a week": LANGUAGE_COUNTS,
+        # The change in each language's share in a week, in points, which took the place of its count's (#442). The
+        # share itself stands under the count, in "Newest board".
+        "Share in a week, points": LANGUAGE_SHARES,
         # Its leader (#375): the newest board's agent copy lists its rows by rank, each with its language.
         "Leading on the newest board": (
             "none: it is the first row of that language in the newest board's agent copy, which lists its rows by rank"

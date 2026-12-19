@@ -24,7 +24,8 @@ class ALanguagesRow(Scenario):
             # On a phone the header holds the leader's link too, under the language's, which comes first.
             language = row.get_by_role("rowheader").get_by_role("link").first
             if language.count():
-                figure = row.get_by_role("cell").nth(counted).inner_text()
+                # The count is the cell's first figure, and the language's share of the board stands under it (#442).
+                figure = row.get_by_role("cell").nth(counted).inner_text().split()[0]
                 listed.append((language.inner_text().strip(), number(figure)))
         self.given(listed, "the newest board lists no language that Languages lists")
         for language, count in listed:
