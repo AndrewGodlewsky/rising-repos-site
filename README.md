@@ -770,7 +770,7 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser available. Both
+  refuses it. A failed preview offers a retry and keeps the full chooser available.
   Its link to the full chooser keeps Show rank's setting (#500). Both
   places use the latest name for the GitHub ID. A phone places the preview
   just after the summary. The pictures load only for opened rows, one design

@@ -214,15 +214,17 @@ class ArrivingByALink(BuildTest):
         cls.site = cls.enterClassContext(served(cls.built))
         cls.browser = cls.enterClassContext(chrome())
 
-    def open(self, address: str, width: int = 1440, scheme: str = "light"):
+    def open(self, address: str, width: int = 1440, scheme: str = "light", hold: bool = False):
         """The page at `address`, on a screen `width` pixels wide in the theme `scheme`, with each request for a
         card answered, 404 for `UNLISTED`, and noted, with what the page throws or writes to the console as an
-        error, and with a clipboard that keeps what is copied."""
+        error, and with a clipboard that keeps what is copied. With `hold`, each request waits in `page.held` for
+        the test to answer it."""
         page = self.browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.built))
         page.asked = []
+        page.held = []
         page.errors = []
         page.on("pageerror", lambda error: page.errors.append(str(error)))
         page.on(
@@ -236,7 +238,9 @@ class ArrivingByALink(BuildTest):
 
         def answer(route):
             page.asked.append(route.request.url.removeprefix(self.site))
-            if UNLISTED in route.request.url:
+            if hold:
+                page.held.append(route)
+            elif UNLISTED in route.request.url:
                 route.fulfill(status=404, body="Not found")
             else:
                 route.fulfill(content_type="image/svg+xml", body=IMAGE)
@@ -316,6 +320,23 @@ class ArrivingByALink(BuildTest):
         self.assertEqual(len(page.asked), 3)
         expect(page.locator("#choices")).to_be_hidden()
         expect(page.get_by_role("button", name="Copy Markdown")).to_be_hidden()
+
+    def test_a_link_naming_a_repository_no_board_lists_offers_no_markdown_before_its_reply_comes(self):
+        """The panel keeps the cards' room while the replies are on their way, and offers nothing in it (#500)."""
+        page = self.open(f"/readme-card/?repo={UNLISTED}", hold=True)
+        status = page.locator("#card-status")
+        expect(status).to_have_text(f"Loading cards for {UNLISTED}…")
+        expect(page.locator("#choices")).to_be_visible()
+        page.locator("input[name=design][value=plain]").click(force=True)
+        for kind in ("markdown", "image", "chooser"):
+            page.locator(f"[data-copy={kind}]").click(force=True)
+        self.assertEqual(page.get_by_label("Paste this Markdown into your README").input_value(), "")
+        self.assertIsNone(page.evaluate("window.copied"))
+        for route in page.held:
+            route.fulfill(status=404, body="Not found")
+        expect(status).to_have_text("No board lists that repository. Check its current GitHub name.")
+        expect(page.locator("#choices")).to_be_hidden()
+        self.assertIsNone(page.evaluate("window.copied"))
 
     def test_a_link_whose_repo_is_not_a_name_requests_nothing_and_asks_for_one(self):
         for value in ("../escape", "owner/..", "https://example.com/owner/name"):

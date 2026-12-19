@@ -59,7 +59,8 @@
       var design = designs[index];
       current.textContent = design + " ";
       current.appendChild(make("span", "", (index + 1) + " / " + designs.length));
-      var links = cardLinks(table.dataset.site, repo, design.toLowerCase(), rank.checked ? "show" : "hide");
+      var links = cardLinks(table.dataset.site, repo, design.toLowerCase(), rank.checked ? "show" : "hide",
+        table.dataset.chooser);
       chooser.href = links.chooser;
       copy.hidden = true;
       manual.hidden = img.hidden = true;

@@ -22,7 +22,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 {% include "js/card-tools.js" %}
   function links(style) {
-    var result = cardLinks(site, repo, style || form.elements.design.value, form.elements.rank.value);
+    var result = cardLinks(site, repo, style || form.elements.design.value, form.elements.rank.value,
+      form.dataset.path);
     result.chooser = site + result.chooser;
     return result;
   }
@@ -50,8 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     var current = revision;
     status.textContent = "Loading cards for " + repo + "\u2026";
-    {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11). #}
+    {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11).
+       Until the service has answered, nothing in it can be chosen or copied, so that no Markdown is offered for a
+       repository no board lists (#500). #}
     choices.hidden = !arriving;
+    choices.inert = true;
     try {
       var pictures = await Promise.all(designs.map(function (design) {
         return cardPicture(links(design.value).path);
@@ -60,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (current !== revision) return;
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
-      choices.hidden = false;
+      choices.hidden = choices.inert = false;
       status.textContent = "Cards for " + repo + ". " + pictures[0].title;
     } catch (error) {
       if (current !== revision) return;
