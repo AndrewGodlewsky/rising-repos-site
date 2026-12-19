@@ -2,10 +2,17 @@
 
 The board's Language filter shows one board's rows of a language, and could not say whether a language was having a
 moment. This page counts each board's rows by the language its file gives, as GitHub named it on that board day, and
-draws each of the main languages as a line across the days, with its count on the newest board and its change from
-the board a week before. Every figure is a count of the boards' own rows, as a month's page counts its languages
-(#320), and the order is by that count, then by name: the site makes no rank (B1). A language is owner-written, and
-the template shows it as text (P5).
+draws each of the main languages as a line across the days, with its count and its share on the newest board and the
+change in its share from the board a week before. Every figure is a count of the boards' own rows, as a month's page
+counts its languages (#320), or a share worked out from two such counts, and the order is by the count, then by name:
+the site makes no rank (B1). A language is owner-written, and the template shows it as text (P5).
+
+A count's change in a week read a larger or a smaller board as every language rising or falling: on 19 December 2026
+every language counted more than a week before, on a board of 265 rows against 120, though five of the ten had a
+smaller share of it (#442). So under each count on the newest board stands the language's share of every row of that
+board, those with no language that GitHub named among them, as the owner chose, and the change in a week is of that
+share, in percentage points. Each share is worked out exactly from the two counts, and the change from the two exact
+shares, so that it is rounded once, half up, to the one place each is given to.
 
 A board that held a star band back lists only the rows of the bands it kept, and an empty one lists none, so a count on
 either set against a whole board's would read the hold as a fall, which B3 asks a page never to do. So such a board,
@@ -19,10 +26,11 @@ leads nowhere, since the board's filter does not offer it, and its address would
 """
 
 from datetime import date, timedelta
+from fractions import Fraction
 from typing import NamedTuple
 from urllib.parse import quote
 
-from sitebuild.formatting import figure, holds, long_date, signed
+from sitebuild.formatting import fixed, holds, long_date, signed
 from sitebuild.history import comparable
 from sitebuild.paths import BOARD, address
 
@@ -35,20 +43,21 @@ WEEK = 7
 
 
 class Line(NamedTuple):
-    """One language over the page's days: its name, its count on the newest board, its highest and lowest counts on a
-    board that ranked every band, each with the first board day it had it, its change since the board a week before,
-    when one is told, with the count it is measured from, its drawing as two paths, its runs of boards on days one
-    after another and its boards alone between two gaps, with the newest board's point, the drawing in words, for
-    a screen reader (P13), and, when the newest board lists the language, the address of that board filtered to it,
-    and its leader there: the rank and the name of the language's first row, with the address that opens that row
-    (#375)."""
+    """One language over the page's days: its name, its count on the newest board and its share of that board's rows,
+    when it ranked every band, its highest and lowest counts on a board that ranked every band, each with the first
+    board day it had it, its change in share since the board a week before, in points, when one is told, with the
+    share it is measured from (#442), its drawing as two paths, its runs of boards on days one after another and its
+    boards alone between two gaps, with the newest board's point, the drawing in words, for a screen reader (P13),
+    and, when the newest board lists the language, the address of that board filtered to it, and its leader there:
+    the rank and the name of the language's first row, with the address that opens that row (#375)."""
 
     language: str
     newest: int
+    share: str | None
     highest: tuple[int, str] | None
     lowest: tuple[int, str] | None
     change: str | None
-    since: int | None
+    since: str | None
     path: str
     alone: str
     last: str
@@ -60,7 +69,8 @@ class Line(NamedTuple):
 
 class Languages(NamedTuple):
     """The page: its first day and the newest board day, the languages it lists, how many of the newest board's rows
-    had no language, the board day a change is measured from, and why no change is told, when none is."""
+    had no language, the board day a change is measured from, why no change is told, when none is, and, when one is,
+    the first language listed worked through as an example of a change in share (#442)."""
 
     first: str
     newest: str
@@ -68,6 +78,7 @@ class Languages(NamedTuple):
     unnamed: int
     week: str
     untold: str | None
+    example: str | None
 
 
 def _day(day: str, days: int) -> str:
@@ -92,6 +103,17 @@ def filtered(language: str, opened: str | None = None) -> str:
     if opened:
         query += "&open=" + quote(opened, safe="/")
     return f"{address(BOARD)}?{query}"
+
+
+def share(count: int, rows: int) -> Fraction:
+    """A language's share of a board, in percent: its `count` of the board's `rows`, every row of the board, those with
+    no language that GitHub named among them (#442)."""
+    return Fraction(count * 100, rows)
+
+
+def percent(part: Fraction) -> str:
+    """A share as the page writes it, to one place: '26.9%'."""
+    return fixed(part, 1) + "%"
 
 
 def in_month(day: str) -> str:
@@ -155,7 +177,11 @@ def languages(boards: list[dict]) -> Languages:
         alone = "".join(run + "h0" for run in runs if "L" not in run)
         today = counts[newest["board_day"]].get(language, 0)
         last = f"M{_point(DAYS - 1, today, top)}h0" if comparable(newest) else ""
+        # A held board leaves whole bands off and an empty one lists nothing, so the share of every row of either is
+        # not known, and none is given (B3). A change is told only when both boards ranked every band.
+        now = share(today, len(newest["rows"])) if comparable(newest) else None
         since = None if untold else counts[week].get(language, 0)
+        then = None if since is None else share(since, len(measured["rows"]))
         told = f"{language} on the boards of the last {DAYS} days: {today:,} on the newest, "
         if highest and lowest:
             told += f"at most {highest[1]:,} on {long_date(highest[0])}, "
@@ -169,10 +195,11 @@ def languages(boards: list[dict]) -> Languages:
             Line(
                 language,
                 today,
+                None if now is None else percent(now),
                 highest and (highest[1], highest[0]),
                 lowest and (lowest[1], lowest[0]),
-                None if since is None else signed(figure(today - since, 0)),
-                since,
+                None if then is None else signed(fixed(now - then, 1)),
+                None if then is None else percent(then),
                 path,
                 alone,
                 last,
@@ -183,4 +210,21 @@ def languages(boards: list[dict]) -> Languages:
             )
         )
     unnamed = sum(1 for row in newest["rows"] if not row.get("language"))
-    return Languages(first, newest["board_day"], lines, unnamed, week, untold)
+    return Languages(
+        first, newest["board_day"], lines, unnamed, week, untold, _example(newest, measured, lines, counts)
+    )
+
+
+def _example(newest: dict, measured: dict | None, lines: list[Line], counts: dict[str, dict[str, int]]) -> str | None:
+    """The note's worked example of a change in share, in words, from the first language listed, or None when no
+    change is told (#442). The language is its owner's to word, and the template shows the sentence as text (P5)."""
+    if not lines or lines[0].change is None or measured is None:
+        return None
+    line, day = lines[0], measured["board_day"]
+    since = counts[day].get(line.language, 0)
+    return (
+        f"Share in a week is the newest board's share less the share on the board of {in_month(day)}, in percentage"
+        f" points, worked out before either is rounded: {line.language} had {line.newest:,} of the newest board's"
+        f" {len(newest['rows']):,} repositories, {line.share}, and {since:,} of the {len(measured['rows']):,} of"
+        f" {in_month(day)}, {line.since}, so its share changed by {line.change} points."
+    )

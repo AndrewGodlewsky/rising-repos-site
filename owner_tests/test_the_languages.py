@@ -24,7 +24,8 @@ class TheLanguages(Scenario):
         counted = {}
         for row in table.get_by_role("row").all()[1:]:
             cells = row.get_by_role("cell").all_inner_texts()
-            counted[row.get_by_role("rowheader").inner_text().strip()] = number(cells[at])
+            # The count is the cell's first figure, and the language's share of the board stands under it (#442).
+            counted[row.get_by_role("rowheader").inner_text().strip()] = number(cells[at].split()[0])
         self.given(counted, "Languages lists no language, since no board of its days gave one")
         self.visit(page)
         languages = page.get_by_role("combobox", name="Language")
@@ -54,7 +55,9 @@ class TheLanguages(Scenario):
             if language.count():
                 cells = row.get_by_role("cell")
                 leader = cells.nth(leading).get_by_role("link").inner_text().strip()
-                led.append((language.inner_text().strip(), number(cells.nth(counted).inner_text()), leader))
+                # The count is the cell's first figure, and the language's share of the board stands under it (#442).
+                figure = cells.nth(counted).inner_text().split()[0]
+                led.append((language.inner_text().strip(), number(figure), leader))
         self.given(led, "the newest board lists no language that Languages lists")
         for language, count, leader in led:
             with self.subTest(language):

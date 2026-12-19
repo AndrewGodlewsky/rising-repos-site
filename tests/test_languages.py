@@ -86,8 +86,8 @@ class LanguagesTest(BuildTest):
         return found
 
     def shown(self, page) -> list[tuple[str, str]]:
-        """Each row's language and its count on the newest board, in order."""
-        return [(named(line["Language"]), line["Newest board"].text()) for line in self.lines(page)]
+        """Each row's language and its count on the newest board, in order, without the share under the count."""
+        return [(named(line["Language"]), counted(line["Newest board"])) for line in self.lines(page)]
 
     def note(self, page) -> str:
         """What the page says round its table, in its opening and its notes."""
@@ -107,6 +107,18 @@ def seen(element) -> str:
         elif "sr" not in child.classes():
             parts.append(seen(child))
     return " ".join("".join(parts).split())
+
+
+def counted(cell) -> str:
+    """The count a cell of "Newest board" gives: its own text, without the share that stands under it (#442)."""
+    return " ".join("".join(child for child in cell.children if isinstance(child, str)).split())
+
+
+def board(rows: int, **languages: int) -> list[str | None]:
+    """A board's rows, by their language: as many of each language as `languages` gives, and then rows with no
+    language that GitHub named, to `rows` in all."""
+    listed = [language for language, count in languages.items() for _ in range(count)]
+    return listed + [None] * (rows - len(listed))
 
 
 def named(cell) -> str:
@@ -228,7 +240,7 @@ class TheLinks(LanguagesTest):
     def test_a_language_with_no_row_on_the_newest_board_shows_a_dash_and_links_nowhere(self):
         self.write_boards(LED)
         (java,) = [line for line in self.lines(self.languages()) if named(line["Language"]) == "Java"]
-        self.assertEqual([named(java["Language"]), java["Newest board"].text()], ["Java", "0"])
+        self.assertEqual([named(java["Language"]), counted(java["Newest board"])], ["Java", "0"])
         self.assertEqual([a for cell in java.values() for a in cell.all("a")], [])
         leader = java["Leading on the newest board"]
         self.assertEqual((seen(leader), leader.heard()), ("—", "None on the newest board"))
@@ -244,30 +256,70 @@ class TheLinks(LanguagesTest):
         self.assertNotIn(said, self.note(page))
 
 
+CHANGE = "Share in a week, points"
+"""The heading of the column that gives each language's change in share since the board a week before (#442)."""
+
+
 class TheChange(LanguagesTest):
     def change(self, page) -> list[tuple[str, str, str]]:
         """Each row's language, the change it shows in a week, and what a screen reader hears of it."""
-        return [
-            (named(line["Language"]), seen(line["In a week"]), line["In a week"].heard()) for line in self.lines(page)
-        ]
+        return [(named(line["Language"]), seen(line[CHANGE]), line[CHANGE].heard()) for line in self.lines(page)]
 
-    def test_the_change_is_the_newest_count_less_the_count_7_days_before_signed_as_the_site_signs(self):
-        """Python rose from 1 to 3, Go fell from 3 to 1, and Rust stayed at 1. The board of the day after the week
-        before, with 9 of Python, is not the one measured from."""
-        newest = ["Python", "Python", "Python", "Go", "Rust"]
-        week_before = ["Python", "Go", "Go", "Go", "Rust"]
-        self.write_boards({**week(newest, week_before), before(6): ["Python"] * 9})
-        page = self.languages()
+    def changes(self, boards: dict) -> dict[str, str]:
+        """Each language's change in a week, as a reader sees it, on a build of `boards`."""
+        shutil.rmtree(self.out, ignore_errors=True)
+        self.write_boards(boards)
+        return {language: shown for language, shown, _ in self.change(self.languages())}
+
+    def test_the_change_is_the_newest_share_less_the_share_7_days_before_in_points_to_one_decimal(self):
+        """#442: a share is a language's rows over every row of its board, and the change is the newest share less
+        the share 7 days before, in percentage points, rounded half up to one place only once worked out. On a board
+        of 200 against one of 400: Python 50 against 80 is 25% against 20%, +5.0; Go 2 against 32 is 1% against 8%,
+        −7.0; Rust 40 against 80 is 20% both times, 0.0; Java 1 against 1 is 0.5% against 0.25%, +0.25, which rounds
+        half up to +0.3; and C 0 against 1, −0.25, to −0.3. On a board of 234 against one of 301, Swift 7 against 9
+        is +0.0014, and Kotlin 10 against 13 is −0.045: each rounds to 0, which takes no sign. The board of the day
+        after the week before, with 9 of Python, is not the one measured from."""
+        newest = board(200, Python=50, Go=2, Rust=40, Java=1)
+        week_before = board(400, Python=80, Go=32, Rust=80, Java=1, C=1)
+        cases = {
+            "200 against 400": (
+                {**week(newest, week_before), before(6): ["Python"] * 9},
+                {"Python": "+5.0", "Go": f"{MINUS}7.0", "Rust": "0.0", "Java": "+0.3", "C": f"{MINUS}0.3"},
+            ),
+            "234 against 301": (
+                week(board(234, Swift=7, Kotlin=10), board(301, Swift=9, Kotlin=13)),
+                {"Swift": "0.0", "Kotlin": "0.0"},
+            ),
+        }
+        for case, (boards, expected) in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.changes(boards), expected)
+
+    def test_a_language_whose_count_fell_on_a_smaller_board_while_its_share_rose_gains_points(self):
+        """The issue's own figures, which the boards no longer give, since RisingRepos published them again:
+        TypeScript from 50 of 301 to 49 of 234 is +4.3 points, Python from 80 of 301 to 63 of 234 +0.3, and Rust from
+        26 of 247 to 16 of 120 +2.8."""
+        cases = {
+            "301 to 234": (
+                week(board(234, TypeScript=49, Python=63), board(301, TypeScript=50, Python=80)),
+                {"TypeScript": "+4.3", "Python": "+0.3"},
+            ),
+            "247 to 120": (week(board(120, Rust=16), board(247, Rust=26)), {"Rust": "+2.8"}),
+        }
+        for case, (boards, expected) in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.changes(boards), expected)
+
+    def test_a_screen_reader_hears_the_change_in_points_with_the_earlier_share_and_its_day(self):
+        """#442: TypeScript's 50 of 301 on 23 November is 16.6%, and its 49 of 234 on the newest board +4.3 points on
+        it; Go's 3 of 301 is 1.0%, and its 0 of 234 −1.0 points on it."""
+        self.write_boards(week(board(234, TypeScript=49), board(301, TypeScript=50, Go=3)))
         self.assertEqual(
-            self.change(page),
+            self.change(self.languages()),
             [
-                ("Python", "+2", "+2 from 1 on 23 November 2026"),
-                ("Go", f"{MINUS}2", f"{MINUS}2 from 3 on 23 November 2026"),
-                ("Rust", "0", "0 from 1 on 23 November 2026"),
+                ("TypeScript", "+4.3", "+4.3 points from 16.6% on 23 November 2026"),
+                ("Go", f"{MINUS}1.0", f"{MINUS}1.0 points from 1.0% on 23 November 2026"),
             ],
-        )
-        self.assertIn(
-            "In a week is the newest board's count less the count on the board of 23 November.", self.note(page)
         )
 
     def test_with_no_whole_board_7_days_before_or_on_the_newest_no_change_is_told_and_it_says_why(self):
@@ -300,6 +352,56 @@ class TheChange(LanguagesTest):
                 page = self.languages()
                 self.assertIn(said, self.note(page))
                 self.assertEqual(self.change(page), [("Python", "—", "No change told"), ("Go", "—", "No change told")])
+
+
+SHARES = (
+    "Under each count is the language's share of every repository on the newest board, those with no language that"
+    " GitHub named among them."
+)
+"""What the note says of the share under each count (#442)."""
+
+
+class TheShare(LanguagesTest):
+    def test_under_each_newest_count_is_its_share_of_every_row_of_the_board_to_one_decimal(self):
+        """#442: of the newest board's 234 rows, 63 are Python's, 26.923%, 49 TypeScript's, 20.940%, and 122 have no
+        language, and are counted among the 234. Go, on the board before alone, has 0 of them, 0.0%."""
+        self.write_boards({NEWEST: board(234, Python=63, TypeScript=49), before(1): ["Go"]})
+        page = self.languages()
+        self.assertEqual(
+            [(named(line["Language"]), seen(line["Newest board"])) for line in self.lines(page)],
+            [("Python", "63 26.9%"), ("TypeScript", "49 20.9%"), ("Go", "0 0.0%")],
+        )
+
+    def test_the_note_says_a_share_counts_every_row_and_works_the_first_language_through(self):
+        """#442: Python is listed first, with the most rows on the boards of the 30 days. It has 63 of the newest
+        board's 234 rows, 26.9%, and 80 of the 301 of 23 November, 26.6%: +0.345 points, +0.3. TypeScript, listed
+        second, from 50 of 301 to 49 of 234, is not the example."""
+        self.write_boards(week(board(234, Python=63, TypeScript=49), board(301, Python=80, TypeScript=50)))
+        note = self.note(self.languages())
+        self.assertIn(SHARES, note)
+        self.assertIn(
+            "Share in a week is the newest board's share less the share on the board of 23 November, in percentage"
+            " points, worked out before either is rounded: Python had 63 of the newest board's 234 repositories,"
+            " 26.9%, and 80 of the 301 of 23 November, 26.6%, so its share changed by +0.3 points.",
+            note,
+        )
+
+    def test_a_newest_board_that_is_held_or_empty_gives_no_share_and_no_example(self):
+        """B3 and #442: a held board leaves whole star bands off, and an empty one lists nothing, so the share of
+        every row of either is not known. Under each count there is no share, and the note names none."""
+        other = board(10, Python=4, Go=2)
+        cases = {"held": {**HELD, "rows": ["Python", "Python", "Go"]}, "empty": EMPTY}
+        for case, newest in cases.items():
+            with self.subTest(case):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.write_boards(week(newest, other))
+                page = self.languages()
+                self.assertEqual(
+                    [seen(line["Newest board"]) for line in self.lines(page)],
+                    [counted(line["Newest board"]) for line in self.lines(page)],
+                )
+                self.assertNotIn("%", self.table(page).text())
+                self.assertNotIn("share", self.note(page))
 
 
 POINT = re.compile(r"([ML])(-?[\d.]+) (-?[\d.]+)")
@@ -406,23 +508,26 @@ these days (#428)."""
 
 class TheBoardsOfNovember(LanguagesTest):
     def test_built_to_28_november_it_gives_the_counts_and_changes_since_21_november(self):
-        """The issue's counts, from the boards of 21 and 28 November 2026 as `NOVEMBER` holds them: Python 75 and then
-        80, TypeScript 38 and 50, Rust 21 and 27, JavaScript 24 and 22, and Go 10 and 15. The build is given those
-        boards and the six between them, so that 28 November is the newest."""
+        """The counts #310 gave, from the boards of 21 and 28 November 2026 as `NOVEMBER` holds them: Python 75 and
+        then 80, TypeScript 38 and 50, Rust 21 and 27, JavaScript 24 and 22, and Go 10 and 15. The board of 21
+        November has 264 rows and that of 28 November 301, so each change in share (#442) is in points: Python from
+        28.409% to 26.578%, −1.8, TypeScript from 14.394% to 16.611%, +2.2, Rust from 7.955% to 8.970%, +1.0,
+        JavaScript from 9.091% to 7.309%, −1.8, and Go from 3.788% to 4.983%, +1.2. The build is given those boards
+        and the six between them, so that 28 November is the newest."""
         days = [before(back, "2026-11-28") for back in range(8)]
         self.write_boards({day: NOVEMBER["languages"][day] for day in days})
         page = self.languages()
         shown = {
-            named(line["Language"]): (line["Newest board"].text(), seen(line["In a week"])) for line in self.lines(page)
+            named(line["Language"]): (counted(line["Newest board"]), seen(line[CHANGE])) for line in self.lines(page)
         }
         self.assertEqual(
             {language: shown[language] for language in ("Python", "TypeScript", "Rust", "JavaScript", "Go")},
             {
-                "Python": ("80", "+5"),
-                "TypeScript": ("50", "+12"),
-                "Rust": ("27", "+6"),
-                "JavaScript": ("22", f"{MINUS}2"),
-                "Go": ("15", "+5"),
+                "Python": ("80", f"{MINUS}1.8"),
+                "TypeScript": ("50", "+2.2"),
+                "Rust": ("27", "+1.0"),
+                "JavaScript": ("22", f"{MINUS}1.8"),
+                "Go": ("15", "+1.2"),
             },
         )
 

@@ -3,6 +3,7 @@ reason is worded by the formula that ranked its board, in sitebuild/formula_2.py
 
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from functools import cache
 from types import ModuleType
 
@@ -242,6 +243,17 @@ def figure(value: float, places: int) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+def fixed(value: Fraction, places: int) -> str:
+    """A number worked out exactly, as a share of a board's rows is, to exactly `places` decimal places, a half rounded
+    up, with thousands parted by commas and the true minus below 0: 4329/1000 to one place as '4.3', 5 as '5.0', and
+    -1/4 as '−0.3'. Its zeros at the end are kept, where `figure` drops them, since a share and its change are each
+    given to one place, and '5' beside '4.3' would read as a figure of another kind (#442). The sign is the rounded
+    figure's, so -1/25 to one place is '0.0'."""
+    exact = Decimal(value.numerator) / Decimal(value.denominator)
+    number = exact.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return f"{abs(number) if number == 0 else number:,}".replace("-", MINUS)
+
+
 def times(score: float) -> str:
     """A score as a multiple of a usual pace, without a cap: to one decimal place under 10, and a whole number from
     10, which needs no decimal to read. 8.63 as '8.6', 4.0 as '4', 9.96 as '10', and 1285.9 as '1,286'. Its places go
@@ -250,9 +262,10 @@ def times(score: float) -> str:
 
 
 def signed(written: str) -> str:
-    """A gain as the site writes it, from the figure `figure` or `times` wrote: a plus before a figure above 0, and a
-    loss and 0 as the figure is, with its true minus or bare. A gain that rounds to 0 is '0', never '+0'."""
-    return written if written == "0" or written.startswith(MINUS) else "+" + written
+    """A gain as the site writes it, from the figure `figure`, `times`, or `fixed` wrote: a plus before a figure above
+    0, and a loss and 0 as the figure is, with its true minus or bare. A gain that rounds to 0 is '0', or '0.0' to one
+    fixed place, never '+0' (#442)."""
+    return written if not written.strip("0.") or written.startswith(MINUS) else "+" + written
 
 
 def gain_class(number: float | None) -> str:
