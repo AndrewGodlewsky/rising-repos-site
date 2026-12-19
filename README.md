@@ -229,22 +229,22 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #475, the root
-  is 199,028 bytes, the heaviest board day 205,765 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #495, the root
+  is 201,037 bytes, the heaviest board day 207,774 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,513,
   Baseline 140,015, Languages 65,416, Search 99,740, How it works 71,992,
   For agents 56,088, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 56,802 bytes,
-  and the largest `history.json`, the board of 16 December 2026's, 1,162,920.
+  (#320), and the not-found page 50,474. The root's script is 58,116 bytes,
+  and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 228,212
-  bytes, reads about 20,000 less than the test's, 247,953, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 230,221
+  bytes, reads about 20,000 less than the test's, 249,962, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -280,9 +280,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 19 December
-  2026, with #475, it came to 64,389 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 90,611 under the budget, and the real root
-  came to 65,667 bytes.
+  2026, with #495, it came to 64,818 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 90,182 under the budget, and the real root
+  came to 66,087 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
