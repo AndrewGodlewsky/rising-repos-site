@@ -228,14 +228,14 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 18 December 2026, without
-  `--noindex`, on `site-data/`, with #501, the root
-  is 199,339 bytes, the heaviest board day 205,652 bytes, the heaviest
+  2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
+  `--noindex`, on `site-data/`, with #500, the root
+  is 199,411 bytes, the heaviest board day 205,724 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,253,
   Baseline 141,359, Languages 65,434, Search 99,282, How it works 71,992,
-  For agents 56,088, the README card builder 58,484, the heaviest month's
+  For agents 56,088, the README card builder 58,730, the heaviest month's
   page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 56,718 bytes,
+  (#320), and the not-found page 50,474. The root's script is 56,790 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,162,920.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -243,8 +243,8 @@ What every page holds to, each checked by a test in `tests/`:
   hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 228,106
-  bytes, reads about 20,000 less than the test's, 247,847, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 228,171
+  bytes, reads about 20,000 less than the test's, 247,912, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -279,10 +279,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 18 December
-  2026, with #501, it came to 64,354 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 90,646 under the budget, and the real root
-  came to 65,895 bytes.
+  zlib that packed them, so a change measures it there (#120). On 19 December
+  2026, with #500, it came to 64,381 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 90,619 under the budget, and the real root
+  came to 65,921 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -424,9 +424,9 @@ away until the next press. The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
-three copy buttons sit one above the next. Each has a short explanation beside it, or below it on a
-phone, which stays in view after a copy (#333). With scripts off the page
-gives the Markdown to edit by hand.
+three copy buttons sit one above the next. Each has a short explanation
+beside it, or below it on a phone, which stays in view after a copy (#333).
+With scripts off the page gives the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
