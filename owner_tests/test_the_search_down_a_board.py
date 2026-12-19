@@ -27,13 +27,17 @@ class TheSearchDownABoard(Scenario):
         """Sentence 46. A reader 1440 pixels wide at the newest board scrolls down to the board's last row. The
         search box is there, whole on the screen, on the line of the board's date in the day bar. A word of the last
         row's name, typed into it there, leaves the rows whose name or description holds the word, and no other, and
-        the box is still on that line."""
+        the box is still on that line. A row's description is the line under its name, which since #487 is its
+        summary's headline where it has one, and its own description, which the page keeps for the search where the
+        headline took its place."""
         page = self.reader()
         self.visit(page)
         self.given(rows(page).count(), "the newest board lists no repository")
         listed = names(page)
         # A row with no description says so in the page's own words, which are not the owner's, so it holds none.
         described = ["" if words == "No description" else words for words in column(page, "Description")]
+        own = rows(page).locator("td.de").evaluate_all("cells => cells.map(cell => cell.getAttribute('data-d') || '')")
+        described = [f"{words} {kept}".strip() for words, kept in zip(described, own, strict=True)]
         word = a_word_to_search(listed[-1].partition("/")[2])
         holding = [
             name for name, words in zip(listed, described, strict=True) if word in name.lower() or word in words.lower()
