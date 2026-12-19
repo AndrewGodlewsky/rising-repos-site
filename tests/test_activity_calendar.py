@@ -379,7 +379,9 @@ class TheActivityCalendar(BuildTest):
         )
         self.assertEqual(hidden, 0)
         cells = figure.locator(".act-days .act")
-        self.assertEqual(cells.evaluate_all("cells => cells.filter((cell) => cell.hasAttribute('tabindex')).length"), 30)
+        self.assertEqual(
+            cells.evaluate_all("cells => cells.filter((cell) => cell.hasAttribute('tabindex')).length"), 30
+        )
         self.assertEqual(
             cells.evaluate_all("cells => cells.map((cell) => cell.title + (cell.ariaLabel || ''))"), [""] * 30
         )
