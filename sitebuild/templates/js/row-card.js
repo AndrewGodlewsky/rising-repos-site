@@ -7,7 +7,6 @@
     head.appendChild(make("strong", "part-title", "README card")).prepend(headingIcon("M3 5h18v14H3z M3 10h18 M7 14h4"));
     var chooser = head.appendChild(make("a", "readme-link", "Full chooser"));
     chooser.setAttribute("aria-label", "Get README card · Full chooser");
-    chooser.href = "/readme-card/?repo=" + repo;
     var picture = box.appendChild(make("div", "readme-art"));
     var img = picture.appendChild(make("img"));
     var notice = picture.appendChild(make("span"));
@@ -60,7 +59,9 @@
       var design = designs[index];
       current.textContent = design + " ";
       current.appendChild(make("span", "", (index + 1) + " / " + designs.length));
-      var links = cardLinks(table.dataset.site, repo, design.toLowerCase(), rank.checked ? "show" : "hide");
+      var links = cardLinks(table.dataset.site, repo, design.toLowerCase(), rank.checked ? "show" : "hide",
+        table.dataset.chooser);
+      chooser.href = links.chooser;
       copy.hidden = true;
       manual.hidden = img.hidden = true;
       manual.value = status.textContent = "";
