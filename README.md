@@ -229,10 +229,10 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #495, the root
+  `--noindex`, on `site-data/`, with #442, the root
   is 201,401 bytes, the heaviest board day 208,138 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,513,
-  Baseline 140,015, Languages 65,416, Search 99,740, How it works 71,992,
+  Baseline 140,015, Languages 66,499, Search 99,740, How it works 71,992,
   For agents 56,088, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 58,312 bytes,
