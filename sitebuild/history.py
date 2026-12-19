@@ -12,6 +12,7 @@ from sitebuild.formatting import (
     figure,
     gain_class,
     gained,
+    holds,
     licence_label,
     own_pace,
     per_day,
@@ -688,7 +689,7 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
                         "shade": (1 + sum(count >= step for step in RAMP)) if count else 0,
                         "new": history.rows(at)["new"] if count else None,
                         "newest": at == 0,
-                        "held": boards[at].get("state") == "held",
+                        "held": holds(boards[at]) is not None,
                     }
                 )
             elif oldest <= iso <= newest:
