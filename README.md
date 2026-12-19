@@ -1168,7 +1168,10 @@ the label to its right on a 360 px phone's plot, about 240 px wide: formula
 more, and the 3× and 10× labels, one ending at its line and the other starting
 at its own, met there (#428). The
 axis's title stands 4 px higher on a phone, clear of the guides' labels on the
-plot's top edge.
+plot's top edge. The plot has room above its top tick, as it has at either end
+across, so that no dot sits on that edge: a rank's mark is set level with its
+dot, and the mark of a dot on the edge rose into the row of those labels, with
+the script and without it (#441).
 With the script,
 the dot nearest a mouse's pointer names its repository, its rank, its
 place across by the word the table's column gives it (its baseline under

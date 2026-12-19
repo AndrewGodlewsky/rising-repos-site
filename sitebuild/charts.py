@@ -59,6 +59,11 @@ def pace_chart(rows: list[dict]) -> dict | None:
     x0, x1, y0, y1 = math.log10(xs[0]), math.log10(xs[-1]), math.log10(ys[0]), math.log10(ys[-1])
     # A little room inside the frame, so that the dots at the floor and at the top clear the axes.
     x0, x1 = x0 - (x1 - x0) * 0.03, x1 + (x1 - x0) * 0.01
+    # And room above the top tick, so that no dot sits on the plot's top edge. A rank's mark is set level with its
+    # dot, half of it above, and the labels of the guides that leave by that edge stand just above it, so a dot on it
+    # put its mark into their row, with the script and without it (#441). A mark is about 15 px tall, and 4 % of the
+    # span keeps the highest dot about 10 px below the edge on a phone's plot, 260 px tall, and more on a desktop's.
+    y1 += (y1 - y0) * 0.04
 
     def left(x: float) -> float:
         return round((math.log10(x) - x0) / (x1 - x0) * 100, 2)

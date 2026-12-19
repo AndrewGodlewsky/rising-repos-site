@@ -343,13 +343,10 @@ class TheGuideLabels(ChartTest):
             (x2 / 100 * plot["width"], y2 / 100 * plot["height"]),
         )
 
-    # On formula 3's example, the corner row's mark, "6", now named since every top dot is (#431), meets "3×", whose
-    # place #428 chose so that it does not meet "10×" on formula 3's wider axis. On 6 December 2026 the owner chose to
-    # ship formula 3 with that overlap let stand and the placement mended after (#441). Only that one pair is passed
-    # over, so every other pair of labels is still held apart. Take this away once #441 is fixed.
-    HELD = frozenset({"3×", "6"})
-
     def test_on_a_phone_no_two_of_the_charts_labels_overlap_with_the_script_or_without(self):
+        """On formula 3's example, the corner row's mark, "6", named since every top dot is (#431), met "3×", whose
+        place #428 chose so that it does not meet "10×" on formula 3's wider axis: the corner row's dot sat on the
+        plot's top edge, and its mark, level with it, rose into the row of the labels above that edge (#441)."""
         self.corner_board()
         with self.run_chart() as browser:
             for width in (360, 375, 390, 412, 430):
@@ -358,8 +355,6 @@ class TheGuideLabels(ChartTest):
                     labels = page.evaluate(WORDS)
                     for i, a in enumerate(labels):
                         for b in labels[i + 1 :]:
-                            if {a["text"], b["text"]} == self.HELD:
-                                continue
                             with self.subTest(width=width, scripts=scripts, a=a["text"], b=b["text"]):
                                 apart = (
                                     a["x1"] <= b["x0"] or b["x1"] <= a["x0"] or a["y1"] <= b["y0"] or b["y1"] <= a["y0"]
@@ -543,13 +538,16 @@ def astray(chart: dict, nearest: bool) -> list[str]:
 
 def misnamed(chart: dict) -> list[str]:
     """Each fault in which ranks the marks name: each of the top ten ranks, every green dot, named by exactly one
-    mark (#431), and ranks that share a mark only when each of their dots is less than 12 px from another of them."""
+    mark (#431), and ranks that share a mark only when each of their dots is less than 12 px from another of them. Two
+    dots drawn at one place are 0 px apart, as dots 4 and 5 of 25 November are once the plot has room above its top
+    tick (#441), so a dot's others are told from it by their rank, and not by how far they are from it."""
     ranks = sorted(rank for mark in chart["marks"] for rank in mark["ranks"])
     faults = [] if ranks == list(range(1, TOP + 1)) else [f"the marks name the ranks {ranks}"]
     for mark in chart["marks"]:
-        named = [chart["dots"][rank - 1] for rank in mark["ranks"]]
-        for rank, dot in zip(mark["ranks"], named, strict=True):
-            if len(named) > 1 and not any(0 < math.dist((dot["x"], dot["y"]), (o["x"], o["y"])) < APART for o in named):
+        named = {rank: chart["dots"][rank - 1] for rank in mark["ranks"]}
+        for rank, dot in named.items():
+            others = [o for other, o in named.items() if other != rank]
+            if others and not any(math.dist((dot["x"], dot["y"]), (o["x"], o["y"])) < APART for o in others):
                 faults.append(f'"{mark["text"]}": dot {rank} is {APART} px or more from the others it names')
     return faults
 
@@ -572,8 +570,10 @@ def crowded(chart: dict) -> list[str]:
 
 
 GUIDE = "the board whose first dot is just left of the 10× label"
-"""A made-up board whose first dot sits on the plot's top edge just left of where the 10× line leaves it, so that a
-mark to the right of that dot would meet the "10×" label."""
+"""A made-up board whose first dot is at the top tick, left of where the 10× line leaves the plot's top edge. Until the
+plot had room above that tick (#441), the dot sat on the edge just left of the line's end, and a mark to the right of
+it met the "10×" label. It no longer can. The script's care for the guides' labels is held now by 26 November and
+4 December at 360 px, where a mark meets one once the script passes them over: on 26 November, "own pace"."""
 
 
 class TheRanksMarks(ChartTest):
@@ -601,9 +601,9 @@ class TheRanksMarks(ChartTest):
 
     def guide_rows(self) -> list[dict]:
         """The rows of `GUIDE`. The first gains 1,000 stars a day on a baseline of 95, a score of 10.5: 1,000 is the top
-        of the plot, and the 10× line leaves it at a baseline of 100, about 8 px to the right on a desktop, with its
-        label to the right of that, since a line that leaves left of 80 % of the plot is labelled there. The others
-        score less and keep away from it, and the last, at a baseline of 500, takes the axis to 1,000."""
+        tick, and the 10× line leaves the plot's top edge to the right of it, with its label to the right of that,
+        since a line that leaves left of 80 % of the plot is labelled there. The others score less and keep away from
+        it, and the last, at a baseline of 500, takes the axis to 1,000."""
         made_up = ((95.0, 2000, 2), (30.0, 600, 2), (10.0, 190, 2), (0.5, 18, 2), (3.0, 51, 2), (500.0, 1200, 2))
         paces = []
         for baseline, stars, days in made_up:
@@ -662,8 +662,8 @@ class TheRanksMarks(ChartTest):
                         self.assertAlmostEqual(gap_on, without[0], delta=1, msg=f"{within} with, {without} without")
 
     def test_no_mark_meets_another_mark_or_another_of_the_charts_labels_and_each_stays_in_the_card(self):
-        """Tried on `GUIDE` too, where the place a mark takes first, to the right of its dot, meets the "10×" label, and
-        on `NAMED`, the board of #431."""
+        """Tried on `GUIDE` too, whose first dot is below and to the left of the 10× line's end, and on `NAMED`, the
+        board of #431."""
         for tried, _, chart in self.charts(boards=(*NEWEST, GUIDE, NAMED)):
             with self.subTest(tried):
                 self.assertGreater(len(chart["marks"]), 0)
