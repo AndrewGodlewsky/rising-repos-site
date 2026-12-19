@@ -232,7 +232,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with #501, the root
   is 199,339 bytes, the heaviest board day 205,652 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,253,
-  Baseline 141,359, Languages 65,434, Search 99,282, How it works 72,227,
+  Baseline 141,359, Languages 65,434, Search 99,282, How it works 71,992,
   For agents 56,088, the README card builder 58,484, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 56,718 bytes,
