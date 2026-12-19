@@ -574,7 +574,19 @@ options, so that a board that lists a long language lies as any other does
 box over them. From 768 px up the language menu is 150 px wide, and the order
 menu, whose options are the same on every board, is as wide as its longest. A
 name too long for its menu ends in an ellipsis there, and the open list shows
-it whole. The Age menu narrows the board by when each repository was created,
+it whole. The language menu gives each language the board lists with its
+count of the whole board, which the build writes, as "Python (63)", in the
+order of the names, after "All languages" with every row's, and last, when
+the board has rows that give no language, "No language named" with theirs
+(#457). An option's value is the bare name, which the address holds, and
+`none` for those rows. Closed, a native menu shows the words of the option
+chosen, count and all, and the owner asked that it show the name alone and
+keep its width. So the name is drawn over the menu's own words, from its
+inside edge to the room the browser keeps for its arrow, on the menu's fill
+and in its ink and type, in forced colours too. The build writes "All
+languages" there, so that the menu is whole from the first frame, and the
+script each name chosen after it. A screen reader hears the menu's
+own words, with the count. The Age menu narrows the board by when each repository was created,
 the file's `created_at`, counted in whole days to the board day, so that an
 earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
@@ -603,7 +615,8 @@ text is, in the text's own ink. It is not a live region, since what a screen
 reader hears of the filter already gives the count. The filter says
 how many rows it shows, to a screen reader. When none match, a line names what
 is chosen ("No repository on this board matches the search among New, 1k–3k
-stars, and Rust.", or "the filters:" when nothing is searched), and under it one
+stars, and Rust.", or "the filters:" when nothing is searched; the rows with
+no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:

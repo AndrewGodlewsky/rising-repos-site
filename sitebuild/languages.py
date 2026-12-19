@@ -81,6 +81,25 @@ class Languages(NamedTuple):
     example: str | None
 
 
+class OnBoard(NamedTuple):
+    """One board's rows by their language: each language its rows give, in the order of its name, with how many give
+    it, and how many give no language that GitHub named."""
+
+    named: list[tuple[str, int]]
+    unnamed: int
+
+
+def on_board(board: dict) -> OnBoard:
+    """How many of a board's rows give each language, and how many give none, which its Language menu offers each
+    with its count (#457), and Languages tells for the newest board. Each is a count of the board's own rows (B1)."""
+    counted: dict[str, int] = {}
+    for row in board["rows"]:
+        if row.get("language"):
+            counted[row["language"]] = counted.get(row["language"], 0) + 1
+    named = sorted(counted.items(), key=lambda item: (item[0].casefold(), item[0]))
+    return OnBoard(named, len(board["rows"]) - sum(counted.values()))
+
+
 def _day(day: str, days: int) -> str:
     """The day `days` days before `day`."""
     return (date.fromisoformat(day) - timedelta(days=days)).isoformat()
@@ -209,9 +228,14 @@ def languages(boards: list[dict]) -> Languages:
                 leading and filtered(language, leading["full_name"]),
             )
         )
-    unnamed = sum(1 for row in newest["rows"] if not row.get("language"))
     return Languages(
-        first, newest["board_day"], lines, unnamed, week, untold, _example(newest, measured, lines, counts)
+        first,
+        newest["board_day"],
+        lines,
+        on_board(newest).unnamed,
+        week,
+        untold,
+        _example(newest, measured, lines, counts),
     )
 
 

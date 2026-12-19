@@ -567,8 +567,9 @@ def _missing(boards: list[dict]) -> dict:
 def _beside(boards: list[dict], number: int, history: History) -> dict:
     """What a board's page is given: the board, what it says about the bands it holds back, the days its ranking
     lacked, why it lists no row when it lists none, its partial days, the day's update, whether it was made after its
-    day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387), and the
-    formula whose words its rows take, which is the one its file names (#428)."""
+    day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387), its rows'
+    languages and how many give none, each with its count, for the Language menu (#457), and the formula whose words
+    its rows take, which is the one its file names (#428)."""
     board = boards[number]
     lacked = lacked_days(board)
     held = holds(board)
@@ -589,7 +590,7 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
             day_address(board["board_day"]) + "more-rows.json" if len(board["rows"]) > INITIAL_ROWS else None
         ),
         "more_page_address": more_address(board["board_day"]) if len(board["rows"]) > INITIAL_ROWS else None,
-        "languages": sorted({row["language"] for row in board["rows"] if row.get("language")}, key=str.casefold),
+        "languages": languages.on_board(board),
         "history": history.rows(number),
         "bands": bands,
         "held_bands": held_bands(board, bands),

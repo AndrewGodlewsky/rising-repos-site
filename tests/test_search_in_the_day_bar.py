@@ -62,8 +62,11 @@ middle, its height, and its padding."""
 
 FILTER = """() => [...document.querySelectorAll('.toolbar > *')]
   .filter(control => control.checkVisibility() && !control.classList.contains('sr'))
-  .map(control => ({id: control.id, top: control.getBoundingClientRect().top}))"""
-"""Each control the filter draws, by its id, and the height of its top."""
+  .map(control => ({
+    id: control.id || control.querySelector('select')?.id || '',
+    top: control.getBoundingClientRect().top,
+  }))"""
+"""Each control the filter draws, by its id, a menu in a holder by its own (#457), and the height of its top."""
 
 AT_THE_TOP = """() => {
   const boxes = [...document.querySelectorAll('input[type=search]')].filter(box => box.checkVisibility());
@@ -169,7 +172,7 @@ class TheSearchInTheDayBar(BuildTest):
 
     def test_at_1440_px_the_filters_lie_on_one_row_on_a_board_listing_digital_command_language(self):
         page = self.open(self.site)
-        self.assertIn("DIGITAL Command Language", page.locator("#language option").all_text_contents())
+        self.assertIn("DIGITAL Command Language (1)", page.locator("#language option").all_text_contents())
         controls = page.evaluate(FILTER)
         # The switch between the list and the cards ends the filter's row (#227).
         self.assertEqual([control["id"] for control in controls], ["kinds", "bands", "language", "sort", "layout"])

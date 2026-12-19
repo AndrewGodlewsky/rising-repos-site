@@ -61,14 +61,20 @@ def exact_text(element: Element) -> str:
 
 def tree(page: Page) -> list[tuple[str, dict]]:
     """Every element of the page, in order, as its tag and its attributes, but for the values of the attributes that
-    carry what an owner wrote: a row's language, in its data-l, where its name leads on GitHub, and where a language
-    and its leader lead on Languages, which carry the language and the leader's name in their query (#375)."""
+    carry what an owner wrote: a row's language, in its data-l and in the value of its option in the Language menu
+    (#457), where its name leads on GitHub, and where a language and its leader lead on Languages, which carry the
+    language and the leader's name in their query (#375)."""
 
-    def owners(name: str, value: str | None) -> bool:
+    def owners(element: Element, name: str, value: str | None) -> bool:
+        if element.tag == "option" and name == "value":
+            return element.parent.attrs.get("id") == "language"
         return name == "data-l" or (name == "href" and value.startswith((GITHUB, FILTERED)))
 
     return [
-        (element.tag, {name: "an owner's" if owners(name, value) else value for name, value in element.attrs.items()})
+        (
+            element.tag,
+            {name: "an owner's" if owners(element, name, value) else value for name, value in element.attrs.items()},
+        )
         for element in page.all()
     ]
 
@@ -125,8 +131,9 @@ class OwnerWrittenText(BuildTest):
 
 class OwnerWrittenLanguage(BuildTest):
     """A row's language reaches the page in two more places since AndrewGodlewsky/RisingRepos#199: its row's data-l,
-    which the language filter reads, and the filter's list of languages. Each stays one attribute value and one
-    option's text, whatever the owner wrote."""
+    which the language filter reads, and the filter's list of languages, where since #457 it is its option's value as
+    well as its words, before its count. Each stays one attribute value and one option's text, whatever the owner
+    wrote."""
 
     LANGUAGE = 'Go" onmouseover="alert(1)"><script>alert(2)</script>'
 
@@ -140,7 +147,10 @@ class OwnerWrittenLanguage(BuildTest):
         (language,) = [cell for cell in row.all("td") if "lang" in cell.classes()]
         self.assertEqual((language.text(), language.all()), (self.LANGUAGE, []))
         self.assertNotIn("onmouseover", row.attrs)
-        self.assertIn(self.LANGUAGE, [option.text() for option in page.all("option")])
+        self.assertIn(
+            (self.LANGUAGE, f"{self.LANGUAGE} (1)"),
+            [(option.attrs.get("value"), option.text()) for option in page.all("option")],
+        )
         self.assertEqual(page.html.lower().count("<script"), 1)
         self.assertEqual(
             [element for element in page.all() if any(name.startswith("on") for name in element.attrs)], []
@@ -246,7 +256,8 @@ class HostileText(BuildTest):
     def test_each_hostile_text_is_shown_as_it_was_written_wherever_its_row_shows_it(self):
         """On the board, at the root and on its board day's page: as the text of its description's cell, which holds
         no element; as the text of the row's one link, which leads to GitHub and nowhere else, and of the disclosure
-        that names the row; as the value of its data-l; and as one language in the filter's list. On the Baseline
+        that names the row; as the value of its data-l; and as one language in the filter's list, its option's value
+        and its words before its count (#457). On the Baseline
         page, as the text of its row's link. In the board day's history, as the strings an opened row shows for its
         language and its licence, which the script writes as text (`TheHistoryFile`). On Languages, as the text of a
         language's link, which leads to the newest board with the language, and its leader's name, in its query and
@@ -257,7 +268,7 @@ class HostileText(BuildTest):
         for path in (BOARD, day):
             page = pages[path]
             (languages,) = [select for select in page.all("select") if select.attrs.get("id") == "language"]
-            listed = [exact_text(option) for option in languages.all("option")]
+            listed = [(option.attrs.get("value"), exact_text(option)) for option in languages.all("option")]
             for (tries, text), row, entry in zip(HOSTILE.items(), page.rows(), history["rows"], strict=True):
                 with self.subTest(path, tries=tries):
                     name = f"{OWNER}/{text}"
@@ -269,7 +280,7 @@ class HostileText(BuildTest):
                     self.assertEqual((link.attrs["href"], exact_text(link)), (GITHUB + name, name))
                     self.assertEqual(exact_text(summary), f"More on {name}")
                     self.assertEqual(row.attrs["data-l"], text)
-                    self.assertIn(text, listed)
+                    self.assertIn((text, f"{text} (1)"), listed)
                     facts = {fact[0]: fact[1] for fact in entry["facts"]}
                     self.assertEqual((facts["Language"], facts["Licence"]), (text, text))
         for (tries, text), row in zip(HOSTILE.items(), pages[BASELINE].rows(), strict=True):

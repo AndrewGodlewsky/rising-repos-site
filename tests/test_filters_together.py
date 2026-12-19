@@ -129,14 +129,14 @@ class ABoardAndAnEarlierOne(BuildTest):
 class TheFiltersTogether(ABoardAndAnEarlierOne):
     def lets_by(self, row: dict, show: str = "", band: str = "", lang: str = "", q: str = "", **_) -> bool:
         """Whether a row shows, by the rule: each filter that names something the board has lets by the rows that
-        are that, a value the board does not have is no filter, and every word of the search is in the row's name
-        or its description."""
+        are that, "none" the rows that give no language (#457), a value the board does not have is no filter, and
+        every word of the search is in the row's name or its description."""
         bands = [one["word"] for one in self.facts["bands"] if not one["held"]]
         language = next((one for one in self.facts["languages"] if one.lower() == lang.lower()), "")
         return (
             (show != "new" or row["fresh"])
             and (band not in bands or self.band_of(row["stars"]) == band)
-            and (not language or row["language"] == language)
+            and (not language or row["language"] == ("" if language == "none" else language))
             and all(word in row["words"] for word in q.lower().split())
         )
 
@@ -146,7 +146,7 @@ class TheFiltersTogether(ABoardAndAnEarlierOne):
         return {
             "show": ["", "new", "old"],
             "band": ["", *(band["word"] for band in facts["bands"]), "9k-10k"],
-            "lang": ["", "Rust", "rust", "Go", "COBOL"],
+            "lang": ["", "Rust", "rust", "Go", "none", "COBOL"],
             "q": ["", "octocat", "octocat world", "no-such-word"],
         }
 
@@ -174,12 +174,17 @@ class TheFiltersTogether(ABoardAndAnEarlierOne):
 
     def said(self, show: str = "", band: str = "", lang: str = "", q: str = "", **_) -> str:
         """The line a view that matches nothing is to show, by #33's plan: each part of the view that is chosen,
-        named by what its control shows, and a value the board does not hold named nowhere."""
+        named by what its control shows, the rows that give no language by the menu's words begun in lower case
+        (#457), and a value the board does not hold named nowhere."""
         chosen = ["New"] if show == "new" else []
         labels = {one["word"]: one["label"] for one in self.facts["bands"] if not one["held"]}
         if band in labels:
             chosen.append(f"{labels[band]} stars")
-        chosen += [one for one in self.facts["languages"] if one.lower() == lang.lower()]
+        chosen += [
+            "no language named" if one == "none" else one
+            for one in self.facts["languages"]
+            if one.lower() == lang.lower()
+        ]
         listed = {1: "{}", 2: "{} and {}", 3: "{}, {}, and {}"}.get(len(chosen), "").format(*chosen)
         if q.split():
             return f"{NOTHING} the search among {listed}." if chosen else f"{NOTHING} the search."

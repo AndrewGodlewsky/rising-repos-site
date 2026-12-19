@@ -45,8 +45,16 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    over them. From 768 px up the language menu is 150 px wide and the order menu, whose options are the same on every
    board, as wide as its longest. A name too long for its menu ends in an ellipsis, which needs the line kept whole, and
    the open list shows it in full. #}
-.toolbar select { flex: 1 1 calc(50% - 8px); min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
-#language { width: 150px; }
+.toolbar > select, .lang-menu { flex: 1 1 calc(50% - 8px); min-width: 0; }
+.toolbar select { white-space: nowrap; text-overflow: ellipsis; }
+.lang-menu { position: relative; display: flex; width: 150px; }
+#language { flex: 1 1 auto; min-width: 0; }
+{# The name chosen in the Language menu, drawn over the menu's own words, which give its count too (#457). It lies
+   where those words do, from the menu's inside edge to the room the browser keeps for its arrow, clear of the rounded
+   corners, on the menu's own fill and in its ink and type, which change with the theme as the menu's do, so that the
+   closed menu reads as it did before the counts. The pointer goes through it to the menu. In forced colours it is
+   drawn in the same system colours as the menu, and still covers the menu's words. #}
+.lang-name { position: absolute; top: 1px; bottom: 1px; left: 11px; right: 22px; overflow: hidden; background: var(--surface); color: var(--text); font: 400 13px/36px var(--sans); white-space: nowrap; text-overflow: ellipsis; pointer-events: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
 {# The Age menu (#387) is the last segment of All and New's group, a chevron and no words, so that it takes 30 px of a
    filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
    they are cut off. Its holder draws the chevron in borders, which forced colours keep, in the ink the menu takes from
@@ -84,7 +92,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    share a line, the switch at its right-hand end by its margin in cards.css. The order is the stylesheet's alone, so
    the keyboard and a screen reader still meet the controls in the markup's: what to show, and then how to lay it out.
    From 768 px up responsive.css puts the order back, and the filter lies as it did. #}
-#bands, .toolbar select { order: 1; }
+#bands, .toolbar > select, .lang-menu { order: 1; }
 .filtered-none { padding: 24px 0; color: var(--text-2); border-top: 1px solid var(--line); }
 {# Its one button, which clears the view (#33): the filter's own control, with the edge of a field that can be pressed. #}
 .filtered-none button { margin-top: 12px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
