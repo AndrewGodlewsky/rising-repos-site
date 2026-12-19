@@ -227,7 +227,9 @@ class TheStarsLine(BuildTest):
         self.assertEqual(sorted(loaded), [cell["rank"] for cell in listed])
         for cell in listed:
             with self.subTest(rank=cell["rank"]):
-                self.assertEqual(loaded[cell["rank"]]["outer"], cell["outer"])
+                # A loaded row carries its forks in data-f for the order "Most forks gained", which the continuation
+                # page runs no script to read, and so carries none (#458): the line and the figure are the same.
+                self.assertEqual(re.sub(r' data-f="[^"]*"', "", loaded[cell["rank"]]["outer"]), cell["outer"])
                 drawn, there = loaded[cell["rank"]]["drawing"], cell["drawing"]
                 self.assertEqual((drawn[2] - drawn[0], drawn[3] - drawn[1]), (there[2] - there[0], there[3] - there[1]))
 
