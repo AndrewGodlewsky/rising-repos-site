@@ -26,7 +26,7 @@ HEADINGS = ["Board day", "Rank", "Total stars", "Stars a day", "Multiple"]
 
 PHONE, DESKTOP = 390, 1440
 NARROW = 320
-"""The narrowest phone the table is held to: an opened row's box is 240 pixels wide there."""
+"""The narrowest phone the table is held to: an opened row's box is 288 pixels wide there (#501)."""
 
 LONGEST = {"stars": 1234567, "recent_stars": 24690, "recent_days": 2, "score": 1286.0, "baseline": 9.6}
 """A row whose figures are as long as a board writes them: 1,234,567 stars, +12,345 a day, and 1,286× its pace."""

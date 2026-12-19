@@ -977,9 +977,12 @@ first cell, over that cell, in the axis's 11 px Rising Mono and `--text-3`,
 and only the newest board day stands under the strip, under its last cell.
 The labels are the build's words, `dates` in `history.json`, so a calendar
 day with no board moves none of them. A row holds ten cells from 375 px, and
-six below it: on a 390 px phone the strip is 276 px wide, so a label beside
-each row would leave a cell under 24 px, and below 375 px ten cells a row
-are under 24 px too, and at 320 px narrower than a rank of three figures.
+six below it. That was chosen when an opened row on a phone began under the
+name: a 390 px phone's strip was 276 px wide, so a label beside each row
+would have left a cell under 24 px, and below 375 px ten cells a row were
+under 24 px too, and at 320 px narrower than a rank of three figures. Since
+an opened row takes a phone's whole width (#501), the strip is 332 px wide
+at 390 px and 262 px at 320 px, and its rows are as they were.
 The script puts a label before each cell that can start a row of ten or of
 six, and the stylesheet draws those of the rows it lays out. The strip and
 its labels are hidden from a screen reader, which has the table above it.
@@ -1031,11 +1034,14 @@ it as a row opens, and the opened card takes the whole width of the grid, with
 its edge in the accent. What it opens fills the card's inside, as its line of
 figures does (#386), as an opened row's detail in the list runs from under the
 Repository column to the row's right edge since it dropped its cap of 960 px
-(#487): its facts keep their 280 px, and its candles take the rest. Its table of
-the boards it was on is laid out as in the list, at every width: the cards'
-rules reach the board's own headings, body, and rows, and not those of a table
-inside an opened card (#266). The cards before it keep their places, which can
-leave the end of the line above it empty, and those after it follow on below.
+(#487), and on a phone from the row's own left edge, under the rank (#501).
+From 768 px up its facts keep their 280 px, and its candles take the rest.
+Below 768 px what it opens has 12 px of room at each side, in the list and in a
+card. Its table of the boards it was on is laid out as in the list, at every
+width: the cards' rules reach the board's own headings, body, and rows, and not
+those of a table inside an opened card (#266). The cards before it keep their
+places, which can leave the end of the line above it empty, and those after it
+follow on below.
 The filters, the order, and the search act on the cards as they do on the list.
 
 The cards add nothing to a row's markup, which a long board has no room for:

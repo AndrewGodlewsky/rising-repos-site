@@ -974,7 +974,8 @@ class TheRow(BuildTest):
 
     def test_on_a_phone_a_closed_row_is_its_name_its_description_and_a_line_of_figures(self):
         """The language sits quietly under the figures (#235), and the reason takes no line until the row is opened:
-        its chevron sits under the rank."""
+        its chevron sits under the rank. The row's own lines keep their indent under the name, and what an opened row
+        shows takes the whole width, the rank's column too (#501)."""
         self.assertEqual(
             self.areas(self.phone),
             [
@@ -982,7 +983,7 @@ class TheRow(BuildTest):
                 [".", "description", "description", "description"],
                 [".", "growth", "own", "stars"],
                 [".", "language", "language", "language"],
-                [".", "why", "why", "why"],
+                ["why", "why", "why", "why"],
             ],
         )
         self.assertIn("td.gr span { color: var(--text-3);", self.phone)

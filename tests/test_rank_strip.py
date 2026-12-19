@@ -4,9 +4,10 @@ On a phone the strip wraps its 30 cells into rows, but its axis named only the f
 cell of the bottom row, and the newest, under the last. So the bottom row read as the whole span, and nothing said
 that the strip runs left to right and then down. Each row now starts with the board day of its first cell, written
 over it, and only the newest board day stands under the strip. The issue asks that no cell be narrower than 24 px
-and that nothing spill at 320 px. A label beside each row leaves no 24 px cells on a 390 px screen, where the strip
-is 276 px wide, so each label stands over its row; and ten cells a row are narrower than 24 px below 375 px, and
-narrower than a rank of three figures at 320 px, so there the strip is laid out in rows of six. From 768 px up the
+and that nothing spill at 320 px. A label beside each row left no 24 px cells on a 390 px screen, where the strip
+was 276 px wide, so each label stands over its row; and ten cells a row were narrower than 24 px below 375 px, and
+narrower than a rank of three figures at 320 px, so there the strip is laid out in rows of six. Since an opened row
+takes a phone's whole width (#501) the strip is 56 px wider, and its rows are as they were. From 768 px up the
 strip is one row of 30, with a date under each end, as it was.
 
 Where a part sits on a screen is something only a browser can say, so these open the newest board's first row in
