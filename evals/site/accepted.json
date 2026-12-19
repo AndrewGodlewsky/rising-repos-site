@@ -1,7 +1,7 @@
 {
-  "commit": "aa2d34de400a3e57d4551eef9af2edc0f4f468a3",
-  "measured_at": "2026-11-28T19:15:04Z",
-  "run": "https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/46179953367/attempts/1",
+  "commit": "6bb7d354ab0b80e37d0480dd2ac00d40620115cb",
+  "measured_at": "2026-12-18T23:40:22Z",
+  "run": "https://github.com/AndrewGodlewsky/rising-repos-site/actions/runs/50411772802/attempts/1",
   "lighthouse": "13.5.0",
   "chrome": "158",
   "runs": 5,
@@ -10,13 +10,13 @@
     "/": {
       "phone": {
         "performance": {
-          "median": 98,
+          "median": 100,
           "runs": [
-            80,
-            98,
-            99,
-            98,
-            98
+            71,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "accessibility": {
@@ -30,43 +30,43 @@
           ]
         },
         "largest_contentful_paint": {
-          "median": 1.58,
+          "median": 1.22,
           "runs": [
-            1.74,
-            1.56,
-            1.56,
-            1.58,
-            1.58
+            1.95,
+            1.26,
+            1.22,
+            1.21,
+            1.22
           ]
         },
         "cumulative_layout_shift": {
-          "median": 0.0,
+          "median": 0.001,
           "runs": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
+            0.003,
+            0.001,
+            0.001,
+            0.001,
+            0.001
           ]
         },
         "transfer_size": {
-          "median": 87353,
+          "median": 71496,
           "runs": [
-            87354,
-            87355,
-            87346,
-            87349,
-            87353
+            71329,
+            71500,
+            71496,
+            71496,
+            71495
           ]
         },
         "requests": {
-          "median": 1,
+          "median": 4,
           "runs": [
-            1,
-            1,
-            1,
-            1,
-            1
+            4,
+            4,
+            4,
+            4,
+            4
           ]
         }
       },
@@ -92,43 +92,43 @@
           ]
         },
         "largest_contentful_paint": {
-          "median": 0.43,
+          "median": 0.35,
           "runs": [
-            0.43,
-            0.47,
-            0.43,
-            0.43,
-            0.43
+            0.35,
+            0.35,
+            0.36,
+            0.34,
+            0.34
           ]
         },
         "cumulative_layout_shift": {
-          "median": 0.0,
+          "median": 0.001,
           "runs": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
           ]
         },
         "transfer_size": {
-          "median": 87354,
+          "median": 71492,
           "runs": [
-            87354,
-            87354,
-            87348,
-            87350,
-            87354
+            71488,
+            71492,
+            71501,
+            71492,
+            71494
           ]
         },
         "requests": {
-          "median": 1,
+          "median": 4,
           "runs": [
-            1,
-            1,
-            1,
-            1,
-            1
+            4,
+            4,
+            4,
+            4,
+            4
           ]
         }
       }
