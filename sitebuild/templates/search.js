@@ -43,8 +43,8 @@ document.addEventListener("DOMContentLoaded", function () {
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
-  {# The first subjects are a list even with scripts off. Only choices from this list or a discovery reply can
-     enter a search. The tab keeps them with its history entry, apart from the existing shared queries (#600). #}
+  {# The first subjects are a list even with scripts off. The checked taxonomy maps the query service's paths
+     to stable ids. Only a key from this page can enter a shared selection (P21, P22, #601). #}
   var field = document.getElementById("trail-field");
   var centre = field.querySelector(".trail-centre");
   var connections = field.querySelector("svg");
@@ -54,6 +54,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
   var back = document.getElementById("trail-back");
+  var forward = document.getElementById("trail-forward");
+  var reset = document.getElementById("trail-reset");
+  var steps = document.getElementById("trail-steps");
   var narrow = document.getElementById("trail-narrow");
   var recentre = document.getElementById("trail-recentre");
   var draw = document.getElementById("trail-draw");
@@ -64,11 +67,126 @@ document.addEventListener("DOMContentLoaded", function () {
   var starting = Array.from(choices.children, function (item) {
     return { topic: item.dataset.topic, count: Number(item.lastElementChild.textContent.replace(/,/g, "")) };
   });
-  {# Mark even the original entry. Returning to /search/#top is a step back to that search, whereas following
-     the link to #top creates an unmarked fragment entry and keeps the map on screen (#425, #600). #}
-  if (!history.state) history.replaceState({ topics: [], first: true }, "");
-  var topics = history.state.topics;
+  var paths = new Map();
+  Object.entries(JSON.parse(choices.dataset.ids || "{}")).forEach(function ([id, [subject, groups]]) {
+    paths.set(id, subject);
+    Object.entries(groups).forEach(function ([group, name]) {
+      paths.set(id + "/" + group, subject + " > " + name);
+    });
+  });
+  var ids = new Map(Array.from(paths, function ([id, path]) { return [path, id]; }));
+  var topics = [];
   var pivot = false;
+  {# Record only completed choices. Each history entry has the names known when it was last visited, so that a
+     refresh can draw the trail again. A null marks a fragment jump, which takes a browser step but adds no
+     search. In particular the first entry has no earlier destination in this document (#425, #601). #}
+  var trail = history.state?.trail || [];
+  var position = history.state?.position || 0;
+  var offset = history.state?.offset || 0;
+  var places = new Map();
+  var focused;
+  history.scrollRestoration = "manual";
+
+  function stepName(page) {
+    var name = topics.length ? label(topics[topics.length - 1]) : q.value.trim() || firstCentre;
+    if (!topics.length && !q.value.trim() && !lang.value && !since.value && !order.value) return firstCentre;
+    if (trail.length && page === 1) {
+      var old = new URLSearchParams(shown);
+      if (q.value.trim() && q.value.trim() !== old.get("q")) return q.value.trim();
+      if (topics.map(function (topic) { return ids.get(topic); }).join() === old.getAll("topic").join()) {
+        for (var [key, menu] of [["lang", lang], ["since", since], ["order", order]]) {
+          if (menu.value !== (old.get(key) || "")) return menu.selectedOptions[0].textContent;
+        }
+      }
+    }
+    return page > 1 ? name + " · Page " + page : name;
+  }
+
+  function currentStep() {
+    var index = position - offset;
+    while (index > 0 && trail[index] === null) --index;
+    return index;
+  }
+
+  function drawTrail() {
+    clear(steps);
+    var current = currentStep();
+    var here = position - offset;
+    var previous = -1;
+    trail.slice(0, current + 1).forEach(function (name, index) {
+      if (name === null) return;
+      var item = make("li");
+      var button = make("button", "", name);
+      button.type = "button";
+      button.title = name;
+      if (index === current) {
+        button.setAttribute("aria-current", "step");
+        button.disabled = true;
+      } else {
+        previous = index;
+        button.addEventListener("click", function () { history.go(index - here); });
+      }
+      item.appendChild(button);
+      steps.appendChild(item);
+    });
+    steps.scrollLeft = steps.scrollWidth;
+    back.disabled = centre.disabled = previous < 0;
+    back.textContent = previous < 0 ? "Back" : "Back to " + trail[previous];
+    back.title = back.textContent;
+    back.setAttribute("aria-description", previous < 0 ? "First search" : "To " + trail[previous]);
+    centre.title = previous < 0 ? "" : back.textContent;
+    centre.setAttribute("aria-description", centre.title);
+    var next = trail.findIndex(function (name, index) { return index > here && name !== null; });
+    forward.disabled = next < 0;
+    forward.title = next < 0 ? "" : "Forward to " + trail[next];
+    back.onclick = centre.onclick = function () { history.go(previous - here); };
+    forward.onclick = function () { history.go(next - here); };
+    reset.disabled = !shown;
+  }
+
+  {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. Only a
+     position among known controls is read back, never a selector taken from history (#601). #}
+  var controls = "#archive-search :is(input,select,button),.trail-split :is(a,button,select,summary,[tabindex])";
+  document.addEventListener("focusin", function (event) {
+    if (event.target.matches(controls)) focused = event.target;
+  });
+
+  function remember() {
+    places.set(position, {
+      y: scrollY, focus: Array.from(document.querySelectorAll(controls)).indexOf(focused),
+      list: field.classList.contains("as-list"), pivot: pivot
+    });
+  }
+
+  function snapshot() {
+    return { trail: trail, position: position, offset: offset, place: places.get(position) };
+  }
+
+  function save() {
+    history.replaceState(snapshot(), "");
+  }
+
+  {# Even a long trail offers only destinations the browser can still reach. Keep absolute positions in the
+     entries so that dropping the earliest one does not change the meaning of those that remain (#601). #}
+  function appendStep(name, url) {
+    trail.length = position - offset + 1;
+    trail.push(name);
+    places.delete(++position);
+    if (url) history.pushState(snapshot(), "", url);
+    if (trail.length > history.length) {
+      places.delete(offset++);
+      trail.shift();
+      save();
+    }
+  }
+
+  function restore(place) {
+    if (!place) return;
+    var target = document.querySelectorAll(controls)[place.focus];
+    if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
+    else heading.focus({ preventScroll: true });
+    window.scrollTo(0, place.y);
+  }
 
   function action(replace) {
     pivot = replace || topics.length === 6;
@@ -132,7 +250,6 @@ document.addEventListener("DOMContentLoaded", function () {
       button.addEventListener("click", function () {
         var next = pivot ? [node.topic] : topics.concat(node.topic);
         if (pivot) q.value = "";
-        heading.focus();
         run(1, true, undefined, next);
       });
       item.appendChild(button);
@@ -144,12 +261,15 @@ document.addEventListener("DOMContentLoaded", function () {
   recentre.addEventListener("click", function () { action(true); });
   draw.addEventListener("click", function () { layout(false); });
   list.addEventListener("click", function () { layout(true); });
-  back.addEventListener("click", function () {
-    heading.focus();
-    history.go(history.state?.fragment ? -2 : -1);
+  reset.addEventListener("click", function () {
+    form.reset();
+    order.selectedIndex = 0;
+    run(1, true, undefined, []);
+    layout(false);
+    q.focus();
+    q.scrollIntoView();
   });
   document.getElementById("trail-clear").addEventListener("click", function () {
-    heading.focus();
     run(1, true, undefined, []);
   });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
@@ -318,23 +438,34 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  {# A search the reader runs, or a page they turn to, adds its address to the browser's history, so that Back
-     returns to the one before; a search read from the address, on load or on Back, writes nothing (#425). `pressed`
-     is the pager's button the reader pressed, if any, which `keep` gives the keyboard back to. #}
+  {# The address keeps ids and the discovery request takes paths. A fresh choice after going back cuts off
+     the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
   function run(page, updateUrl, pressed, selection) {
     var params = currentParams(page);
     if (selection) topics = selection;
+    var place;
     if (updateUrl) {
-      var nextSearch = params.toString() ? "?" + params.toString() : "";
-      if (selection || nextSearch !== location.search) {
-        history.pushState({ topics: topics }, "", location.pathname + nextSearch);
+      var address = new URLSearchParams(params);
+      topics.forEach(function (topic) { address.append("topic", ids.get(topic)); });
+      var nextSearch = address.size ? "?" + address.toString() : "";
+      if (nextSearch !== location.search) {
+        remember();
+        save();
+        appendStep(stepName(page), location.pathname + nextSearch);
       }
+      if (selection) heading.focus();
+    } else {
+      if (!trail.length) trail.push(stepName(page));
+      place = places.get(position) || history.state?.place;
+      if (place) places.set(position, place);
+      layout(!!place?.list);
+      save();
     }
     shown = location.search;
-    back.hidden = !!history.state.first;
+    drawTrail();
     chosen.parentElement.hidden = !topics.length;
     chosen.textContent = topics.join(" · ");
-    action(false);
+    action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
     if (!guide.hidden) {
       ++token;
@@ -343,6 +474,7 @@ document.addEventListener("DOMContentLoaded", function () {
       pager.hidden = true;
       showMap(starting);
       status.textContent = params.get("lang") || params.get("since") ? TYPE_A_WORD : firstStatus;
+      restore(place);
       return;
     }
     var apiParams = new URLSearchParams(params.toString());
@@ -363,10 +495,11 @@ document.addEventListener("DOMContentLoaded", function () {
         render(data, page);
         var nodes = Array.isArray(data.graph?.nodes) ? data.graph.nodes : [];
         var next = nodes.filter(function (node) {
-          return typeof node?.topic === "string" && node.topic.trim() && !topics.includes(node.topic)
+          return ids.has(node?.topic) && !topics.includes(node.topic)
             && Number.isSafeInteger(node.count) && node.count > 0;
         }).slice(0, 6);
         showMap(next, data.total ?? data.results.length);
+        restore(place);
         if (pressed !== undefined) keep(pressed);
       }).catch(function () {
         if (id !== token) return;
@@ -375,6 +508,7 @@ document.addEventListener("DOMContentLoaded", function () {
         pager.hidden = true;
         showMap([], "");
         status.textContent = "The search service could not be reached right now. Every board day is still in History.";
+        restore(place);
         if (pressed !== undefined) keep(pressed);
       });
   }
@@ -390,6 +524,9 @@ document.addEventListener("DOMContentLoaded", function () {
      does not name reads all (P22, #425). #}
   function fromAddress() {
     var initial = new URLSearchParams(location.search);
+    topics = Array.from(new Set(initial.getAll("topic").filter(function (id) {
+      return paths.has(id);
+    }))).slice(0, 6).map(function (id) { return paths.get(id); });
     var initLang = (initial.get("lang") || "").toLowerCase();
     var initSince = initial.get("since") || "";
     q.value = initial.get("q") || "";
@@ -399,20 +536,28 @@ document.addEventListener("DOMContentLoaded", function () {
     since.value = "";
     [].forEach.call(lang.options, function (opt) { if (opt.value && opt.value.toLowerCase() === initLang) lang.value = opt.value; });
     [].forEach.call(since.options, function (opt) { if (opt.value && opt.value === initSince) since.value = opt.value; });
-    return Math.max(1, parseInt(initial.get("page") || "1", 10) || 1);
+    var page = Number(initial.get("page"));
+    return Number.isSafeInteger(page) && page > 0 ? page : 1;
   }
 
   run(fromAddress(), false);
-  {# Two consecutive topics can have the same text query. A jump to a fragment alone keeps the reader's draft
-     and the current map (#425, #600). #}
+  window.addEventListener("pagehide", function () {
+    remember();
+    save();
+  });
   window.addEventListener("popstate", function (event) {
-    if (location.search === shown && location.hash && !event.state) {
-      history.replaceState({ topics: topics, fragment: true, first: back.hidden }, "");
+    remember();
+    var previous = currentStep() + offset;
+    if (!event.state) {
+      appendStep(null);
+    } else {
+      position = event.state.position;
+    }
+    if (location.search === shown && previous === currentStep() + offset) {
+      save();
+      drawTrail();
       return;
     }
-    var next = event.state?.topics || [];
-    if (location.search !== shown || JSON.stringify(next) !== JSON.stringify(topics)) {
-      run(fromAddress(), false, undefined, next);
-    }
+    run(fromAddress(), false);
   });
 });

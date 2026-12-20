@@ -68,7 +68,12 @@ NONE_FIT = "none_fit"
 
 def summaries(data: Path) -> dict[int, dict]:
     """Every repository summary under `data/summaries/`, keyed by `github_id`, with each canonical group id resolved
-    to its human-readable path from `data/summaries/taxonomy.json` (AndrewGodlewsky/RisingRepos#374).
+    to its human-readable path from `data/summaries/taxonomy.json` (AndrewGodlewsky/RisingRepos#374)."""
+    return summaries_with_paths(data)[0]
+
+
+def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str]]:
+    """Read the summaries and keep the checked mapping of group ids to paths for shared Search addresses (#601).
 
     Sites and older data folders without `summaries/` return an empty mapping so older data continues to build
     unchanged (STANDARDS.md P18). Once `summaries/` is present, `taxonomy.json` and every monthly shard under
@@ -77,12 +82,12 @@ def summaries(data: Path) -> dict[int, dict]:
     """
     folder = data / "summaries"
     if not folder.exists():
-        return {}
+        return {}, {}
     taxonomy_path = folder / "taxonomy.json"
     months_dir = folder / "months"
     shard_paths = sorted(months_dir.glob("*/summaries.json")) if months_dir.is_dir() else []
     if not taxonomy_path.exists() and not shard_paths:
-        return {}
+        return {}, {}
 
     taxonomy = _read(taxonomy_path, _validator(data / "contract" / "taxonomy.schema.json"))
     group_paths = _check_taxonomy(taxonomy_path, taxonomy)
@@ -91,13 +96,13 @@ def summaries(data: Path) -> dict[int, dict]:
     if not shard_paths:
         if summaries_schema.exists():
             _validator(summaries_schema)
-        return {}
+        return {}, {}
     validate_shard = _validator(summaries_schema)
     found: dict[int, dict] = {}
     for shard_path in shard_paths:
         shard = _read(shard_path, validate_shard)
         _check_shard(shard_path, shard, group_paths, found)
-    return found
+    return found, group_paths
 
 
 def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: dict[int, dict]) -> None:

@@ -22,7 +22,7 @@ from markupsafe import Markup
 from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
-from sitebuild.contract import summaries as read_summaries
+from sitebuild.contract import summaries_with_paths
 from sitebuild.formatting import (
     MADE_LATE,
     MINUS,
@@ -355,7 +355,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
     boards = read_boards(data)
-    repo_summaries = read_summaries(data)
+    repo_summaries, group_paths = summaries_with_paths(data)
     templates = _render_environment()
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
@@ -388,7 +388,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         written: templates.get_template(PAGES[page]).render(
             **context, **common, **guide, site=SITE, **_card(written, page, context, boards[0]), template=PAGES[page]
         )
-        for written, page, context in _pages(boards, history, found, repo_summaries)
+        for written, page, context in _pages(boards, history, found, repo_summaries, group_paths)
     }
     for path, page in pages.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
@@ -471,7 +471,11 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
 
 
 def _pages(
-    boards: list[dict], history: History, found: list[months.Month], summaries: dict[int, dict]
+    boards: list[dict],
+    history: History,
+    found: list[months.Month],
+    summaries: dict[int, dict],
+    group_paths: dict[str, str],
 ) -> Iterator[tuple[str, str, dict]]:
     """Each page the build writes: its path in the site, its entry in `PAGES`, and what its template is given.
     `found` is each month that is over, newest first, which History links and which has a page of its own."""
@@ -535,6 +539,7 @@ def _pages(
             "earlier_names": history.earlier_names(),
             "archive_size": len(history.first),
             "subjects": repo_list.starting_subjects(history.first, summaries),
+            "topic_ids": repo_list.topic_ids(history.first, summaries, group_paths),
             "languages": sorted(
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,

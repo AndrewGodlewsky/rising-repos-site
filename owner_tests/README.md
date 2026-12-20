@@ -674,3 +674,10 @@ the menu does not offer the order.
     counts, the choice of a topic and the matches the query service returns.
 
 Sentence 64 came with #600 and reads a live site as it reads the made-up one.
+
+65. On a phone a reader can start over and go back to the previous search.
+    [`test_on_a_phone_a_reader_can_start_over_and_go_back_to_the_previous_search`](test_the_topic_map.py)
+
+    It reads the words in the search box, whatever the search finds.
+
+Sentence 65 came with #601 and reads a live site as it reads the made-up one.

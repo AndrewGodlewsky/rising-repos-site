@@ -1337,6 +1337,13 @@ subject, even if two of its summary's groups belong there. A blank visit
 needs no request to the query service. Only Search carries the map, and
 neither the map nor the results need a copy of the catalogue.
 
+The trail under the search form stays just below the day bar as the reader
+scrolls (#601). Back names the previous step. Forward retraces a step, and
+Start over clears the search in one step that Back can undo. The steps sit
+between Forward and Start over, on their own line below 768 px. The current
+one is underlined in the accent. Any earlier step opens that search again.
+On a long trail the steps scroll sideways to keep the current one in view.
+
 The topic map sits to the left of Results. Below 960 px it sits above them,
 with a link to each heading from the other. Up to six choices surround the
 current topic. Each gives the number of matching repositories that share it.
@@ -1346,7 +1353,8 @@ and counts are a plain list.
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the language and
-board window. Back returns to the previous search. Each choice asks
+board window. When there is a previous step, the map's centre goes back
+to it. Each choice asks
 `/api/discover` once, with one `topic` per choice and `graph=topics` for
 the counts across all matches. A reply to an earlier search changes
 nothing. A reply without the counts still gives its results. Both guides
@@ -1400,9 +1408,14 @@ Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
 Back or Forward the box and the three menus are set from the address. A
-menu it does not name takes its default. The tab keeps the chosen topics
-with each step in its history, so that going back can restore them even
-when the words and menus stayed the same (#600). The page asks for the
+menu it does not name takes its default. A shared address gives each
+subject or topic by its taxonomy id, one `topic` per choice, up to six.
+Search takes only ids in its own list and ignores repeats. Clear topics
+keeps the words and menus, even on a first visit with no matches (#601).
+
+Typing alone adds no step. The tab keeps the trail in its own history.
+Going back restores the map or list, the choice of Narrow or Re-centre,
+the place down the page and the keyboard's place. The page asks for the
 matches again unless there are no words or topics. A step that changes only
 the fragment, as "Back to the top" does, asks for nothing and leaves the form
 as the reader left it. After Previous or Next the keyboard stays on the button
@@ -1745,7 +1758,10 @@ against the schema shipped with it before it writes a page:
   each repository's summary once into a shared `/summaries/<hex>.json` bucket
   (up to 256 buckets total) and stores only a compact `br` bucket reference in
   `days/<board day>/history.json` (AndrewGodlewsky/RisingRepos#387). A
-  summary's `headline` is also the line under its row's name (#487). A summary
+  summary's `headline` is also the line under its row's name (#487). Search
+  alone keeps the ids and labels of the groups used in the catalogue, with
+  each subject's id and name written once. It uses the ids in a shared
+  address and the full paths in a request to the query service (#601). A summary
   may give `readme_language`, the language its README is written in, or null:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's
