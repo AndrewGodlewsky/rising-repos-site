@@ -6,7 +6,18 @@ import unittest
 
 from playwright.sync_api import expect
 
-from owner_tests.scenario import Scenario, board, column, names, number, open_rows, rows
+from owner_tests.scenario import (
+    Scenario,
+    board,
+    column,
+    facts,
+    names,
+    number,
+    open_row,
+    open_rows,
+    rows,
+    rows_that_open,
+)
 
 ORDER = "Most forks gained"
 """The words of the order in the board's Order menu."""
@@ -41,14 +52,21 @@ class TheMostForksOrder(Scenario):
         afresh, the reader chooses the order and then "By rank": no row says forks under its line. The made-up
         boards are formula 2's, whose rows carry no forks and whose menu offers no such order, so the sentence reads
         only a site built from real board days, a live one or the build of site-data/ served with SITE, and is
-        skipped on them."""
+        skipped on them. On a real site the reader first opens the newest board's first row: when it gives no "Forks
+        gained", the board gives no forks, and the sentence is skipped; when it does, the menu has to offer the
+        order."""
         if self.site.boards is not None:
             self.skipTest("the made-up boards are formula 2's, whose rows carry no forks")
         page = self.reader()
         self.visit(page)
         self.given(rows(page).count(), "the newest board lists no repository")
+        # The board gives forks when its first row, opened, gives "Forks gained", and such a board offers the order.
+        open_row(rows_that_open(page).first)
+        told = [term.strip() for term in facts(rows_that_open(page).first)]
+        self.given("Forks gained" in told, "the newest board gives no row's forks")
+        self.visit(page)
         order = page.get_by_role("combobox", name="Order")
-        self.given(ORDER in order.get_by_role("option").all_inner_texts(), "the newest board offers no such order")
+        self.assertIn(ORDER, order.get_by_role("option").all_inner_texts())
         by_rank = self.ranks(page)
 
         order.select_option(label=ORDER)
@@ -68,9 +86,9 @@ class TheMostForksOrder(Scenario):
         ]
         self.assertEqual(len(gained), len(placed))
         self.assertTrue(all(gained), gained)
-        facts = [(number(found.group(1)), int(found.group(2))) for found in gained]
-        self.assertEqual(captions, facts)
-        forks = [count for count, _ in facts]
+        opened = [(number(found.group(1)), int(found.group(2))) for found in gained]
+        self.assertEqual(captions, opened)
+        forks = [count for count, _ in opened]
         self.assertEqual(forks, sorted(forks, reverse=True))
 
         # Afresh, since an opened row holds a table of its own, and its name is in the address.

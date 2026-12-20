@@ -660,4 +660,6 @@ is skipped.
     of `site-data/` served with `SITE`.
 
 Sentence 63 came with #458, and reads only a live site, or one built from
-`site-data/`.
+`site-data/`. There it is skipped only when the newest board's first row,
+opened, gives no "Forks gained", and on a board that gives forks it fails if
+the menu does not offer the order.

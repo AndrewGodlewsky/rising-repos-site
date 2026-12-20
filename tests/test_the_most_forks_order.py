@@ -76,6 +76,8 @@ ROWS = """(token) => {
       ink,
       after: getComputedStyle(cell, "::after").content,
       line: line ? line.outerHTML : null,
+      drawn: !!line && getComputedStyle(line).visibility === "visible" && line.getBoundingClientRect().width > 0 &&
+        line.getBoundingClientRect().height > 0,
       said: (cell.querySelector(".sr") || {}).textContent,
     };
   });
@@ -83,7 +85,7 @@ ROWS = """(token) => {
 """For each row shown, in the order shown: its rank, its name, its header's words, the caption under its line of
 stars as it shows, each caption shown parted by a bar, the colour of that caption's figure, the colour the token
 `token` gives, what the cell shows after its caption, which is where a row's multiple shows in its order, the line of
-its stars, and what a screen reader hears of the line."""
+its stars, whether the line is shown, with a box of its own, and what a screen reader hears of the line."""
 
 FACTS = """() => [...document.querySelectorAll("table.chart > tbody > tr")].map((row) => {
   const description = row.querySelector(".de");
@@ -190,13 +192,14 @@ class TheMostForksOrder(ABrowserOnOneBuild):
 
     def test_the_line_of_stars_and_what_a_screen_reader_hears_of_it_are_the_same_in_every_order(self):
         page = self.open()
-        drawn = {row["rank"]: (row["line"], row["said"]) for row in page.evaluate(ROWS, "--accent")}
-        self.assertTrue(all(line and " stars over " in said for line, said in drawn.values()), drawn)
+        drawn = {row["rank"]: (row["line"], row["drawn"], row["said"]) for row in page.evaluate(ROWS, "--accent")}
+        self.assertTrue(all(line and shown and " stars over " in said for line, shown, said in drawn.values()), drawn)
         for value, _ in page.evaluate(ORDERS):
             with self.subTest(value):
                 page.select_option("#sort", value)
                 self.assertEqual(
-                    {row["rank"]: (row["line"], row["said"]) for row in page.evaluate(ROWS, "--accent")}, drawn
+                    {row["rank"]: (row["line"], row["drawn"], row["said"]) for row in page.evaluate(ROWS, "--accent")},
+                    drawn,
                 )
 
     def test_in_every_other_order_each_row_shows_that_orders_caption_and_none_shows_its_forks(self):
