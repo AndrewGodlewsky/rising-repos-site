@@ -201,6 +201,12 @@ td.mo p span { color: var(--text-3); font: 400 12px/1.2 var(--sans); white-space
    multiple is set (#445). A row with no multiple, whose usual pace formula 2 put under its floor, keeps its figure. #}
 .by-multiple td.mo[data-m] p { display: none; }
 .by-multiple td.mo[data-m]::after { content: attr(data-m); display: block; margin-top: 2px; color: var(--accent); font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+{# In the order "Most forks gained" the row shows the forks it is sorted by in the figure's place, as the script places
+   them the first time the order is chosen, laid out as the figure is, and set in the accent, as the multiple is in
+   its order (#458). #}
+td.mo p.fk { display: none; color: var(--accent); }
+.by-forks td.mo[data-f] p { display: none; }
+.by-forks td.mo[data-f] p.fk { display: block; }
 td.st { grid-area: stars; margin-top: 6px; color: var(--text-2); font: 400 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 td.language { grid-area: language; margin-top: 6px; color: var(--text-3); font-size: 13px; }
 .chart thead .sub { display: block; color: var(--text-3); font-size: 12px; }

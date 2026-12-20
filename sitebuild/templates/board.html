@@ -45,6 +45,9 @@
    order "Biggest multiple first" sorts by and shows (#477). A file older than the numbers gives no row one, so its
    menu does not offer that order (#445). #}
 {% set explained = board.rows and "score" in board.rows[0] %}
+{# A board whose rows give the forks they gained, as formula 3's do, offers the order "Most forks gained", and each
+   row carries its forks for it to sort by and show (#458). Formula 2's rows give none, and its menu is as it was. #}
+{% set forks = board.rows and "recent_forks" in board.rows[0] %}
 <section class="board" aria-labelledby="list-title">
 <div class="toolbar">
 <h2 id="list-title" class="sr">The board</h2>
@@ -90,6 +93,7 @@
 <option value="rank">By rank</option>
 {% if explained %}<option value="multiple">Biggest multiple first</option>{% endif %}
 <option value="gained">{{ "Most stars gained" if gains else "Most stars a day" }}</option>
+{% if forks %}<option value="forks">Most forks gained</option>{% endif %}
 <option value="often">Most often in 14 boards</option>
 <option value="small">Fewest stars first</option>
 <option value="large">Most stars first</option>

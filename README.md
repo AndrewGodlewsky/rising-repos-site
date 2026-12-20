@@ -229,22 +229,22 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #457, the root
-  is 202,832 bytes, the heaviest board day 209,458 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 415,265 bytes, History 97,513,
+  `--noindex`, on `site-data/`, with #458, the root
+  is 205,311 bytes, the heaviest board day 211,936 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 415,411 bytes, History 97,513,
   Baseline 140,015, Languages 66,499, Search 99,740, How it works 71,992,
   For agents 56,088, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 58,685 bytes,
+  (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 489,775 bytes, 60,225 under the limit. The size
+  hold. The heaviest page is 489,921 bytes, 60,079 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 231,544
-  bytes, reads about 20,000 less than the test's, 251,285, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 234,172
+  bytes, reads about 20,000 less than the test's, 253,913, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -280,9 +280,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 19 December
-  2026, with #457, it came to 65,150 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 89,850 under the budget, and the real root
-  came to 66,493 bytes.
+  2026, with #458, it came to 65,391 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 89,609 under the budget, and the real root
+  came to 66,878 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -368,7 +368,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text` | `#1b1a16` | `#ecebe5` | The text: 16.10:1 on the page, 15.60:1 in the dark |
 | `--text-2` | `#55524a` | `#b0ada3` | The descriptions, the owner, the bars' links, a gain of 0 or a day with no count where a gain is green, a row's count in the "Most often" order, a row's multiple under its drawing, the key under an opened row's activity (#495): 7.21:1, 8.30:1 |
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), the dates over each row of an opened row's strip of board days on a phone (#443), and a language's share under its count on Languages (#442): 5.22:1, 5.84:1 |
-| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
+| `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), a row's forks while it is in the order by them (#458), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
@@ -547,8 +547,9 @@ from the excerpts a site search can return.
 Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); the star bands,
 from the file's `star_bands`; the language; the
-order (by rank, biggest multiple first, most stars gained, most often on the
-last 14 boards, fewest stars first, most stars first); and a search of the
+order (by rank, biggest multiple first, most stars gained, most forks gained
+on a board whose rows give them, most often on the last 14 boards, fewest
+stars first, most stars first); and a search of the
 names and the descriptions, which on a phone is the filter's first line, full
 width, and
 from 768 px up is in the day bar (#213). The page holds a box in each place,
@@ -734,6 +735,24 @@ row with none comes after every row with one. A board whose file gives its rows
 no score carries no multiple, and its menu does not offer the order (#445). An
 opened row names its multiple among its facts and in its table of the boards it
 was on.
+
+On a board whose rows give the forks they gained, as formula 3's do, each row
+carries them in the cell's `data-f`, as the build words them, "+976 forks in 2
+days", "+1 fork in 3 days", with the row's own recent days, and
+`more-rows.json` gives them as `f` (#458). The order "Most forks gained", after
+"Most stars gained" in the menu, sorts by that figure, rows that gained as many
+in their rank order, and while it is chosen each row shows its forks in the
+place of what it gained in stars, as the multiple shows in its order: the owner
+chose that place on 18 December 2026, under the line, which still shows stars,
+over a label after the name. The script makes the caption the first time the
+order is chosen, and for each row fetched after it, laid out as the stars'
+caption is, the figure in Rising Mono at 500 and the words after it in Rising
+Sans in `--text-3`, under the figure where the column is narrow and in a card
+always, and the figure in the accent, as the multiple is. So a page with
+scripts off shows none. The continuation page runs no script, and its rows
+carry no `data-f`. Formula 2's rows give no forks, and their board's menu does
+not offer the order. An opened row names its forks among its facts, "Forks
+gained", as before.
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it. What it opens

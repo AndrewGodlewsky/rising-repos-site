@@ -21,8 +21,9 @@ from sitebuild import environment
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "tests" / "fixtures" / "contract-example"
 """The data contract's example and schemas, laid out as site-data/ is. A test of one case builds from this copy,
-so that the day's data does not change what it checks. Two build from site-data/: the one that shows that the build
-reads it when no folder is given, and tests/test_published_boards.py, whose checks any row passes whatever its data."""
+so that the day's data does not change what it checks. Three build from site-data/: the one that shows that the build
+reads it when no folder is given, tests/test_published_boards.py, whose checks any row passes whatever its data, and
+the order of the board of 8 December 2026 in tests/test_the_most_forks_order.py, which the issue gave (#458)."""
 
 FORMULA_2 = ROOT / "tests" / "fixtures" / "formula-2" / "daily.json"
 """The example's newest board day, 2026-11-09, as the data contract gave it while formula 2 ranked the boards: its

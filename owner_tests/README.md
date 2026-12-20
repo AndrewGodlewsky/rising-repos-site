@@ -642,3 +642,24 @@ Sentence 61 came with #495, and reads only a live site, or one built from
 Sentence 62 came with #457, and reads a live site as it reads the made-up
 one. On a day whose newest board names a language for every repository, it
 is skipped.
+
+### The order of the most forks gained (`test_the_most_forks_order.py`)
+
+63. With "Most forks gained" chosen, the newest board's rows go from the
+    most forks gained to the fewest, each keeps its rank, and each says
+    under its line of stars the forks it gained and in how many days, as
+    its opened row gives them; back in "By rank", none says forks there.
+    `test_with_most_forks_gained_chosen_the_rows_go_from_most_forks_to_fewest_each_saying_its_forks_under_its_stars`
+
+    It does not claim the colour of the forks, the cards, the order with a
+    filter, the address's `sort=forks`, the links to other board days, a
+    board that offers no such order, the line of stars itself, or the page
+    with scripts off, which the agents' tests hold. The made-up boards are
+    formula 2's, whose rows carry no forks, so it is skipped on them, and
+    reads only a site built from real board days: a live one, or the build
+    of `site-data/` served with `SITE`.
+
+Sentence 63 came with #458, and reads only a live site, or one built from
+`site-data/`. There it is skipped only when the newest board's first row,
+opened, gives no "Forks gained", and on a board that gives forks it fails if
+the menu does not offer the order.

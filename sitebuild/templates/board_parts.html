@@ -60,7 +60,10 @@
 {% if gains %}<td class="gr g{{ row|gained_class }}" role="cell">{{ row|gained }}<span> on the day</span></td>{% else %}<td class="gr{{ row|per_day_class }}" role="cell">{{ row|per_day }}<span> a day</span></td>{% endif %}
 {% set pace = row|own_pace(formula) %}
 {% set line = row|stars_line %}
-<td class="mo" role="cell"{% if pace.multiple %} data-m="{{ pace.multiple }}"{% endif %}>{% if line %}<svg viewBox="{{ line.box }}" aria-hidden="true"><path d="{{ line.fill }}"/><path d="{{ line.line }}"/></svg><span class="sr">{{ line.said }}</span><p>{{ line.gained }} <span>{{ line.days }}</span></p>{% endif %}</td>
+{#- data-f: the forks it gained, "+976 forks in 2 days", which the order "Most forks gained" sorts by and the script
+    shows under the line in that order alone (#458). The continuation page runs no script, and carries none. -#}
+{% set forked = row|forks_gained if scripted else None %}
+<td class="mo" role="cell"{% if pace.multiple %} data-m="{{ pace.multiple }}"{% endif %}{% if forked %} data-f="{{ forked }}"{% endif %}>{% if line %}<svg viewBox="{{ line.box }}" aria-hidden="true"><path d="{{ line.fill }}"/><path d="{{ line.line }}"/></svg><span class="sr">{{ line.said }}</span><p>{{ line.gained }} <span>{{ line.days }}</span></p>{% endif %}</td>
 {% else %}
 <td class="language" role="cell">{{ row.language or "No language" }}</td>
 {% endif %}

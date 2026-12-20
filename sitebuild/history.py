@@ -10,6 +10,7 @@ from sitebuild.formatting import (
     WEEKDAYS,
     day_name,
     figure,
+    forks_gained,
     gain_class,
     gained,
     holds,
@@ -663,10 +664,11 @@ def more_rows_file(
     interaction so initial board HTML stays fast while search, filters, sort, and scrolling cover the full board
     (docs/adr/0011, AndrewGodlewsky/RisingRepos#387). Every figure is worded here so the script writes text alone
     (P5, P6), and each row's line of its stars over 30 days is drawn here, so that the script draws the line the
-    continuation page draws (#477): `ml` its line and `mf` its fill, `mt` what a screen reader hears, and `mg` and `md`
-    what it gained and over how many days. `box` is the viewBox every row's line is drawn in. `d` is the line under
-    its name: the headline of its summary in `headlines`, by its id, or else its own description, and `dd` its own
-    description where a headline took its place, which the search reads as well (#487)."""
+    continuation page draws (#477): `ml` its line and `mf` its fill, `mt` what a screen reader hears, and `mg` and
+    `md` what it gained and over how many days, and `f` the forks it gained, which the order "Most forks gained"
+    sorts by and shows (#458). `box` is the viewBox every row's line is drawn in. `d` is the line under its name:
+    the headline of its summary in `headlines`, by its id, or else its own description, and `dd` its own description
+    where a headline took its place, which the search reads as well (#487)."""
     board = boards[number]
     board_rows = board["rows"]
     explained = bool(board_rows) and "score" in board_rows[0]
@@ -695,6 +697,8 @@ def more_rows_file(
                 item.update(ml=line["line"], mf=line["fill"], mt=line["said"], mg=line["gained"], md=line["days"])
             if pace["multiple"]:
                 item["pm"] = pace["multiple"]
+            if forks := forks_gained(row):
+                item["f"] = forks
         tail.append(item)
     made = {"explained": explained, "rows": tail}
     if any("ml" in item for item in tail):
