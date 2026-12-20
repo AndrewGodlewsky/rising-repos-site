@@ -1330,8 +1330,30 @@ For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
 
-**Search.** At `/search/`, three text links below the form open live
-searches for self-hosted photo albums, PDF extraction in Python and
+**Search.** At `/search/`, a reader can start from a subject or type a name
+or task (#600). The build lists the six subjects with the most repositories,
+with ties in name order. It counts each GitHub id on the boards once per
+subject, even if two of its summary's groups belong there. A blank visit
+needs no request to the query service. Only Search carries the map, and
+neither the map nor the results need a copy of the catalogue.
+
+The topic map sits to the left of Results. Below 960 px it sits above them,
+with a link to each heading from the other. Up to six choices surround the
+current topic. Each gives the number of matching repositories that share it.
+The lines from the centre are in the third ink. List puts the same buttons
+in a column with their full paths. With scripts off, the starting subjects
+and counts are a plain list.
+
+Narrow keeps the words and adds a subject or topic, up to six choices.
+Re-centre starts with the chosen topic alone and keeps the language and
+board window. Back returns to the previous search. Each choice asks
+`/api/discover` once, with one `topic` per choice and `graph=topics` for
+the counts across all matches. A reply to an earlier search changes
+nothing. A reply without the counts still gives its results. Both guides
+for visiting agents describe the same choices.
+
+Three text links below the form open live searches for self-hosted photo
+albums, PDF extraction in Python and
 Windows performance (#525). They use the ordinary body links and work
 without scripts. Both agent guides take the same searches from
 `agent_copy.TASK_SEARCHES`. Following a result opens its profile.
@@ -1377,11 +1399,13 @@ and loads at its top (#308).
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the three menus are set from the address, a menu
-it does not name takes its default, and the page it names is asked for again; an
-address with no words asks for nothing, and a step that changes only the
-fragment, as "Back to the top" does, asks for nothing and leaves the form as
-the reader left it. After Previous or Next the keyboard stays on the button
+Back or Forward the box and the three menus are set from the address. A
+menu it does not name takes its default. The tab keeps the chosen topics
+with each step in its history, so that going back can restore them even
+when the words and menus stayed the same (#600). The page asks for the
+matches again unless there are no words or topics. A step that changes only
+the fragment, as "Back to the top" does, asks for nothing and leaves the form
+as the reader left it. After Previous or Next the keyboard stays on the button
 pressed, and when that button is disabled on the page it led to, as Next is on
 the last, it goes to the status line that gives the count, which is out of the
 Tab order (#425).

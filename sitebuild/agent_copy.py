@@ -276,7 +276,10 @@ SEARCH_ABOUT = (
     " language, and since=<n> the newest n board days; 20 to a page, with page=<n> for another, and format=json for"
     " the same as JSON. The Search page uses /api/discover instead. Its order=relevance default puts the best"
     " matches first. Other orders are newest, name (name matches first), stars, boards and best (best rank)."
-    " Each result gives the number of board days as board_count"
+    " Each result gives the number of board days as board_count."
+    " For a topic map, /api/discover?topic=Education&format=json&graph=topics gives connected topics"
+    " and their counts across all matches. Repeat topic= for up to six subjects or full topic paths."
+    " Each match belongs to all of them. To start again from a topic, keep just that topic, lang and since"
 )
 REPO_ABOUT = (
     "at /api/repo/<owner>/<name>, every board day one repository was on, with its rank there, and format=json for the"

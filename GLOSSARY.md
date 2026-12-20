@@ -325,6 +325,13 @@ A board's plain facts, under its rows: its count, its publish time, the day's
 update, what New means on it, and the formula that ranked it.
 _Avoid_: footer, metadata
 
+**Topic map**:
+The choices beside the results on Search. Each subject is a domain of the
+README summaries. A topic is a group within one. Narrow adds a choice to the
+search and Re-centre starts from that choice, keeping the language and board
+window (#600).
+_Avoid_: network, graph (the query service's word for the data)
+
 **Agent copy**:
 A board day's board as text and JSON, written for visiting agents beside its
 page.
