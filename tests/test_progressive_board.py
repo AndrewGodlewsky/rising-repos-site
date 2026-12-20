@@ -7,6 +7,7 @@ that scripts-off readers get a styled continuation page at `/days/<day>/more/` (
 that transient fetch failures retry or degrade gracefully.
 """
 
+import re
 import unittest
 
 from helpers import BuildTest, read_json, write_json
@@ -54,9 +55,12 @@ def make_rows(count: int) -> list[dict]:
 
 
 class ProgressiveBoardLoading(BuildTest):
-    def build_split_board(self) -> None:
+    def build_split_board(self, activity: dict | None = None) -> None:
+        """Build a newest board of `TAIL_COUNT` rows, and the board before it with the same rows, the first row's
+        activity on GitHub `activity`, and summaries for ranks 1 to 5 and 60."""
         board = read_json(self.board_file())
         rows = make_rows(TAIL_COUNT)
+        rows[0] = {**rows[0], "activity": activity}
         self.write_board({**board, "rows": rows})
         # Also populate the earlier board day so earlier-board continuation pages (with notices) can be checked.
         older = read_json(self.board_file(OLDER))
@@ -275,6 +279,124 @@ class ProgressiveBoardLoading(BuildTest):
             r60.locator(".op table").wait_for()
             self.assertEqual(r60.locator(".op .brief").count(), 0)
             fail_page.close()
+
+
+STYLESHEET = """() => {
+  const selectors = [], frames = [], run = [];
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSKeyframesRule) {
+        frames.push(rule.name);
+        continue;
+      }
+      if (rule.selectorText) {
+        selectors.push(rule.selectorText);
+        run.push(...rule.style.animationName.split(", ").filter(Boolean));
+      }
+      if (rule.cssRules) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  const carried = [...document.querySelectorAll("*")].flatMap((element) => [...element.classList]);
+  return { selectors, frames, run, carried: [...new Set(carried)] };
+}"""
+"""Run on a page: every selector of its stylesheet, in its media and container rules as well, the names of its
+keyframes and of the animations its rules run, and every class an element of the page carries."""
+
+OPENED = """() => {
+  const inside = new Set(document.querySelectorAll("table.chart td.wy *"));
+  const classes = (parts) => new Set([...parts].flatMap((part) => [...part.classList]));
+  const elsewhere = classes([...document.querySelectorAll("*")].filter((part) => !inside.has(part)));
+  return {
+    drawn: [...classes(inside)].filter((kind) => !elsewhere.has(kind)),
+    table: [...document.querySelector("table.chart").classList],
+  };
+}"""
+"""Run on a board's page: every class of what its rows open on that nothing else on the page carries, as the type's
+figures and the words only a screen reader hears are carried elsewhere too, and the classes of its table."""
+
+ROWS_LIE = """(first) => [...document.querySelectorAll("table.chart > tbody > tr")]
+  .filter((row) => Number(row.querySelector(".rk").textContent) >= first)
+  .map((row) => {
+    const box = row.getBoundingClientRect(), top = box.top + row.clientTop, at = (value) => Math.round(value * 2) / 2;
+    return [row.querySelector(".rk").textContent, at(box.height - row.clientTop), [...row.children].map((cell) => {
+      const own = cell.getBoundingClientRect();
+      return [cell.className, at(own.left - box.left), at(own.top - top), at(own.width), at(own.height)];
+    })];
+  })"""
+"""Run on a board's table with the rank of its first row on the continuation page: each such row's rank, its height,
+and each of its cells' class and box within the row, to the half pixel, all measured from under the rule over the
+row, which the first row of a table does not draw."""
+
+
+class TheContinuationPagesStylesheet(BuildTest):
+    """The continuation page runs no script, and so draws no opened row: its stylesheet carries none of an opened row's
+    rules, and its rows are laid out by the board's own (#474). One split board is built, served once, and opened in
+    one Chrome (#213)."""
+
+    @classmethod
+    def setUpClass(cls):
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        # The first row's activity on GitHub, as the example's first row has it, so that its opened row draws the
+        # activity calendar as well.
+        activity = read_json(shared.board_file())["rows"][0]["activity"]
+        ProgressiveBoardLoading.build_split_board(shared, activity)
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, path: str, width: int = DESKTOP):
+        """The page at `path` on a screen `width` pixels wide, with the clock at the newest board's publish time, once
+        its type is in."""
+        page = self.browser.new_page(viewport={"width": width, "height": 900})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.clock.set_fixed_time(published(self.built))
+        page.goto(f"{self.site}/{path.removesuffix('index.html')}", wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page
+
+    def test_the_continuation_pages_stylesheet_holds_no_rule_for_what_an_opened_row_draws(self):
+        board = self.open(board_day_page(NEWEST))
+        rows = board.locator("table.chart > tbody > tr")
+        # The first row, with a summary and its activity calendar opened, and the seventh, with no summary.
+        rows.nth(0).locator("summary").click()
+        rows.nth(0).locator(".op .brief").wait_for()
+        rows.nth(0).locator(".act-toggle").click()
+        rows.nth(0).locator(".act-days .act").first.wait_for()
+        rows.nth(6).locator("summary").click()
+        rows.nth(6).locator(".op .candles").wait_for()
+        drawn = board.evaluate(OPENED)
+        sheet = self.open(board_day_more_page(NEWEST)).evaluate(STYLESHEET)
+        # What an opened row alone draws, and the class the script gives the table, which the continuation page's
+        # table does not carry, so that a row opens on a click.
+        opened = set(drawn["drawn"]) | (set(drawn["table"]) - set(sheet["carried"]))
+        self.assertTrue({"op", "clickable", "act-days"} <= opened, opened)
+        named = {kind for selector in sheet["selectors"] for kind in re.findall(r"\.(-?[A-Za-z_][\w-]*)", selector)}
+        self.assertEqual(sorted(named & opened), [])
+        # A row's disclosure, a `details` or a `summary` in the board's table. The ring the keyboard draws round
+        # every summary of the site is the site's, and names no table.
+        disclosure = [
+            part
+            for selector in sheet["selectors"]
+            for part in selector.split(", ")
+            if re.search(r"(?<![\w.#-])(details|summary)(?![\w-])", part) and re.search(r"\.(chart|wy)(?![\w-])", part)
+        ]
+        self.assertEqual(disclosure, [])
+        self.assertEqual(sorted(set(sheet["frames"]) - set(sheet["run"])), [])
+
+    def test_a_continuation_pages_rows_lie_as_the_same_rows_loaded_on_the_board_at_390_and_1440_px(self):
+        for width in (PHONE, DESKTOP):
+            with self.subTest(width=width):
+                board = self.open(board_day_page(NEWEST), width)
+                board.mouse.wheel(0, 300)
+                board.locator("table.chart:not([data-more])").wait_for(state="attached")
+                loaded = board.evaluate(ROWS_LIE, INITIAL_ROWS + 1)
+                more = self.open(board_day_more_page(NEWEST), width).evaluate(ROWS_LIE, INITIAL_ROWS + 1)
+                self.assertEqual(len(more), TAIL_COUNT - INITIAL_ROWS)
+                self.assertEqual(more, loaded)
 
 
 if __name__ == "__main__":

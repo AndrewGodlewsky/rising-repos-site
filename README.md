@@ -229,9 +229,9 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #458, the root
+  `--noindex`, on `site-data/`, with #474, the root
   is 205,311 bytes, the heaviest board day 211,936 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 415,411 bytes, History 97,513,
+  continuation page (`/days/2026-10-19/more/`) 402,802 bytes, History 97,513,
   Baseline 140,015, Languages 66,499, Search 99,740, How it works 71,992,
   For agents 56,088, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
@@ -240,7 +240,7 @@ What every page holds to, each checked by a test in `tests/`:
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 489,921 bytes, 60,079 under the limit. The size
+  hold. The heaviest page is 477,312 bytes, 72,688 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
   350. `sitework weigh` builds the board without them, so its root, 234,172
@@ -280,7 +280,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 19 December
-  2026, with #458, it came to 65,391 bytes with the zlib-ng that
+  2026, with #474, it came to 65,391 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 89,609 under the budget, and the real root
   came to 66,878 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -761,9 +761,13 @@ summary, so the page holds an empty part for it. With scripts off the
 stylesheet shows no chevron, and a closed row is whole: its line, its gain, its
 line of stars, and its total. The owner chose that over writing each summary
 into the page (#487). The continuation page runs no script, and its rows have
-no chevron. Until #487 a row opened, with scripts off too, on a reason line,
-"+452 above its own trend · 15× its usual pace", and the sum behind it, and
-drew its own pace against what it gained; the owner took them out.
+no chevron. Nor does its stylesheet carry the rules for a row that opens and
+for what an opened row draws, which only the pages with a filter bar carry,
+but for the part on how a repository works, whose rule the site bar's link to
+How it works takes as well (#474). Until #487 a row opened, with scripts off
+too, on a reason line, "+452 above its own trend · 15× its usual pace", and the
+sum behind it, and drew its own pace against what it gained; the owner took
+them out.
 
 With the script, hovering (after a 75 ms dwell), focusing, touching, or opening
 a row fetches the board day's lean `history.json` once, and where the row's
