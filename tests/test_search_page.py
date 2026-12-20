@@ -137,7 +137,7 @@ class TheSearchPage(BuildTest):
             )
             self.assertEqual(asked, [f"{site}/api/profile/{row['github_id']}?format=json"])
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-            with page.expect_request("**/api/discover?q=pdf+tables&order=stars&format=json"):
+            with page.expect_request("**/api/discover?q=pdf+tables&order=stars&format=json&graph=topics"):
                 page.locator("#archive-order").select_option("stars")
             page.go_back()
             self.assertEqual(page.locator("#archive-order").input_value(), "best")
@@ -412,19 +412,18 @@ class TheSearchPagesMenus(BuildTest):
         self.assertOneRow(self.search_page(768, 1024))
 
 
-TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own."
-"""What the status line says when the search has no words: the query service runs a search only on words (#306)."""
+TYPE_A_WORD = "Type a word or choose a subject. A language or a board window cannot run a search on its own."
+"""The menus can only narrow a search by words or topics (#306, #600)."""
 
-FIRST_STATUS = "Enter words, then press Search. A language or a board window narrows them."
-"""What the status line says before any search (#306)."""
+FIRST_STATUS = "Choose a subject or enter words and press Search. A language or a board window narrows the results."
+"""The first status offers both ways to start a search (#306, #600)."""
 
 WHAT_IT_FINDS = "by name or task. Narrow your search by language or recent board days."
 """How the lede and the description in the head end, so that neither promises a search by language alone (#306)."""
 
 
 class ASearchWithNoWords(BuildTest):
-    """The query service answers a search with no words with nothing, so the page sends none and says to type a word
-    in place of saying that the archive holds nothing (#306)."""
+    """Without words or a subject, the page offers a way to start instead of reporting no matches (#306, #600)."""
 
     @classmethod
     def setUpClass(cls):

@@ -1,9 +1,8 @@
 {% extends "page.html" %}
 {# Archive search across every repository ever on a board, powered progressively by the same-origin /api/discover
    service on explicit user interaction (#242). Zero /api/ requests are sent on initial load without a query, and with
-   scripts off the page explains what is available and points to History and For agents. The query service runs a
-   search only on words, so the lede, the description, and the status line say that a language or a board window
-   narrows the words and runs no search alone (#306). The status line takes the keyboard from the script alone, when
+   scripts off the page gives the starting subjects and links to History and For agents. A language or a board
+   window narrows the words or topics and runs no search alone (#306, #600). The status line takes the keyboard when
    the pager's button that was pressed is disabled on the page it led to, and is out of the Tab order (#425). #}
 {% block title %}Rising Repos: search rising GitHub repositories{% endblock %}
 {% block description %}Search every GitHub repository that has appeared on a Rising Repos daily board by name or task. Narrow your search by language or recent board days.{% endblock %}
@@ -46,8 +45,47 @@
 </div>
 <button type="submit" class="search-go">Search</button>
 </form>
+<div class="trail-split">
+<section class="trail-map" aria-labelledby="topic-map">
+<div class="trail-heading">
+<h2 id="topic-map" tabindex="-1">Topic map</h2>
+<a class="trail-jump js-only" href="#matches">Results</a>
+<div class="trail-switch js-only" role="group" aria-label="Show topics as">
+<button type="button" id="trail-draw" aria-pressed="true">Map</button>
+<button type="button" id="trail-list" aria-pressed="false">List</button>
+</div>
+</div>
+<div class="trail-actions js-only">
+<div class="trail-switch" role="group" aria-label="When you choose a topic">
+<button type="button" id="trail-narrow" aria-pressed="true" aria-description="Add a topic to this search.">Narrow</button>
+<button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping language and board window.">Re-centre</button>
+</div>
+<button type="button" id="trail-back" class="search-page" hidden>Back</button>
+</div>
+<p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
+<noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
+<div class="trail-field" id="trail-field">
+<svg class="js-only" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<p class="trail-centre js-only"><strong>All subjects</strong> <span class="num">{{ archive_size|thousands }}</span></p>
+<ul id="archive-topics">
+{% for subject, count in subjects %}
+<li data-topic="{{ subject }}"><span>{{ subject }}</span> <span class="num">{{ count|thousands }}</span></li>
+{% endfor %}
+</ul>
+</div>
+<p class="trail-note js-only" id="trail-empty" hidden></p>
+<div class="trail-selection js-only" hidden>
+<p id="trail-chosen"></p>
+<button id="trail-clear" class="search-page" type="button">Clear topics</button>
+</div>
+</section>
+<section class="trail-results" aria-labelledby="matches">
+<div class="trail-heading">
+<h2 id="matches" tabindex="-1">Results</h2>
+<a class="trail-jump js-only" href="#topic-map">Topic map</a>
+</div>
 <div class="search-tools js-only">
-<p class="search-status js-only" id="archive-status" aria-live="polite" tabindex="-1">Enter words, then press Search. A language or a board window narrows them.</p>
+<p class="search-status js-only" id="archive-status" aria-live="polite" tabindex="-1">Choose a subject or enter words and press Search. A language or a board window narrows the results.</p>
 <label class="search-order">Order
 <select id="archive-order">
 <option value="">Best match</option>
@@ -71,6 +109,8 @@
 </div>
 <ol class="search-results js-only" id="archive-results" data-months="{{ short_months }}" data-names='{{ earlier_names|tojson }}'></ol>
 <nav class="search-pager js-only" id="archive-pager" aria-label="Search result pages" hidden></nav>
+</section>
+</div>
 <footer class="foot" style="margin-top:40px">
 <nav class="foot-links" aria-label="At the foot">
 <a href="/">The newest board</a>

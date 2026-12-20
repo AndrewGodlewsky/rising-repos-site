@@ -228,12 +228,12 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 19 December 2026, without
-  `--noindex`, on `site-data/`, with #474, the root
-  is 205,311 bytes, the heaviest board day 211,936 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 402,802 bytes, History 97,513,
-  Baseline 140,015, Languages 66,499, Search 99,740, How it works 71,992,
-  For agents 56,088, the README card builder 58,829, the heaviest month's
+  2026 (#184). Measured by `sitework weigh` on 20 December 2026, without
+  `--noindex`, on `site-data/`, with #600, the root
+  is 204,737 bytes, the heaviest board day 211,936 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 402,802 bytes, History 97,771,
+  Baseline 133,459, Languages 66,517, Search 112,966, How it works 71,992,
+  For agents 56,388, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
@@ -279,10 +279,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 19 December
-  2026, with #474, it came to 65,391 bytes with the zlib-ng that
+  zlib that packed them, so a change measures it there (#120). On 20 December
+  2026, with #600, it came to 65,391 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 89,609 under the budget, and the real root
-  came to 66,878 bytes.
+  came to 66,696 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -1330,8 +1330,30 @@ For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone.
 
-**Search.** At `/search/`, three text links below the form open live
-searches for self-hosted photo albums, PDF extraction in Python and
+**Search.** At `/search/`, a reader can start from a subject or type a name
+or task (#600). The build lists the six subjects with the most repositories,
+with ties in name order. It counts each GitHub id on the boards once per
+subject, even if two of its summary's groups belong there. A blank visit
+needs no request to the query service. Only Search carries the map, and
+neither the map nor the results need a copy of the catalogue.
+
+The topic map sits to the left of Results. Below 960 px it sits above them,
+with a link to each heading from the other. Up to six choices surround the
+current topic. Each gives the number of matching repositories that share it.
+The lines from the centre are in the third ink. List puts the same buttons
+in a column with their full paths. With scripts off, the starting subjects
+and counts are a plain list.
+
+Narrow keeps the words and adds a subject or topic, up to six choices.
+Re-centre starts with the chosen topic alone and keeps the language and
+board window. Back returns to the previous search. Each choice asks
+`/api/discover` once, with one `topic` per choice and `graph=topics` for
+the counts across all matches. A reply to an earlier search changes
+nothing. A reply without the counts still gives its results. Both guides
+for visiting agents describe the same choices.
+
+Three text links below the form open live searches for self-hosted photo
+albums, PDF extraction in Python and
 Windows performance (#525). They use the ordinary body links and work
 without scripts. Both agent guides take the same searches from
 `agent_copy.TASK_SEARCHES`. Following a result opens its profile.
@@ -1377,11 +1399,13 @@ and loads at its top (#308).
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the three menus are set from the address, a menu
-it does not name takes its default, and the page it names is asked for again; an
-address with no words asks for nothing, and a step that changes only the
-fragment, as "Back to the top" does, asks for nothing and leaves the form as
-the reader left it. After Previous or Next the keyboard stays on the button
+Back or Forward the box and the three menus are set from the address. A
+menu it does not name takes its default. The tab keeps the chosen topics
+with each step in its history, so that going back can restore them even
+when the words and menus stayed the same (#600). The page asks for the
+matches again unless there are no words or topics. A step that changes only
+the fragment, as "Back to the top" does, asks for nothing and leaves the form
+as the reader left it. After Previous or Next the keyboard stays on the button
 pressed, and when that button is disabled on the page it led to, as Next is on
 the last, it goes to the status line that gives the count, which is out of the
 Tab order (#425).

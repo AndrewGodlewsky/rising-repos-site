@@ -663,3 +663,14 @@ Sentence 63 came with #458, and reads only a live site, or one built from
 `site-data/`. There it is skipped only when the newest board's first row,
 opened, gives no "Forks gained", and on a board that gives forks it fails if
 the menu does not offer the order.
+
+### The topic map on Search (`test_the_topic_map.py`)
+
+64. On a phone the keyboard can go from the topic map to the results and
+    back.
+    [`test_on_a_phone_the_keyboard_can_go_from_the_topic_map_to_the_results_and_back`](test_the_topic_map.py)
+
+    It reads the headings the links lead to. The agents' tests hold the
+    counts, the choice of a topic and the matches the query service returns.
+
+Sentence 64 came with #600 and reads a live site as it reads the made-up one.

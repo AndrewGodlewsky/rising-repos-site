@@ -388,7 +388,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         written: templates.get_template(PAGES[page]).render(
             **context, **common, **guide, site=SITE, **_card(written, page, context, boards[0]), template=PAGES[page]
         )
-        for written, page, context in _pages(boards, history, found)
+        for written, page, context in _pages(boards, history, found, repo_summaries)
     }
     for path, page in pages.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
@@ -470,7 +470,9 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     }
 
 
-def _pages(boards: list[dict], history: History, found: list[months.Month]) -> Iterator[tuple[str, str, dict]]:
+def _pages(
+    boards: list[dict], history: History, found: list[months.Month], summaries: dict[int, dict]
+) -> Iterator[tuple[str, str, dict]]:
     """Each page the build writes: its path in the site, its entry in `PAGES`, and what its template is given.
     `found` is each month that is over, newest first, which History links and which has a page of its own."""
     yield BOARD, BOARD, _beside(boards, 0, history)
@@ -531,6 +533,8 @@ def _pages(boards: list[dict], history: History, found: list[months.Month]) -> I
         SEARCH,
         {
             "earlier_names": history.earlier_names(),
+            "archive_size": len(history.first),
+            "subjects": repo_list.starting_subjects(history.first, summaries),
             "languages": sorted(
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,

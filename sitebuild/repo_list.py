@@ -7,6 +7,8 @@ is changed with it.
 """
 
 import json
+from collections import Counter
+from collections.abc import Iterable
 
 from sitebuild.agent_copy import one_line
 
@@ -21,6 +23,18 @@ description, last."""
 
 EXTRA = ("github_id", "headline", "topics", "license", "pushed_at", "gained_1_day", "recent_forks", "what_it_is")
 """The extra columns of catalogue.tsv, format 1. An absent figure stays empty (#505, #507)."""
+
+
+def starting_subjects(identities: Iterable[int], summaries: dict[int, dict]) -> list[tuple[str, int]]:
+    """Search starts with the six most common subjects among the catalogue's distinct repositories (#600).
+
+    Two groups in the same subject still give a reader only one repository to find there.
+    """
+    counts: Counter[str] = Counter()
+    for github_id in identities:
+        paths = summaries.get(github_id, {}).get("groups", ())
+        counts.update({path.partition(" > ")[0] for path in paths})
+    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:6]
 
 
 def repo_list(boards: list[dict], *, summaries: dict[int, dict] | None = None) -> str:

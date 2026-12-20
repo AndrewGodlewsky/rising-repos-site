@@ -1,8 +1,7 @@
 {# Archive search client for /search/ (#242): sends no request until the reader submits a query or opens a shared
    search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
-   The query service answers a search with no words with nothing, so a search without words sends no request and says
-   to type a word, in place of saying that the archive holds nothing, and drops the answer to a search still on its
-   way (#306). The status line's first words are the template's, read once here, so that they are written in one
+   A search without words or topics sends no request, and drops the answer to a search still on its way (#306,
+   #600). The status line's first words are the template's, read once here, so that they are written in one
    place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
    and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
    form and the results set to match the address (#425). #}
@@ -31,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The pager's two buttons as `render` last drew them, which `keep` gives the keyboard back to (#425). #}
   var pressable = {};
   var firstStatus = status.textContent;
-  var TYPE_A_WORD = "Type a word to search. A language or a board window narrows a search, and cannot run one on its own.";
+  var TYPE_A_WORD = "Type a word or choose a subject. A language or a board window cannot run a search on its own.";
 
   function make(tag, className, text) {
     var element = document.createElement(tag);
@@ -43,6 +42,124 @@ document.addEventListener("DOMContentLoaded", function () {
   function clear(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
   }
+
+  {# The first subjects are a list even with scripts off. Only choices from this list or a discovery reply can
+     enter a search. The tab keeps them with its history entry, apart from the existing shared queries (#600). #}
+  var field = document.getElementById("trail-field");
+  var centre = field.querySelector(".trail-centre");
+  var connections = field.querySelector("svg");
+  var choices = document.getElementById("archive-topics");
+  var heading = document.getElementById("topic-map");
+  var hint = document.getElementById("trail-hint");
+  var empty = document.getElementById("trail-empty");
+  var chosen = document.getElementById("trail-chosen");
+  var back = document.getElementById("trail-back");
+  var narrow = document.getElementById("trail-narrow");
+  var recentre = document.getElementById("trail-recentre");
+  var draw = document.getElementById("trail-draw");
+  var list = document.getElementById("trail-list");
+  var firstHint = hint.textContent;
+  var firstCentre = centre.firstElementChild.textContent;
+  var archiveSize = centre.lastElementChild.textContent;
+  var starting = Array.from(choices.children, function (item) {
+    return { topic: item.dataset.topic, count: Number(item.lastElementChild.textContent.replace(/,/g, "")) };
+  });
+  {# Mark even the original entry. Returning to /search/#top is a step back to that search, whereas following
+     the link to #top creates an unmarked fragment entry and keeps the map on screen (#425, #600). #}
+  if (!history.state) history.replaceState({ topics: [], first: true }, "");
+  var topics = history.state.topics;
+  var pivot = false;
+
+  function action(replace) {
+    pivot = replace || topics.length === 6;
+    narrow.disabled = topics.length === 6;
+    narrow.setAttribute("aria-pressed", String(!pivot));
+    recentre.setAttribute("aria-pressed", String(pivot));
+    hint.textContent = pivot
+      ? (narrow.disabled ? "Six topics selected. " : "") + "Start from one topic, keeping language and board window."
+      : topics.length || q.value.trim() ? "Choose a topic to narrow these matches." : firstHint;
+  }
+
+  function layout(asList) {
+    field.classList.toggle("as-list", asList);
+    draw.setAttribute("aria-pressed", String(!asList));
+    list.setAttribute("aria-pressed", String(asList));
+  }
+
+  function label(topic) {
+    return topic.split(" > ").pop();
+  }
+
+  {# Position the buttons and their lines from the same points. In the text layout the very same buttons show
+     their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600). #}
+  function showMap(nodes, matches) {
+    choices.inert = false;
+    clear(choices);
+    clear(connections);
+    var initial = nodes === starting;
+    var name = topics.length ? label(topics[topics.length - 1]) : initial ? firstCentre : "Search";
+    centre.firstElementChild.textContent = name;
+    centre.lastElementChild.textContent = initial ? archiveSize : matches.toLocaleString("en-US");
+    field.classList.toggle("no-choices", !nodes.length);
+    narrow.parentElement.hidden = draw.parentElement.hidden = hint.hidden = !nodes.length;
+    empty.hidden = !!nodes.length;
+    empty.textContent = initial ? "Search by name or task to find topics." : "No connected topics for this search.";
+    nodes.forEach(function (node, i) {
+      var angle = (i * 2 * Math.PI / nodes.length) - (nodes.length === 2 ? 0 : Math.PI / 2);
+      var x = 50 + 34 * Math.cos(angle), y = 50 + 36 * Math.sin(angle);
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", "M50 50 L" + x + " " + y);
+      connections.appendChild(line);
+      var item = make("li");
+      item.style.left = x + "%";
+      item.style.top = y + "%";
+      var button = make("button");
+      button.type = "button";
+      button.title = node.topic;
+      var title = make("span", "trail-label");
+      var short = label(node.topic);
+      var count = node.count.toLocaleString("en-US");
+      button.setAttribute("aria-label", short + " " + count);
+      button.setAttribute("aria-description", node.topic + " · " + count + (node.count === 1 ? " repository" : " repositories"));
+      if (short !== node.topic) {
+        var subject = make("span", "trail-subject", node.topic.slice(0, -short.length));
+        subject.setAttribute("aria-hidden", "true");
+        title.appendChild(subject);
+      }
+      title.appendChild(document.createTextNode(short));
+      button.appendChild(title);
+      button.appendChild(make("span", "num", count));
+      button.addEventListener("click", function () {
+        var next = pivot ? [node.topic] : topics.concat(node.topic);
+        if (pivot) q.value = "";
+        heading.focus();
+        run(1, true, undefined, next);
+      });
+      item.appendChild(button);
+      choices.appendChild(item);
+    });
+  }
+
+  narrow.addEventListener("click", function () { action(false); });
+  recentre.addEventListener("click", function () { action(true); });
+  draw.addEventListener("click", function () { layout(false); });
+  list.addEventListener("click", function () { layout(true); });
+  back.addEventListener("click", function () {
+    heading.focus();
+    history.go(history.state?.fragment ? -2 : -1);
+  });
+  document.getElementById("trail-clear").addEventListener("click", function () {
+    heading.focus();
+    run(1, true, undefined, []);
+  });
+  document.querySelectorAll(".trail-jump").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      var target = document.getElementById(link.hash.slice(1));
+      target.focus();
+      target.scrollIntoView();
+    });
+  });
 
   function currentParams(page) {
     var params = new URLSearchParams();
@@ -204,28 +321,37 @@ document.addEventListener("DOMContentLoaded", function () {
   {# A search the reader runs, or a page they turn to, adds its address to the browser's history, so that Back
      returns to the one before; a search read from the address, on load or on Back, writes nothing (#425). `pressed`
      is the pager's button the reader pressed, if any, which `keep` gives the keyboard back to. #}
-  function run(page, updateUrl, pressed) {
+  function run(page, updateUrl, pressed, selection) {
     var params = currentParams(page);
+    if (selection) topics = selection;
     if (updateUrl) {
       var nextSearch = params.toString() ? "?" + params.toString() : "";
-      if (nextSearch !== location.search) {
-        window.history.pushState(null, "", location.pathname + nextSearch);
+      if (selection || nextSearch !== location.search) {
+        history.pushState({ topics: topics }, "", location.pathname + nextSearch);
       }
     }
     shown = location.search;
-    guide.hidden = !!params.get("q");
-    if (!params.get("q")) {
+    back.hidden = !!history.state.first;
+    chosen.parentElement.hidden = !topics.length;
+    chosen.textContent = topics.join(" · ");
+    action(false);
+    guide.hidden = !!params.get("q") || !!topics.length;
+    if (!guide.hidden) {
       ++token;
       clear(results);
       clear(pager);
       pager.hidden = true;
+      showMap(starting);
       status.textContent = params.get("lang") || params.get("since") ? TYPE_A_WORD : firstStatus;
       return;
     }
     var apiParams = new URLSearchParams(params.toString());
     apiParams.set("format", "json");
+    apiParams.set("graph", "topics");
+    topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     status.textContent = "Searching the archive\u2026";
+    choices.inert = true;
     fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
       .then(function (response) {
         if (!response.ok) throw new Error(response.status);
@@ -235,12 +361,19 @@ document.addEventListener("DOMContentLoaded", function () {
         if (id !== token) return;
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         render(data, page);
+        var nodes = Array.isArray(data.graph?.nodes) ? data.graph.nodes : [];
+        var next = nodes.filter(function (node) {
+          return typeof node?.topic === "string" && node.topic.trim() && !topics.includes(node.topic)
+            && Number.isSafeInteger(node.count) && node.count > 0;
+        }).slice(0, 6);
+        showMap(next, data.total ?? data.results.length);
         if (pressed !== undefined) keep(pressed);
       }).catch(function () {
         if (id !== token) return;
         clear(results);
         clear(pager);
         pager.hidden = true;
+        showMap([], "");
         status.textContent = "The search service could not be reached right now. Every board day is still in History.";
         if (pressed !== undefined) keep(pressed);
       });
@@ -269,13 +402,17 @@ document.addEventListener("DOMContentLoaded", function () {
     return Math.max(1, parseInt(initial.get("page") || "1", 10) || 1);
   }
 
-  var initPage = fromAddress();
-  if (q.value.trim() || lang.value || since.value) {
-    run(initPage, false);
-  }
-  {# A step Back or Forward to an address with nothing in it runs no search, and puts back the first status line. A
-     step that leaves the query as it is, which only a fragment can change, does nothing. #}
-  window.addEventListener("popstate", function () {
-    if (location.search !== shown) run(fromAddress(), false);
+  run(fromAddress(), false);
+  {# Two consecutive topics can have the same text query. A jump to a fragment alone keeps the reader's draft
+     and the current map (#425, #600). #}
+  window.addEventListener("popstate", function (event) {
+    if (location.search === shown && location.hash && !event.state) {
+      history.replaceState({ topics: topics, fragment: true, first: back.hidden }, "");
+      return;
+    }
+    var next = event.state?.topics || [];
+    if (location.search !== shown || JSON.stringify(next) !== JSON.stringify(topics)) {
+      run(fromAddress(), false, undefined, next);
+    }
   });
 });

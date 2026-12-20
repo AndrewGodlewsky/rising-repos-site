@@ -15,10 +15,65 @@
 .search-form select:hover { border-color: var(--line-strong); }
 .search-go { flex: 1 1 100%; height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
 .search-go:hover { opacity: 0.92; }
+{# The same six buttons make the map and the list. Their numbers sit over the ends of the lines, which are only a
+   guide to the eye. A narrow screen gives the two parts of Search a link to each other (#600). #}
+.trail-split { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
+.trail-map { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.trail-heading, .trail-actions, .trail-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.trail-heading h2 { font-size: 20px; font-weight: 500; line-height: 1.4; }
+.trail-heading h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.trail-jump { padding: 6px 0; font-size: 14px; }
+.trail-switch { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+.trail-switch button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; color: var(--text-2); font: 400 13px/1 var(--sans); background: transparent; cursor: pointer; }
+.trail-switch button:hover { color: var(--text); }
+.trail-switch button[aria-pressed=true] { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
+.trail-switch button:disabled { color: var(--text-3); cursor: default; }
+.trail-actions { margin-top: 12px; }
+.trail-note, .trail-selection { margin-top: 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+.trail-selection { padding-top: 12px; border-top: 1px solid var(--line); }
+.trail-selection p { flex: 1 1 160px; }
+.trail-field { position: relative; margin: 12px auto 0; max-width: 548px; }
+.trail-centre { font-size: 14px; overflow-wrap: anywhere; }
+.trail-centre strong { font-weight: 500; }
+.trail-centre .num { margin-left: 6px; color: var(--text-2); }
+#archive-topics button, :root:not([data-js]) #archive-topics li { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); color: var(--text); background: transparent; text-align: left; font: 500 14px/1.4 var(--sans); overflow-wrap: anywhere; }
+#archive-topics button { cursor: pointer; }
+#archive-topics button:is(:hover, :focus-visible) .trail-label { text-decoration: underline; text-underline-offset: 3px; }
+.trail-subject { color: var(--text-2); font-weight: 400; }
+.trail-field svg { display: none; }
+{# Until the script places the buttons, reserve the drawing's space and keep the unplaced names from piling up.
+   With no summaries and no script, only the working links are needed (#600). #}
+:root[data-js] #archive-topics li[data-topic] { visibility: hidden; }
+:root:not([data-js]) .trail-map:not(:has(li)) { display: none; }
+:root:not([data-js]) .trail-split:not(:has(li)) { display: block; }
+:root[data-js] .trail-field:not(.as-list, .no-choices) { height: clamp(344px, 40vw, 406px); margin-bottom: 26px; }
+.trail-field:not(.as-list, .no-choices) svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--text-3); }
+.trail-field path { vector-effect: non-scaling-stroke; stroke-width: 1.25; }
+.trail-field:not(.as-list, .no-choices) .trail-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30%; max-width: 128px; aspect-ratio: 1; padding: 8px; border-radius: 50%; border: 1px solid var(--text-3); background: var(--raised); line-height: 1.3; }
+.trail-field:not(.as-list) .trail-centre .num { margin: 4px 0 0; }
+:root[data-js] .trail-field:not(.as-list) li { position: absolute; width: 31%; transform: translate(-50%, -23px); }
+.trail-field:not(.as-list) #archive-topics button { flex-direction: column-reverse; justify-content: start; gap: 4px; padding: 0; border: 0; text-align: center; font-size: 13px; line-height: 1.25; }
+.trail-field:not(.as-list) .trail-subject { display: none; }
+.trail-field:not(.as-list) .trail-label, .trail-field:not(.as-list) .trail-centre strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; background: var(--surface); }
+.trail-field:not(.as-list) .trail-centre strong { background: transparent; }
+.trail-field:not(.as-list) li .num { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 6px; border-radius: 24px; border: 1px solid var(--text-3); background: var(--surface); }
+.trail-field:not(.as-list) button:is(:hover, :focus-visible) .num { background: var(--raised); border-color: var(--text); }
+@media (min-width: 960px) {
+  .trail-split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
+  .trail-map { padding: 20px; }
+  .trail-jump { display: none; }
+  .trail-field:not(.as-list) #archive-topics button { font-size: 14px; }
+}
+@media (forced-colors: active) {
+  .trail-field path { stroke: CanvasText; }
+  .trail-switch button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .trail-switch button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+}
 .search-tools, .search-order { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .search-tools { margin: 18px 0 12px; justify-content: space-between; }
 .search-order, #archive-guide, .search-why { color: var(--text-2); font-size: 14px; }
 #archive-guide { padding-top: 16px; border-top: 1px solid var(--line); }
+#archive-guide p + p { margin-top: 12px; }
 .search-why { overflow-wrap: anywhere; }
 .search-history { margin-top: 8px; font-size: 14px; }
 .search-history summary { color: var(--accent); cursor: pointer; width: fit-content; padding: 5px 0; }
