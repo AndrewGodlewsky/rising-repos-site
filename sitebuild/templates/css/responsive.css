@@ -34,6 +34,8 @@
   .toolbar > select, .lang-menu { flex: none; order: 0; }
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
+  {# An opened row, from here to its strip of board days, which only the pages with a filter bar draw (#474). #}
+  {% if filtering %}
   {# Measure the two columns at their own heights. When there is room under the table, the facts span
      the strip and calendar too. Only the last row takes any spare height (#487, #534). #}
   .op { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; column-gap: 32px; row-gap: 24px; padding: 20px 24px; }
@@ -67,6 +69,7 @@
   .run-days { grid-template-columns: repeat(30, minmax(0, 1fr)); }
   .run-days > .rd { display: none; }
   .run .run-axis > :first-child { display: block; }
+  {% endif %}
   .chart thead {
     position: sticky;
     top: var(--bar);
@@ -105,7 +108,9 @@
   .chart tbody tr:first-child { border-top: 0; }
   td.rk { font-size: 15px; text-align: right; }
   td.rk.podium { justify-self: end; }
+  {% if filtering %}
   td.wy summary { left: 20px; top: 42px; }
+  {% endif %}
   td.language, td.st { margin-top: 0; padding-top: 2px; font-size: 14px; }
   .strip .latest .when { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   td.st::after { content: none; }

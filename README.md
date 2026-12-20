@@ -761,9 +761,13 @@ summary, so the page holds an empty part for it. With scripts off the
 stylesheet shows no chevron, and a closed row is whole: its line, its gain, its
 line of stars, and its total. The owner chose that over writing each summary
 into the page (#487). The continuation page runs no script, and its rows have
-no chevron. Until #487 a row opened, with scripts off too, on a reason line,
-"+452 above its own trend · 15× its usual pace", and the sum behind it, and
-drew its own pace against what it gained; the owner took them out.
+no chevron. Nor does its stylesheet carry the rules for a row that opens and
+for what an opened row draws, which only the pages with a filter bar carry,
+but for the part on how a repository works, whose rule the site bar's link to
+How it works takes as well (#474). Until #487 a row opened, with scripts off
+too, on a reason line, "+452 above its own trend · 15× its usual pace", and the
+sum behind it, and drew its own pace against what it gained; the owner took
+them out.
 
 With the script, hovering (after a 75 ms dwell), focusing, touching, or opening
 a row fetches the board day's lean `history.json` once, and where the row's
