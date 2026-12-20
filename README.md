@@ -1759,9 +1759,11 @@ against the schema shipped with it before it writes a page:
   (up to 256 buckets total) and stores only a compact `br` bucket reference in
   `days/<board day>/history.json` (AndrewGodlewsky/RisingRepos#387). A
   summary's `headline` is also the line under its row's name (#487). Search
-  alone keeps the ids and labels of the groups used in the catalogue, with
-  each subject's id and name written once. It uses the ids in a shared
-  address and the full paths in a request to the query service (#601). A summary
+  alone keeps the ids of the groups used in the catalogue, with each
+  subject's id and name written once. Where the group id with each word
+  capitalised gives the exact label, the build leaves the label out. On the
+  first search the script reads back the full paths for the query service.
+  Only ids go in a shared topic selection (#601). A summary
   may give `readme_language`, the language its README is written in, or null:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's

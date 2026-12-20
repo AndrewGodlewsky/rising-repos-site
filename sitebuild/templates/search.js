@@ -68,13 +68,23 @@ document.addEventListener("DOMContentLoaded", function () {
     return { topic: item.dataset.topic, count: Number(item.lastElementChild.textContent.replace(/,/g, "")) };
   });
   var paths = new Map();
-  Object.entries(JSON.parse(choices.dataset.ids || "{}")).forEach(function ([id, [subject, groups]]) {
-    paths.set(id, subject);
-    Object.entries(groups).forEach(function ([group, name]) {
-      paths.set(id + "/" + group, subject + " > " + name);
+  var ids = new Map();
+  {# A blank visit needs only the six subjects. Expand the other choices on the first search. A bare group id
+     has the exact label the build checked in topic_ids. Every other group carries its label too (#601). #}
+  function indexTopics() {
+    if (paths.size || !choices.dataset.ids) return;
+    Object.entries(JSON.parse(choices.dataset.ids)).forEach(function ([id, [subject, groups]]) {
+      paths.set(id, subject);
+      groups.forEach(function (group) {
+        var key = Array.isArray(group) ? group[0] : group;
+        var name = Array.isArray(group) ? group[1] : key.split("-").map(function (word) {
+          return word[0].toUpperCase() + word.slice(1);
+        }).join(" ");
+        paths.set(id + "/" + key, subject + " > " + name);
+      });
     });
-  });
-  var ids = new Map(Array.from(paths, function ([id, path]) { return [path, id]; }));
+    paths.forEach(function (path, id) { ids.set(path, id); });
+  }
   var topics = [];
   var pivot = false;
   {# Record only completed choices. Each history entry has the names known when it was last visited, so that a
@@ -129,7 +139,6 @@ document.addEventListener("DOMContentLoaded", function () {
       item.appendChild(button);
       steps.appendChild(item);
     });
-    steps.scrollLeft = steps.scrollWidth;
     back.disabled = centre.disabled = previous < 0;
     back.textContent = previous < 0 ? "Back" : "Back to " + trail[previous];
     back.title = back.textContent;
@@ -142,6 +151,7 @@ document.addEventListener("DOMContentLoaded", function () {
     back.onclick = centre.onclick = function () { history.go(previous - here); };
     forward.onclick = function () { history.go(next - here); };
     reset.disabled = !shown;
+    steps.scrollLeft = steps.scrollWidth;
   }
 
   {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. Only a
@@ -443,6 +453,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function run(page, updateUrl, pressed, selection) {
     var params = currentParams(page);
     if (selection) topics = selection;
+    if (topics.length || params.has("q")) indexTopics();
     var place;
     if (updateUrl) {
       var address = new URLSearchParams(params);
@@ -524,6 +535,7 @@ document.addEventListener("DOMContentLoaded", function () {
      does not name reads all (P22, #425). #}
   function fromAddress() {
     var initial = new URLSearchParams(location.search);
+    if (initial.has("topic")) indexTopics();
     topics = Array.from(new Set(initial.getAll("topic").filter(function (id) {
       return paths.has(id);
     }))).slice(0, 6).map(function (id) { return paths.get(id); });

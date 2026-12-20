@@ -39,18 +39,22 @@ def starting_subjects(identities: Iterable[int], summaries: dict[int, dict]) -> 
 
 def topic_ids(
     identities: Iterable[int], summaries: dict[int, dict], paths: dict[str, str]
-) -> dict[str, tuple[str, dict[str, str]]]:
+) -> dict[str, tuple[str, list[str | tuple[str, str]]]]:
     """Give Search just the groups the catalogue uses, with their subject's id and name once per subject (#601).
 
-    A shared address keeps the taxonomy's id even when a label changes. The query service takes the full path.
+    A shared address keeps the taxonomy's id even when a label changes. Most groups have a label like
+    "Table Extraction" for "table-extraction", so Search can read it from the id alone. Keep every exception
+    beside its id, since the query service takes the exact path.
     """
     used = {path for github_id in identities for path in summaries.get(github_id, {}).get("groups", ())}
-    subjects: dict[str, tuple[str, dict[str, str]]] = {}
+    subjects: dict[str, tuple[str, list[str | tuple[str, str]]]] = {}
     for key, path in paths.items():
         if path in used:
             domain, _, group = key.partition("/")
             subject, _, label = path.partition(" > ")
-            subjects.setdefault(domain, (subject, {}))[1][group] = label
+            groups = subjects.setdefault(domain, (subject, []))[1]
+            regular = " ".join(word.capitalize() for word in group.split("-"))
+            groups.append(group if regular == label else (group, label))
     return subjects
 
 
