@@ -7922,6 +7922,13 @@
       "description": "CRM and customer-operation tools built around WhatsApp conversations, sales funnels, and automated messaging."
     },
     {
+      "id": "crypto-and-web3/bitcoin-guides",
+      "domain": "crypto-and-web3",
+      "name": "Bitcoin Guides",
+      "path": "Crypto & Web3 > Bitcoin Guides",
+      "description": "Guides and essays about buying, holding, and managing Bitcoin over the long term."
+    },
+    {
       "id": "crypto-and-web3/blockchain-agents",
       "domain": "crypto-and-web3",
       "name": "Blockchain Agents",
@@ -14649,6 +14656,13 @@
       "description": "Apps that display photos, artwork, or live-generated collages on dedicated home screens such as e-ink panels, TVs, and browsers."
     },
     {
+      "id": "home-and-lifestyle/family-genealogy",
+      "domain": "home-and-lifestyle",
+      "name": "Family Genealogy",
+      "path": "Home & Lifestyle > Family Genealogy",
+      "description": "Apps for creating and managing family trees and recording births, marriages, and ancestral relationships."
+    },
+    {
       "id": "home-and-lifestyle/family-hubs",
       "domain": "home-and-lifestyle",
       "name": "Family Hubs",
@@ -15529,6 +15543,13 @@
       "name": "Config Management",
       "path": "Infrastructure > Config Management",
       "description": "Server provisioning, Ansible-like playbooks, and fleet automation."
+    },
+    {
+      "id": "infrastructure/disk-partitioning",
+      "domain": "infrastructure",
+      "name": "Disk Partitioning",
+      "path": "Infrastructure > Disk Partitioning",
+      "description": "Tools that declaratively partition, format, and mount disks for operating system installations and provisioning."
     },
     {
       "id": "infrastructure/feature-flags",
@@ -18275,6 +18296,13 @@
       "description": "Mobile apps that capture screen or camera content, extract text with OCR, and translate it in real time for reading and language learning."
     },
     {
+      "id": "mobile-apps/sim-carrier-tools",
+      "domain": "mobile-apps",
+      "name": "SIM Carrier Tools",
+      "path": "Mobile Apps > SIM Carrier Tools",
+      "description": "Mobile apps that customize per-SIM carrier, country, MCC/MNC, or telephony settings using privileged system access."
+    },
+    {
       "id": "mobile-apps/spam-blockers",
       "domain": "mobile-apps",
       "name": "Spam Blockers",
@@ -18315,6 +18343,13 @@
       "name": "Third-Party Clients",
       "path": "Mobile Apps > Third-Party Clients",
       "description": "Mobile apps that serve as unofficial clients for existing content platforms, offering browsing, reading, search, and account management."
+    },
+    {
+      "id": "mobile-apps/video-streaming-apps",
+      "domain": "mobile-apps",
+      "name": "Video Streaming Apps",
+      "path": "Mobile Apps > Video Streaming Apps",
+      "description": "Mobile apps for browsing, searching, and playing online video content such as dramas and episodes."
     },
     {
       "id": "mobile-apps/virtual-desktops",
@@ -19281,6 +19316,13 @@
       "name": "In-App Feeds",
       "path": "Notifications > In-App Feeds",
       "description": "Drop-in notification bells, read receipts, and preference centres."
+    },
+    {
+      "id": "notifications/inbound-email",
+      "domain": "notifications",
+      "name": "Inbound Email",
+      "path": "Notifications > Inbound Email",
+      "description": "Services that receive, route, and manage inbound email threads for reading and replying."
     },
     {
       "id": "notifications/mail-servers",
@@ -20851,6 +20893,13 @@
       "description": "Repositories covering techniques for escalating privileges on Linux systems after initial access, such as sudo abuse, SUID binaries, capabilities, and misconfigurations."
     },
     {
+      "id": "pentesting/lolbins-reference",
+      "domain": "pentesting",
+      "name": "LOLBins Reference",
+      "path": "Pentesting > LOLBins Reference",
+      "description": "Repositories that catalog Microsoft-signed Windows binaries, scripts, and libraries that can be abused for code execution, persistence, credential theft, and other Living Off The Land techniques."
+    },
+    {
       "id": "pentesting/malicious-documents",
       "domain": "pentesting",
       "name": "Malicious Documents",
@@ -22004,6 +22053,13 @@
       "name": "Cellular Network Control",
       "path": "Radio & SDR > Cellular Network Control",
       "description": "Apps that force or lock cellular bands, radio access technologies, and cell selection through modem or radio interfaces."
+    },
+    {
+      "id": "radio-and-sdr/cellular-network-stacks",
+      "domain": "radio-and-sdr",
+      "name": "Cellular Network Stacks",
+      "path": "Radio & SDR > Cellular Network Stacks",
+      "description": "Open-source implementations of cellular radio access and core network stacks for 4G and 5G, including base stations and user equipment."
     },
     {
       "id": "radio-and-sdr/gnss-receivers",
