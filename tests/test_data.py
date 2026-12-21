@@ -15,7 +15,7 @@ from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "0784dbae3cd0119ea88ad6bbe2617ec12de61687875f557a5206e1dbc117b4ac",
+    "contract/daily.schema.json": "c2ec6b08f5fce882eaa6131948852915022050938a618aebf1ba03fdd8439c55",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
     "contract/summaries.schema.json": "99d0181b7a512bc9733a55a92964518ba571bf416d0f1cb01a8c7d0d9c4dc1ee",
@@ -39,7 +39,7 @@ repository summary shards; since AndrewGodlewsky/RisingRepos#405, each row's act
 before its board day, with each day's level; and since AndrewGodlewsky/RisingRepos#426, whose merge
 823ddac0882311a5b3699d45814149d563148c55 the daily schema and the example of 2026-11-09 are copied from, whether an
 organisation owns each row's repository and how many people committed to it; and since AndrewGodlewsky/RisingRepos#505,
-whose branch's commit a787fa01b7a16b4bb744ba397203911037a379c6 the daily schema and both board days' examples are copied
+whose branch's commit d79a8b154611462f8b99b7d0afc3a49a66d0b070 the daily schema and both board days' examples are copied
 from, the two sections beside a board, Climbing steadily and Just launched, which 2026-11-09 lists one item in each of
 and 2026-11-08 none (#619). A change to the contract reaches this copy by a pull request here that changes these too."""
 
