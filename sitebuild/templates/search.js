@@ -154,16 +154,21 @@ document.addEventListener("DOMContentLoaded", function () {
     steps.scrollLeft = steps.scrollWidth;
   }
 
-  {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. Only a
-     position among known controls is read back, never a selector taken from history (#601). #}
-  var controls = "#archive-search :is(input,select,button),.trail-split :is(a,button,select,summary,[tabindex])";
+  {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. A result
+     owns its controls, so opening an earlier result's board history cannot move the keyboard. Its extra links
+     live only until the results are drawn again, when the history opens from its summary (#601). #}
+  var controls = "#archive-search :is(input,select,button),.trail-split :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
   document.addEventListener("focusin", function (event) {
-    if (event.target.matches(controls)) focused = event.target;
+    var past = event.target.closest(".search-history");
+    if (past) focused = past.querySelector("summary");
+    else if (event.target.matches(controls)) focused = event.target;
   });
 
   function remember() {
+    var result = focused?.closest(".search-item");
     places.set(position, {
-      y: scrollY, focus: Array.from(document.querySelectorAll(controls)).indexOf(focused),
+      y: scrollY, repository: result?.querySelector(".search-name").textContent,
+      focus: Array.from((result || document).querySelectorAll(controls)).indexOf(focused),
       list: field.classList.contains("as-list"), pivot: pivot
     });
   }
@@ -192,7 +197,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function restore(place) {
     if (!place) return;
-    var target = document.querySelectorAll(controls)[place.focus];
+    var scope = place.repository === undefined ? document : Array.from(results.children).find(function (result) {
+      return result.querySelector(".search-name").textContent === place.repository;
+    });
+    var target = scope?.querySelectorAll(controls)[place.focus];
     if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
     else heading.focus({ preventScroll: true });
     window.scrollTo(0, place.y);
@@ -553,21 +561,30 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   run(fromAddress(), false);
-  window.addEventListener("pagehide", function () {
+  function leave() {
     remember();
     save();
-  });
+  }
+  window.addEventListener("pagehide", leave);
+  {# The browser can already be at the top by the time popstate runs. Keep the foot's position before the
+     jump and restore it on the return, without replacing the reader's draft or making another request (#601). #}
+  document.querySelector(".foot .top").addEventListener("click", leave);
   window.addEventListener("popstate", function (event) {
-    remember();
-    var previous = currentStep() + offset;
     if (!event.state) {
       appendStep(null);
-    } else {
-      position = event.state.position;
-    }
-    if (location.search === shown && previous === currentStep() + offset) {
       save();
       drawTrail();
+      return;
+    }
+    remember();
+    var previous = currentStep() + offset;
+    position = event.state.position;
+    if (location.search === shown && previous === currentStep() + offset) {
+      var place = places.get(position) || event.state.place;
+      if (place) places.set(position, place);
+      save();
+      drawTrail();
+      restore(place);
       return;
     }
     run(fromAddress(), false);

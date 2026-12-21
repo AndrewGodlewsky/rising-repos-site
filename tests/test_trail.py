@@ -201,6 +201,7 @@ class TheSearchTrail(TrailPage):
             topics = params.get("topic", [])
             empty = topics == [TABLE, LAYOUT]
             results = [{"repository": f"example/page-{number}-{i}"} for i in range(20)]
+            results[0].update(github_id=1, board_count=1)
             nodes = [LAYOUT, CSV] if TABLE in topics else [TABLE]
             route.fulfill(
                 json={
@@ -216,8 +217,27 @@ class TheSearchTrail(TrailPage):
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.route("**/api/discover*", answer)
+        past = {"history": [{"day": "2026-11-09", "rank": 1}]}
+        page.route("**/api/profile/*", lambda route: route.fulfill(json=past))
         page.goto(f"{self.site}/search/{query}")
         return page
+
+    def test_browser_back_from_the_top_restores_the_list_position_without_a_new_search(self):
+        page = self.open()
+        expect(page.locator(".search-name")).to_have_count(20)
+        page.get_by_role("link", name="Back to the top").focus()
+        page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+        before = page.evaluate("scrollY")
+        self.assertGreater(before, 0)
+        page.keyboard.press("Enter")
+        page.wait_for_function("location.hash === '#top' && scrollY < 10")
+        page.go_back()
+        # Let the browser finish the history traversal, including its own scroll restoration on the old page (#601).
+        after = page.evaluate(
+            "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY))))"
+        )
+        self.assertAlmostEqual(after, before, delta=2)
+        self.assertEqual(len(self.asked), 1)
 
     def test_the_centre_forward_and_named_steps_let_a_reader_try_another_route_from_table_extraction(self):
         page = self.open()
@@ -248,6 +268,12 @@ class TheSearchTrail(TrailPage):
         page.get_by_role("button", name="List", exact=True).click()
         page.get_by_role("button", name="Next", exact=True).click()
         link = page.get_by_role("link", name="example/page-2-12", exact=True)
+        expect(link).to_be_visible()
+        # This earlier result has an extra link until the results are drawn again. It must not shift focus (#601).
+        history = page.locator(".search-history")
+        history.locator("summary").click()
+        expect(history.get_by_role("link")).to_be_visible()
+        history.locator("summary").click()
         link.focus()
         link.evaluate("e => e.scrollIntoView({block:'center'})")
         before = page.evaluate("scrollY")
