@@ -113,8 +113,9 @@ class TheSections(BuildTest):
 
 class TheHoursOld(unittest.TestCase):
     def test_a_launch_is_as_many_hours_old_as_whole_hours_from_its_creation_to_its_reading_rounded_half_up(self):
-        """P12: a number is rounded half up, as a reader rounds it."""
+        """P12: a number is rounded half up, as a reader rounds it. At 42.5 hours half up gives 43, where rounding half
+        to even, as Python's `round` does, gives 42, and cutting the fraction off gives 42 too."""
         created = "2026-11-08T03:00:00Z"
-        for fetched, hours in (("2026-11-09T20:29:59Z", 41), ("2026-11-09T20:30:00Z", 42)):
+        for fetched, hours in (("2026-11-09T21:29:59Z", 42), ("2026-11-09T21:30:00Z", 43)):
             with self.subTest(fetched):
                 self.assertEqual(hours_old({"created_at": created, "fetched_at": fetched}), hours)

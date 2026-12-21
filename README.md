@@ -252,8 +252,9 @@ What every page holds to, each checked by a test in `tests/`:
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
   350. `sitework weigh` builds the board without them, so its root, 237,919
-  bytes, reads about 39,000 less than the test's, 276,662, where each row also
-  keeps its description for the search. Those rows are
+  bytes, reads about 39,000 less than the test's, 276,662: the summaries add
+  19,741 bytes to the page, and the test also counts the 19,002 bytes of the
+  icons and manifest the page makes the browser fetch. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
