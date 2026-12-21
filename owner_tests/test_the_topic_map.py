@@ -15,3 +15,17 @@ class TheTopicMap(Scenario):
             heading = page.get_by_role("heading", name=target, exact=True)
             expect(heading).to_be_focused()
             expect(heading).to_be_in_viewport()
+
+
+class TheSearchTrail(Scenario):
+    def test_on_a_phone_a_reader_can_start_over_and_go_back_to_the_previous_search(self):
+        """65. On a phone a reader can start over and go back to the previous search."""
+        page = self.reader(width=PHONE)
+        self.visit(page, "/search/")
+        box = page.get_by_role("searchbox")
+        box.fill("tables")
+        box.press("Enter")
+        page.get_by_role("button", name="Start over").press("Enter")
+        expect(box).to_have_value("")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(box).to_have_value("tables")

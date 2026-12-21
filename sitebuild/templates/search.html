@@ -45,6 +45,12 @@
 </div>
 <button type="submit" class="search-go">Search</button>
 </form>
+<nav class="trail-nav js-only" aria-label="Search trail">
+<button type="button" id="trail-back" class="search-page" aria-label="Back" disabled>Back</button>
+<button type="button" id="trail-forward" class="search-page" disabled>Forward</button>
+<ol id="trail-steps"></ol>
+<button type="button" id="trail-reset" class="search-page" disabled>Start over</button>
+</nav>
 <div class="trail-split">
 <section class="trail-map" aria-labelledby="topic-map">
 <div class="trail-heading">
@@ -60,14 +66,13 @@
 <button type="button" id="trail-narrow" aria-pressed="true" aria-description="Add a topic to this search.">Narrow</button>
 <button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping language and board window.">Re-centre</button>
 </div>
-<button type="button" id="trail-back" class="search-page" hidden>Back</button>
 </div>
 <p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
 <noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
 <div class="trail-field" id="trail-field">
 <svg class="js-only" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-<p class="trail-centre js-only"><strong>All subjects</strong> <span class="num">{{ archive_size|thousands }}</span></p>
-<ul id="archive-topics">
+<button type="button" class="trail-centre js-only" disabled><strong>All subjects</strong> <span class="num">{{ archive_size|thousands }}</span></button>
+<ul id="archive-topics"{% if topic_ids %} data-ids='{{ topic_ids|tojson }}'{% endif %}>
 {% for subject, count in subjects %}
 <li data-topic="{{ subject }}"><span>{{ subject }}</span> <span class="num">{{ count|thousands }}</span></li>
 {% endfor %}

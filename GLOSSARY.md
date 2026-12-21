@@ -332,6 +332,12 @@ search and Re-centre starts from that choice, keeping the language and board
 window (#600).
 _Avoid_: network, graph (the query service's word for the data)
 
+**Search trail**:
+The searches a reader has run in this tab, in order. Each search, choice
+of topic or order, turn of a page and Start over is a step. The reader
+can go back to a step and try a different route (#601).
+_Avoid_: browser history (which also holds visits to other pages)
+
 **Agent copy**:
 A board day's board as text and JSON, written for visiting agents beside its
 page.

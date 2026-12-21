@@ -43,16 +43,28 @@ class StartingSubjects(BuildTest):
             self.assertIn("six", text)
 
 
-class TheTopicMap(BuildTest):
+class TrailPage(BuildTest):
     @classmethod
     def setUpClass(cls):
         shared = cls()
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
+        # The example needs the groups that the discovery replies below offer a reader to choose (#601).
+        path = shared.data / "summaries/months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][0]["groups"].append("git-tools/git-hooks")
+        shard["summaries"][2]["groups"] = [
+            "document-ocr/table-extraction",
+            "document-ocr/layout-parsing",
+            "file-conversion/csv-and-parquet",
+        ]
+        write_json(path, shard)
         shared.build_pages("--no-share-images")
         cls.site = cls.enterClassContext(served(shared.out))
         cls.browser = cls.enterClassContext(chrome())
 
+
+class TheTopicMap(TrailPage):
     def open(self, width=1440, scheme="light", forced="none"):
         self.asked = []
         self.pending = []
@@ -169,3 +181,152 @@ class TheTopicMap(BuildTest):
                 self.assertEqual(choice.evaluate("e => getComputedStyle(e).transitionDuration"), "0s")
                 chart.get_by_role("button", name="List", exact=True).press("Enter")
                 expect(choice).to_be_visible()
+
+
+TABLE = "Document OCR > Table Extraction"
+LAYOUT = "Document OCR > Layout Parsing"
+CSV = "File Conversion > CSV & Parquet"
+
+
+class TheSearchTrail(TrailPage):
+    """A reader can return to a step and take another route, or share just that search (#601)."""
+
+    def open(self, query="?q=tables", width=1440):
+        self.asked = []
+
+        def answer(route):
+            params = parse_qs(urlsplit(route.request.url).query)
+            self.asked.append(params)
+            number = int(params.get("page", ["1"])[0])
+            topics = params.get("topic", [])
+            empty = topics == [TABLE, LAYOUT]
+            results = [{"repository": f"example/page-{number}-{i}"} for i in range(20)]
+            results[0].update(github_id=1, board_count=1)
+            nodes = [LAYOUT, CSV] if TABLE in topics else [TABLE]
+            route.fulfill(
+                json={
+                    "total": 0 if empty else 60,
+                    "page": number,
+                    "page_size": 20,
+                    "results": [] if empty else results,
+                    "graph": {"nodes": [] if empty else [{"topic": path, "count": 4} for path in nodes]},
+                }
+            )
+
+        page = self.browser.new_page(viewport={"width": width, "height": 850})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/discover*", answer)
+        past = {"history": [{"day": "2026-11-09", "rank": 1}]}
+        page.route("**/api/profile/*", lambda route: route.fulfill(json=past))
+        page.goto(f"{self.site}/search/{query}")
+        return page
+
+    def test_browser_back_from_the_top_restores_the_list_position_without_a_new_search(self):
+        page = self.open()
+        expect(page.locator(".search-name")).to_have_count(20)
+        page.get_by_role("link", name="Back to the top").focus()
+        page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+        before = page.evaluate("scrollY")
+        self.assertGreater(before, 0)
+        page.keyboard.press("Enter")
+        page.wait_for_function("location.hash === '#top' && scrollY < 10")
+        page.go_back()
+        # Let the browser finish the history traversal, including its own scroll restoration on the old page (#601).
+        after = page.evaluate(
+            "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY))))"
+        )
+        self.assertAlmostEqual(after, before, delta=2)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_the_centre_forward_and_named_steps_let_a_reader_try_another_route_from_table_extraction(self):
+        page = self.open()
+        page.get_by_role("button", name="Table Extraction 4").press("Enter")
+        page.get_by_role("button", name="Layout Parsing 4").press("Enter")
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+        self.assertEqual(page.locator("#trail-back").inner_text(), "Back to Table Extraction")
+        page.locator(".trail-centre").press("Enter")
+        expect(page.locator("#trail-chosen")).to_have_text(TABLE)
+        page.get_by_role("button", name="Forward", exact=True).press("Enter")
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+        page.locator("#trail-back").press("Enter")
+        page.get_by_role("button", name="CSV & Parquet 4").press("Enter")
+        expect(page.locator(".trail-centre")).to_contain_text("CSV & Parquet")
+        self.assertEqual(self.asked[-1]["topic"], [TABLE, CSV])
+        self.assertEqual(
+            parse_qs(urlsplit(page.url).query),
+            {"q": ["tables"], "topic": ["document-ocr/table-extraction", "file-conversion/csv-and-parquet"]},
+        )
+        expect(page.get_by_role("button", name="Forward", exact=True)).to_be_disabled()
+        page.get_by_role("navigation", name="Search trail").get_by_role("button", name="tables", exact=True).click()
+        expect(page.locator(".trail-centre")).to_contain_text("Search")
+        self.assertEqual(page.url, f"{self.site}/search/?q=tables")
+
+    def test_undoing_start_over_restores_the_search_map_layout_page_list_position_and_keyboard_focus(self):
+        page = self.open("?q=tables&lang=Rust&since=7&order=stars")
+        page.get_by_role("button", name="Table Extraction 4").click()
+        page.get_by_role("button", name="List", exact=True).click()
+        page.get_by_role("button", name="Next", exact=True).click()
+        link = page.get_by_role("link", name="example/page-2-12", exact=True)
+        expect(link).to_be_visible()
+        # This earlier result has an extra link until the results are drawn again. It must not shift focus (#601).
+        history = page.locator(".search-history")
+        history.locator("summary").click()
+        expect(history.get_by_role("link")).to_be_visible()
+        history.locator("summary").click()
+        link.focus()
+        link.evaluate("e => e.scrollIntoView({block:'center'})")
+        before = page.evaluate("scrollY")
+        self.assertGreater(before, 0)
+        # Playwright's locator click scrolls even a visible button out of the page's scroll padding (#601).
+        reset = page.get_by_role("button", name="Start over")
+        self.assertEqual(reset.count(), 1)
+        expect(reset).to_be_in_viewport()
+        box = reset.bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        expect(page.locator("#archive-guide")).to_be_visible()
+        self.assertEqual(page.url, f"{self.site}/search/")
+        page.go_back()
+        expect(link).to_be_focused()
+        self.assertAlmostEqual(page.evaluate("scrollY"), before, delta=2)
+        expect(page.get_by_role("button", name="List", exact=True)).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".trail-centre")).to_contain_text("Table Extraction")
+        for key, value in (("q", "tables"), ("lang", "Rust"), ("since", "7"), ("order", "stars")):
+            expect(page.locator("#archive-" + key)).to_have_value(value)
+        self.assertEqual(self.asked[-1]["page"], ["2"])
+        page.go_forward()
+        expect(page.locator("#archive-guide")).to_be_visible()
+
+    def test_a_shared_search_accepts_only_known_topics_and_can_broaden_an_empty_result_after_refresh(self):
+        page = self.open(
+            "?q=tables&topic=document-ocr/table-extraction&topic=unknown&topic=%3Cb%3E"
+            "&topic=document-ocr/table-extraction&topic=document-ocr/layout-parsing"
+        )
+        expect(page.locator("#archive-status")).not_to_contain_text("Searching")
+        self.assertEqual(self.asked[-1].get("topic"), [TABLE, LAYOUT])
+        page.reload()
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+        expect(page.locator("#trail-back")).to_be_disabled()
+        page.get_by_role("button", name="Clear topics").click()
+        expect(page.locator(".search-name").first).to_have_text("example/page-1-0")
+        self.assertEqual(page.url, f"{self.site}/search/?q=tables")
+        page.reload()
+        page.locator("#trail-back").click()
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+        expect(page.get_by_role("button", name="Forward", exact=True)).to_be_enabled()
+
+    def test_the_trail_stays_in_reach_on_a_phone_and_only_a_submitted_search_adds_a_step(self):
+        page = self.open("", width=390)
+        length = page.evaluate("history.length")
+        page.get_by_role("button", name="Git Tools 1", exact=True).hover()
+        box = page.get_by_role("searchbox")
+        box.press_sequentially("tables")
+        self.assertEqual(page.evaluate("history.length"), length)
+        box.press("Enter")
+        page.locator(".search-name").last.scroll_into_view_if_needed()
+        self.assertEqual(page.evaluate("history.length"), length + 1)
+        trail = page.get_by_role("navigation", name="Search trail")
+        self.assertEqual(trail.count(), 1)
+        for name in ("Back", "Forward", "Start over"):
+            expect(trail.get_by_role("button", name=name, exact=True)).to_be_in_viewport()
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))

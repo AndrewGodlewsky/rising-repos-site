@@ -15,6 +15,23 @@
 .search-form select:hover { border-color: var(--line-strong); }
 .search-go { flex: 1 1 100%; height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
 .search-go:hover { opacity: 0.92; }
+{# Keep the route below the day bar even at the foot of a long list. On a phone its steps have their own line.
+   Only that line scrolls sideways, with space inside it for the focus ring (#601). #}
+:root[data-js] { scroll-padding-top: calc(var(--bar) + 114px); }
+.trail-nav { display: flex; align-items: center; flex-wrap: wrap; position: sticky; top: var(--bar); z-index: 2; gap: 4px 8px; margin-top: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.trail-nav .search-page { padding: 0 10px; white-space: nowrap; }
+#trail-back { min-width: 0; flex: 1; text-overflow: ellipsis; overflow: hidden; }
+#trail-steps { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; order: 1; padding: 4px; overflow-x: auto; }
+#trail-steps li { display: flex; align-items: center; gap: 8px; flex: none; }
+#trail-steps li + li::before { content: "›"; color: var(--text-3); }
+#trail-steps button { max-width: min(240px, 62vw); padding: 6px 2px; border: 0; background: transparent; color: var(--text-2); font: 400 14px/1.4 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#trail-steps button:hover { color: var(--text); text-decoration: underline; }
+#trail-steps [aria-current] { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 5px; font-weight: 500; cursor: default; }
+@media (min-width: 768px) {
+  :root[data-js] { scroll-padding-top: calc(var(--bar) + 84px); }
+  #trail-back { flex: 0 1 auto; max-width: 30%; }
+  #trail-steps { order: 0; flex: 1 1 0; min-width: 0; }
+}
 {# The same six buttons make the map and the list. Their numbers sit over the ends of the lines, which are only a
    guide to the eye. A narrow screen gives the two parts of Search a link to each other (#600). #}
 .trail-split { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
@@ -33,7 +50,10 @@
 .trail-selection { padding-top: 12px; border-top: 1px solid var(--line); }
 .trail-selection p { flex: 1 1 160px; }
 .trail-field { position: relative; margin: 12px auto 0; max-width: 548px; }
-.trail-centre { font-size: 14px; overflow-wrap: anywhere; }
+.trail-centre { padding: 0; border: 0; background: transparent; color: var(--text); font: 400 14px/1.4 var(--sans); overflow-wrap: anywhere; text-align: left; }
+.trail-centre:enabled { cursor: pointer; }
+.trail-centre:enabled strong { text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; }
+.trail-centre:enabled:hover strong { text-decoration-color: currentColor; }
 .trail-centre strong { font-weight: 500; }
 .trail-centre .num { margin-left: 6px; color: var(--text-2); }
 #archive-topics button, :root:not([data-js]) #archive-topics li { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); color: var(--text); background: transparent; text-align: left; font: 500 14px/1.4 var(--sans); overflow-wrap: anywhere; }
