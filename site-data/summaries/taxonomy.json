@@ -1013,6 +1013,13 @@
       "description": "Libraries providing vectors, matrices, quaternions, and other mathematical utilities for 3D graphics and animation."
     },
     {
+      "id": "3d-graphics/hair-grooming",
+      "domain": "3d-graphics",
+      "name": "Hair Grooming",
+      "path": "3D Graphics > Hair Grooming",
+      "description": "Tools that generate, sculpt, and export strand-based hair and facial hair grooms for 3D characters."
+    },
+    {
       "id": "3d-graphics/image-transitions",
       "domain": "3d-graphics",
       "name": "Image Transitions",
@@ -1739,6 +1746,13 @@
       "name": "Job Application Agents",
       "path": "AI Agents > Job Application Agents",
       "description": "Agents that search job postings, match them against a resume, and submit applications on behalf of job seekers."
+    },
+    {
+      "id": "ai-agents/knowledge-images",
+      "domain": "ai-agents",
+      "name": "Knowledge Images",
+      "path": "AI Agents > Knowledge Images",
+      "description": "Portable, verifiable knowledge packages that AI agents can mount locally to share evidence, provenance, and retrieval results across applications."
     },
     {
       "id": "ai-agents/latent-reasoning-agents",
@@ -2917,6 +2931,13 @@
       "description": "Tools that give coding agents interactive browser pages for presenting options, documents, and results that users can pick, comment on, and send back to the agent."
     },
     {
+      "id": "ai-coding/issue-automation",
+      "domain": "ai-coding",
+      "name": "Issue Automation",
+      "path": "AI Coding > Issue Automation",
+      "description": "Tools that automatically turn labelled GitHub issues into pull requests using coding agents on local or self-hosted machines."
+    },
+    {
       "id": "ai-coding/issue-trackers",
       "domain": "ai-coding",
       "name": "Issue Trackers",
@@ -3022,6 +3043,13 @@
       "description": "Directories that rate paid SaaS apps for replacement by AI coding agents and provide prompts to build personal versions."
     },
     {
+      "id": "ai-coding/session-backups",
+      "domain": "ai-coding",
+      "name": "Session Backups",
+      "path": "AI Coding > Session Backups",
+      "description": "Tools that archive coding agent session transcripts and configuration with verified checksums for later restoration after deletion or uninstall."
+    },
+    {
       "id": "ai-coding/session-coaching",
       "domain": "ai-coding",
       "name": "Session Coaching",
@@ -3048,6 +3076,13 @@
       "name": "Session Migration",
       "path": "AI Coding > Session Migration",
       "description": "Tools that migrate, repair, or resync coding agent session files and indexes so past sessions remain usable after provider or configuration changes."
+    },
+    {
+      "id": "ai-coding/session-recorders",
+      "domain": "ai-coding",
+      "name": "Session Recorders",
+      "path": "AI Coding > Session Recorders",
+      "description": "Tools that record coding agent prompts, tool calls, and results as local trace files for later review and evidence."
     },
     {
       "id": "ai-coding/session-version-control",
@@ -3125,6 +3160,13 @@
       "name": "Understanding Checks",
       "path": "AI Coding > Understanding Checks",
       "description": "Tools that quiz developers on agent-generated changes and require demonstrated understanding before code can be pushed or merged."
+    },
+    {
+      "id": "ai-coding/visual-references",
+      "domain": "ai-coding",
+      "name": "Visual References",
+      "path": "AI Coding > Visual References",
+      "description": "Tools that provide visual examples and reference bundles to coding agents to guide the generation of charts, figures, or interfaces."
     },
     {
       "id": "ai-coding/voice-notifications",
@@ -3981,6 +4023,13 @@
       "description": "Apps that fetch and display synchronized lyrics for currently playing music."
     },
     {
+      "id": "apple-ecosystem/macos-app-tweaking",
+      "domain": "apple-ecosystem",
+      "name": "macOS App Tweaking",
+      "path": "Apple Ecosystem > macOS App Tweaking",
+      "description": "Tools that enhance macOS applications by copying them and injecting libraries or patches while leaving the original app unchanged."
+    },
+    {
       "id": "apple-ecosystem/macos-cleaners",
       "domain": "apple-ecosystem",
       "name": "macOS Cleaners",
@@ -4119,6 +4168,13 @@
       "name": "Remote Desktop",
       "path": "Apple Ecosystem > Remote Desktop",
       "description": "Apps that stream a Mac desktop or window to a mobile device and translate touch or keyboard input back into remote control."
+    },
+    {
+      "id": "apple-ecosystem/screen-history",
+      "domain": "apple-ecosystem",
+      "name": "Screen History",
+      "path": "Apple Ecosystem > Screen History",
+      "description": "Apps that capture screen activity and screenshots on macOS to create searchable history and restore previous work sessions."
     },
     {
       "id": "apple-ecosystem/second-displays",
@@ -4364,6 +4420,13 @@
       "name": "Audio Editors",
       "path": "Audio Tools > Audio Editors",
       "description": "Desktop and command-line applications for cutting, arranging, and multitrack editing of audio recordings for music and podcasts."
+    },
+    {
+      "id": "audio-tools/audio-encoders",
+      "domain": "audio-tools",
+      "name": "Audio Encoders",
+      "path": "Audio Tools > Audio Encoders",
+      "description": "Libraries and command-line tools that encode audio into compressed formats such as MP3 for playback and distribution."
     },
     {
       "id": "audio-tools/audio-enhancers",
@@ -4672,6 +4735,13 @@
       "name": "Account Registration",
       "path": "Automation > Account Registration",
       "description": "Automation frameworks that create and manage website accounts using browser automation, email verification handling, and proxy routing."
+    },
+    {
+      "id": "automation/apk-patching",
+      "domain": "automation",
+      "name": "APK Patching",
+      "path": "Automation > APK Patching",
+      "description": "Automated tools that monitor patch sources and rebuild patched Android packages when patches or base apps change."
     },
     {
       "id": "automation/business-rules-engines",
@@ -5463,6 +5533,13 @@
       "name": "Agent Extensions",
       "path": "Browser Extensions > Agent Extensions",
       "description": "Browser extensions that embed AI agents in the browser to navigate pages, interact with content, and complete tasks within the user's signed-in session."
+    },
+    {
+      "id": "browser-extensions/ai-account-managers",
+      "domain": "browser-extensions",
+      "name": "AI Account Managers",
+      "path": "Browser Extensions > AI Account Managers",
+      "description": "Browser extensions that manage multiple AI service accounts in one dashboard, tracking balances, usage, model pricing, API keys, and check-ins across providers."
     },
     {
       "id": "browser-extensions/ai-chat-bridges",
@@ -8244,6 +8321,13 @@
       "description": "Curated collections of AI-driven development tools including code editors, coding agents, IDE extensions, and orchestration tools for AI-assisted coding workflows."
     },
     {
+      "id": "curated-lists/ai-games",
+      "domain": "curated-lists",
+      "name": "AI Games",
+      "path": "Curated Lists > AI Games",
+      "description": "Curated collections of AI-generated games for discovery and play, including browser-playable mini games."
+    },
+    {
       "id": "curated-lists/ai-guides",
       "domain": "curated-lists",
       "name": "AI Guides",
@@ -9882,6 +9966,13 @@
       "description": "Ingestion-optimised databases for metrics, IoT, and financial ticks."
     },
     {
+      "id": "databases/video-databases",
+      "domain": "databases",
+      "name": "Video Databases",
+      "path": "Databases > Video Databases",
+      "description": "Databases for recording, indexing, and searching local video clips and live footage."
+    },
+    {
       "id": "debugging/agent-debugging",
       "domain": "debugging",
       "name": "Agent Debugging",
@@ -10146,6 +10237,13 @@
       "name": "Training Toolkits",
       "path": "Deep Learning > Training Toolkits",
       "description": "Toolkits for training, benchmarking, and evaluating deep learning models at scale."
+    },
+    {
+      "id": "deep-learning/unconventional-computing",
+      "domain": "deep-learning",
+      "name": "Unconventional Computing",
+      "path": "Deep Learning > Unconventional Computing",
+      "description": "Repositories that compile or run neural networks on hardware and software components not designed for machine learning, such as video codecs, operating system structures, caches, or text shapers."
     },
     {
       "id": "deep-learning/weight-space-learning",
@@ -12561,6 +12659,13 @@
       "name": "USB Stacks",
       "path": "Embedded Systems > USB Stacks",
       "description": "USB host and device protocol stacks and class drivers for embedded systems."
+    },
+    {
+      "id": "embedded-systems/visual-firmware-editors",
+      "domain": "embedded-systems",
+      "name": "Visual Firmware Editors",
+      "path": "Embedded Systems > Visual Firmware Editors",
+      "description": "Tools that let users design embedded device interfaces visually and generate and flash firmware without hand-writing code."
     },
     {
       "id": "embedded-systems/web-dashboards",
@@ -14983,6 +15088,13 @@
       "name": "Film Simulation",
       "path": "Image & Photo > Film Simulation",
       "description": "Tools that emulate film stocks, grain, and colour profiles to give digital photos a film look."
+    },
+    {
+      "id": "image-and-photo/handwriting-generators",
+      "domain": "image-and-photo",
+      "name": "Handwriting Generators",
+      "path": "Image & Photo > Handwriting Generators",
+      "description": "Tools that convert typed text into realistic handwritten-style images on paper backgrounds."
     },
     {
       "id": "image-and-photo/id-photo-tools",
@@ -18903,6 +19015,13 @@
       "name": "Web Servers",
       "path": "Networking > Web Servers",
       "description": "HTTP servers that serve web content and handle requests for applications."
+    },
+    {
+      "id": "networking/wifi-routers",
+      "domain": "networking",
+      "name": "WiFi Routers",
+      "path": "Networking > WiFi Routers",
+      "description": "Firmware and software that turn a device into a WiFi access point with NAT routing, DHCP, firewall rules, and uplink forwarding for extending networks or providing VPN access."
     },
     {
       "id": "networking/zero-trust-access",
@@ -23210,6 +23329,13 @@
       "description": "Self-hosted panels for one-click installation, management, and remote access to AI applications on personal computers."
     },
     {
+      "id": "self-hosting/apk-distribution",
+      "domain": "self-hosting",
+      "name": "APK Distribution",
+      "path": "Self-Hosting > APK Distribution",
+      "description": "Self-hosted services that build, host, and distribute Android packages through a web portal or app store feed."
+    },
+    {
       "id": "self-hosting/app-stores",
       "domain": "self-hosting",
       "name": "App Stores",
@@ -23369,6 +23495,13 @@
       "name": "Print Management",
       "path": "Self-Hosting > Print Management",
       "description": "Self-hosted web tools for managing printers, submitting print jobs, and scanning documents on home or office networks."
+    },
+    {
+      "id": "self-hosting/proxy-panels",
+      "domain": "self-hosting",
+      "name": "Proxy Panels",
+      "path": "Self-Hosting > Proxy Panels",
+      "description": "Self-hosted panels for managing proxy or VPN nodes, user accounts, subscriptions, plans, and payments through admin and user interfaces."
     },
     {
       "id": "self-hosting/remote-desktop",
@@ -25077,6 +25210,13 @@
       "name": "Print Layout",
       "path": "Vector Design > Print Layout",
       "description": "Desktop publishing, poster, and book-layout applications."
+    },
+    {
+      "id": "vector-design/prototyping-tools",
+      "domain": "vector-design",
+      "name": "Prototyping Tools",
+      "path": "Vector Design > Prototyping Tools",
+      "description": "Tools for building interactive product prototypes with gestures, logic, and animation on a canvas."
     },
     {
       "id": "vector-design/raster-vectorization",

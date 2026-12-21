@@ -530,6 +530,19 @@
       "summarised_at": "2026-12-14T07:29:25Z"
     },
     {
+      "github_id": 49386559,
+      "board_day": "2026-12-21",
+      "headline": "Docker-based full-featured mail server with webmail and admin interface",
+      "what_it_is": "Mailu is a mail server provided as a set of Docker images. It helps people set up and maintain a full-featured email server without proprietary software. It provides standard email protocols, webmail, administration, user features, security, and antispam tools. It is free software and its components are compatible with the MIT license.",
+      "how": "It is delivered as a set of Docker images for running the mail server. Standard email protocols handle mail delivery and client access, while web access provides webmail and an administration interface. Built-in security and antispam features protect mail flow and enforce TLS, DKIM, DMARC, and SPF checks.",
+      "groups": [
+        "self-hosting/mail-servers",
+        "self-hosting/webmail-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:23Z"
+    },
+    {
       "github_id": 50051831,
       "board_day": "2026-12-01",
       "headline": "Free CC0 game asset packs for 2D and 3D games",
@@ -1258,6 +1271,19 @@
       "summarised_at": "2026-12-14T07:28:37Z"
     },
     {
+      "github_id": 241046888,
+      "board_day": "2026-12-21",
+      "headline": "ESP32 firmware turning microcontroller into WiFi NAT router",
+      "what_it_is": "This is firmware for ESP32 boards that turns the device into a WiFi NAT router. It routes traffic between devices on its access point network and an uplink network over WiFi, Ethernet, or WireGuard. It helps you extend an existing WiFi network, create a separate guest or IoT network, or route traffic through a VPN. You configure it through a web interface or serial console after flashing it to the board.",
+      "how": "The firmware runs the ESP32 access point as the local network and forwards packets to the selected uplink using NAT and IP forwarding. It provides DHCP, port forwarding, firewall rules, and optional WireGuard tunnelling for connected clients. Settings are saved on the device and applied after reboot, with live packet capture and monitoring available for troubleshooting.",
+      "groups": [
+        "embedded-systems/embedded-applications",
+        "networking/wifi-routers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:17Z"
+    },
+    {
       "github_id": 243201359,
       "board_day": "2026-12-08",
       "headline": "Curated game development resources list covering graphics Unity animation",
@@ -1687,6 +1713,18 @@
       "summarised_at": "2026-12-10T06:49:25Z"
     },
     {
+      "github_id": 360722436,
+      "board_day": "2026-12-21",
+      "headline": "DIY build instructions for 3D-printed Lisperati1000 portable computer",
+      "what_it_is": "This repository contains DIY build instructions for assembling a Lisperati1000 portable computer. It provides STL files for a 3D-printed chassis and a parts list for off-the-shelf components including a Raspberry Pi Zero W, keyboard, display, and battery. It guides you through printing, wiring, soldering, and assembling the hardware. It also covers configuring Raspbian for console use on the ultrawide display.",
+      "how": "You print the two-part chassis and add supports in a slicer, then mount the keyboard PCB and display in the printed shell. You wire the Raspberry Pi Zero W, battery, charger, and switch together with custom cables and soldered power connections, insulating conductive parts before closing the cover. Finally you configure the operating system for the ultrawide display and a larger console font.",
+      "groups": [
+        "open-hardware/open-laptops"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:48Z"
+    },
+    {
       "github_id": 375081980,
       "board_day": "2026-12-04",
       "headline": "Curated collection of OSINT tools and services by category",
@@ -1698,6 +1736,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:19:51Z"
+    },
+    {
+      "github_id": 375563101,
+      "board_day": "2026-12-21",
+      "headline": "IntelliJ IDEA plugin for debugging REST APIs like Postman",
+      "what_it_is": "Restful Fast Request is an IntelliJ IDEA plugin for debugging REST APIs. It lets you generate request URLs and parameters from existing methods in your code. You can compose and send requests, inspect responses, and save or export requests without leaving the IDE. It also provides API search, management, and Postman integration.",
+      "how": "It works inside IntelliJ IDEA and reads existing Spring MVC, Spring Boot, and JAX-RS methods to build request URLs and parameters automatically. You can adjust the generated parameters in its interface, send the request, and inspect the response. It stores requests in a navigable tree for searching, managing, and exporting them, including export to Postman.",
+      "groups": [
+        "api-tools/api-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:50Z"
     },
     {
       "github_id": 380820252,
@@ -1998,6 +2048,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-18T07:34:31Z"
+    },
+    {
+      "github_id": 478766618,
+      "board_day": "2026-12-21",
+      "headline": "Complete server software implementation for a certain anime game",
+      "what_it_is": "Open Shen is server software implementation for a certain anime game. It is intended as a complete server for running the game. Users run it with a release binary, a resource pack, and the 7.2 client. Server administrators run it with Docker Engine and Compose 2.23.1 or newer. Developers build it with Rust on the nightly channel.",
+      "how": "The README does not explain how it works.",
+      "groups": [
+        "game-ecosystem/game-servers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:35Z"
     },
     {
       "github_id": 483309081,
@@ -2547,6 +2609,19 @@
       "summarised_at": "2026-12-10T06:20:17Z"
     },
     {
+      "github_id": 698976765,
+      "board_day": "2026-12-21",
+      "headline": "ESP32-S3 handheld multi-band wireless toolkit for security testing",
+      "what_it_is": "ESP32-DIV is an open-source firmware and hardware project for a handheld device built on the ESP32-S3. It provides tools for analysing and testing Wi-Fi, Bluetooth, 2.4GHz, Sub-GHz, infrared, RFID/NFC, and GPS signals from one touchscreen unit. It is intended for educational and research use on networks and devices you own or have permission to test. The project includes a main board and a shield with additional radio modules and an SD card slot for logs and captured signals.",
+      "how": "The ESP32-S3 main board drives the touchscreen interface and handles Wi-Fi and Bluetooth functions. The shield adds NRF24 modules for 2.4GHz work and a CC1101 module for Sub-GHz work, plus infrared capture and replay. Users select a tool from the on-device menu to scan, capture, replay, or test signals, with results and profiles stored on the SD card.",
+      "groups": [
+        "pentesting/wireless-audit",
+        "pentesting/flipper-zero-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:18Z"
+    },
+    {
       "github_id": 704881002,
       "board_day": "2026-12-01",
       "headline": "Self-hosted music server for Xiaomi XiaoAi smart speakers",
@@ -2585,6 +2660,20 @@
       "summarised_at": "2026-12-19T07:21:02Z"
     },
     {
+      "github_id": 715683924,
+      "board_day": "2026-12-21",
+      "headline": "Open self-hostable coding agents across desktop web mobile CLI",
+      "what_it_is": "OpenAgents is a collection of open coding agents, apps, and protocols that people can own, inspect, self-host, and extend. It provides desktop, web, iOS, Android, and CLI surfaces for working with coding agents. It also includes shared agent packages, voice and protocol libraries, and documentation and books about the systems. It requires Node and pnpm for web and desktop work, with additional platform tools for mobile and Coax targets.",
+      "how": "It combines a shared TypeScript and Effect frontend with a Coax runtime and protocol libraries in one workspace. The web, desktop, mobile, and CLI apps use the same shared agent packages, with auth and sync services connecting them. This lets one agent engine run across devices while the protocol and encryption components support communication and security.",
+      "groups": [
+        "ai-coding/coding-agents",
+        "ai-coding/desktop-agent-clients",
+        "ai-coding/web-agent-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:54Z"
+    },
+    {
       "github_id": 716583109,
       "board_day": "2026-12-01",
       "headline": "Copy-ready AI image and video prompts with example outputs",
@@ -2621,6 +2710,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:13:38Z"
+    },
+    {
+      "github_id": 718425655,
+      "board_day": "2026-12-21",
+      "headline": "Modern panel system with admin and user interfaces built on Laravel",
+      "what_it_is": "Xboard is a panel system built on Laravel for running an admin interface and a user-facing frontend. It is intended to provide a clean and efficient experience for managing the system through those interfaces. You deploy it with Docker Compose and then access it in a web browser. It requires PHP 8.2.35 or later and MySQL 5.7 or later, or a Docker setup using SQLite and Redis.",
+      "how": "It runs as a Laravel backend served with Octane for performance, with a React admin interface and a Vue user frontend communicating with it. Redis provides caching through Octane. Installation runs a setup command inside Docker Compose, after which the application starts as a containerised service accessed in the browser.",
+      "groups": [
+        "self-hosting/proxy-panels"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:21Z"
     },
     {
       "github_id": 720444087,
@@ -2892,6 +2993,18 @@
       "summarised_at": "2026-12-10T05:56:33Z"
     },
     {
+      "github_id": 809541830,
+      "board_day": "2026-12-21",
+      "headline": "Python runtime extension with JIT compiler and Static Python",
+      "what_it_is": "CinderX is a Python extension that improves the performance of the Python runtime. It provides a just-in-time compiler that compiles Python bytecode to native machine code and Static Python, a stricter subset of Python for type safety and optimization. It is experimental for external users and is used in production at Meta for services such as Instagram Django. It requires Python 3.14.5 or newer and below 3.16, with GCC 13 or newer or Clang 18 or newer.",
+      "how": "It loads as an extension inside the stock CPython runtime. When enabled, it monitors function calls and identifies frequently executed functions. It then compiles those hot functions from Python bytecode to native machine code so subsequent calls run faster. Static Python adds a stricter typed subset that enables further optimization.",
+      "groups": [
+        "runtimes/python-runtimes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:50Z"
+    },
+    {
       "github_id": 811915955,
       "board_day": "2026-12-18",
       "headline": "Blender template for navigable 3D anatomy atlas",
@@ -3003,6 +3116,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:51:57Z"
+    },
+    {
+      "github_id": 830615327,
+      "board_day": "2026-12-21",
+      "headline": "GitOps continuous deployment for Docker Compose and Swarm stacks",
+      "what_it_is": "Doco-CD is a lightweight declarative GitOps continuous delivery tool for Docker Compose. It automatically deploys and updates Docker Compose projects and services and Swarm stacks from Git repositories or OCI artifacts. It helps you keep running containers in sync with your declared configuration without manual deployment steps. It can be triggered by polling or webhooks and runs as a minimal distroless image.",
+      "how": "It watches Git repositories and OCI artifacts for changes through polling or webhook triggers. When a change is detected, it applies the updated Compose or Swarm configuration to the target Docker host, including hosts reached through Docker Contexts. It can also enforce sync windows, decrypt secrets with SOPS, and report status through notifications and Prometheus metrics.",
+      "groups": [
+        "ci-and-cd/gitops-deployment",
+        "containers/compose-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:34Z"
     },
     {
       "github_id": 831077841,
@@ -3453,6 +3579,19 @@
       "summarised_at": "2026-12-10T06:41:40Z"
     },
     {
+      "github_id": 964371379,
+      "board_day": "2026-12-21",
+      "headline": "MCP server connecting LLMs to ROS robots for control",
+      "what_it_is": "A Python MCP server that connects large language models to robots running ROS. It lets an LLM both control a robot and observe its state without changing the robot source code. It supports publishing and subscribing to topics, calling services and actions, setting parameters, and reading sensor data. It works with ROS 1 and ROS 2 and with MCP-compatible clients such as Claude Code and Gemini CLI.",
+      "how": "It runs as an MCP server that talks to a robot through the rosbridge node added to the existing ROS setup. It exposes ROS topics, services, actions, and parameters to the LLM through the MCP standard. It also guides the LLM to discover available topics, services, actions, and their types, including custom ones, so it can use them with the correct syntax without manual configuration.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "robotics/ros-tooling"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:05Z"
+    },
+    {
       "github_id": 965314035,
       "board_day": "2026-12-20",
       "headline": "Android accessibility service with overlay and remote control APIs",
@@ -3629,6 +3768,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:13:36Z"
+    },
+    {
+      "github_id": 989132343,
+      "board_day": "2026-12-21",
+      "headline": "Advanced 3D Gaussian Splatting renderer for THREE.js",
+      "what_it_is": "Spark is a JavaScript library that renders 3D Gaussian splats inside THREE.js applications. It lets developers combine splat objects with regular mesh objects in the same scene. It supports several splat file formats and runs in WebGL2 browsers, including low-powered mobile devices. You install it with npm or load it from a CDN and use it alongside THREE.js.",
+      "how": "It plugs into the THREE.js rendering pipeline so splats and meshes are drawn together in one scene. It sorts multiple splat objects correctly and can render several viewpoints at once. Each splat can be transformed, animated, and edited on the GPU through a shader graph system, including color changes, displacement, and skeletal animation.",
+      "groups": [
+        "3d-graphics/gaussian-splatting",
+        "3d-graphics/web-3d"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:04Z"
     },
     {
       "github_id": 990885265,
@@ -3969,6 +4121,19 @@
       "summarised_at": "2026-12-10T06:31:49Z"
     },
     {
+      "github_id": 1043885575,
+      "board_day": "2026-12-21",
+      "headline": "Portable verifiable knowledge images for AI agents sharing evidence",
+      "what_it_is": "Knolo is an open framework for sharing knowledge between AI agents. It packs knowledge into a portable Knowledge Image that another agent can mount locally and check against a digest pin. It helps teams keep evidence, provenance, and retrieval results inspectable and verifiable instead of trapped in one application. It does not call a model or run the agent, and the host application owns the model and execution.",
+      "how": "Knowledge is built or migrated into a deterministic image with content-addressed objects, immutable events, and commit roots. The image is verified and mounted locally, then queried through bounded deterministic plans that return receipts and state roots. KAR evaluates a committed evidence graph to find the minimum evidence set required under a declared plan, with coverage and verification traces for the result.",
+      "groups": [
+        "ai-agents/agent-system-stacks",
+        "ai-agents/knowledge-images"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:09Z"
+    },
+    {
       "github_id": 1046189594,
       "board_day": "2026-12-11",
       "headline": "GitHub Workflow builder for regional APK and XAPK installers",
@@ -3992,6 +4157,32 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-14T07:28:35Z"
+    },
+    {
+      "github_id": 1052739483,
+      "board_day": "2026-12-21",
+      "headline": "Agentic tool building Docker test environments for coding agents",
+      "what_it_is": "RepoLaunch is an agentic software engineering tool that builds a repository in a container and records how to rerun its tests. It solves the problem of setting up executable environments for coding agents across different languages and operating systems. Given a repository and a commit, it produces a Docker image, rebuild commands, and test commands with a parser for test results. It requires Python 3.12 or later, plus Git and Docker, and API keys configured through its tutorial.",
+      "how": "It builds the project in a container and records the steps needed to rebuild it and run its tests. It captures those steps in a Docker image with layer information so the Dockerfile can be reconstructed. The recorded commands allow the environment to be reused after edits and across different commits of the same repository for creating verified coding tasks.",
+      "groups": [
+        "dev-environments/agent-sandboxes",
+        "dev-environments/devcontainers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:48Z"
+    },
+    {
+      "github_id": 1052828228,
+      "board_day": "2026-12-21",
+      "headline": "Browser extension managing AI relay accounts, balances, keys and prices",
+      "what_it_is": "A browser extension for Chrome, Edge and Firefox that manages multiple AI relay accounts in one place. It solves scattered balances, usage, pricing and daily check-ins across separate sites. It helps you track spending, compare model prices, test API keys and export credentials to AI clients. It also manages channels on supported self-hosted AI gateways.",
+      "how": "You add a site URL and the extension auto-detects the account after you sign in. It then collects balances, usage, prices and announcements from each site into a unified dashboard. It runs scheduled check-ins and model syncs, tests keys in the page, and exports working credentials to supported clients. Data stays in the browser by default and can sync encrypted via WebDAV.",
+      "groups": [
+        "api-tools/proxy-management-uis",
+        "browser-extensions/ai-account-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:10Z"
     },
     {
       "github_id": 1053697150,
@@ -4219,6 +4410,18 @@
       "summarised_at": "2026-12-10T06:42:10Z"
     },
     {
+      "github_id": 1101881427,
+      "board_day": "2026-12-21",
+      "headline": "Native Windows file explorer with search previews and file tools",
+      "what_it_is": "Glint is a native Windows file explorer written in Rust. It is used to browse folders, search for files, and manage files on Windows 10 and 11. It shows folder sizes and disk usage, previews many file types, and searches file names and contents. It is free and open source and needs no account.",
+      "how": "It draws its own native window with GPUI and uses Windows APIs for file operations and previews. An optional instant search service indexes NTFS drives and follows changes so name searches and folder sizes answer from memory. Without that index, it streams name and content search results into the folder list as they are found.",
+      "groups": [
+        "windows-ecosystem/file-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:08Z"
+    },
+    {
       "github_id": 1102932625,
       "board_day": "2026-12-06",
       "headline": "Modern game engine and editor built on Source 2 and .NET",
@@ -4434,6 +4637,19 @@
       "summarised_at": "2026-12-10T05:57:54Z"
     },
     {
+      "github_id": 1126237411,
+      "board_day": "2026-12-21",
+      "headline": "macOS activity memory that sorts screen history into searchable threads",
+      "what_it_is": "Screencap is a macOS app that records your screen activity and organises it into threads of work. It helps you search anything you saw and return to a previous thread with its windows, pages and sessions restored. It also lets AI agents search your history through a built-in MCP server. It requires macOS 26 on Apple Silicon and an OpenRouter key for sorting, though capture and search work without one.",
+      "how": "It takes screenshots when the screen settles and uses on-device text recognition to make them searchable. Small AI models accessed through OpenRouter then group screenshots into moments and threads and write their titles. Each screenshot also records its app, window and page so Resume can reopen the places belonging to a thread.",
+      "groups": [
+        "productivity/automatic-journals",
+        "apple-ecosystem/screen-history"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:26Z"
+    },
+    {
       "github_id": 1129017991,
       "board_day": "2026-12-18",
       "headline": "FnNAS Arm64 firmware turning TV boxes into NAS servers",
@@ -4483,6 +4699,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:31:58Z"
+    },
+    {
+      "github_id": 1130548049,
+      "board_day": "2026-12-21",
+      "headline": "Composable MCP framework for AI agents doing atomistic materials research",
+      "what_it_is": "AtomisticSkills is a composable framework that lets coding AI agents conduct multi-stage materials, chemistry, and drug discovery research. It organizes work into workflows, skills, and tools so agents can combine reusable simulation and database capabilities. It integrates machine learning interatomic potentials, DFT calculations, generative AI, and database APIs for tasks such as stability, diffusion, and molecular docking. It runs on Linux on x86_64 or aarch64 and uses uv environments, with an NVIDIA GPU recommended for MLIP tasks.",
+      "how": "It exposes low-level research operations as strictly typed Python tools through MCP servers for agents to call directly. Skills provide self-documented tutorials that combine those tools for focused tasks, with the agent handling data conversion between steps. Workflows layer high-level research goals on top, guiding agents through multi-stage campaigns across skills and tools.",
+      "groups": [
+        "mcp-tools/mcp-servers",
+        "ai-agents/research-agents",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:00Z"
     },
     {
       "github_id": 1130564872,
@@ -5255,6 +5485,19 @@
       "summarised_at": "2026-12-12T07:18:41Z"
     },
     {
+      "github_id": 1182227663,
+      "board_day": "2026-12-21",
+      "headline": "Coding agent session recorder and pull request review evidence tool",
+      "what_it_is": "agent-strace is a Python command-line tool that records coding agent sessions as local trace files. It helps reviewers see what an agent session proved before merging its pull request. It checks rationale, scope, validation, stewardship and evidence health without using a language model. It is experimental and the README warns not to treat it as a production security boundary without your own controls and testing.",
+      "how": "Hooks installed for the coding agent save prompts, tool calls and results as local files with secrets redacted. Commands then read that recording without a language model. Review posts findings on the pull request, share writes a privacy-minimized HTML evidence packet, and cognitive-debt reports agent-written code merged without review.",
+      "groups": [
+        "ai-coding/code-review",
+        "ai-coding/session-recorders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:31Z"
+    },
+    {
       "github_id": 1182828832,
       "board_day": "2026-12-18",
       "headline": "MCP server for controlling Bambu Lab 3D printers from AI agents",
@@ -5495,6 +5738,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:15:00Z"
+    },
+    {
+      "github_id": 1202313451,
+      "board_day": "2026-12-21",
+      "headline": "Prompt for checking academic ML papers with Claude Code",
+      "what_it_is": "A prompt for checking academic ML papers with Claude Code. It is intended for Zhuang Liu's group members, and others may adopt or adapt it for their own use. You use it in your paper project folder with Claude Code using the Opus model at max effort. Other coding agents can also be tried to compare results.",
+      "how": "You open Claude Code in your paper project folder and ask it to read the included English and Chinese prompts and check the paper. Claude Code then carries out the check using those instructions. The same prompt can also be tried with other coding agents for comparison.",
+      "groups": [
+        "prompt-and-context/agent-skills",
+        "prompt-and-context/prompt-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:42Z"
     },
     {
       "github_id": 1202320150,
@@ -5893,6 +6149,32 @@
       "summarised_at": "2026-12-11T18:47:48Z"
     },
     {
+      "github_id": 1223099228,
+      "board_day": "2026-12-21",
+      "headline": "3D Gaussian Splatting catalog with AI agent skills and MCP server",
+      "what_it_is": "This repository is a knowledge base and toolkit for 3D Gaussian Splatting research. It catalogs 3DGS methods across 26 categories so researchers can find and compare relevant papers without searching multiple lists. It also provides AI agent skills for reading papers, comparing methods, reviewing code, planning experiments, and writing papers. An MCP server and interactive explorer make the catalog usable by AI agents and through a web interface.",
+      "how": "Methods are stored in a central data file and exported to searchable tables, CSV files, and an interactive explorer organized by category. Skills are standalone instruction files that agents load to perform specific research tasks. The MCP server exposes tools for importing scenes, editing Gaussians, and rendering frames, connecting the catalog to agent runtimes.",
+      "groups": [
+        "3d-graphics/gaussian-splatting",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:13Z"
+    },
+    {
+      "github_id": 1226135979,
+      "board_day": "2026-12-21",
+      "headline": "Scientific figure gallery giving AI coding agents visual plotting references",
+      "what_it_is": "A Python tool that collects scientific figures and plotting code as visual references for creating publication figures. It helps you and an AI coding agent choose layouts and styles before generating code for your own data. You browse candidates in a local browser gallery and mark the ones you like or reject. It requires Python 3.10 or later.",
+      "how": "An agent first queries the gallery for a plot type and the gallery shows matching candidates in a local browser. You like, reject, or select examples, and those preferences are saved for later sessions. The tool then exports the selected references as a bundle that the coding agent uses to write plotting code for your data.",
+      "groups": [
+        "data-viz/scientific-plots",
+        "ai-coding/visual-references"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:40Z"
+    },
+    {
       "github_id": 1226223190,
       "board_day": "2026-12-06",
       "headline": "Local 3D WeChat and QQ relationship network analyzer",
@@ -5964,6 +6246,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-12T07:18:31Z"
+    },
+    {
+      "github_id": 1233656840,
+      "board_day": "2026-12-21",
+      "headline": "Free open-source voice typing app for Windows and macOS",
+      "what_it_is": "SayIt is a free open-source desktop app for voice typing on Windows and macOS. It lets you press a shortcut, speak, and have cleaned-up text inserted at your cursor in any app. It solves slow typing when working with AI tools and other text input. It needs no account or subscription, and can run locally, via cloud providers you configure, or via a self-hosted backend.",
+      "how": "It captures audio after a global shortcut, sends it to the chosen speech recognition engine, and receives a transcript. An optional AI cleanup step removes filler words, fixes errors, or formats the text using editable prompts. The finished text is then typed at the cursor, with optional context-aware editing based on surrounding text.",
+      "groups": [
+        "speech-ai/speech-recognition"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:00Z"
     },
     {
       "github_id": 1233846659,
@@ -6053,6 +6347,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-16T07:34:47Z"
+    },
+    {
+      "github_id": 1243076344,
+      "board_day": "2026-12-21",
+      "headline": "Generative whole-house panorama synthesis with 3D Gaussian reconstruction",
+      "what_it_is": "PanoWorld is a research codebase for generating consistent whole-house 360-degree panoramas. It creates panoramas from floorplan-guided viewpoints and a style reference image. It helps users build coherent virtual tours across multiple rooms in a house. It includes training and inference code for 3D reconstruction and 2D panorama generation. It was validated with Python 3.10, CUDA 12.1, and NVIDIA H200 or A100 class GPUs.",
+      "how": "The pipeline first reconstructs a renderable 3D Gaussian scene from multiple panoramas to provide shared spatial memory. It then renders that memory at each target viewpoint and combines it with geometric and style conditions. A 2D generator creates the final panorama for each node, progressing node by node to keep the whole house consistent.",
+      "groups": [
+        "3d-graphics/gaussian-splatting",
+        "3d-graphics/panorama-tools",
+        "3d-graphics/3d-world-models"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:57Z"
     },
     {
       "github_id": 1244578046,
@@ -6253,6 +6561,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:51:37Z"
+    },
+    {
+      "github_id": 1254172144,
+      "board_day": "2026-12-21",
+      "headline": "AI coding agent for game development and asset generation",
+      "what_it_is": "A desktop and web coding agent built for game development. It helps with gameplay code, engine integration, shaders, build scripts, debugging, and refactors for Unity, Unreal, Godot, and Web projects. It also generates game assets including images, 3D models, sprites, audio, rigging, and video from the same chat session. It routes routine work through free or low-cost model channels while keeping keys and history local.",
+      "how": "It routes chat requests through a selected provider, local CLI, or local proxy that translates between model protocols and streams results back to the chat. Asset modes polish the prompt, send it to the configured generation provider, and return the result into the same session. A local proxy also rotates free channels and skips rate-limited or failing ones.",
+      "groups": [
+        "ai-coding/coding-agents",
+        "game-engines/ai-game-generation",
+        "ai-coding/retry-proxies"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:31Z"
     },
     {
       "github_id": 1255065026,
@@ -6611,6 +6933,20 @@
       "summarised_at": "2026-12-15T07:38:14Z"
     },
     {
+      "github_id": 1286249203,
+      "board_day": "2026-12-21",
+      "headline": "Desktop AI voice dictation tool with local and online models",
+      "what_it_is": "A free open-source desktop AI voice tool for dictation and text editing. It combines voice input with automatic polishing, selected-text rewriting, a screen-aware assistant, subtitle generation, and meeting transcription. It can run fully offline with local models or connect to mainstream online models. It runs on Windows 10 and 11 and Apple-chip Macs with macOS 15.5 or later.",
+      "how": "It captures speech through a hotkey or a floating ball summoned by shaking the mouse. Local or online speech recognition transcribes the audio while a polishing model removes filler words, adds punctuation, and uses on-screen context to correct the text before inserting it. The same recognition pipeline also generates timed subtitles and meeting transcripts, and JavaScript plugins add new online providers.",
+      "groups": [
+        "speech-ai/speech-recognition",
+        "speech-ai/subtitle-tools",
+        "speech-ai/meeting-notes"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:04Z"
+    },
+    {
       "github_id": 1288098498,
       "board_day": "2026-12-04",
       "headline": "Free Kubernetes workshop with slides labs and quizzes",
@@ -6936,6 +7272,20 @@
       "summarised_at": "2026-12-15T07:39:14Z"
     },
     {
+      "github_id": 1308157901,
+      "board_day": "2026-12-21",
+      "headline": "Run AI computer-use agents across multiple desktops from one terminal",
+      "what_it_is": "NOCA is an experimental toolkit for researchers studying secure computer use by AI agents. It lets you run tasks on isolated target machines across desktop applications, browsers and terminals. You can vary the models used for planning and execution and inspect tool approvals, recorded actions and outcomes. It is designed for experimentation and evaluation of agent behaviour and failure cases.",
+      "how": "A Go CLI provisions a target virtual machine and starts computer, browser and terminal services on it. It also creates an OpenShell sandbox running the Python agent and links the two together. The agent calls the target services over HTTPS and asks the configured model endpoint what to do next, while the CLI router keeps provider credentials out of the sandbox. Task state and events are saved for inspection and control through the CLI.",
+      "groups": [
+        "ai-agents/gui-agents",
+        "ai-agents/agent-harnesses",
+        "ai-agents/agent-evals"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:29:57Z"
+    },
+    {
       "github_id": 1308379243,
       "board_day": "2026-12-17",
       "headline": "All-in-one desktop app for media streaming, downloads and torrents",
@@ -7155,6 +7505,18 @@
       "summarised_at": "2026-12-10T04:23:43Z"
     },
     {
+      "github_id": 1326175015,
+      "board_day": "2026-12-21",
+      "headline": "Handwriting simulator turning text into handwritten images with GUI and CLI",
+      "what_it_is": "A Python desktop and command-line application that turns plain text into handwritten-style images. It solves the need to produce realistic handwritten pages without writing by hand. You choose a handwriting font and a paper background, adjust layout and stroke variation, and export pages as PNG or PDF. It runs on Windows, macOS, and Linux and requires Python and a font file you supply yourself.",
+      "how": "It lays out text character by character on the chosen background, applying random variation to spacing, size, and stroke position and rotation. A vectorized rendering engine extracts each stroke and transforms it in bulk, then composites the result onto the page. It also supports paragraph alignment, grid paper alignment, boxed regions, and simulated mistakes, with live preview in the GUI and batch output from the CLI.",
+      "groups": [
+        "image-and-photo/handwriting-generators"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:35Z"
+    },
+    {
       "github_id": 1326697848,
       "board_day": "2026-12-05",
       "headline": "ESP32 LiDAR and mmWave radar sensor fusion display",
@@ -7231,6 +7593,20 @@
       "summarised_at": "2026-12-10T06:52:14Z"
     },
     {
+      "github_id": 1333867193,
+      "board_day": "2026-12-21",
+      "headline": "Turn GitHub issues into pull requests on your own machines",
+      "what_it_is": "Limen is a personal automation setup that turns a labelled GitHub issue into a pull request on your own Mac or Linux machine. It lets you start coding work with an agent and review the result later from another device. It uses a separate fresh agent session to review the exact pull request commit before you merge. It is a 1.0 alpha project shared for inspiration and adaptation rather than use out of the box. It requires Node 24 or later, Git, GitHub CLI and Pi with a working model.",
+      "how": "A watcher on the machine claims a labelled issue so only one machine takes it. Inside a sandbox, the builder agent edits files, runs checks and commits locally, while the host pushes the branch and opens the pull request. A separate reviewer session then checks that exact commit, and you decide whether to merge, request changes or hold the work.",
+      "groups": [
+        "ai-coding/coding-agents",
+        "ai-coding/code-review",
+        "ai-coding/issue-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:11Z"
+    },
+    {
       "github_id": 1334214605,
       "board_day": "2026-12-04",
       "headline": "DeepSeek Harness plugin packaging reverse engineering and pentesting skills",
@@ -7280,6 +7656,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-20T07:19:24Z"
+    },
+    {
+      "github_id": 1336114252,
+      "board_day": "2026-12-21",
+      "headline": "Aggregated music source script for LX Music playback",
+      "what_it_is": "A JavaScript custom source script for LX Music that aggregates playback sources from QQ Music, NetEase Cloud Music, Kuwo, Kugou and Migu. It solves unreliable playback when a single source fails or a song is unavailable on one platform. You paste the script into LX Music custom source management and select it for playback. Optional QQ or NetEase cookies unlock higher quality tiers on those platforms.",
+      "how": "It tries backends for the requested platform in priority order and returns the first valid playback URL. Each backend has its own timeout, and failure automatically moves to the next backend. Quality is chosen from a list based on cookie configuration, with automatic downgrade to the nearest available quality when the requested quality is unavailable.",
+      "groups": [
+        "media-servers/media-source-plugins"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:59Z"
     },
     {
       "github_id": 1337336978,
@@ -7473,6 +7861,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T19:14:30Z"
+    },
+    {
+      "github_id": 1347641304,
+      "board_day": "2026-12-21",
+      "headline": "Solana memecoin paper trading desk packaged as AI agent instructions",
+      "what_it_is": "PumpDesk is a Solana memecoin trading desk packaged as instructions, skills, rules, and Python helpers for a host AI agent runtime. It helps you run research and paper trading through specialist seats without the helpers signing or sending trades. Private keys never enter the system and only a human-approved ticket may be sent. It requires a host that can load agents, skills, and rules, plus Python 3.12 via uv.",
+      "how": "The host agent model performs the reasoning while the desk provides specialist seats, procedures, and always-on rules including a risk veto and human approval by ticket ID. Read-only Python helpers gather market and on-chain data and record tickets in a local paper ledger. Paper mode replays recorded data for simulated fills, with no live-capital level and no signing or sending.",
+      "groups": [
+        "crypto-and-web3/blockchain-agents",
+        "ai-agents/agent-skills"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:20Z"
     },
     {
       "github_id": 1348553719,
@@ -7698,6 +8099,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:25:24Z"
+    },
+    {
+      "github_id": 1362703985,
+      "board_day": "2026-12-21",
+      "headline": "AI-editable 2D character rigging core with browser playback runtime",
+      "what_it_is": "StandRig is a 2D modeling and playback system for partitioned character artwork. It loads PSD layers and lets an MCP-compatible AI client edit meshes, deformers, and keyforms through an API. You can then drive the model with numeric parameters and preview it in a browser. It requires Node.js 22.12 or later in the 22 series, or version 24 or later, and a browser. The AI client is provided separately.",
+      "how": "It imports PSD layer position and hierarchy into an art mesh model, then applies deformers and keyforms controlled by numeric parameters. A local service exposes modeling and playback through HTTP and MCP interfaces, with checkpoints for trial edits and restore. The browser runtime renders the model with WebGL and supports motion files and external parameter input.",
+      "groups": [
+        "3d-graphics/character-animation",
+        "mcp-tools/mcp-servers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:48Z"
     },
     {
       "github_id": 1362777529,
@@ -8058,6 +8472,19 @@
       "summarised_at": "2026-12-10T06:15:24Z"
     },
     {
+      "github_id": 1384352924,
+      "board_day": "2026-12-21",
+      "headline": "Agent skills for building game-ready 3D assets in Blender",
+      "what_it_is": "A collection of Agent Skills for Claude Code, Codex and Antigravity that build game assets in Blender. Each skill is a self-contained folder of instructions, reference notes and scripts that the agent follows and runs for you. It turns reference images into game-ready 3D assets such as characters, props and vehicles. It requires Blender 4.2 or newer, Python 3 with Pillow, and a supported agent host.",
+      "how": "The agent works through gated phases from brief and calibration to blockout, forms, topology, UVs, rigging, animation and export. At each gate it renders the model from a camera matched to the reference and measures silhouette and proportions against the images. It fixes measured mismatches in the build scripts and repeats the check until tolerances pass. It then exports GLB or FBX and reimports it to verify the delivery.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "3d-graphics/3d-generation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:58Z"
+    },
+    {
       "github_id": 1384485461,
       "board_day": "2026-12-08",
       "headline": "Synthetic patient benchmark for evaluating health AI agents",
@@ -8246,6 +8673,18 @@
       "summarised_at": "2026-12-10T05:33:56Z"
     },
     {
+      "github_id": 1396561840,
+      "board_day": "2026-12-21",
+      "headline": "Mac app displaying and controlling iPhone CarPlay over USB or Wi-Fi",
+      "what_it_is": "A Mac application that displays and lets you operate an iPhone CarPlay interface on a Mac. It solves the need to use CarPlay without a car by receiving it directly on your Mac. You connect by USB cable or by wireless over a local network. It requires macOS 14 or later and an iPhone that supports CarPlay.",
+      "how": "It acts as a CarPlay receiver that pairs with the iPhone over USB or Bluetooth and Wi-Fi, then negotiates video and audio formats with the phone. It decodes the incoming stream and shows it in a resizable Mac window, with options for resolution, frame rate, and full screen. Mouse and keyboard actions are translated into CarPlay touch and knob inputs, and audio is routed through selectable Mac devices.",
+      "groups": [
+        "apple-ecosystem/carplay-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:55Z"
+    },
+    {
       "github_id": 1396628888,
       "board_day": "2026-12-10",
       "headline": "Vulkan driver for Arm Mali GPUs used by Android emulators",
@@ -8335,6 +8774,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-17T07:37:18Z"
+    },
+    {
+      "github_id": 1402480648,
+      "board_day": "2026-12-21",
+      "headline": "Agent terminal and browser session sharing for supervision",
+      "what_it_is": "A Go tool that lets an AI agent watch the same terminal session you are using. It helps you delegate monitoring of long-running operations work while you keep control of the session. It can also share browser tabs so the agent can read, click, type, and run JavaScript in the same browser. Chrome sharing needs remote debugging turned on, and Safari sharing needs macOS permissions enabled.",
+      "how": "It shares your existing terminal session using the session-sharing approach of tmux or dtach, with several connection mechanisms so an agent elsewhere can connect. For browsers, it exposes the shared tabs through a curl API that the agent uses to read pages, take screenshots, click, type, and run JavaScript. Chrome is shared over the DevTools protocol and Safari is driven with AppleScript.",
+      "groups": [
+        "ai-agents/agent-terminals",
+        "browser-agents/session-sync"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:27Z"
     },
     {
       "github_id": 1402570649,
@@ -8577,6 +9029,20 @@
       "summarised_at": "2026-12-10T06:53:19Z"
     },
     {
+      "github_id": 1408882799,
+      "board_day": "2026-12-21",
+      "headline": "Claude Code skills and agents for building Roblox games",
+      "what_it_is": "This is a collection of Claude Code skills and agents for Roblox game development. It helps you take a game from idea to launch and ongoing improvement. It covers idea selection, coding, UI, maps, models, effects, sound, animation, launch analytics, and persistent memory. It requires Claude Code, Roblox Studio, and Python 3.11 or later. Blender is also required for 3D models and animation.",
+      "how": "A setup skill checks your installed tools and records your local paths so the other skills can use them. A main skill then drives the build stage by stage from a design file, while an orchestrator runs asset work in parallel through helper agents. Each skill generates or checks its part of the game and validates it before moving on, and a memory skill saves decisions between sessions.",
+      "groups": [
+        "ai-agents/agent-skills",
+        "ai-agents/prebuilt-agents",
+        "game-engines/ai-game-generation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:05Z"
+    },
+    {
       "github_id": 1409045630,
       "board_day": "2026-12-15",
       "headline": "Native Microsoft Teams client in Rust for Windows Linux macOS",
@@ -8625,6 +9091,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:25:42Z"
+    },
+    {
+      "github_id": 1410182389,
+      "board_day": "2026-12-21",
+      "headline": "Physically based path tracing renderer for browser with WebGPU",
+      "what_it_is": "MuTracer is a browser rendering package for physically based path tracing. It renders 3D scenes with realistic light and materials. You build scenes with Three.js and it converts them and follows edits each frame. It runs with WebGPU and falls back to WebGL 2.",
+      "how": "It traces light paths progressively through the scene to build the image over time. It uses a two-level BVH to accelerate large scenes and adaptive sampling to focus work where needed. It applies OpenPBR materials, including material graphs and MaterialX, and denoises the result before tone mapping and display.",
+      "groups": [
+        "3d-graphics/rendering-engines",
+        "3d-graphics/web-3d"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:16Z"
     },
     {
       "github_id": 1410281462,
@@ -8689,6 +9168,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-19T07:21:08Z"
+    },
+    {
+      "github_id": 1412630986,
+      "board_day": "2026-12-21",
+      "headline": "Local AI SDR harness for email and LinkedIn outreach campaigns",
+      "what_it_is": "A local-first open-source AI SDR harness that runs inside an existing AI agent such as Claude Code or Codex. It solves the problem of AI chats forgetting prospects, replies and next steps after the session ends. It finds prospects, plans personalised outreach, sends email and LinkedIn messages through a connected provider, and follows up on replies. It is alpha software for macOS, Linux and Windows and needs no model API key.",
+      "how": "It uses a durable local runtime to store campaigns, per-person plans, approvals and history between sessions. Nine specialist roles run in the background through your chosen agent to research, write, personalise, review and respond, while plugins connect sending providers. Messages wait for your approval by default before a plugin sends them and returns replies for re-planning.",
+      "groups": [
+        "ai-agents/sales-agents",
+        "crm-and-sales/sales-outreach"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:50Z"
     },
     {
       "github_id": 1412869635,
@@ -9288,6 +9780,19 @@
       "summarised_at": "2026-12-10T05:30:49Z"
     },
     {
+      "github_id": 1425370546,
+      "board_day": "2026-12-21",
+      "headline": "Cross-platform lossless music streaming and download client app",
+      "what_it_is": "Laya is a free open-source music player and YouTube Music client. It streams and downloads Hi-Res lossless FLAC and ALAC audio and shows word-synced lyrics. It also plays Spotify playlists and supports Tidal and Qobuz lossless sources. It runs on Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS from a single Kotlin Multiplatform codebase.",
+      "how": "It connects to configured music sources and account services to search, browse and play tracks. It resolves each track to a lossless stream when available, with YouTube Music as fallback, and can save tracks locally with metadata for offline playback. A foreground media session handles background playback, gapless transitions and synced lyrics display.",
+      "groups": [
+        "audio-tools/audio-players",
+        "downloaders/music-fetchers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:23Z"
+    },
+    {
       "github_id": 1425445320,
       "board_day": "2026-12-15",
       "headline": "PowerPC Mac emulator for Apple silicon running Mac OS 9 and OS X",
@@ -9399,6 +9904,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-17T07:37:52Z"
+    },
+    {
+      "github_id": 1427389017,
+      "board_day": "2026-12-21",
+      "headline": "Self-hosted automated Android APK patching and distribution tool",
+      "what_it_is": "AutoMorph is a self-hosted tool for automatically patching and distributing Android packages, built on Morphe Desktop. It monitors patch repositories and rebuilds patched apps when patches change. It downloads base APKs from developer and store sources or accepts manual uploads for patching. You manage packages, builds, and downloads through a web portal, and it runs with Docker and Docker Compose.",
+      "how": "It tracks GitHub and GitLab patch repositories, including pre-release channels, and triggers rebuilds when patches update. It fetches base APKs from configured sources or uses uploaded files, then builds patched packages on a schedule or on demand. Results are served through the web portal and an F-Droid compatible feed, with email alerts and build reports for each successful patch.",
+      "groups": [
+        "self-hosting/apk-distribution",
+        "automation/apk-patching"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:13Z"
     },
     {
       "github_id": 1427532071,
@@ -10023,6 +10541,18 @@
       "summarised_at": "2026-12-11T18:45:04Z"
     },
     {
+      "github_id": 1436498537,
+      "board_day": "2026-12-21",
+      "headline": "Benchmarking vision-based multi-agent control of many robot arms",
+      "what_it_is": "RoboTeam is a simulated factory hall benchmark for teams of AI agents controlling many robot arms from camera images alone. It provides four jobs and 36 tasks across different team sizes and difficulty levels to test multi-agent coordination on long real-time tasks. It measures task completion, elapsed time, and input tokens to compare models and agent systems on capability and cost. Running it requires Python 3.12, a model account, the pinned Codex or Claude Code command-line program, and a sandboxed Python environment.",
+      "how": "Fixed cameras send images to the agent team without object positions or depth. The agents split the work and write their own code to decide what to do. A single robot tool then moves the arms one command at a time while the simulated clock keeps running until the team reports completion or the time limit ends.",
+      "groups": [
+        "ai-benchmarks/robotics-benchmarks"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:37Z"
+    },
+    {
       "github_id": 1436650356,
       "board_day": "2026-12-07",
       "headline": "Mac menu bar mind map for Claude and ChatGPT chats",
@@ -10200,6 +10730,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-16T07:32:52Z"
+    },
+    {
+      "github_id": 1440944798,
+      "board_day": "2026-12-21",
+      "headline": "Mac WeChat enhancement tool with anti-recall and auto red packet",
+      "what_it_is": "A macOS tool that enhances a local copy of WeChat without modifying the original app. It adds features such as anti-recall, message filtering, voice forwarding, and automatic red packet and transfer collection. You use it to customize chat behavior and improve efficiency on Mac. It requires macOS 12 or later on Apple Silicon or Intel Mac and a compatible WeChat version.",
+      "how": "It copies the WeChat app to a separate enhanced copy and loads a local dynamic library into that copy, leaving the original app unchanged. The installer verifies the WeChat version and architecture, preserves sandbox permissions, and re-signs the copy. Inside the running app, the library adds menu options and intercepts messages to provide the extra features.",
+      "groups": [
+        "messaging-auto/wechat-tools",
+        "apple-ecosystem/macos-app-tweaking"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:44Z"
     },
     {
       "github_id": 1441039275,
@@ -10781,6 +11324,19 @@
       "summarised_at": "2026-12-10T06:45:31Z"
     },
     {
+      "github_id": 1447489251,
+      "board_day": "2026-12-21",
+      "headline": "Browser visual editor building ESP32 watch firmware from layers",
+      "what_it_is": "PopkaStudio is a browser-based visual editor for designing watch faces, apps and screens for ESP32 boards. It lets you assemble interfaces from ready-made layers and link screens without writing firmware code by hand. Pressing Load builds firmware from your design and writes it to the real board over USB or Wi-Fi. It runs on macOS, Linux and Windows and needs a supported ESP32 board.",
+      "how": "The editor runs the board's own code compiled to WebAssembly, so the browser preview matches the watch pixel for pixel. A small local helper builds firmware containing only the layers and screens you used and flashes it to the board. Changes can also be pushed live over USB or Wi-Fi while you edit.",
+      "groups": [
+        "embedded-systems/display-firmware",
+        "embedded-systems/visual-firmware-editors"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:17Z"
+    },
+    {
       "github_id": 1447672794,
       "board_day": "2026-12-09",
       "headline": "Durable SRE agent harness for incident investigation and approved remediation",
@@ -10924,6 +11480,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:14:50Z"
+    },
+    {
+      "github_id": 1449091596,
+      "board_day": "2026-12-21",
+      "headline": "Real-time full-duplex multimodal conversational system with live vision",
+      "what_it_is": "MOSS-Live is a real-time multimodal conversational system for continuous spoken interaction. It lets an assistant listen while speaking and respond to interruptions and topic changes. It also brings live camera or screen input into the conversation. You can try it in an online playground or integrate it into an application through a realtime API.",
+      "how": "It pairs a foreground interaction model for listening, turn taking and speech with a background model for reasoning, tool calls and longer tasks. The two models share memory, context and task state through a coordination layer. This lets the conversation continue while background work runs, with results returned at an appropriate moment.",
+      "groups": [
+        "speech-ai/voice-agents",
+        "multimodal-ai/audio-visual-reasoning",
+        "speech-ai/speech-language-models"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:46Z"
     },
     {
       "github_id": 1449311955,
@@ -12845,6 +13415,18 @@
       "summarised_at": "2026-12-10T06:47:07Z"
     },
     {
+      "github_id": 1465676661,
+      "board_day": "2026-12-21",
+      "headline": "Open-source Weibo client for Android and iOS",
+      "what_it_is": "A Flutter mobile app that serves as an open-source alternative client for Weibo. It aims to provide a cleaner feed without ads or pop-ups, with a layout adapted for phones, tablets, and foldables. It supports browsing feeds, comments, messages, discovery, posting, and media viewing across multiple accounts. It runs on Android 7.0 and above and iOS 15.0 and above, with iOS distributed as an unsigned package for sideloading.",
+      "how": "It connects directly to Weibo web interfaces and stores account credentials only on the device, with no telemetry or relay server. Native bridges handle cookie synchronisation, networking, and photo saving on Android and iOS, while a web heartbeat keeps logins active in the background. The Flutter interface uses the prism_ui liquid glass design system to render feeds, comments, and media with phone and tablet layouts.",
+      "groups": [
+        "mobile-apps/third-party-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:19Z"
+    },
+    {
       "github_id": 1465719475,
       "board_day": "2026-12-04",
       "headline": "Custom UEFI firmware booting native Windows 11 on PS5",
@@ -13005,6 +13587,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:37:33Z"
+    },
+    {
+      "github_id": 1467023504,
+      "board_day": "2026-12-21",
+      "headline": "Editor, search and Git review tools for Herdr agent workspace",
+      "what_it_is": "A collection of mods and a layout for Herdr that adds an editor, project search, Git review and related workspace tools. It lets you read and review code written by coding agents without switching to VS Code. It also helps you track agent activity and usage, browse databases, and manage files and Git changes in the same window. It requires Herdr, with some features needing additional tools such as ripgrep, gh or Node.js.",
+      "how": "It works as a set of installable Herdr mods grouped by a shared layout. A sync script copies the mod sources and layout into the Herdr home, where Herdr loads and hot-reloads them. Each feature then runs inside Herdr panes and sidebars, operating on the current space and its machine while you work.",
+      "groups": [
+        "code-editors/editor-frontends",
+        "code-editors/diff-viewers",
+        "ai-coding/agent-activity-visualizers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:13Z"
     },
     {
       "github_id": 1467157636,
@@ -13296,6 +13892,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-15T07:37:20Z"
+    },
+    {
+      "github_id": 1469314101,
+      "board_day": "2026-12-21",
+      "headline": "Rust Minecraft Java Edition server aiming for vanilla gameplay",
+      "what_it_is": "A Minecraft Java Edition server written in Rust that aims to play like vanilla Minecraft. It lets you host a vanilla-style world for Java and Bedrock players without needing Java. It supports native, WebAssembly, Paper and Spigot plugins and existing vanilla, Paper and Spigot worlds. It runs on Windows, Linux, macOS and Docker. The README describes it as beta software.",
+      "how": "It is implemented in Rust as a standalone server program rather than a Java program. It loads native plugins directly and runs WebAssembly plugins in a sandbox through the same plugin API. It also loads Paper and Spigot plugin jars from a plugins folder. A profile setting chooses between balanced performance and exact vanilla behaviour.",
+      "groups": [
+        "game-ecosystem/game-servers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:41Z"
     },
     {
       "github_id": 1469438095,
@@ -13648,6 +14256,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:38:02Z"
+    },
+    {
+      "github_id": 1471212627,
+      "board_day": "2026-12-21",
+      "headline": "Local video database for searching recordings during live capture",
+      "what_it_is": "ClothoDB is a single-user local video database for recording, reviewing and searching footage. It lets you build a Session from uploaded clips or a live feed and search it while recording is still in progress. You can add searchable notes, ask questions about scenes, and jump from a result to the original clip at the matching time. It runs locally with Python 3.11+ and ffmpeg and ffprobe, and basic capture, playback and note search need no model key.",
+      "how": "Clips and live segments are appended to a Session timeline, with each segment assigned a time range on the shared clock. FFmpeg saves live input in short segments so finished parts can be replayed while recording continues, while scene indexing and note search run separately. For visual questions, sampled frames are sent to a configured model, which returns an answer with evidence pointing to a candidate interval or source clips.",
+      "groups": [
+        "databases/video-databases"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:02Z"
     },
     {
       "github_id": 1471355286,
@@ -14374,6 +14994,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T06:38:52Z"
+    },
+    {
+      "github_id": 1474825998,
+      "board_day": "2026-12-21",
+      "headline": "x64 unpacker and IAT rebuilder for VMProtect executables",
+      "what_it_is": "A Python tool that unpacks 64-bit VMProtect PE32+ executables and rebuilds their IAT. It handles pure-packed builds and packed builds with virtualized or mutated code. It produces an unpacked binary ready for analysis and devirtualization in IDA. It requires 64-bit Windows and Python 3.10 or later.",
+      "how": "It first locates the original entry point by running the target suspended and trapping when its code section becomes executable, with a sandboxed emulator as fallback. It then walks the code to resolve the IAT and separate genuine IAT trampolines from virtualized entries. Finally it rebuilds the PE file with a restored IAT and preserved virtualized sections and heap context.",
+      "groups": [
+        "reverse-eng/deobfuscation",
+        "reverse-eng/binary-analysis"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:35Z"
     },
     {
       "github_id": 1474849349,
@@ -15517,6 +16150,18 @@
       "summarised_at": "2026-12-15T07:35:35Z"
     },
     {
+      "github_id": 1480545436,
+      "board_day": "2026-12-21",
+      "headline": "Third-party Bilibili desktop client for macOS Windows Linux",
+      "what_it_is": "GiliGili is a third-party desktop client for Bilibili built with Rust and GPUI. It lets you browse recommendations, search, watch videos and live streams, and manage multiple accounts in one app. It also supports downloads for offline playback, danmaku, subtitles, and messages. It runs on macOS, Windows, and Linux.",
+      "how": "It presents Bilibili content through a native Rust interface built with GPUI for macOS, Windows, and Linux. Different accounts can be assigned to the main account, recommendations and search, watch history, and video streaming, with guest mode for recommendations and search. Recommendation feeds from the app, web, and desktop sources can be filtered by title, section, duration, views, and like rate before playback.",
+      "groups": [
+        "desktop-apps/third-party-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:02Z"
+    },
+    {
       "github_id": 1480643791,
       "board_day": "2026-12-09",
       "headline": "Native remote desktop host for macOS and Windows browser viewing",
@@ -15734,6 +16379,32 @@
       "summarised_at": "2026-12-10T06:11:11Z"
     },
     {
+      "github_id": 1481345635,
+      "board_day": "2026-12-21",
+      "headline": "Native Rust PDF reader with CLI for scripts and agents",
+      "what_it_is": "A free native PDF reader built in Rust. It provides tabs, text selection and search, OCR for scans and images, page editing, markup, forms and signatures. It also provides the same functions as a command-line tool for scripts and agents. It has no AI features.",
+      "how": "It is built in Rust on Rune as a native desktop application. The same capabilities are exposed through the darkline command for scripts and agents. Rendering can be switched to CPU tiles with an environment setting. The CLI can inspect, sign and verify PDF files.",
+      "groups": [
+        "office-and-docs/pdf-readers",
+        "office-and-docs/pdf-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:02Z"
+    },
+    {
+      "github_id": 1481411531,
+      "board_day": "2026-12-21",
+      "headline": "Lightweight Rust internet speed test utility with TUI and CLI",
+      "what_it_is": "A lightweight internet speed test utility written in Rust with an interactive terminal interface and a command-line mode. It measures latency, jitter, packet loss, download speed, and upload speed and shows connection details such as ISP, location, and IP address. It saves test history locally in SQLite and can output results in simple, CSV, or JSON formats for scripts. It runs on macOS, Linux, and Windows and needs no account or telemetry service.",
+      "how": "It queries a speed test endpoint for connection metadata, then runs timed probes for latency and jitter and streams data up and down to measure throughput. It measures loaded latency during transfers and falls back to alternative endpoints if the main endpoint blocks the request. Results are displayed live in the terminal interface or printed for command-line use and stored locally for history.",
+      "groups": [
+        "networking/bandwidth-tools",
+        "cli-tools/system-benchmarks"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:27Z"
+    },
+    {
       "github_id": 1481474922,
       "board_day": "2026-12-08",
       "headline": "Open-source Rust NVIDIA WDDM kernel driver for Windows",
@@ -15887,6 +16558,19 @@
       "summarised_at": "2026-12-10T06:11:31Z"
     },
     {
+      "github_id": 1482564197,
+      "board_day": "2026-12-21",
+      "headline": "Open-source PCB editor for KiCad 10 projects built in Rust",
+      "what_it_is": "Kelvin is an open-source desktop editor for KiCad 10 PCB projects. It lets you design schematics, route boards, view them in 3D, run checks, and prepare files for fabrication and assembly in one window. It opens and saves KiCad files directly and includes symbol and footprint libraries. It runs on macOS, Windows, and Linux and is currently in beta.",
+      "how": "Kelvin is a Rust reimplementation of KiCad 10 that reads and writes KiCad project files directly. It presents schematic, board, Gerber, 3D, and related views together in one window so changes stay in sync across views. It also runs as a local MCP server so connected agents can open projects, make edits, run checks, and render results.",
+      "groups": [
+        "electronics-and-pcb/pcb-layout",
+        "electronics-and-pcb/pcb-fabrication"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:15Z"
+    },
+    {
       "github_id": 1482595583,
       "board_day": "2026-12-09",
       "headline": "Rust MCP server for Blender modelling rendering and scene control",
@@ -15923,6 +16607,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-16T07:33:04Z"
+    },
+    {
+      "github_id": 1482768721,
+      "board_day": "2026-12-21",
+      "headline": "Background AI agent orchestration with approvals across web desktop phone",
+      "what_it_is": "Dreamshift is a self-hosted platform for running AI agents in the background on your own computer or server. It solves the problem of terminal agents stopping for approval and ending when you close your laptop. You delegate a chat and it keeps working until the job is done. It surfaces only decisions that need you as cards on web, desktop, phone and WhatsApp. You bring your own model account, such as Claude, Codex, Antigravity, OpenRouter or a local model.",
+      "how": "Apps connect to a Node service that starts and supervises agent sessions through Claude Agent SDK, Codex SDK or ACP. After each stop, an orchestrator decides whether to continue, answer itself, or ask you. Agents use your browser, connectors and approved secrets, and report progress or completion back through cards in the apps.",
+      "groups": [
+        "ai-agents/agent-control-planes",
+        "ai-agents/durable-runtimes",
+        "ai-agents/agent-notifications"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:55Z"
     },
     {
       "github_id": 1482823965,
@@ -16039,6 +16737,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-10T05:19:31Z"
+    },
+    {
+      "github_id": 1483261075,
+      "board_day": "2026-12-21",
+      "headline": "Windows taskbar music capsule with lyrics and desktop cards",
+      "what_it_is": "Melos is a free Windows app that brings music playback and lyrics to the taskbar. It solves the problem of unused taskbar and secondary screen space during work or gaming. It helps you control playback, view lyrics, and adjust volume without opening your music player. It requires Windows 10 1809 or later or Windows 11 on 64-bit systems.",
+      "how": "It reads playback state and audio information through Windows public media interfaces and official local player interfaces. It also uses Windows audio and taskbar information to sync volume, output devices, and placement. An independent WPF process draws the taskbar capsule, expanded panel, and desktop card, so it does not inject code into Explorer.",
+      "groups": [
+        "windows-ecosystem/media-controllers",
+        "desktop-utils/lyrics-displays"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:06Z"
     },
     {
       "github_id": 1483300276,
@@ -16969,6 +17680,19 @@
       "summarised_at": "2026-12-13T07:13:08Z"
     },
     {
+      "github_id": 1487391426,
+      "board_day": "2026-12-21",
+      "headline": "ComfyUI nodes for facial pose rigs and video generation",
+      "what_it_is": "This repository provides ComfyUI custom nodes for building and animating Sapiens2 facial pose rigs. It helps create expression morphs, audio-reactive faces, voice lipsync, ambient micro-movements, and virtual camera motion from a still portrait. It produces pose dot sequences to drive pose-conditioned video models or to export for your own pipelines. It requires ComfyUI with V3 Nodes 2.0 support, ComfyUI-Sapiens2, and a Sapiens2 Pose checkpoint. An optional Google Gemini node can refine lipsync with lyrics or directorial rules.",
+      "how": "It extracts Sapiens2 facial landmarks from expression images into a reusable pose bank. Nodes then interpolate, blend, and rig those poses over time using curves, audio drivers, and presets for face, head, and camera motion. Voice lipsync maps speech phonemes to mouth shapes locally on CPU, with optional LLM refinement. The finished pose sequence is rendered as coloured dots to condition a video model.",
+      "groups": [
+        "video-ai/comfyui-nodes",
+        "video-ai/avatar-synthesis"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:50Z"
+    },
+    {
       "github_id": 1487429308,
       "board_day": "2026-12-17",
       "headline": "VS Code extension replaying Claude Code and Codex edits live",
@@ -16993,6 +17717,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-15T07:37:55Z"
+    },
+    {
+      "github_id": 1487811601,
+      "board_day": "2026-12-21",
+      "headline": "Modified LAME MP3 encoder optimized for podcast CBR encoding",
+      "what_it_is": "FLAME is a modified version of the LAME MP3 encoder optimized for podcasts. It produces standard CBR MP3 files that play widely. The README claims it improves quality at lower bitrates, especially from 64 to 128 kbit/s. It is built into the Forecast app and can also be built as a command-line encoder or library. Building the library is described for macOS with Xcode command-line tools.",
+      "how": "FLAME changes LAME's default CBR tuning and replaces its quantizer search with rate-distortion optimization. It estimates bit cost and audible error across frequency bands, channels and frames, using lookahead to save bits in the reservoir for harder passages. It also adjusts masking, joint stereo, transient handling and Huffman coding to preserve speech and treble detail at low bitrates.",
+      "groups": [
+        "audio-tools/podcast-tools",
+        "audio-tools/audio-encoders"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:21Z"
     },
     {
       "github_id": 1488096929,
@@ -17223,6 +17960,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-13T07:13:58Z"
+    },
+    {
+      "github_id": 1489794359,
+      "board_day": "2026-12-21",
+      "headline": "Self-hosted enterprise AI agent workbench for small business teams",
+      "what_it_is": "CorpDock is a self-hosted AI agent workbench for small and medium businesses with up to 100 people. It gives employees a shared office workspace for document questions, file tasks, and team knowledge without sending company data to personal AI tools. It connects web, Feishu, DingTalk, and WeChat to one governed assistant with department permissions and approval controls. It runs as a single Docker Compose deployment on a small server and needs a model API key or a local model address.",
+      "how": "A Go control plane routes requests from web and messaging channels through permission, budget, and approval checks to an agent engine. The engine retrieves answers from a permission-filtered knowledge base, calls tools inside an offline sandbox when needed, and pauses for human confirmation before sensitive actions. Pluggable interfaces let administrators swap models, retrieval, parsing, storage, and sandbox backends without replacing the whole system.",
+      "groups": [
+        "ai-assistants/team-ai-workspaces",
+        "ai-agents/agent-control-planes",
+        "ai-agents/agent-governance"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:11Z"
     },
     {
       "github_id": 1489828900,
@@ -17466,6 +18217,19 @@
       "summarised_at": "2026-12-13T07:12:48Z"
     },
     {
+      "github_id": 1490910394,
+      "board_day": "2026-12-21",
+      "headline": "Android accessibility automation app that skips ads and repetitive taps",
+      "what_it_is": "SheepSkip is an Android app that uses accessibility services to simulate taps on specified buttons. It helps users skip splash and feed ads and handle repeated actions such as viewing original images and automatic login. It runs on Android 7.0 and above on arm64-v8a devices. It is free and open source under GPL-3.0-only.",
+      "how": "It uses an event-driven rule engine that reacts when the screen window changes. It matches the current app and page against built-in and subscribed rules by package name, text, control ID, and structure. When a rule matches, it performs the configured tap, while blocking actions on payment and verification pages. Each action is recorded locally for troubleshooting.",
+      "groups": [
+        "mobile-apps/android-automation",
+        "automation/mobile-automation"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:22Z"
+    },
+    {
       "github_id": 1490952445,
       "board_day": "2026-12-17",
       "headline": "TypeScript framework for long-running multi-agent teams and ever-running agents",
@@ -17674,6 +18438,19 @@
       "summarised_at": "2026-12-19T07:19:25Z"
     },
     {
+      "github_id": 1491962058,
+      "board_day": "2026-12-21",
+      "headline": "Salvage Claude Code sessions, verify backup, remove Claude software",
+      "what_it_is": "A set of three bash scripts that back up and then remove Claude Code from a machine. It solves the problem of Claude Code deleting local session transcripts after 30 days by default. It archives sessions, settings, and related config files before uninstalling the software. You run the scripts in order to salvage, preview removal, purge, and optionally restore later. It requires bash, tar, and sha256sum, with python3 for the settings freeze.",
+      "how": "It first freezes the automatic cleanup setting, then collects session and config data into a timestamped archive with a checksum sidecar and verifies the file count against disk. The purge step checks that verified archive, stops running processes, uninstalls known install vectors, and deletes data and config while leaving the archive untouched. The restore step verifies the checksum and extracts the archive back to the home directory.",
+      "groups": [
+        "ai-coding/coding-agent-cleanup",
+        "ai-coding/session-backups"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:20Z"
+    },
+    {
       "github_id": 1492012323,
       "board_day": "2026-12-16",
       "headline": "ReShade add-on updating Cyberpunk 2077 view with latest input",
@@ -17771,6 +18548,43 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-15T07:35:11Z"
+    },
+    {
+      "github_id": 1492372774,
+      "board_day": "2026-12-21",
+      "headline": "Cloudflare Worker generating WARP subscription for Mihomo and Clash",
+      "what_it_is": "A deployable Cloudflare Worker and Pages service that turns Cloudflare WARP into a subscription link for Mihomo, Clash Meta, and Shadowrocket clients. It removes the need to create WARP client configuration manually. You register WARP credentials through an admin panel and copy the generated subscription link into your client. Deployment requires a Cloudflare account, an ADMIN password, and a KV namespace binding.",
+      "how": "The Worker registers WireGuard and MASQUE credentials through an upstream registration service and stores them with the subscription token in KV storage. On each subscription request it expands configured IP addresses and ports into proxy nodes, renders them into a Mihomo template, and optionally adds cached VPN Gate OpenVPN nodes as chained landing nodes. It returns YAML for most clients and a Shadowrocket format when the request identifies as Shadowrocket.",
+      "groups": [
+        "vpn-and-tunnels/vpn-config-generators"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:36Z"
+    },
+    {
+      "github_id": 1492410748,
+      "board_day": "2026-12-21",
+      "headline": "Self-supervised panoramic vision encoder adapted via latent prediction",
+      "what_it_is": "A research code repository for adapting vision encoders to panoramic images. It learns dense features from unlabeled panoramas without depth estimates. The adapted frozen encoder can be used for tasks such as segmentation, detection, depth estimation and image restoration. It requires Linux, Python, PyTorch and CUDA for training and evaluation.",
+      "how": "A masked student encoder sees a rotated panorama while a momentum teacher sees the full upright panorama. Known camera rotations align patches between the two views by viewing direction. The student predicts the teacher representation for the same physical direction, with loss weighted by solid angle. Downstream tasks then use the frozen student encoder alone.",
+      "groups": [
+        "computer-vision/self-supervised-learning"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:41Z"
+    },
+    {
+      "github_id": 1492415851,
+      "board_day": "2026-12-21",
+      "headline": "Native desktop reader for RSS podcasts videos social feeds and ebooks",
+      "what_it_is": "Sip is a native desktop reading client built with Rust and Native Shell. It brings RSS, podcasts, videos, social feeds, articles, and ebooks into one workspace for intensive reading and long-term knowledge storage. It helps you follow many sources, transcribe and study audio and video, and read ebooks and PDFs with bilingual support. It runs on macOS, Windows, and Linux, with Linux as a preview build.",
+      "how": "It collects content through RSS and social connectors, web clipping, and local files, then extracts readable text and organizes it in a searchable workspace. It transcribes audio and video locally or in the cloud, aligns bilingual subtitles with the media, and renders ebooks and PDFs in its offline reader. AI features add source-cited answers, summaries, cards, and explainer videos, while local storage and optional cloud sync keep progress, notes, and vocabulary across devices.",
+      "groups": [
+        "news-and-media/news-readers",
+        "news-and-media/podcast-apps"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:42Z"
     },
     {
       "github_id": 1492515730,
@@ -18201,6 +19015,18 @@
       "summarised_at": "2026-12-17T07:36:55Z"
     },
     {
+      "github_id": 1494905463,
+      "board_day": "2026-12-21",
+      "headline": "Curated collection of browser-playable AI-made mini games",
+      "what_it_is": "This repository is a community-curated list of browser-playable AI and experimental mini games made with GPT-6.3 Astra or equivalent models. It collects public links and short introductions so you can discover and try games in one place. It does not mirror game content. Entries include tags, author credits, screenshots, and access status.",
+      "how": "Games are organised into numbered collections in the README and in games.yaml, with later collections listed in the data file and an online website for browsing. Each entry gives a short description, tags, status, and a link to the original playable page. New games can be suggested through an issue or by editing games.yaml and submitting a pull request.",
+      "groups": [
+        "curated-lists/ai-games"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:23Z"
+    },
+    {
       "github_id": 1494997683,
       "board_day": "2026-12-17",
       "headline": "Booting macOS natively on Raspberry Pi 5 without emulation",
@@ -18353,6 +19179,32 @@
       "summarised_at": "2026-12-20T07:18:12Z"
     },
     {
+      "github_id": 1496401666,
+      "board_day": "2026-12-21",
+      "headline": "Image-to-CAD program generation with numeric blueprint training",
+      "what_it_is": "This repository provides research code for generating executable parametric CAD programs from a single image. It addresses the problem that numerical parameters, not just modeling operations, determine the final 3D shape. The code implements a Numeric Blueprint and a Numeric Structure-Aware Loss for supervised training. It supports training on image and program pairs and inference on test images. It requires Linux, Python 3.10 or newer, CUDA, and a local Qwen3-VL checkpoint.",
+      "how": "The method adds coarse spatial layout guidance for each construction step in a canonical coordinate system before precise parameters are generated. It trains the model with a loss that reflects numerical proximity and place value at digit level, rather than treating numbers as plain text tokens. It also uses geometric verification of executable programs to select high-quality trajectories and distill them back into the model.",
+      "groups": [
+        "cad-and-engineering/generative-cad",
+        "cad-and-engineering/parametric-cad"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:55Z"
+    },
+    {
+      "github_id": 1496533865,
+      "board_day": "2026-12-21",
+      "headline": "Cloudflare AI SaaS starter scaffolder with auth payments and admin",
+      "what_it_is": "A starter kit that turns a single product idea into a production-ready AI product on Cloudflare. It provides modular foundations for auth, payments, credits, media generation, marketing, and administration. You use it with a coding agent or the command line to scaffold a local preview and then customize it into your own product. Local preview needs Node.js 24 and pnpm and costs nothing, while going live uses Cloudflare Workers Paid and third-party AI and payment services.",
+      "how": "It scaffolds selected modules into a new project and preserves customizations when modules are added later. The generated app runs on Cloudflare Workers with D1 and R2, with auth, commerce, admin, and agent interfaces enabled through configuration flags. A coding agent follows the included guide to plan, build, and preview the product locally before deployment.",
+      "groups": [
+        "backend-frameworks/saas-starter-kits",
+        "code-generation/project-scaffolds"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:28Z"
+    },
+    {
       "github_id": 1496612577,
       "board_day": "2026-12-19",
       "headline": "Open-source local-first AI studio for short dramas and motion comics",
@@ -18364,6 +19216,18 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-19T07:19:33Z"
+    },
+    {
+      "github_id": 1496778359,
+      "board_day": "2026-12-21",
+      "headline": "Browser tool converting single-mesh GLB portraits into 3D hair grooms",
+      "what_it_is": "A browser-based TypeScript tool that converts a single-mesh GLB character portrait into a production 3D hair and facial hair groom. It solves the problem of baked hair fused into sculpted or AI-generated meshes that cannot be simulated or shaded as strands. It reconstructs the head beneath the hair and generates separate strand curves for head hair, mustache, beard, stubble, and eyebrows. It requires Node.js 20 or Bun 1.1 and a WebGPU-capable browser.",
+      "how": "It first separates hair from skin using chroma-key masking and removes green spill from hair edges, then reconstructs the scalp and facial skin underneath. It segments five anatomical zones and generates strand curves using macro-lock decomposition for scalp hair and biometric models for facial hair. Users can sculpt the strands interactively, test them with WebGPU physics, and export the groom for Unreal Engine 5, MetaHuman, or Blender.",
+      "groups": [
+        "3d-graphics/hair-grooming"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:51Z"
     },
     {
       "github_id": 1496974666,
@@ -18428,6 +19292,20 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-19T07:20:24Z"
+    },
+    {
+      "github_id": 1497227006,
+      "board_day": "2026-12-21",
+      "headline": "Native Linux Windows Android client for OpenAI Skydive voice assistant",
+      "what_it_is": "Freefall is a native client for OpenAI Skydive for Linux, Windows, and Android. It lets you ask a question by voice or text and see the answer drawn over the app you are using. You can ask Skydive to operate the app, type, or run allowlisted local actions. It requires a signed-in Codex account with Skydive access and streams your screen to the service during live sessions.",
+      "how": "The client connects directly to Skydive over WebRTC and streams screen video and audio to the service. It receives text and ink drawings in return and renders them on a click-through overlay above your current app. It can also send keyboard, pointer, and shortcut input back so Skydive can operate the app on your behalf.",
+      "groups": [
+        "ai-assistants/desktop-copilots",
+        "ai-assistants/voice-vision-interfaces",
+        "ai-assistants/remote-agent-clients"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:04Z"
     },
     {
       "github_id": 1497285959,
@@ -18496,6 +19374,19 @@
       "summarised_at": "2026-12-19T07:20:42Z"
     },
     {
+      "github_id": 1497770953,
+      "board_day": "2026-12-21",
+      "headline": "Skeleton C headers exercise for building utility data structures",
+      "what_it_is": "This repository provides skeleton C headers for a personal utility library to be implemented as a learning exercise. It covers arenas, pools, queues, linked lists, vectors, bloom filters, hash maps, strings, file and CSV handling, and sockets. It helps beginners learn memory management and how higher level languages build common data structures. It runs on Ubuntu or WSL and needs GCC, Make and Valgrind for building and testing. Each header has unit tests, and a correct implementation can build a playable terminal game.",
+      "how": "You implement each header in turn following its specified API and error reporting rules, starting with simpler structures that can support more complex ones. A test script builds and runs the unit tests for a header under Valgrind to check correctness and memory errors. Optional benchmarks compare the finished C implementation with equivalent implementations in other languages.",
+      "groups": [
+        "education/coding-tutorials",
+        "systems-c-c/c-libraries"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:31Z"
+    },
+    {
       "github_id": 1497961975,
       "board_day": "2026-12-20",
       "headline": "Hand-verified list of free AI APIs, models, coding agents and GPUs",
@@ -18534,6 +19425,32 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-20T07:18:50Z"
+    },
+    {
+      "github_id": 1498117572,
+      "board_day": "2026-12-21",
+      "headline": "Fast image-to-3D generation model producing Gaussians and meshes",
+      "what_it_is": "A research repository for FLiTo, a fast one-step image-to-3D generation model. It takes a single input image and produces 3D Gaussians and meshes for interactive viewing and download. It also provides training recipes for distilling the model and an interactive demo for trying pretrained models. The demo runs on Linux with an NVIDIA GPU or macOS with Apple silicon.",
+      "how": "FLiTo generates latent tokens for the LiTo tokenizer in one or a few steps, distilled from a multi-step flow-matching teacher. The tokenizer decodes those tokens into 3D Gaussians with view-dependent appearance and into meshes. Training uses image supervision losses and feature judges to retain the teacher quality during distillation.",
+      "groups": [
+        "3d-graphics/3d-generation",
+        "3d-graphics/gaussian-splatting"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:41Z"
+    },
+    {
+      "github_id": 1498179645,
+      "board_day": "2026-12-21",
+      "headline": "Portable LLM inference engine tuning knowledge base and playbooks",
+      "what_it_is": "A portable knowledge base for tuning LLM inference engines across different GPUs and engines. It collects reusable methods, criteria, steps, acceptance standards and anti-patterns instead of engine-specific private parameters. It helps you establish baselines, diagnose bottlenecks, prioritize improvements and verify results. It includes skills, executable tools, templates and one complete tuning case.",
+      "how": "It is organised as modular skills covering baseline and bottleneck diagnosis, kernel iteration, speculative decoding, KV quantization, session hydration and memory tiering. Each skill can be read as a standalone document or used directly as an agent skill, with detailed references, formulas and checklists alongside it. Templates structure baseline, experiment and memory records, while a complete case provides a reference example for comparison.",
+      "groups": [
+        "llm-serving/performance-tuning",
+        "llm-serving/serving-guides"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:06Z"
     },
     {
       "github_id": 1498476442,
@@ -18584,6 +19501,32 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-20T07:18:33Z"
+    },
+    {
+      "github_id": 1498783808,
+      "board_day": "2026-12-21",
+      "headline": "Agent skills that rebuild websites from URLs as working code",
+      "what_it_is": "A set of agent skills for a coding agent that rebuilds a website from its URL as real code. It recreates the layout, copy, images, animations, and working interactive sections of the original page. You invoke it by asking the agent to reverse engineer a link, and it produces a responsive project in your chosen stack. It requires a coding agent that supports skills, Node.js 20 or newer, a Chrome, Edge, or Chromium browser, and a Context.dev API key for captures.",
+      "how": "The agent captures the original page as full-page screenshots, copy, images, and metadata, then probes its motion and interactive widgets in a browser. It builds the page as responsive code, screenshots its own build, and compares the two side by side to measure differences. It fixes mismatches and repeats the comparison, then adds animations and working showcases checked against the original probe before handing over the project.",
+      "groups": [
+        "ai-coding/agent-skills",
+        "ai-coding/clean-room-rebuilds"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:36Z"
+    },
+    {
+      "github_id": 1498824225,
+      "board_day": "2026-12-21",
+      "headline": "Voice-controlled desktop agent for macOS Windows Linux Android",
+      "what_it_is": "MiniSkydive is an open-source desktop agent that lets you control your computer by speaking. It watches the screen and performs GUI actions and voice replies in real time. It also remembers past screens and files so you can recall information by time range. It runs on macOS, Windows, Linux, and Android and requires an OpenAI-compatible vision LLM or realtime voice API with your own token.",
+      "how": "It continuously streams voice input and screen changes to a vision language model, which decides GUI actions and spoken replies. Fast mode acts immediately, while planning mode verifies results, recalls earlier screens, and can run shell tools. It also exposes an MCP plugin and skill so other agents can use the same computer control.",
+      "groups": [
+        "ai-agents/gui-agents",
+        "ai-agents/personal-agents"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:27Z"
     },
     {
       "github_id": 1498843022,
@@ -18652,6 +19595,19 @@
       "summarised_at": "2026-12-20T07:19:22Z"
     },
     {
+      "github_id": 1499113639,
+      "board_day": "2026-12-21",
+      "headline": "iOS tool enabling liquid glass interface in slab iPhones",
+      "what_it_is": "A settings tool for slab iPhones that enables a liquid glass interface in apps such as WeChat, QQ, and Xiaohongshu. It lets you adjust apps individually or in batches and restore the original interface. It requires iOS 26.0 or later and a resigned IPA, and it needs access to other apps local data. The README warns to back up data and fully quit target apps before making changes.",
+      "how": "It works by editing each target app's local configuration files to turn on interface styles already present in that app. It saves the original settings before the first change so they can be restored later. You check the current state, toggle the effect for one app or a selected batch, then reopen the target app to see the result.",
+      "groups": [
+        "apple-ecosystem/ios-customization",
+        "apple-ecosystem/ios-file-managers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:11Z"
+    },
+    {
       "github_id": 1499238862,
       "board_day": "2026-12-19",
       "headline": "Phone video to Blender scene reconstruction via coding agent",
@@ -18691,6 +19647,30 @@
       "summarised_at": "2026-12-20T07:18:20Z"
     },
     {
+      "github_id": 1499428485,
+      "board_day": "2026-12-21",
+      "headline": "Dirty Wrap exploit for CVE-2026-145930 vulnerability",
+      "what_it_is": "This repository holds the Dirty Wrap exploit. It is associated with CVE-2026-145930. The README refers readers to an external writeup for details about the bug.",
+      "how": "The README does not explain how it works.",
+      "groups": [
+        "pentesting/exploit-dev"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:32:45Z"
+    },
+    {
+      "github_id": 1499629469,
+      "board_day": "2026-12-21",
+      "headline": "Neural networks compiled into video decoders, page tables and GPU caches",
+      "what_it_is": "A collection of reproducible hardware-level experiments that run neural networks inside components not designed for machine learning. It shows how video decoders, Linux page tables, GPU instruction caches, checksums and text shapers can carry model computation. Each experiment includes source code, audit scripts and demo artifacts for local verification without retraining. The quick checks run on Mac and Linux without a GPU using Python 3 and ffmpeg.",
+      "how": "It compiles trained networks into the native primitives of each target, such as video prediction and clipping operations, memory mapping, GPU logic instructions, checksum algebra and font shaping rules. At runtime the standard decoder, operating system, GPU or text shaper executes those primitives as usual. The model behaviour therefore emerges from normal hardware and parser processing rather than a separate inference engine.",
+      "groups": [
+        "deep-learning/unconventional-computing"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:21Z"
+    },
+    {
       "github_id": 1499712222,
       "board_day": "2026-12-20",
       "headline": "Self-hosted invoicing and accounting for freelancers and small businesses",
@@ -18702,6 +19682,19 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-20T07:18:59Z"
+    },
+    {
+      "github_id": 1499814479,
+      "board_day": "2026-12-21",
+      "headline": "macOS and iOS prototyping tool for interactive product interfaces",
+      "what_it_is": "Origami Studio is a macOS app for designing and building interactive product prototypes. You lay out an interface on a canvas and connect gestures, logic and animation in a patch editor. The engine renders the result live so you can test an interaction on screen or on a phone and change it on the spot. This repository contains the source code for the Studio editor and engine and for Origami Viewer, an iOS app that plays prototypes. Building it requires a Mac with Apple silicon, a recent macOS, and the latest Xcode.",
+      "how": "The patch editor turns gestures, logic and animation into a graph that the engine evaluates every frame. A Core Animation renderer draws the evaluated result live in the editor. Origami Viewer receives the front document from Studio and plays it full screen on an iPhone or iPad, including over USB mirroring.",
+      "groups": [
+        "vector-design/design-tools",
+        "vector-design/prototyping-tools"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:31:43Z"
     },
     {
       "github_id": 1499845223,
@@ -18718,6 +19711,19 @@
       "summarised_at": "2026-12-20T07:18:39Z"
     },
     {
+      "github_id": 1500150563,
+      "board_day": "2026-12-21",
+      "headline": "Source-available cross-platform AI desktop tutor and computer-use companion",
+      "what_it_is": "A cross-platform desktop application that provides real-time visual tutoring and AI computer use. It helps users understand and operate desktop applications through on-screen guidance, voice interaction, and optional controlled actions. It is read-only by default and requires explicit approval before making changes. It runs on macOS 14 and later, Windows 10 and 11, and Linux, and can use cloud models with your own keys or local models.",
+      "how": "It captures the screen while excluding its own interface and pausing for sensitive windows such as password managers and lock screens. It sends screen and accessibility information to cloud or local AI models, which return visual guidance or proposed actions. A separate safety process checks actions, requires approval for changes, and lets the user stop or take over at any time.",
+      "groups": [
+        "ai-agents/gui-agents",
+        "ai-assistants/desktop-copilots"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:30:28Z"
+    },
+    {
       "github_id": 1500173203,
       "board_day": "2026-12-20",
       "headline": "Remote phone control for desktop Codex and Cursor sessions",
@@ -18730,6 +19736,46 @@
       ],
       "model": "meta/muse-ember",
       "summarised_at": "2026-12-20T07:19:12Z"
+    },
+    {
+      "github_id": 1500215143,
+      "board_day": "2026-12-21",
+      "headline": "Voice-controlled computer and robot agent framework with real-time interruption",
+      "what_it_is": "AnyDive is a unified framework for computer-use agents and robot-use agents. It lets you control a computer, Android phone, or simulated robot by voice or text in real time. You can interrupt, correct, or continue a task while it is running. Desktop builds are previews for Apple silicon Mac and Windows 11 x64, and demos need model access and simulation hosts.",
+      "how": "It captures screenshots or camera views and sends them with your spoken or typed instructions to a configured vision model. The model returns a plan and actions, which AnyDive executes through the computer interface or robot simulator while streaming updates back to you. New instructions can pause or redirect the task mid-motion, and the agent takes a fresh view before continuing.",
+      "groups": [
+        "ai-agents/gui-agents",
+        "robotics/embodied-harnesses"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:33:00Z"
+    },
+    {
+      "github_id": 1500399727,
+      "board_day": "2026-12-21",
+      "headline": "Software LTE modem on ESP32-S3 using Wi-Fi radio as SDR",
+      "what_it_is": "A firmware project that turns an ESP32-S3 into a 4G LTE device without a modem chip or SIM card. It replaces dedicated modem hardware with software running on the chip's Wi-Fi radio. It lets you scan for LTE cells and, in a lab setup, connect to a network and use standard UDP and TCP sockets. It requires an ESP32-S3, ESP-IDF, and a SoftSIM profile for connecting.",
+      "how": "It uses the ESP32-S3 Wi-Fi radio as a software-defined radio to read and transmit raw I/Q samples tuned to LTE bands. A software LTE stack handles signal processing and protocols, measures and corrects the board crystal against the cell signal, and authenticates with the SoftSIM profile. The result is presented as a normal ESP-IDF network interface that provides an IP address and sockets to applications.",
+      "groups": [
+        "radio-and-sdr/cellular-network-stacks",
+        "embedded-systems/embedded-applications"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:29:57Z"
+    },
+    {
+      "github_id": 1500835946,
+      "board_day": "2026-12-21",
+      "headline": "Rust-like verified programming language compiler with formal proof assistant",
+      "what_it_is": "Rattle is a research preview of a Rust-like, dependently typed programming language for writing programs with formal correctness proofs. It aims to verify general-purpose programs down to executable bytes while supporting fast compilation and low-level systems programming. The repository also contains AnTT, a dependent type theory and proof assistant for writing contracts and proofs, and a formal model of x86 processors and Linux processes. It is not maintained, is not security audited, and should not be used for deployment or verification of untrusted or malicious code.",
+      "how": "Functions carry requires and ensures contracts written in AnTT. The compiler lifts those contracts into proof obligations over its MIR intermediate representation and checks them before lowering MIR to an x86 Linux executable through verified backends that must prove they preserve program semantics. The frontend translation from source to MIR remains trusted, and the compiler itself is bootstrapped from AnTT.",
+      "groups": [
+        "compilers/language-design",
+        "compilers/compiler-toolchains",
+        "math-and-proofs/theorem-provers"
+      ],
+      "model": "meta/muse-ember",
+      "summarised_at": "2026-12-21T07:29:57Z"
     },
     {
       "github_id": 1501017030,

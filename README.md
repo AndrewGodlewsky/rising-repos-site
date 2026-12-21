@@ -539,11 +539,10 @@ made the board on this day" otherwise. About this board carries the board's
 state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
 
-**The filter.** On each board a link just below the filter opens
-repository discovery across all board days (#515). It uses the usual
-14 px link text, stays when scripts are off and sends no request until
-followed. Both guides distinguish the archive from a single board and
-from the excerpts a site search can return.
+**The filter.** A board carries no link to repository discovery across
+all board days. #515 put one just below the filter, and the owner took it
+off again (#623). The guide for agents, llms.txt and the Search page lead
+there instead.
 
 Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); the star bands,
@@ -1689,6 +1688,10 @@ site-data/
   contract/daily.schema.json              with them in the same commit
   contract/taxonomy.schema.json           optional schema shipped with summaries/taxonomy.json
   contract/summaries.schema.json          optional schema shipped with monthly summary shards
+  established/repositories.json           optional list of every established repository
+  established/summaries/<YYYY-MM>.json    optional summaries of established repositories
+  contract/established-repositories.schema.json  their two schemas, which the site
+  contract/established-summaries.schema.json     wrote first, for RisingRepos to publish
 ```
 
 The publish wrote its first board days here on 2026-11-12
@@ -1789,6 +1792,46 @@ against the schema shipped with it before it writes a page:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's
   facts give it only where it is given.
+- A summary may also give `kind`, the one form its repository takes;
+  `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
+  up to 5 well-known products its README sets it up as an alternative to; and
+  `search_phrases`, up to 5 phrases a developer might search with to find it
+  (#613, #614). Each is optional. The schema holds `kind` and each platform to
+  a closed list of words, holds each list to 5 values with none twice, and
+  holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
+  characters. The site takes them before RisingRepos publishes them, and
+  nothing it writes reads them yet, so every file of a build is the same with
+  them or without them (#612). `/catalogue.tsv` stays in format 1 until the
+  query service reads a newer one (AndrewGodlewsky/rising-repos-api#25).
+- `established/` holds the established repositories (#612,
+  AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
+  `least_stars`, 10,000 when it began, whether or not it was ever on a board.
+  The folder is optional, and a data folder without it builds as before. Once
+  it is there, `repositories.json` must be too. It gives each repository's
+  `github_id`, `full_name`, `language`, `stars`, `description`, `license`,
+  `pushed_at`, `created_at`, `archived`, and `observed_at`, the time
+  RisingRepos looked it up, when GitHub gave the rest. It lists them by
+  `github_id` ascending, each once, and none with fewer stars than
+  `least_stars`, and each of its times must be a real one. Each file under
+  `summaries/` is named for the month its summaries were made in, as
+  `2026-12.json`, and gives the summaries of the established repositories that
+  have no summary of a board, in the fields a board's summary has, less its
+  board day. A repository has one summary: one that a board's summary or
+  another month's file already gives fails the build, as does one made outside
+  its file's month, or a group the taxonomy does not hold. Both kinds of file
+  are checked against their schemas,
+  `contract/established-repositories.schema.json` and
+  `contract/established-summaries.schema.json`, and against these rules,
+  before any page is written. Nothing the site writes reads the folder yet, so
+  a build with it writes every file as a build without it.
+- A publish writes its own copy of the contract's four schemas, `index`,
+  `daily`, `taxonomy`, and `summaries`, and leaves any other file in
+  `contract/` alone. So a field the site takes first stays in `site-data/`'s
+  copy of `summaries.schema.json` only until the next publish, unless
+  RisingRepos has added it too: the publish of 14 December 2026 wrote over
+  `readme_language` (#487). The tests hold such a field in their own copy
+  (below). The two established
+  schemas are the site's, and stay until RisingRepos publishes its own.
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`
@@ -1830,7 +1873,9 @@ formula 3's pace for size and forks gained, and the canonical two-level
 taxonomy and monthly repository summary schemas and examples
 (AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382), and each
 row's activity on GitHub with each day's level
-(AndrewGodlewsky/RisingRepos#405). Both its
+(AndrewGodlewsky/RisingRepos#405). Its summaries schema also takes
+`readme_language` and the four fields of #613 and #614, and it carries the two
+established schemas, ahead of RisingRepos (#612). Both its
 board days were ranked by formula 3. Its newest board is held and its
 older one empty, so the tests render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a

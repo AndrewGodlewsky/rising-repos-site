@@ -18,7 +18,9 @@ COPIED = {
     "contract/daily.schema.json": "61c4fef7c44d8f60feb71831591a9081189fa09d1a332a42fd8d8bc25b491082",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
-    "contract/summaries.schema.json": "99d0181b7a512bc9733a55a92964518ba571bf416d0f1cb01a8c7d0d9c4dc1ee",
+    "contract/summaries.schema.json": "4b10c2ac4935acb1caf59b6a2a554cf1a9a03bed0ed75282cce40b9d485d588a",
+    "contract/established-repositories.schema.json": "b6885ae851b22bfce46cb4f0b1d29ecbf58d3ce19cdd0e032ac1b91d166f6be3",
+    "contract/established-summaries.schema.json": "74bf241a10a16fab213128537cbd96e38ec7259eae216b52cb7e858ff868e773",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
     "boards/days/2026-11-09/daily.json": "99ed4af47d60f8ca1b9e3841d6b55a8fdc874c9a8e585d927cf9bff16e892249",
     "boards/days/2026-11-08/daily.json": "535effdb442c29d066a231e73e1fb97a6dc65c998d3dbaccad3b5c6e1d507a99",
@@ -38,8 +40,11 @@ AndrewGodlewsky/RisingRepos#373 and AndrewGodlewsky/RisingRepos#382, the two-lev
 repository summary shards; since AndrewGodlewsky/RisingRepos#405, each row's activity on GitHub over the 30 days
 before its board day, with each day's level; and since AndrewGodlewsky/RisingRepos#426, whose merge
 823ddac0882311a5b3699d45814149d563148c55 the daily schema and the example of 2026-11-09 are copied from, whether an
-organisation owns each row's repository and how many people committed to it. A change to the contract reaches this
-copy by a pull request here that changes these too."""
+organisation owns each row's repository and how many people committed to it. The site takes a field before
+RisingRepos publishes it, so the summaries schema also gives `readme_language` (#487) and the optional `kind`,
+`platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the two established schemas are the site's
+own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). A change to the contract reaches this copy by a pull
+request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)

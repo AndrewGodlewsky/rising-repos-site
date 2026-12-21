@@ -99,6 +99,11 @@ def write_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def every_file(out: Path) -> dict[str, bytes]:
+    """Every file a build wrote into `out`, by its path in the site: what C20 compares, byte for byte."""
+    return {path.relative_to(out).as_posix(): path.read_bytes() for path in sorted(out.rglob("*")) if path.is_file()}
+
+
 class BuildTest(unittest.TestCase):
     """A test with a temporary folder, a copy of the example in it to change, and a folder to build into."""
 

@@ -235,6 +235,12 @@ The files that carry board days from RisingRepos to the site, their schemas,
 and the rule for changing them. RisingRepos owns it.
 _Avoid_: API, feed, export format
 
+**Established repository**:
+A repository with at least the stars the data contract's list of established
+repositories starts at, 10,000 when it began, whether or not it was ever on a
+board (#612). Being on that list says nothing of its pace: it is not rising.
+_Avoid_: popular, top, staple
+
 **Daily job**:
 RisingRepos's daily run, which ends in a publish. A page calls it "the day's
 update".
