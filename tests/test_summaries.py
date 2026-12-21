@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import BuildTest, read_json, write_json
+from helpers import BuildTest, every_file, read_json, write_json
 
 import sitebuild
 from sitebuild import board_day_page, summary_bucket_path
@@ -183,6 +183,66 @@ class TheSummaryContract(BuildTest):
         write_json(self.shard_file, shard)
         shutil.rmtree(self.out)
         self.assertBuildFails(str(self.shard_file))
+
+    def test_a_summary_may_give_its_kind_platforms_alternatives_and_search_phrases_and_every_file_stays_the_same(self):
+        """#613, #614: the site takes `kind`, `platforms`, `alternatives_to`, and `search_phrases` as optional fields
+        before RisingRepos publishes them, so a shard that gives them is not refused and one without them builds as
+        before (P18). Nothing the site writes reads them yet, so every file of the build is the same, byte for byte,
+        with them or without them (C20, #612)."""
+        self.build_pages("--no-share-images")
+        without = every_file(self.out)
+        shutil.rmtree(self.out)
+        shard = read_json(self.shard_file)
+        first, second = shard["summaries"][0], shard["summaries"][1]
+        first["kind"] = "self-hosted-app"
+        first["platforms"] = ["docker", "linux", "macos", "windows", "single-binary"]
+        first["alternatives_to"] = ["Google Photos", "Apple Photos", "日本語の写真", "A" * 60, "<b>Notion</b>"]
+        first["search_phrases"] = ["self-hosted photo library", "B" * 100, "a", "b", "c"]
+        second["kind"] = "other"
+        second["platforms"] = second["alternatives_to"] = second["search_phrases"] = []
+        write_json(self.shard_file, shard)
+        self.build_pages("--no-share-images")
+        self.assertEqual(every_file(self.out), without)
+
+    def test_each_new_summary_field_is_read_within_its_bounds_and_refused_past_them_naming_the_file(self):
+        """#613, #614: `kind` is one of its forms, `platforms` up to 5 of its ways each once, and `alternatives_to`
+        and `search_phrases` up to 5 single lines each once, of at most 60 and 100 characters. A value at a bound is
+        read, and one past it fails and names the file (P19)."""
+        cases = [
+            ("kind outside its forms", "kind", "plugin-or-extension", "plugin"),
+            (
+                "six platforms",
+                "platforms",
+                ["docker", "linux", "macos", "windows", "ios"],
+                ["docker", "linux", "macos", "windows", "ios", "android"],
+            ),
+            ("a platform twice", "platforms", ["docker"], ["docker", "docker"]),
+            ("a platform outside its ways", "platforms", ["go-module"], ["freebsd"]),
+            ("an alternative past 60 characters", "alternatives_to", ["x" * 60], ["x" * 61]),
+            ("six alternatives", "alternatives_to", list("abcde"), list("abcdef")),
+            ("an alternative twice", "alternatives_to", ["Notion"], ["Notion", "Notion"]),
+            ("an empty alternative", "alternatives_to", ["Notion"], [""]),
+            ("an alternative of two lines", "alternatives_to", ["Notion"], ["Notion\n"]),
+            ("a search phrase past 100 characters", "search_phrases", ["y" * 100], ["y" * 101]),
+            ("six search phrases", "search_phrases", list("abcde"), list("abcdef")),
+            ("a search phrase with a tab", "search_phrases", ["remove windows bloatware"], ["remove\twindows"]),
+            ("a list where one is expected", "search_phrases", [], "remove windows bloatware"),
+        ]
+        original = self.shard_file.read_bytes()
+        for label, field, within, past in cases:
+            with self.subTest(label):
+                shard = read_json(self.shard_file)
+                try:
+                    shard["summaries"][0][field] = within
+                    write_json(self.shard_file, shard)
+                    summaries(self.data)
+                    shard["summaries"][0][field] = past
+                    write_json(self.shard_file, shard)
+                    with self.assertRaises(DataError) as refused:
+                        summaries(self.data)
+                    self.assertIn(str(self.shard_file), str(refused.exception))
+                finally:
+                    self.shard_file.write_bytes(original)
 
     def test_duplicate_github_id_across_monthly_shards_fails_the_build(self):
         """A repository may appear in only one monthly summary shard."""

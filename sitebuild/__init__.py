@@ -22,6 +22,7 @@ from markupsafe import Markup
 from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
+from sitebuild.contract import established as read_established
 from sitebuild.contract import summaries_with_paths
 from sitebuild.formatting import (
     MADE_LATE,
@@ -356,6 +357,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
     boards = read_boards(data)
     repo_summaries, group_paths = summaries_with_paths(data)
+    # The established repositories are checked, and not yet read: a wrong file fails the build now, before the
+    # query service is given them (#612).
+    read_established(data, repo_summaries)
     templates = _render_environment()
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
