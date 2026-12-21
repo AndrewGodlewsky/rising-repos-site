@@ -108,7 +108,8 @@ class TheReason(BuildTest):
         self.write_board(board)
         page = self.build_pages()[BOARD]
         self.assertEqual(len(page.rows()), len(board["rows"]))
-        self.assertEqual(page.all("details"), [])
+        # The sections beside the board (#619) are disclosures of their own, so this looks for one in a row alone.
+        self.assertEqual([details for row in page.rows() for details in row.all("details")], [])
         self.assertEqual([cell for cell in page.all("td") if "wy" in cell.classes()], [])
         self.assertEqual([heading.text() for heading in page.one("thead").all("th") if "why" in heading.text()], [])
         self.assertEqual(pace_multiples(page), [None] * len(board["rows"]))

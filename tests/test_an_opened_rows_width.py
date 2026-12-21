@@ -94,7 +94,8 @@ class TheOpenedRowsWidth(BuildTest):
         """Every test reads the one build that `setUpClass` made."""
 
     def row(self, width: int):
-        """The newest board's first row, on a screen `width` pixels wide, closed, with its activity made up."""
+        """The newest board's first row, on a screen `width` pixels wide, closed and in view, with its activity made
+        up."""
 
         def hand_over(route) -> None:
             response = route.fetch()
@@ -109,7 +110,10 @@ class TheOpenedRowsWidth(BuildTest):
         page.route(HISTORY, hand_over)
         page.goto(self.site, wait_until="load")
         page.evaluate("document.fonts.ready.then(() => true)")
-        return page.locator("table.chart > tbody > tr").first
+        # In view, since the sections beside the board can put its first row under a phone's first screen (#619).
+        row = page.locator("table.chart > tbody > tr").first
+        row.scroll_into_view_if_needed()
+        return row
 
     def opened(self, width: int) -> dict:
         """What `SEEN` finds on the newest board's first row, opened on a screen `width` pixels wide, with its

@@ -111,7 +111,14 @@ class OwnerWrittenText(BuildTest):
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):
-        expected = [(f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows]
+        """The repositories of the two sections beside the board come first, since the sections stand above the board
+        (#619)."""
+        board = read_json(self.board_file())
+        expected = [
+            (f"https://github.com/{item['full_name']}", item["full_name"])
+            for item in board["climbing"] + board["launches"]
+        ]
+        expected.extend((f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows)
         self.assertEqual(
             [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))], expected
         )
@@ -305,6 +312,52 @@ class HostileText(BuildTest):
                     self.assertEqual(parse_qs(urlsplit(href).query, keep_blank_values=True), query, what)
                 rank = list(HOSTILE.values()).index(text) + 1
                 self.assertEqual(exact_text(leader), f"#{rank} {name}")
+
+    def test_each_hostile_text_in_an_item_of_either_section_beside_the_board_is_shown_as_it_was_written(self):
+        """The two sections beside a board (#619) show an item's name, its language, and its description, which its
+        owner wrote as a row's. On the board, at the root and on its board day's page, each section lists an item for
+        each text: its one link leads to GitHub and nowhere else, with the name as its text, and the line under it
+        holds the language and the description as text and no element. The line of names a closed section shows
+        holds them as text and no element too. The copy's schema lets any name through, as for the rows above."""
+        schema = read_json(self.daily_schema)
+        for kind in ("climbing", "launches"):
+            del schema["properties"][kind]["items"]["properties"]["full_name"]["pattern"]
+        write_json(self.daily_schema, schema)
+        board = read_json(self.board_file())
+
+        def items(kind: str, first_id: int) -> list[dict]:
+            return [
+                {
+                    **board[kind][0],
+                    "rank": rank,
+                    "github_id": first_id + rank,
+                    "full_name": f"{OWNER}/{text}",
+                    "description": text,
+                    "language": text,
+                }
+                for rank, text in enumerate(HOSTILE.values(), start=1)
+            ]
+
+        self.write_board({**board, "climbing": items("climbing", 980000000), "launches": items("launches", 970000000)})
+        pages = self.build_pages()
+        for path in (BOARD, board_day_page("2026-11-09")):
+            (beside,) = [element for element in pages[path].all("div") if "beside" in element.classes()]
+            lists = beside.all("ol")
+            self.assertEqual(len(lists), 2)
+            for kind, listed in zip(("climbing", "launches"), lists, strict=True):
+                # The closed section's line of names, the part of each name after its owner, in the file's order.
+                (names,) = [line for line in listed.parent.all("span") if "peek" in line.classes()]
+                with self.subTest(path, kind=kind, line="names"):
+                    self.assertEqual(names.all(), [])
+                    self.assertEqual(exact_text(names), ", ".join(HOSTILE.values()))
+                for (tries, text), item in zip(HOSTILE.items(), listed.all("li"), strict=True):
+                    with self.subTest(path, kind=kind, tries=tries):
+                        name = f"{OWNER}/{text}"
+                        (link,) = item.all("a")
+                        (what,) = [line for line in item.all("p") if "what" in line.classes()]
+                        self.assertEqual((link.attrs["href"], exact_text(link)), (GITHUB + name, name))
+                        self.assertEqual(what.all(), [])
+                        self.assertEqual(exact_text(what), f"{text} · {text}")
 
     def test_no_hostile_text_becomes_an_element_an_attribute_or_a_link_and_each_row_keeps_every_cell(self):
         """Each page built with the hostile texts has, element for element, the tags and the attributes of the page
