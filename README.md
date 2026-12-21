@@ -237,9 +237,9 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
   `--noindex`, on `site-data/`, with #619, the root
-  is 204,737 bytes, the heaviest board day 211,936 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 402,802 bytes, History 97,771,
-  Baseline 133,459, Languages 66,517, Search 214,084, How it works 73,667,
+  is 204,757 bytes, the heaviest board day 211,956 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 97,771,
+  Baseline 133,459, Languages 66,517, Search 214,084, How it works 73,714,
   For agents 56,388, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
@@ -247,7 +247,7 @@ What every page holds to, each checked by a test in `tests/`:
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 477,312 bytes, 72,688 under the limit. The size
+  hold. The heaviest page is 477,332 bytes, 72,668 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
   350. `sitework weigh` builds the board without them, so its root, 236,950
@@ -289,7 +289,7 @@ What every page holds to, each checked by a test in `tests/`:
   zlib that packed them, so a change measures it there (#120). On 21 December
   2026, with #619, it came to 66,053 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 88,947 under the budget, and the real root
-  came to 66,696 bytes.
+  came to 66,697 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -549,13 +549,15 @@ reader of the page rather than of its words. The site decides none of this.
 **The sections beside the board.** From the day RisingRepos began them
 (AndrewGodlewsky/RisingRepos#505), a board day's file can list two sections
 beside its rows, of repositories the board does not rank, each for a reason of
-its own: Climbing steadily, established repositories gaining 1,000 stars or
-more over 2 days, steadily, which the board leaves off because they keep to
-their own usual pace, and Just launched, repositories at most 48 hours old
-that already have 500 stars, too new for the board to judge (#619). Each is a
-section of its own, under the notes and above the board's filter: a heading at
-20 px and 500, one sentence in the second ink at 14 px on why a repository is
-there, and a list of its repositories, each under a rule: the name linked to
+its own: Climbing steadily, established repositories gaining many stars day
+after day, which the board leaves off because they keep to their own usual
+pace, and Just launched, repositories a day or two old that already have many
+stars, too new for the board to judge (#619). Each is a section of its own,
+under the notes and above the board's filter, drawn by one macro of
+`board_parts.html`: a heading at 20 px and 500, one sentence in the second ink
+at 14 px on why a repository is there, whose figures are the rules'
+in `sitebuild/sections.py`, and a list of its repositories, each under a
+rule: the name linked to
 GitHub and marked so, at 500, its language and its description under it as a
 month's page writes them, cut to two lines, as a card cuts a row's to three,
 and a line of its figures in words at 13 px, each
@@ -1352,9 +1354,12 @@ archived), the hold, and the exclusion, which its board decides (a rising
 repository of a kind the site never lists, left off while it keeps its score,
 AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of the
 three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The answer
-on the sections beside a board is written by hand from the same two files of
-RisingRepos's, and is not the formula's either, so whoever hears of a change
-to their rules redraws it too (#619). The
+on the sections beside a board takes every figure of their rules from
+`sitebuild/sections.py`, which is written by hand from the same two files of
+RisingRepos's and is not the formula's either, and from which each section's
+sentence on a board's page takes its figures too: whoever hears of a change to
+those rules changes them there, and redraws the answer where the change is
+more than a figure (#619). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, five questions are answered in plain
@@ -2235,6 +2240,7 @@ sitebuild/          the generator: python -m sitebuild <folder> [--noindex] [--d
   agent_copy.py     each board again as text and JSON for visiting agents
   repo_list.py      repos.tsv, the list of every repository that has been on a board, for the query service
   agent_register.py what a reader sees, set against what a visiting agent gets instead
+  sections.py       the rules of the two sections beside a board, which a board's page and How it works word
   templates/        Jinja2 templates, the stylesheet, and the parts of the page's one script, with autoescaping on for every one
   fonts/            Rising Sans and Rising Mono, which the build puts inside each page; subset.py cuts them from IBM Plex's files in source/
   static/           files served as they are, under /static/: the fonts' licence

@@ -19,7 +19,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, share
+from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, sections, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.contract import summaries_with_paths
@@ -373,6 +373,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
         "new_untold": NEW_UNTOLD,
+        # The rules of the two sections beside a board, which a board's page and How it works both word (#619).
+        "climbing_rule": sections.CLIMBING,
+        "launch_rule": sections.LAUNCHED,
         "noindex": noindex,
         "baseline_address": address(BASELINE),
         "baseline_name": BASELINE_NAME,

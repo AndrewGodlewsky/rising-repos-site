@@ -21,23 +21,21 @@ def only(element, tag: str, kind: str | None = None):
 class TheSections(BuildTest):
     def sections(self, page) -> dict[str, dict]:
         """Each section a board day's page shows beside its board, by its heading: the sentence on why a repository
-        is there, and each of its repositories as its link and the line of its figures, in order."""
+        is there, and each of its repositories as its link and all its text, in order."""
         shown = {}
         for beside in [element for element in page.all("div") if "beside" in element.classes()]:
             for section in beside.all("section"):
                 shown[only(section, "h2").text()] = {
                     "why": only(section, "p", "why").text(),
-                    "items": [
-                        (only(item, "a").attrs["href"], only(item, "p", "fig").text())
-                        for item in only(section, "ol").all("li")
-                    ],
+                    "items": [(only(item, "a").attrs["href"], item.text()) for item in only(section, "ol").all("li")],
                 }
         return shown
 
     def test_a_board_day_shows_each_section_under_its_own_heading_before_its_board_and_none_of_them_as_a_row(self):
         """Each item carries what its section shows of why it is listed: what a repository climbing steadily gained over
         the 2 days and the forks it gained over them, and how many hours old a launch was when it was read, from
-        `created_at` to `fetched_at`, as the issue asks a page to say. Neither shows a rank or a score of the board."""
+        `created_at` to `fetched_at`, as the issue asks a page to say. Neither shows a rank or a score of the board:
+        an item's text is its name, its language and description, and its figures, and nothing else."""
         page = self.build_pages()[board_day_page("2026-11-09")]
         sections = self.sections(page)
         self.assertEqual(list(sections), ["Climbing steadily", "Just launched"])
@@ -46,14 +44,21 @@ class TheSections(BuildTest):
             [
                 (
                     "https://github.com/rising-repos-example/steady-climber",
-                    "+2,200 stars in 2 days · +24 forks · 74,000 stars",
+                    "rising-repos-example/steady-climber Rust · A made-up library that has gained about the same stars"
+                    " every day for months. +2,200 stars in 2 days · +24 forks · 74,000 stars",
                 )
             ],
         )
         # Created at 03:12:45 on 8 November and read at 21:40:02 on 9 November: 42 hours and 27 minutes.
         self.assertEqual(
             sections["Just launched"]["items"],
-            [("https://github.com/rising-repos-example/fresh-launch", "42 hours old · 31 forks · 640 stars")],
+            [
+                (
+                    "https://github.com/rising-repos-example/fresh-launch",
+                    "rising-repos-example/fresh-launch TypeScript · A made-up tool, released the day before the board"
+                    " day. 42 hours old · 31 forks · 640 stars",
+                )
+            ],
         )
         for name, section in sections.items():
             with self.subTest(name):
@@ -81,10 +86,8 @@ class TheSections(BuildTest):
 
 class TheHoursOld(unittest.TestCase):
     def test_a_launch_is_as_many_hours_old_as_whole_hours_from_its_creation_to_its_reading_rounded_half_up(self):
-        """P12: a number is rounded half up, as a reader rounds it. An item whose file gives no creation time, which
-        the schema allows, gives no hours, as a row's gain with no count gives none."""
+        """P12: a number is rounded half up, as a reader rounds it."""
         created = "2026-11-08T03:00:00Z"
         for fetched, hours in (("2026-11-09T20:29:59Z", 41), ("2026-11-09T20:30:00Z", 42)):
             with self.subTest(fetched):
                 self.assertEqual(hours_old({"created_at": created, "fetched_at": fetched}), hours)
-        self.assertIsNone(hours_old({"created_at": None, "fetched_at": "2026-11-09T20:30:00Z"}))

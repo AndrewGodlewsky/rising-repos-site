@@ -314,6 +314,47 @@ class HostileText(BuildTest):
                 rank = list(HOSTILE.values()).index(text) + 1
                 self.assertEqual(exact_text(leader), f"#{rank} {name}")
 
+    def test_each_hostile_text_in_an_item_of_either_section_beside_the_board_is_shown_as_it_was_written(self):
+        """The two sections beside a board (#619) show an item's name, its language, and its description, which its
+        owner wrote as a row's. On the board, at the root and on its board day's page, each section lists an item for
+        each text: its one link leads to GitHub and nowhere else, with the name as its text, and the line under it
+        holds the language and the description as text and no element. The copy's schema lets any name through, as
+        for the rows above."""
+        schema = read_json(self.daily_schema)
+        for kind in ("climbing", "launches"):
+            del schema["properties"][kind]["items"]["properties"]["full_name"]["pattern"]
+        write_json(self.daily_schema, schema)
+        board = read_json(self.board_file())
+
+        def items(kind: str, first_id: int) -> list[dict]:
+            return [
+                {
+                    **board[kind][0],
+                    "rank": rank,
+                    "github_id": first_id + rank,
+                    "full_name": f"{OWNER}/{text}",
+                    "description": text,
+                    "language": text,
+                }
+                for rank, text in enumerate(HOSTILE.values(), start=1)
+            ]
+
+        self.write_board({**board, "climbing": items("climbing", 980000000), "launches": items("launches", 970000000)})
+        pages = self.build_pages()
+        for path in (BOARD, board_day_page("2026-11-09")):
+            (beside,) = [element for element in pages[path].all("div") if "beside" in element.classes()]
+            lists = beside.all("ol")
+            self.assertEqual(len(lists), 2)
+            for kind, listed in zip(("climbing", "launches"), lists, strict=True):
+                for (tries, text), item in zip(HOSTILE.items(), listed.all("li"), strict=True):
+                    with self.subTest(path, kind=kind, tries=tries):
+                        name = f"{OWNER}/{text}"
+                        (link,) = item.all("a")
+                        (what,) = [line for line in item.all("p") if "what" in line.classes()]
+                        self.assertEqual((link.attrs["href"], exact_text(link)), (GITHUB + name, name))
+                        self.assertEqual(what.all(), [])
+                        self.assertEqual(exact_text(what), f"{text} · {text}")
+
     def test_no_hostile_text_becomes_an_element_an_attribute_or_a_link_and_each_row_keeps_every_cell(self):
         """Each page built with the hostile texts has, element for element, the tags and the attributes of the page
         built with plain words in their place, but for the values of the two attributes that carry a row's language

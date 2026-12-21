@@ -72,6 +72,20 @@
 </tr>
 {% endmacro %}
 
+{#- A section beside a board (#619): its heading, the sentence `why` on why a repository is there, and its items in the
+    file's order, each by its name and, under it, the line of figures its caller writes for it. -#}
+{% macro beside_section(id, title, why, items) %}
+<section aria-labelledby="{{ id }}-title">
+<h2 id="{{ id }}-title">{{ title }}</h2>
+<p class="why">{{ why }}</p>
+<ol aria-labelledby="{{ id }}-title">
+{% for item in items %}
+<li>{{ named(item) }}<p class="fig">{{ caller(item) }}</p></li>
+{% endfor %}
+</ol>
+</section>
+{% endmacro %}
+
 {#- A repository that is not a board's row, by its name: linked to GitHub in a new tab, and marked so, with its
     language and its description in a line under it. A month's page lists its repositories so, in its table (#320,
     #376), and a board day's two sections beside its board list theirs the same way (#619). The last three letters of

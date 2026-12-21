@@ -157,15 +157,15 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
    mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
-   repositories as a month's page does, in their own type, so a board that lists them sets the board's type on its
-   names' marks alone (#619). #}
+   repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone
+   (#619). #}
 {% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + (["a.search-name"] if template == "search.html" else []) %}
 {% if ends %}
 {% if template != "search.html" %}
 {{ ends|join(", ") }} { white-space: nowrap; }
 {% endif %}
-{{ ends|join("::after, ") }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if board_table and not beside %} font: 400 15px/1.4 var(--sans);{% endif %} }
-{% if beside %}
+{{ ends|join("::after, ") }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg); }
+{% if board_table %}
 .nm span::after { font: 400 15px/1.4 var(--sans); }
 {% endif %}
 {% endif %}

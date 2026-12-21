@@ -1,6 +1,6 @@
 {% extends "page.html" %}
 {% from "nav.html" import board_days %}
-{% from "board_parts.html" import board_head, board_notes, board_row, named %}
+{% from "board_parts.html" import beside_section, board_head, board_notes, board_row %}
 {% macro board_search(id) %}
 <div class="js-only board-query" role="search">
 <label class="sr" for="{{ id }}">Search by name or description</label>
@@ -55,33 +55,17 @@
    lists its file's items in the file's order, with no place number (B1), each by its name as a month's page names
    its repositories, and under it what its section shows of why it is listed, in words. A section its file gives
    empty, as on every board day before the sections began, shows nothing, and the part shows nothing when both
-   are. #}
+   are. The figures of each sentence on why are the rules' in sitebuild/sections.py, which How it works words too. #}
 {% if climbing or launches %}
 <div class="beside">
 {% if climbing %}
-<section aria-labelledby="climbing-title">
-<h2 id="climbing-title">Climbing steadily</h2>
-<p class="why">Established repositories gaining 1,000 stars or more over 2 days, steadily, which the board leaves off because it measures each one against its own usual pace.</p>
-<ol aria-labelledby="climbing-title">
-{% for item in climbing %}
-<li>{{ named(item) }}<p class="fig"><span class="n g">{{ item.gained|signed_count }}</span> stars in 2 days · <span class="n">{{ item.new_forks|signed_count }}</span> {{ "fork" if item.new_forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars</p></li>
-{% endfor %}
-</ol>
-</section>
+{% set why %}Established repositories gaining {{ climbing_rule.gained|thousands }} stars or more over {{ climbing_rule.days }} days, steadily, which the board leaves off because it measures each one against its own usual pace.{% endset %}
+{% call(item) beside_section("climbing", "Climbing steadily", why, climbing) %}<span class="n g">{{ item.gained|signed_count }}</span> stars in {{ climbing_rule.days }} days · <span class="n">{{ item.new_forks|signed_count }}</span> {{ "fork" if item.new_forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars{% endcall %}
 {% endif %}
 {% if launches %}
-<section aria-labelledby="launches-title">
-<h2 id="launches-title">Just launched</h2>
-<p class="why">Repositories at most 48 hours old that already have 500 stars or more, too new for the board, which needs three days of counts to judge one.</p>
-<ol aria-labelledby="launches-title">
-{% for item in launches %}
-{# How many hours old it was when it was read, in words below an hour, and nothing where its file gives no creation
-   time. #}
-{% set hours = item|hours_old %}
-<li>{{ named(item) }}<p class="fig">{% if hours is none %}{% elif hours %}<span class="n">{{ hours|thousands }}</span> {{ "hour" if hours == 1 else "hours" }} old · {% else %}Under an hour old · {% endif %}<span class="n">{{ item.forks|thousands }}</span> {{ "fork" if item.forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars</p></li>
-{% endfor %}
-</ol>
-</section>
+{% set why %}Repositories at most {{ launch_rule.hours }} hours old that already have {{ launch_rule.stars|thousands }} stars or more, too new for the board, which needs three days of counts to judge one.{% endset %}
+{# How many hours old each was when it was read, in words below an hour. #}
+{% call(item) beside_section("launches", "Just launched", why, launches) %}{% set hours = item|hours_old %}{% if hours %}<span class="n">{{ hours|thousands }}</span> {{ "hour" if hours == 1 else "hours" }} old{% else %}Under an hour old{% endif %} · <span class="n">{{ item.forks|thousands }}</span> {{ "fork" if item.forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars{% endcall %}
 {% endif %}
 <p class="note">Neither changes the board. <a href="{{ how_address }}#beside">How each is chosen</a></p>
 </div>

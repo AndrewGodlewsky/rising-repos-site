@@ -158,8 +158,8 @@ which the board leaves off because they keep to their own usual pace.
 _Avoid_: trending, steady risers
 
 **Just launched**:
-The section of repositories at most 48 hours old, when RisingRepos read them,
-that already have 500 stars, too new for the board to judge.
+The section of repositories a day or two old, when RisingRepos read them, that
+already have many stars, too new for the board to judge.
 _Avoid_: new (a row's mark), fresh
 
 **Unranked**:
