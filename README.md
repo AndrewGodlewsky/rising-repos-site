@@ -238,9 +238,9 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
   `--noindex`, on `site-data/`, with #619, the root
-  is 204,757 bytes, the heaviest board day 211,956 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 97,771,
-  Baseline 133,459, Languages 66,517, Search 214,084, How it works 73,714,
+  is 204,796 bytes, the heaviest board day 211,765 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
+  Baseline 143,964, Languages 66,583, Search 215,480, How it works 73,714,
   For agents 56,388, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
@@ -251,8 +251,8 @@ What every page holds to, each checked by a test in `tests/`:
   hold. The heaviest page is 477,332 bytes, 72,668 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 236,950
-  bytes, reads about 20,000 less than the test's, 256,691, where each row also
+  350. `sitework weigh` builds the board without them, so its root, 237,919
+  bytes, reads about 39,000 less than the test's, 276,662, where each row also
   keeps its description for the search. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
@@ -288,9 +288,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 21 December
-  2026, with #619, it came to 66,227 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 88,773 under the budget, and the real root
-  came to 66,697 bytes.
+  2026, with #619, it came to 66,146 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 88,854 under the budget, and the real root
+  came to 66,768 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -552,12 +552,12 @@ reader of the page rather than of its words. The site decides none of this.
 beside its rows, of repositories the board does not rank, each for a reason of
 its own: Climbing steadily, established repositories gaining many stars day
 after day, which the board leaves off because they keep to their own usual
-pace, and Just launched, repositories a day or two old that already have many
+pace, and Just launched, repositories newly created that already have many
 stars, too new for the board to judge (#619). Each is a section of its own,
 under the notes and above the board's filter, drawn by one macro of
 `board_parts.html` as a disclosure that opens with no script and starts closed,
-so that the two take a line or two and the board's first row stays near the
-top. Closed, each shows a chevron drawn as an opened row's is, its heading at
+so that the two take a line or two and little of the first screen from the
+board. Closed, each shows a chevron drawn as an opened row's is, its heading at
 15 px and 500 with how many it lists in Rising Mono in the third ink, and under
 it, on one line that ends in an ellipsis, the names of its repositories in the
 third ink, which a screen reader skips, since the list holds them. Opened, its

@@ -25,6 +25,7 @@ class ClimbingSteadily:
     gained: int
     """The new stars it gained at least over `days`, counted above its highest count of the `earlier_days` before."""
     earlier_days: int
+    """The days before `days` whose highest count its new stars are counted above."""
     share_percent: float
     """The least its new stars are as a share of `start_stars`, in per cent."""
     step: str
@@ -42,8 +43,9 @@ class JustLaunched:
     hours: int
     """How many hours old it is at most when RisingRepos reads it."""
     stars: int
+    """The stars it has at least in all."""
     forks: int
-    """The stars and the forks it has at least in all."""
+    """The forks it has at least in all."""
 
 
 CLIMBING = ClimbingSteadily(
