@@ -57,6 +57,14 @@ document.addEventListener("DOMContentLoaded", function () {
   var forward = document.getElementById("trail-forward");
   var reset = document.getElementById("trail-reset");
   var steps = document.getElementById("trail-steps");
+  var search = results.closest(".trail-split");
+  var related = document.getElementById("related");
+  var relatedHeading = document.getElementById("related-heading");
+  var source = document.getElementById("related-source");
+  var explanation = document.getElementById("related-status");
+  var neighbours = document.getElementById("related-results");
+  var relatedId;
+  var heldStep;
   var narrow = document.getElementById("trail-narrow");
   var recentre = document.getElementById("trail-recentre");
   var draw = document.getElementById("trail-draw");
@@ -174,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function snapshot() {
-    return { trail: trail, position: position, offset: offset, place: places.get(position) };
+    return { trail: trail, position: position, offset: offset, place: places.get(position), relatedId: relatedId };
   }
 
   function save() {
@@ -197,12 +205,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function restore(place) {
     if (!place) return;
-    var scope = place.repository === undefined ? document : Array.from(results.children).find(function (result) {
+    var rows = relatedId ? neighbours : results;
+    var scope = place.repository === undefined ? document : Array.from(rows.children).find(function (result) {
       return result.querySelector(".search-name").textContent === place.repository;
     });
     var target = scope?.querySelectorAll(controls)[place.focus];
     if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
-    else heading.focus({ preventScroll: true });
+    else (relatedId ? relatedHeading : heading).focus({ preventScroll: true });
     window.scrollTo(0, place.y);
   }
 
@@ -362,6 +371,52 @@ document.addEventListener("DOMContentLoaded", function () {
     return box;
   }
 
+  {# A Related step belongs to the tab, not the shared search address. Keep the search itself in place so
+     Back restores even a board history the reader left open. Only the chosen id goes to the service (#602). #}
+  function explore(repo) {
+    remember();
+    save();
+    if (!relatedId) heldStep = currentStep() + offset;
+    relatedId = repo.github_id;
+    appendStep("Related to " + repo.repository, location.pathname + location.search);
+    showRelated();
+  }
+
+  function showRelated(place) {
+    var request = ++token;
+    search.hidden = true;
+    related.hidden = false;
+    clear(neighbours);
+    clear(source);
+    explanation.textContent = "Looking for shared topics…";
+    drawTrail();
+    relatedHeading.focus();
+    relatedHeading.scrollIntoView();
+    fetch("/api/related/" + relatedId).then(function (response) {
+      if (!response.ok) throw new Error(response.status);
+      return response.json();
+    }).then(function (data) {
+      if (request !== token) return;
+      if (data.github_id !== relatedId || typeof data.repository !== "string"
+          || !Array.isArray(data.topics) || !Array.isArray(data.results)) throw new Error("Invalid related results");
+      source.textContent = data.repository;
+      var items = data.results.filter(function (item) {
+        return item.profile.github_id !== relatedId;
+      }).slice(0, 10);
+      if (!data.topics.length) explanation.textContent = "This repository has no assigned topics.";
+      else if (!items.length) explanation.textContent = "No other repository shares these topics.";
+      else {
+        neighbours.appendChild(resultList(items));
+        explanation.textContent = "Up to ten repositories, most shared topics first. Ties go by newest board day, then board rank.";
+      }
+      restore(place);
+    }).catch(function () {
+      if (request !== token) return;
+      explanation.textContent = "Related repositories are unavailable. Go back and try again.";
+      restore(place);
+    });
+  }
+
   function render(data, page) {
     clear(results);
     clear(pager);
@@ -380,8 +435,29 @@ document.addEventListener("DOMContentLoaded", function () {
     if (Number.isInteger(data.name_matches)) {
       status.textContent += " " + data.name_matches + (data.name_matches === 1 ? " name match." : " name matches.");
     }
+    results.appendChild(resultList(items));
+    if (totalPages > 1) {
+      var prev = make("button", "search-page", "Previous");
+      prev.type = "button";
+      prev.disabled = shownPage <= 1;
+      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
+      var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
+      var next = make("button", "search-page", "Next");
+      next.type = "button";
+      next.disabled = shownPage >= totalPages;
+      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
+      pager.appendChild(prev);
+      pager.appendChild(info);
+      pager.appendChild(next);
+      pressable = { prev: prev, next: next };
+      pager.hidden = false;
+    }
+  }
+
+  function resultList(items) {
     var fragment = document.createDocumentFragment();
-    items.forEach(function (repo) {
+    items.forEach(function (item) {
+      var repo = relatedId ? item.profile : item;
       var li = make("li", "search-item");
       var top = make("div", "search-item-head");
       var fullName = typeof repo.repository === "string" ? repo.repository : "";
@@ -426,34 +502,26 @@ document.addEventListener("DOMContentLoaded", function () {
       var desc = make("p", descText ? "search-desc" : "search-desc none", descText || "No description");
       if (descText) desc.dir = "auto";
       li.appendChild(desc);
-      if (Array.isArray(repo.matched) && repo.matched.length) {
+      if (relatedId) {
+        li.appendChild(make("p", "search-why", "Shared topics: " + item.shared_topics.join(" · ")));
+      } else if (Array.isArray(repo.matched) && repo.matched.length) {
         var why = "Matched " + repo.matched.join(", ") + ".";
         if (Array.isArray(repo.omitted) && repo.omitted.length) why += " Missing words: " + repo.omitted.join(", ") + ".";
         li.appendChild(make("p", "search-why", why));
       }
-      if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0 && repo.board_count > 0) {
-        li.appendChild(historyFor(repo, fullName));
+      if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0) {
+        var actions = make("div", "search-actions");
+        if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName));
+        var button = make("button", "search-page", "Related");
+        button.type = "button";
+        button.setAttribute("aria-description", "Repositories sharing topics with " + fullName);
+        button.addEventListener("click", function () { explore(repo); });
+        actions.appendChild(button);
+        li.appendChild(actions);
       }
       fragment.appendChild(li);
     });
-    results.appendChild(fragment);
-
-    if (totalPages > 1) {
-      var prev = make("button", "search-page", "Previous");
-      prev.type = "button";
-      prev.disabled = shownPage <= 1;
-      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
-      var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
-      var next = make("button", "search-page", "Next");
-      next.type = "button";
-      next.disabled = shownPage >= totalPages;
-      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
-      pager.appendChild(prev);
-      pager.appendChild(info);
-      pager.appendChild(next);
-      pressable = { prev: prev, next: next };
-      pager.hidden = false;
-    }
+    return fragment;
   }
 
   {# The address keeps ids and the discovery request takes paths. A fresh choice after going back cuts off
@@ -467,9 +535,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var address = new URLSearchParams(params);
       topics.forEach(function (topic) { address.append("topic", ids.get(topic)); });
       var nextSearch = address.size ? "?" + address.toString() : "";
-      if (nextSearch !== location.search) {
+      if (relatedId || nextSearch !== location.search) {
         remember();
         save();
+        relatedId = undefined;
         appendStep(stepName(page), location.pathname + nextSearch);
       }
       if (selection) heading.focus();
@@ -480,6 +549,9 @@ document.addEventListener("DOMContentLoaded", function () {
       layout(!!place?.list);
       save();
     }
+    heldStep = undefined;
+    related.hidden = true;
+    search.hidden = false;
     shown = location.search;
     drawTrail();
     chosen.parentElement.hidden = !topics.length;
@@ -503,6 +575,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var id = ++token;
     status.textContent = "Searching the archive\u2026";
     choices.inert = true;
+    results.inert = true;
     fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
       .then(function (response) {
         if (!response.ok) throw new Error(response.status);
@@ -510,6 +583,7 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .then(function (data) {
         if (id !== token) return;
+        results.inert = false;
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         render(data, page);
         var nodes = Array.isArray(data.graph?.nodes) ? data.graph.nodes : [];
@@ -560,7 +634,26 @@ document.addEventListener("DOMContentLoaded", function () {
     return Number.isSafeInteger(page) && page > 0 ? page : 1;
   }
 
-  run(fromAddress(), false);
+  function resume() {
+    var id = history.state?.relatedId;
+    relatedId = Number.isSafeInteger(id) && id > 0 ? id : undefined;
+    var place = places.get(position) || history.state?.place;
+    if (relatedId) {
+      fromAddress();
+      shown = location.search;
+      showRelated(place);
+    } else if (heldStep === currentStep() + offset) {
+      ++token;
+      related.hidden = true;
+      search.hidden = false;
+      drawTrail();
+      restore(place);
+    } else {
+      run(fromAddress(), false);
+    }
+  }
+
+  resume();
   function leave() {
     remember();
     save();
@@ -587,6 +680,6 @@ document.addEventListener("DOMContentLoaded", function () {
       restore(place);
       return;
     }
-    run(fromAddress(), false);
+    resume();
   });
 });

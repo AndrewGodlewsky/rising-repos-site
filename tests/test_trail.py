@@ -42,6 +42,13 @@ class StartingSubjects(BuildTest):
             self.assertIn("Repeat topic=", text)
             self.assertIn("six", text)
 
+    def test_both_agent_guides_give_the_bounded_read_for_shared_topics_by_github_id(self):
+        guide = self.build_pages("--no-share-images")[FOR_AGENTS].one("article").text()
+        for text in (guide, (self.out / "llms.txt").read_text(encoding="utf-8")):
+            self.assertIn("/api/related/{github_id}", text)
+            self.assertIn("up to ten", text)
+            self.assertIn("shared_topics", text)
+
 
 class TrailPage(BuildTest):
     @classmethod
@@ -330,3 +337,135 @@ class TheSearchTrail(TrailPage):
         for name in ("Back", "Forward", "Start over"):
             expect(trail.get_by_role("button", name=name, exact=True)).to_be_in_viewport()
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+
+class RelatedRepositories(TrailPage):
+    """Related takes one result as its starting point, even if the catalogue has since renamed it (#602)."""
+
+    def open(self):
+        self.asked = []
+        self.pending = []
+        self.searches = []
+        self.answer = {
+            "github_id": 42,
+            "repository": "new/name",
+            "topics": [TABLE, LAYOUT],
+            "results": [
+                {
+                    "shared_topics": [TABLE],
+                    "profile": {
+                        "repository": "example/z",
+                        "github_id": 73,
+                        "last_board_day": "2026-11-09",
+                        "last_rank": 31,
+                        "board_count": 2,
+                    },
+                },
+                {"shared_topics": [LAYOUT], "profile": {"repository": "example/a", "github_id": 81, "last_rank": 1}},
+            ],
+        }
+
+        def discover(route):
+            self.searches.append(route.request.url)
+            items = [{"repository": f"example/r{i}", "github_id": i + 1, "board_count": 2} for i in range(20)]
+            items[12].update(repository="old/name", github_id=42)
+            route.fulfill(json={"page": 2, "page_size": 20, "total": 60, "results": items})
+
+        def related(route):
+            self.asked.append(route.request.url)
+            if self.answer is None:
+                self.pending.append(route)
+            elif self.answer == 503:
+                route.fulfill(status=503)
+            else:
+                route.fulfill(json=self.answer)
+
+        page = self.browser.new_page(viewport={"width": 1440, "height": 850})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/discover*", discover)
+        page.route("**/api/related/**", related)
+        past = {"history": [{"day": "2026-11-08", "rank": 23}, {"day": "2026-11-09", "rank": 31}]}
+        page.route("**/api/profile/*", lambda route: route.fulfill(json=past))
+        page.goto(f"{self.site}/search/?q=tables&lang=Rust&since=7&order=stars&page=2")
+        expect(page.locator(".search-name")).to_have_count(20)
+        self.button = page.get_by_role("button", name="Related", exact=True).nth(12)
+        self.assertEqual(page.get_by_role("button", name="Related", exact=True).count(), 20)
+        self.panel = page.get_by_role("region", name="Related repositories")
+        return page
+
+    def test_one_request_by_id_finds_neighbours_across_a_rename_and_keeps_ties_in_service_order(self):
+        page = self.open()
+        self.assertEqual(self.asked, [])
+        source = {"repository": "new/name", "github_id": 42}
+        self.answer["results"].insert(0, {"shared_topics": [TABLE], "profile": source})
+        self.button.press("Enter")
+        expect(self.panel.locator(".search-name")).to_have_text(["example/z", "example/a"])
+        self.assertEqual(self.asked, [f"{self.site}/api/related/42"])
+        expect(self.panel).to_contain_text("new/name")
+        expect(self.panel).to_contain_text("most shared topics first")
+        expect(self.panel).to_contain_text("board rank")
+        for item, topic in zip(self.panel.get_by_role("listitem").all(), (TABLE, LAYOUT), strict=True):
+            expect(item).to_contain_text(topic)
+        expect(page.get_by_role("combobox", name="Order")).to_be_hidden()
+
+    def test_related_results_link_to_github_the_last_board_day_and_the_full_board_history(self):
+        self.open()
+        self.button.press("Enter")
+        first = self.panel.get_by_role("listitem").first
+        expect(first.get_by_role("link", name="example/z")).to_have_attribute("href", "https://github.com/example/z")
+        expect(first.get_by_role("link", name="9 Nov 2026")).to_have_attribute(
+            "href", "/days/2026-11-09/?open=example/z"
+        )
+        first.get_by_text("2 board days").press("Enter")
+        expect(first.get_by_role("link", name="8 Nov 2026 · #23")).to_have_attribute(
+            "href", "/days/2026-11-08/?open=example/z"
+        )
+
+    def test_no_assigned_topics_no_neighbours_and_an_unavailable_service_have_different_explanations(self):
+        page = self.open()
+        self.answer["results"] = []
+        for topics, message in (([], "no assigned topics"), ([TABLE], "No other repository"), (None, "unavailable")):
+            if topics is None:
+                self.answer = 503
+            else:
+                self.answer["topics"] = topics
+            self.button.press("Enter")
+            expect(self.panel).to_contain_text(message)
+            expect(self.panel.get_by_role("listitem")).to_have_count(0)
+            page.go_back()
+            expect(self.button).to_be_focused()
+
+    def test_back_restores_the_list_open_history_focus_and_position_without_repeating_the_search(self):
+        page = self.open()
+        original = page.url
+        past = page.locator(".search-history").first
+        past.locator("summary").click()
+        expect(past.get_by_role("link")).to_have_count(2)
+        self.button.focus()
+        self.button.evaluate("button => button.scrollIntoView({block: 'center'})")
+        before = page.evaluate("scrollY")
+        self.assertGreater(before, 0)
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        expect(page.get_by_role("navigation", name="Search trail")).to_contain_text("Related")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(self.button).to_be_focused()
+        expect(past.get_by_role("link").first).to_be_visible()
+        self.assertAlmostEqual(page.evaluate("scrollY"), before, delta=2)
+        self.assertEqual(page.url, original)
+        self.assertEqual(len(self.searches), 1)
+        page.go_forward()
+        expect(self.panel).to_contain_text("new/name")
+
+    def test_a_late_related_reply_cannot_replace_the_search_after_back(self):
+        page = self.open()
+        answer, self.answer = self.answer, None
+        with page.expect_request("**/api/related/*"):
+            self.button.press("Enter")
+        page.go_back()
+        expect(self.button).to_be_focused()
+        with page.expect_request_finished(lambda request: "/api/related/" in request.url):
+            self.pending[0].fulfill(json=answer)
+        expect(self.panel).to_be_hidden()
+        expect(self.button).to_be_focused()
