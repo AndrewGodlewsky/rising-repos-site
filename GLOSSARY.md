@@ -358,8 +358,8 @@ _Avoid_: network, graph (the query service's word for the data)
 
 **Search trail**:
 The searches a reader has run in this tab, in order. Each search, choice
-of topic or order, turn of a page and Start over is a step. The reader
-can go back to a step and try a different route (#601).
+of topic or order, turn of a page, use of Related and Start over is a step.
+The reader can go back to a step and try a different route (#601, #602).
 _Avoid_: browser history (which also holds visits to other pages)
 
 **Agent copy**:

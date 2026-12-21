@@ -216,9 +216,10 @@ What every page holds to, each checked by a test in `tests/`:
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
   `/summaries/<hex>.json` or `/api/repo/` from the site. Opening a row can also request its selected README card from `/api/badge/`. Search may fetch
-  `/api/discover` and `/api/profile/`, and the README card builder may fetch `/api/badge/` from
-  the same site (#242, #333). No page lets scripts
-  run through `'unsafe-inline'`, and no element has an event-handler
+  `/api/discover`, `/api/profile/` and `/api/related/`, and the README card
+  builder may fetch `/api/badge/` from the same site (#242, #333, #602).
+  No page lets scripts run through `'unsafe-inline'`, and no element has
+  an event-handler
   attribute. With scripts turned off a page is whole: boards up to 50 rows list
   every row inline, longer boards list ranks 1–50 inline and link their
   continuation page at `/days/<board day>/more/`, a closed row shows all a
@@ -237,11 +238,11 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
-  `--noindex`, on `site-data/`, with #619, the root
+  `--noindex`, on `site-data/`, with #602, the root
   is 204,796 bytes, the heaviest board day 211,765 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
-  Baseline 143,964, Languages 66,583, Search 215,480, How it works 73,714,
-  For agents 56,388, the README card builder 58,829, the heaviest month's
+  Baseline 143,964, Languages 66,583, Search 220,696, How it works 73,714,
+  For agents 56,594, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
@@ -289,7 +290,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 21 December
-  2026, with #619, it came to 66,146 bytes with the zlib-ng that
+  2026, with #602, it came to 66,146 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 88,854 under the budget, and the real root
   came to 66,768 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1448,6 +1449,29 @@ repository and its best rank. The board count opens its full history on
 demand, newest first, from the profile under its GitHub ID. Only days on
 which the name differed need an entry in the page's table of earlier names.
 
+Related sits opposite the board count, in the pager's button style (#602).
+It opens a step in the trail, keeping the search address. The repository's
+current name and the order take the map's place. Each result lists the
+topics the two share under its description. The name, board day and board
+history work as in the search. Back to that search uncovers the same list,
+including any board histories left open. It restores the words and filters
+as the reader left them, even an unsent draft. The keyboard and the page
+return to the chosen button even after a jump to the top.
+
+The tab keeps the search and one list of neighbours in reserve (#602).
+Choosing Related on a neighbour keeps that list with its histories open.
+Choosing it again replaces the list in reserve. Returning to an older
+list of neighbours asks for it again, with histories closed. A new search
+or a reload lets both lists go.
+
+Opening this step asks for `/api/related/{github_id}`, by numeric GitHub ID
+with no query parameters (AndrewGodlewsky/rising-repos-api#20). The reply
+gives up to ten other repositories, most shared topics first. Ties go by
+newest board day, then board rank. Each result pairs `shared_topics` with a
+`profile`. An empty `topics` means the repository has no assigned topics.
+Otherwise an empty `results` means no other repository shares one. Both
+guides for visiting agents describe the same read.
+
 Each result gives the last board day and the rank there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and
 the script words it from the months the build writes into the page from
@@ -1460,8 +1484,9 @@ and loads at its top (#308).
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the three menus are set from the address. A
-menu it does not name takes its default. A shared address gives each
+Back or Forward the box and the three menus are set from the address
+unless the tab kept a draft for the step that led to Related. A menu the
+address does not name takes its default. A shared address gives each
 subject or topic by its taxonomy id, one `topic` per choice, up to six.
 Search takes only ids in its own list and ignores repeats. Clear topics
 keeps the words and menus, even on a first visit with no matches (#601).
@@ -1470,10 +1495,11 @@ Typing alone adds no step. The tab keeps the trail in its own history.
 Going back restores the map or list, the choice of Narrow or Re-centre,
 the place down the page and the keyboard's place. Within the results the
 keyboard goes back to the same repository, even after a reader has opened
-the board history of an earlier result. The page asks for the
-matches again unless there are no words or topics. A step that changes only
-the fragment, as "Back to the top" does, asks for nothing and leaves the form
-as the reader left it. Back from the top returns to the same place down
+the board history of an earlier result. The page asks for the matches again
+unless there are no words or topics or the list is still there under Related.
+A step that changes only the fragment, as "Back to the top" does, asks for
+nothing and leaves the form as the reader left it. Back from the top
+returns to the same place down
 the list. After Previous or Next the keyboard stays on the button
 pressed, and when that button is disabled on the page it led to, as Next is on
 the last, it goes to the status line that gives the count, which is out of the

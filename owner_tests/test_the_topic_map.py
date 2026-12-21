@@ -29,3 +29,30 @@ class TheSearchTrail(Scenario):
         expect(box).to_have_value("")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(box).to_have_value("tables")
+
+
+class RelatedOnSearch(Scenario):
+    def test_on_a_phone_back_from_related_returns_the_keyboard_to_the_result(self):
+        """66. On a phone Back from Related returns the keyboard to the result."""
+        from owner_tests.scenario import names
+
+        page = self.reader(width=PHONE)
+        self.visit(page, "/")
+        choices = names(page)
+        self.given(choices, "a repository on the newest board")
+        name = choices[0]
+        result = {"repository": name, "github_id": 1}
+        matches = {"results": [result], "total": 1, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=matches))
+        page.route("**/api/related/*", lambda route: route.fulfill(json={**result, "topics": [], "results": []}))
+        self.visit(page, "/search/")
+        box = page.get_by_role("searchbox")
+        box.fill(name)
+        box.press("Enter")
+        related = page.get_by_role("button", name="Related", exact=True)
+        expect(related).to_be_visible()
+        related.press("Enter")
+        expect(page.get_by_text("no assigned topics", exact=False)).to_be_visible()
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(related).to_be_focused()
+        expect(related).to_be_in_viewport()

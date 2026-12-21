@@ -681,3 +681,9 @@ Sentence 64 came with #600 and reads a live site as it reads the made-up one.
     It reads the words in the search box, whatever the search finds.
 
 Sentence 65 came with #601 and reads a live site as it reads the made-up one.
+
+66. On a phone Back from Related returns the keyboard to the result.
+    [`test_on_a_phone_back_from_related_returns_the_keyboard_to_the_result`](test_the_topic_map.py)
+
+    It takes a name from the board and stands in for the query service,
+    giving the search one result and that result no assigned topics (#602).

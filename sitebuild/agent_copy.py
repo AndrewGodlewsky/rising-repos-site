@@ -254,6 +254,9 @@ DISCOVERY_NOTE = (
     "For repositories, search all board days with /api/discover?q= followed by a few keywords."
     " Add &lang=Python for a language or &since=1 for the newest board with entries."
     " A board filter covers one day. General site search finds page excerpts that can omit column headings."
+    " GET /api/related/{github_id} takes the numeric GitHub ID and no query parameters."
+    " It returns JSON with up to ten other repositories, most shared topics first."
+    " Each result gives shared_topics and a profile."
 )
 RANK_NOTE = (
     "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"

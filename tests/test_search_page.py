@@ -67,7 +67,8 @@ class TheSearchPage(BuildTest):
 
             # With scripts on, initial load sends zero /api/ requests.
             page = browser.new_page(viewport={"width": 1440, "height": 900})
-            page.route("**/api/discover*", mock_search)
+            page.set_default_timeout(10_000)
+            page.route("**/api/**", mock_search)
             page.goto(f"{site}/{SEARCH.removesuffix('index.html')}", wait_until="load")
             self.assertEqual(seen_urls, [])
 
