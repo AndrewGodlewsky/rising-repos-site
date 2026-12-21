@@ -459,14 +459,9 @@ class EveryPublishedBoard(unittest.TestCase):
                 continue
             with self.subTest(path):
                 rows = lists.get(path, [])
-                discovery = (
-                    [("https://risingrepos.com/api/discover?format=html", "Search all board days by task or topic")]
-                    if path in self.shows
-                    else []
-                )
                 self.assertEqual(
                     [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
-                    discovery + [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
+                    [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
                 )
 
     def test_each_rows_link_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
