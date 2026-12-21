@@ -156,13 +156,18 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    A line may break before a part that is turned, so on a board and a month's page the mark is drawn after the name's
    last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
-   mark sets the link's own type again, as it had when the link drew it. #}
-{% if board_table or template in ("month.html", "search.html") %}
-{% set end = ".nm span" if board_table else ".standings th .end" if template == "month.html" else "a.search-name" %}
+   mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
+   repositories as a month's page does, in their own type, so a board that lists them sets the board's type on its
+   names' marks alone (#619). #}
+{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + (["a.search-name"] if template == "search.html" else []) %}
+{% if ends %}
 {% if template != "search.html" %}
-{{ end }} { white-space: nowrap; }
+{{ ends|join(", ") }} { white-space: nowrap; }
 {% endif %}
-{{ end }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if board_table %} font: 400 15px/1.4 var(--sans);{% endif %} }
+{{ ends|join("::after, ") }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if board_table and not beside %} font: 400 15px/1.4 var(--sans);{% endif %} }
+{% if beside %}
+.nm span::after { font: 400 15px/1.4 var(--sans); }
+{% endif %}
 {% endif %}
 {% if board_table %}
 .re .new { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--new-soft); color: var(--new); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }
@@ -446,6 +451,30 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .more-days td:nth-child(2) { color: var(--text); font-weight: 500; }
 .more-days td::before { content: attr(data-h); display: block; color: var(--text-3); font: 400 12px/1.5 var(--sans); }
 .more-days td.gain { color: var(--accent); }
+{% endif %}
+
+{# The sections beside a board (#619), before it: each a heading within the page and one sentence in the second ink
+   on why a repository is there, then its repositories, each under a rule as a month's are: its name, its language
+   and description under it as a month's page writes them, cut to two lines, as a card cuts a row's to three, so
+   that a long one does not push the board down, and a line of its figures in words, each figure in Rising
+   Mono and its words in the third ink, as a row's line of its stars gives what it gained, and the stars it gained
+   in the accent, as a board's growth column gives them. From 1,100 px up the two lie side by side, so that they take
+   the room of one; a lone section keeps the column's width. A rule under them sets them apart from the board's
+   filter. #}
+{% if beside %}
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 48px; margin-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.beside h2 { font-size: 20px; font-weight: 500; }
+.beside .why { max-width: 640px; margin: 4px 0 12px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.beside li { padding: 10px 0; border-top: 1px solid var(--line); }
+.beside li > a { font-weight: 500; overflow-wrap: anywhere; text-decoration-color: var(--line-strong); }
+.beside .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; overflow: hidden; overflow-wrap: anywhere; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.beside .fig { margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+.beside .fig .n { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.beside .fig .g { color: var(--accent); }
+.beside .note { grid-column: 1 / -1; }
+@media (min-width: 1100px) {
+  .beside:has(> section + section) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 {% endif %}
 
 {# About this board: the board's plain facts and what New means, in the open at its foot #}

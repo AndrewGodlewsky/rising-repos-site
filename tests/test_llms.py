@@ -36,9 +36,10 @@ class TheLlmsTxt(BuildTest):
         main = pages[BOARD].one("main")
         links = [link.attrs["href"] for link in main.all("a")]
         self.assertIn(target, links)
-        self.assertLess(
-            links.index(target), next(i for i, url in enumerate(links) if url.startswith("https://github.com/"))
-        )
+        # The board's first row, which the sections beside the board come before (#619).
+        first_row = pages[BOARD].rows()[0].all("a")[0].attrs["href"]
+        self.assertTrue(first_row.startswith("https://github.com/"))
+        self.assertLess(links.index(target), links.index(first_row))
         self.assertEqual(pages[FOR_AGENTS].one("article").all("a")[0].attrs["href"], target)
         text = (self.out / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(f"{SITE}/api/discover?q=", text.split("A row of a board")[0])

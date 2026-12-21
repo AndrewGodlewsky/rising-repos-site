@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% from "board_parts.html" import named %}
 {# A month that is over (#320): what its boards held, in sentences the build writes from its counts, then the
    repositories on the most of its boards, and the five languages with the most repositories that month, five each.
    The order is a sort by how many of the month's boards a repository was on, then by its best rank there, then by its
@@ -21,8 +22,7 @@
 <thead><tr><th scope="col">Repository</th><th scope="col" class="n">Boards</th><th scope="col" class="n">Best rank</th><th scope="col" class="n">Stars</th></tr></thead>
 <tbody>
 {% for kept in kept_all %}
-{% set owner, _, name = kept.full_name.partition("/") %}
-<tr><th scope="row"><a href="https://github.com/{{ kept.full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+<tr><th scope="row">{{ named(kept) }}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

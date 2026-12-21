@@ -144,6 +144,24 @@ the hold (AndrewGodlewsky/RisingRepos#417).
 _Avoid_: "Left off" as its name (the hold's way off is named so), not listed,
 filtered, banned
 
+**Section**:
+One of the two lists a board day's page shows beside its board, above its
+rows, of repositories the board does not rank, each listed for a reason of its
+own: Climbing steadily and Just launched. A section has no rank and no score,
+and a repository in one is not a row of that day's board
+(AndrewGodlewsky/RisingRepos#505, #619).
+_Avoid_: sidebar, row (said of a board's own lines alone)
+
+**Climbing steadily**:
+The section of established repositories gaining many stars day after day,
+which the board leaves off because they keep to their own usual pace.
+_Avoid_: trending, steady risers
+
+**Just launched**:
+The section of repositories at most 48 hours old, when RisingRepos read them,
+that already have 500 stars, too new for the board to judge.
+_Avoid_: new (a row's mark), fresh
+
 **Unranked**:
 Said of a repository that could not be ranked for a board day, because a day
 its score needs is partial or missing. The file gives how many there were, and
