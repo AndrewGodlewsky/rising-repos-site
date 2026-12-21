@@ -20,7 +20,7 @@ def only(element, tag: str, kind: str | None = None):
 
 class TheSections(BuildTest):
     def sections(self, page) -> dict[str, dict]:
-        """Each section a board day's page shows beside its board, by the name its heading gives it: its heading as
+        """Each section a board day's page shows beside its board, by the name its heading gives it: its summary as
         a screen reader hears it, whether it opens closed, what its summary shows, the sentence on why a repository
         is there, and each of its repositories as its link and all its text, in order."""
         shown = {}
@@ -30,7 +30,7 @@ class TheSections(BuildTest):
                 summary = only(details, "summary")
                 heading = only(summary, "h2")
                 shown[heading.children[0].strip()] = {
-                    "heard": heading.heard(),
+                    "heard": summary.heard(),
                     "closed": "open" not in details.attrs,
                     "shown": summary.text(),
                     "why": only(details, "p", "why").text(),
@@ -80,7 +80,7 @@ class TheSections(BuildTest):
         self.assertLess(max(headings), board, "each section comes before the board")
 
     def test_each_section_opens_closed_on_a_line_with_its_name_its_count_and_its_repositories_names(self):
-        """So that the sections take a line or two above the board and leave its first row near the top: each is a
+        """So that the sections take a line or two above the board and little of the first screen from it: each is a
         disclosure that opens with no script, closed, and its summary says what it is, how many it lists, and their
         names, which a screen reader does not hear twice, since the list holds them."""
         board = read_json(self.board_file())

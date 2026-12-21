@@ -317,8 +317,8 @@ class HostileText(BuildTest):
         """The two sections beside a board (#619) show an item's name, its language, and its description, which its
         owner wrote as a row's. On the board, at the root and on its board day's page, each section lists an item for
         each text: its one link leads to GitHub and nowhere else, with the name as its text, and the line under it
-        holds the language and the description as text and no element. The copy's schema lets any name through, as
-        for the rows above."""
+        holds the language and the description as text and no element. The line of names a closed section shows
+        holds them as text and no element too. The copy's schema lets any name through, as for the rows above."""
         schema = read_json(self.daily_schema)
         for kind in ("climbing", "launches"):
             del schema["properties"][kind]["items"]["properties"]["full_name"]["pattern"]
@@ -345,6 +345,11 @@ class HostileText(BuildTest):
             lists = beside.all("ol")
             self.assertEqual(len(lists), 2)
             for kind, listed in zip(("climbing", "launches"), lists, strict=True):
+                # The closed section's line of names, the part of each name after its owner, in the file's order.
+                (names,) = [line for line in listed.parent.all("span") if "peek" in line.classes()]
+                with self.subTest(path, kind=kind, line="names"):
+                    self.assertEqual(names.all(), [])
+                    self.assertEqual(exact_text(names), ", ".join(HOSTILE.values()))
                 for (tries, text), item in zip(HOSTILE.items(), listed.all("li"), strict=True):
                     with self.subTest(path, kind=kind, tries=tries):
                         name = f"{OWNER}/{text}"
