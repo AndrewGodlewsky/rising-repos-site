@@ -227,8 +227,9 @@ class TheDiagram(BuildTest):
         return flow
 
     def test_below_the_title_block_the_page_holds_the_diagram_its_answers_and_the_type_and_none_of_the_old_prose(self):
-        """The article under the diagram answers what the site is, in four questions (#315), then names the type.
-        None of the six sections the diagram took the place of comes back (#214)."""
+        """The article under the diagram answers what the site is, in four questions (#315), and what the two sections
+        beside a board are, in a fifth (#619), then names the type. None of the six sections the diagram took the
+        place of comes back (#214)."""
         main = self.page().one("main")
         parts = [child for child in main.children if not isinstance(child, str)]
         self.assertEqual(["head" in part.classes() for part in parts[:3]], [True, False, False])
@@ -242,6 +243,7 @@ class TheDiagram(BuildTest):
                 "What is Rising Repos?",
                 "How is it different from GitHub's Trending list?",
                 "Why is a fast-growing repository not on the board?",
+                "What are Climbing steadily and Just launched?",
                 "How can I follow the boards?",
                 "The type",
             ],

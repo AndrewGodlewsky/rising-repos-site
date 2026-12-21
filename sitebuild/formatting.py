@@ -327,6 +327,15 @@ def forks_gained(row: dict) -> str | None:
     return f"{signed(figure(forks, 0))} {'fork' if forks == 1 else 'forks'} in {days} {'day' if days == 1 else 'days'}"
 
 
+def hours_old(item: dict) -> int:
+    """How many hours old a repository of a board day's Just launched section was when RisingRepos read it
+    (AndrewGodlewsky/RisingRepos#505, #619): the hours from its `created_at` to its `fetched_at`, the time of the
+    reading the section lists it from, rounded half up as a reader rounds. A count of hours and not an age, which the
+    glossary gives in whole days before a board day. The contract gives both times for every item."""
+    seconds = (datetime.fromisoformat(item["fetched_at"]) - datetime.fromisoformat(item["created_at"])).total_seconds()
+    return int(rounded(seconds / 3600, 0))
+
+
 def stars_line(row: dict) -> dict | None:
     """A row's stars over the last 30 days, as its cell draws them in place of its own pace (#477): a line through
     each count of its `star_history`, its 31 counts to the board day, oldest first, in a box of `STARS_BOX`.

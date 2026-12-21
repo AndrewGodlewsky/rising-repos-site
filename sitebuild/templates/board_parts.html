@@ -1,5 +1,6 @@
 {# Shared macros for board.html and board-more.html so table markup and board notices stay in one place
-   (STANDARDS.md C17, AndrewGodlewsky/RisingRepos#387). #}
+   (STANDARDS.md C17, AndrewGodlewsky/RisingRepos#387), and the name cell that a month's page and a board's sections
+   share (#619). #}
 {% macro board_notes(board, newest, held, lacked) %}
 {% set notes %}
 {% if board.board_day != newest.board_day %}
@@ -70,3 +71,31 @@
 <td class="st" role="cell">{{ row.stars|thousands }}</td>
 </tr>
 {% endmacro %}
+
+{#- A section beside a board (#619): a disclosure, closed, so that the sections take a line or two above the board and
+    little of the first screen from it. Its summary is its heading, with how many repositories it lists, and the names
+    of them on one line, which a sighted reader scans and a screen reader skips, since the list holds them. Opened,
+    with no script, it gives the sentence `why` on why a repository is there and its items in the file's order, each
+    by its name and, under it, the line of figures its caller writes for it. -#}
+{% macro beside_section(id, title, why, items) %}
+<section aria-labelledby="{{ id }}-title">
+<details>
+<summary><h2 id="{{ id }}-title">{{ title }} <span class="count">{{ items|length }}<span class="sr"> listed</span></span></h2><span class="peek" aria-hidden="true">{% for item in items %}{{ item.full_name.partition("/")[2] }}{{ ", " if not loop.last }}{% endfor %}</span></summary>
+<p class="why">{{ why }}</p>
+<ol aria-labelledby="{{ id }}-title">
+{% for item in items %}
+<li>{{ named(item) }}<p class="fig">{{ caller(item) }}</p></li>
+{% endfor %}
+</ol>
+</details>
+</section>
+{% endmacro %}
+
+{#- A repository that is not a board's row, by its name: linked to GitHub in a new tab, and marked so, with its
+    language and its description in a line under it. A month's page lists its repositories so, in its table (#320,
+    #376), and a board day's two sections beside its board list theirs the same way (#619). The last three letters of
+    the name are a span of their own, which the mark is drawn after, so that the mark never wraps alone (#384). -#}
+{% macro named(kept) %}
+{% set owner, _, name = kept.full_name.partition("/") %}
+<a href="https://github.com/{{ kept.full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
+{%- endmacro %}

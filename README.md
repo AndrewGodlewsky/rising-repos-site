@@ -75,6 +75,14 @@ rank: it words and rounds the numbers the file gives. Where the page's script
 runs, a switch at the end of the filter lays the same rows out as cards, a grid
 of boxes, and keeps that choice (see "The cards" in the design note).
 
+Beside the board, and above it, a board day's page lists the two sections its
+file gives, Climbing steadily and Just launched: repositories the board does
+not rank, each for a reason of its own, each under its own heading, closed to
+a line of its repositories' names until the reader opens it, with no rank and
+no score (AndrewGodlewsky/RisingRepos#505, #619). A section its file
+gives empty shows nothing (see "The sections beside the board" in the design
+note).
+
 When a reader follows a repository name to GitHub, the link's
 `referrerpolicy="strict-origin"` lets the browser send just the site's origin
 (`https://risingrepos.com/`) so the repository's owner may see Rising Repos
@@ -110,7 +118,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
-| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, four questions about the site answered in plain prose (#315), and what the site is set in (#214) |
+| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, five questions about the site answered in plain prose (#315, #619), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
@@ -228,11 +236,11 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 20 December 2026, without
-  `--noindex`, on `site-data/`, with #601, the root
-  is 204,737 bytes, the heaviest board day 211,936 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 402,802 bytes, History 97,771,
-  Baseline 133,459, Languages 66,517, Search 214,084, How it works 71,992,
+  2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
+  `--noindex`, on `site-data/`, with #619, the root
+  is 204,796 bytes, the heaviest board day 211,765 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
+  Baseline 143,964, Languages 66,583, Search 215,480, How it works 73,714,
   For agents 56,388, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
@@ -240,12 +248,13 @@ What every page holds to, each checked by a test in `tests/`:
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 477,312 bytes, 72,688 under the limit. The size
+  hold. The heaviest page is 477,332 bytes, 72,668 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 234,172
-  bytes, reads about 20,000 less than the test's, 253,913, where each row also
-  keeps its description for the search. Those rows are
+  350. `sitework weigh` builds the board without them, so its root, 237,919
+  bytes, reads about 39,000 less than the test's, 276,662: the summaries add
+  19,741 bytes to the page, and the test also counts the 19,002 bytes of the
+  icons and manifest the page makes the browser fetch. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -279,10 +288,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 20 December
-  2026, with #601, it came to 65,391 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 89,609 under the budget, and the real root
-  came to 66,696 bytes.
+  zlib that packed them, so a change measures it there (#120). On 21 December
+  2026, with #619, it came to 66,146 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 88,854 under the budget, and the real root
+  came to 66,768 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -489,8 +498,9 @@ and 64 px from 768 px up, and `scroll-padding-top` clears it, and the column
 headings under it on a desktop.
 
 **What a board says it is.** A board's page goes from the day bar straight on
-to its notes and its rows. A reader on a board knows what it lists from the
-site's name, the heading with the board day, and the columns, so a sentence
+to its notes, the sections beside it when its file lists any, and its rows.
+A reader on a board knows what it lists from the site's name, the heading with
+the board day, and the columns, so a sentence
 under the bar that said what the board is only pushed the board down the page,
 and it was taken off (#331). Its words are in the page's title and
 description, which search engines read, in the feed's subtitle, and in the
@@ -537,6 +547,43 @@ be ranked made the board on this day" after a partial one, and "No repository
 made the board on this day" otherwise. About this board carries the board's
 state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
+
+**The sections beside the board.** From the day RisingRepos began them
+(AndrewGodlewsky/RisingRepos#505), a board day's file can list two sections
+beside its rows, of repositories the board does not rank, each for a reason of
+its own: Climbing steadily, established repositories gaining many stars day
+after day, which the board leaves off because they keep to their own usual
+pace, and Just launched, repositories newly created that already have many
+stars, too new for the board to judge (#619). Each is a section of its own,
+under the notes and above the board's filter, drawn by one macro of
+`board_parts.html` as a disclosure that opens with no script and starts closed,
+so that the two take a line or two and little of the first screen from the
+board. Closed, each shows a chevron drawn as an opened row's is, its heading at
+15 px and 500 with how many it lists in Rising Mono in the third ink, and under
+it, on one line that ends in an ellipsis, the names of its repositories in the
+third ink, which a screen reader skips, since the list holds them. Opened, its
+chevron turns and takes the accent, as an opened row's does, and it shows one
+sentence in the second ink at 14 px on why a repository is there, whose figures
+are the rules' in `sitebuild/sections.py`, and a list of its repositories, each
+under a rule: the name linked to GitHub and marked so, at 500, its language and
+its description under it as a month's page writes them, cut to two lines, as a
+card cuts a row's to three, and a line of its figures in words at 13 px, each
+figure in Rising Mono and in the second ink, its words in the third. Climbing
+steadily gives "+2,200 stars in 2 days · +24 forks · 74,000 stars", the stars
+it gained in the accent, as the growth column gives a row's; Just launched
+gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
+`fetched_at`, rounded half up. Neither has a place number or a score, since
+neither is the board, and each keeps its file's order. From 1,100 px up the
+two lie side by side. A line under them, "Neither changes the board.", links
+the answer on How it works that gives their rules, and a rule under it sets
+them apart from the filter. They come before the board and not after it: a
+board's later rows load into its list as the reader scrolls, and a section
+under them would be found only past the last row. Closed, they move the
+board's first row down by 185 px on a phone 390 px wide and by 123 px at
+1,440 px, however many they list, which keeps it in the first screen at
+1,440 by 900. A section its file gives empty shows nothing, as on every board
+day before the sections began, and a file without them is read as listing
+nothing beside its rows (P18). The agent copy does not carry them.
 
 **The filter.** A board carries no link to repository discovery across
 all board days. #515 put one just below the filter, and the owner took it
@@ -1313,13 +1360,20 @@ collection decides (every repository at the star floor or above that is not
 archived), the hold, and the exclusion, which its board decides (a rising
 repository of a kind the site never lists, left off while it keeps its score,
 AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of the
-three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The
+three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The answer
+on the sections beside a board takes every figure of their rules from
+`sitebuild/sections.py`, which is written by hand from the same two files of
+RisingRepos's and is not the formula's either, and from which each section's
+sentence on a board's page takes its figures too: whoever hears of a change to
+those rules changes them there, and redraws the answer where the change is
+more than a figure (#619). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
-would hide its text. Under the diagram, four questions are answered in plain
+would hide its text. Under the diagram, five questions are answered in plain
 prose, each heading worded as the question people ask: what Rising Repos is,
 how it differs from GitHub's Trending list, why a fast-growing repository is
-not on a board, and how to follow the boards (#315). Within a site, the page
+not on a board, what the two sections beside a board are, and how to follow
+the boards (#315, #619). Within a site, the page
 whose title and paragraphs match the question asked is the one an AI answer
 cites (arXiv 2610.15033). Their figures are the diagram's, the formula's and
 the star floor of who is followed, so a redraw of the diagram redraws them
@@ -1774,6 +1828,18 @@ against the schema shipped with it before it writes a page:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's
   facts give it only where it is given.
+- `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
+  sections a board day's file lists beside its rows, Climbing steadily and Just
+  launched, are optional to the pages the same way: a file without them, as
+  every file published before them is until a publish writes it again, lists
+  nothing beside its rows, and so does one that gives them empty, as RisingRepos
+  writes every board day before the sections began (#619). Of each item the
+  pages read `full_name`, `description`, `language`, and `stars`, as a row
+  gives them; of an item of `climbing` its `gained` and `new_forks`; and of an
+  item of `launches` its `forks`, and its `created_at` and `fetched_at`, from
+  which the build works out how many hours old it was when it was read. They
+  read no item's `rank`, and keep the file's order, which the contract gives as
+  each item's place.
 - A summary may also give `kind`, the one form its repository takes;
   `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
   up to 5 well-known products its README sets it up as an alternative to; and
@@ -1846,16 +1912,20 @@ day's files that fail their schema fail the tests as well as the build. The
 token search (below) reads every file git would commit, `site-data/` included,
 so a day's file that holds a string shaped like a credential fails the tests.
 A test holds the copy in `tests/fixtures/` to the bytes of the contract in
-RisingRepos commit `a1d0114c4a06ce5cb82995e443ceac8439c83b95`, whose schema
+RisingRepos commit `a1d0114c4a06ce5cb82995e443ceac8439c83b95`, with its daily
+schema and board days from the later commits that the account of `COPIED` in
+`tests/test_data.py` names (#619), whose schema
 says when the daily job that published a board day began, numbers the formula
 that ranked it, gives each row its score and the figures behind it, and gives
 the board's state, the star bands it holds back, and the days its ranking
 lacked. It also carries the fields added for the redesign (above),
 formula 3's pace for size and forks gained, and the canonical two-level
 taxonomy and monthly repository summary schemas and examples
-(AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382), and each
+(AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#382), each
 row's activity on GitHub with each day's level
-(AndrewGodlewsky/RisingRepos#405). Its summaries schema also takes
+(AndrewGodlewsky/RisingRepos#405), and the two sections beside a board
+(AndrewGodlewsky/RisingRepos#505), which its newest board day lists one item
+in each of and its older one none (#619). Its summaries schema also takes
 `readme_language` and the four fields of #613 and #614, and it carries the two
 established schemas, ahead of RisingRepos (#612). Both its
 board days were ranked by formula 3. Its newest board is held and its
@@ -1865,8 +1935,8 @@ repository with no count before its recent days, one read over three days,
 and two whose count had stood higher before them (#428). A test of how a
 formula 2 row is worded builds from `tests/fixtures/formula-2/daily.json`,
 that board day as the example gave it under formula 2, with the schema
-without formula 3's fields, as `site-data/` holds its files until they are
-published again.
+without formula 3's fields and the sections, as `site-data/` holds its files
+until they are published again.
 A change to the contract
 reaches it, and that test, by a pull request here.
 `.gitattributes` keeps git from changing the line endings of either copy.
@@ -2223,6 +2293,7 @@ sitebuild/          the generator: python -m sitebuild <folder> [--noindex] [--d
   agent_copy.py     each board again as text and JSON for visiting agents
   repo_list.py      repos.tsv, the list of every repository that has been on a board, for the query service
   agent_register.py what a reader sees, set against what a visiting agent gets instead
+  sections.py       the rules of the two sections beside a board, which a board's page and How it works word
   templates/        Jinja2 templates, the stylesheet, and the parts of the page's one script, with autoescaping on for every one
   fonts/            Rising Sans and Rising Mono, which the build puts inside each page; subset.py cuts them from IBM Plex's files in source/
   static/           files served as they are, under /static/: the fonts' licence

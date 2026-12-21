@@ -155,13 +155,18 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    A line may break before a part that is turned, so on a board and a month's page the mark is drawn after the name's
    last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
-   mark sets the link's own type again, as it had when the link drew it. #}
-{% if board_table or template in ("month.html", "search.html") %}
-{% set end = ".nm span" if board_table else ".standings th .end" if template == "month.html" else "a.search-name" %}
+   mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
+   repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone
+   (#619). #}
+{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + (["a.search-name"] if template == "search.html" else []) %}
+{% if ends %}
 {% if template != "search.html" %}
-{{ end }} { white-space: nowrap; }
+{{ ends|join(", ") }} { white-space: nowrap; }
 {% endif %}
-{{ end }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg);{% if board_table %} font: 400 15px/1.4 var(--sans);{% endif %} }
+{{ ends|join("::after, ") }}::after { content: "\2191"; content: "\2191" / ""; display: inline-block; margin-left: 4px; transform: rotate(45deg); }
+{% if board_table %}
+.nm span::after { font: 400 15px/1.4 var(--sans); }
+{% endif %}
 {% endif %}
 {% if board_table %}
 .re .new { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--new-soft); color: var(--new); font: 500 12px/1.4 var(--sans); white-space: nowrap; vertical-align: 1px; }
@@ -223,12 +228,14 @@ td.wy { grid-area: why; color: var(--text-2); font-size: 14px; }
 {# The rest, to the end of the table of the boards it was on, is what an opened row draws, which only the pages with
    a filter bar do (#474). #}
 {% if filtering %}
+{# The sections beside the board (#619) draw their chevrons with these rules, joined only on a page that shows them. #}
+{% set chevrons = ["td.wy"] + ([".beside"] if beside else []) %}
 td.wy summary { position: absolute; left: 0; top: 38px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; color: var(--text-3); cursor: pointer; list-style: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-td.wy summary::-webkit-details-marker { display: none; }
-td.wy summary::before { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms var(--ease); }
+{{ chevrons|join(" summary::-webkit-details-marker, ") }} summary::-webkit-details-marker { display: none; }
+{{ chevrons|join(" summary::before, ") }} summary::before { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms var(--ease); }
 td.wy summary:hover, .chart.clickable tbody tr:hover td.wy summary { background: var(--raised); color: var(--text); }
 td.wy details[open] summary { color: var(--accent); }
-td.wy details[open] summary::before { margin-top: 3px; transform: rotate(-135deg); }
+{{ chevrons|join(" details[open] summary::before, ") }} details[open] summary::before { margin-top: 3px; transform: rotate(-135deg); }
 {# Visible busy state while history.json is in flight (#237); animation stops under prefers-reduced-motion. #}
 @keyframes rr-wait { 50% { opacity: 0.35; } }
 td.wy details[aria-busy="true"] summary { background: var(--accent-soft); color: var(--accent); cursor: progress; }
@@ -445,6 +452,41 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .more-days td:nth-child(2) { color: var(--text); font-weight: 500; }
 .more-days td::before { content: attr(data-h); display: block; color: var(--text-3); font: 400 12px/1.5 var(--sans); }
 .more-days td.gain { color: var(--accent); }
+{% endif %}
+
+{# The sections beside a board (#619), before it and closed, so that they take little of the first screen from it: each
+   a disclosure whose summary is its heading, a small heading at 15 px and 500 with its count, and under it, on one line
+   that ends in an ellipsis, the names it lists, in the third ink. A chevron at its left, drawn by the opened row's
+   rules, turns as it opens, and takes the accent while it is open, as a row's does. Opened, it shows one sentence in
+   the second ink on why a repository is there, then its repositories, each under a rule as a month's are: its name, its
+   language and description under it as a month's page writes them, cut to two lines, as a card cuts a row's to three,
+   and a line of its figures in words, each figure in Rising Mono and its words in the third ink, as a row's line of its
+   stars gives what it gained, and the stars it gained in the accent, as a board's growth column gives them. From
+   1,100 px up the two lie side by side, so that they take the room of one; a lone section keeps the column's width. A
+   rule under them sets them apart from the board's filter. #}
+{% if beside %}
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.beside section { border-top: 1px solid var(--line); }
+.beside summary { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 10px 0; cursor: pointer; list-style: none; }
+.beside summary::before { margin-left: 4px; color: var(--text-3); }
+.beside details[open] summary::before { color: var(--accent); }
+.beside summary:hover::before { color: var(--text); }
+.beside h2 { font-size: 15px; font-weight: 500; line-height: 1.4; }
+.beside .count { color: var(--text-3); font: 400 13px var(--mono); }
+.beside .peek { grid-column: 2; overflow: hidden; color: var(--text-3); font-size: 13px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
+.beside details[open] .peek { display: none; }
+.beside .why { max-width: 640px; margin: 0 0 12px 22px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.beside ol { margin-left: 22px; }
+.beside li { padding: 10px 0; border-top: 1px solid var(--line); }
+.beside li > a { font-weight: 500; overflow-wrap: anywhere; text-decoration-color: var(--line-strong); }
+.beside .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; overflow: hidden; overflow-wrap: anywhere; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.beside .fig { margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+.beside .fig .n { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.beside .fig .g { color: var(--accent); }
+.beside .note { grid-column: 1 / -1; margin-top: 8px; }
+@media (min-width: 1100px) {
+  .beside:has(> section + section) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 {% endif %}
 
 {# About this board: the board's plain facts and what New means, in the open at its foot #}
