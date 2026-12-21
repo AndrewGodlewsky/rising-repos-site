@@ -65,6 +65,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var neighbours = document.getElementById("related-results");
   var relatedId;
   var heldStep;
+  var parentView;
+  var departures = new Map();
   var narrow = document.getElementById("trail-narrow");
   var recentre = document.getElementById("trail-recentre");
   var draw = document.getElementById("trail-draw");
@@ -195,8 +197,10 @@ document.addEventListener("DOMContentLoaded", function () {
     trail.length = position - offset + 1;
     trail.push(name);
     places.delete(++position);
+    departures.delete(position);
     if (url) history.pushState(snapshot(), "", url);
     if (trail.length > history.length) {
+      departures.delete(offset);
       places.delete(offset++);
       trail.shift();
       save();
@@ -371,15 +375,33 @@ document.addEventListener("DOMContentLoaded", function () {
     return box;
   }
 
-  {# A Related step belongs to the tab, not the shared search address. Keep the search itself in place so
-     Back restores even a board history the reader left open. Only the chosen id goes to the service (#602). #}
+  {# The trail skips fragment jumps. Keep the button's place and any unsent draft against the step the
+     reader can return to, separately from the browser's place before a jump to the top (#602). #}
   function explore(repo) {
     remember();
     save();
-    if (!relatedId) heldStep = currentStep() + offset;
+    var step = currentStep() + offset;
+    departures.set(step, { place: places.get(position), words: q.value, language: lang.value, since: since.value });
+    if (relatedId) {
+      parentView = {
+        step: step, rows: Array.from(neighbours.children), name: source.textContent, note: explanation.textContent
+      };
+    } else {
+      heldStep = step;
+      parentView = undefined;
+    }
     relatedId = repo.github_id;
     appendStep("Related to " + repo.repository, location.pathname + location.search);
     showRelated();
+  }
+
+  function departure(place) {
+    var saved = departures.get(currentStep() + offset);
+    if (!saved) return place;
+    q.value = saved.words;
+    lang.value = saved.language;
+    since.value = saved.since;
+    return saved.place;
   }
 
   function showRelated(place) {
@@ -390,6 +412,15 @@ document.addEventListener("DOMContentLoaded", function () {
     clear(source);
     explanation.textContent = "Looking for shared topics…";
     drawTrail();
+    place = departure(place);
+    {# Hold just the preceding list of neighbours with its opened histories, however long the trail grows (#602). #}
+    if (parentView?.step === currentStep() + offset) {
+      source.textContent = parentView.name;
+      explanation.textContent = parentView.note;
+      neighbours.append(...parentView.rows);
+      restore(place);
+      return;
+    }
     relatedHeading.focus();
     relatedHeading.scrollIntoView();
     fetch("/api/related/" + relatedId).then(function (response) {
@@ -550,6 +581,8 @@ document.addEventListener("DOMContentLoaded", function () {
       save();
     }
     heldStep = undefined;
+    parentView = undefined;
+    departures.clear();
     related.hidden = true;
     search.hidden = false;
     shown = location.search;
@@ -647,7 +680,7 @@ document.addEventListener("DOMContentLoaded", function () {
       related.hidden = true;
       search.hidden = false;
       drawTrail();
-      restore(place);
+      restore(departure(place));
     } else {
       run(fromAddress(), false);
     }

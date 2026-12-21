@@ -342,7 +342,7 @@ class TheSearchTrail(TrailPage):
 class RelatedRepositories(TrailPage):
     """Related takes one result as its starting point, even if the catalogue has since renamed it (#602)."""
 
-    def open(self):
+    def open(self, width=1440):
         self.asked = []
         self.pending = []
         self.searches = []
@@ -373,14 +373,16 @@ class RelatedRepositories(TrailPage):
 
         def related(route):
             self.asked.append(route.request.url)
-            if self.answer is None:
+            if route.request.url.endswith("/81"):
+                route.fulfill(json={"github_id": 81, "repository": "example/a", "topics": [LAYOUT], "results": []})
+            elif self.answer is None:
                 self.pending.append(route)
             elif self.answer == 503:
                 route.fulfill(status=503)
             else:
                 route.fulfill(json=self.answer)
 
-        page = self.browser.new_page(viewport={"width": 1440, "height": 850})
+        page = self.browser.new_page(viewport={"width": width, "height": 850})
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.route("**/api/discover*", discover)
@@ -469,3 +471,57 @@ class RelatedRepositories(TrailPage):
             self.pending[0].fulfill(json=answer)
         expect(self.panel).to_be_hidden()
         expect(self.button).to_be_focused()
+
+    def test_after_back_to_the_top_trail_back_from_related_restores_the_button_and_position_on_a_phone(self):
+        page = self.open(width=390)
+        past = page.locator(".search-history").first
+        past.locator("summary").click()
+        expect(past.get_by_role("link")).to_have_count(2)
+        page.get_by_role("link", name="Back to the top").click()
+        page.wait_for_function("location.hash === '#top' && scrollY < 10")
+        self.button.focus()
+        self.button.evaluate("button => button.scrollIntoView({block: 'center'})")
+        before = page.evaluate("scrollY")
+        self.assertGreater(before, 0)
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(self.button).to_be_focused()
+        expect(past.get_by_role("link").first).to_be_visible()
+        self.assertAlmostEqual(page.evaluate("scrollY"), before, delta=2)
+        self.assertEqual(len(self.searches), 1)
+        self.assertEqual(self.asked, [f"{self.site}/api/related/42"])
+
+    def test_back_from_related_restores_the_unsent_words_and_filters_as_the_reader_left_them(self):
+        page = self.open()
+        original = page.url
+        box = page.get_by_role("searchbox")
+        lang = page.locator("#archive-lang")
+        since = page.locator("#archive-since")
+        box.fill("  draft tables  ")
+        lang.select_option("")
+        since.select_option("90")
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        box.fill("cameras")
+        lang.select_option("Rust")
+        since.select_option("30")
+        page.go_back()
+        expect(self.button).to_be_focused()
+        self.assertEqual((box.input_value(), lang.input_value(), since.input_value()), ("  draft tables  ", "", "90"))
+        self.assertEqual(page.url, original)
+        self.assertEqual(len(self.searches), 1)
+
+    def test_back_from_a_second_related_step_keeps_the_first_neighbours_open_board_history(self):
+        page = self.open()
+        self.button.press("Enter")
+        past = self.panel.locator(".search-history")
+        past.locator("summary").press("Enter")
+        expect(past.get_by_role("link")).to_have_count(2)
+        child = self.panel.get_by_role("button", name="Related", exact=True).nth(1)
+        child.press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(child).to_be_focused()
+        expect(past.get_by_role("link").first).to_be_visible()
+        self.assertEqual(self.asked, [f"{self.site}/api/related/{key}" for key in (42, 81)])

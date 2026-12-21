@@ -1454,8 +1454,15 @@ It opens a step in the trail, keeping the search address. The repository's
 current name and the order take the map's place. Each result lists the
 topics the two share under its description. The name, board day and board
 history work as in the search. Back to that search uncovers the same list,
-including any board histories left open, and returns the keyboard to the
-button the reader chose.
+including any board histories left open. It restores the words and filters
+as the reader left them, even an unsent draft. The keyboard and the page
+return to the chosen button even after a jump to the top.
+
+The tab keeps the search and one list of neighbours in reserve (#602).
+Choosing Related on a neighbour keeps that list with its histories open.
+Choosing it again replaces the list in reserve. Returning to an older
+list of neighbours asks for it again, with histories closed. A new search
+or a reload lets both lists go.
 
 Opening this step asks for `/api/related/{github_id}`, by numeric GitHub ID
 with no query parameters (AndrewGodlewsky/rising-repos-api#20). The reply
@@ -1477,8 +1484,9 @@ and loads at its top (#308).
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the three menus are set from the address. A
-menu it does not name takes its default. A shared address gives each
+Back or Forward the box and the three menus are set from the address
+unless the tab kept a draft for the step that led to Related. A menu the
+address does not name takes its default. A shared address gives each
 subject or topic by its taxonomy id, one `topic` per choice, up to six.
 Search takes only ids in its own list and ignores repeats. Clear topics
 keeps the words and menus, even on a first visit with no matches (#601).
