@@ -72,17 +72,22 @@
 </tr>
 {% endmacro %}
 
-{#- A section beside a board (#619): its heading, the sentence `why` on why a repository is there, and its items in the
-    file's order, each by its name and, under it, the line of figures its caller writes for it. -#}
+{#- A section beside a board (#619): a disclosure, closed, so that the sections take a line or two above the board and
+    leave its first row near the top. Its summary is its heading, with how many repositories it lists, and the names
+    of them on one line, which a sighted reader scans and a screen reader skips, since the list holds them. Opened,
+    with no script, it gives the sentence `why` on why a repository is there and its items in the file's order, each
+    by its name and, under it, the line of figures its caller writes for it. -#}
 {% macro beside_section(id, title, why, items) %}
 <section aria-labelledby="{{ id }}-title">
-<h2 id="{{ id }}-title">{{ title }}</h2>
+<details>
+<summary><h2 id="{{ id }}-title">{{ title }} <span class="count">{{ items|length }}<span class="sr"> listed</span></span></h2><span class="peek" aria-hidden="true">{% for item in items %}{{ item.full_name.partition("/")[2] }}{{ ", " if not loop.last }}{% endfor %}</span></summary>
 <p class="why">{{ why }}</p>
 <ol aria-labelledby="{{ id }}-title">
 {% for item in items %}
 <li>{{ named(item) }}<p class="fig">{{ caller(item) }}</p></li>
 {% endfor %}
 </ol>
+</details>
 </section>
 {% endmacro %}
 

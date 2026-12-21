@@ -77,8 +77,9 @@ of boxes, and keeps that choice (see "The cards" in the design note).
 
 Beside the board, and above it, a board day's page lists the two sections its
 file gives, Climbing steadily and Just launched: repositories the board does
-not rank, each for a reason of its own, each under its own heading, with no
-rank and no score (AndrewGodlewsky/RisingRepos#505, #619). A section its file
+not rank, each for a reason of its own, each under its own heading, closed to
+a line of its repositories' names until the reader opens it, with no rank and
+no score (AndrewGodlewsky/RisingRepos#505, #619). A section its file
 gives empty shows nothing (see "The sections beside the board" in the design
 note).
 
@@ -287,8 +288,8 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 21 December
-  2026, with #619, it came to 66,053 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 88,947 under the budget, and the real root
+  2026, with #619, it came to 66,227 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 88,773 under the budget, and the real root
   came to 66,697 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -554,13 +555,18 @@ after day, which the board leaves off because they keep to their own usual
 pace, and Just launched, repositories a day or two old that already have many
 stars, too new for the board to judge (#619). Each is a section of its own,
 under the notes and above the board's filter, drawn by one macro of
-`board_parts.html`: a heading at 20 px and 500, one sentence in the second ink
-at 14 px on why a repository is there, whose figures are the rules'
-in `sitebuild/sections.py`, and a list of its repositories, each under a
-rule: the name linked to
-GitHub and marked so, at 500, its language and its description under it as a
-month's page writes them, cut to two lines, as a card cuts a row's to three,
-and a line of its figures in words at 13 px, each
+`board_parts.html` as a disclosure that opens with no script and starts closed,
+so that the two take a line or two and the board's first row stays near the
+top. Closed, each shows a chevron drawn as an opened row's is, its heading at
+15 px and 500 with how many it lists in Rising Mono in the third ink, and under
+it, on one line that ends in an ellipsis, the names of its repositories in the
+third ink, which a screen reader skips, since the list holds them. Opened, its
+chevron turns and takes the accent, as an opened row's does, and it shows one
+sentence in the second ink at 14 px on why a repository is there, whose figures
+are the rules' in `sitebuild/sections.py`, and a list of its repositories, each
+under a rule: the name linked to GitHub and marked so, at 500, its language and
+its description under it as a month's page writes them, cut to two lines, as a
+card cuts a row's to three, and a line of its figures in words at 13 px, each
 figure in Rising Mono and in the second ink, its words in the third. Climbing
 steadily gives "+2,200 stars in 2 days · +24 forks · 74,000 stars", the stars
 it gained in the accent, as the growth column gives a row's; Just launched
@@ -571,11 +577,12 @@ two lie side by side. A line under them, "Neither changes the board.", links
 the answer on How it works that gives their rules, and a rule under it sets
 them apart from the filter. They come before the board and not after it: a
 board's later rows load into its list as the reader scrolls, and a section
-under them would be found only past the last row. On a phone, on a day that
-lists a few, they put the board's first row under the first screen. A section
-its file gives empty shows nothing, as on every board day before the sections
-began, and a file without them is read as listing nothing beside its rows
-(P18). The agent copy does not carry them.
+under them would be found only past the last row. Closed, they move the
+board's first row down by 185 px on a phone 390 px wide and by 123 px at
+1,440 px, however many they list, which keeps it in the first screen at
+1,440 by 900. A section its file gives empty shows nothing, as on every board
+day before the sections began, and a file without them is read as listing
+nothing beside its rows (P18). The agent copy does not carry them.
 
 **The filter.** On each board a link just below the filter opens
 repository discovery across all board days (#515). It uses the usual
