@@ -538,11 +538,10 @@ made the board on this day" otherwise. About this board carries the board's
 state from the file, `rows`, `empty`, or `held`, in its `data-state`, for a
 reader of the page rather than of its words. The site decides none of this.
 
-**The filter.** On each board a link just below the filter opens
-repository discovery across all board days (#515). It uses the usual
-14 px link text, stays when scripts are off and sends no request until
-followed. Both guides distinguish the archive from a single board and
-from the excerpts a site search can return.
+**The filter.** A board carries no link to repository discovery across
+all board days. #515 put one just below the filter, and the owner took it
+off again (#623). The guide for agents, llms.txt and the Search page lead
+there instead.
 
 Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); the star bands,
