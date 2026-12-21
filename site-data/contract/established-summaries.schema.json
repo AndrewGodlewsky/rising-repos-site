@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Summaries of established repositories for one month",
+  "description": "site-data/established/summaries/<YYYY-MM>.json, in version 1 of the RisingRepos data contract. Holds the README summaries of established repositories that have no summary in site-data/summaries/months/, by the month each was summarised in: a repository has one summary across both folders (AndrewGodlewsky/rising-repos-site#612, AndrewGodlewsky/RisingRepos#503). Each field holds what the same field of summaries.schema.json holds, and an entry has no board day. A field whose description starts with 'Untrusted' holds model-generated text derived from an owner-written README.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "month", "summaries"],
+  "properties": {
+    "schema_version": {
+      "description": "The contract's version. It rises when a field is removed or changes what it holds.",
+      "const": 1
+    },
+    "month": {
+      "description": "The month the file's summaries were made in, as YYYY-MM. The file has the same name, and every entry's `summarised_at` falls in this month.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    },
+    "summaries": {
+      "description": "One entry per repository, ordered by `github_id` ascending. A repository appears at most once across all these files, and never in one of site-data/summaries/months/.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["github_id", "headline", "what_it_is", "how", "groups", "model", "summarised_at"],
+        "properties": {
+          "github_id": {
+            "description": "GitHub's numeric id for the repository, as site-data/established/repositories.json gives it.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "headline": {
+            "description": "Untrusted: model-generated from the owner's README. Two plain-text sentences explaining what the repository is and what sets it apart.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "what_it_is": {
+            "description": "Untrusted: model-generated from the owner's README. One plain-text paragraph describing what the repository is for and why a developer would use it.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "how": {
+            "description": "Untrusted: model-generated from the owner's README. One or two terse plain-text paragraphs explaining how it works at a high level, or 'The README does not explain how it works.'",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "readme_language": {
+            "description": "Untrusted: the language the owner's README is written in, as the model named it, or null when it could not be told. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "groups": {
+            "description": "1 to 3 canonical group ids from site-data/summaries/taxonomy.json, or ['none_fit'] alone when no group fits.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[a-z0-9-]+(?:/[a-z0-9-]+)?|none_fit)$"
+            }
+          },
+          "model": {
+            "description": "The OpenRouter model id that produced this summary, such as meta/muse-ember.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "summarised_at": {
+            "description": "When this summary was generated, in UTC, as YYYY-MM-DDTHH:MM:SSZ, falling within `month`.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "kind": {
+            "description": "Untrusted: model-generated from the owner's README. The one form the repository takes, such as a library, a command-line tool, or an application a reader hosts themselves. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["library", "cli", "self-hosted-app", "desktop-app", "mobile-app", "framework", "plugin-or-extension", "model-or-weights", "curated-list", "tutorial-or-book", "template", "other"]
+          },
+          "platforms": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 5 of the ways the repository is installed or run, each once. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["docker", "single-binary", "windows", "macos", "linux", "ios", "android", "browser", "python-pkg", "npm-pkg", "rust-crate", "go-module", "local-llm"]
+            }
+          },
+          "alternatives_to": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 5 well-known products the README sets the repository up as an alternative to, each once, as one line of plain text of 1 to 60 characters with no control character. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "search_phrases": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 5 short phrases a developer might search with to find the repository, each once, as one line of plain text of 1 to 100 characters with no control character. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
