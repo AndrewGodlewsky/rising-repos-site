@@ -5,7 +5,7 @@ schema that is shipped with it, in site-data/contract/, before anything is built
 """
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -89,8 +89,7 @@ def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str]]:
     if not taxonomy_path.exists() and not shard_paths:
         return {}, {}
 
-    taxonomy = _read(taxonomy_path, _validator(data / "contract" / "taxonomy.schema.json"))
-    group_paths = _check_taxonomy(taxonomy_path, taxonomy)
+    group_paths = _group_paths(data)
 
     summaries_schema = data / "contract" / "summaries.schema.json"
     if not shard_paths:
@@ -124,33 +123,118 @@ def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: di
             raise DataError(f"{path} gives {item['board_day']!r}, which is not a date") from None
         if item["board_day"][:7] != month:
             raise DataError(f"{path} gives board_day {item['board_day']}, outside month {month}")
-        try:
-            datetime.fromisoformat(item["summarised_at"])
-        except ValueError:
-            raise DataError(f"{path} gives {item['summarised_at']!r}, which is not a timestamp") from None
-        raw_groups = item["groups"]
-        if raw_groups == [NONE_FIT]:
-            resolved: list[str] = []
-        elif NONE_FIT in raw_groups:
-            raise DataError(f"{path} mixes none_fit with other groups for github_id {github_id}")
-        else:
-            unknown = [gid for gid in raw_groups if gid not in group_paths]
-            if unknown:
-                raise DataError(f"{path} names unknown group {unknown[0]!r} for github_id {github_id}")
-            resolved = [group_paths[gid] for gid in raw_groups]
-        entry: dict[str, object] = {
-            "headline": item["headline"],
-            "what_it_is": item["what_it_is"],
-            "how": item["how"],
-        }
-        if resolved:
-            entry["groups"] = resolved
-        # The language the README is written in, which an opened row's facts give after its language. It is optional
-        # and may be null, so that RisingRepos can publish it after the site takes it (#487, RisingRepos#416); only a
-        # given one is kept.
-        if item.get("readme_language"):
-            entry["readme_language"] = item["readme_language"]
-        found[github_id] = entry
+        found[github_id] = _summary(path, item, group_paths)
+
+
+def _summary(path: Path, item: dict, group_paths: dict[str, str]) -> dict[str, object]:
+    """What the pages keep of one summary in the file at `path`, a board's or an established repository's, with its
+    canonical group ids resolved to their paths.
+
+    `kind`, `platforms`, `alternatives_to`, and `search_phrases` are left out. The schema holds them to their bounds,
+    and nothing the site writes reads them yet, so the pages, `history.json`, and the summary buckets stay as they were
+    until the catalogue takes them (#612, #613, #614).
+    """
+    github_id = item["github_id"]
+    _real_time(path, item["summarised_at"])
+    raw_groups = item["groups"]
+    if raw_groups == [NONE_FIT]:
+        resolved: list[str] = []
+    elif NONE_FIT in raw_groups:
+        raise DataError(f"{path} mixes none_fit with other groups for github_id {github_id}")
+    else:
+        unknown = [gid for gid in raw_groups if gid not in group_paths]
+        if unknown:
+            raise DataError(f"{path} names unknown group {unknown[0]!r} for github_id {github_id}")
+        resolved = [group_paths[gid] for gid in raw_groups]
+    entry: dict[str, object] = {
+        "headline": item["headline"],
+        "what_it_is": item["what_it_is"],
+        "how": item["how"],
+    }
+    if resolved:
+        entry["groups"] = resolved
+    # The language the README is written in, which an opened row's facts give after its language. It is optional
+    # and may be null, so that RisingRepos can publish it after the site takes it (#487, RisingRepos#416); only a
+    # given one is kept.
+    if item.get("readme_language"):
+        entry["readme_language"] = item["readme_language"]
+    return entry
+
+
+def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[dict], dict[int, dict]]:
+    """The established repositories under `data/established/`, and the summaries of those that have none of a board,
+    keyed by `github_id` (#612).
+
+    An established repository has at least the list's `least_stars`, 10,000 when it began, whether or not it was ever
+    on a board, and RisingRepos is to publish the folder (AndrewGodlewsky/RisingRepos#503). A data folder without it
+    builds as before (STANDARDS.md P18). Once it is there, `repositories.json` must be too, and it and each month's
+    file under `summaries/` are checked against their shipped schemas, and held to what a schema cannot say, before
+    any page is written (STANDARDS.md P19). A repository has one summary: one with a summary of a board has none here,
+    since two would leave the query service to choose between them. Nothing the site writes reads the folder yet.
+    """
+    folder = data / "established"
+    if not folder.exists():
+        return [], {}
+    path = folder / "repositories.json"
+    listed = _read(path, _validator(data / "contract" / "established-repositories.schema.json"))
+    previous: int | None = None
+    for repository in listed["repositories"]:
+        github_id = repository["github_id"]
+        if previous is not None and github_id <= previous:
+            raise DataError(f"{path} lists github_id {github_id} after {previous}: must ascend, each once")
+        previous = github_id
+        if repository["stars"] < listed["least_stars"]:
+            raise DataError(
+                f"{path} gives github_id {github_id} {repository['stars']} stars, "
+                f"fewer than its least_stars, {listed['least_stars']}"
+            )
+        for field in ("created_at", "pushed_at", "observed_at"):
+            if repository[field] is not None:
+                _real_time(path, repository[field])
+
+    shard_paths = sorted((folder / "summaries").glob("*.json"))
+    if not shard_paths:
+        return listed["repositories"], {}
+    group_paths = _group_paths(data)
+    validate = _validator(data / "contract" / "established-summaries.schema.json")
+    found: dict[int, dict] = {}
+    for shard_path in shard_paths:
+        shard = _read(shard_path, validate)
+        month = shard_path.stem
+        if shard["month"] != month:
+            raise DataError(f"{shard_path} holds month {shard['month']}, and its name is {month}")
+        previous = None
+        for item in shard["summaries"]:
+            github_id = item["github_id"]
+            if previous is not None and github_id <= previous:
+                raise DataError(f"{shard_path} lists github_id {github_id} after {previous}: must ascend")
+            previous = github_id
+            if github_id in found:
+                raise DataError(f"{shard_path} lists github_id {github_id} more than once across established summaries")
+            if github_id in board_summaries:
+                raise DataError(
+                    f"{shard_path} summarises github_id {github_id}, which a summary of a board already does: "
+                    "a repository has one summary"
+                )
+            if item["summarised_at"][:7] != month:
+                raise DataError(f"{shard_path} gives summarised_at {item['summarised_at']}, outside month {month}")
+            found[github_id] = _summary(shard_path, item, group_paths)
+    return listed["repositories"], found
+
+
+def _group_paths(data: Path) -> dict[str, str]:
+    """The checked canonical taxonomy, `{group_id: path}`, which a board's summaries and an established
+    repository's both name their groups from."""
+    path = data / "summaries" / "taxonomy.json"
+    return _check_taxonomy(path, _read(path, _validator(data / "contract" / "taxonomy.schema.json")))
+
+
+def _real_time(path: Path, value: str) -> None:
+    """Refuse a time that matches its schema's pattern and is still no time, such as one in month 13."""
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        raise DataError(f"{path} gives {value!r}, which is not a timestamp") from None
 
 
 def _check_taxonomy(path: Path, taxonomy: dict) -> dict[str, str]:
