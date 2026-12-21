@@ -1,4 +1,5 @@
-"""Follow five public routes and compare their evidence with the published boards (#530)."""
+"""Follow five public routes and compare their evidence with the published boards (#530), and ask the query service
+the five searches it once missed (#618)."""
 
 import json
 import re
@@ -59,6 +60,28 @@ def check_rust(get, board):
         raise ValueError(f"expected {expected}, found {actual}")
 
 
+def profile_names(results):
+    """The repositories a page of results links a profile for, in its order."""
+    return re.findall(rf'<a href="{re.escape(SITE)}/api/profile/\d+\?format=html">([^<]+)</a>', results)
+
+
+def matches(results):
+    """How many repositories a page of results says matched."""
+    found = re.search(r"([\d,]+) repositor(?:y|ies) · page", results)
+    if not found:
+        raise ValueError("missing the count of matches")
+    return int(found.group(1).replace(",", ""))
+
+
+def check_ahead(results, first, later):
+    """`first` is on the page, and `later`, if it is there too, comes after it."""
+    names = profile_names(results)
+    if first not in names:
+        raise ValueError(f"missing profile link for {first}")
+    if later in names and names.index(later) < names.index(first):
+        raise ValueError(f"{later} is listed before {first}")
+
+
 def check_best(profile, rank, day):
     path = f"/days/{day}/" + ("more/" if rank > 50 else "")
     if f'Best rank #{rank} · first reached on <a href="{SITE}{path}">{day}</a>' not in profile:
@@ -68,7 +91,7 @@ def check_best(profile, rank, day):
 def benchmark(get, boards):
     latest = boards[-1]
     day = latest["board_day"]
-    print(f"Rising Repos discovery v1 · {day}")
+    print(f"Rising Repos discovery v2 · {day}")
 
     def rust():
         check_rust(get, latest)
@@ -116,7 +139,38 @@ def benchmark(get, boards):
         )
         projects(route, ["actualbudget/actual", "securo-finance/securo"])
 
-    checks = [rust, windows, pdf, photos, budget]
+    # The five searches that missed on 20 December 2026, asked of the service directly, since no page links them
+    # (#618). Each passes on the evidence that the miss lacked.
+    def answer(words, evidence):
+        results = get(f"/api/discover?q={words}&format=html")
+        if evidence not in results:
+            raise ValueError(f"expected {evidence!r} for {words}")
+        return results
+
+    def typo():
+        if matches(answer("postgress", "corrected to postgres")) == 0:
+            raise ValueError("expected matches for postgress")
+
+    def acronym():
+        found = matches(answer("k8s+monitoring", "k8s via kubernetes"))
+        if found <= 2:
+            raise ValueError(f"expected more than the 2 matches of the miss, found {found}")
+
+    def sibling():
+        names = profile_names(get("/api/discover?q=postman+alternative&format=html"))
+        for name in ("usebruno/bruno", "mountain-loop/yaak"):
+            if name not in names:
+                raise ValueError(f"missing profile link for {name}")
+
+    def relaxed():
+        results = answer("lightweight+notion+alternative+raspberry+pi", "Partial matches only")
+        if "toeverything/AFFiNE" not in profile_names(results):
+            raise ValueError("missing profile link for toeverything/AFFiNE")
+
+    def compound():
+        check_ahead(get("/api/discover?q=selfhosted+photo&format=html"), "immich-app/immich", "norish-recipes/norish")
+
+    checks = [rust, windows, pdf, photos, budget, typo, acronym, sibling, relaxed, compound]
     passed = 0
     for check in checks:
         try:

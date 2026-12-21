@@ -359,10 +359,9 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
     boards = read_boards(data)
-    repo_summaries, group_paths = summaries_with_paths(data)
-    # The established repositories are checked, and not yet read: a wrong file fails the build now, before the
-    # query service is given them (#612).
-    read_established(data, repo_summaries)
+    repo_summaries, group_paths, described = summaries_with_paths(data)
+    # The established repositories are checked before any page is written, and only the catalogue reads them (#612).
+    established, established_summaries, established_described = read_established(data, repo_summaries)
     templates = _render_environment()
     # Each month that is over, whose page lists the repositories on the most of its boards (#320).
     found = months.months(boards)
@@ -447,10 +446,18 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     # And each month that is over, as text and as JSON beside its page (#320).
     for path, text in months.copies(found).items():
         (out / path).write_text(text, encoding="utf-8", newline="\n")
-    # What the query service reads: every repository that has been on a board, with its history (#177).
+    # What the query service reads: every repository that has been on a board, with its history (#177), and the
+    # catalogue it searches, which adds every established repository that never was (#612).
     (out / "repos.tsv").write_text(repo_list.repo_list(boards), encoding="utf-8", newline="\n")
     (out / "catalogue.tsv").write_text(
-        repo_list.repo_list(boards, summaries=repo_summaries), encoding="utf-8", newline="\n"
+        repo_list.catalogue(
+            boards,
+            {**repo_summaries, **established_summaries},
+            {**described, **established_described},
+            established,
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     # What a visiting agent finds first, and what tells it the above is there (#178).
     # The file is plain text, so the templates' escaping, which would turn each apostrophe into an entity, is

@@ -1,16 +1,19 @@
-"""The list of every repository that has been on a board, `/repos.tsv`, for the query service (#177).
+"""The list of every repository that has been on a board, `/repos.tsv`, for the query service (#177), and the
+catalogue it searches, `/catalogue.tsv` (#505).
 
-The service is a Rust Worker in another repository, which fetches this file when it starts and again every few minutes,
-so that a new board day reaches its search with no deploy of the Worker (#175). The format is therefore a contract
-between the two repositories: a change to a field, its order, or the opening lines raises `LIST_FORMAT`, and the Worker
-is changed with it.
+The service is a Rust Worker in another repository, which fetches these files when it starts and again every few
+minutes, so that a new board day reaches its search with no deploy of the Worker (#175). Each format is therefore a
+contract between the two repositories: a change to a field, its order, or the opening lines raises its format, and the
+Worker reads the new one before the site writes it. The Worker refuses a whole file for one line it cannot read, and
+keeps the one it held.
 """
 
 import json
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 
 from sitebuild.agent_copy import one_line
+from sitebuild.history import band_of, bands_of
 
 LIST_FORMAT = 1
 """The version of the list's layout, which its first line states."""
@@ -23,6 +26,33 @@ description, last."""
 
 EXTRA = ("github_id", "headline", "topics", "license", "pushed_at", "gained_1_day", "recent_forks", "what_it_is")
 """The extra columns of catalogue.tsv, format 1. An absent figure stays empty (#505, #507)."""
+
+CATALOGUE_FORMAT = 3
+"""The version of the catalogue's layout, which its first line states. Format 2 added `DATED`, and format 3 the
+established repositories and `ENRICHED` (#612, AndrewGodlewsky/rising-repos-api#25)."""
+
+DATED = ("created_at", "star_band")
+"""When the repository was created, and the label of its star band, as a board's filter words it."""
+
+ENRICHED = (
+    "source",
+    "archived",
+    "readme_language",
+    "kind",
+    "platforms",
+    "alternatives_to",
+    "search_phrases",
+    "how",
+)
+"""The columns format 3 adds: whether the repository was on a board (`board`) or is there for its stars alone
+(`established`), whether it is archived (`1`, `0`, or empty when unknown), the language of its README, and what its
+summary gives of its kind, platforms, alternatives, search phrases, and how it works (#612, #613, #614, #616). A list
+is a JSON array, and a summary that does not give it leaves it empty."""
+
+CATALOGUE_FIELDS = FIELDS + EXTRA + DATED + ENRICHED
+
+LISTS = ("platforms", "alternatives_to", "search_phrases")
+"""The columns of `ENRICHED` that hold a JSON array."""
 
 
 def starting_subjects(identities: Iterable[int], summaries: dict[int, dict]) -> list[tuple[str, int]]:
@@ -58,46 +88,144 @@ def topic_ids(
     return subjects
 
 
-def repo_list(boards: list[dict], *, summaries: dict[int, dict] | None = None) -> str:
-    """The list's text for `boards`, newest first: its format line, its field line, and one line for each GitHub id on
-    any board, which a rename or a transfer keeps, under the name, language, and stars of the newest board that listed
-    it. A tab or a line break in a name, a language, or a description is made a space (P5). Walking oldest first, the
-    last board a repository is on is the one whose figures are kept, and its history is already in order."""
+def on_boards(boards: list[dict]) -> dict[int, dict]:
+    """Each GitHub id on any of `boards`, newest first, which a rename or a transfer keeps: the row of the newest board
+    that listed it, that board, and every board day it was on with its rank there, oldest first. Walking oldest first,
+    the last board a repository is on is the one whose row is kept, and its history is already in order."""
     found: dict[int, dict] = {}
     for board in reversed(boards):
         for row in board["rows"]:
             found.setdefault(row["github_id"], {"days": []})["days"].append(f"{board['board_day']}:{row['rank']}")
-            found[row["github_id"]].update(row=row, day=board["board_day"])
-    lines = (
-        [f"# rising-repos list, format {LIST_FORMAT}", "\t".join(FIELDS)]
-        if summaries is None
-        else ["# rising-repos catalogue, format 1", "\t".join(FIELDS + EXTRA)]
+            found[row["github_id"]].update(row=row, board=board)
+    return found
+
+
+def line(fields: Iterable[object]) -> str:
+    """One line of either file: each field made text, with a tab or a line break in it made a space (P5), and None
+    left empty."""
+    return "\t".join(one_line(str(field)) if field is not None else "" for field in fields)
+
+
+def repo_list(boards: list[dict]) -> str:
+    """The list's text for `boards`, newest first: its format line, its field line, and one line for each GitHub id on
+    any board, under the name, language, and stars of the newest board that listed it."""
+    lines = [f"# rising-repos list, format {LIST_FORMAT}", "\t".join(FIELDS)]
+    for seen in on_boards(boards).values():
+        lines.append(line(board_fields(seen)))
+    return "\n".join(lines) + "\n"
+
+
+def board_fields(seen: dict) -> tuple:
+    """The fields of `/repos.tsv` for a repository on a board, as `on_boards` found it, which the catalogue's line
+    also opens with."""
+    row = seen["row"]
+    days = ",".join(seen["days"])
+    return (
+        row["full_name"],
+        row["language"],
+        row["stars"],
+        seen["board"]["board_day"],
+        row["rank"],
+        days,
+        row["description"],
     )
-    for seen in found.values():
-        row = seen["row"]
-        extra = ()
-        if summaries is not None:
-            summary = summaries.get(row["github_id"], {})
-            extra = (
-                row["github_id"],
-                summary.get("headline", ""),
-                json.dumps(summary.get("groups", []), ensure_ascii=False, separators=(",", ":")),
-                *(row.get(key) for key in ("license", "pushed_at", "gained_1_day", "recent_forks")),
-                summary.get("what_it_is", ""),
-            )
+
+
+def as_json(values: list[str]) -> str:
+    """A list as the catalogue writes it: one line of JSON, with each character as it is."""
+    return json.dumps(values, ensure_ascii=False, separators=(",", ":"))
+
+
+def catalogue(
+    boards: list[dict],
+    summaries: Mapping[int, dict],
+    described: Mapping[int, dict],
+    established: Sequence[dict] = (),
+) -> str:
+    """The catalogue's text, in format 3: a line for each repository on any of `boards`, as `/repos.tsv` gives it and
+    with its summary, and then a line for each repository of `established` that no board listed (#612).
+
+    A repository on a board keeps the figures of the newest board that listed it, its band among that board's star
+    bands, and its history, and takes only `archived` from the established list, which no board gives (P20). One
+    that was never on a board leaves every board field empty: its board day, rank, history, gain, and forks. Its band
+    is the newest board's band for its stars, as the board gives the bands and keeps no limits of its own (B1).
+    `summaries` and `described` give each repository's summary and the summary's `DESCRIBED` fields by its id, a
+    board's or an established one's. A data folder without the established list, or with summaries from before a
+    field, writes the field empty (P18).
+    """
+    archived = {repository["github_id"]: repository["archived"] for repository in established}
+    newest_bands = bands_of(boards[0])
+    lines = [f"# rising-repos catalogue, format {CATALOGUE_FORMAT}", "\t".join(CATALOGUE_FIELDS)]
+    found = on_boards(boards)
+    bands = {}
+    for github_id, seen in found.items():
+        row, board = seen["row"], seen["board"]
+        if board["board_day"] not in bands:
+            bands[board["board_day"]] = bands_of(board)
         lines.append(
-            "\t".join(
-                one_line(str(field)) if field is not None else ""
-                for field in (
-                    row["full_name"],
-                    row["language"] or "",
-                    row["stars"],
-                    seen["day"],
-                    row["rank"],
-                    ",".join(seen["days"]),
-                    row["description"] or "",
-                    *extra,
+            line(
+                (
+                    *board_fields(seen),
+                    *described_fields(
+                        github_id,
+                        summaries,
+                        (row.get("license"), row.get("pushed_at"), row.get("gained_1_day"), row.get("recent_forks")),
+                    ),
+                    row.get("created_at"),
+                    band_label(bands[board["board_day"]], row["stars"]),
+                    "board",
+                    flag(archived.get(github_id)),
+                    *enriched_fields(github_id, summaries, described),
+                )
+            )
+        )
+    for repository in established:
+        github_id = repository["github_id"]
+        if github_id in found:
+            continue
+        lines.append(
+            line(
+                (
+                    repository["full_name"],
+                    repository["language"],
+                    repository["stars"],
+                    "",
+                    "",
+                    "",
+                    repository["description"],
+                    *described_fields(github_id, summaries, (repository["license"], repository["pushed_at"], "", "")),
+                    repository["created_at"],
+                    band_label(newest_bands, repository["stars"]),
+                    "established",
+                    flag(repository["archived"]),
+                    *enriched_fields(github_id, summaries, described),
                 )
             )
         )
     return "\n".join(lines) + "\n"
+
+
+def described_fields(github_id: int, summaries: Mapping[int, dict], figures: tuple) -> tuple:
+    """Format 1's `EXTRA` fields: the id, the summary's headline and topics, the four `figures` of the row, and the
+    summary's account of what the project is."""
+    summary = summaries.get(github_id, {})
+    return (github_id, summary.get("headline"), as_json(summary.get("groups", [])), *figures, summary.get("what_it_is"))
+
+
+def enriched_fields(github_id: int, summaries: Mapping[int, dict], described: Mapping[int, dict]) -> tuple:
+    """Format 3's `ENRICHED` fields after `source` and `archived`, from the summary and its `DESCRIBED` fields."""
+    summary = summaries.get(github_id, {})
+    given = described.get(github_id, {})
+    lists = (as_json(given[field]) if field in given else None for field in LISTS)
+    return (summary.get("readme_language"), given.get("kind"), *lists, summary.get("how"))
+
+
+def band_label(bands: list, stars: int) -> str:
+    """The label of the band among `bands` that `stars` falls in, as a board's filter words it, or empty for a board
+    from a data folder whose contract had no `star_bands` yet, which gives no bands (P18)."""
+    return band_of(bands, stars).label if bands else ""
+
+
+def flag(value: bool | None) -> str:
+    """`1` or `0` for a known yes or no, and empty for one not known."""
+    return "" if value is None else str(int(value))

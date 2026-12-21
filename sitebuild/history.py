@@ -87,9 +87,15 @@ def held_bands(board: dict, bands: list[Band]) -> set[int]:
     return {band.number for band in bands if band.below in stops}
 
 
+def band_of(bands: list[Band], stars: int) -> Band:
+    """The band in `bands` that `stars` falls in: a count under the lowest band's least is in the lowest band, as the
+    contract's `star_bands` says."""
+    return next(band for band in bands if band.below is None or stars < band.below)
+
+
 def band_name(bands: list[Band], stars: int) -> str:
     """The name of the band in `bands` that `stars` falls in, as a row's facts give it."""
-    return next(band.name for band in bands if band.below is None or stars < band.below)
+    return band_of(bands, stars).name
 
 
 class Age(NamedTuple):

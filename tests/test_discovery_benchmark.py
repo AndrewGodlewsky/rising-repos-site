@@ -21,6 +21,13 @@ class DiscoveryBenchmark(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "owner/tool"):
             benchmark.check_rust(pages.__getitem__, board)
 
+    def test_a_photo_library_listed_after_the_recipe_app_fails_the_compound_word_search(self):
+        """#618: `selfhosted photo` once listed a recipe app above the photo libraries."""
+        link = '<a href="https://risingrepos.com/api/profile/{}?format=html">{}</a>'
+        results = link.format(1, "norish-recipes/norish") + link.format(2, "immich-app/immich")
+        with self.assertRaisesRegex(ValueError, "listed before"):
+            benchmark.check_ahead(results, "immich-app/immich", "norish-recipes/norish")
+
     def test_a_later_appearance_at_the_best_rank_does_not_count_as_the_first(self):
         profile = '<p>Best rank #7 · first reached on <a href="https://risingrepos.com/days/2026-10-14/">2026-10-14</a>'
         with self.assertRaisesRegex(ValueError, "2026-10-01"):

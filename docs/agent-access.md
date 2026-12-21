@@ -29,6 +29,38 @@ If the site returns 403 and the client cannot set headers, go straight to
   It survives a rename. The last observation, best rank and first day at
   that rank can differ. The links to dated boards give the evidence.
 
+## Established repositories and rising ones
+
+Discovery also covers established repositories: those with at least
+10,000 stars that were never on a board (#612). Each result says which it
+is. Its `source` is `board` or `established`, and `on_board` is true or
+false. An established result has no board day, rank or board link, and its
+`board_count` is 0. Nothing stands in for a rank it never had.
+
+- `scope=rising` keeps the repositories that were on a board, and
+  `scope=established` the others. The default, `scope=all`, keeps both.
+- [`view=tracks`](https://risingrepos.com/api/discover?q=notion+alternative&view=tracks)
+  answers one search twice. It gives up to five established repositories
+  and up to five rising ones, each marked with its `track`. The board
+  filters apply to the rising side alone.
+- Where a generated summary gives them, `kind=` keeps one form, such as
+  `library`, `cli` or `self-hosted-app`. `platform=` keeps one platform,
+  such as `docker` or `linux`, and `alternative_to=` one product, such as
+  `notion` (#613). Without `kind=`, curated lists, tutorials and plugins
+  rank a little lower, and none is hidden.
+- [`detail=full`](https://risingrepos.com/api/discover?q=self-hosted+photo+library&detail=full)
+  gives ten results a page, each with what it does, how it works, its
+  search phrases, licence and last push, so a comparison needs no profile
+  for each (#616).
+
+Every result carries `caveats`, worked out from the catalogue alone. They
+give how recently it was pushed, as `active`, `quiet` or `stale` with the
+date of the push, its licence and licence category, how many boards it was
+on, and whether it is archived where that is known. A broad or partial
+answer in Markdown opens with links that narrow it by language, kind or
+topic, each with its count. A partial one adds links that each drop one
+word. The same hints are in the `guide` field of the JSON.
+
 The [service index](https://risingrepos.com/api/) links to the
 [OpenAPI description](https://risingrepos.com/api/openapi.json). Discovery,
 profiles and topics return Markdown by default. Set `format=html` for a
@@ -46,8 +78,9 @@ JSON-RPC POST requests. Opening it as a page returns 405.
 The six read-only tools are `search_repositories`,
 `get_trending_repositories`, `get_repository`, `get_ranking_history`,
 `find_similar_repositories` and `compare_repositories`. Similarity counts
-shared topics. Compare two to five distinct repositories and check their
-dates. The [service README](https://github.com/AndrewGodlewsky/rising-repos-api#connecting-an-mcp-client)
+shared topics. `search_repositories` takes the same `scope`, `kind`,
+`platform`, `alternative_to`, `detail` and `view` as discovery. Compare two
+to five distinct repositories and check their dates. The [service README](https://github.com/AndrewGodlewsky/rising-repos-api#connecting-an-mcp-client)
 has a configuration example.
 
 ## Checking the answers
