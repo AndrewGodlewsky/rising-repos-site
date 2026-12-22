@@ -72,10 +72,6 @@ class TrailPage(BuildTest):
             "file-conversion/csv-and-parquet",
         ]
         write_json(path, shard)
-        # The PDF task narrows its search to Python, which the example otherwise lacks (#604).
-        board = read_json(shared.board_file())
-        board["rows"][-1]["language"] = "Python"
-        shared.write_board(board)
         shared.build_pages("--no-share-images")
         cls.site = cls.enterClassContext(served(shared.out))
         cls.browser = cls.enterClassContext(chrome())
@@ -114,11 +110,27 @@ class SearchSuggestions(TrailPage):
             expect(page).to_have_url(f"{self.site}/search/?{query}")
             expect(page.locator(".search-name")).to_have_count(2)
             self.assertEqual(len(self.asked), 1)
+            self.assertEqual({k: v for k, v in self.asked[0].items() if k in ("q", "lang")}, parse_qs(query))
             self.asked.clear()
             page.go_back()
             expect(page).to_have_url(f"{self.site}/search/")
             expect(self.box).to_have_value("")
             expect(self.menu).to_be_hidden()
+
+        # No board in this example lists Python. The task still names it on a shared visit and on Back (#604).
+        shared = f"{self.site}/search/?q=pdf+extraction&lang=Python"
+        page.goto(shared)
+        language = page.get_by_role("combobox", name="Language", exact=True)
+        expect(language).to_have_value("Python")
+        expect(page.locator(".search-name")).to_have_count(2)
+        self.assertEqual(self.asked[-1].get("lang"), ["Python"])
+        page.get_by_role("button", name="Start over").click()
+        expect(language).to_have_value("")
+        page.go_back()
+        expect(page).to_have_url(shared)
+        expect(language).to_have_value("Python")
+        expect(page.locator(".search-name")).to_have_count(2)
+        self.assertEqual(self.asked[-1].get("lang"), ["Python"])
 
     def test_shared_words_distinguish_text_a_subject_a_topic_and_a_repository_and_run_each_choice(self):
         page = self.open(query="?q=tools")

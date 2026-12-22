@@ -1465,13 +1465,15 @@ step. A task starts from its example, a subject or topic replaces the
 words and topics but keeps the filters, and a repository starts a search
 for its full name with name matches first.
 
-Once the script runs, a form over the results: a
-search box, a menu of every language any board has listed, a menu of board
-windows, and the Search button. The two menus look as a board's do, from the
-one rule a board's filter shares with them: 38 px tall, with a field's edge
-and corner, the `--surface` fill, and the filter's 13 px type. Under the
-pointer their edge darkens, as the search box's beside them does and a board's
-menus' does not (#307). On a phone the box has a line of its own, the two
+Once the script runs, the form above the results holds a search box,
+a language menu, a menu of board windows and the Search button. The
+language menu includes every language a board lists and any that only
+an example task names, so Back and a shared address keep the task's
+language (#604). Both menus share a board's filter rule. They are 38 px
+tall, with a field's edge and corner, the `--surface` fill and the
+filter's 13 px type. Under the pointer their edge darkens, as the search
+box's beside them does and a board's menus' does not (#307). On a phone
+the box has a line of its own, the two
 menus share the next in equal halves, and the button is as wide as the form,
 under them. From 768 px up the four lie on one row. Each menu takes 26%
 of the width up to 220 px, so a longer count never moves the box.

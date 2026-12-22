@@ -16,6 +16,17 @@ document.addEventListener("DOMContentLoaded", function () {
   var results = document.getElementById("archive-results");
   var pager = document.getElementById("archive-pager");
   if (!form || !q || !status || !results || !pager) return;
+  {# Keep a task's language even when no board lists it. Only the example links can add a choice, so a shared
+     address and Back can use the same menu as the task itself (#604). #}
+  var language = document.getElementById("archive-lang");
+  var tasks = Array.from(document.querySelectorAll("#task-examples a"), function (link) {
+    var params = new URL(link.href).searchParams;
+    var lang = params.get("lang");
+    if (lang && !Array.from(language.options).some(function (option) { return option.value === lang; })) {
+      language.add(new Option(lang, lang));
+    }
+    return { name: link.textContent, params: params };
+  });
   var filters = document.getElementById("archive-filters");
   var menus = Array.from(form.querySelectorAll("select"), function (menu) {
     if (filters.contains(menu)) menu.after(make("span", "trail-unavailable", "Unavailable"));
@@ -690,7 +701,6 @@ document.addEventListener("DOMContentLoaded", function () {
   {# A draft stays in the box. Offer tasks from the same links that work without scripts, the map's own
      paths and a few names to hand. Only a committed choice reaches run and the trail (#604). #}
   var suggestions = document.getElementById("suggestions");
-  var tasks = document.querySelectorAll("#task-examples a");
   var recent = JSON.parse(document.getElementById("suggest-repos").content.textContent);
   var active;
 
@@ -717,11 +727,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var match = words.toLowerCase();
     if (words) offer("Text search", words, function () { form.requestSubmit(); });
     for (let task of tasks) {
-      if (!task.textContent.toLowerCase().includes(match)) continue;
-      offer("Task", task.textContent, function () {
-        var params = new URL(task.href).searchParams;
-        q.value = params.get("q");
-        setFilters(params);
+      if (!task.name.toLowerCase().includes(match)) continue;
+      offer("Task", task.name, function () {
+        q.value = task.params.get("q");
+        setFilters(task.params);
         order.value = "";
         run(1, true, undefined, []);
       });
