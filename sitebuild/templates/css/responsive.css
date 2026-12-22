@@ -30,7 +30,11 @@
   .toolbar .board-query { display: none; }
   .strip [role=search] { display: block; flex: 0 1 400px; min-width: 220px; }
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
-  #bands { display: flex; flex: initial; order: 0; }
+  #bands { flex: 0 0 144px; order: 0; }
+  #band-panel { width: 308px; }
+  {# Keep the sticky headings above the rows but inside the table's own stacking context. At the same level as
+     the open star filter they covered its title and the tops of its buttons because the table comes later (#634). #}
+  .chart { isolation: isolate; }
   .toolbar > select, .lang-menu { flex: none; order: 0; }
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }

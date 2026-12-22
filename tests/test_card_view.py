@@ -318,12 +318,11 @@ class TheSwitch(CardTest):
         self.assertEqual(laid, [["q"], ["kinds", "layout"], ["bands"], ["language", "sort"]])
         page.close()
 
-    def test_from_768_px_the_filter_lies_on_the_lines_it_did_with_the_switch_ending_the_last(self):
-        """The change to the switch's place is for a phone alone (#270): from 768 px up the filter lies as before,
-        in the list and in the cards."""
+    def test_the_compact_star_filter_leaves_room_for_the_switch_on_the_first_line_at_1024_px(self):
+        """The switch ends the last line at each width in both layouts (#270, #634)."""
         for width, before in (
-            (TABLET, [["kinds", "bands"], ["language", "sort", "layout"]]),
-            (LAPTOP, [["kinds", "bands", "language", "sort"], ["layout"]]),
+            (TABLET, [["kinds", "bands", "language", "sort"], ["layout"]]),
+            (LAPTOP, [["kinds", "bands", "language", "sort", "layout"]]),
             (DESKTOP, [["kinds", "bands", "language", "sort", "layout"]]),
         ):
             for query in ("", "?view=cards"):
