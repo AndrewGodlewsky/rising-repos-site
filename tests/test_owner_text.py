@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, Element, Page, read_json, shipped, write_json
 
-from sitebuild import BASELINE, BOARD, LANGUAGES, TEMPLATES, board_day_page, licence_label
+from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_page, licence_label
 from sitebuild.contract import summaries
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
@@ -63,11 +63,13 @@ def tree(page: Page) -> list[tuple[str, dict]]:
     """Every element of the page, in order, as its tag and its attributes, but for the values of the attributes that
     carry what an owner wrote: a row's language, in its data-l and in the value of its option in the Language menu
     (#457), where its name leads on GitHub, and where a language and its leader lead on Languages, which carry the
-    language and the leader's name in their query (#375)."""
+    language and the leader's name in their query (#375), and Search's language and licence codes, whose exact
+    values are checked beside their labels (#603)."""
 
     def owners(element: Element, name: str, value: str | None) -> bool:
         if element.tag == "option" and name == "value":
-            return element.parent.attrs.get("id") == "language"
+            menu = element.parent.attrs.get("id")
+            return menu == "language" or (menu in ("archive-lang", "archive-license") and value == exact_text(element))
         return name == "data-l" or (name == "href" and value.startswith((GITHUB, FILTERED)))
 
     return [
@@ -267,7 +269,8 @@ class HostileText(BuildTest):
         page, as the text of its row's link. In the board day's history, as the strings an opened row shows for its
         language and its licence, which the script writes as text (`TheHistoryFile`). On Languages, as the text of a
         language's link, which leads to the newest board with the language, and its leader's name, in its query and
-        nowhere else, each character that an address would read as more than a letter percent-encoded (#375)."""
+        nowhere else, each character that an address would read as more than a letter percent-encoded (#375).
+        Search holds each language and licence in one option, as its value and as its text (#603)."""
         day = board_day_page("2026-11-09")
         pages = self.built(list(HOSTILE.values()))
         history = read_json(self.out / day.replace("index.html", "history.json"))
@@ -289,6 +292,15 @@ class HostileText(BuildTest):
                     self.assertIn((text, f"{text} (1)"), listed)
                     facts = {fact[0]: fact[1] for fact in entry["facts"]}
                     self.assertEqual((facts["Language"], facts["Licence"]), (text, text))
+        for key in ("archive-lang", "archive-license"):
+            (menu,) = [m for m in pages[SEARCH].all("select") if m.attrs.get("id") == key]
+            options = menu.all("option")[1:]
+            if key == "archive-license":
+                self.assertEqual(options.pop().attrs["value"], "unknown")
+            self.assertCountEqual(
+                [(o.attrs, exact_text(o)) for o in options],
+                [({"value": text}, text) for text in HOSTILE.values()],
+            )
         for (tries, text), row in zip(HOSTILE.items(), pages[BASELINE].rows(), strict=True):
             with self.subTest(BASELINE, tries=tries):
                 name = f"{OWNER}/{text}"

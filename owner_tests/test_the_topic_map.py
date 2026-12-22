@@ -56,3 +56,20 @@ class RelatedOnSearch(Scenario):
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(related).to_be_focused()
         expect(related).to_be_in_viewport()
+
+
+class FiltersOnSearch(Scenario):
+    def test_on_a_phone_a_reader_can_remove_a_best_rank_and_go_back_to_it(self):
+        """67. On a phone a reader can remove a best rank and go back to it."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [], "total": 0, "page_size": 20, "facets": {"best": {"": 0}}}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/?q=tables&best=10")
+        rank = page.get_by_role("combobox", name="Best rank", exact=True)
+        expect(rank).to_be_visible()
+        expect(rank).to_have_value("10")
+        rank.select_option("")
+        page.get_by_role("button", name="Search", exact=True).press("Enter")
+        expect(page).to_have_url(f"{self.site.address}/search/?q=tables")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(rank).to_have_value("10")

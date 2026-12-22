@@ -22,6 +22,12 @@
 </div>
 {% endblock %}
 {% block main %}
+<nav class="trail-nav js-only" aria-label="Search trail">
+<button type="button" id="trail-back" class="search-page" aria-label="Back" disabled>Back</button>
+<button type="button" id="trail-forward" class="search-page" disabled>Forward</button>
+<ol id="trail-steps"></ol>
+<button type="button" id="trail-reset" class="search-page" disabled>Start over</button>
+</nav>
 <form class="search-form js-only" id="archive-search" role="search">
 <div class="search-field search-words">
 <label class="sr" for="archive-q">Search by repository name or task</label>
@@ -31,7 +37,7 @@
 <label class="sr" for="archive-lang">Language</label>
 <select id="archive-lang">
 <option value="">All languages</option>
-{% for language in languages %}<option>{{ language }}</option>{% endfor %}
+{% for language in languages %}<option value="{{ language }}">{{ language }}</option>{% endfor %}
 </select>
 </div>
 <div class="search-field">
@@ -44,13 +50,39 @@
 </select>
 </div>
 <button type="submit" class="search-go">Search</button>
+<div id="archive-filters">
+<div class="trail-filters">
+<label>Star band<select id="archive-band">
+<option value="">All bands</option>
+{% for band in archive_bands %}<option value="{{ band }}">{{ band }}</option>{% endfor %}
+<option value="unknown">Unknown</option>
+</select></label>
+<label>Licence<select id="archive-license">
+<option value="">All licences</option>
+{% for code, label in licences.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+<option value="unknown">Not given</option>
+</select></label>
+<label>Age<select id="archive-age">
+<option value="">Any age</option>
+<option value="90d">0 to 90 days</option>
+<option value="1y">91 to 365 days</option>
+<option value="older">Over 365 days</option>
+<option value="unknown">Unknown</option>
+</select></label>
+<label>Best rank<select id="archive-best">
+<option value="">Any rank</option>
+{% for rank in (10, 50, 100) %}<option value="{{ rank }}">Top {{ rank }}</option>{% endfor %}
+</select></label>
+<label>Appearances<select id="archive-appearances">
+<option value="">Any number</option>
+{% for count in (2, 5, 10) %}<option value="{{ count }}">{{ count }} or more</option>{% endfor %}
+</select></label>
+<button type="submit" class="search-page">Apply filters</button>
+</div>
+<p class="trail-note">Counts span all pages and keep the other filters from your last search. The window counts board days with entries.</p>
+<p class="trail-note">Language, star band and licence come from each repository's last board day. Age counts UTC days from creation to then. Best rank and appearances cover its whole history.</p>
+</div>
 </form>
-<nav class="trail-nav js-only" aria-label="Search trail">
-<button type="button" id="trail-back" class="search-page" aria-label="Back" disabled>Back</button>
-<button type="button" id="trail-forward" class="search-page" disabled>Forward</button>
-<ol id="trail-steps"></ol>
-<button type="button" id="trail-reset" class="search-page" disabled>Start over</button>
-</nav>
 <div class="trail-split">
 <section class="trail-map" aria-labelledby="topic-map">
 <div class="trail-heading">
@@ -64,7 +96,7 @@
 <div class="trail-actions js-only">
 <div class="trail-switch" role="group" aria-label="When you choose a topic">
 <button type="button" id="trail-narrow" aria-pressed="true" aria-description="Add a topic to this search.">Narrow</button>
-<button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping language and board window.">Re-centre</button>
+<button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping the filters.">Re-centre</button>
 </div>
 </div>
 <p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
