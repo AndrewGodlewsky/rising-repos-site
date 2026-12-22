@@ -138,8 +138,8 @@ class CountedFilters(TrailPage):
             menu = page.locator("#archive-" + key)
             expect(menu.locator("option:checked")).to_contain_text("(21)")
             expect(menu.locator("option").first).to_contain_text(f"({cleared})")
-        expect(page.locator('#archive-license option[value="NOASSERTION"]')).to_contain_text("(2)")
-        expect(page.locator('#archive-license option[value="unknown"]')).to_contain_text("(3)")
+        expect(page.locator('#archive-license option[value="NOASSERTION"]')).to_have_text("Other (not identified) (2)")
+        expect(page.locator('#archive-license option[value="unknown"]')).to_have_text("Not given (3)")
 
     def test_a_shared_empty_search_can_drop_one_filter_start_over_and_retrace_both_steps(self):
         page = self.open("?q=git&band=30k%2B&age=unknown&license=MIT&best=13&appearances=-1")

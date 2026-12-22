@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", function () {
     return [menu.id.slice("archive-".length), menu];
   });
   var options = new Map(Array.from(form.querySelectorAll("option"), function (option) {
+    {# A language or licence code enters the page only as text. Keep its original value before the count
+       changes the label, so the count never becomes part of a shared address (P5, P21, #603). #}
+    if (!option.hasAttribute("value")) option.value = option.textContent;
     return [option, option.textContent];
   }));
 

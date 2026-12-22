@@ -31,7 +31,7 @@
 <label class="sr" for="archive-lang">Language</label>
 <select id="archive-lang">
 <option value="">All languages</option>
-{% for language in languages %}<option value="{{ language }}">{{ language }}</option>{% endfor %}
+{% for language in languages %}<option>{{ language }}</option>{% endfor %}
 </select>
 </div>
 <div class="search-field">
@@ -53,8 +53,8 @@
 </select></label>
 <label>Licence<select id="archive-license">
 <option value="">All licences</option>
-{% for code, label in licences.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
-<option value="unknown">None given</option>
+{% for code, label in licences.items() %}<option{% if code == "NOASSERTION" %} value="NOASSERTION"{% endif %}>{{ label }}</option>{% endfor %}
+<option value="unknown">Not given</option>
 </select></label>
 <label>Age<select id="archive-age">
 <option value="">Any age</option>

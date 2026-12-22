@@ -1469,7 +1469,7 @@ The window takes the last 7, 30 or 90 board days with entries. Language,
 star band and licence are those on each repository's last board day.
 Age counts UTC days from creation to that day, in three ranges from
 0 to 90, 91 to 365 and over 365. A missing age or band reads as Unknown.
-A missing licence reads as None given, a licence GitHub could not name
+A missing licence reads as Not given, a licence GitHub could not name
 as Other (not identified). Best rank in the top 10, 50 or 100 and at
 least 2, 5 or 10 appearances count the whole history, even in a window.
 
