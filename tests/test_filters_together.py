@@ -74,7 +74,7 @@ name."""
 
 CONTROLS = """() => ({
   kinds: [...document.querySelectorAll("#kinds button")].map((button) => button.getAttribute("aria-pressed")),
-  bands: [...document.querySelectorAll("#bands button")].map((button) => button.getAttribute("aria-pressed")),
+  bands: [...document.querySelectorAll("#bands [data-band]")].map((button) => button.getAttribute("aria-pressed")),
   language: document.getElementById("language").value,
   sort: document.getElementById("sort").value,
   q: document.getElementById("q").value,
@@ -392,6 +392,7 @@ class TheLinksToOtherBoardDays(ABoardAndAnEarlierOne):
         if show:
             page.locator(f'#kinds button[data-kind="{show}"]').click()
         if band:
+            page.locator("#band-toggle").click()
             page.locator(f'#bands button[data-word="{band}"]').click()
         if lang:
             page.locator("#language").select_option(lang)

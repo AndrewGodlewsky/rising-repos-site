@@ -170,8 +170,9 @@ that file's docstring says how.
 The stylesheet is written for a phone first, and widens at 768 px and at
 1,100 px. The day bar alone also narrows: below 390 px its parts sit closer,
 and below 360 px it leaves out Latest, for which there is then no room (#28).
-Below 768 px the filter's star bands are a grid of two or three columns, as
-wide as the toolbar, so that no button is left alone on a line (#32). From
+The star filter opens a grid of two or three columns so that no button is
+left alone on a line (#32). The field and grid take the filter's width on a
+phone. From 768 px up the field takes 144 px and the grid 308 px (#634). From
 768 px up the board's search leaves the filter for the day bar, so that on a
 window 1,200 px wide or more the filter keeps one row whatever languages a
 board lists (#213). A control whose options come from the data is given its

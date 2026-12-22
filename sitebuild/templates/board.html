@@ -92,11 +92,18 @@
 {% endfor %}</select></span>{% endif %}
 </div>
 {# A file from before `star_bands` gives no bands, and the group is hidden: the script still finds it. #}
-<div class="segments js-only" id="bands" role="group" aria-label="Star band"{% if not bands %} hidden{% endif %}>
+<div class="segments js-only" id="bands"{% if not bands %} hidden{% endif %}>
+<button type="button" id="band-toggle" aria-controls="band-panel" aria-expanded="false">All stars</button>
+<button type="button" id="band-clear" aria-label="Clear star filter" title="Show all stars" hidden>×</button>
+<div id="band-panel" hidden>
+<p>Total stars <span id="band-total"></span></p>
+<div id="band-grid" role="group" aria-label="Star band">
 <button type="button" data-band="" aria-pressed="true">All stars</button>
 {# A band the board holds back has no row on it: its button stays for the script, which tells a row's band from
    every band's limits, and is hidden, so the page offers no filter that would show nothing. #}
 {% for band in bands %}<button type="button" data-band="{{ band.number }}" data-below="{{ band.below or '' }}" data-word="{{ band.word }}" aria-pressed="false"{% if band.number in held_bands %} hidden{% endif %}>{{ band.label }}</button>{% endfor %}
+</div>
+</div>
 </div>
 {# The Language menu gives each language with its count of the whole board, as the Age menu gives each age, and last,
    when the board has rows that give no language, the choice of those rows (#457). An option's value is the bare name,

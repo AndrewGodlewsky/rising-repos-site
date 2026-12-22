@@ -95,7 +95,11 @@
      chosen, as the counts of "Most often" are (#458). #}
   var forksMade = false;
   var kindButtons = [].slice.call(kinds.querySelectorAll("button"));
-  var bandButtons = [].slice.call(bands.querySelectorAll("button"));
+  var bandButtons = [].slice.call(bands.querySelectorAll("button[data-band]"));
+  var bandToggle = document.getElementById("band-toggle");
+  var bandClear = document.getElementById("band-clear");
+  var bandPanel = document.getElementById("band-panel");
+  var bandTotal = document.getElementById("band-total");
   var kind = "";
   var band = "";
   {# The name of the currently opened row, from the built row's own link text, kept in ?open= for sharing (#238). #}
@@ -121,13 +125,20 @@
     var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var count = 0, all = 0, fresh = 0;
     var kept = age && age.value ? age.options[age.selectedIndex].getAttribute("data-a") : "";
+    {# Each band says how many rows choosing it would leave, so count before applying the chosen band (#634). #}
+    var bandCounts = bandButtons.map(function () { return 0; });
     rows.forEach(function (row) {
       {# The rows that give no language have no data-l (#457). #}
-      var others = (band === "" || row.band === band) &&
-        (language.value === "" || row.language === (language.value === noLanguage ? "" : language.value)) &&
+      var matches = (language.value === "" || row.language === (language.value === noLanguage ? "" : language.value)) &&
         (!kept || (row.age !== "" && kept.indexOf(row.age) >= 0)) &&
         words.every(function (word) { return row.text.indexOf(word) >= 0; });
-      var fits = others && (kind === "" || row.fresh);
+      var wanted = kind === "" || row.fresh;
+      if (matches && wanted && bandButtonsByNumber.length) {
+        bandCounts[0]++;
+        bandCounts[Number(row.band) + 1]++;
+      }
+      var others = matches && (band === "" || row.band === band);
+      var fits = others && wanted;
       row.element.hidden = !fits;
       if (fits) count++;
       if (others) { all++; if (row.fresh) fresh++; }
@@ -139,6 +150,15 @@
     var countNew = document.getElementById("count-new");
     var unfiltered = !kind && band === "" && !language.value && !kept && !words.length;
     var tailPending = !tailLoaded && !!tailPromise;
+    bandToggle.textContent = selectedBand().textContent + (band === "" ? "" : " stars");
+    bandClear.hidden = band === "";
+    if (tailLoaded) {
+      bandTotal.textContent = repositories(bandCounts[0]);
+      bandButtons.forEach(function (button, i) {
+        button.setAttribute("data-count", bandCounts[i]);
+        button.setAttribute("aria-description", repositories(bandCounts[i]));
+      });
+    }
     if (!tailLoaded && unfiltered) {
       if (countAll) countAll.textContent = totalRows;
       if (countNew) countNew.textContent = initialNew;
@@ -317,7 +337,46 @@
     });
   }
   group(kindButtons, "data-kind", function (value) { kind = value; });
-  group(bandButtons, "data-band", function (value) { band = value; });
+  function repositories(n) { return n + (n === 1 ? " repository" : " repositories"); }
+  function selectedBand() { return band === "" ? bandButtons[0] : bandButtonsByNumber[band]; }
+  {# Keep the count out of the button's name. The description gives the same count that the grid draws (#634). #}
+  bandButtons.forEach(function (button) { button.setAttribute("aria-label", button.textContent); });
+  function showBands(open) {
+    bandPanel.hidden = !open;
+    bandToggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      ensureMore();
+      selectedBand().focus();
+    }
+  }
+  function leaveBands() {
+    showBands(false);
+    bandToggle.focus({ preventScroll: true });
+  }
+  bandToggle.addEventListener("click", function () { showBands(bandPanel.hidden); });
+  bandClear.addEventListener("click", function () { bandButtons[0].click(); });
+  group(bandButtons, "data-band", function (value) { band = value; leaveBands(); });
+  function outsideBands(event) {
+    if (!bandPanel.hidden && !bands.contains(event.target)) showBands(false);
+  }
+  document.addEventListener("pointerdown", outsideBands);
+  document.addEventListener("focusin", outsideBands);
+  bands.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !bandPanel.hidden) {
+      event.preventDefault();
+      leaveBands();
+    } else if (event.key === "ArrowDown" && event.target === bandToggle) {
+      event.preventDefault();
+      showBands(true);
+    } else if (bandPanel.contains(event.target) && event.key.startsWith("Arrow")) {
+      event.preventDefault();
+      var visible = bandButtons.filter(function (button) { return !button.hidden; });
+      var columns = visible.filter(function (button) { return button.offsetTop === visible[0].offsetTop; }).length;
+      var step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+      var next = visible.indexOf(event.target) + step;
+      if (visible[next]) visible[next].focus();
+    }
+  });
   {# A search starts a new entry in the history, and its typing then refines that entry. #}
   [q, bar].forEach(function (box) {
     if (box) box.addEventListener("input", function () { say(box.value); var started = !new URLSearchParams(location.search).get("q"); ensureMore(); apply(); write(started); });
@@ -355,6 +414,7 @@
   });
   sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
   window.addEventListener("popstate", function () {
+    if (!bandPanel.hidden) leaveBands();
     read();
     if (!tailLoaded && needsTail()) {
       pendingOpenScroll = false;
@@ -484,6 +544,7 @@
         tailPromise = null;
         table.removeAttribute("aria-busy");
         if (moreNote) moreNote.classList.add("more-failed");
+        bandTotal.textContent = "Counts unavailable";
         apply();
         armMore();
       });

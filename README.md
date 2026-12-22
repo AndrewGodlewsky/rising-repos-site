@@ -257,13 +257,13 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
-  `--noindex`, on `site-data/`, with #602, the root
-  is 204,796 bytes, the heaviest board day 211,765 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #634, the root
+  is 209,835 bytes, the heaviest board day 216,804 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
   Baseline 143,964, Languages 66,583, Search 220,696, How it works 73,714,
-  For agents 56,594, the README card builder 58,829, the heaviest month's
+  For agents 58,017, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 59,521 bytes,
+  (#320), and the not-found page 50,474. The root's script is 62,317 bytes,
   and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -271,10 +271,9 @@ What every page holds to, each checked by a test in `tests/`:
   hold. The heaviest page is 477,332 bytes, 72,668 under the limit. The size
   test gives each of those rows a summary too, whose headline is the longest
   the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without them, so its root, 237,919
-  bytes, reads about 39,000 less than the test's, 276,662: the summaries add
-  19,741 bytes to the page, and the test also counts the 19,002 bytes of the
-  icons and manifest the page makes the browser fetch. Those rows are
+  350. `sitework weigh` builds the board without those summaries. The test
+  also counts the icons and manifest the page makes the browser fetch. The
+  heaviest page in both is the continuation page. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -309,9 +308,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 21 December
-  2026, with #602, it came to 66,146 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 88,854 under the budget, and the real root
-  came to 66,768 bytes.
+  2026, with #634, it came to 67,122 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,878 under the budget, and the real root
+  came to 67,681 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -626,16 +625,25 @@ local search as Today when the root shows the current UTC day and This board oth
 opens Search with the same words, leaving the filters and sort order on
 the board for Back (#532). In the order by most often, each row says after its name the
 count it is sorted by, "on 8 of 14 boards": the build writes both numbers,
-and the script only places them (#186). A band the board holds back has no
-row, so its button is
-hidden. A file from before `star_bands` gives no bands, and its board no band
-filter: the contract has the site keep no limits of its own. On a phone the
-band buttons are a grid as wide as the toolbar, under All and New and the
-switch between the list and the cards: three
-columns, so that six buttons lie in two lines of three of one width, or two
-when two or four bands are held back, so that no button lies alone on a line,
-as "30k+" did (#32). From 768 px up they are one row, each as wide as its
-label. The language and order menus are sized by the layout, and not by their
+and the script only places them (#186).
+
+"All stars" opens a grid over the board (#634). On a phone the button and
+the grid take the width of the search box, below All and New and the layout
+switch. From 768 px up the button takes 144 px beside All and New and the
+grid opens to 308 px. Six choices lie in two lines of three. When two or
+four remain, two columns keep the last choice beside another (#32, #116).
+A band held back has no button in sight. A board from before `star_bands`
+offers no star filter, since the site keeps no limits of its own.
+
+Once all rows have arrived, each choice shows how many repositories it
+would leave with the other filters and the search as they stand. The
+pressed choice has the accent's tint and an edge in the accent. The arrow
+keys move between choices. Choosing one or pressing Escape closes the grid
+and returns the keyboard to the button. Moving outside the filter closes
+the grid too. The button names the chosen band, with a separate × that
+clears that band alone.
+
+The language and order menus are sized by the layout, and not by their
 options, so that a board that lists a long language lies as any other does
 (#185). On a phone they are one row of two equal halves, as wide as the search
 box over them. From 768 px up the language menu is 150 px wide, and the order

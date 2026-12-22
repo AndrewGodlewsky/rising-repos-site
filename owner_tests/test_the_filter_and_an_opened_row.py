@@ -35,6 +35,11 @@ def new_button(page: Page) -> Locator:
     return page.get_by_role("button", name=re.compile(r"^New\b"))
 
 
+def star_filter(page: Page) -> Locator:
+    """The button names the chosen band once a reader has picked one (#634)."""
+    return page.get_by_role("button", name=re.compile(r" stars$"), expanded=False)
+
+
 def band_buttons(page: Page) -> dict[str, tuple[int, float]]:
     """The star bands the board offers, each button's words with the fewest stars of its band and the count its band
     stops below: "1k–3k" as 1,000 and 3,000, and "30k+" as 30,000 and no end. The button for every band is not one."""
@@ -43,10 +48,14 @@ def band_buttons(page: Page) -> dict[str, tuple[int, float]]:
         return int(words.rstrip("k").replace(",", "")) * (1000 if words.endswith("k") else 1)
 
     bands = {}
+    if not star_filter(page).count():
+        return bands
+    star_filter(page).click()
     for words in page.get_by_role("group", name="Star band").get_by_role("button").all_inner_texts():
         limits = re.fullmatch(r"([\d,]+k?)(?:–([\d,]+k?)|\+)", words.strip())
         if limits:
             bands[words.strip()] = (stars(limits[1]), stars(limits[2]) if limits[2] else float("inf"))
+    page.keyboard.press("Escape")
     return bands
 
 
@@ -98,6 +107,7 @@ class TheFilterAndAnOpenedRow(Scenario):
         for words, (least, below) in bands.items():
             with self.subTest(words):
                 within = [name for name, count in stars.items() if least <= count < below]
+                star_filter(page).click()
                 page.get_by_role("group", name="Star band").get_by_role("button", name=words, exact=True).click()
                 expect(rows(page)).to_have_count(len(within))
                 self.assertEqual(names(page), within)
@@ -213,6 +223,7 @@ class TheFilterAndAnOpenedRow(Scenario):
             filtered["the new rows"] = (in_the_bar(page), names(page))
         page = self.board_page()
         for words in band_buttons(page):
+            star_filter(page).click()
             page.get_by_role("group", name="Star band").get_by_role("button", name=words, exact=True).click()
             filtered["a star band"] = (in_the_bar(page), names(page))
             if names(page):
