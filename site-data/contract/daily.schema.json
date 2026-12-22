@@ -9,7 +9,8 @@
     "daily_job_started_at",
     "formula_version",
     "state", "holds", "missed_stars", "unranked",
-    "star_bands"
+    "star_bands",
+    "climbing", "launches"
   ],
   "allOf": [
     {
@@ -378,6 +379,150 @@
             "description": "How many people have committed to the repository's default branch over all its history, as GitHub counted them when RisingRepos read the row's activity during the board day's daily job: the commit authors GitHub links to an account, and those it links to none, as GitHub's list of the repository's contributors gives them with its anonymous contributors. A fork counts the authors of the repository it was forked from as well. Null when GitHub did not count them, for a history it said was too large to count, an empty repository, or a repository gone, deleted or made private, or blocked between the read of its activity and its count; when RisingRepos has no reading of the repository for the board day, as `activity` is, and when the board day was read before RisingRepos read the count. Never 0 in place of a count GitHub did not give. A fact shown beside the score: it changes no score and no rank.",
             "type": ["integer", "null"],
             "minimum": 0
+          }
+        }
+      }
+    },
+    "climbing": {
+      "description": "The board day's Climbing steadily section, in its order: established repositories gaining many stars day after day, which the ranking of `rows` does not list, since its measure of rising holds a repository to its own pace. RisingRepos lists a repository here when it was created at least 90 calendar days before the board day, held at least 10,000 stars two days before it, `gained` at least 1,000 stars over the two days that end on the board day and at least 0.5% of `start_stars`, gained on each of the two days at least a fifth of its net gain over the two days (`stars` less `start_stars`), and gained at least 10 forks over them; and not when it is one of `rows`, when it was in this section on any of the 7 board days before, or, on the section's first 7 board days, would have been listed on one of the 7 days before it began, or when it is in a band `holds` names or is one the site does not list, as for `rows`. It is empty on a board day before the go-live day (`boards.SECTIONS_FROM`), and on one when no repository was listed. The RisingRepos repository's scoring and boards modules, src/risingrepos/scoring.py and boards.py, give the rule in use.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "github_id", "full_name", "description", "language", "created_at", "stars", "star_history", "start_stars", "gained", "new_forks", "pace_for_size"],
+        "properties": {
+          "rank": {
+            "description": "The item's place in the section: 1 for the first, and one more for each item after it.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "github_id": {
+            "description": "GitHub's numeric id for the repository. It stays the same when the repository is renamed or moves to another owner.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "full_name": {
+            "description": "Untrusted: the owner chose it. The repository's owner and name, as owner/name, on the board day. The site links it to https://github.com/<full_name>. It holds only letters, digits, '-', '_', '.', and the one '/', so that address stays on GitHub.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$"
+          },
+          "description": {
+            "description": "Untrusted: the owner wrote it, and it can hold markup or an address. At most 350 characters: a longer one is cut to its first 349 and ends with '…'. Null when the repository has none, and never an empty string.",
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 350
+          },
+          "language": {
+            "description": "Untrusted: GitHub detects it from the owner's files, and the owner can override it. GitHub's name for the repository's main language. Null when GitHub names none, and never an empty string.",
+            "type": ["string", "null"],
+            "minLength": 1
+          },
+          "created_at": {
+            "description": "When the repository was created, in UTC, as YYYY-MM-DDTHH:MM:SSZ, as GitHub gave it on the board day. Never null: the section's rule needs it.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "stars": {
+            "description": "The repository's star count on the board day.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "star_history": {
+            "description": "The repository's star count on each of the 31 snapshot days from 30 days before the board day to the board day, oldest first, so that the last is `stars`, as a row's `star_history` gives them: from its snapshot that day, or from its count that day as a young repository below the star floor, and null, never 0 or another day's count, when RisingRepos holds neither. Matched to the repository by `github_id`.",
+            "type": "array",
+            "minItems": 31,
+            "maxItems": 31,
+            "items": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            }
+          },
+          "start_stars": {
+            "description": "The repository's star count two days before the board day, the first of the three readings it was listed from.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "gained": {
+            "description": "The stars the repository gained over the two days that end on the board day: `stars` less the greater of `start_stars` and the highest count it held on any snapshot in the 14 days before those two days, so that stars that come back after a loss, or a count it held before, are not gained again.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "new_forks": {
+            "description": "The forks the repository gained over the same two days: its fork total on the board day less its total two days before.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "pace_for_size": {
+            "description": "The number the section is ordered by, highest first, and items with the same one by `github_id`: `gained` over the two days, a pace in stars a day, divided by `start_stars` to the power 0.75, as a row's `pace_for_size` is measured.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "launches": {
+      "description": "The board day's Just launched section, in its order, most `stars` first and items with the same stars by `github_id`: repositories already popular soon after they were created, before the ranking of `rows` can rank them. RisingRepos lists a repository here when its reading on the board day was fetched at most 48 hours after it was created, with at least 500 stars and 10 forks; and not when it is one of `rows`, when it was one of `rows` or in this section on any earlier board day, so that a launch is listed once, or when it is in a band `holds` names or is one the site does not list, as for `rows`. It is empty on a board day before the go-live day (`boards.SECTIONS_FROM`), and on one when no repository was listed. The RisingRepos repository's scoring and boards modules, src/risingrepos/scoring.py and boards.py, give the rule in use.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "github_id", "full_name", "description", "language", "created_at", "stars", "star_history", "forks", "fetched_at"],
+        "properties": {
+          "rank": {
+            "description": "The item's place in the section: 1 for the first, and one more for each item after it.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "github_id": {
+            "description": "GitHub's numeric id for the repository. It stays the same when the repository is renamed or moves to another owner.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "full_name": {
+            "description": "Untrusted: the owner chose it. The repository's owner and name, as owner/name, on the board day. The site links it to https://github.com/<full_name>. It holds only letters, digits, '-', '_', '.', and the one '/', so that address stays on GitHub.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$"
+          },
+          "description": {
+            "description": "Untrusted: the owner wrote it, and it can hold markup or an address. At most 350 characters: a longer one is cut to its first 349 and ends with '…'. Null when the repository has none, and never an empty string.",
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 350
+          },
+          "language": {
+            "description": "Untrusted: GitHub detects it from the owner's files, and the owner can override it. GitHub's name for the repository's main language. Null when GitHub names none, and never an empty string.",
+            "type": ["string", "null"],
+            "minLength": 1
+          },
+          "created_at": {
+            "description": "When the repository was created, in UTC, as YYYY-MM-DDTHH:MM:SSZ, as GitHub gave it on the board day. Never null: the section's rule needs it.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "stars": {
+            "description": "The repository's star count on the board day.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "star_history": {
+            "description": "The repository's star count on each of the 31 snapshot days from 30 days before the board day to the board day, oldest first, so that the last is `stars`, as a row's `star_history` gives them: from its snapshot that day, or from its count that day as a young repository below the star floor, and null, never 0 or another day's count, when RisingRepos holds neither. Matched to the repository by `github_id`.",
+            "type": "array",
+            "minItems": 31,
+            "maxItems": 31,
+            "items": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            }
+          },
+          "forks": {
+            "description": "The repository's fork total on the board day.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "fetched_at": {
+            "description": "When GitHub answered with the board day's reading of the repository, the one it was listed from, in UTC, as YYYY-MM-DDTHH:MM:SSZ. It is no earlier than `created_at`, and with it gives how old the repository was when it was read.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
           }
         }
       }
