@@ -437,10 +437,16 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_external_links_are_only_board_repositories_and_the_fixed_agent_examples(self):
         """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
-        A month's page links each repository it lists, and each was on one of that month's boards (#320). No other
-        page has one, so no value an owner wrote is made a link."""
+        A board links the repositories of its two sections beside the board as well, Climbing steadily and then Just
+        launched, each in its file's order, before its rows, as the template writes them (#619). The first board day
+        whose file listed any failed the build until they were counted here (AndrewGodlewsky/RisingRepos#514). A
+        month's page links each repository it lists, and each was on one of that month's boards (#320). No other page
+        has one, so no value an owner wrote is made a link."""
         lists = {
-            **{path: board["rows"][:INITIAL_ROWS] for path, board in self.shows.items()},
+            **{
+                path: board.get("climbing", []) + board.get("launches", []) + board["rows"][:INITIAL_ROWS]
+                for path, board in self.shows.items()
+            },
             **{path: board["rows"][INITIAL_ROWS:] for path, board in self.more_shows.items()},
             BASELINE: self.boards[0]["rows"],
         }
