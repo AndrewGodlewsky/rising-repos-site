@@ -1,8 +1,10 @@
 """The map beside Search counts repositories across board days and follows one choice at a time (#600)."""
 
+import json
+from itertools import batched, combinations
 from urllib.parse import parse_qs, urlsplit
 
-from helpers import BuildTest, read_json, write_json
+from helpers import BuildTest, read_json, window, write_json
 from playwright.sync_api import expect
 
 from sitebuild import FOR_AGENTS, SEARCH
@@ -10,6 +12,32 @@ from sitework.layout import chrome, served
 
 
 class StartingSubjects(BuildTest):
+    def test_each_window_offers_at_most_twelve_pairs_from_different_subjects_on_the_same_repository(self):
+        # Fifteen pairs first appear on the seventh board with rows, eight calendar days back (#605).
+        rows = read_json(self.board_file())["rows"]
+        groups = read_json(self.data / "summaries/taxonomy.json")["groups"]
+        distinct = list({group["domain"]: group["id"] for group in groups}.values())[:15]
+        triples = list(batched(distinct, 3, strict=True))
+        path = self.data / "summaries/months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"] = [
+            {**shard["summaries"][0], "github_id": 100 + index, "groups": triple}
+            for index, triple in enumerate(triples)
+        ]
+        write_json(path, shard)
+        older = [{**row, "github_id": 100 + index} for index, row in enumerate(rows)]
+        empty = read_json(self.board_file("2026-11-08"))
+        self.write_window(window("2026-11-09", 8), lambda place, day: older if place == 7 else rows)
+        self.write_board(empty)
+        search = self.build_pages("--no-share-images")[SEARCH]
+        (pairs,) = [json.loads(b.attrs["data-pairs"]) for b in search.all("button") if "data-pairs" in b.attrs]
+        possible = {frozenset(pair) for triple in triples for pair in combinations(triple, 2)}
+        for since in ("7", "30", "90", ""):
+            choices = [frozenset(pair) for pair in pairs[since]]
+            self.assertEqual(len(choices), 12)
+            self.assertEqual(len(set(choices)), 12)
+            self.assertLessEqual(set(choices), possible)
+
     def test_both_agent_guides_explain_how_to_count_alternative_filters(self):
         guide = self.build_pages("--no-share-images")[FOR_AGENTS].one("article").text()
         for text in (guide, (self.out / "llms.txt").read_text(encoding="utf-8")):
@@ -54,6 +82,101 @@ class StartingSubjects(BuildTest):
             self.assertIn("/api/related/{github_id}", text)
             self.assertIn("up to ten", text)
             self.assertIn("shared_topics", text)
+
+
+class SurpriseOnSearch(BuildTest):
+    @classmethod
+    def setUpClass(cls):
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        newest = read_json(shared.board_file())
+        # The one pair belongs to Spoon-Knife on the eighth board with rows. Two Git Tools topics
+        # on another repository are never a pair, even alongside a separate subject (#605).
+        spoon = newest["rows"].pop(2)
+        shared.write_board(newest)
+        path = shared.data / "summaries/months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][2]["groups"] = ["git-tools/git-tuis", "git-tools/git-hooks"]
+        write_json(path, shard)
+        shared.build_pages("--no-share-images")
+        cls.none = cls.enterClassContext(served(shared.out))
+        shared.write_window(window("2026-11-09", 8), lambda place, day: [spoon] if place == 7 else newest["rows"])
+        shared.out = shared.out.with_name("with-pair")
+        shared.build_pages("--no-share-images")
+        cls.site = cls.enterClassContext(served(shared.out))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def open(self, site, query):
+        self.asked = []
+
+        def answer(route):
+            params = parse_qs(urlsplit(route.request.url).query)
+            self.asked.append(params)
+            name = "example/start" if "q" in params else "octocat/Spoon-Knife"
+            route.fulfill(json={"results": [{"repository": name}], "page_size": 20, "total": 1})
+
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/discover*", answer)
+        page.goto(f"{site}/search/{query}")
+        expect(page.locator(".search-name")).to_have_text("example/start")
+        self.asked.clear()
+        self.surprise = page.get_by_role("button", name="Surprise me", exact=True)
+        self.assertTrue(self.surprise.is_visible())
+        return page
+
+    def test_one_pair_keeps_only_the_window_explains_both_topics_and_can_be_shared_and_undone(self):
+        page = self.open(self.site, "?q=git&lang=Rust&since=30&best=10&order=stars&topic=api-tools")
+        start = page.url
+        expect(self.surprise).to_have_accessible_description(
+            "Find two topics from different subjects. Keep the board window and reset everything else."
+        )
+        self.surprise.press("Enter")
+        expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
+        address = page.url
+        ids = ["education/coding-tutorials", "git-tools/git-tuis"]
+        paths = ["Education > Coding Tutorials", "Git Tools > Git TUIs"]
+        self.assertEqual(parse_qs(urlsplit(address).query), {"since": ["30"], "topic": ids})
+        request = {"since": ["30"], "topic": paths, "graph": ["topics"], "scope": ["rising"]}
+        self.assertEqual(self.asked, [{**request, "format": ["json"], "facets": ["1"]}])
+        expect(page.locator("#trail-chosen")).to_have_text("Each match has both topics. " + " · ".join(paths))
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(page).to_have_url(start)
+        expect(page.locator("#archive-best")).to_have_value("10")
+        expect(self.surprise).to_be_focused()
+        page.goto(address)
+        expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
+        expect(page.locator("#trail-chosen")).to_have_text("Each match has both topics. " + " · ".join(paths))
+        self.assertEqual(self.asked[-1], self.asked[0])
+
+    def test_a_window_without_a_pair_offers_any_board_day_without_seeking_a_match_until_asked(self):
+        page = self.open(self.site, "?q=git&since=7")
+        start = page.url
+        self.surprise.click()
+        expect(page.get_by_text("No pair in this board window.", exact=True)).to_be_visible()
+        expect(page).to_have_url(start)
+        expect(page.locator(".search-name")).to_have_text("example/start")
+        self.assertEqual(self.asked, [])
+        page.get_by_role("button", name="Try any board day").click()
+        expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
+        self.assertEqual(len(self.asked), 1)
+        self.assertNotIn("since", self.asked[0])
+        page.go_back()
+        expect(page).to_have_url(start)
+        expect(page.locator("#archive-since")).to_have_value("7")
+
+    def test_no_pair_on_any_board_leaves_the_search_in_place_and_says_why(self):
+        page = self.open(self.none, "?q=git")
+        start = page.url
+        self.surprise.press("Enter")
+        expect(page.get_by_text("No pair on any board day. Try a search instead.", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="Try any board day")).to_be_hidden()
+        expect(page).to_have_url(start)
+        expect(page.locator(".search-name")).to_have_text("example/start")
+        expect(page.get_by_role("searchbox")).to_have_value("git")
+        self.assertEqual(self.asked, [])
 
 
 class TrailPage(BuildTest):

@@ -700,3 +700,9 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It reads the chosen task and the words before and after Back, whatever
     the search finds (#604).
+
+69. On a phone the keyboard can ask for a surprise and return to the start.
+    [`test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start`](test_the_topic_map.py)
+
+    A pair opens a search that Back undoes. With no pair, as on the
+    made-up boards, the reader stays at the start and hears why (#605).

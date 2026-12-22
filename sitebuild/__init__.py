@@ -557,6 +557,7 @@ def _pages(
             "archive_size": len(history.first),
             "subjects": repo_list.starting_subjects(history.first, summaries),
             "topic_ids": repo_list.topic_ids(history.first, summaries, group_paths),
+            "topic_pairs": repo_list.topic_pairs(history.by_id, summaries, group_paths),
             "archive_bands": list(dict.fromkeys(band.label for board in boards for band in bands_of(board))),
             "licences": {
                 code: licence_label(code)

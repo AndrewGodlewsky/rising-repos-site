@@ -93,6 +93,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var hint = document.getElementById("trail-hint");
   var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
+  var surprise = document.getElementById("trail-surprise");
+  var since = document.getElementById("archive-since");
+  var noPair = document.getElementById("surprise-note");
+  var anyDay = document.getElementById("surprise-any");
   var back = document.getElementById("trail-back");
   var forward = document.getElementById("trail-forward");
   var reset = document.getElementById("trail-reset");
@@ -345,6 +349,42 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   document.getElementById("trail-clear").addEventListener("click", function () {
     run(1, true, undefined, []);
+  });
+
+  {# Pick locally before changing the form. An empty window leaves even an unsent search alone, and only
+     a second, explicit choice widens the window (#605). #}
+  function surpriseMe(windowSize) {
+    var pairs = JSON.parse(surprise.dataset.pairs);
+    var candidates = pairs[windowSize];
+    if (!candidates.length) {
+      anyDay.hidden = !pairs[""].length;
+      noPair.textContent = anyDay.hidden
+        ? "No pair on any board day. Try a search instead." : "No pair in this board window.";
+      return;
+    }
+    indexTopics();
+    if (candidates.length > 1 && topics.length === 2) {
+      candidates = candidates.filter(function (pair) {
+        return pair.some(function (id) { return !topics.includes(paths.get(id)); });
+      });
+    }
+    var pair = candidates[Math.floor(Math.random() * candidates.length)];
+    form.reset();
+    since.value = windowSize;
+    order.selectedIndex = 0;
+    run(1, true, undefined, pair.map(function (id) { return paths.get(id); }));
+  }
+
+  function clearSurpriseNote() {
+    noPair.textContent = "";
+    anyDay.hidden = true;
+  }
+
+  since.addEventListener("change", clearSurpriseNote);
+  surprise.addEventListener("click", function () { surpriseMe(since.value); });
+  anyDay.addEventListener("click", function () {
+    surprise.focus({ preventScroll: true });
+    surpriseMe("");
   });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -606,6 +646,7 @@ document.addEventListener("DOMContentLoaded", function () {
      the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
   function run(page, updateUrl, pressed, selection) {
     dismiss();
+    clearSurpriseNote();
     var params = currentParams(page);
     if (selection) topics = selection;
     if (topics.length || params.has("q")) indexTopics();
@@ -636,7 +677,8 @@ document.addEventListener("DOMContentLoaded", function () {
     shown = location.search;
     drawTrail();
     chosen.parentElement.hidden = !topics.length;
-    chosen.textContent = topics.join(" · ");
+    var both = topics.length === 2 && topics.every(function (topic) { return topic.includes(" > "); });
+    chosen.textContent = (both ? "Each match has both topics. " : "") + topics.join(" · ");
     action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
     if (!guide.hidden) {

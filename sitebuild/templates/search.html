@@ -47,9 +47,7 @@
 <label class="sr" for="archive-since">Board window</label>
 <select id="archive-since">
 <option value="">Any board day</option>
-<option value="7">Last 7 board days</option>
-<option value="30">Last 30 board days</option>
-<option value="90">Last 90 board days</option>
+{% for window in topic_pairs if window %}<option value="{{ window }}">Last {{ window }} board days</option>{% endfor %}
 </select>
 </div>
 <button type="submit" class="search-go">Search</button>
@@ -101,8 +99,18 @@
 <button type="button" id="trail-narrow" aria-pressed="true" aria-description="Add a topic to this search.">Narrow</button>
 <button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping the filters.">Re-centre</button>
 </div>
+<button type="button" class="search-page" id="trail-surprise" aria-describedby="surprise-help" data-pairs='{{ topic_pairs|tojson }}'>Surprise me</button>
+</div>
+<p class="trail-note js-only" id="surprise-help">Find two topics from different subjects. Keep the board window and reset everything else.</p>
+<div class="trail-note js-only" aria-live="polite">
+<span id="surprise-note"></span>
+<button type="button" id="surprise-any" class="search-page" hidden>Try any board day</button>
 </div>
 <p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
+<div class="trail-selection js-only" hidden>
+<p id="trail-chosen" aria-live="polite"></p>
+<button id="trail-clear" class="search-page" type="button">Clear topics</button>
+</div>
 <noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
 <div class="trail-field" id="trail-field">
 <svg class="js-only" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -114,10 +122,6 @@
 </ul>
 </div>
 <p class="trail-note js-only" id="trail-empty" hidden></p>
-<div class="trail-selection js-only" hidden>
-<p id="trail-chosen"></p>
-<button id="trail-clear" class="search-page" type="button">Clear topics</button>
-</div>
 </section>
 <section class="trail-results" aria-labelledby="matches">
 <div class="trail-heading">

@@ -31,6 +31,26 @@ class TheSearchTrail(Scenario):
         expect(box).to_have_value("tables")
 
 
+class SurpriseMe(Scenario):
+    def test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start(self):
+        """69. On a phone the keyboard can ask for a surprise and return to the start."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [], "total": 0, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/")
+        surprise = page.get_by_role("button", name="Surprise me", exact=True)
+        expect(surprise).to_be_visible()
+        surprise.press("Enter")
+        back = page.get_by_role("button", name="Back", exact=True)
+        if back.is_enabled():
+            expect(page.get_by_text("Each match has both topics.", exact=False)).to_be_visible()
+            back.press("Enter")
+        else:
+            expect(page.get_by_text("No pair on any board day.", exact=False)).to_be_visible()
+        expect(page).to_have_url(f"{self.site.address}/search/")
+        expect(surprise).to_be_focused()
+
+
 class RelatedOnSearch(Scenario):
     def test_on_a_phone_back_from_related_returns_the_keyboard_to_the_result(self):
         """66. On a phone Back from Related returns the keyboard to the result."""

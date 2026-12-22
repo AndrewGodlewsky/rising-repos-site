@@ -11,6 +11,8 @@ keeps the one it held.
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from itertools import combinations
+from random import Random
 
 from sitebuild.agent_copy import one_line
 from sitebuild.history import band_of, bands_of
@@ -86,6 +88,29 @@ def topic_ids(
             regular = " ".join(word.capitalize() for word in group.split("-"))
             groups.append(group if regular == label else (group, label))
     return subjects
+
+
+def topic_pairs(
+    days: Iterable[dict[int, dict]], summaries: dict[int, dict], paths: dict[str, str]
+) -> dict[str, list[tuple[str, str]]]:
+    """Give Surprise me up to twelve pairs per board window, each witnessed by a repository on a board (#605).
+
+    Count back through boards with rows, keeping the newest appearance of each pair. Take a repeatable sample
+    across each window so that the page stays small and two builds of the same boards agree.
+    """
+    ids = {path: key for key, path in paths.items()}
+    newest = {}
+    for day, rows in enumerate(filter(None, days), 1):
+        for github_id in rows:
+            groups = summaries.get(github_id, {}).get("groups", ())
+            for left, right in combinations(sorted(ids[path] for path in groups), 2):
+                if left.partition("/")[0] != right.partition("/")[0]:
+                    newest.setdefault((left, right), day)
+    pairs = {}
+    for window in (7, 30, 90, None):
+        eligible = [pair for pair, day in newest.items() if window is None or day <= window]
+        pairs[str(window or "")] = Random(605).sample(eligible, min(12, len(eligible)))
+    return pairs
 
 
 def on_boards(boards: list[dict]) -> dict[int, dict]:
