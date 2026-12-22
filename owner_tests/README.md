@@ -693,3 +693,10 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It starts from a shared search and stands in for the query service
     with an empty answer, so the reader can broaden that search (#603).
+
+68. On a phone the keyboard can choose a task and go back to the previous
+    search.
+    [`test_on_a_phone_the_keyboard_can_choose_a_task_and_go_back_to_the_previous_search`](test_the_topic_map.py)
+
+    It reads the chosen task and the words before and after Back, whatever
+    the search finds (#604).

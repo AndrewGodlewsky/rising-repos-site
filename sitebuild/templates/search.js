@@ -594,6 +594,7 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The address keeps ids and the discovery request takes paths. A fresh choice after going back cuts off
      the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
   function run(page, updateUrl, pressed, selection) {
+    dismiss();
     var params = currentParams(page);
     if (selection) topics = selection;
     if (topics.length || params.has("q")) indexTopics();
@@ -686,6 +687,102 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
+  {# A draft stays in the box. Offer tasks from the same links that work without scripts, the map's own
+     paths and a few names to hand. Only a committed choice reaches run and the trail (#604). #}
+  var suggestions = document.getElementById("suggestions");
+  var tasks = document.querySelectorAll("#task-examples a");
+  var recent = JSON.parse(document.getElementById("suggest-repos").content.textContent);
+  var active;
+
+  function dismiss() {
+    active = null;
+    q.removeAttribute("aria-activedescendant");
+    suggestions.hidden = true;
+    clear(suggestions);
+  }
+
+  function offer(kind, name, choose) {
+    var item = make("li");
+    item.id = "suggestion-" + suggestions.childElementCount;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", "false");
+    item.append(make("strong", "", kind), make("span", "", name));
+    item.addEventListener("click", choose);
+    suggestions.appendChild(item);
+  }
+
+  function suggest() {
+    dismiss();
+    var words = q.value.trim();
+    var match = words.toLowerCase();
+    if (words) offer("Text search", words, function () { form.requestSubmit(); });
+    for (let task of tasks) {
+      if (!task.textContent.toLowerCase().includes(match)) continue;
+      offer("Task", task.textContent, function () {
+        var params = new URL(task.href).searchParams;
+        q.value = params.get("q");
+        setFilters(params);
+        order.value = "";
+        run(1, true, undefined, []);
+      });
+    }
+    if (words) {
+      indexTopics();
+      var subjects = 0, groups = 0;
+      for (let [id, path] of paths) {
+        if (!path.toLowerCase().includes(match)) continue;
+        var group = id.includes("/");
+        if (group ? groups++ >= 3 : subjects++ >= 2) continue;
+        offer(group ? "Topic" : "Subject", path, function () {
+          q.value = "";
+          run(1, true, undefined, [path]);
+        });
+      }
+      var rows = relatedId ? neighbours : results;
+      var listed = Array.from(rows.querySelectorAll("a.search-name"), function (link) {
+        return link.pathname.slice(1);
+      });
+      var count = 0;
+      for (let name of new Set(listed.concat(recent))) {
+        if (!name.toLowerCase().includes(match)) continue;
+        offer("Repository", name, function () {
+          form.reset();
+          q.value = name;
+          order.value = "name";
+          run(1, true, undefined, []);
+        });
+        if (++count === 3) break;
+      }
+    }
+    suggestions.hidden = false;
+    suggestions.scrollTop = 0;
+  }
+
+  q.addEventListener("input", suggest);
+  q.addEventListener("click", suggest);
+  q.addEventListener("blur", dismiss);
+  suggestions.addEventListener("mousedown", function (event) { event.preventDefault(); });
+  q.addEventListener("keydown", function (event) {
+    if (event.isComposing) return;
+    if (event.key === "Escape" && !suggestions.hidden) {
+      event.preventDefault();
+      dismiss();
+    } else if (event.key === "Enter" && active) {
+      event.preventDefault();
+      active.click();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (suggestions.hidden) suggest();
+      if (active) active.setAttribute("aria-selected", "false");
+      active = event.key === "ArrowDown"
+        ? active?.nextElementSibling || suggestions.firstElementChild
+        : active?.previousElementSibling || suggestions.lastElementChild;
+      active.setAttribute("aria-selected", "true");
+      q.setAttribute("aria-activedescendant", active.id);
+      active.scrollIntoView({ block: "nearest" });
+    }
+  });
+
   order.addEventListener("change", function () { run(1, true); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -750,6 +847,7 @@ document.addEventListener("DOMContentLoaded", function () {
      jump and restore it on the return, without replacing the reader's draft or making another request (#601). #}
   document.querySelector(".foot .top").addEventListener("click", leave);
   window.addEventListener("popstate", function (event) {
+    dismiss();
     if (!event.state) {
       appendStep(null);
       save();

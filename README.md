@@ -1449,6 +1449,22 @@ Windows performance (#525). They use the ordinary body links and work
 without scripts. Both agent guides take the same searches from
 `agent_copy.TASK_SEARCHES`. Following a result opens its profile.
 
+Clicking the empty box or pressing Down in it offers those three tasks
+by name (#604). Typing adds a text search and looks for the words in
+the tasks, subjects, topics and repository names. The list offers up
+to two subjects, three topics and three repositories. A topic gives
+its full path. The repository names come from the results at hand and
+the newest board's first 50 rows. Suggestions need no request.
+
+The menu opens under the box, with each kind of choice in the second
+ink beside its name. Long names wrap. Up and Down move a ring through
+the choices while the keyboard stays in the box. Escape puts the menu
+away and keeps the words. Enter takes the ringed choice. With no choice
+it submits the form as Search does. A tap makes the same choice in one
+step. A task starts from its example, a subject or topic replaces the
+words and topics but keeps the filters, and a repository starts a search
+for its full name with name matches first.
+
 Once the script runs, a form over the results: a
 search box, a menu of every language any board has listed, a menu of board
 windows, and the Search button. The two menus look as a board's do, from the

@@ -72,9 +72,112 @@ class TrailPage(BuildTest):
             "file-conversion/csv-and-parquet",
         ]
         write_json(path, shard)
+        # The PDF task narrows its search to Python, which the example otherwise lacks (#604).
+        board = read_json(shared.board_file())
+        board["rows"][-1]["language"] = "Python"
+        shared.write_board(board)
         shared.build_pages("--no-share-images")
         cls.site = cls.enterClassContext(served(shared.out))
         cls.browser = cls.enterClassContext(chrome())
+
+
+class SearchSuggestions(TrailPage):
+    def open(self, width=1440, query=""):
+        page = self.browser.new_page(viewport={"width": width, "height": 820})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        self.asked = []
+
+        def answer(route):
+            self.asked.append(parse_qs(urlsplit(route.request.url).query))
+            rows = [{"repository": "example/git-tools"}, {"repository": "example/" + "x" * 100}]
+            route.fulfill(json={"results": rows, "total": 2, "page_size": 20})
+
+        page.route("**/api/**", answer)
+        page.goto(f"{self.site}/search/{query}")
+        self.box = page.get_by_role("searchbox")
+        self.menu = page.get_by_role("listbox", name="Suggestions")
+        if query:
+            expect(page.locator(".search-name")).to_have_count(2)
+        return page
+
+    def test_named_tasks_run_the_examples_in_one_step_and_back_returns_to_the_start(self):
+        page = self.open()
+        for task, query in (
+            ("self-hosted photo albums", "q=self-hosted+photo+album"),
+            ("PDF extraction in Python", "q=pdf+extraction&lang=Python"),
+            ("improving Windows performance", "q=improving+Windows+performance"),
+        ):
+            self.box.click()
+            self.assertTrue(self.menu.is_visible())
+            self.menu.get_by_role("option", name="Task " + task, exact=True).click()
+            expect(page).to_have_url(f"{self.site}/search/?{query}")
+            expect(page.locator(".search-name")).to_have_count(2)
+            self.assertEqual(len(self.asked), 1)
+            self.asked.clear()
+            page.go_back()
+            expect(page).to_have_url(f"{self.site}/search/")
+            expect(self.box).to_have_value("")
+            expect(self.menu).to_be_hidden()
+
+    def test_shared_words_distinguish_text_a_subject_a_topic_and_a_repository_and_run_each_choice(self):
+        page = self.open(query="?q=tools")
+        for choice, query in (
+            ("Text search git", {"q": ["git"]}),
+            ("Subject Git Tools", {"topic": ["Git Tools"]}),
+            ("Topic Git Tools > Git Hooks", {"topic": ["Git Tools > Git Hooks"]}),
+            ("Repository example/git-tools", {"q": ["example/git-tools"], "order": ["name"]}),
+        ):
+            self.box.fill("git")
+            option = self.menu.get_by_role("option", name=choice, exact=True)
+            self.assertTrue(option.is_visible(), choice)
+            with page.expect_request("**/api/discover*") as sent:
+                option.click()
+            params = parse_qs(urlsplit(sent.value.url).query)
+            self.assertEqual({k: v for k, v in params.items() if k in ("q", "order", "topic")}, query)
+            page.go_back()
+            expect(page).to_have_url(f"{self.site}/search/?q=tools")
+            expect(self.box).to_have_value("tools")
+        self.box.fill("spoon")
+        expect(self.menu.get_by_role("option", name="Repository octocat/Spoon-Knife")).to_be_visible()
+
+    def test_typing_hover_arrows_and_escape_keep_the_draft_local_and_enter_can_still_submit_it(self):
+        page = self.open()
+        snapshot = "[history.length, history.state, {...localStorage}, {...sessionStorage}]"
+        before = page.evaluate(snapshot)
+        self.box.press_sequentially("pdf")
+        self.assertTrue(self.menu.is_visible())
+        self.menu.get_by_role("option", name="Task PDF extraction in Python").hover()
+        for key, text in (
+            ("ArrowDown", "Text search pdf"),
+            ("ArrowDown", "Task PDF extraction in Python"),
+            ("ArrowUp", "Text search pdf"),
+        ):
+            self.box.press(key)
+            chosen = self.menu.get_by_role("option", selected=True)
+            expect(chosen).to_have_accessible_name(text)
+            expect(self.box).to_have_attribute("aria-activedescendant", chosen.get_attribute("id"))
+            expect(self.box).to_be_focused()
+        self.box.press("Escape")
+        expect(self.menu).to_be_hidden()
+        expect(self.box).to_have_value("pdf")
+        self.assertIsNone(self.box.get_attribute("aria-activedescendant"))
+        self.assertEqual(self.asked, [])
+        self.assertEqual(page.evaluate(snapshot), before)
+        self.box.press("Enter")
+        expect(page).to_have_url(f"{self.site}/search/?q=pdf")
+        expect(page.locator(".search-name")).to_have_count(2)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_a_long_name_and_markup_stay_plain_text_and_fit_the_menu_on_a_phone(self):
+        page = self.open(390, "?q=tools")
+        for words, label in (("xxx", "Repository example/" + "x" * 100), ("<b>git</b>", "Text search <b>git</b>")):
+            self.box.fill(words)
+            option = self.menu.get_by_role("option", name=label, exact=True)
+            self.assertTrue(option.is_visible(), label)
+            self.assertEqual(option.locator("b").count(), 0)
+            self.assertTrue(option.evaluate("el => el.scrollWidth <= el.clientWidth"))
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
 
 class CountedFilters(TrailPage):
