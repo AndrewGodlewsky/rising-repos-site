@@ -32,12 +32,31 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% if filtering %}
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
-{# On a phone the band buttons wrapped as words do, and the last fell alone onto a line of its own (#32). So the group
-   is a grid as wide as the toolbar: three columns, which lay six buttons in two lines of three of one width, or two
-   when two or four of the five bands are held back, and so hidden, which leaves an even count. From 768 px up it is
-   one row again. #}
-#bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; }
-#bands:has(> [hidden] ~ [hidden]):not(:has(> [hidden] ~ [hidden] ~ [hidden])), #bands:has(> [hidden] ~ [hidden] ~ [hidden] ~ [hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+{# The star bands open over the board so that the filter and the rows stay in place (#634). #}
+#bands { position: relative; flex: 1 1 100%; flex-wrap: nowrap; gap: 0; }
+#band-toggle { position: relative; flex: 1; min-width: 0; padding: 0 20px 0 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+#band-toggle::after { content: ""; position: absolute; top: 11px; right: 8px; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+#band-toggle[aria-expanded=true]::after { top: 14px; transform: rotate(225deg); }
+#band-clear { flex: none; width: 30px; padding: 0; font-size: 18px; }
+#bands:has(#band-clear:not([hidden])) > button { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
+#band-toggle:has(+ #band-clear:not([hidden])) { border-radius: 8px 0 0 8px; }
+#band-clear:not([hidden]) { border-radius: 0 8px 8px 0; }
+#bands > button:hover { background: var(--raised); }
+#band-panel { position: absolute; z-index: 2; top: calc(100% + 6px); left: -1px; width: calc(100% + 2px); padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+#band-panel p { display: flex; justify-content: space-between; margin-bottom: 8px; font: 500 13px/1.4 var(--sans); }
+#band-total { color: var(--text-3); font-weight: 400; }
+{# Two columns keep the last button beside another when only two or four are offered (#32, #116). #}
+#band-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#band-grid:has(> [hidden] ~ [hidden]):not(:has(> [hidden] ~ [hidden] ~ [hidden])), #band-grid:has(> [hidden] ~ [hidden] ~ [hidden] ~ [hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#band-grid button { height: 56px; padding: 0 4px; border: 1px solid var(--line); }
+#band-grid button[aria-pressed=false] { background: var(--bg); color: var(--text); }
+#band-grid button[aria-pressed=false]:hover { background: var(--raised); }
+#band-grid button[aria-pressed=true] { border-color: var(--accent); }
+#band-grid button::after { content: attr(data-count) / ""; display: block; margin-top: 4px; font: 400 12px/1.2 var(--mono); }
+#band-grid button[aria-pressed=false]::after { color: var(--text-3); }
+@media (forced-colors: active) {
+  #band-grid button[aria-pressed=true] { border: 3px solid Highlight; }
+}
 {# A menu is as wide as its longest option unless it is given a width, and the language menu's options are the board's
    languages, so the filter lay differently on a day that listed a long one (#185). So the layout sizes the two menus.
    Below 768 px each takes half the row less half the gap, so the two fill it in equal halves, as wide as the search box

@@ -1,10 +1,8 @@
-"""How the star-band filter lies on a phone, and from 768 px up (#32).
+"""How the star bands fit in the filter and its open grid (#32, #634).
 
 The band buttons wrapped as a row of words does, so on a phone 375 to 414 px wide the sixth, "30k+", fell alone onto
-a line of its own, and on a board that holds a band back the fifth did so at 320 px. Now a phone lays the group out as
-a grid as wide as the toolbar, of three columns, so that six buttons lie in two lines of three of one width, and of two
-columns when two or four buttons show, so that no button is left alone on a line whatever bands the board holds back.
-From 768 px up the group is the single row it was, each button as wide as its own label.
+a line of its own, and on a board that holds a band back the fifth did so at 320 px. The grid keeps each button
+beside another, even when the board holds bands back. Closed, the filter takes one field's space.
 
 Where a button lies is something only a browser can say, so these open the root in the Chrome the machine already
 has, through Playwright, as `tests/test_day_bar.py` does, with the browser's clock at the board's publish time so
@@ -56,21 +54,17 @@ width its label asks for, which is its words' width and its padding."""
 GROUP = """group => {
   const box = group.getBoundingClientRect();
   const style = getComputedStyle(group);
-  const shown = [...group.querySelectorAll('button')].filter(button => button.checkVisibility());
+  const field = document.getElementById('bands').getBoundingClientRect();
   const sides = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'];
   const kinds = document.getElementById('kinds').getBoundingClientRect();
   return {
-    width: box.width,
+    width: field.width,
     room: box.width - sides.reduce((sum, side) => sum + parseFloat(style[side]), 0) - parseFloat(style.columnGap),
-    contents: shown.at(-1).getBoundingClientRect().right - shown[0].getBoundingClientRect().left
-      + sides.reduce((sum, side) => sum + parseFloat(style[side]), 0),
-    middle: (box.top + box.bottom) / 2,
+    middle: (field.top + field.bottom) / 2,
     kinds: (kinds.top + kinds.bottom) / 2,
   };
 }"""
-"""The band group's width; the room inside it that its columns share, which is its width less its padding, its
-border, and the gap between two columns; the width its buttons on one line ask for, which is from the first's left
-side to the last's right side and the group's padding and border; and the height of its middle and of All and New's."""
+"""The field's width, the room for two columns in its open grid and the middle of the field and of All and New."""
 
 
 class TheBandsOnAPhone(BuildTest):
@@ -103,10 +97,40 @@ class TheBandsOnAPhone(BuildTest):
         page.clock.set_fixed_time(published(self.out))
         page.goto(f"{site}/{BOARD.removesuffix('index.html')}", wait_until="load")
         page.evaluate("document.fonts.ready.then(() => true)")
+        toggle = page.get_by_role("button", name="All stars", exact=True)
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        toggle.click()
         group = page.get_by_role("group", name="Star band", exact=True)
         seen = group.evaluate(LINES), group.evaluate(GROUP)
+        if sum(map(len, seen[0])) == 6:
+            self.check_choice(page, group)
         page.close()
         return seen
+
+    def check_choice(self, page, group):
+        """The five rows fall in three bands. Only the row with 4,207 stars uses Rust (#634)."""
+        buttons = group.get_by_role("button")
+        counts = ["5", "2", "0", "2", "1", "0"]
+        self.assertEqual([button.get_attribute("data-count") for button in buttons.all()], counts)
+        field = page.locator("#band-toggle")
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Enter")
+        self.assertEqual(field.inner_text(), "3k–10k stars")
+        self.assertFalse(group.is_visible())
+        field.click()
+        self.assertEqual([button.get_attribute("data-count") for button in buttons.all()], counts)
+        self.assertEqual(group.locator(":focus").inner_text(), "3k–10k")
+        page.keyboard.press("Escape")
+        self.assertFalse(group.is_visible())
+        page.locator("#language").select_option("Rust")
+        field.click()
+        self.assertEqual(
+            [button.get_attribute("data-count") for button in buttons.all()], ["1", "0", "0", "1", "0", "0"]
+        )
+        page.get_by_role("button", name="Clear star filter").click()
+        self.assertEqual(field.inner_text(), "All stars")
+        self.assertNotIn("band=", page.url)
+        self.assertIn("lang=Rust", page.url)
 
     def test_on_a_phone_six_band_buttons_lie_in_two_lines_of_three_of_one_width(self):
         self.holding()
@@ -152,9 +176,8 @@ class TheBandsOnAPhone(BuildTest):
                     for button in lines[0]:
                         self.assertAlmostEqual(button["width"], group["room"] / 2, delta=0.5, msg=(button, group))
 
-    def test_from_768_px_the_band_buttons_lie_on_one_line_each_as_wide_as_its_label(self):
-        """As they do today: and so the group is only as wide as its buttons, and lies beside All and New, on their
-        line, and not stretched across the toolbar on a line of its own."""
+    def test_from_768_px_the_star_filter_takes_144_px_beside_all_and_new_and_opens_a_grid(self):
+        """The field keeps its width even when the board holds bands back (#634)."""
         for held in ((), (1,), (1, 4), (1, 4, 3), (1, 4, 3, 2)):
             with self.subTest(held=held):
                 self.setUp()
@@ -164,10 +187,12 @@ class TheBandsOnAPhone(BuildTest):
                     for width in DESKTOPS:
                         with self.subTest(width=width):
                             lines, group = self.seen(browser, site, width)
-                            self.assertEqual(len(lines), 1, lines)
-                            for button in lines[0]:
-                                self.assertAlmostEqual(button["width"], button["label"], delta=1, msg=button)
-                            self.assertAlmostEqual(group["width"], group["contents"], delta=1, msg=group)
+                            self.assertEqual(sum(map(len, lines)), 6 - len(held), lines)
+                            for line in lines:
+                                self.assertIn(len(line), (2, 3))
+                                for button in line:
+                                    self.assertGreaterEqual(button["width"], button["label"], button)
+                            self.assertAlmostEqual(group["width"], 144, delta=1, msg=group)
                             self.assertAlmostEqual(group["middle"], group["kinds"], delta=1, msg=group)
 
 
