@@ -93,6 +93,9 @@ DISCOVERY_LINKS = {
         "https://risingrepos.com/api/profile/pallets/flask?format=html",
         "https://risingrepos.com/api/profile/datalab-to/lift?format=html",
         "https://risingrepos.com/api/discover?lang=Rust&since=1&order=newest&format=html",
+        # Established repositories beside rising ones, and the full detail of each result (#612, #616).
+        "https://risingrepos.com/api/discover?q=notion+alternative&view=tracks&format=html",
+        "https://risingrepos.com/api/discover?q=self-hosted+photo+library&detail=full&format=html",
     },
 }
 

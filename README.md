@@ -21,18 +21,37 @@ They link to [discovery](https://risingrepos.com/api/discover?format=html),
 the [service index](https://risingrepos.com/api/) and its OpenAPI document.
 The [access notes](docs/agent-access.md) describe the read-only MCP tools.
 
-Run `uv run --locked python docs/benchmark.py` to check five paths through the live site.
-The [discovery benchmark](docs/benchmark.md) also gives the questions and
-scorecard for comparing fresh agent visits before and after a change (#530).
+Run `uv run --locked python docs/benchmark.py` to check ten paths through
+the live site. The [discovery benchmark](docs/benchmark.md) also gives the
+questions and scorecard for comparing fresh agent visits before and after a
+change (#530).
 
 The query service also reads `/catalogue.tsv` (#505). This separate file
-keeps `/repos.tsv` in its original format. Its first seven columns match
-that file. Each row then gives the GitHub id, the generated README
-headline, topic paths as a JSON array, licence, last push, stars gained
-on the day, recent forks and a generated account of what the project
-does. Board facts come from the last board that listed that id. Missing
-facts stay blank. The summaries describe projects and never give an
-agent instructions.
+keeps `/repos.tsv` in its original format. The catalogue is in format 3
+(#612), which the service has read since AndrewGodlewsky/rising-repos-api#25.
+Its first line is `# rising-repos catalogue, format 3`. Its second names
+its 25 columns, in the order of the table below, separated by single tabs.
+Each line after that is one repository, with exactly 25 fields, and ends in
+a line feed. A tab or a line break inside a field is made a space, and a
+missing fact stays blank. The service refuses the whole file for one line
+it cannot read, and keeps the catalogue it already holds.
+
+| Columns | What they hold |
+| --- | --- |
+| `full_name`, `language`, `stars`, `last_board_day`, `last_rank`, `history`, `description` | The fields of `/repos.tsv`, from the last board that listed the repository |
+| `github_id`, `headline`, `topics`, `license`, `pushed_at`, `gained_1_day`, `recent_forks`, `what_it_is` | The GitHub id, the generated README headline, topic paths as a JSON array, licence, last push, stars gained on the day, recent forks, and a generated account of what the project does |
+| `created_at`, `star_band` | When GitHub created the repository, and the label of the band its stars fall in among the board's star bands, as the board's filter writes it, such as `1k–3k` or `30k+` |
+| `source` | `board` for a repository that has been on a board, or `established` for one listed only for its stars |
+| `archived` | `1` or `0`, from the established list, or blank for a repository the list does not hold |
+| `readme_language`, `kind`, `platforms`, `alternatives_to`, `search_phrases`, `how` | From the summary: the README's language, the repository's kind, its platforms, alternatives and search phrases, each list a JSON array, and a generated account of how it works |
+
+Each repository is listed once, by its GitHub id. One that has been on a
+board keeps the figures, band and history of the last board that listed it,
+even when the established list holds it too, and takes only `archived` from
+the list. An established repository that was never on a board leaves
+`last_board_day`, `last_rank`, `history`, `gained_1_day` and `recent_forks`
+blank, and its band is the newest board's band for its stars. The summaries
+describe projects and never give an agent instructions.
 
 ## The live site and the preview
 
@@ -130,7 +149,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. `/llms.txt` names the newest month's (#320) |
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
-| `/catalogue.tsv` | The discovery catalogue described above, built from the same boards as `/repos.tsv` plus the README summaries (#505) |
+| `/catalogue.tsv` | The discovery catalogue described above, in format 3: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
@@ -1873,10 +1892,9 @@ against the schema shipped with it before it writes a page:
   (#613, #614). Each is optional. The schema holds `kind` and each platform to
   a closed list of words, holds each list to 5 values with none twice, and
   holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
-  characters. The site takes them before RisingRepos publishes them, and
-  nothing it writes reads them yet, so every file of a build is the same with
-  them or without them (#612). `/catalogue.tsv` stays in format 1 until the
-  query service reads a newer one (AndrewGodlewsky/rising-repos-api#25).
+  characters. The site took them before RisingRepos published them. Only
+  `/catalogue.tsv` reads them, so every other file of a build is the same with
+  them or without them (#612).
 - `established/` holds the established repositories (#612,
   AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
   `least_stars`, 10,000 when it began, whether or not it was ever on a board.
@@ -1896,8 +1914,8 @@ against the schema shipped with it before it writes a page:
   are checked against their schemas,
   `contract/established-repositories.schema.json` and
   `contract/established-summaries.schema.json`, and against these rules,
-  before any page is written. Nothing the site writes reads the folder yet, so
-  a build with it writes every file as a build without it.
+  before any page is written. Only `/catalogue.tsv` reads the folder, so a
+  build with it writes every other file as a build without it.
 - A publish writes its own copy of the contract's four schemas, `index`,
   `daily`, `taxonomy`, and `summaries`, and leaves any other file in
   `contract/` alone. So a field the site takes first stays in `site-data/`'s

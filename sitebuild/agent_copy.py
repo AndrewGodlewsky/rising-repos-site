@@ -258,6 +258,28 @@ DISCOVERY_NOTE = (
     " It returns JSON with up to ten other repositories, most shared topics first."
     " Each result gives shared_topics and a profile."
 )
+# What discovery gained with the catalogue's format 3 (#612, #613, #614, #616, AndrewGodlewsky/rising-repos-api#25):
+# established repositories beside the boards' own, filters by what a generated summary says a project is, and answers
+# that carry their caveats and the links that narrow them. The two examples answer with or without the established
+# list, which RisingRepos publishes on its own schedule; a kind, platform, or alternative has no example, since none
+# answers before the summaries give them.
+TRACKS_EXAMPLE = f"{DISCOVERY}?q=notion+alternative&view=tracks"
+FULL_EXAMPLE = f"{DISCOVERY}?q=self-hosted+photo+library&detail=full"
+ESTABLISHED_NOTE = (
+    "Discovery also covers established repositories: those with at least 10,000 stars that were never on a board."
+    " Each result's source is board or established, and on_board says the same. An established result has no"
+    " board day, rank or board link, and its board_count is 0. scope=rising keeps the repositories that were on a"
+    " board, and scope=established the others. view=tracks gives up to five established repositories and up to five"
+    " rising ones for the same search."
+)
+FILTERS_NOTE = (
+    "Where a generated summary gives them, kind= keeps one form, such as library, cli or self-hosted-app, platform="
+    " one platform, such as docker or linux, and alternative_to= one product, such as notion. detail=full gives ten"
+    " results a page, each with what it does, how it works, its licence and its last push. Every result carries"
+    " caveats: how recently it was pushed, its licence category, how many boards it was on, and whether it is"
+    " archived where that is known. A broad or partial answer in Markdown opens with links that narrow it by"
+    " language, kind or topic, each with its count, and a partial one with links that each drop one word."
+)
 RANK_NOTE = (
     "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"
     " with best_rank on first_best_day, the earliest day at that rank. Cite best_board_url for the row."
@@ -320,6 +342,10 @@ def guide(boards: list[dict], history: History) -> dict:
         "pdf_extraction": PDF_EXTRACTION,
         "task_links": [f"[Search for {label}]({url})" for label, url in TASK_SEARCHES],
         "discovery_note": DISCOVERY_NOTE,
+        "established_note": ESTABLISHED_NOTE,
+        "filters_note": FILTERS_NOTE,
+        "tracks_example": TRACKS_EXAMPLE,
+        "full_example": FULL_EXAMPLE,
         "rank_note": RANK_NOTE,
         "gain_note": GAIN_NOTE,
         "access_note": ACCESS,

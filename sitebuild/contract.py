@@ -66,14 +66,21 @@ NONE_FIT = "none_fit"
 """Sentinel group identifier used alone in a summary when no canonical taxonomy group fits."""
 
 
+DESCRIBED = ("kind", "platforms", "alternatives_to", "search_phrases")
+"""The fields of a summary that only `/catalogue.tsv` gives, for the query service (#612, #613, #614). They are kept
+apart from what the pages keep of a summary, so that the pages, `history.json`, and the summary buckets stay as they
+were."""
+
+
 def summaries(data: Path) -> dict[int, dict]:
     """Every repository summary under `data/summaries/`, keyed by `github_id`, with each canonical group id resolved
     to its human-readable path from `data/summaries/taxonomy.json` (AndrewGodlewsky/RisingRepos#374)."""
     return summaries_with_paths(data)[0]
 
 
-def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str]]:
-    """Read the summaries and keep the checked mapping of group ids to paths for shared Search addresses (#601).
+def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str], dict[int, dict]]:
+    """Read the summaries and keep the checked mapping of group ids to paths for shared Search addresses (#601), and
+    each summary's `DESCRIBED` fields that it gives, by `github_id`, for the catalogue.
 
     Sites and older data folders without `summaries/` return an empty mapping so older data continues to build
     unchanged (STANDARDS.md P18). Once `summaries/` is present, `taxonomy.json` and every monthly shard under
@@ -82,12 +89,12 @@ def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str]]:
     """
     folder = data / "summaries"
     if not folder.exists():
-        return {}, {}
+        return {}, {}, {}
     taxonomy_path = folder / "taxonomy.json"
     months_dir = folder / "months"
     shard_paths = sorted(months_dir.glob("*/summaries.json")) if months_dir.is_dir() else []
     if not taxonomy_path.exists() and not shard_paths:
-        return {}, {}
+        return {}, {}, {}
 
     group_paths = _group_paths(data)
 
@@ -95,17 +102,21 @@ def summaries_with_paths(data: Path) -> tuple[dict[int, dict], dict[str, str]]:
     if not shard_paths:
         if summaries_schema.exists():
             _validator(summaries_schema)
-        return {}, {}
+        return {}, {}, {}
     validate_shard = _validator(summaries_schema)
     found: dict[int, dict] = {}
+    described: dict[int, dict] = {}
     for shard_path in shard_paths:
         shard = _read(shard_path, validate_shard)
-        _check_shard(shard_path, shard, group_paths, found)
-    return found, group_paths
+        _check_shard(shard_path, shard, group_paths, found, described)
+    return found, group_paths, described
 
 
-def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: dict[int, dict]) -> None:
-    """Verify cross-field invariants on one monthly summary shard and store history-ready entries into `found`."""
+def _check_shard(
+    path: Path, shard: dict, group_paths: dict[str, str], found: dict[int, dict], described: dict[int, dict]
+) -> None:
+    """Verify cross-field invariants on one monthly summary shard and store history-ready entries into `found`, and
+    the catalogue's fields of each into `described`."""
     month = path.parent.name
     if shard["month"] != month:
         raise DataError(f"{path} holds month {shard['month']}, and its folder is {month}")
@@ -124,15 +135,15 @@ def _check_shard(path: Path, shard: dict, group_paths: dict[str, str], found: di
         if item["board_day"][:7] != month:
             raise DataError(f"{path} gives board_day {item['board_day']}, outside month {month}")
         found[github_id] = _summary(path, item, group_paths)
+        _describe(item, described)
 
 
 def _summary(path: Path, item: dict, group_paths: dict[str, str]) -> dict[str, object]:
     """What the pages keep of one summary in the file at `path`, a board's or an established repository's, with its
     canonical group ids resolved to their paths.
 
-    `kind`, `platforms`, `alternatives_to`, and `search_phrases` are left out. The schema holds them to their bounds,
-    and nothing the site writes reads them yet, so the pages, `history.json`, and the summary buckets stay as they were
-    until the catalogue takes them (#612, #613, #614).
+    `kind`, `platforms`, `alternatives_to`, and `search_phrases` are left out, and `_describe` keeps them for the
+    catalogue alone, so that the pages, `history.json`, and the summary buckets stay as they were (#612, #613, #614).
     """
     github_id = item["github_id"]
     _real_time(path, item["summarised_at"])
@@ -161,20 +172,27 @@ def _summary(path: Path, item: dict, group_paths: dict[str, str]) -> dict[str, o
     return entry
 
 
-def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[dict], dict[int, dict]]:
-    """The established repositories under `data/established/`, and the summaries of those that have none of a board,
-    keyed by `github_id` (#612).
+def _describe(item: dict, described: dict[int, dict]) -> None:
+    """Keep the `DESCRIBED` fields that the summary `item` gives, under its `github_id`, when it gives any."""
+    given = {field: item[field] for field in DESCRIBED if field in item}
+    if given:
+        described[item["github_id"]] = given
+
+
+def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[dict], dict[int, dict], dict[int, dict]]:
+    """The established repositories under `data/established/`, the summaries of those that have none of a board, and
+    the `DESCRIBED` fields of those summaries, each keyed by `github_id` (#612).
 
     An established repository has at least the list's `least_stars`, 10,000 when it began, whether or not it was ever
     on a board, and RisingRepos is to publish the folder (AndrewGodlewsky/RisingRepos#503). A data folder without it
     builds as before (STANDARDS.md P18). Once it is there, `repositories.json` must be too, and it and each month's
     file under `summaries/` are checked against their shipped schemas, and held to what a schema cannot say, before
     any page is written (STANDARDS.md P19). A repository has one summary: one with a summary of a board has none here,
-    since two would leave the query service to choose between them. Nothing the site writes reads the folder yet.
+    since two would leave the query service to choose between them. Only `/catalogue.tsv` reads the folder.
     """
     folder = data / "established"
     if not folder.exists():
-        return [], {}
+        return [], {}, {}
     path = folder / "repositories.json"
     listed = _read(path, _validator(data / "contract" / "established-repositories.schema.json"))
     previous: int | None = None
@@ -194,10 +212,11 @@ def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[d
 
     shard_paths = sorted((folder / "summaries").glob("*.json"))
     if not shard_paths:
-        return listed["repositories"], {}
+        return listed["repositories"], {}, {}
     group_paths = _group_paths(data)
     validate = _validator(data / "contract" / "established-summaries.schema.json")
     found: dict[int, dict] = {}
+    described: dict[int, dict] = {}
     for shard_path in shard_paths:
         shard = _read(shard_path, validate)
         month = shard_path.stem
@@ -219,7 +238,8 @@ def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[d
             if item["summarised_at"][:7] != month:
                 raise DataError(f"{shard_path} gives summarised_at {item['summarised_at']}, outside month {month}")
             found[github_id] = _summary(shard_path, item, group_paths)
-    return listed["repositories"], found
+            _describe(item, described)
+    return listed["repositories"], found, described
 
 
 def _group_paths(data: Path) -> dict[str, str]:

@@ -7,6 +7,8 @@
 Check omitted terms on partial matches. For a best rank, try {{ site }}/api/profile/datalab-to/lift?format=json
 {{ rank_note }}
 
+{{ established_note }} {{ filters_note }}
+
 {{ gain_note }}
 
 {{ about }}
@@ -30,6 +32,8 @@ A row of a board is one line with the marks below.
 - {{ link }}: follow the project name for its profile and rank history.
 {% endfor %}
 - [Search by task]({{ discovery }}): relevance across names, descriptions, generated README summaries and topics. Each hit explains its match. Use mode=literal to disable related terms or order=newest for recent appearances first.
+- [Established projects beside rising ones]({{ tracks_example }}): view=tracks answers one search twice, once among established repositories and once among those on a board.
+- [Compare without opening each profile]({{ full_example }}): detail=full gives ten results a page with what each does, how it works, its licence, its last push and its caveats.
 - [Which topics are available?]({{ site }}/api/topics): filter by q, then follow a topic link. Lists have 20 results per page. Follow next until null.
 - [What does this project do?]({{ site }}/api/profile/pallets/flask): dated figures, generated summary and history. Cite profile_url by GitHub ID. Check claims against the README.
 - [Which names or descriptions contain these words?]({{ windows_example }}): the archive spans all board days. A daily board's search covers only that day.

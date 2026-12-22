@@ -44,6 +44,9 @@ class TheLlmsTxt(BuildTest):
         for guide in (text, pages[FOR_AGENTS].one("article").text()):
             for field in ("profile_url", "last_rank", "best_rank", "first_best_day", "best_board_url", "last_30_days"):
                 self.assertIn(field, guide)
+            # Whether a result was on a board or is established, and how to ask for either or both (#612, #616).
+            for field in ("source", "on_board", "scope=established", "view=tracks", "kind=", "detail=full", "caveats"):
+                self.assertIn(field, guide)
 
     def text(self) -> str:
         self.build_pages()

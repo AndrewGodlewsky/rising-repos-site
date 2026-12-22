@@ -1,8 +1,11 @@
-# Repository discovery benchmark, version 1
+# Repository discovery benchmark, version 2
 
 Can a visitor starting at the home page find repositories and verify an
-answer? Run the five routes after a deploy. For changes to navigation or
+answer? Run the ten routes after a deploy. For changes to navigation or
 search, also repeat the five questions with fresh agents (#530).
+
+Version 2 adds five searches that discovery missed on 20 December 2026
+(#618). The service answers them since AndrewGodlewsky/rising-repos-api#24.
 
 ## Check the live routes
 
@@ -17,9 +20,11 @@ on your path, `python docs/benchmark.py` also works. It reads the live site, so
 unpublished edits have no effect. It follows links without scripts, waits
 one second between requests and reuses pages. It needs no model or key.
 
-**Baseline on 16 December 2026** — 5/5 routes passed. Save the output with
-the deployed revision before and after a change. Compare each line, since
-two equal totals may hide different failures.
+**Baseline on 16 December 2026** — 5/5 routes of version 1 passed.
+**Baseline on 21 December 2026** — 10/10 routes of version 2 passed, on
+board day 2026-12-21. Save the output with the deployed revision before and
+after a change. Compare each line, since two equal totals may hide
+different failures.
 
 | Route | Evidence required |
 | --- | --- |
@@ -28,16 +33,52 @@ two equal totals may hide different failures.
 | PDF | For agents leads to three Python profiles. Best rank, the first date at that rank and the dated link agree with board history. |
 | Photos | Search leads to profile links for Immich and TrailSnap. |
 | Budget | Search leads through subjects, Personal Finance and Budget Apps to Actual Budget and Securo. |
+| Typo | `q=postgress` has matches, and says it corrected the word to postgres. It once had none. |
+| Acronym | `q=k8s+monitoring` reads k8s as kubernetes and has more than the 2 matches it once had. |
+| Sibling | `q=postman+alternative` links to both Bruno and Yaak, which share a topic. It once missed Yaak. |
+| Relaxed | `q=lightweight+notion+alternative+raspberry+pi` gives partial matches, AFFiNE among them, where it once gave none. |
+| Compound | `q=selfhosted+photo` lists Immich above the recipe app it once ranked second. |
 
-The [script](benchmark.py) checks the first page of each search. If a
+The [script](benchmark.py) checks the first page of each search. The
+first five routes start at a page of the site and follow its links. The
+last five ask the query service directly, since no page links to them. If a
 known project moves down, inspect the results before deciding what changed.
 A stale checkout can also cause a mismatch. Keep the expected projects
 fixed when comparing runs. Record a new version if the questions or
 criteria change.
 
-The exit status is 0 for five passes, 1 for a failed or blocked route and
+The exit status is 0 for ten passes, 1 for a failed or blocked route and
 2 for a rate limit that stopped the run. A blocked request tells us
 nothing about relevance. Wait before retrying and respect Retry-After.
+
+## Review the misses
+
+The query service records the words of each discovery or tool search that
+found nothing or only partial matches, and the name asked for in each
+repository lookup that found none (#617). A search that found what it
+asked for is only counted. The service keeps no address, cookie or other
+mark of the visitor, and scrubs anything like an e-mail, a link or a
+credential from the words. The raw
+records stay with the service and never enter this repository. Its
+[telemetry notes](https://github.com/AndrewGodlewsky/rising-repos-api/blob/main/docs/telemetry.md)
+give the queries for the top empty searches, the top partial ones with the
+words they lacked, and the top failed lookups, over 7 or 30 days.
+
+Once a month, or before a change to discovery, read the 30-day lists. A
+miss that recurs becomes one of three changes.
+
+- A word the catalogue words differently, a misspelling or an acronym
+  becomes a related term in rising-repos-api, with a test there.
+- A subject that no topic covers, or a summary that leaves out what
+  searchers ask for, becomes an issue in RisingRepos for its taxonomy or
+  its summaries.
+- A miss worth keeping fixed becomes a route here, worded in general
+  terms, never as a visitor typed it. Adding a route raises the version
+  above, and the next run records a new baseline.
+
+A failed lookup of a repository that was renamed or is not in the
+catalogue changes nothing here. Record which kind of change each miss led
+to in the issue for that change.
 
 ## Test a first visit
 

@@ -3,8 +3,9 @@ or not it was ever on a board, and the summaries of those that have no summary o
 AndrewGodlewsky/RisingRepos#503).
 
 The folder is optional, and a data folder without it builds as before (P18). Once it is there, each file is checked
-against its shipped schema, and held to what a schema cannot say, before any page is written (P19). Nothing the site
-writes reads it yet, so a build with it writes the same files as a build without it (C20).
+against its shipped schema, and held to what a schema cannot say, before any page is written (P19). Only the
+catalogue reads it, so a build with it writes every other file as a build without it (C20), and
+`test_catalogue.py` holds what the catalogue writes of it.
 """
 
 import shutil
@@ -114,15 +115,18 @@ class TheEstablishedRepositories(BuildTest):
             self.assertIn(word, str(refused.exception))
         self.assertFalse(out.exists() and any(out.iterdir()), "a failed build wrote files")
 
-    def test_a_site_with_established_repositories_reads_them_and_writes_every_file_as_without_them(self):
+    def test_a_site_with_established_repositories_reads_them_and_writes_every_file_but_the_catalogue_as_without_them(
+        self,
+    ):
         """#612: the list and the summaries are read as RisingRepos is to publish them, with each summary's groups
         resolved to their paths and its language kept. A build without the folder is the build as it was (P18), and
-        one with it writes every file the same, byte for byte, since nothing the site writes reads it yet (C20)."""
+        one with it writes every file but the catalogue the same, byte for byte, since only the catalogue reads it
+        (C20): the pages, `/repos.tsv`, `history.json`, and the summary buckets stay board-only."""
         self.build_pages("--no-share-images")
         without = every_file(self.out)
         shutil.rmtree(self.out)
         self.write_established()
-        listed, found = established(self.data, summaries(self.data))
+        listed, found, _ = established(self.data, summaries(self.data))
         self.assertEqual([item["github_id"] for item in listed], [SPOON, LIBRARY, LIST])
         self.assertIs(listed[2]["archived"], True)
         self.assertEqual(
@@ -143,7 +147,9 @@ class TheEstablishedRepositories(BuildTest):
             },
         )
         self.build_pages("--no-share-images")
-        self.assertEqual(every_file(self.out), without)
+        written = every_file(self.out)
+        self.assertNotEqual(written.pop("catalogue.tsv"), without.pop("catalogue.tsv"))
+        self.assertEqual(written, without)
 
     def test_a_wrong_established_file_fails_the_build_and_names_it(self):
         """P19: a file that does not match its schema, or breaks a promise a schema cannot hold, fails the build

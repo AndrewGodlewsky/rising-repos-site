@@ -7,7 +7,7 @@ import unittest
 
 from helpers import BuildTest, read_json, write_json
 
-from sitebuild.repo_list import FIELDS, LIST_FORMAT, repo_list
+from sitebuild.repo_list import FIELDS, LIST_FORMAT, catalogue, repo_list
 
 NEWEST, OLDER, OLDEST = "2026-11-09", "2026-11-08", "2026-11-07"
 
@@ -19,7 +19,8 @@ class TheRepositoryList(BuildTest):
             {"board_day": OLDER, "rows": [self.row(4, 12, "old/project")]},
         ]
         summaries = {12: {"headline": "Tool\tfor PDF", "groups": ["Documents > PDF"], "what_it_is": "Reads\nPDFs."}}
-        lines = repo_list(boards, summaries=summaries).splitlines()
+        bands = [{"least_stars": 0, "most_stars": None}]
+        lines = catalogue([{**board, "star_bands": bands} for board in boards], summaries, {}).splitlines()
         first, second = (dict(zip(lines[1].split("\t"), line.split("\t"), strict=True)) for line in lines[2:])
         self.assertEqual(first["full_name"], "new/project")
         self.assertEqual(first["history"], f"{OLDER}:4,{NEWEST}:2")

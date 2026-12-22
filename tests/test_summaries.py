@@ -184,11 +184,13 @@ class TheSummaryContract(BuildTest):
         shutil.rmtree(self.out)
         self.assertBuildFails(str(self.shard_file))
 
-    def test_a_summary_may_give_its_kind_platforms_alternatives_and_search_phrases_and_every_file_stays_the_same(self):
-        """#613, #614: the site takes `kind`, `platforms`, `alternatives_to`, and `search_phrases` as optional fields
-        before RisingRepos publishes them, so a shard that gives them is not refused and one without them builds as
-        before (P18). Nothing the site writes reads them yet, so every file of the build is the same, byte for byte,
-        with them or without them (C20, #612)."""
+    def test_a_summary_may_give_its_kind_platforms_alternatives_and_search_phrases_and_only_the_catalogue_changes(
+        self,
+    ):
+        """#613, #614: the site takes `kind`, `platforms`, `alternatives_to`, and `search_phrases` as optional fields,
+        so a shard that gives them is not refused and one without them builds as before (P18). Only the catalogue
+        reads them, so every other file of the build is the same, byte for byte, with them or without them (C20,
+        #612): the pages, `history.json`, and the summary buckets do not carry them."""
         self.build_pages("--no-share-images")
         without = every_file(self.out)
         shutil.rmtree(self.out)
@@ -202,7 +204,9 @@ class TheSummaryContract(BuildTest):
         second["platforms"] = second["alternatives_to"] = second["search_phrases"] = []
         write_json(self.shard_file, shard)
         self.build_pages("--no-share-images")
-        self.assertEqual(every_file(self.out), without)
+        written = every_file(self.out)
+        self.assertNotEqual(written.pop("catalogue.tsv"), without.pop("catalogue.tsv"))
+        self.assertEqual(written, without)
 
     def test_each_new_summary_field_is_read_within_its_bounds_and_refused_past_them_naming_the_file(self):
         """#613, #614: `kind` is one of its forms, `platforms` up to 5 of its ways each once, and `alternatives_to`
