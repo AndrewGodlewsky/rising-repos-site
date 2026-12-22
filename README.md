@@ -1412,8 +1412,8 @@ neither the map nor the results need a copy of the catalogue.
 
 The trail comes before the form so that Back stays in reach even with
 seven filters on a phone (#603). It stays just below the day bar as the
-reader scrolls (#601). Back names the previous step. Forward retraces a step, and
-Start over clears the search in one step that Back can undo. The steps sit
+reader scrolls (#601). Back names the previous step. Forward retraces a step,
+and Start over clears the search in one step that Back can undo. The steps sit
 between Forward and Start over, on their own line below 768 px. The current
 one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
