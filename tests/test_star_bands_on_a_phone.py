@@ -24,6 +24,21 @@ PHONES = (360, 375, 390, 414, 430)
 DESKTOPS = (768, 1440)
 """The width at which the page first lays itself out as for a desktop, and a desktop's."""
 
+COVERED = """panel => {
+  const covered = [];
+  for (const part of panel.querySelectorAll('p, button:not([hidden])')) {
+    const box = part.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    for (const y of [box.top + 3, box.top + box.height / 2, box.bottom - 3]) {
+      const hit = document.elementFromPoint(x, y);
+      if (!part.contains(hit)) covered.push([part.textContent, hit?.tagName, x, y]);
+    }
+  }
+  return covered;
+}"""
+"""The sticky headings once covered the title and the tops of the first three choices. A click at the centre
+of each button still worked, and the buttons kept their whole width and height (#634)."""
+
 BANDS = [
     {"least_stars": 200, "most_stars": 999},
     {"least_stars": 1000, "most_stars": 2999},
@@ -101,6 +116,10 @@ class TheBandsOnAPhone(BuildTest):
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
         toggle.click()
         group = page.get_by_role("group", name="Star band", exact=True)
+        # On a phone the notes above the rows can put the last choices below the window (#634).
+        panel = page.locator("#band-panel")
+        panel.scroll_into_view_if_needed()
+        self.assertEqual(panel.evaluate(COVERED), [])
         seen = group.evaluate(LINES), group.evaluate(GROUP)
         if sum(map(len, seen[0])) == 6:
             self.check_choice(page, group)
