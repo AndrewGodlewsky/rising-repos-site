@@ -444,7 +444,7 @@ class EveryPublishedBoard(unittest.TestCase):
         has one, so no value an owner wrote is made a link."""
         lists = {
             **{
-                path: board.get("climbing", []) + board.get("launches", []) + board["rows"][:INITIAL_ROWS]
+                path: board["climbing"] + board["launches"] + board["rows"][:INITIAL_ROWS]
                 for path, board in self.shows.items()
             },
             **{path: board["rows"][INITIAL_ROWS:] for path, board in self.more_shows.items()},
