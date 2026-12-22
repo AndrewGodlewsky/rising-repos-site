@@ -5,6 +5,8 @@
    place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
    and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
    form and the results set to match the address (#425). #}
+{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
+document.documentElement.toggleAttribute("data-search", !!location.search);
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -16,24 +18,23 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!form || !q || !status || !results || !pager) return;
   var filters = document.getElementById("archive-filters");
   var menus = Array.from(form.querySelectorAll("select"), function (menu) {
+    if (filters.contains(menu)) menu.after(make("span", "trail-unavailable", "Unavailable"));
     return [menu.id.slice("archive-".length), menu];
   });
   var options = new Map(Array.from(form.querySelectorAll("option"), function (option) {
-    {# A language or licence code enters the page only as text. Keep its original value before the count
-       changes the label, so the count never becomes part of a shared address (P5, P21, #603). #}
-    if (!option.hasAttribute("value")) option.value = option.textContent;
     return [option, option.textContent];
   }));
 
   {# The service counts replacements before paging. An absent choice means zero only within a group it counted.
      A cached catalogue may lack age and band. Keep a choice from a shared address in reach to clear it (#603). #}
-  function showCounts(groups) {
+  function showCounts(groups, pending) {
     var any = false;
     for (var [key, menu] of menus) {
       var counts = groups?.[key];
       if (filters.contains(menu)) {
-        menu.parentElement.hidden = !counts && !menu.value;
-        if (!menu.parentElement.hidden) any = true;
+        menu.hidden = !counts && !menu.value && !pending;
+        menu.disabled = !!pending && !menu.value;
+        if (!menu.hidden) any = true;
       }
       for (var option of menu.options) {
         var count = counts && (Object.hasOwn(counts, option.value) ? counts[option.value] : 0);
@@ -41,7 +42,8 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = options.get(option) + suffix;
       }
     }
-    filters.hidden = !any;
+    filters.querySelector("button").disabled = !any;
+    document.documentElement.toggleAttribute("data-search", guide.hidden || any);
   }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
   {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
@@ -645,6 +647,7 @@ document.addEventListener("DOMContentLoaded", function () {
     apiParams.set("scope", "rising");
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
+    showCounts(null, true);
     status.textContent = "Searching the archive\u2026";
     choices.inert = true;
     results.inert = true;

@@ -9,7 +9,7 @@
   .head { padding: 48px 0 32px; }
   h1 { font-size: 56px; letter-spacing: -0.03em; }
   {% if template == "search.html" %}
-  {# The Search page's box, its two menus, and its button lie on one row, each menu as wide as its longest option.
+  {# The Search page's box, its two menus, and its button lie on one row, with menu widths set in search.css (#603).
      The box asks for 160 px, as the day bar's search does at its narrowest, and takes the rest of the row: at
      260 px it left no room for the button at 768 px, which fell alone onto a line of its own (#307). #}
   .search-words { flex-basis: 160px; }

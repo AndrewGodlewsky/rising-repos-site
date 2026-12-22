@@ -11,7 +11,7 @@ from unittest import mock
 from helpers import EXAMPLE, BuildTest, read_json, write_json
 
 import sitebuild
-from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
+from sitebuild import BOARD, INITIAL_ROWS, SEARCH, board_day_more_page, board_day_page
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
@@ -132,23 +132,31 @@ class TheDataFiles(BuildTest):
         filter (tests/test_build.py), its history leaves out the star counts, their line and its biggest day (#419), the
         gains, the band, and the facts of the repository, and every page that reads none of them is the same as one
         built with them, but for the page that gives the newest board's marks, which say what its file gives (#178),
-        and How it works, whose diagram lists the newest board's star bands (#214). A file without them is one that
-        formula 2 ranked, since formula 3's files have always carried them, so the board is formula 2's (#428)."""
+        How it works, whose diagram lists the newest board's star bands (#214), and Search, whose menus give the
+        bands and licences that the boards name (#603). A file without them is one that formula 2 ranked, since
+        formula 3's files have always carried them, so the board is formula 2's (#428)."""
         self.as_formula_2()
         history = self.out / "days" / "2026-11-09" / "history.json"
-        with_them = {path: page.html for path, page in self.build_pages().items()}
+        with_them = self.build_pages()
         history_with_them = read_json(history)
         shutil.rmtree(self.out)
         self.drop_fields(*REDESIGN_FIELDS)
         self.drop_row_fields(*REDESIGN_ROW_FIELDS)
         self.assertNotIn("star_history", self.daily_schema.read_text(encoding="utf-8"))
         self.assertNotIn("star_history", self.board_file().read_text(encoding="utf-8"))
-        without = {path: page.html for path, page in self.build_pages().items()}
+        without = self.build_pages()
         self.assertEqual(set(without), set(with_them))
         self.assertEqual(
-            {path for path in without if without[path] != with_them[path]},
-            {BOARD, "days/2026-11-09/index.html", "for-agents/index.html", "how-it-works/index.html"},
+            {path for path in without if without[path].html != with_them[path].html},
+            {BOARD, SEARCH, "days/2026-11-09/index.html", "for-agents/index.html", "how-it-works/index.html"},
         )
+        for key, known in (
+            ("band", ["200–1k", "1k–3k", "3k–10k", "10k–30k", "30k+"]),
+            ("license", ["MIT", "NOASSERTION"]),
+        ):
+            for pages, values in ((with_them, known), (without, [])):
+                (menu,) = [m for m in pages[SEARCH].all("select") if m.attrs.get("id") == "archive-" + key]
+                self.assertEqual([o.attrs["value"] for o in menu.all("option")], ["", *values, "unknown"])
         unread = ("stars", "month", "best")
         untold = {"Gained in 7 days", "Gained in 30 days", "Licence", "Star band", "Created", "Last pushed"}
 

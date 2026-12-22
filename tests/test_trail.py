@@ -78,6 +78,66 @@ class TrailPage(BuildTest):
 
 
 class CountedFilters(TrailPage):
+    def test_rewording_a_language_and_licence_keeps_the_shared_choices_request_and_counts(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        search = f"{self.site}/search/?q=tables&lang=Rust&license=MIT"
+        html = page.request.get(search).text()
+        html = html.replace(">Rust</option>", ">Rust language</option>")
+        html = html.replace(">MIT</option>", ">MIT licence</option>")
+        page.route("**/search/**", lambda route: route.fulfill(body=html, content_type="text/html; charset=utf-8"))
+        answer = {
+            "total": 1,
+            "page_size": 20,
+            "results": [{"repository": "example/tool"}],
+            "facets": {"lang": {"": 1, "Rust": 1}, "license": {"": 1, "MIT": 1}},
+        }
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        with page.expect_request("**/api/discover*") as sent:
+            page.goto(search)
+        query = parse_qs(urlsplit(sent.value.url).query)
+        self.assertEqual((query.get("lang"), query.get("license")), (["Rust"], ["MIT"]))
+        expect(page.locator("#archive-lang option:checked")).to_have_text("Rust language (1)")
+        expect(page.locator("#archive-license option:checked")).to_have_text("MIT licence (1)")
+        with page.expect_request("**/api/discover*"):
+            page.locator(".search-go").click()
+        self.assertEqual(page.url, search)
+
+    def test_late_or_missing_counts_keep_the_trail_in_place_and_leave_no_stale_numbers(self):
+        for width in (390, 768, 1440):
+            with self.subTest(width=width):
+                pending = []
+                page = self.browser.new_page(viewport={"width": width, "height": 844})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.route("**/api/discover*", lambda route, *, held=pending: held.append(route))
+                page.goto(f"{self.site}/search/?q=tables&license=MIT")
+                expect(page.locator("#archive-status")).to_contain_text("Searching")
+                page.evaluate("document.fonts.ready")
+                page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+                parts = page.locator("#archive-q, #archive-lang, #archive-since, .search-go, .trail-nav, #topic-map")
+                positions = "els => els.map(el => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width] })"
+                before = parts.evaluate_all(positions)
+                groups = dict.fromkeys(("lang", "since", "band", "age", "best", "appearances"), {"": 1234})
+                groups["license"] = {"": 2345, "MIT": 1234}
+                answer = {"page_size": 20, "total": 1234, "results": [{"repository": "example/tool"}]}
+                pending.pop().fulfill(json={**answer, "facets": groups})
+                licence = page.locator("#archive-license option:checked")
+                expect(licence).to_have_text("MIT (1,234)")
+                self.assertEqual(parts.evaluate_all(positions), before)
+                expect(page.locator("#trail-back")).to_be_in_viewport()
+                page.locator("#archive-q").fill("other")
+                with page.expect_request("**/api/discover*"):
+                    page.locator("#archive-q").press("Enter")
+                expect(page.locator("#archive-status")).to_contain_text("Searching")
+                expect(licence).to_have_text("MIT")
+                pending.pop().fulfill(json=answer)
+                expect(page.locator("#archive-status")).to_contain_text("1,234 repositories")
+                expect(licence).to_have_text("MIT")
+                self.assertEqual(parts.evaluate_all(positions), before)
+                page.close()
+
     def open(self, query="?q=git", *, legacy=False, width=1440):
         self.asked = []
 

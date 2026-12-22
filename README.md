@@ -1410,8 +1410,9 @@ subject, even if two of its summary's groups belong there. A blank visit
 needs no request to the query service. Only Search carries the map, and
 neither the map nor the results need a copy of the catalogue.
 
-The trail under the search form stays just below the day bar as the reader
-scrolls (#601). Back names the previous step. Forward retraces a step, and
+The trail comes before the form so that Back stays in reach even with
+seven filters on a phone (#603). It stays just below the day bar as the
+reader scrolls (#601). Back names the previous step. Forward retraces a step, and
 Start over clears the search in one step that Back can undo. The steps sit
 between Forward and Start over, on their own line below 768 px. The current
 one is underlined in the accent. Any earlier step opens that search again.
@@ -1446,24 +1447,30 @@ and corner, the `--surface` fill, and the filter's 13 px type. Under the
 pointer their edge darkens, as the search box's beside them does and a board's
 menus' does not (#307). On a phone the box has a line of its own, the two
 menus share the next in equal halves, and the button is as wide as the form,
-under them. From 768 px up the four lie on one row. Each menu takes up to
-26% of the width so that its counts leave room for the box.
+under them. From 768 px up the four lie on one row. Each menu takes 26%
+of the width up to 220 px, so a longer count never moves the box.
 
-After a search, five more menus and Apply filters follow in pairs on a
+When a search starts, five more menus and Apply filters follow in pairs on a
 phone, three to a line from 768 px and on one line from 1024 px (#603).
 The menus have 14 px labels in the second ink. Each option gives the
 number of repositories it would leave across all pages, with the other
 choices in the last search kept. The first option clears that filter.
-Apply filters and Search both submit all the choices together.
+Apply filters and Search both submit all the choices together. The build
+gives each option its value, so changing a label leaves shared addresses
+intact.
 
 The same request asks for `scope=rising` and `facets=1`. The map, the
 results and the counts cover only repositories that appeared on a board.
 The query service counts each choice before paging and returns the
 count for clearing a filter under the empty key. Within a group it
 counted, a choice left out means zero.
-Search offers a new menu once the service can count it. A shared choice
-the service cannot yet count stays in reach to clear. A cached catalogue
-in format 1 has no age or band figures (AndrewGodlewsky/rising-repos-api#22).
+
+A shared search makes room for the menus before the first frame. Each
+request clears the old counts. While it runs, each new menu with no
+selection is disabled. If a group is missing, Unavailable takes the
+place of its menu at the same height. A choice the service cannot yet
+count stays in reach to clear. A cached catalogue in format 1 has no
+age or band figures (AndrewGodlewsky/rising-repos-api#22).
 
 The window takes the last 7, 30 or 90 board days with entries. Language,
 star band and licence are those on each repository's last board day.
