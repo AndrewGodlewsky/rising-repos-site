@@ -258,7 +258,7 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 21 December 2026, without
   `--noindex`, on `site-data/`, with #634, the root
-  is 209,835 bytes, the heaviest board day 216,804 bytes, the heaviest
+  is 209,867 bytes, the heaviest board day 216,836 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
   Baseline 143,964, Languages 66,583, Search 220,696, How it works 73,714,
   For agents 58,017, the README card builder 58,829, the heaviest month's
@@ -308,9 +308,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 21 December
-  2026, with #634, it came to 67,122 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,878 under the budget, and the real root
-  came to 67,681 bytes.
+  2026, with #634, it came to 67,135 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,865 under the budget, and the real root
+  came to 67,692 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -627,7 +627,9 @@ the board for Back (#532). In the order by most often, each row says after its n
 count it is sorted by, "on 8 of 14 boards": the build writes both numbers,
 and the script only places them (#186).
 
-"All stars" opens a grid over the board (#634). On a phone the button and
+"All stars" opens a grid over the board (#634). The table has its own
+stacking context from 768 px up so that its sticky column headings stay
+above the rows and below the open grid. On a phone the button and
 the grid take the width of the search box, below All and New and the layout
 switch. From 768 px up the button takes 144 px beside All and New and the
 grid opens to 308 px. Six choices lie in two lines of three. When two or
