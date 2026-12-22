@@ -5,8 +5,18 @@
    two menus share the next in equal halves, and the button has the line under them. A name too long for its half
    ends in an ellipsis, and the open list shows it in full. From 768 px up responsive.css lays the four on one row.
    Give each menu its width before the counts arrive, so the search box stays in place (#603). #}
-.search-words { flex: 1 1 100%; }
+.search-words { flex: 1 1 100%; position: relative; }
 .search-words input { width: 100%; }
+{# Leave the keyboard in the box. The inset ring marks its choice even in forced colours, and the full path
+   wraps so that two topics with the same name can still be told apart on a phone (#604). #}
+#suggestions { position: absolute; z-index: 1; top: calc(100% + 6px); left: 0; width: 100%; max-height: min(40vh, 360px); overflow: auto; margin: 0; padding: 4px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+#suggestions li { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 12px 10px; border-radius: 6px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; cursor: pointer; }
+#suggestions strong { color: var(--text-2); font-weight: 500; }
+#suggestions li:hover { background: var(--raised); }
+#suggestions [aria-selected=true] { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+@media (forced-colors: active) {
+  #suggestions [aria-selected=true] { outline-color: Highlight; }
+}
 .search-field:not(.search-words) { flex: 1 1 calc(50% - 5px); min-width: 0; }
 .search-form select { width: 100%; white-space: nowrap; text-overflow: ellipsis; }
 {# Under the pointer a menu's edge darkens, as the search box's beside it does. #}

@@ -257,10 +257,10 @@ What every page holds to, each checked by a test in `tests/`:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Measured by `sitework weigh` on 22 December 2026, without
-  `--noindex`, on `site-data/`, with #603, the root
+  `--noindex`, on `site-data/`, with #604, the root
   is 209,867 bytes, the heaviest board day 216,836 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
-  Baseline 143,964, Languages 66,583, Search 227,602, How it works 73,714,
+  Baseline 143,964, Languages 66,583, Search 233,719, How it works 73,714,
   For agents 58,661, the README card builder 58,829, the heaviest month's
   page, October 2026's, 80,626
   (#320), and the not-found page 50,474. The root's script is 62,317 bytes,
@@ -308,7 +308,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 22 December
-  2026, with #603, it came to 67,135 bytes with the zlib-ng that
+  2026, with #604, it came to 67,135 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,865 under the budget, and the real root
   came to 67,692 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1449,13 +1449,31 @@ Windows performance (#525). They use the ordinary body links and work
 without scripts. Both agent guides take the same searches from
 `agent_copy.TASK_SEARCHES`. Following a result opens its profile.
 
-Once the script runs, a form over the results: a
-search box, a menu of every language any board has listed, a menu of board
-windows, and the Search button. The two menus look as a board's do, from the
-one rule a board's filter shares with them: 38 px tall, with a field's edge
-and corner, the `--surface` fill, and the filter's 13 px type. Under the
-pointer their edge darkens, as the search box's beside them does and a board's
-menus' does not (#307). On a phone the box has a line of its own, the two
+Clicking the empty box or pressing Down in it offers those three tasks
+by name (#604). Typing adds a text search and looks for the words in
+the tasks, subjects, topics and repository names. The list offers up
+to two subjects, three topics and three repositories. A topic gives
+its full path. The repository names come from the results at hand and
+the newest board's first 50 rows. Suggestions need no request.
+
+The menu opens under the box, with each kind of choice in the second
+ink beside its name. Long names wrap. Up and Down move a ring through
+the choices while the keyboard stays in the box. Escape puts the menu
+away and keeps the words. Enter takes the ringed choice. With no choice
+it submits the form as Search does. A tap makes the same choice in one
+step. A task starts from its example, a subject or topic replaces the
+words and topics but keeps the filters, and a repository starts a search
+for its full name with name matches first.
+
+Once the script runs, the form above the results holds a search box,
+a language menu, a menu of board windows and the Search button. The
+language menu includes every language a board lists and any that only
+an example task names, so Back and a shared address keep the task's
+language (#604). Both menus share a board's filter rule. They are 38 px
+tall, with a field's edge and corner, the `--surface` fill and the
+filter's 13 px type. Under the pointer their edge darkens, as the search
+box's beside them does and a board's menus' does not (#307). On a phone
+the box has a line of its own, the two
 menus share the next in equal halves, and the button is as wide as the form,
 under them. From 768 px up the four lie on one row. Each menu takes 26%
 of the width up to 220 px, so a longer count never moves the box.

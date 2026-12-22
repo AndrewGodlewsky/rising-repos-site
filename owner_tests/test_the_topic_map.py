@@ -73,3 +73,21 @@ class FiltersOnSearch(Scenario):
         expect(page).to_have_url(f"{self.site.address}/search/?q=tables")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(rank).to_have_value("10")
+
+
+class SuggestionsOnSearch(Scenario):
+    def test_on_a_phone_the_keyboard_can_choose_a_task_and_go_back_to_the_previous_search(self):
+        """68. On a phone the keyboard can choose a task and go back to the previous search."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [], "total": 0, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/?q=tables")
+        box = page.get_by_role("searchbox")
+        box.fill("photo")
+        box.press("ArrowDown")
+        box.press("ArrowDown")
+        expect(page.get_by_role("option", name="Task self-hosted photo albums", selected=True)).to_be_visible()
+        box.press("Enter")
+        expect(box).to_have_value("self-hosted photo album")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(box).to_have_value("tables")

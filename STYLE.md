@@ -55,6 +55,7 @@ a page that already does the nearest job, and build from it.
 | A choice among many | The filter's list of languages | `.toolbar select` |
 | A choice among a few that has no room of its own | The Age menu: the last segment of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387) | `.age`, `#age` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
+| Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |
 | A row of a table that leads to one place, without the script | A language's row on Languages: the link of its name stretched over the whole row, under any other link the row holds, and the tint of a board's row under the pointer, so that a tap anywhere in the row opens the place its name does (#430) | `.langs tbody th > a::after` |

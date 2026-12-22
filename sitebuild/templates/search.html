@@ -31,7 +31,10 @@
 <form class="search-form js-only" id="archive-search" role="search">
 <div class="search-field search-words">
 <label class="sr" for="archive-q">Search by repository name or task</label>
-<input type="search" id="archive-q" placeholder="Repository name or task, e.g. PDF extraction" autocomplete="off" spellcheck="false">
+<input type="search" id="archive-q" placeholder="Repository name or task, e.g. PDF extraction" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions" aria-haspopup="listbox" aria-describedby="suggest-help">
+<span id="suggest-help" class="sr">Use the up and down arrows for suggestions, Enter to choose and Escape to dismiss.</span>
+<template id="suggest-repos">{{ newest.rows[:50]|map(attribute="full_name")|list|tojson }}</template>
+<ul id="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
 </div>
 <div class="search-field">
 <label class="sr" for="archive-lang">Language</label>
@@ -136,7 +139,7 @@
 </div>
 <div id="archive-guide">
 <p><a href="{{ site }}/api/discover?format=html">Search README summaries</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both work without scripts. <a href="{{ agents_address }}">See examples for agents</a>.</p>
-<p>{% include "task_links.html" %}</p>
+<p id="task-examples">{% include "task_links.html" %}</p>
 <noscript>
 <div class="message">
 <p class="message-title">Search without scripts using the links above.</p>
