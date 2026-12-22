@@ -824,6 +824,13 @@
   ],
   "groups": [
     {
+      "id": "3d-graphics/2d-rendering-libraries",
+      "domain": "3d-graphics",
+      "name": "2D Rendering Libraries",
+      "path": "3D Graphics > 2D Rendering Libraries",
+      "description": "Libraries that render interactive 2D graphics, sprites, and scenes on the GPU using WebGL or WebGPU for web and cross-platform applications."
+    },
+    {
       "id": "3d-graphics/3d-asset-formats",
       "domain": "3d-graphics",
       "name": "3D Asset Formats",
@@ -1797,6 +1804,13 @@
       "description": "Agents that turn research papers into visual explanations with summaries and animated illustrations of key concepts."
     },
     {
+      "id": "ai-agents/paper-review-agents",
+      "domain": "ai-agents",
+      "name": "Paper Review Agents",
+      "path": "AI Agents > Paper Review Agents",
+      "description": "Agents that review draft scientific papers by checking claims, math, code, experiments, and references against supporting evidence before submission."
+    },
+    {
       "id": "ai-agents/pcb-design-agents",
       "domain": "ai-agents",
       "name": "PCB Design Agents",
@@ -1942,6 +1956,13 @@
       "name": "World Model Agents",
       "path": "AI Agents > World Model Agents",
       "description": "Agents and frameworks that learn world models to predict the consequences of actions and use feedback to improve future decisions."
+    },
+    {
+      "id": "ai-assistants/academic-translation",
+      "domain": "ai-assistants",
+      "name": "Academic Translation",
+      "path": "AI Assistants > Academic Translation",
+      "description": "AI assistants that translate, polish, and explain academic papers and scholarly text through chat or plugin workflows."
     },
     {
       "id": "ai-assistants/academic-writing",
@@ -2196,6 +2217,13 @@
       "description": "Tools that enable a single user to run or switch between multiple AI assistant accounts on one device with separate sign-ins and data."
     },
     {
+      "id": "ai-assistants/multi-model-councils",
+      "domain": "ai-assistants",
+      "name": "Multi-Model Councils",
+      "path": "AI Assistants > Multi-Model Councils",
+      "description": "AI assistants that query multiple LLMs in parallel, have them anonymously rank each other's answers, and synthesize a final combined answer."
+    },
+    {
       "id": "ai-assistants/notification-assistants",
       "domain": "ai-assistants",
       "name": "Notification Assistants",
@@ -2208,6 +2236,13 @@
       "name": "Novel Writing",
       "path": "AI Assistants > Novel Writing",
       "description": "AI workbenches that help authors plan, draft, and maintain long-form novels with outlines, chapters, and world state."
+    },
+    {
+      "id": "ai-assistants/on-device-llm-apps",
+      "domain": "ai-assistants",
+      "name": "On-Device LLM Apps",
+      "path": "AI Assistants > On-Device LLM Apps",
+      "description": "Apps that run large language models locally on phones, tablets, or desktops for offline chat, vision, and speech without cloud processing."
     },
     {
       "id": "ai-assistants/personal-ai-os",
@@ -3386,6 +3421,13 @@
       "description": "Libraries for incremental and self-adjusting computation that efficiently update derived data when inputs change."
     },
     {
+      "id": "algorithms/matrix-multiplication",
+      "domain": "algorithms",
+      "name": "Matrix Multiplication",
+      "path": "Algorithms > Matrix Multiplication",
+      "description": "Repositories presenting fast matrix multiplication algorithms, circuit constructions, and complexity or rank bounds for matrix products."
+    },
+    {
       "id": "algorithms/optimisation",
       "domain": "algorithms",
       "name": "Optimisation",
@@ -3442,6 +3484,20 @@
       "description": "Declarative frameworks for defining, compiling, and running unified connectors that expose third-party provider APIs through a single interface."
     },
     {
+      "id": "api-tools/api-design-guidelines",
+      "domain": "api-tools",
+      "name": "API Design Guidelines",
+      "path": "API Tools > API Design Guidelines",
+      "description": "Collections of API design guidelines and best-practice documents that define conventions for building consistent APIs."
+    },
+    {
+      "id": "api-tools/api-management-platforms",
+      "domain": "api-tools",
+      "name": "API Management Platforms",
+      "path": "API Tools > API Management Platforms",
+      "description": "Self-hosted visual platforms for authoring, publishing, and managing API documentation with debugging and testing tools."
+    },
+    {
       "id": "api-tools/api-models",
       "domain": "api-tools",
       "name": "API Models",
@@ -3484,6 +3540,13 @@
       "description": "Client libraries and tools for accessing search services that index internet-connected devices and related IP data."
     },
     {
+      "id": "api-tools/game-api-clients",
+      "domain": "api-tools",
+      "name": "Game API Clients",
+      "path": "API Tools > Game API Clients",
+      "description": "Client libraries and typed models for accessing game APIs such as player profiles, characters, and inventories."
+    },
+    {
       "id": "api-tools/graphql-tools",
       "domain": "api-tools",
       "name": "GraphQL Tools",
@@ -3517,6 +3580,13 @@
       "name": "OpenAPI Tools",
       "path": "API Tools > OpenAPI Tools",
       "description": "Spec validators, documentation renderers, and linter suites."
+    },
+    {
+      "id": "api-tools/payment-apis",
+      "domain": "api-tools",
+      "name": "Payment APIs",
+      "path": "API Tools > Payment APIs",
+      "description": "Client libraries and tools for accessing payment services including payment processing, transactions, and account management."
     },
     {
       "id": "api-tools/proxy-management-uis",
@@ -3624,6 +3694,13 @@
       "description": "Applications with intentionally vulnerable code that demonstrate common security flaws for learning and secure coding practice."
     },
     {
+      "id": "app-security/mobile-app-security",
+      "domain": "app-security",
+      "name": "Mobile App Security",
+      "path": "App Security > Mobile App Security",
+      "description": "Tools that perform static and dynamic security analysis of mobile application packages to identify vulnerabilities, malware, and privacy risks."
+    },
+    {
       "id": "app-security/release-hardening",
       "domain": "app-security",
       "name": "Release Hardening",
@@ -3701,6 +3778,13 @@
       "description": "Tools that repurpose AirPods or their case sensors and hardware for new functions on Apple platforms."
     },
     {
+      "id": "apple-ecosystem/animation-libraries",
+      "domain": "apple-ecosystem",
+      "name": "Animation Libraries",
+      "path": "Apple Ecosystem > Animation Libraries",
+      "description": "Libraries that render vector-based or JSON-exported animations natively on Apple platforms with runtime playback and customization controls."
+    },
+    {
       "id": "apple-ecosystem/app-blockers",
       "domain": "apple-ecosystem",
       "name": "App Blockers",
@@ -3769,6 +3853,13 @@
       "name": "Apple Silicon",
       "path": "Apple Ecosystem > Apple Silicon",
       "description": "MLX, Metal compute, and Apple Silicon performance monitors."
+    },
+    {
+      "id": "apple-ecosystem/auto-layout-libraries",
+      "domain": "apple-ecosystem",
+      "name": "Auto Layout Libraries",
+      "path": "Apple Ecosystem > Auto Layout Libraries",
+      "description": "Libraries that provide domain-specific languages or APIs for defining Auto Layout constraints for views on Apple platforms."
     },
     {
       "id": "apple-ecosystem/backend-sdks",
@@ -3958,6 +4049,13 @@
       "name": "iOS Sandbox Escapes",
       "path": "Apple Ecosystem > iOS Sandbox Escapes",
       "description": "Proof-of-concept exploits that escape the iOS app sandbox to access system, daemon, plugin, or other app container paths."
+    },
+    {
+      "id": "apple-ecosystem/ios-signing-tools",
+      "domain": "apple-ecosystem",
+      "name": "iOS Signing Tools",
+      "path": "Apple Ecosystem > iOS Signing Tools",
+      "description": "Tools that sign, install, and manage sideloaded iOS apps using Apple IDs or certificates, including automatic renewal and JIT enablement."
     },
     {
       "id": "apple-ecosystem/ios-utilities",
@@ -4576,6 +4674,13 @@
       "description": "Tools that spatialize mono or stereo audio into 3D, binaural, or surround sound based on listener and source positions."
     },
     {
+      "id": "audio-tools/virtual-audio-drivers",
+      "domain": "audio-tools",
+      "name": "Virtual Audio Drivers",
+      "path": "Audio Tools > Virtual Audio Drivers",
+      "description": "Virtual audio drivers and loopback devices that route audio between applications on the same system without physical cables."
+    },
+    {
       "id": "audio-tools/virtual-microphones",
       "domain": "audio-tools",
       "name": "Virtual Microphones",
@@ -4595,6 +4700,13 @@
       "name": "Voice Synthesis",
       "path": "Audio Tools > Voice Synthesis",
       "description": "Tools that synthesize speech, singing, or vocal sounds from text, phonemes, or articulatory controls using physical modeling or other synthesis methods."
+    },
+    {
+      "id": "audio-tools/web-audio-libraries",
+      "domain": "audio-tools",
+      "name": "Web Audio Libraries",
+      "path": "Audio Tools > Web Audio Libraries",
+      "description": "JavaScript and web libraries that provide a unified API for loading and controlling audio playback in browsers using Web Audio or HTML5 Audio."
     },
     {
       "id": "audio-tools/wildlife-audio-monitoring",
@@ -4891,6 +5003,13 @@
       "description": "n8n-style visual node editors automating SaaS and API tasks."
     },
     {
+      "id": "automation/workflow-templates",
+      "domain": "automation",
+      "name": "Workflow Templates",
+      "path": "Automation > Workflow Templates",
+      "description": "Collections of ready-to-use automation workflow templates that users can browse, search, and import into workflow platforms."
+    },
+    {
       "id": "automotive/dashcam-and-sentry",
       "domain": "automotive",
       "name": "Dashcam and Sentry",
@@ -5085,6 +5204,13 @@
       "name": "Shared Libraries",
       "path": "Backend Frameworks > Shared Libraries",
       "description": "Reusable shared libraries, SDKs, and contract modules that multiple backend services and clients build upon for consistent APIs, security, data, and messaging."
+    },
+    {
+      "id": "backend-frameworks/starter-templates",
+      "domain": "backend-frameworks",
+      "name": "Starter Templates",
+      "path": "Backend Frameworks > Starter Templates",
+      "description": "Project templates and scaffolding tools that generate a new backend application with selected frameworks, clients, and databases."
     },
     {
       "id": "backend-frameworks/workflow-engines",
@@ -5598,6 +5724,13 @@
       "description": "Browser extensions that automatically fill web forms with saved profile or application data."
     },
     {
+      "id": "browser-extensions/browser-automation",
+      "domain": "browser-extensions",
+      "name": "Browser Automation",
+      "path": "Browser Extensions > Browser Automation",
+      "description": "Browser extensions that let users build and run visual block-based workflows to automate repetitive browser tasks such as form filling, data scraping, and screenshots."
+    },
+    {
       "id": "browser-extensions/browser-data-sync",
       "domain": "browser-extensions",
       "name": "Browser Data Sync",
@@ -5710,6 +5843,13 @@
       "description": "Browser extensions that automate job searching, filtering listings, and submitting resumes or applications on job platforms."
     },
     {
+      "id": "browser-extensions/markdown-editors",
+      "domain": "browser-extensions",
+      "name": "Markdown Editors",
+      "path": "Browser Extensions > Markdown Editors",
+      "description": "Browser extensions that let users write in Markdown and render it as formatted HTML in web editors, email composers, and other rich-text fields."
+    },
+    {
       "id": "browser-extensions/markdown-exporters",
       "domain": "browser-extensions",
       "name": "Markdown Exporters",
@@ -5743,6 +5883,13 @@
       "name": "Productivity Exts",
       "path": "Browser Extensions > Productivity Exts",
       "description": "Tab managers, bookmark enhancers, and keyboard-driven web helpers."
+    },
+    {
+      "id": "browser-extensions/proxy-managers",
+      "domain": "browser-extensions",
+      "name": "Proxy Managers",
+      "path": "Browser Extensions > Proxy Managers",
+      "description": "Browser extensions that manage, configure, and switch between multiple proxy profiles or PAC scripts for routing browser traffic."
     },
     {
       "id": "browser-extensions/reading-tools",
@@ -5862,6 +6009,13 @@
       "name": "Visual Page Replay",
       "path": "Browser Extensions > Visual Page Replay",
       "description": "Browser extensions that replay or rebuild web pages with animated visual effects for demos and screen recordings."
+    },
+    {
+      "id": "browser-extensions/web-page-savers",
+      "domain": "browser-extensions",
+      "name": "Web Page Savers",
+      "path": "Browser Extensions > Web Page Savers",
+      "description": "Browser extensions that save complete web pages with their resources as single self-contained files for offline viewing and archiving."
     },
     {
       "id": "browser-extensions/workflow-recorders",
@@ -5988,6 +6142,13 @@
       "name": "Rate Limiters",
       "path": "Caching > Rate Limiters",
       "description": "Token-bucket and sliding-window throttling middleware."
+    },
+    {
+      "id": "caching/redis-clients",
+      "domain": "caching",
+      "name": "Redis Clients",
+      "path": "Caching > Redis Clients",
+      "description": "Client libraries that expose distributed data structures, queues, locks, and messaging on top of Redis or Valkey."
     },
     {
       "id": "caching/redis-integrations",
@@ -6361,6 +6522,13 @@
       "description": "Repositories that implement core machine learning algorithms from scratch in accessible code to demonstrate how they work."
     },
     {
+      "id": "classic-ml/general-ml-libraries",
+      "domain": "classic-ml",
+      "name": "General ML Libraries",
+      "path": "Classic ML > General ML Libraries",
+      "description": "General-purpose libraries providing broad suites of classic machine learning algorithms for classification, regression, clustering, and preprocessing."
+    },
+    {
       "id": "classic-ml/gradient-boosting",
       "domain": "classic-ml",
       "name": "Gradient Boosting",
@@ -6515,6 +6683,13 @@
       "description": "Tools that automatically generate structured command-line interfaces from existing applications or codebases for use by scripts and AI agents."
     },
     {
+      "id": "cli-tools/code-counters",
+      "domain": "cli-tools",
+      "name": "Code Counters",
+      "path": "CLI Tools > Code Counters",
+      "description": "Command-line tools that count lines of code by language and report codebase size metrics from files or repositories."
+    },
+    {
       "id": "cli-tools/command-documentation",
       "domain": "cli-tools",
       "name": "Command Documentation",
@@ -6529,6 +6704,13 @@
       "description": "Command-line tools that let users or AI agents discover and execute actions on connected third-party applications through a managed credential proxy."
     },
     {
+      "id": "cli-tools/core-utilities",
+      "domain": "cli-tools",
+      "name": "Core Utilities",
+      "path": "CLI Tools > Core Utilities",
+      "description": "Command-line tools that provide basic Unix-style utilities for file operations, text processing, and system tasks as a cross-platform replacement for GNU coreutils."
+    },
+    {
       "id": "cli-tools/data-cli",
       "domain": "cli-tools",
       "name": "Data CLI",
@@ -6536,11 +6718,25 @@
       "description": "Command-line processors for JSON, YAML, CSV, TOML, and XML streams."
     },
     {
+      "id": "cli-tools/data-transfer-cli",
+      "domain": "cli-tools",
+      "name": "Data Transfer CLI",
+      "path": "CLI Tools > Data Transfer CLI",
+      "description": "Command-line tools that transfer data to and from servers using URLs across protocols such as HTTP, HTTPS, FTP, and SFTP."
+    },
+    {
       "id": "cli-tools/database-cli",
       "domain": "cli-tools",
       "name": "Database CLI",
       "path": "CLI Tools > Database CLI",
       "description": "Command-line tools for loading data into, querying, and managing remote database services from the terminal."
+    },
+    {
+      "id": "cli-tools/desktop-app-customization",
+      "domain": "cli-tools",
+      "name": "Desktop App Customization",
+      "path": "CLI Tools > Desktop App Customization",
+      "description": "Command-line tools that customize, theme, or inject extensions and styles into desktop applications to change their interface and functionality."
     },
     {
       "id": "cli-tools/desktop-automation",
@@ -6555,6 +6751,13 @@
       "name": "Diagram CLI",
       "path": "CLI Tools > Diagram CLI",
       "description": "Command-line tools that render, convert, or validate diagram files from the terminal."
+    },
+    {
+      "id": "cli-tools/directory-navigation",
+      "domain": "cli-tools",
+      "name": "Directory Navigation",
+      "path": "CLI Tools > Directory Navigation",
+      "description": "Command-line tools that provide smarter directory jumping and filesystem navigation from the shell."
     },
     {
       "id": "cli-tools/disk-cleanup",
@@ -6592,11 +6795,25 @@
       "description": "Command-line tools that serve local files and directories over HTTP for quick sharing and testing."
     },
     {
+      "id": "cli-tools/file-viewers",
+      "domain": "cli-tools",
+      "name": "File Viewers",
+      "path": "CLI Tools > File Viewers",
+      "description": "Command-line tools that display file contents in the terminal with syntax highlighting, line numbers, and paging."
+    },
+    {
       "id": "cli-tools/firmware-flashing",
       "domain": "cli-tools",
       "name": "Firmware Flashing",
       "path": "CLI Tools > Firmware Flashing",
       "description": "Command-line tools that download, verify, and flash firmware or system images to mobile devices."
+    },
+    {
+      "id": "cli-tools/framework-cli-tools",
+      "domain": "cli-tools",
+      "name": "Framework CLI Tools",
+      "path": "CLI Tools > Framework CLI Tools",
+      "description": "Command-line tools that scaffold, build, and maintain applications for a specific frontend framework from the terminal."
     },
     {
       "id": "cli-tools/http-profiling",
@@ -6688,6 +6905,13 @@
       "name": "Server Management",
       "path": "CLI Tools > Server Management",
       "description": "Command-line tools that configure and administer Linux servers, including system settings, networking, SSH, and container services from the terminal."
+    },
+    {
+      "id": "cli-tools/shell-command-correction",
+      "domain": "cli-tools",
+      "name": "Shell Command Correction",
+      "path": "CLI Tools > Shell Command Correction",
+      "description": "Command-line tools that suggest and apply corrections to failed shell commands based on rules or history."
     },
     {
       "id": "cli-tools/skill-management-cli",
@@ -6970,6 +7194,20 @@
       "description": "Internal developer portals, scorecards, and golden-path templates."
     },
     {
+      "id": "cloud-native/service-discovery",
+      "domain": "cloud-native",
+      "name": "Service Discovery",
+      "path": "Cloud Native > Service Discovery",
+      "description": "Platforms that enable services to register, discover, and health-check each other and receive centrally managed dynamic configuration updates."
+    },
+    {
+      "id": "cloud-native/service-meshes",
+      "domain": "cloud-native",
+      "name": "Service Meshes",
+      "path": "Cloud Native > Service Meshes",
+      "description": "Service mesh implementations that secure, connect, and observe microservices through proxy data planes and a centralized control plane."
+    },
+    {
       "id": "cloud-native/service-proxies",
       "domain": "cloud-native",
       "name": "Service Proxies",
@@ -7096,11 +7334,32 @@
       "description": "Side-by-side structural diff, merge-conflict, and patch review UIs."
     },
     {
+      "id": "code-editors/editor-configurations",
+      "domain": "code-editors",
+      "name": "Editor Configurations",
+      "path": "Code Editors > Editor Configurations",
+      "description": "Ready-made configuration files, dotfiles, and settings bundles for customizing editors such as Vim and Neovim."
+    },
+    {
+      "id": "code-editors/editor-distributions",
+      "domain": "code-editors",
+      "name": "Editor Distributions",
+      "path": "Code Editors > Editor Distributions",
+      "description": "Repositories that build and distribute alternative open-source binaries of code editors."
+    },
+    {
       "id": "code-editors/editor-frontends",
       "domain": "code-editors",
       "name": "Editor Frontends",
       "path": "Code Editors > Editor Frontends",
       "description": "Frontends that render and interact with a backend editor instance through a native, terminal, or pane-based interface."
+    },
+    {
+      "id": "code-editors/editor-libraries",
+      "domain": "code-editors",
+      "name": "Editor Libraries",
+      "path": "Code Editors > Editor Libraries",
+      "description": "Embeddable code editor libraries and components that applications integrate to provide in-app code editing in a browser or other host application."
     },
     {
       "id": "code-editors/editor-plugins",
@@ -7150,6 +7409,13 @@
       "name": "Notebook IDEs",
       "path": "Code Editors > Notebook IDEs",
       "description": "Reactive and cell-based coding notebooks for Python and data work."
+    },
+    {
+      "id": "code-editors/plugin-managers",
+      "domain": "code-editors",
+      "name": "Plugin Managers",
+      "path": "Code Editors > Plugin Managers",
+      "description": "Tools that install, update, search for, and remove plugins for code editors."
     },
     {
       "id": "code-editors/text-editors",
@@ -7241,6 +7507,13 @@
       "name": "Architecture Mapping",
       "path": "Code Quality > Architecture Mapping",
       "description": "Tools that analyze source code to map components, dependencies, and responsibilities into architecture views for exploration, documentation, and review."
+    },
+    {
+      "id": "code-quality/clean-code-guides",
+      "domain": "code-quality",
+      "name": "Clean Code Guides",
+      "path": "Code Quality > Clean Code Guides",
+      "description": "Guides and educational resources that teach clean code principles and practices for writing readable, maintainable, and refactorable software."
     },
     {
       "id": "code-quality/code-formatters",
@@ -7339,6 +7612,13 @@
       "name": "CSS Preprocessors",
       "path": "Compilers > CSS Preprocessors",
       "description": "Preprocessors that expand custom variables, mixins, and shortcuts in stylesheet code into standard CSS."
+    },
+    {
+      "id": "compilers/educational-compilers",
+      "domain": "compilers",
+      "name": "Educational Compilers",
+      "path": "Compilers > Educational Compilers",
+      "description": "Simplified example compilers written for learning that demonstrate core compiler stages in readable code."
     },
     {
       "id": "compilers/ir-extractors",
@@ -7493,6 +7773,13 @@
       "name": "Face Liveness Detection",
       "path": "Computer Vision > Face Liveness Detection",
       "description": "Tools that verify a face is live and real by detecting spoofing attempts such as photos, videos, or masks."
+    },
+    {
+      "id": "computer-vision/face-restoration",
+      "domain": "computer-vision",
+      "name": "Face Restoration",
+      "path": "Computer Vision > Face Restoration",
+      "description": "Tools and models that restore, enhance, or super-resolve degraded faces in low-quality images by reconstructing missing facial details."
     },
     {
       "id": "computer-vision/face-swapping",
@@ -7684,11 +7971,39 @@
       "description": "Ready-to-run container images tailored for specific applications, frameworks, or language runtimes with production-ready defaults."
     },
     {
+      "id": "containers/cheat-sheets",
+      "domain": "containers",
+      "name": "Cheat Sheets",
+      "path": "Containers > Cheat Sheets",
+      "description": "Quick-reference cheat sheets and command guides for Docker and container technologies."
+    },
+    {
+      "id": "containers/compose-samples",
+      "domain": "containers",
+      "name": "Compose Samples",
+      "path": "Containers > Compose Samples",
+      "description": "Curated Docker Compose example files and sample multi-service stacks for local development and learning."
+    },
+    {
       "id": "containers/compose-tools",
       "domain": "containers",
       "name": "Compose Tools",
       "path": "Containers > Compose Tools",
       "description": "Multi-container local and server compose orchestrators and GUIs."
+    },
+    {
+      "id": "containers/container-books",
+      "domain": "containers",
+      "name": "Container Books",
+      "path": "Containers > Container Books",
+      "description": "Books and long-form guides that teach Docker, containers, Compose, and Kubernetes from beginner basics to practical deployment and operations."
+    },
+    {
+      "id": "containers/container-lists",
+      "domain": "containers",
+      "name": "Container Lists",
+      "path": "Containers > Container Lists",
+      "description": "Curated lists and directories of container tools, projects, and learning resources for Docker and related technologies."
     },
     {
       "id": "containers/container-networking",
@@ -7978,6 +8293,13 @@
       "description": "Affiliate tracking, referral programs, and reseller dashboards."
     },
     {
+      "id": "crm-and-sales/personal-crm",
+      "domain": "crm-and-sales",
+      "name": "Personal CRM",
+      "path": "CRM & Sales > Personal CRM",
+      "description": "Personal relationship and life-documentation apps for managing friends, family, and personal contacts outside of sales."
+    },
+    {
       "id": "crm-and-sales/proposals-and-cpq",
       "domain": "crm-and-sales",
       "name": "Proposals & CPQ",
@@ -8020,6 +8342,13 @@
       "description": "Tools that sign off-chain records offline and anchor them to a blockchain for later verification and settlement."
     },
     {
+      "id": "crypto-and-web3/blockchain-books",
+      "domain": "crypto-and-web3",
+      "name": "Blockchain Books",
+      "path": "Crypto & Web3 > Blockchain Books",
+      "description": "Books and long-form guides covering blockchain programming, protocol architecture, and application development."
+    },
+    {
       "id": "crypto-and-web3/blockchain-sdks",
       "domain": "crypto-and-web3",
       "name": "Blockchain SDKs",
@@ -8053,6 +8382,13 @@
       "name": "Contract Security",
       "path": "Crypto & Web3 > Contract Security",
       "description": "Fuzzers, formal verifiers, and exploit detectors for contracts."
+    },
+    {
+      "id": "crypto-and-web3/cross-chain-bridges",
+      "domain": "crypto-and-web3",
+      "name": "Cross-Chain Bridges",
+      "path": "Crypto & Web3 > Cross-Chain Bridges",
+      "description": "Protocols and relayers that enable trust-minimized transfer of assets and messages between different blockchain networks."
     },
     {
       "id": "crypto-and-web3/crypto-opsec",
@@ -8195,6 +8531,13 @@
       "description": "Educational books, courses, and tutorials that teach introductory and advanced cryptography concepts."
     },
     {
+      "id": "cryptography/cyber-operations-tools",
+      "domain": "cryptography",
+      "name": "Cyber Operations Tools",
+      "path": "Cryptography > Cyber Operations Tools",
+      "description": "Interactive tools that let analysts encode, encrypt, hash, compress, and parse data through composable operations in a browser or similar interface."
+    },
+    {
       "id": "cryptography/digital-watermarking",
       "domain": "cryptography",
       "name": "Digital Watermarking",
@@ -8300,6 +8643,13 @@
       "description": "Guides for maintaining stable access to AI services while avoiding account bans through network, payment, and usage practices."
     },
     {
+      "id": "curated-lists/ai-chat-mirrors",
+      "domain": "curated-lists",
+      "name": "AI Chat Mirrors",
+      "path": "Curated Lists > AI Chat Mirrors",
+      "description": "Curated directories of third-party websites that provide free or alternative web access to hosted AI chat services."
+    },
+    {
       "id": "curated-lists/ai-coding-agents",
       "domain": "curated-lists",
       "name": "AI Coding Agents",
@@ -8363,11 +8713,25 @@
       "description": "Curated collections of Android apps organized by category for discovery and installation."
     },
     {
+      "id": "curated-lists/android-libraries",
+      "domain": "curated-lists",
+      "name": "Android Libraries",
+      "path": "Curated Lists > Android Libraries",
+      "description": "Curated collections of Android libraries and example projects for UI, networking, databases, utilities, and development tools."
+    },
+    {
       "id": "curated-lists/android-root-tools",
       "domain": "curated-lists",
       "name": "Android Root Tools",
       "path": "Curated Lists > Android Root Tools",
       "description": "Curated indexes of Android root loaders, managers, and modules organized by device model, firmware build, and kernel version."
+    },
+    {
+      "id": "curated-lists/android-ui-libraries",
+      "domain": "curated-lists",
+      "name": "Android UI Libraries",
+      "path": "Curated Lists > Android UI Libraries",
+      "description": "Curated collections of Android UI and UX libraries and components organized by interface type for discovery and use in Android development."
     },
     {
       "id": "curated-lists/api-directories",
@@ -8482,6 +8846,13 @@
       "description": "Curated collections of cheat sheets and quick-reference guides for tools, commands, and technologies organized by topic for fast lookup."
     },
     {
+      "id": "curated-lists/chrome-extensions",
+      "domain": "curated-lists",
+      "name": "Chrome Extensions",
+      "path": "Curated Lists > Chrome Extensions",
+      "description": "Curated collections and guides that list Chrome browser extensions with descriptions and screenshots for discovery and reference."
+    },
+    {
       "id": "curated-lists/claude-code-plugins",
       "domain": "curated-lists",
       "name": "Claude Code Plugins",
@@ -8508,6 +8879,13 @@
       "name": "Computer Use Agents",
       "path": "Curated Lists > Computer Use Agents",
       "description": "Curated collections of papers, models, datasets, benchmarks, and tools for agents that operate web, desktop, and mobile interfaces."
+    },
+    {
+      "id": "curated-lists/computer-vision-resources",
+      "domain": "curated-lists",
+      "name": "Computer Vision Resources",
+      "path": "Curated Lists > Computer Vision Resources",
+      "description": "Curated collections of computer vision books, courses, papers, software, datasets, and tutorials for learning and research."
     },
     {
       "id": "curated-lists/conference-slides",
@@ -8580,6 +8958,13 @@
       "description": "Curated catalogues of example projects and products built with decision models organized by decision pattern and use case."
     },
     {
+      "id": "curated-lists/design-tools",
+      "domain": "curated-lists",
+      "name": "Design Tools",
+      "path": "Curated Lists > Design Tools",
+      "description": "Curated collections of design tools, plugins, and UI kits for tasks such as animation, color, fonts, icons, and prototyping."
+    },
+    {
       "id": "curated-lists/desktop-customization",
       "domain": "curated-lists",
       "name": "Desktop Customization",
@@ -8608,6 +8993,13 @@
       "description": "Curated lists of discounts and coupon codes for developer and designer tools, courses, and related products."
     },
     {
+      "id": "curated-lists/developer-portfolios",
+      "domain": "curated-lists",
+      "name": "Developer Portfolios",
+      "path": "Curated Lists > Developer Portfolios",
+      "description": "Curated collections of developer portfolio websites showcasing work, skills, and projects for inspiration and reference."
+    },
+    {
       "id": "curated-lists/discord-bots",
       "domain": "curated-lists",
       "name": "Discord Bots",
@@ -8627,6 +9019,20 @@
       "name": "Economics AI Tools",
       "path": "Curated Lists > Economics AI Tools",
       "description": "Curated collections of AI tools, agent skills, libraries, and learning resources for economics research, teaching, and policy analysis."
+    },
+    {
+      "id": "curated-lists/electron-resources",
+      "domain": "curated-lists",
+      "name": "Electron Resources",
+      "path": "Curated Lists > Electron Resources",
+      "description": "Curated collections of Electron desktop app examples, boilerplates, tools, components, documentation, and learning resources for building apps with web technologies."
+    },
+    {
+      "id": "curated-lists/employer-blacklists",
+      "domain": "curated-lists",
+      "name": "Employer Blacklists",
+      "path": "Curated Lists > Employer Blacklists",
+      "description": "Curated collections of employer blacklists and reported workplace dispute records to help job seekers vet prospective employers before applying."
     },
     {
       "id": "curated-lists/engineering-blogs",
@@ -8669,6 +9075,13 @@
       "name": "Free Tier Services",
       "path": "Curated Lists > Free Tier Services",
       "description": "Curated collections of developer services with free tiers for hosting, databases, monitoring, authentication, and other backend needs."
+    },
+    {
+      "id": "curated-lists/frontend-frameworks",
+      "domain": "curated-lists",
+      "name": "Frontend Frameworks",
+      "path": "Curated Lists > Frontend Frameworks",
+      "description": "Curated collections of resources, components, libraries, and projects for frontend frameworks such as Vue.js, React, and Angular."
     },
     {
       "id": "curated-lists/game-decompilations",
@@ -8762,6 +9175,13 @@
       "description": "Curated collections of company incident and outage postmortems organized by failure type for learning from real service failures."
     },
     {
+      "id": "curated-lists/independent-blogs",
+      "domain": "curated-lists",
+      "name": "Independent Blogs",
+      "path": "Curated Lists > Independent Blogs",
+      "description": "Curated directories of independent personal blogs with links and RSS feeds for discovering writing outside large platforms."
+    },
+    {
       "id": "curated-lists/indie-projects",
       "domain": "curated-lists",
       "name": "Indie Projects",
@@ -8783,6 +9203,13 @@
       "description": "Curated lists of companies and resources describing hiring interview processes that avoid whiteboard-style trivia in favor of practical, work-like assessments."
     },
     {
+      "id": "curated-lists/interview-preparation",
+      "domain": "curated-lists",
+      "name": "Interview Preparation",
+      "path": "Curated Lists > Interview Preparation",
+      "description": "Curated collections of questions and guides that help job applicants prepare for interviews and ask employers about roles, teams, and companies."
+    },
+    {
       "id": "curated-lists/investing-resources",
       "domain": "curated-lists",
       "name": "Investing Resources",
@@ -8795,6 +9222,13 @@
       "name": "IPTV Sources",
       "path": "Curated Lists > IPTV Sources",
       "description": "Curated collections of IPTV live stream source addresses organized by region, operator, or channel for use in media players."
+    },
+    {
+      "id": "curated-lists/java-resources",
+      "domain": "curated-lists",
+      "name": "Java Resources",
+      "path": "Curated Lists > Java Resources",
+      "description": "Curated collections of Java frameworks, libraries, tools, and learning resources organized by category for discovery and reference."
     },
     {
       "id": "curated-lists/job-boards",
@@ -8830,6 +9264,13 @@
       "name": "Life Guides",
       "path": "Curated Lists > Life Guides",
       "description": "Curated guides and ebooks providing evidence-based advice for everyday health, finance, legal, work, family, and emergency decisions."
+    },
+    {
+      "id": "curated-lists/llm-api-integrations",
+      "domain": "curated-lists",
+      "name": "LLM API Integrations",
+      "path": "Curated Lists > LLM API Integrations",
+      "description": "Curated collections of applications, frameworks, plugins, and extensions that integrate with large language model APIs for chat, agents, retrieval, and coding tasks."
     },
     {
       "id": "curated-lists/llm-api-providers",
@@ -8895,6 +9336,13 @@
       "description": "Curated collections of motion and animation effect guides, reference clips, and recipes for selecting and applying visual effects in scenes and interfaces."
     },
     {
+      "id": "curated-lists/net-resources",
+      "domain": "curated-lists",
+      "name": ".NET Resources",
+      "path": "Curated Lists > .NET Resources",
+      "description": "Curated collections of .NET libraries, frameworks, tools, and software organized by category for discovery and reference."
+    },
+    {
       "id": "curated-lists/nintendo-switch-ports",
       "domain": "curated-lists",
       "name": "Nintendo Switch Ports",
@@ -8921,6 +9369,13 @@
       "name": "Open Source Clones",
       "path": "Curated Lists > Open Source Clones",
       "description": "Curated collections of open-source clone projects and functional alternatives to popular websites and applications for learning and reference."
+    },
+    {
+      "id": "curated-lists/open-source-contributions",
+      "domain": "curated-lists",
+      "name": "Open Source Contributions",
+      "path": "Curated Lists > Open Source Contributions",
+      "description": "Curated collections of open source projects that welcome first-time or beginner contributors, organized by language or topic for discovery."
     },
     {
       "id": "curated-lists/open-source-games",
@@ -8965,11 +9420,25 @@
       "description": "Curated collections of resources for measuring, profiling, and optimizing CPU and system performance."
     },
     {
+      "id": "curated-lists/personal-ai-assistants",
+      "domain": "curated-lists",
+      "name": "Personal AI Assistants",
+      "path": "Curated Lists > Personal AI Assistants",
+      "description": "Curated collections of always-on personal AI assistants, related research, products, and benchmarks that retain personal context and operate between requests."
+    },
+    {
       "id": "curated-lists/personal-reflection",
       "domain": "curated-lists",
       "name": "Personal Reflection",
       "path": "Curated Lists > Personal Reflection",
       "description": "Curated collections of personal reflection questions and prompts for yearly, decade, and life reviews."
+    },
+    {
+      "id": "curated-lists/php-resources",
+      "domain": "curated-lists",
+      "name": "PHP Resources",
+      "path": "Curated Lists > PHP Resources",
+      "description": "Curated collections of PHP frameworks, libraries, tools, and learning resources organized by category for discovery and reference."
     },
     {
       "id": "curated-lists/prompt-libraries",
@@ -8998,6 +9467,13 @@
       "name": "Python Learning Resources",
       "path": "Curated Lists > Python Learning Resources",
       "description": "Curated collections of tutorials, books, playlists, blogs, and cheat sheets for learning Python programming and its applications in data science and AI."
+    },
+    {
+      "id": "curated-lists/readme-examples",
+      "domain": "curated-lists",
+      "name": "README Examples",
+      "path": "Curated Lists > README Examples",
+      "description": "Curated collections of example README files and resources for writing effective project documentation."
     },
     {
       "id": "curated-lists/remote-companies",
@@ -9047,6 +9523,13 @@
       "name": "Rust Desktop Apps",
       "path": "Curated Lists > Rust Desktop Apps",
       "description": "Curated collections of Rust desktop applications, libraries, demos, and tools built with GPU-accelerated UI frameworks organized by category for discovery."
+    },
+    {
+      "id": "curated-lists/rust-resources",
+      "domain": "curated-lists",
+      "name": "Rust Resources",
+      "path": "Curated Lists > Rust Resources",
+      "description": "Curated collections of Rust applications, libraries, development tools, registries, and learning resources organized by topic for discovery and reference."
     },
     {
       "id": "curated-lists/security-guides",
@@ -9154,6 +9637,20 @@
       "description": "Curated directories of AI agent skills for Swift and Apple platform development with AI coding tools."
     },
     {
+      "id": "curated-lists/swift-resources",
+      "domain": "curated-lists",
+      "name": "Swift Resources",
+      "path": "Curated Lists > Swift Resources",
+      "description": "Curated collections of Swift frameworks, libraries, tools, and learning resources organized by category for discovery and reference."
+    },
+    {
+      "id": "curated-lists/sysadmin-tools",
+      "domain": "curated-lists",
+      "name": "Sysadmin Tools",
+      "path": "Curated Lists > Sysadmin Tools",
+      "description": "Curated collections of open source system administration tools and learning resources for backup, monitoring, configuration management, cloud computing, networking, databases, and security."
+    },
+    {
       "id": "curated-lists/system-design",
       "domain": "curated-lists",
       "name": "System Design",
@@ -9182,6 +9679,13 @@
       "description": "Curated collections of technical books and ebooks organized by topic for learning and reference."
     },
     {
+      "id": "curated-lists/technology-radars",
+      "domain": "curated-lists",
+      "name": "Technology Radars",
+      "path": "Curated Lists > Technology Radars",
+      "description": "Interactive radars and selection advisors that organize curated technology resources by recommendation status, risk level, and applicable scenario for comparing frameworks and tools."
+    },
+    {
       "id": "curated-lists/telegram-directories",
       "domain": "curated-lists",
       "name": "Telegram Directories",
@@ -9201,6 +9705,13 @@
       "name": "Terminal Tools",
       "path": "Curated Lists > Terminal Tools",
       "description": "Curated collections of terminal emulators, shells, and command-line tools organized by platform and category for discovery and comparison."
+    },
+    {
+      "id": "curated-lists/translated-articles",
+      "domain": "curated-lists",
+      "name": "Translated Articles",
+      "path": "Curated Lists > Translated Articles",
+      "description": "Curated collections of translated technology articles and official documentation that make English-language technical content accessible to readers in another language."
     },
     {
       "id": "curated-lists/ui-design-catalogues",
@@ -9238,6 +9749,13 @@
       "description": "Curated directories of AI agent skills for video, film, and short drama production workflows."
     },
     {
+      "id": "curated-lists/vs-code-extensions",
+      "domain": "curated-lists",
+      "name": "VS Code Extensions",
+      "path": "Curated Lists > VS Code Extensions",
+      "description": "Curated collections of Visual Studio Code extensions and themes organized by category for discovery and installation."
+    },
+    {
       "id": "curated-lists/web-game-ports",
       "domain": "curated-lists",
       "name": "Web Game Ports",
@@ -9250,6 +9768,13 @@
       "name": "Windows Apps",
       "path": "Curated Lists > Windows Apps",
       "description": "Curated collections of Windows applications and utilities organized by category for discovery and installation."
+    },
+    {
+      "id": "curated-lists/work-life-balance-employers",
+      "domain": "curated-lists",
+      "name": "Work-Life Balance Employers",
+      "path": "Curated Lists > Work-Life Balance Employers",
+      "description": "Curated lists of employers reported to offer balanced work hours and better work-life practices for job seekers."
     },
     {
       "id": "customer-support/call-centres",
@@ -9355,6 +9880,13 @@
       "name": "Metadata Management",
       "path": "Data Analytics > Metadata Management",
       "description": "Federated metadata catalogs that unify discovery, governance, and access control for data and AI assets across diverse sources and regions."
+    },
+    {
+      "id": "data-analytics/natural-language-analytics",
+      "domain": "data-analytics",
+      "name": "Natural Language Analytics",
+      "path": "Data Analytics > Natural Language Analytics",
+      "description": "Libraries that let users ask natural-language questions about dataframes or structured data and receive LLM-generated answers or charts."
     },
     {
       "id": "data-analytics/notebook-tools",
@@ -9525,6 +10057,13 @@
       "description": "Engines that replicate data from sources to sinks using full, incremental, or change-data-capture methods with durable checkpointing."
     },
     {
+      "id": "data-pipelines/dataset-loading",
+      "domain": "data-pipelines",
+      "name": "Dataset Loading",
+      "path": "Data Pipelines > Dataset Loading",
+      "description": "Libraries for loading, streaming, and preprocessing public machine learning datasets from hubs and local files for training and evaluation."
+    },
+    {
       "id": "data-pipelines/elt-connectors",
       "domain": "data-pipelines",
       "name": "ELT Connectors",
@@ -9693,6 +10232,13 @@
       "description": "Libraries that provide curated color palettes and scales for use in data visualizations and plots."
     },
     {
+      "id": "data-viz/data-app-frameworks",
+      "domain": "data-viz",
+      "name": "Data App Frameworks",
+      "path": "Data Viz > Data App Frameworks",
+      "description": "Code-first frameworks that let developers build interactive data applications and dashboards by tying UI components directly to backend analysis code."
+    },
+    {
       "id": "data-viz/data-grids",
       "domain": "data-viz",
       "name": "Data Grids",
@@ -9742,6 +10288,13 @@
       "description": "Declarative visual storytelling and animated data-chart generators."
     },
     {
+      "id": "data-viz/neural-network-diagrams",
+      "domain": "data-viz",
+      "name": "Neural Network Diagrams",
+      "path": "Data Viz > Neural Network Diagrams",
+      "description": "Tools that generate diagrams illustrating neural network layers and their connections for reports and presentations."
+    },
+    {
       "id": "data-viz/osint-dashboards",
       "domain": "data-viz",
       "name": "OSINT Dashboards",
@@ -9789,6 +10342,13 @@
       "name": "Volumetric Viewers",
       "path": "Data Viz > Volumetric Viewers",
       "description": "Web-based viewers for exploring large volumetric and medical imaging datasets in cross-section and 3D."
+    },
+    {
+      "id": "database-tools/connection-pools",
+      "domain": "database-tools",
+      "name": "Connection Pools",
+      "path": "Database Tools > Connection Pools",
+      "description": "Libraries that manage and reuse database connections for applications to improve performance and resource usage."
     },
     {
       "id": "database-tools/database-branching",
@@ -9931,6 +10491,13 @@
       "description": "High-throughput in-memory and LSM-tree key-value servers."
     },
     {
+      "id": "databases/multi-model-databases",
+      "domain": "databases",
+      "name": "Multi-Model Databases",
+      "path": "Databases > Multi-Model Databases",
+      "description": "Databases that unify multiple data models such as document, graph, relational, key-value, and vector in a single engine."
+    },
+    {
       "id": "databases/no-code-databases",
       "domain": "databases",
       "name": "No-Code Databases",
@@ -9952,6 +10519,13 @@
       "description": "ACID SQL database servers and Postgres/MySQL forks or extensions."
     },
     {
+      "id": "databases/serverless-databases",
+      "domain": "databases",
+      "name": "Serverless Databases",
+      "path": "Databases > Serverless Databases",
+      "description": "Databases that automatically scale compute and storage independently, scale to zero when idle, and are provisioned on demand without managing servers."
+    },
+    {
       "id": "databases/sql-playgrounds",
       "domain": "databases",
       "name": "SQL Playgrounds",
@@ -9964,6 +10538,13 @@
       "name": "Time-Series DBs",
       "path": "Databases > Time-Series DBs",
       "description": "Ingestion-optimised databases for metrics, IoT, and financial ticks."
+    },
+    {
+      "id": "databases/versioned-databases",
+      "domain": "databases",
+      "name": "Versioned Databases",
+      "path": "Databases > Versioned Databases",
+      "description": "Databases that version schema and data with Git-style branching, merging, commits, and history for tracking and auditing changes over time."
     },
     {
       "id": "databases/video-databases",
@@ -10050,11 +10631,32 @@
       "description": "Heap snapshots, leak detectors, and allocation trackers."
     },
     {
+      "id": "debugging/mobile-debugging",
+      "domain": "debugging",
+      "name": "Mobile Debugging",
+      "path": "Debugging > Mobile Debugging",
+      "description": "Tools that provide debugging consoles and developer tools for inspecting and debugging web pages directly on mobile browsers and devices."
+    },
+    {
       "id": "debugging/network-inspect",
       "domain": "debugging",
       "name": "Network Inspect",
       "path": "Debugging > Network Inspect",
       "description": "Local HTTP/gRPC traffic inspectors and replay proxies for dev."
+    },
+    {
+      "id": "debugging/performance-profilers",
+      "domain": "debugging",
+      "name": "Performance Profilers",
+      "path": "Debugging > Performance Profilers",
+      "description": "Tools that profile application performance at runtime to detect bottlenecks, unnecessary work, and optimization opportunities."
+    },
+    {
+      "id": "debugging/production-diagnostics",
+      "domain": "debugging",
+      "name": "Production Diagnostics",
+      "path": "Debugging > Production Diagnostics",
+      "description": "Tools for diagnosing live production applications without restarting them or modifying code."
     },
     {
       "id": "debugging/programmable-debuggers",
@@ -10120,6 +10722,13 @@
       "description": "Intermediate representations and compilers optimising neural compute graphs."
     },
     {
+      "id": "deep-learning/hyperparameter-tuning",
+      "domain": "deep-learning",
+      "name": "Hyperparameter Tuning",
+      "path": "Deep Learning > Hyperparameter Tuning",
+      "description": "Repositories that provide guides, tools, or methods for systematically tuning model hyperparameters and training configurations."
+    },
+    {
       "id": "deep-learning/inference-engines",
       "domain": "deep-learning",
       "name": "Inference Engines",
@@ -10134,6 +10743,13 @@
       "description": "Mechanistic interpretability, activation probing, and attribution toolkits."
     },
     {
+      "id": "deep-learning/interview-guides",
+      "domain": "deep-learning",
+      "name": "Interview Guides",
+      "path": "Deep Learning > Interview Guides",
+      "description": "Books, guides, and study resources that explain deep learning theory and prepare candidates for AI engineering interviews."
+    },
+    {
       "id": "deep-learning/language-models",
       "domain": "deep-learning",
       "name": "Language Models",
@@ -10141,11 +10757,25 @@
       "description": "Repositories that train models to generate text by predicting characters or tokens from preceding context."
     },
     {
+      "id": "deep-learning/learning-tutorials",
+      "domain": "deep-learning",
+      "name": "Learning Tutorials",
+      "path": "Deep Learning > Learning Tutorials",
+      "description": "Repositories that provide beginner-friendly tutorials, notebooks, and example code for learning deep learning frameworks and models."
+    },
+    {
       "id": "deep-learning/model-export",
       "domain": "deep-learning",
       "name": "Model Export",
       "path": "Deep Learning > Model Export",
       "description": "ONNX, SafeTensors, and cross-runtime weight serialisation tools."
+    },
+    {
+      "id": "deep-learning/model-viewers",
+      "domain": "deep-learning",
+      "name": "Model Viewers",
+      "path": "Deep Learning > Model Viewers",
+      "description": "Tools that visualize neural network model architectures and files across different formats in a browser or desktop interface."
     },
     {
       "id": "deep-learning/model-zoos",
@@ -10638,6 +11268,13 @@
       "description": "Desktop applications that collect, search, organize, and replay liked or saved posts and media from social platforms for offline revisiting."
     },
     {
+      "id": "desktop-apps/secondary-displays",
+      "domain": "desktop-apps",
+      "name": "Secondary Displays",
+      "path": "Desktop Apps > Secondary Displays",
+      "description": "Desktop applications that turn phones, tablets, or other devices into extended or secondary displays for a computer over a local network."
+    },
+    {
       "id": "desktop-apps/semantic-file-search",
       "domain": "desktop-apps",
       "name": "Semantic File Search",
@@ -10678,6 +11315,13 @@
       "name": "Third-Party Clients",
       "path": "Desktop Apps > Third-Party Clients",
       "description": "Desktop applications that serve as unofficial clients for existing content platforms, offering browsing, reading, search, and account management."
+    },
+    {
+      "id": "desktop-apps/ui-frameworks",
+      "domain": "desktop-apps",
+      "name": "UI Frameworks",
+      "path": "Desktop Apps > UI Frameworks",
+      "description": "Cross-platform libraries and toolkits that let developers build native desktop and mobile user interfaces with shared code and styling systems."
     },
     {
       "id": "desktop-apps/web-browsers",
@@ -10825,6 +11469,13 @@
       "name": "Hardware Diagnostics",
       "path": "Desktop Utils > Hardware Diagnostics",
       "description": "Tools that inspect, test, and benchmark computer hardware components to verify specifications and detect faults."
+    },
+    {
+      "id": "desktop-utils/hosts-file-managers",
+      "domain": "desktop-utils",
+      "name": "Hosts File Managers",
+      "path": "Desktop Utils > Hosts File Managers",
+      "description": "Desktop utilities that manage, edit, and switch hosts files to control local domain name resolution."
     },
     {
       "id": "desktop-utils/input-methods",
@@ -10995,6 +11646,13 @@
       "description": "Containerised workspace specs and cloud dev-environment runners."
     },
     {
+      "id": "dev-environments/dotfile-managers",
+      "domain": "dev-environments",
+      "name": "Dotfile Managers",
+      "path": "Dev Environments > Dotfile Managers",
+      "description": "Tools that manage, sync, and securely store dotfiles and personal configuration files across multiple machines."
+    },
+    {
       "id": "dev-environments/env-managers",
       "domain": "dev-environments",
       "name": "Env Managers",
@@ -11072,6 +11730,13 @@
       "description": "Self-service developer hubs with keys, docs, and usage stats."
     },
     {
+      "id": "developer-portal/badge-generators",
+      "domain": "developer-portal",
+      "name": "Badge Generators",
+      "path": "Developer Portal > Badge Generators",
+      "description": "Services and libraries that generate customizable status badges for READMEs and web pages from project metrics and metadata."
+    },
+    {
       "id": "developer-portal/cost-allocation",
       "domain": "developer-portal",
       "name": "Cost Allocation",
@@ -11084,6 +11749,13 @@
       "name": "Developer Scoring",
       "path": "Developer Portal > Developer Scoring",
       "description": "Platforms that evaluate and rate individual developers using public contribution and activity data."
+    },
+    {
+      "id": "developer-portal/developer-toolboxes",
+      "domain": "developer-portal",
+      "name": "Developer Toolboxes",
+      "path": "Developer Portal > Developer Toolboxes",
+      "description": "Web applications that bundle multiple everyday developer and IT utilities into a single hosted or self-hostable interface."
     },
     {
       "id": "developer-portal/eng-metrics",
@@ -11203,6 +11875,13 @@
       "name": "Durable Execution",
       "path": "Distributed Sys > Durable Execution",
       "description": "Libraries that journal execution intent and receipts to make retries crash-safe and prevent duplicate external effects."
+    },
+    {
+      "id": "distributed-sys/fault-tolerance",
+      "domain": "distributed-sys",
+      "name": "Fault Tolerance",
+      "path": "Distributed Sys > Fault Tolerance",
+      "description": "Libraries that isolate remote calls with circuit breakers, bulkheads, timeouts, and fallbacks to prevent cascading failures."
     },
     {
       "id": "distributed-sys/inter-process-communication",
@@ -11329,6 +12008,13 @@
       "name": "Changelogs",
       "path": "Documentation > Changelogs",
       "description": "Automated release-note generators from commits and pull requests."
+    },
+    {
+      "id": "documentation/collaborative-wikis",
+      "domain": "documentation",
+      "name": "Collaborative Wikis",
+      "path": "Documentation > Collaborative Wikis",
+      "description": "Self-hosted collaborative wiki applications for creating, organizing, and sharing team knowledge bases with nested pages, permissions, search, and real-time editing."
     },
     {
       "id": "documentation/developer-documentation",
@@ -11534,6 +12220,13 @@
       "description": "Extractors resolving direct media URLs and adaptive manifests."
     },
     {
+      "id": "downloaders/magazine-downloaders",
+      "domain": "downloaders",
+      "name": "Magazine Downloaders",
+      "path": "Downloaders > Magazine Downloaders",
+      "description": "Repositories that collect or provide tools for downloading magazine issues in ebook formats for offline reading."
+    },
+    {
       "id": "downloaders/manga-downloaders",
       "domain": "downloaders",
       "name": "Manga Downloaders",
@@ -11632,6 +12325,20 @@
       "description": "Tools for searching torrents across multiple providers and indexers and handing off magnet links to torrent clients."
     },
     {
+      "id": "downloaders/torrent-tracker-platforms",
+      "domain": "downloaders",
+      "name": "Torrent Tracker Platforms",
+      "path": "Downloaders > Torrent Tracker Platforms",
+      "description": "Self-hosted platforms for running private torrent tracker sites with structured catalogs, user management, and community features."
+    },
+    {
+      "id": "downloaders/torrent-trackers",
+      "domain": "downloaders",
+      "name": "Torrent Trackers",
+      "path": "Downloaders > Torrent Trackers",
+      "description": "Repositories that provide curated, automatically updated lists of public BitTorrent trackers for use in torrent clients and torrent files."
+    },
+    {
       "id": "downloaders/universal-downloaders",
       "domain": "downloaders",
       "name": "Universal Downloaders",
@@ -11686,6 +12393,13 @@
       "name": "Event Ticketing",
       "path": "E-Commerce > Event Ticketing",
       "description": "Platforms for selling event tickets online, managing event attendees, and checking in ticket holders."
+    },
+    {
+      "id": "e-commerce/food-delivery-apps",
+      "domain": "e-commerce",
+      "name": "Food Delivery Apps",
+      "path": "E-Commerce > Food Delivery Apps",
+      "description": "Applications that let users browse restaurants and menus, place food orders, and manage delivery checkout flows."
     },
     {
       "id": "e-commerce/inventory-and-orders",
@@ -11877,6 +12591,13 @@
       "description": "Socratic study assistants, quiz generators, and paper explainers."
     },
     {
+      "id": "education/android-tutorials",
+      "domain": "education",
+      "name": "Android Tutorials",
+      "path": "Education > Android Tutorials",
+      "description": "Guides and tutorials that teach Android app development topics such as fragments, user interfaces, and testing for beginners through advanced learners."
+    },
+    {
       "id": "education/book-companions",
       "domain": "education",
       "name": "Book Companions",
@@ -11910,6 +12631,13 @@
       "name": "Competitive Programming",
       "path": "Education > Competitive Programming",
       "description": "Tools and trainers that provide personalized competitive programming practice, problem selection, and progress tracking."
+    },
+    {
+      "id": "education/computer-vision-tutorials",
+      "domain": "education",
+      "name": "Computer Vision Tutorials",
+      "path": "Education > Computer Vision Tutorials",
+      "description": "Tutorial code collections and example projects that teach computer vision and deep learning concepts through articles and runnable Python and C++ examples."
     },
     {
       "id": "education/course-completers",
@@ -11968,6 +12696,13 @@
       "description": "Visual mind maps and tree diagrams that organize cybersecurity tools, techniques, methodologies, courses, and certifications for learning and reference."
     },
     {
+      "id": "education/data-engineering-courses",
+      "domain": "education",
+      "name": "Data Engineering Courses",
+      "path": "Education > Data Engineering Courses",
+      "description": "Structured courses and tutorials that teach building end-to-end data pipelines, workflow orchestration, warehouses, and analytics engineering through hands-on modules and projects."
+    },
+    {
       "id": "education/data-science-courses",
       "domain": "education",
       "name": "Data Science Courses",
@@ -12001,6 +12736,13 @@
       "name": "Digital Safety",
       "path": "Education > Digital Safety",
       "description": "Educational guides and tools that teach people to recognize and prevent online scams, fraud, and other digital safety risks."
+    },
+    {
+      "id": "education/dns-tutorials",
+      "domain": "education",
+      "name": "DNS Tutorials",
+      "path": "Education > DNS Tutorials",
+      "description": "Tutorials and learning guides that teach DNS concepts, nameserver configuration, and deploying websites and email."
     },
     {
       "id": "education/electrical-engineering-courses",
@@ -12059,6 +12801,20 @@
       "description": "Step-by-step tutorial series and guides that teach Git concepts, branching, merging, and workflows."
     },
     {
+      "id": "education/go-tutorials",
+      "domain": "education",
+      "name": "Go Tutorials",
+      "path": "Education > Go Tutorials",
+      "description": "Tutorials, examples, exercises, and quizzes that teach Go programming through hands-on practice."
+    },
+    {
+      "id": "education/ide-tutorials",
+      "domain": "education",
+      "name": "IDE Tutorials",
+      "path": "Education > IDE Tutorials",
+      "description": "Guides and tutorials that teach how to install, configure, and use integrated development environments and their features such as debugging, version control, and plugins."
+    },
+    {
       "id": "education/interactive-demos",
       "domain": "education",
       "name": "Interactive Demos",
@@ -12092,6 +12848,20 @@
       "name": "Interview Prep",
       "path": "Education > Interview Prep",
       "description": "Guides, notes, and practice problems that help candidates prepare for technical and behavioral job interviews."
+    },
+    {
+      "id": "education/java-tutorials",
+      "domain": "education",
+      "name": "Java Tutorials",
+      "path": "Education > Java Tutorials",
+      "description": "Tutorials and example modules that teach Java programming and related frameworks such as Spring through focused hands-on examples."
+    },
+    {
+      "id": "education/javascript-references",
+      "domain": "education",
+      "name": "JavaScript References",
+      "path": "Education > JavaScript References",
+      "description": "Cheatsheets and guides that explain JavaScript syntax and modern ES6 features with examples and explanations for developers."
     },
     {
       "id": "education/k-12-curricula",
@@ -12213,6 +12983,34 @@
       "description": "Books and guides that help people recover from failure, health setbacks, or prolonged low periods and restart learning and daily life through structured practice and reflection."
     },
     {
+      "id": "education/programming-books",
+      "domain": "education",
+      "name": "Programming Books",
+      "path": "Education > Programming Books",
+      "description": "Open books and guides that explain programming languages and software development concepts in depth for developers and learners."
+    },
+    {
+      "id": "education/python-references",
+      "domain": "education",
+      "name": "Python References",
+      "path": "Education > Python References",
+      "description": "Cheatsheets and quick-lookup guides that summarize Python syntax, collections, data types, and library usage for developers."
+    },
+    {
+      "id": "education/python-tutorials",
+      "domain": "education",
+      "name": "Python Tutorials",
+      "path": "Education > Python Tutorials",
+      "description": "Step-by-step tutorials and courses that teach Python programming through lessons, exercises, and projects for beginners and beyond."
+    },
+    {
+      "id": "education/regex-tutorials",
+      "domain": "education",
+      "name": "Regex Tutorials",
+      "path": "Education > Regex Tutorials",
+      "description": "Tutorials and guides that teach regular expression syntax, pattern matching, searching, replacing, and validation through examples and exercises."
+    },
+    {
       "id": "education/reinforcement-learning",
       "domain": "education",
       "name": "Reinforcement Learning",
@@ -12304,6 +13102,13 @@
       "description": "Tools that help students track grades, homework, timetables, notes, and study or college plans in one place."
     },
     {
+      "id": "education/student-toolsets",
+      "domain": "education",
+      "name": "Student Toolsets",
+      "path": "Education > Student Toolsets",
+      "description": "Repositories that list or configure the shared development tools and environment that students are expected to use for a course or bootcamp."
+    },
+    {
       "id": "education/study-abroad",
       "domain": "education",
       "name": "Study Abroad",
@@ -12337,6 +13142,20 @@
       "name": "Teaching Skills",
       "path": "Education > Teaching Skills",
       "description": "AI agent skill libraries and guides that help teachers and curriculum designers create lesson plans, rubrics, assessments, and classroom materials."
+    },
+    {
+      "id": "education/technical-communication",
+      "domain": "education",
+      "name": "Technical Communication",
+      "path": "Education > Technical Communication",
+      "description": "Guides that teach how to ask technical questions clearly, choose appropriate forums, and communicate problems effectively to get useful answers."
+    },
+    {
+      "id": "education/typing-tests",
+      "domain": "education",
+      "name": "Typing Tests",
+      "path": "Education > Typing Tests",
+      "description": "Web apps and tools that present typing prompts and give real-time feedback on speed, accuracy, and errors for typing practice."
     },
     {
       "id": "education/vim-tutorials",
@@ -12463,6 +13282,13 @@
       "name": "Embedded OLAP",
       "path": "Embedded DBs > Embedded OLAP",
       "description": "In-process columnar analytical engines like DuckDB and extensions."
+    },
+    {
+      "id": "embedded-dbs/json-databases",
+      "domain": "embedded-dbs",
+      "name": "JSON Databases",
+      "path": "Embedded DBs > JSON Databases",
+      "description": "Embedded databases that persist JSON documents in local files for in-process access without a separate server."
     },
     {
       "id": "embedded-dbs/log-storage",
@@ -12906,6 +13732,13 @@
       "description": "Open-source core banking platforms that provide accounts, loans, savings, and transaction APIs for financial institutions and fintech builders."
     },
     {
+      "id": "erp-and-ops/crm-systems",
+      "domain": "erp-and-ops",
+      "name": "CRM Systems",
+      "path": "ERP & Ops > CRM Systems",
+      "description": "Systems for managing customer relationships, contacts, sales pipelines, and customer interactions."
+    },
+    {
       "id": "erp-and-ops/electronic-invoicing",
       "domain": "erp-and-ops",
       "name": "Electronic Invoicing",
@@ -13165,6 +13998,27 @@
       "description": "WOFF2 compressors, subsetters, and self-hosting font loaders."
     },
     {
+      "id": "frontend-frameworks/admin-panels",
+      "domain": "frontend-frameworks",
+      "name": "Admin Panels",
+      "path": "Frontend Frameworks > Admin Panels",
+      "description": "Frameworks for building CRUD-heavy admin panels, dashboards, and internal business tools with data providers and access control."
+    },
+    {
+      "id": "frontend-frameworks/animation-libraries",
+      "domain": "frontend-frameworks",
+      "name": "Animation Libraries",
+      "path": "Frontend Frameworks > Animation Libraries",
+      "description": "Libraries that animate UI components with spring physics, easing, or declarative motion values."
+    },
+    {
+      "id": "frontend-frameworks/architecture-guides",
+      "domain": "frontend-frameworks",
+      "name": "Architecture Guides",
+      "path": "Frontend Frameworks > Architecture Guides",
+      "description": "Guides and sample applications that document opinionated architecture, structure, and best practices for production frontend applications."
+    },
+    {
       "id": "frontend-frameworks/canvas-rendering",
       "domain": "frontend-frameworks",
       "name": "Canvas Rendering",
@@ -13200,11 +14054,39 @@
       "description": "Libraries and plugins that share UI components between native mobile apps and the web."
     },
     {
+      "id": "frontend-frameworks/css-processors",
+      "domain": "frontend-frameworks",
+      "name": "CSS Processors",
+      "path": "Frontend Frameworks > CSS Processors",
+      "description": "Libraries that parse and transform CSS styles through plugins for linting, transpiling, and other build-time processing."
+    },
+    {
+      "id": "frontend-frameworks/data-fetching",
+      "domain": "frontend-frameworks",
+      "name": "Data Fetching",
+      "path": "Frontend Frameworks > Data Fetching",
+      "description": "Libraries that fetch, cache, and revalidate remote data for use in frontend applications."
+    },
+    {
+      "id": "frontend-frameworks/drag-and-drop",
+      "domain": "frontend-frameworks",
+      "name": "Drag and Drop",
+      "path": "Frontend Frameworks > Drag and Drop",
+      "description": "Libraries that provide drag and drop interactions for web applications, including dragging, dropping, and reordering elements."
+    },
+    {
       "id": "frontend-frameworks/form-libraries",
       "domain": "frontend-frameworks",
       "name": "Form Libraries",
       "path": "Frontend Frameworks > Form Libraries",
       "description": "Libraries that generate and manage dynamic forms from schemas or configuration in frontend applications."
+    },
+    {
+      "id": "frontend-frameworks/framework-comparison",
+      "domain": "frontend-frameworks",
+      "name": "Framework Comparison",
+      "path": "Frontend Frameworks > Framework Comparison",
+      "description": "Repositories that implement the same application across multiple frontend frameworks to compare syntax, structure, and idioms."
     },
     {
       "id": "frontend-frameworks/generative-ui",
@@ -13249,11 +14131,46 @@
       "description": "Module federation and composable multi-team frontend shells."
     },
     {
+      "id": "frontend-frameworks/mini-programs",
+      "domain": "frontend-frameworks",
+      "name": "Mini Programs",
+      "path": "Frontend Frameworks > Mini Programs",
+      "description": "Frameworks that compile component-based web code into mini program applications for platforms such as WeChat, Alipay, and Baidu."
+    },
+    {
       "id": "frontend-frameworks/page-builders",
       "domain": "frontend-frameworks",
       "name": "Page Builders",
       "path": "Frontend Frameworks > Page Builders",
       "description": "Visual drag-and-drop libraries for building and editing web pages in the browser and exporting HTML."
+    },
+    {
+      "id": "frontend-frameworks/react-hooks",
+      "domain": "frontend-frameworks",
+      "name": "React Hooks",
+      "path": "Frontend Frameworks > React Hooks",
+      "description": "Libraries that provide reusable React hooks for common UI, state, lifecycle, and browser behaviors."
+    },
+    {
+      "id": "frontend-frameworks/rich-text-editors",
+      "domain": "frontend-frameworks",
+      "name": "Rich Text Editors",
+      "path": "Frontend Frameworks > Rich Text Editors",
+      "description": "Frameworks and libraries for building customizable rich text editors with document models, plugins, and editing commands."
+    },
+    {
+      "id": "frontend-frameworks/routing-libraries",
+      "domain": "frontend-frameworks",
+      "name": "Routing Libraries",
+      "path": "Frontend Frameworks > Routing Libraries",
+      "description": "Libraries that manage navigation and route definitions between views in frontend applications."
+    },
+    {
+      "id": "frontend-frameworks/scrolling-libraries",
+      "domain": "frontend-frameworks",
+      "name": "Scrolling Libraries",
+      "path": "Frontend Frameworks > Scrolling Libraries",
+      "description": "Libraries that implement fullscreen or section-based scrolling experiences for one-page websites."
     },
     {
       "id": "frontend-frameworks/starter-templates",
@@ -13263,11 +14180,25 @@
       "description": "Preconfigured starter projects and templates for quickly scaffolding frontend applications with frameworks and build tools."
     },
     {
+      "id": "frontend-frameworks/state-management",
+      "domain": "frontend-frameworks",
+      "name": "State Management",
+      "path": "Frontend Frameworks > State Management",
+      "description": "Libraries that provide centralized stores for managing and mutating application state in frontend applications."
+    },
+    {
       "id": "frontend-frameworks/static-sites",
       "domain": "frontend-frameworks",
       "name": "Static Sites",
       "path": "Frontend Frameworks > Static Sites",
       "description": "Content-first static site generators for blogs and landing pages."
+    },
+    {
+      "id": "frontend-frameworks/template-engines",
+      "domain": "frontend-frameworks",
+      "name": "Template Engines",
+      "path": "Frontend Frameworks > Template Engines",
+      "description": "Template engines that compile markup templates with dynamic data into HTML for server-side or client-side rendering."
     },
     {
       "id": "frontend-frameworks/visual-programming",
@@ -13277,11 +14208,25 @@
       "description": "Frameworks for building node-based visual editors and workflow interfaces that process graphs using dataflow or control flow."
     },
     {
+      "id": "frontend-frameworks/vue-composables",
+      "domain": "frontend-frameworks",
+      "name": "Vue Composables",
+      "path": "Frontend Frameworks > Vue Composables",
+      "description": "Libraries that provide reusable Vue Composition API composables for common UI, state, lifecycle, and browser behaviors."
+    },
+    {
       "id": "frontend-frameworks/web-components",
       "domain": "frontend-frameworks",
       "name": "Web Components",
       "path": "Frontend Frameworks > Web Components",
       "description": "Standards-based custom elements and shadow-DOM libraries."
+    },
+    {
+      "id": "game-ecosystem/account-managers",
+      "domain": "game-ecosystem",
+      "name": "Account Managers",
+      "path": "Game Ecosystem > Account Managers",
+      "description": "Tools that switch, manage, and authenticate multiple game platform accounts and their associated libraries and credentials."
     },
     {
       "id": "game-ecosystem/aim-trainers",
@@ -13296,6 +14241,13 @@
       "name": "Animation Viewers",
       "path": "Game Ecosystem > Animation Viewers",
       "description": "Websites and tools that let users browse and preview in-game character animations and models."
+    },
+    {
+      "id": "game-ecosystem/character-editors",
+      "domain": "game-ecosystem",
+      "name": "Character Editors",
+      "path": "Game Ecosystem > Character Editors",
+      "description": "Mods and tools that let players customize playable character appearance, including body, face, hair, tattoos, and clothing during gameplay."
     },
     {
       "id": "game-ecosystem/chess-tools",
@@ -13569,6 +14521,13 @@
       "name": "Music Players",
       "path": "Game Ecosystem > Music Players",
       "description": "Mods and tools that add in-game music playback, lyrics display, and shared listening features to games."
+    },
+    {
+      "id": "game-ecosystem/network-accelerators",
+      "domain": "game-ecosystem",
+      "name": "Network Accelerators",
+      "path": "Game Ecosystem > Network Accelerators",
+      "description": "Tools that use local proxies or network routing to accelerate access to game websites, services, and downloads."
     },
     {
       "id": "game-ecosystem/performance-mods",
@@ -14019,6 +14978,13 @@
       "description": "Tools that turn developer activity into scores, levels, leaderboards, and badges for gamified comparison."
     },
     {
+      "id": "git-tools/git-cheat-sheets",
+      "domain": "git-tools",
+      "name": "Git Cheat Sheets",
+      "path": "Git Tools > Git Cheat Sheets",
+      "description": "Repositories that collect Git and GitHub tips, shortcuts, hidden features, and reference material for everyday use."
+    },
+    {
       "id": "git-tools/git-hooks",
       "domain": "git-tools",
       "name": "Git Hooks",
@@ -14061,6 +15027,20 @@
       "description": "Terminal and desktop graphical clients for staging, rebasing, and history."
     },
     {
+      "id": "git-tools/git-visualizers",
+      "domain": "git-tools",
+      "name": "Git Visualizers",
+      "path": "Git Tools > Git Visualizers",
+      "description": "Tools that visually simulate Git repositories, branches, and commit history in interactive sandboxes for learning and exploration."
+    },
+    {
+      "id": "git-tools/gitignore-templates",
+      "domain": "git-tools",
+      "name": "Gitignore Templates",
+      "path": "Git Tools > Gitignore Templates",
+      "description": "Collections of .gitignore templates that specify files and directories to exclude from Git repositories for specific languages, tools, and environments."
+    },
+    {
       "id": "git-tools/large-file-storage",
       "domain": "git-tools",
       "name": "Large File Storage",
@@ -14073,6 +15053,20 @@
       "name": "Merge Automation",
       "path": "Git Tools > Merge Automation",
       "description": "Merge queues, branch syncers, and automated PR backport bots."
+    },
+    {
+      "id": "git-tools/profile-readme-generators",
+      "domain": "git-tools",
+      "name": "Profile README Generators",
+      "path": "Git Tools > Profile README Generators",
+      "description": "Tools that generate GitHub profile README Markdown from user profile details, templates, and optional add-ons."
+    },
+    {
+      "id": "git-tools/profile-stats-cards",
+      "domain": "git-tools",
+      "name": "Profile Stats Cards",
+      "path": "Git Tools > Profile Stats Cards",
+      "description": "Tools that generate dynamic stats cards for developer profile READMEs showing activity, languages, and achievements."
     },
     {
       "id": "git-tools/pull-request-review",
@@ -14103,6 +15097,13 @@
       "description": "Dashboards that monitor multiple local repositories for uncommitted, unpushed, behind, or unreleased work."
     },
     {
+      "id": "git-tools/repository-browsers",
+      "domain": "git-tools",
+      "name": "Repository Browsers",
+      "path": "Git Tools > Repository Browsers",
+      "description": "Tools that browse, search, and review remote Git repositories in a browser without cloning them locally."
+    },
+    {
       "id": "git-tools/self-hosted-forges",
       "domain": "git-tools",
       "name": "Self-Hosted Forges",
@@ -14131,6 +15132,13 @@
       "description": "Next-generation version control tools and stacked-diff workflows."
     },
     {
+      "id": "git-tools/version-control-systems",
+      "domain": "git-tools",
+      "name": "Version Control Systems",
+      "path": "Git Tools > Version Control Systems",
+      "description": "Core version control systems that provide distributed revision tracking, history, and collaboration through a rich command set."
+    },
+    {
       "id": "git-tools/visual-diff-tools",
       "domain": "git-tools",
       "name": "Visual Diff Tools",
@@ -14150,6 +15158,13 @@
       "name": "Collection Queries",
       "path": "Go Ecosystem > Collection Queries",
       "description": "Go libraries that provide LINQ-style chained query operations for filtering, transforming, grouping, and aggregating collections with lazy evaluation."
+    },
+    {
+      "id": "go-ecosystem/configuration-management",
+      "domain": "go-ecosystem",
+      "name": "Configuration Management",
+      "path": "Go Ecosystem > Configuration Management",
+      "description": "Go libraries that load, merge, and manage application configuration from files, environment variables, flags, and remote stores."
     },
     {
       "id": "go-ecosystem/ffi-bindings",
@@ -14241,6 +15256,20 @@
       "name": "Modern Go Guidelines",
       "path": "Go Ecosystem > Modern Go Guidelines",
       "description": "Guidelines and reference material for writing idiomatic, up-to-date Go code using current language and standard library features."
+    },
+    {
+      "id": "go-ecosystem/programming-languages",
+      "domain": "go-ecosystem",
+      "name": "Programming Languages",
+      "path": "Go Ecosystem > Programming Languages",
+      "description": "Repositories that implement programming languages including compilers, interpreters, and runtimes."
+    },
+    {
+      "id": "go-ecosystem/project-layouts",
+      "domain": "go-ecosystem",
+      "name": "Project Layouts",
+      "path": "Go Ecosystem > Project Layouts",
+      "description": "Templates and guides that define conventional directory structures for organizing Go application projects."
     },
     {
       "id": "go-ecosystem/resiliency-patterns",
@@ -14593,6 +15622,13 @@
       "description": "Tools for sharing, partitioning, or passing through GPUs to virtual machines using SR-IOV, vGPU, or similar virtualization technologies."
     },
     {
+      "id": "hardware-drivers/headphone-controls",
+      "domain": "hardware-drivers",
+      "name": "Headphone Controls",
+      "path": "Hardware Drivers > Headphone Controls",
+      "description": "Tools that expose proprietary controls, status, and features of Bluetooth headphones and earbuds on unsupported or non-native platforms."
+    },
+    {
       "id": "hardware-drivers/i2c-drivers",
       "domain": "hardware-drivers",
       "name": "I2C Drivers",
@@ -14654,6 +15690,13 @@
       "name": "USB & HID",
       "path": "Hardware Drivers > USB & HID",
       "description": "Cross-platform USB, HID, and serial-device access libraries."
+    },
+    {
+      "id": "hardware-drivers/usb-display-drivers",
+      "domain": "hardware-drivers",
+      "name": "USB Display Drivers",
+      "path": "Hardware Drivers > USB Display Drivers",
+      "description": "Drivers that enable display output through USB-connected docks and adapters on unsupported or non-native platforms."
     },
     {
       "id": "hardware-drivers/wi-fi-drivers",
@@ -15167,6 +16210,13 @@
       "description": "On-the-fly CDN image resizers and format-negotiating servers."
     },
     {
+      "id": "image-and-photo/image-uploaders",
+      "domain": "image-and-photo",
+      "name": "Image Uploaders",
+      "path": "Image & Photo > Image Uploaders",
+      "description": "Tools that upload images to online hosting services and provide shareable links for embedding in blogs, notes, and documentation."
+    },
+    {
       "id": "image-and-photo/image-upscaling",
       "domain": "image-and-photo",
       "name": "Image Upscaling",
@@ -15342,6 +16392,13 @@
       "description": "Custom node packs that add utility, editing, and workflow management features to ComfyUI."
     },
     {
+      "id": "image-gen/conditional-control",
+      "domain": "image-gen",
+      "name": "Conditional Control",
+      "path": "Image Gen > Conditional Control",
+      "description": "Tools and models that add spatial or structural conditioning such as edges, depth, pose, or segmentation maps to diffusion image generation."
+    },
+    {
       "id": "image-gen/diffusion-engines",
       "domain": "image-gen",
       "name": "Diffusion Engines",
@@ -15417,6 +16474,13 @@
       "name": "Image to Prompt",
       "path": "Image Gen > Image to Prompt",
       "description": "Tools that analyze reference images and generate text prompts to recreate, transfer style from, or recompose their visual content."
+    },
+    {
+      "id": "image-gen/image-translation",
+      "domain": "image-gen",
+      "name": "Image Translation",
+      "path": "Image Gen > Image Translation",
+      "description": "Models and implementations that translate images between visual domains using paired or unpaired learning, such as maps to aerial photos or horses to zebras."
     },
     {
       "id": "image-gen/image-upscaling",
@@ -15615,6 +16679,13 @@
       "description": "Image generation models that use a frozen vision-language backbone to produce images from text, image, or combined inputs in a single forward pass."
     },
     {
+      "id": "infrastructure/app-deployment",
+      "domain": "infrastructure",
+      "name": "App Deployment",
+      "path": "Infrastructure > App Deployment",
+      "description": "Frameworks and CLIs that deploy full-stack web applications to cloud infrastructure with integrated provisioning and live development tooling."
+    },
+    {
       "id": "infrastructure/bare-metal",
       "domain": "infrastructure",
       "name": "Bare Metal",
@@ -15683,6 +16754,13 @@
       "name": "Patch Management",
       "path": "Infrastructure > Patch Management",
       "description": "Tools that manage software patching, update orchestration, and compliance across fleets of servers and endpoints."
+    },
+    {
+      "id": "infrastructure/process-managers",
+      "domain": "infrastructure",
+      "name": "Process Managers",
+      "path": "Infrastructure > Process Managers",
+      "description": "Tools that run, monitor, restart, reload, and cluster application processes in production environments."
     },
     {
       "id": "infrastructure/rack-control-planes",
@@ -15853,6 +16931,13 @@
       "description": "Libraries for joining conditional inputs and merging CSS class names while resolving conflicting utility classes."
     },
     {
+      "id": "js-and-typescript/clipboard-utilities",
+      "domain": "js-and-typescript",
+      "name": "Clipboard Utilities",
+      "path": "JS & TypeScript > Clipboard Utilities",
+      "description": "Libraries for copying, cutting, and reading text via the browser clipboard API using trigger elements and success or error feedback events."
+    },
+    {
       "id": "js-and-typescript/color-libraries",
       "domain": "js-and-typescript",
       "name": "Color Libraries",
@@ -15881,6 +16966,41 @@
       "description": "Query caches, optimistic updates, and typed HTTP clients."
     },
     {
+      "id": "js-and-typescript/dom-manipulation",
+      "domain": "js-and-typescript",
+      "name": "DOM Manipulation",
+      "path": "JS & TypeScript > DOM Manipulation",
+      "description": "Libraries for selecting, traversing, and manipulating DOM elements, styles, events, and layout in browsers and browser-like environments."
+    },
+    {
+      "id": "js-and-typescript/dom-screenshots",
+      "domain": "js-and-typescript",
+      "name": "DOM Screenshots",
+      "path": "JS & TypeScript > DOM Screenshots",
+      "description": "Libraries that render webpage DOM and styles to canvas images or screenshots in the browser."
+    },
+    {
+      "id": "js-and-typescript/feature-detection",
+      "domain": "js-and-typescript",
+      "name": "Feature Detection",
+      "path": "JS & TypeScript > Feature Detection",
+      "description": "Libraries that detect browser support for HTML, CSS, and JavaScript features to enable progressive enhancement and conditional styling or scripting."
+    },
+    {
+      "id": "js-and-typescript/file-downloads",
+      "domain": "js-and-typescript",
+      "name": "File Downloads",
+      "path": "JS & TypeScript > File Downloads",
+      "description": "Libraries for saving client-side generated files, Blobs, or remote resources as downloads in browsers with a specified filename."
+    },
+    {
+      "id": "js-and-typescript/file-uploaders",
+      "domain": "js-and-typescript",
+      "name": "File Uploaders",
+      "path": "JS & TypeScript > File Uploaders",
+      "description": "Libraries for picking, previewing, and uploading files from local, remote, or cloud sources to servers or storage destinations in web applications."
+    },
+    {
       "id": "js-and-typescript/form-handling",
       "domain": "js-and-typescript",
       "name": "Form Handling",
@@ -15893,6 +17013,13 @@
       "name": "Functional Programming",
       "path": "JS & TypeScript > Functional Programming",
       "description": "Libraries for building type-safe applications using functional programming with typed effects, structured concurrency, and composable error handling."
+    },
+    {
+      "id": "js-and-typescript/gesture-recognition",
+      "domain": "js-and-typescript",
+      "name": "Gesture Recognition",
+      "path": "JS & TypeScript > Gesture Recognition",
+      "description": "Libraries that detect touch, mouse, and pointer gestures such as taps, swipes, pans, and pinches on DOM elements and emit events for application handling."
     },
     {
       "id": "js-and-typescript/i18n-and-locale",
@@ -15909,11 +17036,25 @@
       "description": "Libraries that generate short, unique, URL-friendly identifiers for records and models."
     },
     {
+      "id": "js-and-typescript/javascript-guides",
+      "domain": "js-and-typescript",
+      "name": "JavaScript Guides",
+      "path": "JS & TypeScript > JavaScript Guides",
+      "description": "Repositories that explain JavaScript language features, quirks, and surprising behavior through examples and explanations."
+    },
+    {
       "id": "js-and-typescript/markdown-rendering",
       "domain": "js-and-typescript",
       "name": "Markdown Rendering",
       "path": "JS & TypeScript > Markdown Rendering",
       "description": "Libraries that parse Markdown into a document tree and render it to HTML or framework components."
+    },
+    {
+      "id": "js-and-typescript/math-rendering",
+      "domain": "js-and-typescript",
+      "name": "Math Rendering",
+      "path": "JS & TypeScript > Math Rendering",
+      "description": "Libraries that parse TeX or LaTeX mathematical expressions and render them to HTML and CSS for display in browsers and server-side rendering."
     },
     {
       "id": "js-and-typescript/ml-inference",
@@ -15923,11 +17064,25 @@
       "description": "Libraries for running machine learning models, including ONNX graphs, in JavaScript and TypeScript applications."
     },
     {
+      "id": "js-and-typescript/polyfills",
+      "domain": "js-and-typescript",
+      "name": "Polyfills",
+      "path": "JS & TypeScript > Polyfills",
+      "description": "Libraries that provide polyfill implementations of ECMAScript and web standard features for environments without native support."
+    },
+    {
       "id": "js-and-typescript/prefetching",
       "domain": "js-and-typescript",
       "name": "Prefetching",
       "path": "JS & TypeScript > Prefetching",
       "description": "Libraries that predict user intent or trigger early loading of content before it is explicitly requested."
+    },
+    {
+      "id": "js-and-typescript/reactive-programming",
+      "domain": "js-and-typescript",
+      "name": "Reactive Programming",
+      "path": "JS & TypeScript > Reactive Programming",
+      "description": "Libraries for composing asynchronous and event-based programs using Observable streams, operators, and reactive data flows."
     },
     {
       "id": "js-and-typescript/routing",
@@ -15944,6 +17099,13 @@
       "description": "Libraries for recording web user interactions and DOM changes and replaying them to recreate browsing sessions."
     },
     {
+      "id": "js-and-typescript/shell-command-execution",
+      "domain": "js-and-typescript",
+      "name": "Shell Command Execution",
+      "path": "JS & TypeScript > Shell Command Execution",
+      "description": "Libraries for executing shell commands and building cross-platform automation scripts from JavaScript and TypeScript code."
+    },
+    {
       "id": "js-and-typescript/smooth-scrolling",
       "domain": "js-and-typescript",
       "name": "Smooth Scrolling",
@@ -15951,11 +17113,25 @@
       "description": "Libraries that smooth and animate page scrolling while preserving native browser scroll behavior."
     },
     {
+      "id": "js-and-typescript/state-machines",
+      "domain": "js-and-typescript",
+      "name": "State Machines",
+      "path": "JS & TypeScript > State Machines",
+      "description": "Libraries that model application logic as state machines, statecharts, and actors that respond to events and orchestrate workflows."
+    },
+    {
       "id": "js-and-typescript/state-management",
       "domain": "js-and-typescript",
       "name": "State Management",
       "path": "JS & TypeScript > State Management",
       "description": "Reactive stores, signals, and client-side state libraries."
+    },
+    {
+      "id": "js-and-typescript/string-validation",
+      "domain": "js-and-typescript",
+      "name": "String Validation",
+      "path": "JS & TypeScript > String Validation",
+      "description": "Libraries that validate string formats such as emails, URLs, and dates and sanitize input for safe use in applications."
     },
     {
       "id": "js-and-typescript/syntax-highlighting",
@@ -15972,11 +17148,32 @@
       "description": "Libraries that render templates using variables, filters, and logic to generate text or markup from structured data."
     },
     {
+      "id": "js-and-typescript/terminal-styling",
+      "domain": "js-and-typescript",
+      "name": "Terminal Styling",
+      "path": "JS & TypeScript > Terminal Styling",
+      "description": "Libraries for styling terminal and command-line output with ANSI escape codes for colors, backgrounds, and text styles."
+    },
+    {
+      "id": "js-and-typescript/text-measurement",
+      "domain": "js-and-typescript",
+      "name": "Text Measurement",
+      "path": "JS & TypeScript > Text Measurement",
+      "description": "Libraries that measure text and compute line breaks, heights, and inline layout from cached widths without triggering DOM reflow."
+    },
+    {
       "id": "js-and-typescript/text-splitting",
       "domain": "js-and-typescript",
       "name": "Text Splitting",
       "path": "JS & TypeScript > Text Splitting",
       "description": "Libraries that split DOM text into lines, words, or characters to enable per-unit animation and styling."
+    },
+    {
+      "id": "js-and-typescript/type-guards",
+      "domain": "js-and-typescript",
+      "name": "Type Guards",
+      "path": "JS & TypeScript > Type Guards",
+      "description": "Libraries for composing runtime type guards that validate unknown values and narrow TypeScript types."
     },
     {
       "id": "js-and-typescript/type-utilities",
@@ -16035,6 +17232,13 @@
       "description": "Tools that manage Kubernetes cluster resources including pods, deployments, and Helm releases through automation or AI assistants."
     },
     {
+      "id": "kubernetes/container-orchestration",
+      "domain": "kubernetes",
+      "name": "Container Orchestration",
+      "path": "Kubernetes > Container Orchestration",
+      "description": "Core systems for orchestrating containerized applications across multiple hosts, including deployment, maintenance, and scaling."
+    },
+    {
       "id": "kubernetes/deployment-platforms",
       "domain": "kubernetes",
       "name": "Deployment Platforms",
@@ -16068,6 +17272,13 @@
       "name": "K8s Operators",
       "path": "Kubernetes > K8s Operators",
       "description": "Controller frameworks and operators automating stateful workloads."
+    },
+    {
+      "id": "kubernetes/kubectl-utilities",
+      "domain": "kubernetes",
+      "name": "Kubectl Utilities",
+      "path": "Kubernetes > Kubectl Utilities",
+      "description": "Command-line tools that extend kubectl for switching contexts and namespaces and performing everyday cluster operations."
     },
     {
       "id": "kubernetes/kubernetes-labs",
@@ -16201,6 +17412,13 @@
       "name": "Licence Checkers",
       "path": "Legal & Compliance > Licence Checkers",
       "description": "Open-source licence scanners, notices, and compatibility checkers."
+    },
+    {
+      "id": "legal-and-compliance/license-texts",
+      "domain": "legal-and-compliance",
+      "name": "License Texts",
+      "path": "Legal & Compliance > License Texts",
+      "description": "Repositories that provide full license texts and templates for users to adopt in their own projects."
     },
     {
       "id": "legal-and-compliance/policy-as-code",
@@ -16574,6 +17792,13 @@
       "description": "Servers that emulate LLM APIs with human, rule-based, or canned responses for testing and developing AI applications."
     },
     {
+      "id": "llm-serving/model-compilation",
+      "domain": "llm-serving",
+      "name": "Model Compilation",
+      "path": "LLM Serving > Model Compilation",
+      "description": "Compilers that translate large language models into optimized native code for deployment across operating systems, browsers, and GPU hardware."
+    },
+    {
       "id": "llm-serving/model-gateways",
       "domain": "llm-serving",
       "name": "Model Gateways",
@@ -16607,6 +17832,13 @@
       "name": "Neural Program Compilation",
       "path": "LLM Serving > Neural Program Compilation",
       "description": "Tools that compile natural language specifications into small local neural functions for text tasks."
+    },
+    {
+      "id": "llm-serving/open-weight-models",
+      "domain": "llm-serving",
+      "name": "Open-Weight Models",
+      "path": "LLM Serving > Open-Weight Models",
+      "description": "Repositories that release downloadable open-weight language model checkpoints for local inference and evaluation."
     },
     {
       "id": "llm-serving/performance-tuning",
@@ -16763,6 +17995,20 @@
       "description": "Repositories training and scaling language models built on energy-based modeling principles."
     },
     {
+      "id": "llm-training/foundation-models",
+      "domain": "llm-training",
+      "name": "Foundation Models",
+      "path": "LLM Training > Foundation Models",
+      "description": "Repositories releasing collections of pretrained foundation models across language, vision, speech, and multimodal tasks for downstream fine-tuning and research."
+    },
+    {
+      "id": "llm-training/gpt-training",
+      "domain": "llm-training",
+      "name": "GPT Training",
+      "path": "LLM Training > GPT Training",
+      "description": "Repositories providing simple codebases for training GPT-style language models from scratch and finetuning pretrained checkpoints on new text."
+    },
+    {
       "id": "llm-training/looped-language-models",
       "domain": "llm-training",
       "name": "Looped Language Models",
@@ -16831,6 +18077,13 @@
       "name": "Pretraining Stacks",
       "path": "LLM Training > Pretraining Stacks",
       "description": "Distributed training loops for large-scale language model pretraining."
+    },
+    {
+      "id": "llm-training/reasoning-models",
+      "domain": "llm-training",
+      "name": "Reasoning Models",
+      "path": "LLM Training > Reasoning Models",
+      "description": "Repositories releasing language models trained to perform multi-step reasoning on math, code, and complex problem-solving tasks."
     },
     {
       "id": "llm-training/rl-alignment",
@@ -17253,6 +18506,13 @@
       "description": "Repositories hosting developer contests, challenges, or hackathons for building MCP-based tools and skills."
     },
     {
+      "id": "mcp-tools/documentation-tools",
+      "domain": "mcp-tools",
+      "name": "Documentation Tools",
+      "path": "MCP Tools > Documentation Tools",
+      "description": "MCP tools that fetch and provide up-to-date library documentation and code examples to AI agents."
+    },
+    {
       "id": "mcp-tools/filesystem-bridges",
       "domain": "mcp-tools",
       "name": "Filesystem Bridges",
@@ -17482,6 +18742,13 @@
       "name": "Library Managers",
       "path": "Media Servers > Library Managers",
       "description": "Metadata fetchers, renamers, and collection organisers."
+    },
+    {
+      "id": "media-servers/live-streaming-servers",
+      "domain": "media-servers",
+      "name": "Live Streaming Servers",
+      "path": "Media Servers > Live Streaming Servers",
+      "description": "Self-hosted servers that publish, proxy, record, and playback real-time video and audio streams across different protocols."
     },
     {
       "id": "media-servers/live-tv-and-dvr",
@@ -17813,6 +19080,20 @@
       "description": "Projects that trigger or control physical hardware such as printers, lights, or displays from software events."
     },
     {
+      "id": "meta-and-misc/image-collections",
+      "domain": "meta-and-misc",
+      "name": "Image Collections",
+      "path": "Meta & Misc > Image Collections",
+      "description": "Repositories that curate and organize collections of images or artwork for browsing and reference."
+    },
+    {
+      "id": "meta-and-misc/labor-advocacy",
+      "domain": "meta-and-misc",
+      "name": "Labor Advocacy",
+      "path": "Meta & Misc > Labor Advocacy",
+      "description": "Repositories that advocate for workers' rights and labor law enforcement, including protests against excessive overtime and work schedules."
+    },
+    {
       "id": "meta-and-misc/music-players",
       "domain": "meta-and-misc",
       "name": "Music Players",
@@ -18042,6 +19323,13 @@
       "name": "Android Containers",
       "path": "Mobile Apps > Android Containers",
       "description": "Android apps that run a complete isolated Android system inside a normal app without root, with virtualized system services and hardware."
+    },
+    {
+      "id": "mobile-apps/android-development-guides",
+      "domain": "mobile-apps",
+      "name": "Android Development Guides",
+      "path": "Mobile Apps > Android Development Guides",
+      "description": "Guides and documentation that explain Android app development best practices for project structure, build setup, libraries, and testing."
     },
     {
       "id": "mobile-apps/android-flashing-tools",
@@ -18807,6 +20095,13 @@
       "description": "Servers that implement the FTP or FTPS protocol to allow network clients to transfer and manage files."
     },
     {
+      "id": "networking/hosts-files",
+      "domain": "networking",
+      "name": "Hosts Files",
+      "path": "Networking > Hosts Files",
+      "description": "Repositories that provide curated hosts file entries mapping domains to IP addresses to improve resolution speed or access."
+    },
+    {
       "id": "networking/http-proxies",
       "domain": "networking",
       "name": "HTTP Proxies",
@@ -18842,6 +20137,13 @@
       "description": "Tools for building peer-to-peer mesh networks that route encrypted traffic over radio, serial, WiFi, and other links without requiring IP or internet connectivity."
     },
     {
+      "id": "networking/network-access-control",
+      "domain": "networking",
+      "name": "Network Access Control",
+      "path": "Networking > Network Access Control",
+      "description": "Systems that authenticate users and devices via 802.1X or captive portals and enforce network access based on identity and device compliance."
+    },
+    {
       "id": "networking/network-diagnostics",
       "domain": "networking",
       "name": "Network Diagnostics",
@@ -18875,6 +20177,13 @@
       "name": "Network Stacks",
       "path": "Networking > Network Stacks",
       "description": "Userspace TCP/IP, QUIC, HTTP/3, and raw packet libraries."
+    },
+    {
+      "id": "networking/networking-guides",
+      "domain": "networking",
+      "name": "Networking Guides",
+      "path": "Networking > Networking Guides",
+      "description": "Written guides, tutorials, and study notes that explain networking concepts and end-to-end network request flows."
     },
     {
       "id": "networking/package-mirrors",
@@ -18959,6 +20268,13 @@
       "name": "Reverse Proxies",
       "path": "Networking > Reverse Proxies",
       "description": "HTTP/TCP edge proxies with automatic TLS and service discovery."
+    },
+    {
+      "id": "networking/server-configuration-generators",
+      "domain": "networking",
+      "name": "Server Configuration Generators",
+      "path": "Networking > Server Configuration Generators",
+      "description": "Tools that generate web server configuration files from user-selected options such as HTTPS, proxying, caching, and language support."
     },
     {
       "id": "networking/service-discovery",
@@ -19668,6 +20984,13 @@
       "description": "Unified platforms that collect, store, and visualize traces, logs, and metrics together through OpenTelemetry."
     },
     {
+      "id": "observability/telemetry-pipelines",
+      "domain": "observability",
+      "name": "Telemetry Pipelines",
+      "path": "Observability > Telemetry Pipelines",
+      "description": "Tools that collect, transform, and route logs, metrics, and traces through configurable pipelines to downstream destinations."
+    },
+    {
       "id": "observability/telemetry-standards",
       "domain": "observability",
       "name": "Telemetry Standards",
@@ -19890,6 +21213,13 @@
       "name": "Game Data",
       "path": "Open Data > Game Data",
       "description": "Repositories publishing datamined game statistics, patch notes, and version-to-version gameplay changes."
+    },
+    {
+      "id": "open-data/housing-data",
+      "domain": "open-data",
+      "name": "Housing Data",
+      "path": "Open Data > Housing Data",
+      "description": "Repositories publishing open datasets of housing projects, developers, and construction or mortgage status organized by location."
     },
     {
       "id": "open-data/knowledge-bases",
@@ -20319,6 +21649,13 @@
       "description": "Open-hardware home and handheld game consoles, including retro and custom gaming builds."
     },
     {
+      "id": "open-hardware/haptic-knobs",
+      "domain": "open-hardware",
+      "name": "Haptic Knobs",
+      "path": "Open Hardware > Haptic Knobs",
+      "description": "Open hardware rotary input devices that use motor torque to create software-configurable detents, endstops, and tactile feedback."
+    },
+    {
       "id": "open-hardware/irrigation-hardware",
       "domain": "open-hardware",
       "name": "Irrigation Hardware",
@@ -20506,6 +21843,13 @@
       "name": "Bare Metal Runtimes",
       "path": "Operating Systems > Bare Metal Runtimes",
       "description": "Systems that boot directly from firmware without a conventional operating system to run a single application or workload."
+    },
+    {
+      "id": "operating-systems/bootable-media-tools",
+      "domain": "operating-systems",
+      "name": "Bootable Media Tools",
+      "path": "Operating Systems > Bootable Media Tools",
+      "description": "Tools that create bootable USB drives or disks containing multiple operating system images for selection at boot time."
     },
     {
       "id": "operating-systems/bootloaders",
@@ -20746,6 +22090,13 @@
       "description": "Repositories containing declarative definitions that describe how to fetch, verify, and install packages for a package manager."
     },
     {
+      "id": "package-managers/package-manager-frontends",
+      "domain": "package-managers",
+      "name": "Package Manager Frontends",
+      "path": "Package Managers > Package Manager Frontends",
+      "description": "Graphical or unified interfaces that wrap or aggregate multiple command-line package managers into a single interface."
+    },
+    {
       "id": "package-managers/plugin-managers",
       "domain": "package-managers",
       "name": "Plugin Managers",
@@ -20963,6 +22314,13 @@
       "description": "Tools that control Flipper Zero devices to transmit signals, emulate credentials, and generate payloads for security testing."
     },
     {
+      "id": "pentesting/hash-cracking",
+      "domain": "pentesting",
+      "name": "Hash Cracking",
+      "path": "Pentesting > Hash Cracking",
+      "description": "Tools that recover plaintext passwords by testing candidate passwords against stored password hashes offline using wordlists, masks, and rules."
+    },
+    {
       "id": "pentesting/hid-injection",
       "domain": "pentesting",
       "name": "HID Injection",
@@ -21164,6 +22522,13 @@
       "name": "Vulnerability Reward Programs",
       "path": "Pentesting > Vulnerability Reward Programs",
       "description": "Repositories that document vulnerability reward program scopes, tiers, eligibility, and rewarded patches for security researchers."
+    },
+    {
+      "id": "pentesting/vulnerability-scanners",
+      "domain": "pentesting",
+      "name": "Vulnerability Scanners",
+      "path": "Pentesting > Vulnerability Scanners",
+      "description": "Tools that actively probe web and network targets for known vulnerabilities and misconfigurations using templates or signatures."
     },
     {
       "id": "pentesting/web-exploitation",
@@ -21423,6 +22788,13 @@
       "name": "Encrypted Notes",
       "path": "Privacy Tools > Encrypted Notes",
       "description": "End-to-end encrypted note, task, and journal apps that keep user-held keys on device and store only ciphertext on servers."
+    },
+    {
+      "id": "privacy-tools/encrypted-storage",
+      "domain": "privacy-tools",
+      "name": "Encrypted Storage",
+      "path": "Privacy Tools > Encrypted Storage",
+      "description": "End-to-end encrypted cloud storage services that store photos, files, and documents using user-held keys without trusting the provider with plaintext data."
     },
     {
       "id": "privacy-tools/fingerprint-checkers",
@@ -21775,6 +23147,13 @@
       "description": "Interactive tools and simulators that let users steer, bias, or regenerate LLM output in realtime through attention, vector, or speculative controls."
     },
     {
+      "id": "prompt-and-context/prompt-engineering-tutorials",
+      "domain": "prompt-and-context",
+      "name": "Prompt Engineering Tutorials",
+      "path": "Prompt & Context > Prompt Engineering Tutorials",
+      "description": "Tutorials and courses that teach prompt engineering techniques for structuring instructions and interacting effectively with large language models."
+    },
+    {
       "id": "prompt-and-context/prompt-enhancement",
       "domain": "prompt-and-context",
       "name": "Prompt Enhancement",
@@ -21880,6 +23259,13 @@
       "description": "Array, dataframe, and numerical computing foundations for Python."
     },
     {
+      "id": "python-ecosystem/progress-bars",
+      "domain": "python-ecosystem",
+      "name": "Progress Bars",
+      "path": "Python Ecosystem > Progress Bars",
+      "description": "Python libraries that display progress meters for loops, iterables, and data streams in the terminal."
+    },
+    {
       "id": "python-ecosystem/python-database-drivers",
       "domain": "python-ecosystem",
       "name": "Python Database Drivers",
@@ -21927,6 +23313,13 @@
       "name": "AI Investing",
       "path": "Quant Finance > AI Investing",
       "description": "Multi-agent equity research and earnings-call analysis tools."
+    },
+    {
+      "id": "quant-finance/ai-quant-platforms",
+      "domain": "quant-finance",
+      "name": "AI Quant Platforms",
+      "path": "Quant Finance > AI Quant Platforms",
+      "description": "Platforms for building, training, and evaluating machine-learning models for quantitative investment research and strategy development."
     },
     {
       "id": "quant-finance/ai-trading-assistants",
@@ -22405,6 +23798,13 @@
       "description": "Retrieval systems that render documents as images and retrieve visual passages for multimodal reader models to answer questions."
     },
     {
+      "id": "real-estate/buying-guides",
+      "domain": "real-estate",
+      "name": "Buying Guides",
+      "path": "Real Estate > Buying Guides",
+      "description": "Guides and reference collections that help prospective home buyers understand districts, schools, transport, and planning when choosing where to buy."
+    },
+    {
       "id": "real-estate/floorplan-tools",
       "domain": "real-estate",
       "name": "Floorplan Tools",
@@ -22627,6 +24027,13 @@
       "name": "Hardware Reverse Engineering",
       "path": "Reverse Eng > Hardware Reverse Engineering",
       "description": "Projects that reconstruct hardware logic and functionality from layouts, netlists, or other low-level chip artifacts."
+    },
+    {
+      "id": "reverse-eng/hex-editors",
+      "domain": "reverse-eng",
+      "name": "Hex Editors",
+      "path": "Reverse Eng > Hex Editors",
+      "description": "Tools for viewing, searching, and patching raw binary data in a hex view for reverse engineering and analysis."
     },
     {
       "id": "reverse-eng/javascript-reverse-engineering",
@@ -22951,6 +24358,13 @@
       "description": "Alternative Python interpreters, JITs, and standalone distributions."
     },
     {
+      "id": "runtimes/ruby-runtimes",
+      "domain": "runtimes",
+      "name": "Ruby Runtimes",
+      "path": "Runtimes > Ruby Runtimes",
+      "description": "Interpreters, JITs, and standalone distributions for running Ruby programs."
+    },
+    {
       "id": "runtimes/rust-runtimes",
       "domain": "runtimes",
       "name": "Rust Runtimes",
@@ -23264,6 +24678,13 @@
       "name": "Legal Search",
       "path": "Search Engines > Legal Search",
       "description": "Search systems for legal, court, and case documents and databases."
+    },
+    {
+      "id": "search-engines/local-catalog-search",
+      "domain": "search-engines",
+      "name": "Local Catalog Search",
+      "path": "Search Engines > Local Catalog Search",
+      "description": "Search engines that index book and paper catalog dumps locally to provide offline full-text search and discovery."
     },
     {
       "id": "search-engines/local-file-search",
@@ -24085,6 +25506,13 @@
       "description": "Forced alignment, SRT generation, and multi-language captioning."
     },
     {
+      "id": "speech-ai/text-to-audio",
+      "domain": "speech-ai",
+      "name": "Text to Audio",
+      "path": "Speech AI > Text to Audio",
+      "description": "Models that generate speech, music, and sound effects from text prompts."
+    },
+    {
       "id": "speech-ai/text-to-speech",
       "domain": "speech-ai",
       "name": "Text to Speech",
@@ -24169,6 +25597,13 @@
       "description": "Fast multi-dialect SQL lexers, AST parsers, and formatters."
     },
     {
+      "id": "sql-and-query/sql-query-builders",
+      "domain": "sql-and-query",
+      "name": "SQL Query Builders",
+      "path": "SQL & Query > SQL Query Builders",
+      "description": "Libraries that programmatically construct SQL queries in application code for one or more database dialects."
+    },
+    {
       "id": "sql-and-query/sql-sandboxes",
       "domain": "sql-and-query",
       "name": "SQL Sandboxes",
@@ -24225,6 +25660,13 @@
       "description": "Publish-subscribe brokers for high-fanout messaging and devices."
     },
     {
+      "id": "stream-processing/reactive-programming",
+      "domain": "stream-processing",
+      "name": "Reactive Programming",
+      "path": "Stream Processing > Reactive Programming",
+      "description": "Libraries for composing asynchronous event-based programs using observable sequences and operators for transforming, filtering, and combining flows."
+    },
+    {
       "id": "stream-processing/stream-connectors",
       "domain": "stream-processing",
       "name": "Stream Connectors",
@@ -24260,6 +25702,13 @@
       "description": "CMake alternatives, package managers, and module-aware build tools."
     },
     {
+      "id": "systems-c-c/c-guides",
+      "domain": "systems-c-c",
+      "name": "C++ Guides",
+      "path": "Systems C/C++ > C++ Guides",
+      "description": "Guides and references explaining modern C++ language and library features across standard versions."
+    },
+    {
       "id": "systems-c-c/c-libraries",
       "domain": "systems-c-c",
       "name": "C Libraries",
@@ -24267,11 +25716,25 @@
       "description": "Minimal, portable C libraries for networking, strings, and storage."
     },
     {
+      "id": "systems-c-c/coding-guidelines",
+      "domain": "systems-c-c",
+      "name": "Coding Guidelines",
+      "path": "Systems C/C++ > Coding Guidelines",
+      "description": "Collections of coding standards and style rules for writing modern, safe C and C++ code."
+    },
+    {
       "id": "systems-c-c/elf-loaders",
       "domain": "systems-c-c",
       "name": "ELF Loaders",
       "path": "Systems C/C++ > ELF Loaders",
       "description": "Tools and libraries that load ELF executable or object files into memory, resolve their symbols, and run them."
+    },
+    {
+      "id": "systems-c-c/event-loops",
+      "domain": "systems-c-c",
+      "name": "Event Loops",
+      "path": "Systems C/C++ > Event Loops",
+      "description": "Cross-platform libraries providing event loops and asynchronous I/O for networking, filesystem, and system operations."
     },
     {
       "id": "systems-c-c/formatting-libraries",
@@ -24314,6 +25777,13 @@
       "name": "SIMD Libraries",
       "path": "Systems C/C++ > SIMD Libraries",
       "description": "Portable vectorised math and string-processing kernels."
+    },
+    {
+      "id": "systems-c-c/single-file-libraries",
+      "domain": "systems-c-c",
+      "name": "Single-file Libraries",
+      "path": "Systems C/C++ > Single-file Libraries",
+      "description": "Collections of single-header C and C++ libraries that can be copied directly into projects without separate build files."
     },
     {
       "id": "systems-c-c/zig-ecosystem",
@@ -24589,11 +26059,25 @@
       "description": "Golden-file and visual-regression assertion tools."
     },
     {
+      "id": "testing/test-data",
+      "domain": "testing",
+      "name": "Test Data",
+      "path": "Testing > Test Data",
+      "description": "Repositories that provide curated test data, example inputs, or corpora for manual and automated QA and validation testing."
+    },
+    {
       "id": "testing/test-discovery",
       "domain": "testing",
       "name": "Test Discovery",
       "path": "Testing > Test Discovery",
       "description": "Workflows and tools that help discover high-value tests and unknown bugs by mapping product behavior, risk areas, and existing test coverage before release."
+    },
+    {
+      "id": "testing/testing-guides",
+      "domain": "testing",
+      "name": "Testing Guides",
+      "path": "Testing > Testing Guides",
+      "description": "Repositories that provide guides, tutorials, and best-practice documentation for writing and organizing tests."
     },
     {
       "id": "testing/unit-frameworks",
@@ -24615,6 +26099,13 @@
       "name": "Antivirus Engines",
       "path": "Threat Defence > Antivirus Engines",
       "description": "Open source antivirus and anti-malware engines that scan files and systems for viruses, trojans, and other malicious threats."
+    },
+    {
+      "id": "threat-defence/application-sandboxes",
+      "domain": "threat-defence",
+      "name": "Application Sandboxes",
+      "path": "Threat Defence > Application Sandboxes",
+      "description": "Tools that run untrusted applications in isolated environments that prevent permanent changes to the host filesystem, registry, or system."
     },
     {
       "id": "threat-defence/cybersecurity-guides",
@@ -24834,6 +26325,13 @@
       "description": "Reusable libraries and components that generate deterministic placeholder avatar images from names, emails, or IDs for user identities."
     },
     {
+      "id": "ui-components/calendar-components",
+      "domain": "ui-components",
+      "name": "Calendar Components",
+      "path": "UI Components > Calendar Components",
+      "description": "Reusable calendar components that render month, day, and schedule views with event display and editing for web applications."
+    },
+    {
       "id": "ui-components/canvas-effects",
       "domain": "ui-components",
       "name": "Canvas Effects",
@@ -24867,6 +26365,13 @@
       "name": "CSS Frameworks",
       "path": "UI Components > CSS Frameworks",
       "description": "Utility-first, zero-runtime, and token-based styling systems."
+    },
+    {
+      "id": "ui-components/css-in-js-libraries",
+      "domain": "ui-components",
+      "name": "CSS-in-JS Libraries",
+      "path": "UI Components > CSS-in-JS Libraries",
+      "description": "Libraries that style UI components with JavaScript by generating scoped CSS at runtime based on props and themes."
     },
     {
       "id": "ui-components/css-resets",
@@ -24925,6 +26430,13 @@
       "description": "Reusable UI components for displaying financial market data, charts, tickers, screeners, and trading tools in web applications."
     },
     {
+      "id": "ui-components/floating-ui",
+      "domain": "ui-components",
+      "name": "Floating UI",
+      "path": "UI Components > Floating UI",
+      "description": "Libraries that position floating elements such as tooltips, popovers, and dropdowns relative to reference elements while keeping them in view and avoiding collisions."
+    },
+    {
       "id": "ui-components/generative-ui",
       "domain": "ui-components",
       "name": "Generative UI",
@@ -24965,6 +26477,13 @@
       "name": "Icon & Font Sets",
       "path": "UI Components > Icon & Font Sets",
       "description": "Open-source SVG icon packs, variable fonts, and icon bundlers."
+    },
+    {
+      "id": "ui-components/immediate-mode-gui",
+      "domain": "ui-components",
+      "name": "Immediate Mode GUI",
+      "path": "UI Components > Immediate Mode GUI",
+      "description": "Libraries that provide immediate mode graphical interfaces where the UI is described each frame with simple calls for building developer, visualization, and debug tools."
     },
     {
       "id": "ui-components/json-editors",
@@ -25014,6 +26533,13 @@
       "name": "Media Viewers",
       "path": "UI Components > Media Viewers",
       "description": "Reusable libraries and components for embedding image, comic, manga, or document viewers with page navigation and display controls in web pages."
+    },
+    {
+      "id": "ui-components/modal-dialogs",
+      "domain": "ui-components",
+      "name": "Modal Dialogs",
+      "path": "UI Components > Modal Dialogs",
+      "description": "Reusable libraries that replace native alert and confirm dialogs with styled modal dialogs for messages, confirmations, warnings, and input prompts."
     },
     {
       "id": "ui-components/modern-css",
@@ -25077,6 +26603,13 @@
       "name": "Rich Text Editors",
       "path": "UI Components > Rich Text Editors",
       "description": "WYSIWYG, block-based, and collaborative ProseMirror/TipTap editors."
+    },
+    {
+      "id": "ui-components/select-components",
+      "domain": "ui-components",
+      "name": "Select Components",
+      "path": "UI Components > Select Components",
+      "description": "Reusable components that replace native select boxes with searchable, multi-select, and paginated dropdown interfaces for form controls."
     },
     {
       "id": "ui-components/skeleton-loaders",
@@ -25182,6 +26715,13 @@
       "name": "Icon & Logo",
       "path": "Vector Design > Icon & Logo",
       "description": "Procedural logo makers, badge generators, and icon editors."
+    },
+    {
+      "id": "vector-design/icon-libraries",
+      "domain": "vector-design",
+      "name": "Icon Libraries",
+      "path": "Vector Design > Icon Libraries",
+      "description": "Collections of ready-to-use SVG icon sets, including brand icons, for use in websites and applications."
     },
     {
       "id": "vector-design/icon-search",
@@ -25884,6 +27424,13 @@
       "description": "Desktop, mobile, and browser SIP calling clients."
     },
     {
+      "id": "voice-and-telephony/video-conferencing",
+      "domain": "voice-and-telephony",
+      "name": "Video Conferencing",
+      "path": "Voice & Telephony > Video Conferencing",
+      "description": "Browser and mobile video meeting platforms with audio, video, screen sharing, and collaboration features."
+    },
+    {
       "id": "voice-and-telephony/webrtc-media",
       "domain": "voice-and-telephony",
       "name": "WebRTC Media",
@@ -26064,6 +27611,13 @@
       "name": "VPN Endpoint Scanners",
       "path": "VPN & Tunnels > VPN Endpoint Scanners",
       "description": "Tools that scan and test VPN or tunnel endpoints for connectivity, latency, and filtering to identify usable nodes."
+    },
+    {
+      "id": "vpn-and-tunnels/vpn-server-panels",
+      "domain": "vpn-and-tunnels",
+      "name": "VPN Server Panels",
+      "path": "VPN & Tunnels > VPN Server Panels",
+      "description": "Web-based panels for managing self-hosted VPN servers, clients, keys, and traffic statistics."
     },
     {
       "id": "vpn-and-tunnels/zero-trust",
@@ -26381,11 +27935,32 @@
       "description": "Windows tools that move installed applications to another drive using junctions or symbolic links while preserving their original paths."
     },
     {
+      "id": "windows-ecosystem/app-patchers",
+      "domain": "windows-ecosystem",
+      "name": "App Patchers",
+      "path": "Windows Ecosystem > App Patchers",
+      "description": "Windows tools that patch third-party application binaries to modify behavior or enable additional features."
+    },
+    {
       "id": "windows-ecosystem/bluetooth-audio",
       "domain": "windows-ecosystem",
       "name": "Bluetooth Audio",
       "path": "Windows Ecosystem > Bluetooth Audio",
       "description": "Windows tools that enhance Bluetooth audio devices with battery information, connection status, and playback or audio controls."
+    },
+    {
+      "id": "windows-ecosystem/calculator-apps",
+      "domain": "windows-ecosystem",
+      "name": "Calculator Apps",
+      "path": "Windows Ecosystem > Calculator Apps",
+      "description": "Windows calculator applications that provide standard, scientific, programmer, unit conversion, and date calculation modes."
+    },
+    {
+      "id": "windows-ecosystem/context-menu-managers",
+      "domain": "windows-ecosystem",
+      "name": "Context Menu Managers",
+      "path": "Windows Ecosystem > Context Menu Managers",
+      "description": "Windows tools that enable, disable, rename, customize, or remove right-click context menu entries for files, folders, and system locations."
     },
     {
       "id": "windows-ecosystem/desktop-shells",
