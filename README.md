@@ -1425,11 +1425,10 @@ in a column with their full paths. With scripts off, the starting subjects
 and counts are a plain list.
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
-Re-centre starts with the chosen topic alone and keeps the language and
-board window. When there is a previous step, the map's centre goes back
-to it. Each choice asks
-`/api/discover` once, with one `topic` per choice and `graph=topics` for
-the counts across all matches. A reply to an earlier search changes
+Re-centre starts with the chosen topic alone and keeps the filters.
+When there is a previous step, the map's centre goes back to it. Each
+choice asks `/api/discover` once, with one `topic` per choice and
+`graph=topics` for counts across all matches. An earlier reply changes
 nothing. A reply without the counts still gives its results. Both guides
 for visiting agents describe the same choices.
 
@@ -1447,8 +1446,32 @@ and corner, the `--surface` fill, and the filter's 13 px type. Under the
 pointer their edge darkens, as the search box's beside them does and a board's
 menus' does not (#307). On a phone the box has a line of its own, the two
 menus share the next in equal halves, and the button is as wide as the form,
-under them. From 768 px up the four lie on one row, each menu as wide as its
-longest option and the box taking the rest.
+under them. From 768 px up the four lie on one row. Each menu takes up to
+26% of the width so that its counts leave room for the box.
+
+After a search, five more menus and Apply filters follow in pairs on a
+phone, three to a line from 768 px and on one line from 1024 px (#603).
+The menus have 14 px labels in the second ink. Each option gives the
+number of repositories it would leave across all pages, with the other
+choices in the last search kept. The first option clears that filter.
+Apply filters and Search both submit all the choices together.
+
+The same request asks for `scope=rising` and `facets=1`. The map, the
+results and the counts cover only repositories that appeared on a board.
+The query service counts each choice before paging and returns the
+count for clearing a filter under the empty key. Within a group it
+counted, a choice left out means zero.
+Search offers a new menu once the service can count it. A shared choice
+the service cannot yet count stays in reach to clear. A cached catalogue
+in format 1 has no age or band figures (AndrewGodlewsky/rising-repos-api#22).
+
+The window takes the last 7, 30 or 90 board days with entries. Language,
+star band and licence are those on each repository's last board day.
+Age counts UTC days from creation to that day, in three ranges from
+0 to 90, 91 to 365 and over 365. A missing age or band reads as Unknown.
+A missing licence reads as None given, a licence GitHub could not name
+as Other (not identified). Best rank in the top 10, 50 or 100 and at
+least 2, 5 or 10 appearances count the whole history, even in a window.
 
 Each result opens with the repository's name, drawn from the rules a board's
 row draws its name with, so that the two read alike: the owner and its slash in
@@ -1503,7 +1526,7 @@ and loads at its top (#308).
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
-Back or Forward the box and the three menus are set from the address
+Back or Forward the box and the menus are set from the address
 unless the tab kept a draft for the step that led to Related. A menu the
 address does not name takes its default. A shared address gives each
 subject or topic by its taxonomy id, one `topic` per choice, up to six.

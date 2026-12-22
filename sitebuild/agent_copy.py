@@ -304,7 +304,14 @@ SEARCH_ABOUT = (
     " Each result gives the number of board days as board_count."
     " For a topic map, /api/discover?topic=Education&format=json&graph=topics gives connected topics"
     " and their counts across all matches. Repeat topic= for up to six subjects or full topic paths."
-    " Each match belongs to all of them. To start again from a topic, keep just that topic, lang and since"
+    " Each match belongs to all of them. To start again from a topic, keep just that topic and the filters."
+    " To match Search, add scope=rising and facets=1 to the JSON request. This counts repositories that appeared"
+    " on a board across all pages, keeping the other filters for each choice."
+    " The empty key clears that filter. An absent choice in a counted group means zero."
+    " Use band=30k%2B for the published star band 30k+, license=MIT or age=90d for 0 to 90 UTC days since creation,"
+    " each on the last board day the repository appeared. Age also takes 1y for 91 to 365 days or older for more."
+    " Each takes unknown for a missing value. Use best=10 for a top ten rank and appearances=2 for at least two"
+    " board days, both over the whole history even with since=7"
 )
 REPO_ABOUT = (
     "at /api/repo/<owner>/<name>, every board day one repository was on, with its rank there, and format=json for the"

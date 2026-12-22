@@ -15,6 +15,20 @@
 .search-form select:hover { border-color: var(--line-strong); }
 .search-go { flex: 1 1 100%; height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 14px/1 var(--sans); cursor: pointer; }
 .search-go:hover { opacity: 0.92; }
+{# Counts can lengthen the first two menus. Let the five more choices wrap in pairs on a phone, with the
+   button beside the last one (#603). #}
+#archive-filters { flex: 1 1 100%; min-width: 0; }
+.trail-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
+.trail-filters label { min-width: 0; font-size: 14px; color: var(--text-2); }
+.trail-filters select { display: block; margin-top: 4px; }
+.trail-filters .search-page { height: 38px; }
+@media (min-width: 768px) {
+  .search-field:not(.search-words) { max-width: 26%; }
+  .trail-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .trail-filters { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; }
+}
 {# Keep the route below the day bar even at the foot of a long list. On a phone its steps have their own line.
    Only that line scrolls sideways, with space inside it for the focus ring (#601). #}
 :root[data-js] { scroll-padding-top: calc(var(--bar) + 114px); }

@@ -138,7 +138,9 @@ class TheSearchPage(BuildTest):
             )
             self.assertEqual(asked, [f"{site}/api/profile/{row['github_id']}?format=json"])
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-            with page.expect_request("**/api/discover?q=pdf+tables&order=stars&format=json&graph=topics"):
+            with page.expect_request(
+                "**/api/discover?q=pdf+tables&order=stars&format=json&graph=topics&facets=1&scope=rising"
+            ):
                 page.locator("#archive-order").select_option("stars")
             page.go_back()
             self.assertEqual(page.locator("#archive-order").input_value(), "best")

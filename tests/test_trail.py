@@ -10,6 +10,12 @@ from sitework.layout import chrome, served
 
 
 class StartingSubjects(BuildTest):
+    def test_both_agent_guides_explain_how_to_count_alternative_filters(self):
+        guide = self.build_pages("--no-share-images")[FOR_AGENTS].one("article").text()
+        for text in (guide, (self.out / "llms.txt").read_text(encoding="utf-8")):
+            for choice in ("facets=1", "age=90d", "band=", "license=MIT", "best=10", "appearances=2", "empty key"):
+                self.assertIn(choice, text)
+
     def test_search_lists_at_most_six_subjects_counting_each_repository_once_per_subject(self):
         rows = read_json(self.board_file())["rows"]
         older = read_json(self.board_file("2026-11-08"))
@@ -71,6 +77,114 @@ class TrailPage(BuildTest):
         cls.browser = cls.enterClassContext(chrome())
 
 
+class CountedFilters(TrailPage):
+    def open(self, query="?q=git", *, legacy=False, width=1440):
+        self.asked = []
+
+        def answer(route):
+            params = parse_qs(urlsplit(route.request.url).query)
+            self.asked.append(params)
+            empty = params.get("age") == ["unknown"]
+            facets = {
+                "lang": {"": 36, "Rust": 21},
+                "since": {"": 52, "7": 21},
+                "license": {"": 40, "MIT": 21, "unknown": 3, "NOASSERTION": 2},
+                "best": {"": 41, "10": 21},
+                "appearances": {"": 31, "2": 21},
+            }
+            if not legacy:
+                facets.update({"band": {"": 51, "30k+": 21}, "age": {"": 28, "90d": 21, "older": 7}})
+            if empty:
+                facets = {k: counts if k == "age" else {"": 0} for k, counts in facets.items()}
+            number = int(params.get("page", ["1"])[0])
+            route.fulfill(
+                json={
+                    "results": [] if empty else [{"repository": "example/tool", "github_id": 17}],
+                    "page_size": 20,
+                    "page": number,
+                    "total": 0 if empty else 21,
+                    "graph": {"nodes": [] if empty else [{"topic": "Git Tools > Git Hooks", "count": 18}]},
+                    "facets": facets,
+                }
+            )
+
+        page = self.browser.new_page(viewport={"width": width, "height": 800})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/**", answer)
+        page.goto(f"{self.site}/search/{query}")
+        expect(page.locator("#archive-status")).not_to_contain_text("Searching")
+        return page
+
+    def test_one_request_counts_every_choice_across_pages_with_the_map_and_results(self):
+        # A board window could hide the extra repositories by itself. Check before any filter is chosen (#603).
+        page = self.open("?q=git&topic=git-tools&scope=all")
+        self.assertEqual(self.asked[0].get("facets"), ["1"])
+        self.assertEqual(self.asked[0].get("scope"), ["rising"])
+        filters = {"lang": "Rust", "since": "7", "band": "30k+", "license": "MIT", "age": "90d", "best": "10"}
+        filters["appearances"] = "2"
+        for key, value in filters.items():
+            page.locator("#archive-" + key).select_option(value)
+        page.locator(".search-go").click()
+        expect(page.locator("#archive-status")).to_contain_text("page 1 of 2")
+        page.get_by_role("button", name="Next", exact=True).click()
+        expect(page.locator("#archive-status")).to_contain_text("page 2 of 2")
+        self.assertEqual(len(self.asked), 3)
+        query = dict(filters, q="git", topic="Git Tools", format="json", graph="topics", facets="1", scope="rising")
+        self.assertEqual(self.asked[1], {key: [value] for key, value in query.items()})
+        self.assertEqual(self.asked[2], {**self.asked[1], "page": ["2"]})
+        expect(page.get_by_role("button", name="Git Hooks 18")).to_be_visible()
+        for key, cleared in zip(filters, [36, 52, 51, 40, 28, 41, 31], strict=True):
+            menu = page.locator("#archive-" + key)
+            expect(menu.locator("option:checked")).to_contain_text("(21)")
+            expect(menu.locator("option").first).to_contain_text(f"({cleared})")
+        expect(page.locator('#archive-license option[value="NOASSERTION"]')).to_contain_text("(2)")
+        expect(page.locator('#archive-license option[value="unknown"]')).to_contain_text("(3)")
+
+    def test_a_shared_empty_search_can_drop_one_filter_start_over_and_retrace_both_steps(self):
+        page = self.open("?q=git&band=30k%2B&age=unknown&license=MIT&best=13&appearances=-1")
+        self.assertEqual(self.asked[0].get("age"), ["unknown"])
+        self.assertNotIn("best", self.asked[0])
+        self.assertNotIn("appearances", self.asked[0])
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+        expect(page.locator("#archive-age option:checked")).to_have_text("Unknown (0)")
+        expect(page.locator("#archive-age option").first).to_contain_text("(28)")
+        page.locator("#archive-age").select_option("")
+        page.locator(".search-go").click()
+        expect(page.locator(".search-name")).to_have_text("example/tool")
+        self.assertEqual(self.asked[1], {k: v for k, v in self.asked[0].items() if k != "age"})
+        page.locator("#trail-reset").click()
+        expect(page.locator("#archive-guide")).to_be_visible()
+        expect(page.locator("#archive-band")).to_have_value("")
+        page.locator("#trail-back").click()
+        expect(page.locator("#archive-band")).to_have_value("30k+")
+        expect(page.locator("#archive-license option:checked")).to_have_text("MIT (21)")
+        page.locator("#trail-back").click()
+        expect(page.locator("#archive-age option:checked")).to_have_text("Unknown (0)")
+        expect(page.locator("#archive-status")).to_contain_text("No repository")
+
+    def test_an_older_catalogue_gives_only_the_choices_it_can_count(self):
+        page = self.open(legacy=True)
+        self.assertIn("Rust (21)", page.locator("#archive-lang option").all_text_contents())
+        expect(page.locator("#archive-license")).to_be_visible()
+        expect(page.locator("#archive-age")).to_be_hidden()
+        expect(page.locator("#archive-band")).to_be_hidden()
+        expect(page.locator(".search-name")).to_have_text("example/tool")
+
+    def test_on_a_phone_the_menus_fit_and_explain_the_board_days_and_missing_figures(self):
+        page = self.open(width=360)
+        self.assertEqual(page.locator("#archive-search select:visible").count(), 7)
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        notes = page.locator("#archive-search").inner_text()
+        for phrase in ("last board day", "UTC", "0 to 90 days", "Unknown", "with entries", "whole history"):
+            self.assertIn(phrase, notes)
+        menu = page.locator("#archive-age")
+        menu.focus()
+        menu.press("Tab")
+        expect(page.locator("#archive-best")).to_be_focused()
+        self.assertEqual(page.locator("#archive-best").evaluate("el => getComputedStyle(el).outlineWidth"), "2px")
+
+
 class TheTopicMap(TrailPage):
     def open(self, width=1440, scheme="light", forced="none"):
         self.asked = []
@@ -121,7 +235,15 @@ class TheTopicMap(TrailPage):
         page = self.open()
         self.assertEqual(self.asked, [])
         self.narrow(page)
-        common = {"q": ["git"], "lang": ["Rust"], "since": ["7"], "format": ["json"], "graph": ["topics"]}
+        common = {
+            "q": ["git"],
+            "lang": ["Rust"],
+            "since": ["7"],
+            "format": ["json"],
+            "graph": ["topics"],
+            "facets": ["1"],
+            "scope": ["rising"],
+        }
         self.assertEqual(
             self.asked,
             [{**common, "topic": ["Git Tools"]}, {**common, "topic": ["Git Tools", "Git Tools > Git Hooks"]}],

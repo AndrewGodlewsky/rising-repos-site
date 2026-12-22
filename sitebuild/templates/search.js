@@ -8,14 +8,38 @@
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
-  var lang = document.getElementById("archive-lang");
-  var since = document.getElementById("archive-since");
   var order = document.getElementById("archive-order");
   var guide = document.getElementById("archive-guide");
   var status = document.getElementById("archive-status");
   var results = document.getElementById("archive-results");
   var pager = document.getElementById("archive-pager");
-  if (!form || !q || !lang || !since || !status || !results || !pager) return;
+  if (!form || !q || !status || !results || !pager) return;
+  var filters = document.getElementById("archive-filters");
+  var menus = Array.from(form.querySelectorAll("select"), function (menu) {
+    return [menu.id.slice("archive-".length), menu];
+  });
+  var options = new Map(Array.from(form.querySelectorAll("option"), function (option) {
+    return [option, option.textContent];
+  }));
+
+  {# The service counts replacements before paging. An absent choice means zero only within a group it counted.
+     A cached catalogue may lack age and band. Keep a choice from a shared address in reach to clear it (#603). #}
+  function showCounts(groups) {
+    var any = false;
+    for (var [key, menu] of menus) {
+      var counts = groups?.[key];
+      if (filters.contains(menu)) {
+        menu.parentElement.hidden = !counts && !menu.value;
+        if (!menu.parentElement.hidden) any = true;
+      }
+      for (var option of menu.options) {
+        var count = counts && (Object.hasOwn(counts, option.value) ? counts[option.value] : 0);
+        var suffix = Number.isSafeInteger(count) && count >= 0 ? " (" + count.toLocaleString("en-US") + ")" : "";
+        option.textContent = options.get(option) + suffix;
+      }
+    }
+    filters.hidden = !any;
+  }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
   {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
   var ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
@@ -109,13 +133,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function stepName(page) {
     var name = topics.length ? label(topics[topics.length - 1]) : q.value.trim() || firstCentre;
-    if (!topics.length && !q.value.trim() && !lang.value && !since.value && !order.value) return firstCentre;
+    if (!topics.length && !q.value.trim() && !order.value && !hasFilter()) return firstCentre;
     if (trail.length && page === 1) {
       var old = new URLSearchParams(shown);
       if (q.value.trim() && q.value.trim() !== old.get("q")) return q.value.trim();
       if (topics.map(function (topic) { return ids.get(topic); }).join() === old.getAll("topic").join()) {
-        for (var [key, menu] of [["lang", lang], ["since", since], ["order", order]]) {
-          if (menu.value !== (old.get(key) || "")) return menu.selectedOptions[0].textContent;
+        for (var [key, menu] of menus.concat([["order", order]])) {
+          if (menu.value !== (old.get(key) || "")) {
+            var option = menu.selectedOptions[0];
+            return options.get(option) || option.textContent;
+          }
         }
       }
     }
@@ -225,7 +252,7 @@ document.addEventListener("DOMContentLoaded", function () {
     narrow.setAttribute("aria-pressed", String(!pivot));
     recentre.setAttribute("aria-pressed", String(pivot));
     hint.textContent = pivot
-      ? (narrow.disabled ? "Six topics selected. " : "") + "Start from one topic, keeping language and board window."
+      ? (narrow.disabled ? "Six topics selected. " : "") + "Start from one topic, keeping the filters."
       : topics.length || q.value.trim() ? "Choose a topic to narrow these matches." : firstHint;
   }
 
@@ -312,12 +339,17 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  function hasFilter() {
+    return menus.some(function ([key, menu]) { return menu.value; });
+  }
+
   function currentParams(page) {
     var params = new URLSearchParams();
     var words = q.value.trim();
     if (words) params.set("q", words);
-    if (lang.value) params.set("lang", lang.value);
-    if (since.value) params.set("since", since.value);
+    for (var [key, menu] of menus) {
+      if (menu.value) params.set(key, menu.value);
+    }
     if (order.value) params.set("order", order.value);
     if (page && page > 1) params.set("page", String(page));
     return params;
@@ -381,7 +413,7 @@ document.addEventListener("DOMContentLoaded", function () {
     remember();
     save();
     var step = currentStep() + offset;
-    departures.set(step, { place: places.get(position), words: q.value, language: lang.value, since: since.value });
+    departures.set(step, { place: places.get(position), words: q.value, filters: currentParams() });
     if (relatedId) {
       parentView = {
         step: step, rows: Array.from(neighbours.children), name: source.textContent, note: explanation.textContent
@@ -399,8 +431,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var saved = departures.get(currentStep() + offset);
     if (!saved) return place;
     q.value = saved.words;
-    lang.value = saved.language;
-    since.value = saved.since;
+    setFilters(saved.filters);
     return saved.place;
   }
 
@@ -597,13 +628,18 @@ document.addEventListener("DOMContentLoaded", function () {
       clear(pager);
       pager.hidden = true;
       showMap(starting);
-      status.textContent = params.get("lang") || params.get("since") ? TYPE_A_WORD : firstStatus;
+      showCounts();
+      status.textContent = hasFilter() ? TYPE_A_WORD : firstStatus;
       restore(place);
       return;
     }
     var apiParams = new URLSearchParams(params.toString());
     apiParams.set("format", "json");
     apiParams.set("graph", "topics");
+    apiParams.set("facets", "1");
+    {# The starting subjects and every filter refer to repositories on boards. The service also knows
+       established repositories that have no board day, so keep them out of the counts and matches (#603). #}
+    apiParams.set("scope", "rising");
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     status.textContent = "Searching the archive\u2026";
@@ -618,7 +654,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (id !== token) return;
         results.inert = false;
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
+        showCounts(data.facets);
         render(data, page);
+        if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
+          status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
+        }
         var nodes = Array.isArray(data.graph?.nodes) ? data.graph.nodes : [];
         var next = nodes.filter(function (node) {
           return ids.has(node?.topic) && !topics.includes(node.topic)
@@ -632,6 +672,7 @@ document.addEventListener("DOMContentLoaded", function () {
         clear(results);
         clear(pager);
         pager.hidden = true;
+        showCounts();
         showMap([], "");
         status.textContent = "The search service could not be reached right now. Every board day is still in History.";
         restore(place);
@@ -645,24 +686,31 @@ document.addEventListener("DOMContentLoaded", function () {
     run(1, true);
   });
 
-  {# The form is set from the address, on load and on each step Back or Forward, and gives the page the address
-     names. A language or a board window only chooses among the menus' own options, and either menu that the address
-     does not name reads all (P22, #425). #}
+  {# Only the menus' own values can be chosen from a shared address. A language also accepts another case,
+     as it did before the other filters arrived (P22, #425, #603). #}
+  function setFilters(params) {
+    for (var [key, menu] of menus) {
+      var value = params.get(key) || "";
+      menu.value = value;
+      if (key === "lang" && menu.selectedIndex < 0) {
+        for (var option of menu.options) {
+          if (option.value.toLowerCase() === value.toLowerCase()) menu.value = option.value;
+        }
+      }
+      if (menu.selectedIndex < 0) menu.selectedIndex = 0;
+    }
+  }
+
   function fromAddress() {
     var initial = new URLSearchParams(location.search);
     if (initial.has("topic")) indexTopics();
     topics = Array.from(new Set(initial.getAll("topic").filter(function (id) {
       return paths.has(id);
     }))).slice(0, 6).map(function (id) { return paths.get(id); });
-    var initLang = (initial.get("lang") || "").toLowerCase();
-    var initSince = initial.get("since") || "";
     q.value = initial.get("q") || "";
     order.value = initial.get("order") || "";
     if (order.selectedIndex < 0) order.selectedIndex = 0;
-    lang.value = "";
-    since.value = "";
-    [].forEach.call(lang.options, function (opt) { if (opt.value && opt.value.toLowerCase() === initLang) lang.value = opt.value; });
-    [].forEach.call(since.options, function (opt) { if (opt.value && opt.value === initSince) since.value = opt.value; });
+    setFilters(initial);
     var page = Number(initial.get("page"));
     return Number.isSafeInteger(page) && page > 0 ? page : 1;
   }

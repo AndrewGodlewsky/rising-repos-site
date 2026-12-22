@@ -687,3 +687,9 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It takes a name from the board and stands in for the query service,
     giving the search one result and that result no assigned topics (#602).
+
+67. On a phone a reader can remove a best rank and go back to it.
+    [`test_on_a_phone_a_reader_can_remove_a_best_rank_and_go_back_to_it`](test_the_topic_map.py)
+
+    It starts from a shared search and stands in for the query service
+    with an empty answer, so the reader can broaden that search (#603).

@@ -557,6 +557,11 @@ def _pages(
             "archive_size": len(history.first),
             "subjects": repo_list.starting_subjects(history.first, summaries),
             "topic_ids": repo_list.topic_ids(history.first, summaries, group_paths),
+            "archive_bands": list(dict.fromkeys(band.label for board in boards for band in bands_of(board))),
+            "licences": {
+                code: licence_label(code)
+                for code in sorted({row["license"] for board in boards for row in board["rows"] if row.get("license")})
+            },
             "languages": sorted(
                 {row["language"] for board in boards for row in board["rows"] if row.get("language")},
                 key=str.casefold,
