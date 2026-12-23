@@ -99,13 +99,12 @@ rank: it words and rounds the numbers the file gives. Where the page's script
 runs, a switch at the end of the filter lays the same rows out as cards, a grid
 of boxes, and keeps that choice (see "The cards" in the design note).
 
-Beside the board, and above it, a board day's page lists the two sections its
-file gives, Climbing steadily and Just launched: repositories the board does
-not rank, each for a reason of its own, each under its own heading, closed to
-a line of its repositories' names until the reader opens it, with no rank and
-no score (AndrewGodlewsky/RisingRepos#505, #619). A section its file
-gives empty shows nothing (see "The sections beside the board" in the design
-note).
+The day bar opens Climbing steadily and Just launched, two sections of
+repositories the board does not rank, each for a reason of its own. Each
+button gives the section's name and count. It opens the list over the board
+without moving the rows. An empty section has no button or list
+(AndrewGodlewsky/RisingRepos#505, #619). See "The sections beside the board"
+in the design note.
 
 When a reader follows a repository name to GitHub, the link's
 `referrerpolicy="strict-origin"` lets the browser send just the site's origin
@@ -518,11 +517,12 @@ is a search landmark beside it, so that a screen reader does not hear the box
 as one of the board days. A phone's bar has no room beside its dates, so
 below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
-and 64 px from 768 px up, and `scroll-padding-top` clears it, and the column
-headings under it on a desktop.
+64 px from 768 px up and 88 px where the buttons for the sections need a
+second line. `scroll-padding-top` clears it and the column headings under it
+on a desktop.
 
 **What a board says it is.** A board's page goes from the day bar straight on
-to its notes, the sections beside it when its file lists any, and its rows.
+to its notes, its filter and its rows.
 A reader on a board knows what it lists from the site's name, the heading with
 the board day, and the columns, so a sentence
 under the bar that said what the board is only pushed the board down the page,
@@ -578,17 +578,25 @@ beside its rows, of repositories the board does not rank, each for a reason of
 its own: Climbing steadily, established repositories gaining many stars day
 after day, which the board leaves off because they keep to their own usual
 pace, and Just launched, repositories newly created that already have many
-stars, too new for the board to judge (#619). Each is a section of its own,
-under the notes and above the board's filter, drawn by one macro of
-`board_parts.html` as a disclosure that opens with no script and starts closed,
-so that the two take a line or two and little of the first screen from the
-board. Closed, each shows a chevron drawn as an opened row's is, its heading at
-15 px and 500 with how many it lists in Rising Mono in the third ink, and under
-it, on one line that ends in an ellipsis, the names of its repositories in the
-third ink, which a screen reader skips, since the list holds them. Opened, its
-chevron turns and takes the accent, as an opened row's does, and it shows one
-sentence in the second ink at 14 px on why a repository is there, whose figures
-are the rules' in `sitebuild/sections.py`, and a list of its repositories, each
+stars, too new for the board to judge (#619).
+
+Each section has a button in the day bar, with its count in Rising Mono
+and a chevron. Just launched sits immediately left of the board's search,
+with Climbing steadily to its left when both are present. On a phone the
+buttons sit at the right of the dates. Where the dates and buttons or the
+search would crowd one another, the buttons take a second line in the bar.
+The search keeps its full width in the filter on a phone.
+
+Each button opens a native popover. It sits below
+the button where the browser can anchor it and in the centre otherwise.
+Escape, a click outside or the close button dismisses it. A long list
+scrolls inside it. With scripts off, links in the day bar show the chosen
+list in place before the board. A browser without popovers shows the
+sections in place before the filter and offers no buttons.
+
+Each list starts with its heading and count, then a sentence in the second
+ink at 14 px on why a repository is there, with the figures from
+`sitebuild/sections.py`. The repositories follow, each
 under a rule: the name linked to GitHub and marked so, at 500, its language and
 its description under it as a month's page writes them, cut to two lines, as a
 card cuts a row's to three, and a line of its figures in words at 13 px, each
@@ -597,15 +605,9 @@ steadily gives "+2,200 stars in 2 days · +24 forks · 74,000 stars", the stars
 it gained in the accent, as the growth column gives a row's; Just launched
 gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
 `fetched_at`, rounded half up. Neither has a place number or a score, since
-neither is the board, and each keeps its file's order. From 1,100 px up the
-two lie side by side. A line under them, "Neither changes the board.", links
-the answer on How it works that gives their rules, and a rule under it sets
-them apart from the filter. They come before the board and not after it: a
-board's later rows load into its list as the reader scrolls, and a section
-under them would be found only past the last row. Closed, they move the
-board's first row down by 185 px on a phone 390 px wide and by 123 px at
-1,440 px, however many they list, which keeps it in the first screen at
-1,440 by 900. A section its file gives empty shows nothing, as on every board
+neither is the board, and each keeps its file's order. A link at the foot
+of each list leads to its rules on How it works.
+A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
 nothing beside its rows (P18). The agent copy does not carry them.
 
