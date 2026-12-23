@@ -1,5 +1,5 @@
 """The list of every repository that has been on a board, `/repos.tsv`, for the query service (#177), and the
-catalogue it searches, `/catalogue.tsv` (#505).
+catalogue it searches, `/catalogue/index.json` and its parts (#505, #647).
 
 The service is a Rust Worker in another repository, which fetches these files when it starts and again every few
 minutes, so that a new board day reaches its search with no deploy of the Worker (#175). Each format is therefore a
@@ -8,6 +8,7 @@ Worker reads the new one before the site writes it. The Worker refuses a whole f
 keeps the one it held.
 """
 
+import hashlib
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
@@ -30,6 +31,18 @@ EXTRA = ("github_id", "headline", "topics", "license", "pushed_at", "gained_1_da
 CATALOGUE_FORMAT = 3
 """The version of the catalogue's layout, which its first line states. Format 2 added `DATED`, and format 3 the
 established repositories and `ENRICHED` (#612, AndrewGodlewsky/rising-repos-api#25)."""
+
+CATALOGUE_DIR = "catalogue"
+"""The folder holding the catalogue's manifest and its parts (#647)."""
+
+CATALOGUE_INDEX = f"{CATALOGUE_DIR}/index.json"
+"""The manifest naming each part of the catalogue, read first by AndrewGodlewsky/rising-repos-api#34 (#647)."""
+
+CATALOGUE_PART_BYTES = 8 * 1024 * 1024
+"""The byte target for each part of the catalogue, well below Cloudflare Pages' 25 MiB per-file limit (#647)."""
+
+CATALOGUE_MAX_PARTS = 20
+"""The most parts the manifest contract allows (AndrewGodlewsky/rising-repos-api#34)."""
 
 DATED = ("created_at", "star_band")
 """When the repository was created, and the label of its star band, as a board's filter words it."""
@@ -136,14 +149,19 @@ def as_json(values: list[str]) -> str:
     return json.dumps(values, ensure_ascii=False, separators=(",", ":"))
 
 
-def catalogue(
+def catalogue_header() -> str:
+    """The two opening lines of every format 3 catalogue part."""
+    return f"# rising-repos catalogue, format {CATALOGUE_FORMAT}\n" + "\t".join(CATALOGUE_FIELDS) + "\n"
+
+
+def catalogue_rows(
     boards: list[dict],
     summaries: Mapping[int, dict],
     described: Mapping[int, dict],
     established: Sequence[dict] = (),
-) -> str:
-    """The catalogue's text, in format 3: a line for each repository on any of `boards`, as `/repos.tsv` gives it and
-    with its summary, and then a line for each repository of `established` that no board listed (#612).
+) -> list[str]:
+    """Every data line of the format 3 catalogue: each repository on any of `boards`, as `/repos.tsv` gives it and
+    with its summary, and then each repository of `established` that no board listed (#612).
 
     A repository on a board keeps the figures of the newest board that listed it, its band among that board's star
     bands, and its history, and takes only `archived` from the established list, which no board gives (P20). One
@@ -154,8 +172,8 @@ def catalogue(
     field, writes the field empty (P18).
     """
     archived = {repository["github_id"]: repository["archived"] for repository in established}
-    newest_bands = bands_of(boards[0])
-    lines = [f"# rising-repos catalogue, format {CATALOGUE_FORMAT}", "\t".join(CATALOGUE_FIELDS)]
+    newest_bands = bands_of(boards[0]) if boards else []
+    lines = []
     found = on_boards(boards)
     bands = {}
     for github_id, seen in found.items():
@@ -202,7 +220,64 @@ def catalogue(
                 )
             )
         )
-    return "\n".join(lines) + "\n"
+    return lines
+
+
+def catalogue(
+    boards: list[dict],
+    summaries: Mapping[int, dict],
+    described: Mapping[int, dict],
+    established: Sequence[dict] = (),
+) -> str:
+    """The whole catalogue as one format 3 text."""
+    rows = catalogue_rows(boards, summaries, described, established)
+    return catalogue_header() + ("\n".join(rows) + "\n" if rows else "")
+
+
+def catalogue_parts(
+    boards: list[dict],
+    summaries: Mapping[int, dict],
+    described: Mapping[int, dict],
+    established: Sequence[dict] = (),
+    *,
+    part_bytes: int | None = None,
+) -> dict[str, str]:
+    """The catalogue split into bounded format 3 parts under `catalogue/`, with `catalogue/index.json` naming each one
+    in order (#647).
+
+    Each part carries the full two-line format 3 header so it parses on its own, stays within `part_bytes` UTF-8 bytes
+    (unless one row alone exceeds it), and takes a content-hashed filename (`part-01-<sha256[:8]>.tsv`) so an edge
+    cache cannot pair a fresh manifest with an older part (AndrewGodlewsky/rising-repos-api#34). An empty catalogue
+    still writes one header-only part so the manifest always holds at least one entry.
+    """
+    limit = CATALOGUE_PART_BYTES if part_bytes is None else part_bytes
+    header = catalogue_header()
+    header_size = len(header.encode("utf-8"))
+    chunks: list[list[str]] = []
+    current: list[str] = []
+    size = header_size
+    for row in catalogue_rows(boards, summaries, described, established):
+        row_size = len(row.encode("utf-8")) + 1
+        if current and size + row_size > limit:
+            chunks.append(current)
+            current = []
+            size = header_size
+        current.append(row)
+        size += row_size
+    if current or not chunks:
+        chunks.append(current)
+    if len(chunks) > CATALOGUE_MAX_PARTS:
+        raise ValueError(f"catalogue needs {len(chunks)} parts, over the manifest limit of {CATALOGUE_MAX_PARTS}")
+    files: dict[str, str] = {}
+    listed: list[str] = []
+    for index, chunk in enumerate(chunks, 1):
+        text = header + ("\n".join(chunk) + "\n" if chunk else "")
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+        path = f"{CATALOGUE_DIR}/part-{index:02d}-{digest}.tsv"
+        files[path] = text
+        listed.append(f"/{path}")
+    files[CATALOGUE_INDEX] = json.dumps({"format": CATALOGUE_FORMAT, "parts": listed}, separators=(",", ":")) + "\n"
+    return files
 
 
 def described_fields(github_id: int, summaries: Mapping[int, dict], figures: tuple) -> tuple:
