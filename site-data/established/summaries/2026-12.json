@@ -26477,31 +26477,6 @@
       ]
     },
     {
-      "github_id": 202234517,
-      "headline": "Real-time anime video upscaling and denoising shader algorithms",
-      "what_it_is": "Anime4K is a set of open-source algorithms for upscaling and denoising anime video in real time. It is designed to enlarge native 1080p anime for 4K screens without re-encoding the video. It is provided as GLSL shaders for use in media players such as MPV. It is optimized for anime encoded with h.264, h.265 or VC-1.",
-      "how": "It works as GLSL shaders loaded by the media player during playback. The shaders apply line reconstruction, upscaling, deblurring and denoising steps to each frame as it is displayed. Modular variants let users tune the processing for specific anime or personal preference. All processing happens in real time during playback with no re-encoding.",
-      "groups": [
-        "video-tools/video-enhancement"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-22T04:33:33Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "upscale anime video in real time",
-        "denoise anime during video playback",
-        "upscale 1080p anime to 4k",
-        "anime upscaling shader for mpv player"
-      ]
-    },
-    {
       "github_id": 202367615,
       "headline": "Desktop music player built with Electron and Vue",
       "what_it_is": "LX Music Desktop is a desktop music software application. It is built with Electron and Vue 3. It supports Linux, macOS, and Windows 7 and above. It provides playlist and playback features for online music sources. It also offers a local open API and Scheme URL support for calling the player from other software.",
@@ -39740,32 +39715,6 @@
       ]
     },
     {
-      "github_id": 1106996539,
-      "headline": "AI skill generating UI design systems for coding assistants",
-      "what_it_is": "This repository is an AI skill that provides design intelligence for building user interfaces across multiple platforms and frameworks. It helps developers and AI coding assistants choose styles, colors, typography, and layouts for a product. It can generate a complete design system from a short project description. Python 3 is required for its search scripts.",
-      "how": "When you request interface work, the skill searches its catalogues for matching product types, styles, colors, landing patterns, and typography. A reasoning engine then ranks those matches, applies industry rules, and filters out anti-patterns. The result is a complete design system that the assistant uses to build the interface and check it before delivery.",
-      "groups": [
-        "ai-coding/agent-skills",
-        "design-systems/design-specs",
-        "design-systems/ui-design-guidance"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-22T03:36:24Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "npm-pkg"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "generate UI design system from description",
-        "recommend UI styles colors typography",
-        "AI assistant skill for UI design",
-        "create landing page design system",
-        "choose design tokens for app"
-      ]
-    },
-    {
       "github_id": 1108837393,
       "headline": "Terminal AI coding agent with multi-model orchestration and memory",
       "what_it_is": "OmO is a command-line AI agent that turns a described job into finished work such as research, backends, frontends and code. It helps you delegate complex tasks without manually planning each step or choosing models. You run it in a project with the omo command after installing the native binary or the omo-ai package. It supports sign-in for Claude, ChatGPT, Kimi and GLM subscriptions.",
@@ -40645,35 +40594,6 @@
         "run OpenClaw in NVIDIA OpenShell sandbox",
         "configure AI agent network policy and models",
         "deploy AI agents on Kubernetes pods"
-      ]
-    },
-    {
-      "github_id": 1183888342,
-      "headline": "Desktop IDE for orchestrating AI coding agents in parallel",
-      "what_it_is": "Orca is a desktop IDE for running and managing AI coding agents. It lets you run any terminal-based agent, split work across parallel worktrees, and review the resulting diffs and pull requests. It also provides bots that can be asked from Slack, Linear, or GitHub to fix bugs. It runs on macOS, Windows, and Linux, with a paired mobile app for iOS and Android.",
-      "how": "It runs CLI agents inside chat and terminal views and keeps their context when switching between them. A coordinator agent can split a task into worker agents, each in its own isolated worktree, locally or on a remote or cloud machine. You review diffs, leave line notes, and send feedback back, while GitHub and Linear tasks can start new workspaces.",
-      "groups": [
-        "ai-coding/parallel-swarms",
-        "ai-coding/desktop-agent-clients"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-22T03:35:52Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux",
-        "ios",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "orchestrate multiple AI coding agents",
-        "run coding agents in parallel worktrees",
-        "review AI generated diffs and feedback",
-        "manage CLI agents from desktop IDE",
-        "trigger coding agents from Slack"
       ]
     },
     {
