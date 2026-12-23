@@ -1942,6 +1942,16 @@ against the schema shipped with it before it writes a page:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's
   facts give it only where it is given.
+- A summary may also give `kind`, the one form its repository takes;
+  `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
+  up to 5 well-known products its README sets it up as an alternative to; and
+  `search_phrases`, up to 5 phrases a developer might search with to find it
+  (#613, #614). Each is optional. The schema holds `kind` and each platform to
+  a closed list of words, holds each list to 5 values with none twice, and
+  holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
+  characters. The site took them before RisingRepos published them. Only the
+  discovery catalogue reads them, so every other file of a build is the same
+  with them or without them (#612, #647).
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
@@ -1954,16 +1964,6 @@ against the schema shipped with it before it writes a page:
   which the build works out how many hours old it was when it was read. They
   read no item's `rank`, and keep the file's order, which the contract gives as
   each item's place.
-- A summary may also give `kind`, the one form its repository takes;
-  `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
-  up to 5 well-known products its README sets it up as an alternative to; and
-  `search_phrases`, up to 5 phrases a developer might search with to find it
-  (#613, #614). Each is optional. The schema holds `kind` and each platform to
-  a closed list of words, holds each list to 5 values with none twice, and
-  holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
-  characters. The site took them before RisingRepos published them. Only the
-  discovery catalogue reads them, so every other file of a build is the same
-  with them or without them (#612, #647).
 - `established/` holds the established repositories (#612,
   AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
   `least_stars`, 10,000 when it began, whether or not it was ever on a board.
