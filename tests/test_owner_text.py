@@ -13,8 +13,8 @@ from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_p
 from sitebuild.contract import summaries
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
-SCRIPT_PARTS = ("theme.js", "old-board.js", "filters.js")
-"""The parts of the root's one script, the site's own, as site.js includes them on a board with rows."""
+SCRIPT_PARTS = ("theme.js", "old-board.js", "sections.js", "filters.js")
+"""The parts of the root's one script, as site.js includes them on the example's board with sections and rows."""
 
 GITHUB = "https://github.com/"
 """Where a row's name leads, with the name after it: the one address off the site that a page links to."""

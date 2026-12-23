@@ -489,10 +489,15 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   {% endfor %}
   .beside button, :root:not([data-js]) .beside .back { float: right; margin: -6px -6px 0 4px; width: 34px; font-size: 18px; }
   :root:not([data-js]) .beside section:target { display: block; position: static; margin: 16px 0 0; width: auto; max-height: none; }
-  .beside section { width: min(380px, 100% - 32px); max-height: 80dvh; overflow: auto; overscroll-behavior: contain; }
-  {# The button is its popover's implicit anchor. Without anchor positioning the browser centres it. #}
-  @supports (top: anchor(bottom)) {
-    .beside section { position: fixed; margin: 0; inset: auto; left: clamp(16px, anchor(left), 100% - 396px); top: min(anchor(bottom) + 6px, 30dvh); max-height: 65dvh; }
+  {# Keep the list below its own button. Where the window is short, scroll the list in the space left (#650). #}
+  .beside section:popover-open {
+    --panel-width: min(380px, 100% - 32px);
+    --panel-top: calc(var(--button-bottom) + 6px);
+    position: fixed; margin: 0; inset: auto;
+    top: var(--panel-top);
+    left: clamp(16px, var(--button-left), 100% - var(--panel-width) - 16px);
+    width: var(--panel-width); max-height: min(65dvh, 100dvh - var(--panel-top) - 16px);
+    overflow: auto; overscroll-behavior: contain;
   }
   {# Two sections and an earlier board's extra dates each need more room. Where the buttons would crowd the
      dates or search, keep them together on a second line and allow for it above a row scrolled into view. #}
