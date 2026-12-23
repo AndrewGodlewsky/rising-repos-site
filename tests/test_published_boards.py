@@ -677,7 +677,7 @@ class EveryPublishedBoard(unittest.TestCase):
         for board in self.boards:
             if not board["rows"] or "score" not in board["rows"][0]:
                 continue
-            three = board.get("formula_version", 2) >= 3
+            three = board["formula_version"] >= 3
             for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
                 words = " ".join(fact[0] for fact in entry["facts"])
                 if not three:
@@ -785,7 +785,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 if not right:
                     faults.append((board["board_day"], row["full_name"], counts, entry.get("best")))
         self.assertEqual(faults, [])
-        formula_2 = any(board.get("formula_version", 2) < 3 and board["rows"] for board in self.boards)
+        formula_2 = any(board["formula_version"] < 3 and board["rows"] for board in self.boards)
         self.assertEqual(kinds, {"this board day", "before"} | ({"none"} if formula_2 else set()))
 
     def test_no_opened_row_names_a_biggest_day_that_days_with_no_count_could_have_beaten(self):
