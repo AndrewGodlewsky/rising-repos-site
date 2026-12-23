@@ -145,9 +145,9 @@ _Avoid_: "Left off" as its name (the hold's way off is named so), not listed,
 filtered, banned
 
 **Section**:
-One of the two lists a board day's page shows beside its board, above its
-rows, of repositories the board does not rank, each listed for a reason of its
-own: Climbing steadily and Just launched. A section has no rank and no score,
+One of the two lists the day bar opens beside a board, Climbing steadily and
+Just launched. Each lists repositories the board does not rank, for a reason
+of its own. A section has no rank and no score,
 and a repository in one is not a row of that day's board
 (AndrewGodlewsky/RisingRepos#505, #619).
 _Avoid_: sidebar, row (said of a board's own lines alone)
@@ -298,8 +298,8 @@ _Avoid_: header, navbar
 
 **Day bar**:
 The bar under the site's bar that stays in view: the board day before, the
-board's date, and the board day after, and from 768 px up, on a board, the
-board's search (#213).
+board's date, the board day after, the buttons for any sections beside the
+board and, from 768 px up, the board's search (#213, #619).
 _Avoid_: pager, date picker
 
 **Notes above the rows**:

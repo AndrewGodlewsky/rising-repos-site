@@ -72,22 +72,20 @@
 </tr>
 {% endmacro %}
 
-{#- A section beside a board (#619): a disclosure, closed, so that the sections take a line or two above the board and
-    little of the first screen from it. Its summary is its heading, with how many repositories it lists, and the names
-    of them on one line, which a sighted reader scans and a screen reader skips, since the list holds them. Opened,
-    with no script, it gives the sentence `why` on why a repository is there and its items in the file's order, each
-    by its name and, under it, the line of figures its caller writes for it. -#}
-{% macro beside_section(id, title, why, items) %}
-<section aria-labelledby="{{ id }}-title">
-<details>
-<summary><h2 id="{{ id }}-title">{{ title }} <span class="count">{{ items|length }}<span class="sr"> listed</span></span></h2><span class="peek" aria-hidden="true">{% for item in items %}{{ item.full_name.partition("/")[2] }}{{ ", " if not loop.last }}{% endfor %}</span></summary>
+{#- With scripts off the day bar links to this same list. A browser without popovers shows the list in place,
+    in the file's order, with the figures its caller writes for each repository (#619). -#}
+{% macro beside_section(id, title, why, items, how_address) %}
+<section id="{{ id }}" popover="auto" aria-labelledby="{{ id }}-title">
+<button class="js-only" type="button" popovertarget="{{ id }}" popovertargetaction="hide" aria-label="Close {{ title }}">×</button>
+<a class="back" href="#top" aria-label="Close {{ title }}">×</a>
+<h2 id="{{ id }}-title">{{ title }} <span class="num">{{ items|length }}</span></h2>
 <p class="why">{{ why }}</p>
 <ol aria-labelledby="{{ id }}-title">
 {% for item in items %}
 <li>{{ named(item) }}<p class="fig">{{ caller(item) }}</p></li>
 {% endfor %}
 </ol>
-</details>
+<p class="note"><a href="{{ how_address }}#beside">How these repositories are chosen</a></p>
 </section>
 {% endmacro %}
 

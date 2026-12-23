@@ -247,14 +247,12 @@ td.wy { grid-area: why; color: var(--text-2); font-size: 14px; }
 {# The rest, to the end of the table of the boards it was on, is what an opened row draws, which only the pages with
    a filter bar do (#474). #}
 {% if filtering %}
-{# The sections beside the board (#619) draw their chevrons with these rules, joined only on a page that shows them. #}
-{% set chevrons = ["td.wy"] + ([".beside"] if beside else []) %}
 td.wy summary { position: absolute; left: 0; top: 38px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; color: var(--text-3); cursor: pointer; list-style: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-{{ chevrons|join(" summary::-webkit-details-marker, ") }} summary::-webkit-details-marker { display: none; }
-{{ chevrons|join(" summary::before, ") }} summary::before { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms var(--ease); }
+td.wy summary::-webkit-details-marker { display: none; }
+td.wy summary::before { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms var(--ease); }
 td.wy summary:hover, .chart.clickable tbody tr:hover td.wy summary { background: var(--raised); color: var(--text); }
 td.wy details[open] summary { color: var(--accent); }
-{{ chevrons|join(" details[open] summary::before, ") }} details[open] summary::before { margin-top: 3px; transform: rotate(-135deg); }
+td.wy details[open] summary::before { margin-top: 3px; transform: rotate(-135deg); }
 {# Visible busy state while history.json is in flight (#237); animation stops under prefers-reduced-motion. #}
 @keyframes rr-wait { 50% { opacity: 0.35; } }
 td.wy details[aria-busy="true"] summary { background: var(--accent-soft); color: var(--accent); cursor: progress; }
@@ -473,39 +471,50 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .more-days td.gain { color: var(--accent); }
 {% endif %}
 
-{# The sections beside a board (#619), before it and closed, so that they take little of the first screen from it: each
-   a disclosure whose summary is its heading, a small heading at 15 px and 500 with its count, and under it, on one line
-   that ends in an ellipsis, the names it lists, in the third ink. A chevron at its left, drawn by the opened row's
-   rules, turns as it opens, and takes the accent while it is open, as a row's does. Opened, it shows one sentence in
-   the second ink on why a repository is there, then its repositories, each under a rule as a month's are: its name, its
-   language and description under it as a month's page writes them, cut to two lines, as a card cuts a row's to three,
-   and a line of its figures in words, each figure in Rising Mono and its words in the third ink, as a row's line of its
-   stars gives what it gained, and the stars it gained in the accent, as a board's growth column gives them. From
-   1,100 px up the two lie side by side, so that they take the room of one; a lone section keeps the column's width. A
-   rule under them sets them apart from the board's filter. #}
+{# The day bar opens the sections beside a board (#619). A browser without popovers lists their contents
+   in place and offers no buttons. The notice of an old board hides the buttons with the board. #}
 {% if beside %}
-.beside { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.beside section { border-top: 1px solid var(--line); }
-.beside summary { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 10px 0; cursor: pointer; list-style: none; }
-.beside summary::before { margin-left: 4px; color: var(--text-3); }
-.beside details[open] summary::before { color: var(--accent); }
-.beside summary:hover::before { color: var(--text); }
+.section-links, .beside button, .beside .back, :root[data-js] .section-links a { display: none; }
+.beside section { padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--text); background: var(--surface); }
 .beside h2 { font-size: 15px; font-weight: 500; line-height: 1.4; }
-.beside .count { color: var(--text-3); font: 400 13px var(--mono); }
-.beside .peek { grid-column: 2; overflow: hidden; color: var(--text-3); font-size: 13px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
-.beside details[open] .peek { display: none; }
-.beside .why { max-width: 640px; margin: 0 0 12px 22px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
-.beside ol { margin-left: 22px; }
+.beside .why { margin: 8px 0 12px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.section-links .num, .beside h2 .num { color: var(--text-3); font: 400 13px var(--mono); }
+@supports selector(:popover-open) {
+  :root:not([data-withheld]) .section-links { display: flex; gap: 4px; }
+  .section-links > *, .beside button, :root:not([data-js]) .beside .back { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 14px var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .section-links > :hover, .beside button:hover { background: var(--raised); color: var(--text); }
+  .section-links > *::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+  {% for id, title, items in sections if items %}
+  body:has(#{{ id }}:popover-open) [popovertarget={{ id }}]::after { margin-top: 3px; transform: rotate(225deg); }
+  {% endfor %}
+  .beside button, :root:not([data-js]) .beside .back { float: right; margin: -6px -6px 0 4px; width: 34px; font-size: 18px; }
+  :root:not([data-js]) .beside section:target { display: block; position: static; margin: 16px 0 0; width: auto; max-height: none; }
+  .beside section { width: min(380px, 100% - 32px); max-height: 80dvh; overflow: auto; overscroll-behavior: contain; }
+  {# The button is its popover's implicit anchor. Without anchor positioning the browser centres it. #}
+  @supports (top: anchor(bottom)) {
+    .beside section { position: fixed; margin: 0; inset: auto; left: clamp(16px, anchor(left), 100% - 396px); top: min(anchor(bottom) + 6px, 30dvh); max-height: 65dvh; }
+  }
+  {# Two sections and an earlier board's extra dates each need more room. Where the buttons would crowd the
+     dates or search, keep them together on a second line and allow for it above a row scrolled into view. #}
+  {% set both = climbing and launches %}
+  {% set phone = 768 if after else 560 if both else 390 %}
+  {% set desktop = 1100 if after and both else 960 if after else 900 if both else 768 %}
+  @media (width < 768px) {
+    .section-links > * { padding: 0 4px; font-size: 13px; }
+  }
+  @media (width < {{ phone }}px){% if desktop > 768 %}, (768px <= width < {{ desktop }}px){% endif %} {
+    :root:not([data-withheld]) { --bar: 88px; }
+    .strip .wrap { flex-wrap: wrap; row-gap: 0; }
+    .strip .wrap [role=search] { flex: 1 0 220px; max-width: 400px; }
+    .strip .section-links { order: 1; flex: 1 0 100%; justify-content: flex-end; }
+  }
+}
 .beside li { padding: 10px 0; border-top: 1px solid var(--line); }
 .beside li > a { font-weight: 500; overflow-wrap: anywhere; text-decoration-color: var(--line-strong); }
 .beside .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; overflow: hidden; overflow-wrap: anywhere; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 .beside .fig { margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
 .beside .fig .n { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .beside .fig .g { color: var(--accent); }
-.beside .note { grid-column: 1 / -1; margin-top: 8px; }
-@media (min-width: 1100px) {
-  .beside:has(> section + section) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 {% endif %}
 
 {# About this board: the board's plain facts and what New means, in the open at its foot #}
