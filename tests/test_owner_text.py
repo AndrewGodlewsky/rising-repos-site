@@ -7,7 +7,7 @@ import shutil
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-from helpers import BuildTest, Element, Page, read_json, shipped, write_json
+from helpers import GITHUB, BuildTest, Element, Page, links_off_the_site, read_json, shipped, write_json
 
 from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_page, licence_label
 from sitebuild.contract import summaries
@@ -15,9 +15,6 @@ from sitebuild.contract import summaries
 MARKUP_ROW = "rising-repos-example/markup-in-description"
 SCRIPT_PARTS = ("theme.js", "old-board.js", "sections.js", "filters.js")
 """The parts of the root's one script, as site.js includes them on the example's board with sections and rows."""
-
-GITHUB = "https://github.com/"
-"""Where a row's name leads, with the name after it: the one address off the site that a page links to."""
 
 FILTERED = "/?lang="
 """Where a language on Languages leads, the newest board filtered to it, with the language after it, percent-encoded,
@@ -113,15 +110,11 @@ class OwnerWrittenText(BuildTest):
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):
-        """The two sections beside the board come first in the markup (#619)."""
-        board = read_json(self.board_file())
-        expected = [
-            (f"https://github.com/{item['full_name']}", item["full_name"])
-            for item in board["climbing"] + board["launches"]
-        ]
-        expected.extend((f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows)
+        """The page links off the site to each repository it names, and to nothing else, in the order
+        `links_off_the_site` gives (#645)."""
         self.assertEqual(
-            [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))], expected
+            [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))],
+            links_off_the_site(read_json(self.board_file())),
         )
         # A row's own description, which holds a javascript: address as text, stands in its line's data-d for the
         # search to read, as text and never as an address, where its summary's headline took its place (#487).

@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from helpers import Element, Page, build, read_json
+from helpers import GITHUB, Element, Page, build, links_off_the_site, read_json
 from test_build import ICONS, LICENCE, history_file, strings, wrong_signs
 from test_catalogue import HEADER as CATALOGUE_HEADER
 from test_catalogue import PART_PATH as CATALOGUE_PART_PATH
@@ -38,7 +38,6 @@ from test_old_board import (
     assert_script_allowed,
     may_fetch,
 )
-from test_owner_text import GITHUB
 from test_page_weight import (
     SIZE_LIMIT,
     assert_no_notes_on_the_stylesheet_or_the_script,
@@ -480,18 +479,18 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_external_links_are_only_board_repositories_and_the_fixed_agent_examples(self):
         """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
-        A board links the repositories of its two sections beside the board as well, Climbing steadily and then Just
-        launched, each in its file's order, before its rows, as the template writes them (#619). The first board day
-        whose file listed any failed the build until they were counted here (AndrewGodlewsky/RisingRepos#514). A
-        month's page links each repository it lists, and each was on one of that month's boards (#320). No other page
-        has one, so no value an owner wrote is made a link."""
+        A board's page holds the links `links_off_the_site` gives, its sections' and its first rows' (#645). The first
+        board day whose file listed a section failed the build until they were counted here
+        (AndrewGodlewsky/RisingRepos#514). A month's page links each repository it lists, and each was on one of that
+        month's boards (#320). No other page has one, so no value an owner wrote is made a link."""
+
+        def on_github(rows: list[dict]) -> list[tuple[str, str]]:
+            return [(GITHUB + row["full_name"], row["full_name"]) for row in rows]
+
         lists = {
-            **{
-                path: board["climbing"] + board["launches"] + board["rows"][:INITIAL_ROWS]
-                for path, board in self.shows.items()
-            },
-            **{path: board["rows"][INITIAL_ROWS:] for path, board in self.more_shows.items()},
-            BASELINE: self.boards[0]["rows"],
+            **{path: links_off_the_site(board) for path, board in self.shows.items()},
+            **{path: on_github(board["rows"][INITIAL_ROWS:]) for path, board in self.more_shows.items()},
+            BASELINE: on_github(self.boards[0]["rows"]),
         }
         for path, page in self.pages.items():
             if path in DISCOVERY_LINKS:
@@ -510,10 +509,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     self.assertEqual([text for href, text in off if href != GITHUB + text], [])
                 continue
             with self.subTest(path):
-                rows = lists.get(path, [])
                 self.assertEqual(
                     [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
-                    [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
+                    lists.get(path, []),
                 )
 
     def test_each_rows_link_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
