@@ -447,18 +447,18 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
     for path, text in months.copies(found).items():
         (out / path).write_text(text, encoding="utf-8", newline="\n")
     # What the query service reads: every repository that has been on a board, with its history (#177), and the
-    # catalogue it searches, which adds every established repository that never was (#612).
+    # catalogue it searches, split into bounded parts under `/catalogue/` so no file approaches Cloudflare Pages'
+    # 25 MiB limit (#612, #647).
     (out / "repos.tsv").write_text(repo_list.repo_list(boards), encoding="utf-8", newline="\n")
-    (out / "catalogue.tsv").write_text(
-        repo_list.catalogue(
-            boards,
-            {**repo_summaries, **established_summaries},
-            {**described, **established_described},
-            established,
-        ),
-        encoding="utf-8",
-        newline="\n",
-    )
+    for path, text in repo_list.catalogue_parts(
+        boards,
+        {**repo_summaries, **established_summaries},
+        {**described, **established_described},
+        established,
+    ).items():
+        target = out / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
     # What a visiting agent finds first, and what tells it the above is there (#178).
     # The file is plain text, so the templates' escaping, which would turn each apostrophe into an entity, is
     # not wanted: every value of the guide is the build's own fixed words, and no repository's owner wrote any of

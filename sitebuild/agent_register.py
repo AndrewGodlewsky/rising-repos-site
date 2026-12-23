@@ -74,11 +74,11 @@ REGISTER: dict[str, dict[str, str]] = {
         ),
         # The orders, "Biggest multiple first" among them (#445): a multiple is the recent pace over the usual one, the
         # two paces of the agent copy's `pace`. "Most forks gained" (#458) orders by the forks each row gained, which
-        # the agent copy does not give, and catalogue.tsv gives for the newest board each repository was on.
+        # the agent copy does not give, and the discovery catalogue gives for the newest board each repository was on.
         "sort": (
             "none: the agent copy lists the rows in rank order with each row's gain, stars, earlier boards, and the two"
             " paces its multiple divides, which an agent orders by itself; it gives no row's forks, which"
-            " /catalogue.tsv gives as recent_forks for the newest board each repository was on"
+            " /catalogue/index.json and its parts give as recent_forks for the newest board each repository was on"
         ),
         "q": "query service: q",
         "day-q": "query service: q",

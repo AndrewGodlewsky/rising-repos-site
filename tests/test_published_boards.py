@@ -28,6 +28,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from helpers import Element, Page, build, read_json
 from test_build import ICONS, LICENCE, history_file, strings, wrong_signs
+from test_catalogue import HEADER as CATALOGUE_HEADER
+from test_catalogue import PART_PATH as CATALOGUE_PART_PATH
 from test_history import told
 from test_llms import TASK_LINKS
 from test_old_board import (
@@ -366,7 +368,15 @@ class EveryPublishedBoard(unittest.TestCase):
             "robots.txt",
             "feed.xml",
         ]
-        expected += ["latest.md", "latest.json", "repos.tsv", "catalogue.tsv", "llms.txt"]
+        catalogue_manifest = read_json(self.out / "catalogue" / "index.json")
+        expected += [
+            "latest.md",
+            "latest.json",
+            "repos.tsv",
+            "catalogue/index.json",
+            *(path.lstrip("/") for path in catalogue_manifest["parts"]),
+            "llms.txt",
+        ]
         expected += [
             board_day_page(day).replace("index.html", name) for day in days for name in ("board.md", "board.json")
         ]
@@ -386,6 +396,34 @@ class EveryPublishedBoard(unittest.TestCase):
         for path, page in self.pages.items():
             with self.subTest(path):
                 self.assertLessEqual(page_weight(self.out, path, page), SIZE_LIMIT)
+
+    def test_each_published_catalogue_part_matches_the_manifest_stays_under_10_mib_and_lists_each_id_once(self):
+        """#647: every published catalogue part stays well below Cloudflare Pages' 25 MiB per-file limit, matches
+        the manifest contract of AndrewGodlewsky/rising-repos-api#34, and repeats no GitHub id across parts."""
+        self.assertFalse((self.out / "catalogue.tsv").exists())
+        manifest = read_json(self.out / "catalogue" / "index.json")
+        self.assertIs(type(manifest["format"]), int)
+        self.assertEqual(manifest["format"], 3)
+        parts = manifest["parts"]
+        self.assertGreaterEqual(len(parts), 1)
+        self.assertLessEqual(len(parts), 20)
+        self.assertEqual(len(parts), len(set(parts)))
+        seen_ids: set[str] = set()
+        for part in parts:
+            with self.subTest(part):
+                self.assertRegex(part, CATALOGUE_PART_PATH)
+                file = self.out / part.lstrip("/")
+                self.assertTrue(file.is_file())
+                raw = file.read_bytes()
+                self.assertLessEqual(len(raw), 10 * 1024 * 1024)
+                text = raw.decode("utf-8")
+                self.assertTrue(text.startswith(CATALOGUE_HEADER))
+                for line in text.split("\n")[2:-1]:
+                    fields = line.split("\t")
+                    self.assertEqual(len(fields), 25)
+                    self.assertNotIn(fields[7], seen_ids)
+                    seen_ids.add(fields[7])
+        self.assertTrue(seen_ids)
 
     def test_no_page_requests_anything_from_another_site(self):
         for path, page in self.pages.items():

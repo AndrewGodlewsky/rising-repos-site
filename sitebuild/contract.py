@@ -67,9 +67,9 @@ NONE_FIT = "none_fit"
 
 
 DESCRIBED = ("kind", "platforms", "alternatives_to", "search_phrases")
-"""The fields of a summary that only `/catalogue.tsv` gives, for the query service (#612, #613, #614). They are kept
-apart from what the pages keep of a summary, so that the pages, `history.json`, and the summary buckets stay as they
-were."""
+"""The fields of a summary that only the discovery catalogue gives, for the query service (#612, #613, #614, #647).
+They are kept apart from what the pages keep of a summary, so that the pages, `history.json`, and the summary buckets
+stay as they were."""
 
 
 def summaries(data: Path) -> dict[int, dict]:
@@ -188,7 +188,7 @@ def established(data: Path, board_summaries: Mapping[int, dict]) -> tuple[list[d
     builds as before (STANDARDS.md P18). Once it is there, `repositories.json` must be too, and it and each month's
     file under `summaries/` are checked against their shipped schemas, and held to what a schema cannot say, before
     any page is written (STANDARDS.md P19). A repository has one summary: one with a summary of a board has none here,
-    since two would leave the query service to choose between them. Only `/catalogue.tsv` reads the folder.
+    since two would leave the query service to choose between them. Only the discovery catalogue reads the folder.
     """
     folder = data / "established"
     if not folder.exists():

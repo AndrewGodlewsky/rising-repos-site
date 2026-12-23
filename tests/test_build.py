@@ -102,6 +102,8 @@ class TheBuild(BuildTest):
         its share image, the empty one too (#35)."""
         self.build_pages()
         written = sorted(path.relative_to(self.out).as_posix() for path in self.out.rglob("*") if path.is_file())
+        catalogue_manifest = read_json(self.out / "catalogue" / "index.json")
+        catalogue_files = ["catalogue/index.json", *(path.lstrip("/") for path in catalogue_manifest["parts"])]
         self.assertEqual(
             written,
             sorted(
@@ -132,7 +134,7 @@ class TheBuild(BuildTest):
                     "latest.md",
                     "latest.json",
                     "repos.tsv",
-                    "catalogue.tsv",
+                    *catalogue_files,
                     "llms.txt",
                     *[summary_bucket_path(bucket) for bucket in summary_buckets(read_summaries(self.data))],
                 ]

@@ -39,6 +39,7 @@ class StartingSubjects(BuildTest):
             ["API Tools 2", "Education 2", "AI Agents 1", "CLI Tools 1", "Git Tools 1", "Music AI 1"],
         )
         self.assertNotIn("catalogue.tsv", search.html)
+        self.assertNotIn("catalogue/index.json", search.html)
         self.assertNotIn(shard["summaries"][0]["what_it_is"], search.html)
 
     def test_both_agent_guides_explain_connected_topics_and_repeated_topic_choices(self):
