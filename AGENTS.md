@@ -109,6 +109,19 @@ Without `--suite`, a change that touches no guarded path is not run against
 the tests of the workflow's own scripts and of the stale check: no such
 change can alter what they find. The build job runs every test.
 
+## Verify interactive changes before deployment
+
+For every change to how a reader uses a page, including one requested
+directly in chat, try each new or changed interaction in a browser on the
+built page. Check what the reader sees at phone and desktop widths (390 px
+and 1440 px), including when a control opens, expands or closes. For example,
+open a dropdown and check where it appears relative to its button (#651).
+Markup checks and screenshots of the initial page alone cannot show this.
+
+If local browser use is restricted, make sure a browser test exercises the
+interaction and checks the visible result in the pull request's GitHub
+checks. Wait for it to pass before merging.
+
 ## The two kinds of tests
 
 - **The agents' tests**, in `tests/`, hold a page's exact markup and how each
