@@ -9,8 +9,9 @@ are changing.
 
 ## What a push does
 
-- A push to `main` is a production deploy. The build job checks and builds the
-  pages, and the deploy job uploads them to risingrepos.com
+- A push to `main` starts a production deploy. The build job can reuse a
+  passing check of the same tree. The deploy job uploads the built pages to
+  risingrepos.com only if the commit is still the head of `main`
   (`.github/workflows/deploy.yml`).
 - A push to any other branch runs no workflow. A pull request runs the checks
   and the build, keeps a picture of each kind of page it altered, and deploys
@@ -74,7 +75,7 @@ of it.
 
 ```sh
 uv sync --locked                                      # the pinned dependencies, into .venv
-uv run --locked python -m sitework check              # every check a change has to pass, the cheapest first, the tests side by side
+uv run --locked python -m sitework check              # check the committed branch, with the tests side by side
 uv run --locked python -m sitework check --jobs 1     # the same, one step after another, for a machine short of memory
 uv run --locked python -m unittest discover -s tests  # the agents' tests alone. They need Node on the PATH, and Chrome
 uv run --locked python -m unittest discover -s tests -p test_page_weight.py  # one file of the agents' tests
@@ -93,13 +94,24 @@ and narrow it with `-p` and `-k`. The tests import `helpers` from their own
 folder, which `-s tests` puts on the path, so a test named by its module from
 the top of the checkout fails to import (#128).
 
-The build job runs `python -m sitework check --suite`: the lint, the format,
-and both kinds of tests. So the check command is what a PR has to pass. Other
-work runs it before each commit, in the background. A run of either workflow
-checks a commit with its own stage's check instead: `sitework check --issue
-<n>` in a feature's Build, and `sitework check --loop <lead>` in the feedback
-loop. Neither starts the plain check, since the pull request's job runs every
-test (#205).
+Below, `sitework` stands for `uv run --locked python -m sitework`. Respect
+local limits on browser use and heavy runs throughout.
+
+1. **Before committing**, review the staged diff, run
+   `git diff --cached --check` and run the focused tests for the change.
+2. **After committing, before pushing**, check the committed branch. The
+   guard and the check of new tests read commits, so they miss uncommitted
+   edits. Use `sitework check --issue <n>` in a feature's Build and
+   `sitework check --loop <lead>` in the feedback loop (#205).
+   For other work, run `git diff --check origin/main...HEAD`,
+   `sitework prose --head HEAD`, `sitework guard` and `sitework new-tests`.
+   Check each guarded path against what the owner authorised. If a new
+   test cannot run locally, prove it on GitHub, for example by pushing the
+   test first and seeing it fail for the intended reason before pushing
+   the fix to the same PR.
+3. **On the pull request**, let GitHub run the full suite. The build job's
+   `python -m sitework check --suite` runs the lint, the format and both
+   kinds of tests. It omits the checks that need the branch's history.
 
 The coverage report is there to be read, and nothing requires a share of
 it: no check, no job, and no pull request is held to a number (#49). A line
@@ -117,6 +129,14 @@ built page. Check what the reader sees at phone and desktop widths (390 px
 and 1440 px), including when a control opens, expands or closes. For example,
 open a dropdown and check where it appears relative to its button (#651).
 Markup checks and screenshots of the initial page alone cannot show this.
+
+For any change to the look or behaviour, check the cases it affects
+([STANDARDS.md](STANDARDS.md), P14–P16).
+
+- Check both themes, keyboard operation and visible focus.
+- Check forced colours and reduced motion where colour or motion matters.
+- Try empty, short and long boards, and unusually long repository names
+  and descriptions. Check that the reader can still reach each control.
 
 If local browser use is restricted, make sure a browser test exercises the
 interaction and checks the visible result in the pull request's GitHub
@@ -141,14 +161,14 @@ tests, show three things (#48, #51):
 - **It names the behaviour.** Its name is the sentence of the issue or the
   plan that it holds, and the value it expects comes from that sentence,
   never from a run of the new code.
-- **It can fail.** Take away the one condition it is about, see it fail for
-  that reason, and put the condition back. Take the condition away, and do
-  not only turn it round: most tests notice a condition that was turned
-  round, and only the test that holds a refusal notices one that is gone.
-  `sitework new-tests` asks a different question, whether the test fails on
-  the commit before, and stays.
-- **No test already there fails with it.** While the condition is away, run
-  the tests the file had. If one of them fails too, the fault is held
+- **It can fail.** Remove the condition that prevents the fault. Reversing
+  it can miss the case where it is absent. When several conditions each
+  prevent the fault, remove the smallest combination that brings it back,
+  or try the test on the code before the fix (#392). See it fail for the
+  intended reason and pass with the fix. Keep the separate check against
+  the earlier commit that `sitework new-tests` makes.
+- **No test already there fails with it.** Run the tests the file had
+  against the same fault. If one of them fails too, the fault is held
   already: add nothing, or give that test the name that says so.
 
 A test that is only renamed, because the change made its old name untrue, is
@@ -169,11 +189,39 @@ up a branch that already exists, pull it.
 
 ## When a piece of work is done
 
-Commit it and push its branch, without waiting to be asked, so that finished
-work does not sit on one machine alone. Run the whole suite first, and read
-each commit before it is pushed, since a push is public at once. The work goes
-to its own branch and never straight to `main`: a push there is a deploy, and
-work reaches `main` through a pull request.
+Commit the work and push its own branch without waiting to be asked. Follow
+the checks above and read each commit before pushing. Work reaches `main`
+only through a pull request.
+
+## Before every merge
+
+These checks apply to direct requests as well as the feature and feedback
+workflows. Keep each workflow's own review and shipping steps.
+
+- Read the whole diff against the base. Check that it covers only the
+  intended change and that each guarded change is authorised.
+- Fetch again. Check that the PR targets `main`, includes the latest
+  `origin/main` and still points to the commit you reviewed.
+- Wait for the build and every applicable check to pass on that commit.
+  The deploy job is skipped on a PR. When merging with `gh pr merge`, use
+  `--match-head-commit` with the reviewed commit's full ID. If either
+  branch moves before the merge, check again.
+
+## Confirm a deployment
+
+When asked to deploy, follow the merge commit through the production
+workflow. Check that the upload ran and succeeded. If a newer push took
+its place, follow the commit that includes the change and actually uploaded.
+Verify the affected behaviour on the live site and read the site eval for
+that deployment. A PR's eval measures the site already live (C21). Feature
+runs follow [Confirm](docs/workflow/README.md#confirm).
+
+## Before reporting completion
+
+- Say what changed and which assumptions you made without guidance.
+- Say what you verified, how you checked it and what remains unverified.
+- Give the stage reached (local, pushed, merged or confirmed live) and
+  link the PR or run when available.
 
 ## Read before you act
 
@@ -222,9 +270,12 @@ work reaches `main` through a pull request.
   "Plex" to the original, so the files here are Rising Sans and Rising Mono.
   Commit a font file only under a `rising-` name, made by
   `sitebuild/fonts/subset.py`.
-- **A page is whole with scripts off.** The script adds the filters, the sort,
-  the search, and an opened row's detail to a board that already lists every
-  row. Check a change to a board with scripts off as well as on.
+- **A page is whole with scripts off.** A board lists up to 50 rows inline.
+  On longer boards the script loads ranks 51 onwards on interaction. With
+  scripts off, a link leads to those ranks at `/days/<board day>/more/`.
+  When changing board rendering, check both modes on a long board. Follow
+  the link with scripts off and check that the continuation starts at rank
+  51 and reaches the last row (P3).
 - **How it works is written for one formula.** Every check and number from
   "Was it counted on the board day?" to "Did it gain a fork?", and the order
   of a board, belongs to the formula version that `DESCRIBED_FORMULA` in
