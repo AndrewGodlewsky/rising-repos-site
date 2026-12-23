@@ -232,8 +232,9 @@ What every page holds to, each checked by a test in `tests/`:
 - **One script, the site's own.** Every page carries one script,
   `sitebuild/templates/site.js`, written in the page, made of the parts it
   uses: the theme, on every page; the notice of an old board, on every board
-  day's page, the root among them, History, Baseline, and Languages; a
-  board's filters and opened rows, on a board with rows, the chart's readout
+  day's page, the root among them, History, Baseline, and Languages; the
+  position of a section where there is one; a board's filters and opened
+  rows on a board with rows, the chart's readout
   on Baseline, and each of Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
@@ -587,10 +588,12 @@ buttons sit at the right of the dates. Where the dates and buttons or the
 search would crowd one another, the buttons take a second line in the bar.
 The search keeps its full width in the filter on a phone.
 
-Each button opens a native popover. It sits below
-the button where the browser can anchor it and in the centre otherwise.
-Escape, a click outside or the close button dismisses it. A long list
-scrolls inside it. With scripts off, links in the day bar show the chosen
+Each button opens a native popover 6 px below it. The script measures the
+button as the list opens, on scroll and on resize, so the list follows the
+day bar as it sticks. It lines up with the button's left edge or moves left
+to keep 16 px clear at the right of the window. A long list scrolls in the
+space below the button. Escape, a click outside or the close button
+dismisses it. With scripts off, links in the day bar show the chosen
 list in place before the board. A browser without popovers shows the
 sections in place before the filter and offers no buttons.
 
@@ -1808,9 +1811,10 @@ script, `site.js`, the site's bar, the notice of an old board's place, which
 `board.html` with the data contract's two tags in its `<head>`, for the root,
 and `nav.html` holds the links between board days that the day bar and a
 board's foot share. The script's parts are `theme.js`, `old-board.js`,
-`filters.js` (assembled from `sitebuild/templates/js/`), `baseline.js`,
-`how-it-works.js`, and `not-found.js`. The Python generator is split across
-`sitebuild/paths.py`, `sitebuild/formatting.py`, `sitebuild/history.py`, and
+`sections.js`, `filters.js` (assembled from `sitebuild/templates/js/`),
+`baseline.js`, `how-it-works.js`, and `not-found.js`. The Python generator
+is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
+`sitebuild/history.py`, and
 `sitebuild/charts.py`,
 all re-exported from `sitebuild/__init__.py` (#252), and
 `sitebuild/formula_3.py` and `sitebuild/formula_2.py` word a board by the

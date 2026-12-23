@@ -323,13 +323,18 @@ class EveryPublishedBoard(unittest.TestCase):
     def parts(self, path: str) -> tuple[str, ...]:
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
-        among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
-        board has rows to place; How it works's examples (#214); and the not-found page's message (#411)."""
+        among them (#320); the position of a board's sections where it has any; its filters where it has rows;
+        the Baseline page's readout where the newest board has rows to place; How it works's examples (#214);
+        and the not-found page's message (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
-        if path in self.shows and self.shows[path]["rows"]:
-            parts.append("filters.js")
+        if path in self.shows:
+            board = self.shows[path]
+            if board["climbing"] or board["launches"]:
+                parts.append("sections.js")
+            if board["rows"]:
+                parts.append("filters.js")
         if path == BASELINE and self.boards[0]["rows"]:
             parts.append("baseline.js")
         if path == HOW_IT_WORKS:
