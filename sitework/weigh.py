@@ -15,8 +15,11 @@ after, and Shape's plan could only work it out from README.md (#120). Each side'
 root's rows, so that a change to the made-up rows shows up here as it does in the test. The keeper and the run that
 asks it measure with this command, so that they measure what the merge is held to (#261). It gives the root's
 script and the largest `history.json` too, which README.md's size paragraph gives and an opened row's words fill, so
-that every figure there comes from one run (#329, #423). It informs and judges nothing: the tests are what a change
-has to pass.
+that every figure there comes from one run (#329, #423). It weighs each page as the size tests do, with the files on
+this site that it makes the browser fetch, and builds the largest made-up board with the summaries the size test gives
+its rows, so that the room it gives is the room the tests leave. It weighed a page's HTML alone, and README.md gave
+the heaviest made-up page's room from it, more than the test leaves by the bytes of its icons and manifest (#625). It
+informs and judges nothing: the tests are what a change has to pass.
 """
 
 import argparse
@@ -76,11 +79,30 @@ def inventory(site: Path) -> tuple[int, int]:
     return len(files), sum(path.stat().st_size for path in files)
 
 
+def size_test():
+    """tests/test_page_weight.py, imported so that the tests stay the one place that makes the made-up rows and weighs
+    a page."""
+    tests = str(shell.ROOT / "tests")
+    if tests not in sys.path:
+        sys.path.insert(0, tests)
+    import test_page_weight
+
+    return test_page_weight
+
+
+def weight(site: Path, page: str) -> int:
+    """The bytes of the page at `page` in a built site as the size tests weigh it: its own, and those of each file on
+    this site that it makes the browser fetch, its icons and its manifest (#625)."""
+    from helpers import Page
+
+    return size_test().page_weight(site, page, Page((site / page).read_text(encoding="utf-8")))
+
+
 def heaviest(site: Path) -> dict[str, tuple[str, int]]:
-    """The heaviest page of each kind in a built site: its path and its bytes."""
+    """The heaviest page of each kind in a built site, as the size tests weigh it: its path and its bytes."""
     found: dict[str, tuple[str, int]] = {}
     for page in layout.pages(site):
-        kind, size = layout.kind_of(page), (site / page).stat().st_size
+        kind, size = layout.kind_of(page), weight(site, page)
         if size > found.get(kind, ("", -1))[1]:
             found[kind] = (page, size)
     return found
@@ -108,14 +130,9 @@ def largest_history(site: Path) -> tuple[str, int] | None:
 
 def largest() -> list[dict]:
     """The rows of a board as long as the largest published, each as long as a row can be, on which the size test
-    holds a page to its limit. They are imported from tests/test_page_weight.py, so that the tests stay the one place
-    that makes them."""
-    tests = str(shell.ROOT / "tests")
-    if tests not in sys.path:
-        sys.path.insert(0, tests)
-    import test_page_weight
-
-    return test_page_weight.made_up_rows(test_page_weight.LARGEST_BOARD)
+    holds a page to its limit."""
+    test = size_test()
+    return test.made_up_rows(test.LARGEST_BOARD)
 
 
 def write_json(path: Path, value) -> None:
@@ -124,8 +141,11 @@ def write_json(path: Path, value) -> None:
 
 def made_up_data(folder: Path, rows: list[dict]) -> Path:
     """A copy of the example whose newest board holds `rows`, with their count in the index, as a publish writes it:
-    the build refuses an index whose count differs from its board day's file (P19)."""
+    the build refuses an index whose count differs from its board day's file (P19). Each row has a summary whose
+    headline is the longest the contract allows, as the size test gives its rows one, since a summarised row carries
+    its headline as well as its description (#625)."""
     shutil.copytree(EXAMPLE, folder)
+    size_test().summarise_at_length(folder, rows)
     board, index = folder / "boards" / "days" / NEWEST / "daily.json", folder / "boards" / "index.json"
     write_json(board, {**json.loads(board.read_text(encoding="utf-8")), "rows": rows})
     listed = json.loads(index.read_text(encoding="utf-8"))
@@ -176,7 +196,8 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
     lines = [
         "# The pages' weight",
         "",
-        "The heaviest page of each kind, in bytes, before the change and after it.",
+        "The heaviest page of each kind, in bytes, before the change and after it, weighed as the size tests weigh "
+        "it: the page and the files on this site that it makes the browser fetch.",
         "",
         "| Kind | Page | Before | After | Change | Room left |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
@@ -185,7 +206,7 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
         if kind not in after:
             continue
         page, size = after[kind]
-        was = (base / page).stat().st_size if (base / page).is_file() else None
+        was = weight(base, page) if (base / page).is_file() else None
         before = "-" if was is None else f"{was:,}"
         lines.append(
             f"| {kind} | `{layout.address(page)}` | {before} | {size:,} | {change(was, size)} | {PAGE_LIMIT - size:,} |"
@@ -235,7 +256,8 @@ def report(base: Path, head: Path, made_up: dict[str, tuple[int | None, int]] | 
             "## On the boards the size tests make up",
             "",
             "What `tests/test_page_weight.py` judges a change by, before the change and after it: the heaviest page "
-            "of a site whose newest board holds the largest board's rows at their longest, and the root of the "
+            "of a site whose newest board holds the largest board's rows at their longest, each with a summary at its "
+            "longest, and the root of the "
             "713-row board, gzipped, its rows made by each side's own size test. The room left here is the room a "
             "change has.",
             "",
