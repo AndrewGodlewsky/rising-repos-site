@@ -261,24 +261,27 @@ What every page holds to, each checked by a test in `tests/`:
   its limit, `page_bytes` in `limits.json`, which the keeper moves (#261).
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
-  2026 (#184). Measured by `sitework weigh` on 22 December 2026, without
-  `--noindex`, on `site-data/`, with #604, the root
-  is 209,867 bytes, the heaviest board day 216,836 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 402,822 bytes, History 98,029,
-  Baseline 143,964, Languages 66,583, Search 233,719, How it works 73,714,
-  For agents 58,661, the README card builder 58,829, the heaviest month's
-  page, October 2026's, 80,626
-  (#320), and the not-found page 50,474. The root's script is 62,317 bytes,
-  and the largest `history.json`, the board of 16 December 2026's, 1,163,169.
+  2026 (#184). Each figure here is a page as the size tests weigh it: its
+  own bytes, and those of the icons and manifest it makes the browser fetch.
+  Measured by `sitework weigh` on 22 December 2026, without
+  `--noindex`, on `site-data/`, with #625, the root
+  is 235,370 bytes, the heaviest board day 235,838 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 421,824 bytes, History 117,290,
+  Baseline 176,684, Languages 85,584, Search 254,191, How it works 92,716,
+  For agents 77,663, the README card builder 77,831, the heaviest month's
+  page, October 2026's, 99,628
+  (#320), and the not-found page 69,476. The root's script is 63,109 bytes,
+  and the largest `history.json`, the board of 22 December 2026's, 1,269,580.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
-  hold. The heaviest page is 477,332 bytes, 72,668 under the limit. The size
-  test gives each of those rows a summary too, whose headline is the longest
-  the contract allows, 1,000 characters, which the line under its name cuts to
-  350. `sitework weigh` builds the board without those summaries. The test
-  also counts the icons and manifest the page makes the browser fetch. The
-  heaviest page in both is the continuation page. Those rows are
+  hold. Each row has a summary too, whose headline is the longest the
+  contract allows, 1,000 characters, which the line under its name cuts to
+  350. The heaviest page is the continuation page, at 496,334 bytes, 53,666
+  under the limit. `sitework weigh` builds that board and weighs its pages as
+  the test does, so the two give the same figure. Until #625 it weighed a
+  page's HTML alone, and this paragraph gave the room that left, which was
+  more than the test leaves. Those rows are
   invented because no published board is as long as the contract lets one be,
   and the test errs heavy so that a change is judged by more than the boards
   there are. A gzipped size measured on Windows reads about 2% lower than the
@@ -313,9 +316,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 22 December
-  2026, with #604, it came to 67,135 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,865 under the budget, and the real root
-  came to 67,692 bytes.
+  2026, with #625, it came to 67,694 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,306 under the budget, and the real root
+  came to 69,093 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -1942,6 +1945,16 @@ against the schema shipped with it before it writes a page:
   the site takes the field before RisingRepos publishes it (RisingRepos#416), as
   an optional one, so that a file with it is not refused, and an opened row's
   facts give it only where it is given.
+- A summary may also give `kind`, the one form its repository takes;
+  `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
+  up to 5 well-known products its README sets it up as an alternative to; and
+  `search_phrases`, up to 5 phrases a developer might search with to find it
+  (#613, #614). Each is optional. The schema holds `kind` and each platform to
+  a closed list of words, holds each list to 5 values with none twice, and
+  holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
+  characters. The site took them before RisingRepos published them. Only the
+  discovery catalogue reads them, so every other file of a build is the same
+  with them or without them (#612, #647).
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
@@ -1954,16 +1967,6 @@ against the schema shipped with it before it writes a page:
   which the build works out how many hours old it was when it was read. They
   read no item's `rank`, and keep the file's order, which the contract gives as
   each item's place.
-- A summary may also give `kind`, the one form its repository takes;
-  `platforms`, up to 5 of the ways it is installed or run; `alternatives_to`,
-  up to 5 well-known products its README sets it up as an alternative to; and
-  `search_phrases`, up to 5 phrases a developer might search with to find it
-  (#613, #614). Each is optional. The schema holds `kind` and each platform to
-  a closed list of words, holds each list to 5 values with none twice, and
-  holds each alternative and each phrase to one line of 1 to 60 and 1 to 100
-  characters. The site took them before RisingRepos published them. Only the
-  discovery catalogue reads them, so every other file of a build is the same
-  with them or without them (#612, #647).
 - `established/` holds the established repositories (#612,
   AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
   `least_stars`, 10,000 when it began, whether or not it was ever on a board.

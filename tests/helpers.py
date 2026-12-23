@@ -15,8 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from sitebuild import INITIAL_ROWS, environment
 from sitebuild import build as run_build
-from sitebuild import environment
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "tests" / "fixtures" / "contract-example"
@@ -44,6 +44,9 @@ of contributors, which formula 2's files lack too."""
 SECTION_FIELDS = ("climbing", "launches")
 """The two sections beside a board that AndrewGodlewsky/RisingRepos#505 added to a board day's file, Climbing steadily
 and Just launched, which formula 2's files lack too (#619)."""
+
+GITHUB = "https://github.com/"
+"""Where a row's name leads, with the name after it: the one address off the site that a page links to."""
 
 WORKFLOWS = ROOT / ".github" / "workflows"
 FULL_SHA = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
@@ -106,6 +109,19 @@ def write_json(path: Path, value) -> None:
 def every_file(out: Path) -> dict[str, bytes]:
     """Every file a build wrote into `out`, by its path in the site: what C20 compares, byte for byte."""
     return {path.relative_to(out).as_posix(): path.read_bytes() for path in sorted(out.rglob("*")) if path.is_file()}
+
+
+def links_off_the_site(board: dict) -> list[tuple[str, str]]:
+    """The links off the site that the page of `board` holds, in order, each as its address and its text: the
+    repositories of the two sections beside the board, Climbing steadily and then Just launched, each in its file's
+    order, and then the board's first rows, as board.html writes them (#619). A row after those is on the board's
+    continuation page. The test of owner-written text and the test of every published board both hold a board's page
+    to this, so that a change to where the sections or the rows stand is made here once: when the sections moved above
+    the board, only one of them was changed, and the other failed the next board day that listed a section (#645)."""
+    return [
+        (GITHUB + item["full_name"], item["full_name"])
+        for item in board["climbing"] + board["launches"] + board["rows"][:INITIAL_ROWS]
+    ]
 
 
 class BuildTest(unittest.TestCase):

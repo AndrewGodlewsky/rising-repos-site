@@ -54,6 +54,17 @@ class TheWeights(unittest.TestCase):
         rows = self.rows(self.report({"index.html": "r"}, {"index.html": "r", "baseline/index.html": "b" * 50}))
         self.assertEqual(rows[1], ["Baseline", "`/baseline/`", "-", "50", "new", f"{weigh.PAGE_LIMIT - 50:,}"])
 
+    def test_a_page_is_weighed_as_the_size_tests_weigh_it_with_each_file_on_this_site_it_makes_the_browser_fetch(self):
+        """#625: the size tests weigh a page with its icons and its manifest, so a figure of its HTML alone gave more
+        room than the tests leave."""
+        page = '<link rel="icon" href="/icon.svg"><link rel="manifest" href="/site.webmanifest">'
+        site = {"index.html": page, "icon.svg": "i" * 30, "site.webmanifest": "m" * 20}
+        size = len(page) + 30 + 20
+        self.assertEqual(
+            self.rows(self.report(site, site)),
+            [["The root", "`/`", f"{size:,}", f"{size:,}", "the same", f"{weigh.PAGE_LIMIT - size:,}"]],
+        )
+
     def test_the_root_is_given_gzipped_as_the_size_test_packs_it(self):
         before, after = "<p>row</p>" * 40, "<p>row</p>" * 40 + "<a>Latest</a>"
         was = len(gzip.compress(before.encode(), compresslevel=6, mtime=0))
@@ -114,6 +125,15 @@ class TheWeights(unittest.TestCase):
         board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
         self.assertEqual(len(board["rows"]), 3)
         self.assertEqual([e["row_count"] for e in index["board_days"] if e["board_day"] == "2026-11-09"], [3])
+
+    def test_a_made_up_site_gives_each_of_its_rows_a_summary_with_the_longest_headline_as_the_size_test_does(self):
+        """#625: the size test weighs the largest board with a summary for every row, whose headline is the longest the
+        contract allows, 1,000 characters."""
+        rows = test_page_weight.made_up_rows(3)
+        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+        shard = json.loads((data / "summaries" / "months" / "2026-11" / "summaries.json").read_text(encoding="utf-8"))
+        headlines = {item["github_id"]: len(item["headline"]) for item in shard["summaries"]}
+        self.assertEqual([headlines.get(row["github_id"]) for row in rows], [1000] * 3)
 
     def test_the_report_gives_the_713_row_root_gzipped_before_and_after_against_the_wire_budget(self):
         """#120: the figure the wire budget binds is the root of the 713-row board the size test makes up."""
