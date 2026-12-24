@@ -1,0 +1,167 @@
+@font-face { font-family: "Rising Sans"; src: url("rising-sans-400.woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Rising Sans"; src: url("rising-sans-500.woff2"); font-weight: 500; font-display: swap }
+@font-face { font-family: "Rising Mono"; src: url("rising-mono-400.woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Rising Mono"; src: url("rising-mono-500.woff2"); font-weight: 500; font-display: swap }
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f6f2, #121311);
+  --surface: light-dark(#fff, #181a17);
+  --raised: light-dark(#efeee8, #22241f);
+  --ink: light-dark(#1b1a16, #ecebe5);
+  --body: light-dark(#55524a, #b0ada3);
+  --quiet: light-dark(#6b675d, #aaa79d);
+  --rule: light-dark(#d6d4ca, #3e403a);
+  --edge: light-dark(#a6a398, #74766e);
+  --green: light-dark(#12704b, #5cc896);
+  --tint: light-dark(#e3ede6, #1d2a21);
+  --amber: light-dark(#8a4b08, #f0b45e);
+  --mono: "Rising Mono", ui-monospace, monospace;
+}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 16px/1.55 "Rising Sans", system-ui, sans-serif;
+}
+h1, h2, p { margin: 0 }
+h1, h2, button, .brand, .label, summary { font-weight: 500 }
+a, button { color: inherit; text-underline-offset: .2em }
+a { text-decoration-color: var(--edge) }
+button, summary { cursor: pointer }
+button { background: none; border: 0; padding: 0; font: inherit }
+a:hover, button:hover, summary:hover > :first-child { color: var(--green) }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
+.wrap { max-width: 1088px; width: calc(100% - 96px); margin-inline: auto }
+header { border-bottom: 1px solid var(--rule) }
+.bar, .brand, .progress, .overview, .status, .label { display: flex; align-items: center }
+.bar { min-height: 68px; gap: 20px; font-size: 15px }
+.bar a, .number { text-decoration: none }
+.brand { font-size: 19px; letter-spacing: -.025em; gap: 9px }
+.brand svg { width: 23px; color: var(--green) }
+.crumb { color: var(--quiet); border-left: 1px solid var(--rule); padding-left: 20px }
+.github { margin-left: auto }
+.arrow { margin-left: .32em; display: inline-block; transform: rotate(45deg) }
+#theme { width: 40px; height: 40px; margin: 0 -10px 0 -7px; border-radius: 50% }
+#theme:hover { background: var(--raised) }
+#theme svg { display: block; margin: auto }
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  align-items: center;
+  gap: 6%;
+  padding: 48px 0;
+}
+.label { font: 500 12px/1.5 var(--mono); color: var(--green); text-transform: uppercase; letter-spacing: .09em }
+.kicker::before { content: ""; width: 28px; border-top: 2px solid; margin-right: 12px }
+h1 { font-size: clamp(42px, 6.2vw, 72px); line-height: 1.08; letter-spacing: -.052em; margin: 13px 0 18px }
+.lede { color: var(--body); font-size: 19px; line-height: 1.5; max-width: 56ch; text-wrap: pretty }
+.drawing { width: 100%; color: var(--body) }
+.overview {
+  padding: 14px 0;
+  min-height: 70px;
+  gap: 24px;
+  border-block: 1px solid var(--ink);
+  font-size: 14px;
+}
+.progress { gap: 14px; font: 500 14px var(--mono) }
+#meter { display: flex; gap: 4px }
+#meter i { width: 15px; height: 10px; border: 1px solid var(--edge); border-radius: 2px }
+#meter .done { background: var(--green); border-color: var(--green) }
+#sync { margin-left: auto; color: var(--quiet); font-size: 13px }
+#sync[data-fresh]::before { content: ""; display: inline-block; background: var(--green); width: 7px; height: 7px; border-radius: 50%; margin: 0 7px 1px 0 }
+#expand { min-height: 36px; min-width: 104px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 5px }
+#expand:hover { border-color: currentColor }
+.phase { display: grid; grid-template-columns: 27% 1fr; border-bottom: 1px solid var(--rule); gap: 4%; padding: 14px 0 }
+.phase:last-child { border-color: var(--ink) }
+h2 { font-size: 23px; line-height: 1.24; letter-spacing: -.025em; padding: 14px 0 }
+h2 .label { margin-bottom: 6px }
+.issues { align-self: center; min-width: 0 }
+article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 22px;
+  scroll-margin-top: 18px;
+}
+article + article { border-top: 1px solid var(--rule) }
+article:target { background: var(--tint); box-shadow: 8px 0 var(--tint), -8px 0 var(--tint) }
+summary {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  list-style: none;
+  gap: 16px;
+  font-size: 17px;
+  line-height: 1.4;
+  padding: 14px 0;
+}
+summary::-webkit-details-marker { display: none }
+summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--body);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+details[open] summary::before { transform: rotate(45deg) translateY(-2px) }
+.status { font-size: 13px; font-weight: 400; color: var(--body); gap: 7px; white-space: nowrap }
+.status::before { content: ""; border: 1.5px solid; border-radius: 50%; width: 10px; height: 10px }
+article[data-state="Approved"] .status,
+article[data-state="In progress"] .status,
+article[data-state="Completed"] .status { color: var(--green) }
+article[data-state="In progress"] .status::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
+article[data-state="Completed"] .status::before { background: currentColor }
+article[data-state="On hold"] .status { color: var(--amber) }
+.number, .depends { font: 400 13px/1.55 var(--mono); color: var(--quiet) }
+.number { display: flex; align-items: center; height: 68px }
+.number:hover { text-decoration: underline }
+details p { margin: -4px 0 0 28px; max-width: 58ch; color: var(--body); text-wrap: pretty }
+.depends { margin: 13px 0 22px 28px }
+.depends a { display: inline-block; padding-block: 4px }
+footer { padding: 30px 0 44px; font-size: 14px; color: var(--quiet) }
+footer p + p { margin-top: 4px }
+@media (max-width: 880px) {
+  .wrap { width: calc(100% - 56px) }
+  .phase { grid-template-columns: 1fr; gap: 0; padding: 18px 0 6px }
+  h2 { padding: 5px 0 }
+  .intro { padding: 38px 0; gap: 4% }
+  .lede { font-size: 17px }
+  .overview { gap: 14px }
+  #meter i { width: 10px }
+}
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 40px) }
+  .bar { min-height: 60px; gap: 14px; font-size: 14px }
+  .brand { font-size: 17px; gap: 5px }
+  .crumb { display: none }
+  .intro { display: block; padding: 34px 0 28px }
+  .drawing { display: none }
+  h1 { font-size: clamp(34px, 10.8vw, 54px); margin: 12px 0 }
+  .lede { font-size: 16px }
+  .overview { display: grid; grid-template-columns: 1fr auto; gap: 5px; padding: 17px 0 }
+  #sync { margin: 0; grid-row: 2; grid-column: 1/-1 }
+  #expand { grid-area: 1/2; min-width: 88px; padding: 0 6px; min-height: 38px }
+  .progress { flex-direction: column; align-items: start; font-size: 13px; gap: 5px }
+  #meter i { height: 6px; width: 14px }
+  h2 { font-size: 22px }
+  article { gap: 10px }
+  summary { grid-template-columns: 10px 1fr; gap: 7px 11px; font-size: 16px; padding: 17px 0 }
+  summary::before { align-self: start; margin-top: 7px }
+  .status { grid-column: 2 }
+  .number { height: 56px }
+  details p, .depends { margin-left: 21px }
+  details p { font-size: 15px }
+  details[open] { grid-column: 1/-1; grid-row: 1 }
+  details[open] summary { margin-right: 68px }
+  article:has(details[open]) .number { grid-area: 1/2; justify-self: end }
+}
+@media (forced-colors: active) {
+  #meter .done { background: Highlight; forced-color-adjust: none }
+  article:target { outline: 1px solid Highlight }
+}
