@@ -1,6 +1,7 @@
 "use strict";
 
 const rows = [...document.querySelectorAll("article")];
+const pilot = rows.filter(row => !row.hasAttribute("data-proposal"));
 const count = document.querySelector("#count");
 const meter = document.querySelector("#meter");
 const sync = document.querySelector("#sync");
@@ -43,7 +44,7 @@ function openTarget() {
 window.addEventListener("hashchange", openTarget);
 openTarget();
 
-function issueStatus(issue) {
+function issueStatus(issue, row) {
   if (issue.state === "closed") {
     return issue.state_reason === "completed" ? "Completed" : "Closed";
   }
@@ -52,12 +53,12 @@ function issueStatus(issue) {
   if (labels.includes("blocked-on-data") || labels.includes("needs-owner")) return "On hold";
   if (labels.includes("in-progress")) return "In progress";
   if (labels.includes("approved")) return "Approved";
-  return "Planned";
+  return row.hasAttribute("data-proposal") ? "Proposed" : "Planned";
 }
 
 function showProgress() {
   let done = 0;
-  const bars = rows.map(row => {
+  const bars = pilot.map(row => {
     const bar = document.createElement("i");
     if (row.dataset.state === "Completed") {
       bar.className = "done";
@@ -66,11 +67,12 @@ function showProgress() {
     return bar;
   });
   meter.replaceChildren(...bars);
-  count.textContent = done + " of " + rows.length + " complete";
+  count.textContent = done + " of " + pilot.length + " pilot issues complete";
 }
 
 const search = new URL("https://api.github.com/search/issues");
-search.searchParams.set("q", 'repo:AndrewGodlewsky/rising-repos-site is:issue in:body "Invite-only likes"');
+const query = new URL(document.querySelector(".github").href).searchParams.get("q");
+search.searchParams.set("q", "repo:AndrewGodlewsky/rising-repos-site " + query);
 search.searchParams.set("per_page", "100");
 const interval = 5 * 60 * 1000;
 let lastAttempt = 0;
@@ -95,7 +97,7 @@ async function refresh() {
     const states = rows.map(row => {
       const issue = data.items.find(item => item.html_url === row.querySelector(".number").href);
       if (!issue) throw new Error("Missing issue");
-      return issueStatus(issue);
+      return issueStatus(issue, row);
     });
     rows.forEach((row, index) => {
       row.dataset.state = states[index];
