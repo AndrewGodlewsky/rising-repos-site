@@ -971,6 +971,13 @@
       "description": "Tools for rigging, editing, and playing animated characters from layered 2D artwork, including mesh deformation, expressions, and lip sync."
     },
     {
+      "id": "3d-graphics/cloth-simulation",
+      "domain": "3d-graphics",
+      "name": "Cloth Simulation",
+      "path": "3D Graphics > Cloth Simulation",
+      "description": "Libraries that simulate real-time cloth and garment deformation on animated characters, including fitting and collision handling."
+    },
+    {
       "id": "3d-graphics/desktop-pets",
       "domain": "3d-graphics",
       "name": "Desktop Pets",
@@ -1048,6 +1055,13 @@
       "description": "Tools that generate, sculpt, and export strand-based hair and facial hair grooms for 3D characters."
     },
     {
+      "id": "3d-graphics/hand-animation",
+      "domain": "3d-graphics",
+      "name": "Hand Animation",
+      "path": "3D Graphics > Hand Animation",
+      "description": "Libraries that provide prebuilt hand and finger animation clips for layering onto character rigs to create realistic grips and prop interactions."
+    },
+    {
       "id": "3d-graphics/image-transitions",
       "domain": "3d-graphics",
       "name": "Image Transitions",
@@ -1116,6 +1130,13 @@
       "name": "Post Processing",
       "path": "3D Graphics > Post Processing",
       "description": "Libraries that apply fullscreen post-processing effects such as bloom, blur, and tone mapping to rendered 3D scenes."
+    },
+    {
+      "id": "3d-graphics/procedural-animation-films",
+      "domain": "3d-graphics",
+      "name": "Procedural Animation Films",
+      "path": "3D Graphics > Procedural Animation Films",
+      "description": "Agent-driven pipelines that procedurally model, animate, light, and render short 3D films through Python scripting without manual keyframing."
     },
     {
       "id": "3d-graphics/procedural-materials",
@@ -4373,6 +4394,13 @@
       "description": "Tools that bypass Mobile Device Management enrollment during macOS setup so a device can be used without organizational management."
     },
     {
+      "id": "apple-ecosystem/metal-ui-libraries",
+      "domain": "apple-ecosystem",
+      "name": "Metal UI Libraries",
+      "path": "Apple Ecosystem > Metal UI Libraries",
+      "description": "Libraries that build macOS and iOS user interfaces by rendering controls, text, and effects directly with Metal shaders instead of retained view hierarchies."
+    },
+    {
       "id": "apple-ecosystem/music-players",
       "domain": "apple-ecosystem",
       "name": "Music Players",
@@ -6639,6 +6667,13 @@
       "name": "DWG DXF Tools",
       "path": "CAD & Engineering > DWG DXF Tools",
       "description": "Tools for viewing, editing, and comparing DWG and DXF 2D CAD drawings."
+    },
+    {
+      "id": "cad-and-engineering/electrical-cad",
+      "domain": "cad-and-engineering",
+      "name": "Electrical CAD",
+      "path": "CAD & Engineering > Electrical CAD",
+      "description": "Tools for designing electrical schematics, wiring diagrams, and panel layouts with device libraries and documentation generation."
     },
     {
       "id": "cad-and-engineering/fea-and-cfd",
@@ -9810,6 +9845,13 @@
       "name": "Frontend Frameworks",
       "path": "Curated Lists > Frontend Frameworks",
       "description": "Curated collections of resources, components, libraries, and projects for frontend frameworks such as Vue.js, React, and Angular."
+    },
+    {
+      "id": "curated-lists/game-agent-skills",
+      "domain": "curated-lists",
+      "name": "Game Agent Skills",
+      "path": "Curated Lists > Game Agent Skills",
+      "description": "Curated collections of AI agent skills for game development tasks such as sprite creation, scene generation, and visual effects."
     },
     {
       "id": "curated-lists/game-decompilations",
@@ -15181,6 +15223,13 @@
       "description": "Integrated business suites covering accounting, stock, and ops."
     },
     {
+      "id": "erp-and-ops/payment-reconciliation",
+      "domain": "erp-and-ops",
+      "name": "Payment Reconciliation",
+      "path": "ERP & Ops > Payment Reconciliation",
+      "description": "Tools that match payment records against ledger entries, score data quality, and queue and track reconciliation exceptions."
+    },
+    {
       "id": "erp-and-ops/point-of-sale",
       "domain": "erp-and-ops",
       "name": "Point of Sale",
@@ -15970,6 +16019,13 @@
       "name": "Item Filters",
       "path": "Game Ecosystem > Item Filters",
       "description": "Filters that highlight, hide, or tier in-game items by value, rarity, or usefulness to speed up loot decisions."
+    },
+    {
+      "id": "game-ecosystem/keyboard-mouse-controls",
+      "domain": "game-ecosystem",
+      "name": "Keyboard Mouse Controls",
+      "path": "Game Ecosystem > Keyboard Mouse Controls",
+      "description": "Tools that add or remap native keyboard and mouse input for games designed for controller input."
     },
     {
       "id": "game-ecosystem/map-generators",
@@ -19234,6 +19290,13 @@
       "description": "Systems that queue and admit batch, training, and inference workloads on Kubernetes based on quotas, resource flavors, and fair sharing across teams."
     },
     {
+      "id": "legal-and-compliance/audit-evidence",
+      "domain": "legal-and-compliance",
+      "name": "Audit Evidence",
+      "path": "Legal & Compliance > Audit Evidence",
+      "description": "Tools that create append-only, verifiable audit logs and exportable evidence trails for governance and compliance review."
+    },
+    {
       "id": "legal-and-compliance/contract-tools",
       "domain": "legal-and-compliance",
       "name": "Contract Tools",
@@ -22062,6 +22125,13 @@
       "description": "Authoritative, recursive, ad-blocking, and encrypted DNS resolvers."
     },
     {
+      "id": "networking/dns-switchers",
+      "domain": "networking",
+      "name": "DNS Switchers",
+      "path": "Networking > DNS Switchers",
+      "description": "Tools that let users browse, benchmark, and switch the DNS servers configured on a computer or network adapter."
+    },
+    {
       "id": "networking/dns-telemetry",
       "domain": "networking",
       "name": "DNS Telemetry",
@@ -24538,6 +24608,13 @@
       "name": "Kernel Rootkits",
       "path": "Pentesting > Kernel Rootkits",
       "description": "Repositories implementing kernel-mode rootkits that hide and protect system objects and execute code stealthily on compromised systems."
+    },
+    {
+      "id": "pentesting/linux-persistence",
+      "domain": "pentesting",
+      "name": "Linux Persistence",
+      "path": "Pentesting > Linux Persistence",
+      "description": "Tools and frameworks that simulate or implement Linux persistence techniques for security testing and detection research."
     },
     {
       "id": "pentesting/linux-privilege-escalation",
@@ -27060,6 +27137,13 @@
       "description": "One-click Docker app catalogues for home servers and NAS boxes."
     },
     {
+      "id": "self-hosting/artifact-publishing",
+      "domain": "self-hosting",
+      "name": "Artifact Publishing",
+      "path": "Self-Hosting > Artifact Publishing",
+      "description": "Self-hosted servers for publishing, versioning, reviewing, and sharing AI-generated artifacts such as HTML, images, and video by project."
+    },
+    {
       "id": "self-hosting/bookmark-and-read",
       "domain": "self-hosting",
       "name": "Bookmark & Read",
@@ -28759,6 +28843,13 @@
       "name": "Transit & GTFS",
       "path": "Travel & Transit > Transit & GTFS",
       "description": "Public-transit feeds, departure boards, and route planners."
+    },
+    {
+      "id": "travel-and-transit/travel-search",
+      "domain": "travel-and-transit",
+      "name": "Travel Search",
+      "path": "Travel & Transit > Travel Search",
+      "description": "Tools that let users or AI agents search and compare options across hotels, flights, trains, and car rentals."
     },
     {
       "id": "travel-and-transit/trip-planners",
