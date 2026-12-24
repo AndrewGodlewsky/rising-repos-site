@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-  <title>Rising Repos roadmap · Invite-only likes and repository architecture</title>
-  <meta name="description" content="Follow the invite-only likes pilot and explore an idea for explaining how a repository works and which files to read first.">
+  <title>Rising Repos roadmap · Invite-only likes and open ideas</title>
+  <meta name="description" content="Follow the invite-only likes pilot and explore ideas for explaining repository architecture and studying AGENTS.md files across the Rising Repos catalogue.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="roadmap.css">
   <script src="roadmap.js" defer></script>
@@ -20,7 +20,7 @@
         </svg>Rising Repos
       </a>
       <span class="crumb">Roadmap</span>
-      <a class="github" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues?q=is%3Aissue%20in%3Abody%20%22Invite-only%20likes%22%20OR%20%22GitDiagram%22">GitHub issues<span class="arrow" aria-hidden="true">↑</span></a>
+      <a class="github" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues?q=is%3Aissue%20in%3Abody%20%22Invite-only%20likes%22%20OR%20%22GitDiagram%22%20OR%20%22uhstray-io%2Fagents.md%22">GitHub issues<span class="arrow" aria-hidden="true">↑</span></a>
       <button type="button" id="theme" aria-label="Dark theme" hidden>
         <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">
           <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -35,7 +35,7 @@
         <p class="label kicker">Pilot roadmap</p>
         <h1>Invite-only likes</h1>
         <p class="lede">Invited testers will be able to tick repositories on the daily board. Only the tester and the site owner will see those picks. Likes won't change the rankings.</p>
-        <p class="also">Another idea to explore · <a href="#issue-667">Repository architecture</a></p>
+        <p class="also">Open ideas · <a href="#issue-667">Repository architecture</a> · <a href="#issue-668">AGENTS.md statistics</a></p>
       </div>
       <svg class="drawing" viewBox="0 0 320 200" aria-hidden="true" fill="none">
         <defs>
@@ -153,6 +153,20 @@
             <p>Try this repository as <a href="https://gitdiagram.com/andrewgodlewsky/rising-repos-site">an interactive diagram on GitDiagram</a> or <a href="https://gitingest.com/andrewgodlewsky/rising-repos-site">a directory tree and text digest on Gitingest</a>.</p>
           </details>
           <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/667" aria-label="Open issue 667 on GitHub">#667<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+      </div>
+    </section>
+    <section class="phase idea" aria-labelledby="agent-files">
+      <h2 id="agent-files"><span class="label">Open idea</span>AGENTS.md statistics</h2>
+      <div class="issues">
+        <article id="issue-668" data-proposal>
+          <details>
+            <summary><span>What do projects ask coding agents to do?</span><span class="status">Proposed</span></summary>
+            <p>Across the Rising Repos catalogue, how many repositories have an AGENTS.md file? Count files at the root and in subdirectories, measure their length and compare recurring instructions. Report AGENT.md and other spellings separately.</p>
+            <p>Use those patterns to suggest tests for <a href="https://github.com/uhstray-io/agents.md">uhstray-io/agents.md</a>. For example, when a check cannot run, does an agent clearly say what it skipped?</p>
+            <p>Start with a sample and one reproducible case following the project's <a href="https://github.com/uhstray-io/agents.md/blob/main/CONTRIBUTING.md">contribution guide</a>. A common instruction is worth investigating, but frequency alone cannot tell us whether it works.</p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/668" aria-label="Open issue 668 on GitHub">#668<span class="arrow" aria-hidden="true">↑</span></a>
         </article>
       </div>
     </section>
