@@ -80,6 +80,7 @@ h1 { font-size: clamp(42px, 6.2vw, 72px); line-height: 1.08; letter-spacing: -.0
 .phase { display: grid; grid-template-columns: 27% 1fr; border-bottom: 1px solid var(--rule); gap: 4%; padding: 14px 0 }
 .phase:last-child { border-color: var(--ink) }
 .idea { margin-top: 32px; border-top: 1px solid var(--ink) }
+.idea + .idea { margin-top: 0; border-top: 0 }
 .idea details p + p { margin-top: 12px }
 .idea details p:last-child { margin-bottom: 18px }
 h2 { font-size: 23px; line-height: 1.24; letter-spacing: -.025em; padding: 14px 0 }

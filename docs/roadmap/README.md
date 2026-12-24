@@ -1,21 +1,21 @@
 # Rising Repos roadmap
 
 [The roadmap](https://andrewgodlewsky.github.io/rising-repos-site/) follows
-the seven issues for invite-only likes, #660 to #666, and a separate idea for
-explaining repository architecture, #667. GitHub Pages publishes
-this directory on its own from the root of `gh-pages`. The daily board at
-risingrepos.com has a separate deployment.
+the seven issues for invite-only likes, #660 to #666. Two open ideas cover
+repository architecture (#667) and statistics on agent instructions (#668).
+GitHub Pages publishes this directory on its own from the root of `gh-pages`.
+The daily board at risingrepos.com has a separate deployment.
 
 ## What updates automatically
 
 The page uses the header's GitHub issues search when it opens and every five
-minutes while visible. It looks for `Invite-only likes` or `GitDiagram` in
-the issue body.
-The issue links in the page select which matches it displays. GitHub search
-can take time to index a change. No token or scheduled job is needed.
+minutes while visible. It looks for `Invite-only likes`, `GitDiagram` or
+`uhstray-io/agents.md` in the issue body. The issue links in the page select
+which matches it displays. GitHub search can take time to index a change.
+No token or scheduled job is needed.
 
-A completed pilot issue counts towards progress. The separate idea follows
-its own issue and never changes the pilot count. Other closed issues say Closed.
+A completed pilot issue counts towards progress. Each open idea follows its
+own issue and never changes the pilot count. Other closed issues say Closed.
 Among open issues, a hold takes precedence over work in progress, then
 approval, then Planned for pilot issues or Proposed for an open idea.
 If GitHub limits requests or returns a partial set,
