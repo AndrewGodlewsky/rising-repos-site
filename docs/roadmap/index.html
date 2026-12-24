@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>Invite-only likes · Rising Repos roadmap</title>
+  <meta name="description" content="Follow the four phases of the Rising Repos pilot for private repository likes, from email sign-in to testing on the daily board.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="roadmap.css">
+  <script src="roadmap.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="https://risingrepos.com/">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12h4l7-7"/><path d="M8 5h5v5" stroke-linecap="square"/>
+        </svg>Rising Repos
+      </a>
+      <span class="crumb">Roadmap</span>
+      <a class="github" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues?q=is%3Aissue%20in%3Abody%20%22Invite-only%20likes%22">GitHub issues<span class="arrow" aria-hidden="true">↑</span></a>
+      <button type="button" id="theme" aria-label="Dark theme" hidden>
+        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10 2a8 8 0 1 1 0 16Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="label kicker">Pilot roadmap</p>
+        <h1>Invite-only likes</h1>
+        <p class="lede">Invited testers will be able to tick repositories on the daily board. Only the tester and the site owner will see those picks. Likes won't change the rankings.</p>
+      </div>
+      <svg class="drawing" viewBox="0 0 320 200" aria-hidden="true" fill="none">
+        <defs>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".22"/>
+          </pattern>
+          <path id="sheet" d="M40 88 154 22Q160 19 166 22L280 88Q286 92 280 96L166 162Q160 165 154 162L40 96Q34 92 40 88Z"/>
+        </defs>
+        <rect width="320" height="200" fill="url(#grid)"/>
+        <g stroke="currentColor" stroke-width="1.4">
+          <path d="M6 73 315 73M6 146H315M160 0V200" opacity=".35" stroke-dasharray="4 5"/>
+          <use href="#sheet" y="26" fill="var(--raised)"/>
+          <use href="#sheet" y="13" fill="var(--paper)"/>
+          <use href="#sheet" fill="var(--surface)"/>
+        </g>
+        <g transform="matrix(.92 -.53 .92 .53 59 91)" stroke="var(--green)">
+          <rect x="11" y="11" width="88" height="88" rx="12" fill="var(--tint)" stroke-width="2"/>
+          <path d="M30 36 36 68 98 52" stroke-width="11" stroke-linecap="square"/>
+        </g>
+        <path stroke="var(--green)" stroke-width="1.6" d="M37 32h10m-5-5v10m220 116h10m-5-5v10"/>
+      </svg>
+    </div>
+    <div class="overview">
+      <div class="progress">
+        <span id="meter" aria-hidden="true"></span>
+        <span id="count">0 of 7 complete</span>
+      </div>
+      <span id="sync" role="status">Status on 23 Dec 2026</span>
+      <button id="expand" type="button" hidden>Expand all</button>
+    </div>
+    <section class="phase" aria-labelledby="phase1">
+      <h2 id="phase1"><span class="label">Phase 01</span>Privacy</h2>
+      <div class="issues">
+        <article id="issue-660">
+          <details>
+            <summary><span>Agree what stays private</span><span class="status">Planned</span></summary>
+            <p>Decide what the site may keep, who can see a tester's picks and how to withdraw. Set a deletion policy before collecting any feedback. Signed-out visitors can keep reading the board as usual.</p>
+            <p class="depends">First step · Owner decision</p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/660" aria-label="Open issue 660 on GitHub">#660<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="phase2">
+      <h2 id="phase2"><span class="label">Phase 02</span>Sign-in and storage</h2>
+      <div class="issues">
+        <article id="issue-661">
+          <details>
+            <summary><span>Sign in with an emailed code</span><span class="status">Planned</span></summary>
+            <p>Invited testers enter a one-time code and return to the same board day, filters and layout. They won't need a username or password.</p>
+            <p class="depends">Depends on <a href="#issue-660">#660</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/661" aria-label="Open issue 661 on GitHub">#661<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="issue-662">
+          <details>
+            <summary><span>Keep one like per repository</span><span class="status">Planned</span></summary>
+            <p>A tick follows the repository across board days, devices and changes of name. Untick it anywhere to remove the like everywhere.</p>
+            <p class="depends">Depends on <a href="#issue-661">#661</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/662" aria-label="Open issue 662 on GitHub">#662<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="phase3">
+      <h2 id="phase3"><span class="label">Phase 03</span>The board and reports</h2>
+      <div class="issues">
+        <article id="issue-663">
+          <details>
+            <summary><span>Tick repositories while browsing</span><span class="status">Planned</span></summary>
+            <p>Show a checkbox beside each ranked repository in List and Cards. Save each choice without losing the reader's place, and offer a retry if saving fails.</p>
+            <p class="depends">Depends on <a href="#issue-662">#662</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/663" aria-label="Open issue 663 on GitHub">#663<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="issue-664">
+          <details>
+            <summary><span>Review picks in My likes</span><span class="status">Planned</span></summary>
+            <p>Testers can revisit their private list, see their total and remove a pick even after the repository leaves the newest board.</p>
+            <p class="depends">Depends on <a href="#issue-663">#663</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/664" aria-label="Open issue 664 on GitHub">#664<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="issue-665">
+          <details>
+            <summary><span>Show the owner where picks overlap</span><span class="status">Planned</span></summary>
+            <p>The site owner can see each tester's picks and how many testers liked each repository. Testers see only their own choices. An empty box doesn't count as a vote against a project.</p>
+            <p class="depends">Depends on <a href="#issue-662">#662</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/665" aria-label="Open issue 665 on GitHub">#665<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="phase4">
+      <h2 id="phase4"><span class="label">Phase 04</span>Pilot checks</h2>
+      <div class="issues">
+        <article id="issue-666">
+          <details>
+            <summary><span>Try the full journey with two test accounts</span><span class="status">Planned</span></summary>
+            <p>Both testers like the same repository. The owner sees two likes. One tester unticks it on an earlier board and the owner sees one. Check access, accessibility and board speed before inviting anyone.</p>
+            <p class="depends">Depends on <a href="#issue-663">#663</a>, <a href="#issue-664">#664</a>, <a href="#issue-665">#665</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/666" aria-label="Open issue 666 on GitHub">#666<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p>With JavaScript on, this page checks GitHub for status changes every five minutes while visible.</p>
+    <p><a href="https://risingrepos.com/">Rising Repos</a> publishes a new board each day. It is not affiliated with GitHub.</p>
+  </footer>
+</body>
+</html>
