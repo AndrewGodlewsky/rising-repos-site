@@ -17,6 +17,11 @@
       "description": "Web and app accessibility checkers, screen-reader tools, and assistive tech."
     },
     {
+      "id": "agent-skills",
+      "name": "Agent Skills",
+      "description": "Reusable skill packs that provide specialised instructions and workflows for AI agents to perform specific tasks."
+    },
+    {
       "id": "ai-agents",
       "name": "AI Agents",
       "description": "Frameworks, runtimes, and orchestration stacks for autonomous LLM agents."
@@ -1062,6 +1067,13 @@
       "description": "Libraries that provide prebuilt hand and finger animation clips for layering onto character rigs to create realistic grips and prop interactions."
     },
     {
+      "id": "3d-graphics/image-denoising",
+      "domain": "3d-graphics",
+      "name": "Image Denoising",
+      "path": "3D Graphics > Image Denoising",
+      "description": "Libraries that remove Monte Carlo noise from ray-traced or otherwise rendered images using learned filters while preserving surface detail."
+    },
+    {
       "id": "3d-graphics/image-transitions",
       "domain": "3d-graphics",
       "name": "Image Transitions",
@@ -1431,6 +1443,41 @@
       "name": "Voice Control",
       "path": "Accessibility > Voice Control",
       "description": "Hands-free dictation and command navigation for computers."
+    },
+    {
+      "id": "agent-skills/business-skills",
+      "domain": "agent-skills",
+      "name": "Business Skills",
+      "path": "Agent Skills > Business Skills",
+      "description": "Skill packs for validating business ideas, startup strategy, and entrepreneurial decisions."
+    },
+    {
+      "id": "agent-skills/career-skills",
+      "domain": "agent-skills",
+      "name": "Career Skills",
+      "path": "Agent Skills > Career Skills",
+      "description": "Skill packs for job searching, resumes, interviews, and professional branding."
+    },
+    {
+      "id": "agent-skills/divination-skills",
+      "domain": "agent-skills",
+      "name": "Divination Skills",
+      "path": "Agent Skills > Divination Skills",
+      "description": "Skill packs for traditional divination, fortune charts, and fengshui consultation."
+    },
+    {
+      "id": "agent-skills/genealogy-skills",
+      "domain": "agent-skills",
+      "name": "Genealogy Skills",
+      "path": "Agent Skills > Genealogy Skills",
+      "description": "Skill packs for researching family history, ancestors, and migration stories."
+    },
+    {
+      "id": "agent-skills/personal-skills",
+      "domain": "agent-skills",
+      "name": "Personal Skills",
+      "path": "Agent Skills > Personal Skills",
+      "description": "Skill packs for personal life, creative writing, relationships, and everyday decisions."
     },
     {
       "id": "ai-agents/agent-adapters",
@@ -4408,6 +4455,13 @@
       "description": "Native music streaming and playback applications for iPhone, iPad, Mac, and Apple Watch."
     },
     {
+      "id": "apple-ecosystem/neural-engine-sdks",
+      "domain": "apple-ecosystem",
+      "name": "Neural Engine SDKs",
+      "path": "Apple Ecosystem > Neural Engine SDKs",
+      "description": "SDKs and libraries for running machine learning inference on the Apple Neural Engine on Apple silicon devices."
+    },
+    {
       "id": "apple-ecosystem/nfc-tools",
       "domain": "apple-ecosystem",
       "name": "NFC Tools",
@@ -5059,6 +5113,13 @@
       "description": "TOTP, SMS/email verification, and step-up authentication modules."
     },
     {
+      "id": "auth-and-identity/non-human-identity-auditing",
+      "domain": "auth-and-identity",
+      "name": "Non-Human Identity Auditing",
+      "path": "Auth & Identity > Non-Human Identity Auditing",
+      "description": "Tools that audit non-human identities such as service principals, app registrations, and managed identities for risky OAuth permissions, excessive privileges, and expiring credentials."
+    },
+    {
       "id": "auth-and-identity/oauth-automation",
       "domain": "auth-and-identity",
       "name": "OAuth Automation",
@@ -5309,6 +5370,13 @@
       "name": "ECU Tuning",
       "path": "Automotive > ECU Tuning",
       "description": "Open engine-control firmware and calibration utilities."
+    },
+    {
+      "id": "automotive/engine-simulators",
+      "domain": "automotive",
+      "name": "Engine Simulators",
+      "path": "Automotive > Engine Simulators",
+      "description": "Repositories that simulate internal combustion engine operation, sound, and throttle response in real time for interactive use."
     },
     {
       "id": "automotive/engineering-tools",
@@ -5820,6 +5888,13 @@
       "name": "Pharmacy & Drugs",
       "path": "Bio & Medical > Pharmacy & Drugs",
       "description": "Drug-interaction databases and dosage calculation libraries."
+    },
+    {
+      "id": "bio-and-medical/physiology-simulation",
+      "domain": "bio-and-medical",
+      "name": "Physiology Simulation",
+      "path": "Bio & Medical > Physiology Simulation",
+      "description": "Tools that simulate and visualize how food, exercise, sleep and other daily events affect human physiology over time in interactive body models."
     },
     {
       "id": "bio-and-medical/regulatory-intelligence",
@@ -9299,6 +9374,13 @@
       "name": "Post-Quantum",
       "path": "Cryptography > Post-Quantum",
       "description": "NIST PQC lattice and hash-based signature/KEM implementations."
+    },
+    {
+      "id": "cryptography/research-notes",
+      "domain": "cryptography",
+      "name": "Research Notes",
+      "path": "Cryptography > Research Notes",
+      "description": "Repositories containing informal cryptography research notes, working ideas, and draft papers shared for discussion."
     },
     {
       "id": "cryptography/secret-management",
@@ -13732,6 +13814,13 @@
       "description": "Platforms for centrally modeling, enriching, and managing product data and digital assets for publication across channels and locales."
     },
     {
+      "id": "e-commerce/product-video-creation",
+      "domain": "e-commerce",
+      "name": "Product Video Creation",
+      "path": "E-Commerce > Product Video Creation",
+      "description": "Tools that turn product photos into short promotional videos for e-commerce sellers."
+    },
+    {
       "id": "e-commerce/seller-management",
       "domain": "e-commerce",
       "name": "Seller Management",
@@ -18114,6 +18203,13 @@
       "description": "Custom node packs that add utility, editing, and workflow management features to ComfyUI."
     },
     {
+      "id": "image-gen/community-generation",
+      "domain": "image-gen",
+      "name": "Community Generation",
+      "path": "Image Gen > Community Generation",
+      "description": "Servers that distribute image and text generation requests to volunteer community GPU workers through a central queue."
+    },
+    {
       "id": "image-gen/conditional-control",
       "domain": "image-gen",
       "name": "Conditional Control",
@@ -20445,6 +20541,13 @@
       "description": "Tools that provide shared persistent memory and task coordination for AI assistants across devices and sessions."
     },
     {
+      "id": "mcp-tools/agent-protocols",
+      "domain": "mcp-tools",
+      "name": "Agent Protocols",
+      "path": "MCP Tools > Agent Protocols",
+      "description": "Open protocols and reference servers that let AI agents access application state and actions through standardized links or APIs with scoped, revocable permissions."
+    },
+    {
       "id": "mcp-tools/astrology-tools",
       "domain": "mcp-tools",
       "name": "Astrology Tools",
@@ -20746,6 +20849,13 @@
       "description": "Self-hosted ebook and PDF library servers with reading, metadata management, and progress sync across devices."
     },
     {
+      "id": "media-servers/interface-backup-sites",
+      "domain": "media-servers",
+      "name": "Interface Backup Sites",
+      "path": "Media Servers > Interface Backup Sites",
+      "description": "Static sites and automation tools that back up, collect, and aggregate media client interface configurations and live source links into searchable lists for copying into clients."
+    },
+    {
       "id": "media-servers/internet-radio",
       "domain": "media-servers",
       "name": "Internet Radio",
@@ -20926,6 +21036,13 @@
       "name": "User Invitations",
       "path": "Media Servers > User Invitations",
       "description": "Tools that automate creating invite links, onboarding new users, and managing accounts for self-hosted media servers."
+    },
+    {
+      "id": "media-servers/video-archives",
+      "domain": "media-servers",
+      "name": "Video Archives",
+      "path": "Media Servers > Video Archives",
+      "description": "Self-hosted web archives that preserve and stream videos that are lost or no longer easily available online."
     },
     {
       "id": "media-servers/video-platforms",
@@ -29783,6 +29900,13 @@
       "description": "Tools that analyze films shot by shot using extracted frames and subtitles to map narrative structure and audience response."
     },
     {
+      "id": "video-tools/html-video-rendering",
+      "domain": "video-tools",
+      "name": "HTML Video Rendering",
+      "path": "Video Tools > HTML Video Rendering",
+      "description": "Tools that render HTML pages or web-based animations into video files by capturing frames in a browser and encoding them."
+    },
+    {
       "id": "video-tools/iptv-players",
       "domain": "video-tools",
       "name": "IPTV Players",
@@ -30896,6 +31020,13 @@
       "description": "Windows applications that control system volume and provide customizable on-screen volume displays and meters."
     },
     {
+      "id": "windows-ecosystem/web-browsers",
+      "domain": "windows-ecosystem",
+      "name": "Web Browsers",
+      "path": "Windows Ecosystem > Web Browsers",
+      "description": "Windows web browsers that render web pages, manage tabs and browsing history, and provide privacy and content-blocking features."
+    },
+    {
       "id": "windows-ecosystem/win32-and-winui",
       "domain": "windows-ecosystem",
       "name": "Win32 & WinUI",
@@ -31041,6 +31172,13 @@
       "name": "PCVR Streaming",
       "path": "XR & Spatial > PCVR Streaming",
       "description": "Wireless PC-to-headset video streaming and tracking bridges."
+    },
+    {
+      "id": "xr-and-spatial/smart-glasses",
+      "domain": "xr-and-spatial",
+      "name": "Smart Glasses",
+      "path": "XR & Spatial > Smart Glasses",
+      "description": "Companion apps and tools for smart glasses that manage devices, transfer media, and provide AI assistant features."
     },
     {
       "id": "xr-and-spatial/vr-accessories",
