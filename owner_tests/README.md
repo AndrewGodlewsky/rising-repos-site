@@ -595,20 +595,13 @@ Sentence 58 came with #445, and reads a live site as it reads the made-up one.
 
 Sentence 59 came with #462, and reads a live site as it reads the made-up one.
 
-### A link to an opened row (`test_a_link_to_an_opened_row.py`)
+### A link to an opened row
 
-60. In an opened row, "Copy link to this row" copies an address that leads
-    to the same board day's board with that row opened, also when the row
-    was opened on the root.
-    `test_copy_link_to_this_row_copies_an_address_that_opens_the_same_board_with_the_row_opened`
+60. Retired. It held "Copy link to this row" in an opened row, which the
+    owner took out, and its number is not given to another sentence.
 
-    It does not claim what "Share…" does, what a copy says on its button or
-    to a screen reader, what a browser that refuses the copy is shown, the
-    cards, a phone, or the keyboard, which the agents' tests hold. It reads
-    what the page wrote to a clipboard of the scenario's own, so that no run
-    writes to the machine's.
-
-Sentence 60 came with #491, and reads a live site as it reads the made-up one.
+Sentence 60 came with #491, and the owner retired it with the button on
+25 December 2026, in the place of #669, which would have moved it.
 
 ### A day of an opened row's activity (`test_a_rows_activity_day.py`)
 

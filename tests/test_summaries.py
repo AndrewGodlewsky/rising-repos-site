@@ -310,10 +310,9 @@ class OpenedRowSummaries(BuildTest):
                     page = self.open_board(browser, site, width)
                     row = self.open_row_named(page, "octocat/Spoon-Knife")
                     parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-                    # The row's own link heads the column, whatever else the row has (#491).
-                    self.assertEqual(parts, ["row-link", "brief", "candles", "how", "more-days-wrap"])
+                    self.assertEqual(parts, ["brief", "candles", "how", "more-days-wrap"])
                     # Opening the row can scroll it into view. Compare all six boxes in the same frame (#357).
-                    boxes = row.locator(".op .lt > :not(.row-link), .op .run, .op .activity")
+                    boxes = row.locator(".op .lt > *, .op .run, .op .activity")
                     brief, stars, how, boards, strip, activity = boxes.evaluate_all(
                         "parts => parts.map(part => part.getBoundingClientRect().toJSON())"
                     )
@@ -420,7 +419,7 @@ class OpenedRowSummaries(BuildTest):
             page = self.open_board(browser, site, DESKTOP)
             row = self.open_row_named(page, "octocat/Hello-World")
             parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-            self.assertEqual(parts, ["row-link", "candles", "more-days-wrap"])
+            self.assertEqual(parts, ["candles", "more-days-wrap"])
             self.assertEqual(row.locator(".op .dm").count(), 0)
             self.assertTrue(row.locator(".op .fa").is_visible())
             self.assertTrue(row.locator(".op .run + .activity").is_visible())
@@ -435,7 +434,7 @@ class OpenedRowSummaries(BuildTest):
             page.goto(site, wait_until="load")
             row = self.open_row_named(page, "octocat/Spoon-Knife")
             parts = row.locator(".op .lt > *").evaluate_all("parts => parts.map(part => part.className)")
-            self.assertEqual(parts, ["row-link", "candles", "more-days-wrap"])
+            self.assertEqual(parts, ["candles", "more-days-wrap"])
             self.assertTrue(row.locator(".op .fa").is_visible())
             self.assertTrue(row.locator(".op .run + .activity").is_visible())
             page.close()
