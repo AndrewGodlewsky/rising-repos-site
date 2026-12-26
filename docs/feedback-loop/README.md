@@ -109,10 +109,13 @@ why each part is so. Read it only when a step here leaves a choice open.
    which stands on the `main` the gathered file names. Give it none of your
    own reasoning.
 2. When it is done, `sitework loop verdicts --file <verdicts> --gathered
-   <gathered>`. On exit 0 go on. On exit 1 it printed each fault: send them
-   to the same agent to mend, and run the check again. When the verdicts
-   are still not sound after two mends, post nothing: write the faults into
-   the run's file of faults, and go to the end.
+   <gathered>`. On exit 0 go on. It printed how many issues have each
+   verdict, and in how many groups: take every such count the run repeats
+   from there, and none from the agent's own summary (#269). On exit 1 it
+   printed each fault: send them to the same agent to mend, and run the
+   check again. When the verdicts are still not sound after two mends, post
+   nothing: write the faults into the run's file of faults, and go to the
+   end.
 
 ## Record
 
@@ -129,9 +132,18 @@ When no verdict is `fix`, the run's work is done: go to the end.
 For each group whose verdict is `fix`, in the order of its lead's number,
 write the plan and post it on the lead:
 `sitework loop post <lead> --kind plan --run <branch> --file <plan>`. Read
-the code each fault names, round the lines a search finds. A plan says:
+the code each fault names, round the lines a search finds, and the tests
+there are of each file the plan changes. A plan says:
 
-- what changes, and in which files;
+- what changes, and in which files. It quotes the words of each passage it
+  changes beside the line they are on, since an earlier group's commit moves
+  the lines (#269);
+- each thing about the code or the tests that "done" rests on, with the
+  search or the `file:line` that showed it (#476);
+- each test there is that the change would make fail, or that holds the
+  condition already;
+- for a change that adds a second way through a gate, every check the first
+  way makes, and that the new way makes each of them too (#269);
 - for a fix to code, the test that fails before it and passes after, held to
   AGENTS.md, "A new test earns its place";
 - for each test of what the code does already, such as one a review left
@@ -252,9 +264,11 @@ lands first, and its page branch second: `sitework loop place` measured the
 workflow's documents in that order.
 
 1. Open each pull request against `main`. Its title says what the run
-   mended. Its body has a section for each group: the lead and members, what
-   changed, and the commit. Then it lists the issues deferred, and those
-   asked of the owner, each with a line on why.
+   mended. A count in it is one `sitework loop verdicts` printed, less what
+   was left out or reverted since (#269). Its body has a section for each
+   group: the lead and members, what changed, and the commit. Then it lists
+   the issues deferred, and those asked of the owner, each with a line on
+   why.
 2. Wait for its job: `sitework job <pull>`, in the foreground. It takes
    about four minutes, and prints how each check ended.
 3. From the run's own checkout, on `main`: `sitework loop land <pull>`. It

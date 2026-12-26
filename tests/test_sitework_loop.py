@@ -547,6 +547,25 @@ class TheVerdicts(unittest.TestCase):
         self.assertIn("#64", printed)
         self.assertEqual(stand_in.ran, [])
 
+    def test_sound_verdicts_are_counted_for_the_run_by_verdict_and_by_group(self):
+        # The run repeats these in public, and an agent's summary had one of them wrong (#269).
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(sound()), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            code, printed, _, _ = run(["verdicts", "--file", str(file), "--gathered", str(gathered)], {})
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            printed.splitlines()[1:],
+            [
+                "fix: 2 (groups: 1)",
+                "defer: 0 (groups: 0)",
+                "close: already fixed: 1",
+                "close: not worth it: 0",
+                "ask the owner: 1",
+            ],
+        )
+
 
 def mark(number: int, verdict: str) -> dict:
     return {"number": number, "verdict": verdict, "why": "The owner's reason."}

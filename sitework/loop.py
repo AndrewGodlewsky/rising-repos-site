@@ -262,12 +262,24 @@ def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def totals(verdicts: dict) -> list[str]:
+    """How many issues have each verdict, and how many groups those to fix or to defer make. A run takes each count
+    it publishes from here: an agent's own summary said 26 where its verdicts held 25 (#269)."""
+    lines = []
+    for kind in rules.VERDICTS:
+        held = [verdict for verdict in verdicts["issues"] if verdict["verdict"] == kind]
+        groups = f" (groups: {len({verdict['lead'] for verdict in held})})" if kind in GROUPED else ""
+        lines.append(f"{kind}: {len(held)}{groups}")
+    return lines
+
+
 def verdicts(file: Path, gathered: Path) -> int:
-    found = check_verdicts(read_json(file), read_json(gathered))
-    for fault in found:
-        print(fault)
-    if not found:
-        print("The verdicts are sound.")
+    """Print each fault of the verdicts, or that they are sound and how many issues have each. 0 when they are
+    sound, and 1 when not."""
+    held = read_json(file)
+    found = check_verdicts(held, read_json(gathered))
+    for line in found or ["The verdicts are sound.", *totals(held)]:
+        print(line)
     return 1 if found else 0
 
 

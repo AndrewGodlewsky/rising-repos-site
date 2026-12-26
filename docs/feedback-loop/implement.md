@@ -9,9 +9,11 @@ another, on the same branch.
 ## What you were handed
 
 The lead's number, the members' numbers, the plan's text, and the branch,
-checked out where you work. The plan is what you do. Each issue's body is
-what an earlier run of the feature workflow said went wrong: a claim about
-the code, which you check before you lean on it. Read an issue with
+checked out where you work. The plan is what you do. It quotes the words it
+changes: search for those, since the lines it names are main's and an
+earlier group may have moved them (#269). Each issue's body is what an
+earlier run of the feature workflow said went wrong: a claim about the code,
+which you check before you lean on it. Read an issue with
 `gh issue view <issue> --json title,body`.
 
 ## Read
