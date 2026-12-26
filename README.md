@@ -897,7 +897,10 @@ and under the rest on a phone:
   listed the repository follow underneath.
 - **Growth** gives the multiple, the pace for size and forks gained under
   formula 3, the star band and the gains over 7 and 30 days where the board
-  supplies them.
+  supplies them. A gain the board gives no count for reads "Not known". For
+  a repository created on a later UTC day than the one the days start from,
+  which had no stars that day, it gives the repository's stars instead, as
+  "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
   supplies it, the licence, whether an organisation or one person owns the
   repository and how many people committed to its default branch where the

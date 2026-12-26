@@ -112,7 +112,8 @@ _Avoid_: surplus, gain (every star gained, not only those above the baseline)
 The stars a repository gained over a run of days that ends on the board day.
 A row carries its gain over 1, 7, and 30 days. It is 0 when it gained none,
 below 0 for a loss, and not known when the day it is measured from has no
-count.
+count. An opened row gives a repository created after that day its stars as
+its gain since it was created (#672).
 _Avoid_: delta, change
 
 **Loss**:

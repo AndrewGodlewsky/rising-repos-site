@@ -1088,6 +1088,59 @@ class TheGrowthColumn(BuildTest):
         self.assertIn('make("td", "num gain " + e[4], e[3])', script)
         self.assertIn('parseFloat(grew.textContent.replace(/[+,]/g, "").replace("\N{MINUS SIGN}", "-"))', script)
 
+    def opened_gains(self, changes: dict[str, dict]) -> dict[str, list[list[str]]]:
+        """Give the newest board's rows named in `changes` the fields there, build, and read each of those rows'
+        facts of its gains over 7 and 30 days from the history file, by the row's name."""
+        board = read_json(self.board_file())
+        rows = [{**row, **changes.get(row["full_name"], {})} for row in board["rows"]]
+        self.write_board({**board, "rows": rows})
+        self.build_pages()
+        history = read_json(self.out / history_file(NEWEST))
+        return {
+            row["full_name"]: [fact for fact in entry["facts"] if fact[0].startswith("Gained in")]
+            for row, entry in zip(rows, history["rows"], strict=True)
+            if row["full_name"] in changes
+        }
+
+    def test_with_no_7_day_gain_a_repository_created_after_the_day_7_days_before_gives_its_stars_since_created(self):
+        """#672: a repository created on a later UTC day than the one 7 days before its board day had no stars on that
+        day, so every star it has came inside the 7 days, and its opened row says so, in place of "Not known". The
+        words name the shorter span, so that they claim no gain over the full 7 days."""
+        gains = self.opened_gains(
+            {"octocat/Spoon-Knife": {"created_at": "2026-11-03T00:00:00Z", "stars": 13250, "gained_7_days": None}}
+        )
+        self.assertEqual(gains["octocat/Spoon-Knife"][0], ["Gained in 7 days", "+13,250 since created"])
+
+    def test_with_no_30_day_gain_a_repository_created_after_the_day_30_days_before_gives_its_stars_since_created(self):
+        """#672: as for 7 days, a repository created on a later UTC day than the one 30 days before its board day
+        gives its stars as its gain since it was created, in place of "Not known"."""
+        gains = self.opened_gains(
+            {"octocat/Hello-World": {"created_at": "2026-10-11T23:59:59Z", "stars": 3021, "gained_30_days": None}}
+        )
+        self.assertEqual(gains["octocat/Hello-World"][1], ["Gained in 30 days", "+3,021 since created"])
+
+    def test_with_no_gain_a_repository_created_on_the_day_its_window_starts_from_still_gives_not_known(self):
+        """#672: the site is not told the hour at which the count of the day a window starts from was read, so a
+        repository created at any hour of that day may have had stars in it, and its gain stays "Not known"."""
+        gains = self.opened_gains(
+            {
+                "octocat/Spoon-Knife": {"created_at": "2026-11-02T23:59:59Z", "gained_7_days": None},
+                "octocat/Hello-World": {"created_at": "2026-10-10T00:00:00Z", "gained_30_days": None},
+            }
+        )
+        self.assertEqual(gains["octocat/Spoon-Knife"][0], ["Gained in 7 days", "Not known"])
+        self.assertEqual(gains["octocat/Hello-World"][1], ["Gained in 30 days", "Not known"])
+
+    def test_with_no_gain_a_repository_whose_creation_is_not_given_still_gives_not_known(self):
+        """#672 and STANDARDS.md P18: a snapshot that holds no creation tells nothing of when the stars came, so a
+        gain with no count stays "Not known"."""
+        gains = self.opened_gains(
+            {"octocat/Spoon-Knife": {"created_at": None, "gained_7_days": None, "gained_30_days": None}}
+        )
+        self.assertEqual(
+            gains["octocat/Spoon-Knife"], [["Gained in 7 days", "Not known"], ["Gained in 30 days", "Not known"]]
+        )
+
     def test_a_board_whose_file_gives_the_days_gains_shows_them_and_orders_by_them(self):
         rows = read_json(self.board_file())["rows"]
         page = self.build_pages()[BOARD]

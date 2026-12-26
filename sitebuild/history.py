@@ -268,6 +268,24 @@ def contributors_words(count: int | None) -> str:
     return f"{count:,} {'person' if count == 1 else 'people'}"
 
 
+def gain_words(row: dict, gain: int | None, count: int, board_day: str) -> str:
+    """A row's gain over the `count` days to `board_day`, as an opened row words it: signed, as the board writes a gain,
+    or, where the file gives it no count, the row's stars as its gain since it was created, for a repository created
+    inside the days, and otherwise "Not known" (#672).
+
+    The contract gives no gain when the day it is counted from has no count, and a repository that did not yet exist
+    then had none, so every star it has came since. A board day's count is read during that day, at an hour the site
+    is not told, so a repository created at any hour of the day the days start from may have had stars by then: only
+    one created on a later UTC day counts as created inside them. The words name the shorter span, so that they claim
+    no gain over all the days."""
+    if gain is not None:
+        return signed(figure(gain, 0))
+    created = row.get("created_at")
+    if created and date.fromisoformat(created[:10]) > date.fromisoformat(board_day) - timedelta(days=count):
+        return signed(figure(row["stars"], 0)) + " since created"
+    return "Not known"
+
+
 def facts(
     row: dict,
     on: list[list],
@@ -295,7 +313,7 @@ def facts(
     if "star_history" in row:
         for count, name in ((7, "gained_7_days"), (30, "gained_30_days")):
             gain = row.get(name)
-            said = [f"Gained in {count} days", "Not known" if gain is None else signed(figure(gain, 0))]
+            said = [f"Gained in {count} days", gain_words(row, gain, count, days[-1])]
             told.append([*said, "loss"] if gain is not None and gain < 0 else said)
     told.append(["Language", row.get("language") or "Not given"])
     if readme_language:
