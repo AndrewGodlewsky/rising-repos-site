@@ -313,6 +313,24 @@ class TheActivityCalendar(BuildTest):
         on = "() => [...document.querySelectorAll('.act-days .act')].indexOf(document.activeElement)"
         self.assertEqual((page.evaluate(on), line.text_content()), (4, SAID[4]))
 
+    def test_a_mouse_that_left_the_days_and_comes_back_onto_the_day_it_left_takes_the_keyboard_there(self):
+        """#675, from the second review of #676: a mouse that leaves the days from one day and comes straight back onto
+        it has moved onto a day, so that day takes the keyboard and the line, as any other does. Where the day it left
+        was still held as the one under it, it took nothing."""
+        page, figure, _ = self.opened(BUSY, said=SAID, still=True)
+        line = figure.get_by_role("status")
+        cells = figure.locator(".act-days .act")
+        cells.nth(3).hover()
+        page.mouse.move(1, 1)
+        cells.nth(3).focus()
+        page.keyboard.press("ArrowRight")
+        expect(cells.nth(4)).to_be_focused()
+        expect(line).to_have_text(SAID[4])
+        day = cells.nth(3).bounding_box()
+        page.mouse.move(day["x"] + day["width"] / 2, day["y"] + day["height"] / 2)
+        expect(cells.nth(3)).to_be_focused()
+        expect(line).to_have_text(SAID[3])
+
     def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
         """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a
         week up or down, and the day the keyboard is on is drawn with its ring (P14). A day pointed at while the
