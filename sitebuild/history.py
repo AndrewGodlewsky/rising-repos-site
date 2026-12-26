@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from datetime import date, timedelta
+from functools import cached_property
 from types import ModuleType
 from typing import NamedTuple
 
@@ -162,19 +163,27 @@ class History:
         self.latest_name: dict[int, str] = {}
         self.first: dict[int, int] = {}
         self.first_named: dict[str, int] = {}
-        self.best: dict[int, tuple[int, str]] = {}
-        """Each repository's best rank on any board, by its GitHub id, and the first board day that gave it: what its
-        README card shows, which the query service draws from the same boards, so that an opened row gives the two on
-        every board day's page (#576)."""
         for number in range(len(boards) - 1, -1, -1):  # oldest first, so the first number kept is the oldest board
-            for github_id, row in self.by_id[number].items():
+            for github_id in self.by_id[number]:
                 self.first.setdefault(github_id, number)
-                if github_id not in self.best or row["rank"] < self.best[github_id][0]:
-                    self.best[github_id] = (row["rank"], boards[number]["board_day"])
             for row in boards[number]["rows"]:
                 self.first_named.setdefault(row["full_name"].lower(), number)
                 self.latest_name[row["github_id"]] = row["full_name"]
         self._rows: dict[int, dict] = {}
+
+    @cached_property
+    def best(self) -> dict[int, tuple[int, str]]:
+        """Each repository's best rank on any board, by its GitHub id, and the first board day that gave it: what its
+        README card shows, which the query service draws from the same boards, so that an opened row gives the two on
+        every board day's page (#576). Worked out once, when a row first asks, since the calendar and the marks need
+        no rank."""
+        best: dict[int, tuple[int, str]] = {}
+        for board in reversed(self.boards):  # oldest first, so a rank had twice keeps its first day
+            for row in board["rows"]:
+                github_id, rank = row["github_id"], row["rank"]
+                if github_id not in best or rank < best[github_id][0]:
+                    best[github_id] = (rank, board["board_day"])
+        return best
 
     def was(self, number: int, row: dict) -> str | None:
         """The name that `row`, on the board at `number`, had on the latest earlier board that listed it under another,
