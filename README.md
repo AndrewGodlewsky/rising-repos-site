@@ -321,7 +321,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #675, it came to 67,334 bytes with the zlib-ng that
+  2026, with #652, it came to 67,334 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,666 under the budget, and the real root
   came to 69,317 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
