@@ -532,10 +532,11 @@ the board day, and the columns, so a sentence
 under the bar that said what the board is only pushed the board down the page,
 and it was taken off (#331). Its words are in the page's title and
 description, which search engines read, in the feed's subtitle, and in the
-agent copy. The root's title names no board day, "Rising Repos: the daily
-board of rising GitHub repositories", so that the address links from outside
-point at keeps one title; a board day's page keeps its day in its title, and
-every page but the not-found page names GitHub repositories in its own (#314).
+agent copy. The root keeps one title from day to day, "Rising Repos: daily
+rankings of GitHub repositories". Its description asks which repositories
+are gaining stars faster than usual and names the newest board day (#684).
+A board day's page keeps its day in its title, and every page but the
+not-found page names GitHub repositories in its own (#314).
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
