@@ -297,6 +297,22 @@ class TheActivityCalendar(BuildTest):
         page.mouse.move(x + 1, y)
         expect(line).to_have_text(SAID[3])
 
+    def test_a_mouse_moving_within_the_day_it_rests_on_leaves_the_keyboard_on_the_day_it_moved_to(self):
+        """#675, from the review of #676: a day takes the keyboard when the mouse comes onto it, and a mouse that
+        twitches within the day it rests on, while the reader moves on from it with the arrow keys, comes onto no
+        other day. Chosen on `pointermove` against the day the line gave, that twitch took the keyboard back."""
+        page, figure, _ = self.opened(BUSY, said=SAID, still=True)
+        line = figure.get_by_role("status")
+        cells = figure.locator(".act-days .act")
+        cells.nth(3).hover()
+        cells.nth(3).focus()
+        page.keyboard.press("ArrowRight")
+        expect(line).to_have_text(SAID[4])
+        day = cells.nth(3).bounding_box()
+        page.mouse.move(day["x"] + day["width"] / 2 + 1, day["y"] + day["height"] / 2)
+        on = "() => [...document.querySelectorAll('.act-days .act')].indexOf(document.activeElement)"
+        self.assertEqual((page.evaluate(on), line.text_content()), (4, SAID[4]))
+
     def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
         """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a
         week up or down, and the day the keyboard is on is drawn with its ring (P14). A day pointed at while the
