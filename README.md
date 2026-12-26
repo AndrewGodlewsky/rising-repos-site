@@ -898,8 +898,12 @@ and under the rest on a phone:
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
 - **Board history** pairs the best rank with the number of appearances in
-  the window. The move since the board day before and the first board that
-  listed the repository follow underneath.
+  the window. The best rank is the best on any board, and under it stands
+  the first board day that gave it, as "on 20 Aug 2026", at 12 px in
+  `--text-3`. They are the rank and the day the README card gives, so an
+  earlier board day's page also shows a best reached on a later board, and
+  the day says when it came (#576). The move since the board day before and
+  the first board that listed the repository follow underneath.
 - **Growth** gives the multiple, the pace for size and forks gained under
   formula 3, the star band and the gains over 7 and 30 days where the board
   supplies them. A gain the board gives no count for reads "Not known". For
@@ -1048,9 +1052,10 @@ its biggest counted day, since one of those days could have been bigger.
 
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
-board up to this one, and that every board day is in History, with a link to
-it (#221): "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best
-rank on any board: 1. Every board day is in History." They are counted by the
+board, the number its Best board rank gives (#576), and that every board day
+is in History, with a link to it (#221): "And 14 boards before 28 Oct, the
+first on 7 Aug 2026. Its best rank on any board: 1. Every board day is in
+History." They are counted by the
 repository's GitHub id from the same walk of the older boards as the agent
 copy's earlier boards, so the two agree. Each part says what it is in a
 caption, for a screen reader. The build words every figure and word of it in

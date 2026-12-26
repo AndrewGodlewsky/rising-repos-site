@@ -126,6 +126,25 @@ STARTS = """(row) => {
 on, and the line of earlier boards start on the left."""
 
 
+BEST = """(row) => {
+  const edges = (thing) => {
+    const box = thing.getBoundingClientRect();
+    return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  };
+  const words = (part) => {
+    const range = document.createRange();
+    range.selectNodeContents(part);
+    return edges(range);
+  };
+  const best = row.querySelector(".best-rank");
+  const half = best.parentElement;
+  return { rank: words(best.firstChild), day: words(best.lastChild), half: edges(half),
+           beside: edges(half.nextElementSibling) };
+}"""
+"""Run on a board's row once it is opened: where its best board rank and the words of its day are, the half of the
+column that holds them, and the half beside it."""
+
+
 class TheBoardsItWasOn(BuildTest):
     def earlier(self, **fields) -> None:
         """Make the example's older board, empty in the example, a board that lists the newest board's rows, the
@@ -243,6 +262,23 @@ class TheBoardsItWasOn(BuildTest):
         with served(self.out) as site, chrome() as browser:
             row = self.opened(browser, site, DESKTOP)
             self.assertEqual(row.locator(".op table caption").text_content(), "The boards it was on, of the last 2")
+
+    def test_the_day_of_the_best_board_rank_stands_whole_under_it(self):
+        """#576: the day the repository first had its best rank is a line of its own under the number, whole inside its
+        half of the column at each width, and the count of boards stands beside the two."""
+        self.earlier()
+        self.history()
+        with served(self.out) as site, chrome() as browser:
+            for width in (NARROW, PHONE, DESKTOP):
+                with self.subTest(width=width):
+                    row = self.opened(browser, site, width)
+                    self.assertEqual(row.locator(".best-rank").inner_text().split("\n"), ["1", "on 8 Nov 2026"])
+                    seen = row.evaluate(BEST)
+                    self.assertGreaterEqual(seen["day"]["top"], seen["rank"]["bottom"] - 0.5)
+                    self.assertGreaterEqual(seen["day"]["left"], seen["half"]["left"] - 0.5)
+                    self.assertLessEqual(seen["day"]["right"], seen["half"]["right"] + 0.5)
+                    self.assertLess(seen["day"]["bottom"] - seen["day"]["top"], 20, "the day takes two lines")
+                    self.assertGreaterEqual(seen["beside"]["left"], seen["half"]["right"] - 0.5)
 
     def test_a_row_on_boards_before_the_window_shows_the_line_under_its_table_with_a_link_to_history(self):
         """#221: the line the file gives, and then "Every board day is in History.", where History links to the
