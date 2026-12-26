@@ -968,7 +968,12 @@ to `--shade-4`, as History's ramp key draws them, to More, in `--text-2` at
 colours its boxes keep their shades, as the days do. Under the key a line,
 in `--text` at 12 px in Rising Mono, as a candle's readout is, gives one
 day's counts in the words of `act_said`: the last day's at first, then those
-of the day a reader points at, taps, or reaches from the keyboard. The Tab
+of the day a reader points at, taps, or reaches from the keyboard. A day is
+pointed at when the pointer moves on it, so that a day the page brings under
+a pointer that has not moved, as it scrolls or the calendar opens, leaves
+the line as it was: Chrome tells the page of such a day as if it were
+pointed at, and a calendar opened after a click on a phone gave a day the
+reader never chose (#675). The Tab
 key stops on the days once, at that day, the arrow keys move a day back or
 on, or a week up or down, and the day the keyboard is on takes the focus
 ring, in forced colours the system's. A day pointed at while the keyboard

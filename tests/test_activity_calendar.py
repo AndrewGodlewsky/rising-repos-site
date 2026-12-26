@@ -267,6 +267,24 @@ class TheActivityCalendar(BuildTest):
         cells.nth(17).focus()
         expect(line).to_have_text(SAID[17])
 
+    def test_a_day_that_comes_under_a_pointer_that_has_not_moved_leaves_the_line_on_the_last_day(self):
+        """#675: the line took the day Chrome sent a `pointerover`, which it sends also when the page moves under a
+        mouse that has not moved, so that a calendar opened after a click on a phone could give a day the reader never
+        pointed at, as owner's test 61 found. Here the mouse rests on the calendar's button, above the days, and the
+        page is scrolled until a day lies under it: the line still gives the last day, and gives that day once the
+        mouse moves on it."""
+        page, figure, _ = self.opened(BUSY, said=SAID)
+        line = figure.get_by_role("status")
+        cell = figure.locator(".act-days .act").nth(3)
+        day, button = cell.bounding_box(), figure.locator(".act-toggle").bounding_box()
+        x, y = day["x"] + day["width"] / 2, button["y"] + button["height"] / 2
+        page.mouse.move(x, y)
+        page.evaluate("(by) => scrollBy({ top: by, behavior: 'instant' })", day["y"] + day["height"] / 2 - y)
+        page.wait_for_function("(cell) => cell.matches(':hover')", arg=cell.element_handle())
+        self.assertEqual(line.text_content(), SAID[29])
+        page.mouse.move(x + 1, y)
+        expect(line).to_have_text(SAID[3])
+
     def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
         """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a
         week up or down, and the day the keyboard is on is drawn with its ring (P14). A day pointed at while the

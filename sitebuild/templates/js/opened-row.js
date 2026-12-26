@@ -376,14 +376,17 @@
       line.textContent = said ? said[n] : "";
     }
     {# A day pointed at while the keyboard is on another takes the keyboard too, so that the ring and the line name
-       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). #}
+       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). A day is
+       pointed at when the pointer moves on it, and not on `pointerover`, which Chrome sends also when the page moves
+       under a mouse that has not moved, so that a calendar opened after a click gave a day the reader never pointed
+       at; a move within the day the line already gives leaves the line alone (#675). #}
     function pick(event) {
       var n = cells.indexOf(event.target.closest(".act"));
       if (n < 0) return;
       if (grid.contains(document.activeElement) && document.activeElement !== cells[n]) cells[n].focus();
-      else chooseDay(n);
+      else if (n !== chosen) chooseDay(n);
     }
-    grid.addEventListener("pointerover", pick);
+    grid.addEventListener("pointermove", pick);
     grid.addEventListener("focusin", pick);
     var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     grid.addEventListener("keydown", function (event) {
