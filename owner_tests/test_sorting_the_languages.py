@@ -1,4 +1,4 @@
-"""Languages, sorted by a column, and each of its languages shown or found by its name. Sentences 69 and 70 of the
+"""Languages, sorted by a column, and each of its languages shown or found by its name. Sentences 72 and 73 of the
 owner's tests."""
 
 import re
@@ -20,7 +20,7 @@ class SortingTheLanguages(Scenario):
         )
 
     def test_sorted_by_the_newest_board_the_languages_go_from_the_largest_count_to_the_smallest(self):
-        """Sentence 69. On Languages, pressing "Newest board" over the counts sorts the languages from the largest
+        """Sentence 72. On Languages, pressing "Newest board" over the counts sorts the languages from the largest
         count on the newest board to the smallest, and pressing it again from the smallest to the largest."""
         page = self.reader()
         self.visit(page, "/languages/")
@@ -38,7 +38,7 @@ class SortingTheLanguages(Scenario):
             self.assertEqual(counts, sorted(counts, reverse=largest_first))
 
     def test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name(self):
-        """Sentence 70. Languages shows ten languages, and "Show all", which gives their number, shows as many as it
+        """Sentence 73. Languages shows ten languages, and "Show all", which gives their number, shows as many as it
         says. The last of them, found by its name in the filter, shows among the languages whose names hold it, and
         no other shows."""
         if self.site.boards is not None:
