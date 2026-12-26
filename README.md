@@ -263,14 +263,14 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 25 December 2026, without
+  Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #675, the root
-  is 236,240 bytes, the heaviest board day 241,286 bytes, the heaviest
+  is 236,464 bytes, the heaviest board day 241,510 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,831 bytes, History 118,069,
   Baseline 176,877, Languages 85,487, Search 260,874, How it works 92,716,
   For agents 77,663, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 61,371 bytes,
+  (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
   and the largest `history.json`, the board of 24 December 2026's, 1,294,217.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -315,10 +315,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 25 December
-  2026, with #675, it came to 67,303 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,697 under the budget, and the real root
-  came to 69,775 bytes.
+  zlib that packed them, so a change measures it there (#120). On 26 December
+  2026, with #675, it came to 67,342 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,658 under the budget, and the real root
+  came to 69,812 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
