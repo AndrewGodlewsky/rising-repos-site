@@ -165,9 +165,11 @@ it, and is left out of a run against a live site.
 
 26. A page asks nothing of another site, and its browser refuses nothing.
     `test_a_page_asks_nothing_of_another_site_and_its_browser_refuses_nothing`
-    On the live site the host adds two scripts of its own to each page, and
-    the page's policy refuses both. That refusal is the promise kept, so the
-    test passes over those two there, and nothing else.
+    The host has added no script of its own to a live page since #146, so the
+    test passes over nothing there. The page's policy refuses nothing to a
+    script put in ahead of it. Sentence 27 counts one that stays in the page,
+    and this test finds what one asks for under `/cdn-cgi/`, the host's own
+    folder on the site's address (#193).
 27. A page runs one script, and no other.
     `test_a_page_runs_one_script_and_no_other`
 28. What a repository's owner wrote is shown as text, and is never a link.
