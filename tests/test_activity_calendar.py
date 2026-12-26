@@ -112,11 +112,20 @@ class TheActivityCalendar(BuildTest):
         """Every test reads the one build that `setUpClass` made."""
 
     def opened(
-        self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True, touch: bool = False
+        self,
+        act,
+        *,
+        said=None,
+        width: int = DESKTOP,
+        cards: bool = False,
+        expand: bool = True,
+        touch: bool = False,
+        still: bool = False,
     ):
         """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
-        card, on a screen that takes taps where `touch` is set; the page, the activity calendar's figure, and the file's
-        words."""
+        card, on a screen that takes taps where `touch` is set, and for a reader who asks for less motion where `still`
+        is, so that the row is brought into view in one step and the page has stopped once it is open; the page, the
+        activity calendar's figure, and the file's words."""
         words = {}
 
         def hand_over(route) -> None:
@@ -127,7 +136,9 @@ class TheActivityCalendar(BuildTest):
             words.update(history["activity"])
             route.fulfill(response=response, json=history)
 
-        page = self.browser.new_page(viewport={"width": width, "height": 900}, has_touch=touch)
+        page = self.browser.new_page(
+            viewport={"width": width, "height": 900}, has_touch=touch, reduced_motion="reduce" if still else None
+        )
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.out))
@@ -272,8 +283,9 @@ class TheActivityCalendar(BuildTest):
         mouse that has not moved, so that a calendar opened after a click on a phone could give a day the reader never
         pointed at, as owner's test 61 found. Here the mouse rests on the calendar's button, above the days, and the
         page is scrolled until a day lies under it: the line still gives the last day, and gives that day once the
-        mouse moves on it."""
-        page, figure, _ = self.opened(BUSY, said=SAID)
+        mouse moves on it. The page asks for less motion, so that the row is not still being scrolled into view
+        smoothly when the day is measured."""
+        page, figure, _ = self.opened(BUSY, said=SAID, still=True)
         line = figure.get_by_role("status")
         cell = figure.locator(".act-days .act").nth(3)
         day, button = cell.bounding_box(), figure.locator(".act-toggle").bounding_box()
