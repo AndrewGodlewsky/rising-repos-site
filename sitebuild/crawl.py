@@ -46,6 +46,10 @@ def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
     builder, How it works, and For agents carry none. Their text changes only with the site, so a made-up `lastmod`
     would tell a crawler nothing true (#170, #242, #333). A month's page carries its last board's publish time, after
     which it does not change (#320). `boards` and `months` are newest first, as the data's index lists them.
+
+    A board day whose board holds no row is left out, since its page asks not to be indexed (#679). The root and the
+    other pages that show the newest board keep its time even when it is empty, because their pages are indexed.
+    A board's continuation page is never listed, for the same reason.
     """
     newest = boards[0]["published_at"]
     entries = [
@@ -55,7 +59,7 @@ def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
         (address(LANGUAGES), newest),
     ]
     entries += [(address(page), None) for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS)]
-    entries += [(day_address(board["board_day"]), board["published_at"]) for board in boards]
+    entries += [(day_address(board["board_day"]), board["published_at"]) for board in boards if board["rows"]]
     entries += [(month_address(month.month), month.published_at) for month in months]
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
