@@ -503,6 +503,17 @@ class PreviewingATheme(ChooserTest):
         self.assertEqual(self.shown(page), {("dark", self.GROUNDS["dark"])})
         self.assertEqual(page.locator(".embed").bounding_box(), before)
 
+    def test_coming_back_to_the_page_shows_as_chosen_the_theme_its_cards_are_drawn_for(self):
+        """A browser that comes back restores a form's choices after the page has drawn its cards."""
+        page = self.open(f"/readme-card/?repo={NAME}")
+        page.get_by_label("Dark theme").check()
+        expect(page.locator("#choices")).to_have_attribute("data-theme", "dark")
+        page.goto(f"{self.site}/404.html")
+        page.go_back()
+        expect(page.locator("#card-status")).to_contain_text("Best rank #142")
+        chosen = page.locator("[name=theme]:checked").get_attribute("value")
+        self.assertEqual(self.shown(page), {(chosen, self.GROUNDS[chosen])})
+
     def test_with_scripts_off_the_page_gives_the_same_markdown_to_edit_by_hand(self):
         page = self.browser.new_page(java_script_enabled=False)
         self.addCleanup(page.close)
