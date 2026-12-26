@@ -177,7 +177,7 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
    repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone
    (#619). #}
-{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + (["a.search-name"] if template == "search.html" else []) %}
+{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + ([".numbers th .end"] if template == "baseline.html" else []) + (["a.search-name"] if template == "search.html" else []) %}
 {% if ends %}
 {% if template != "search.html" %}
 {{ ends|join(", ") }} { white-space: nowrap; }

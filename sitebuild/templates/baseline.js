@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     while (marks.length > groups.length) marks.pop().remove();
     groups.forEach(function (g, n) {
       var mark = marks[n];
-      var text = g.map(function (dot) { return rows[dot.i].children[0].textContent; }).join(", ");
+      var text = g.map(function (dot) { return rows[dot.i].children[0].textContent.slice(1); }).join(", ");
       var words = text.split(" "), w, h, across = g.slice().sort(function (a, b) { return b.x - a.x; });
       mark.textContent = text;
       mark.style.transform = "none";
@@ -185,7 +185,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var row = rows[i];
     row.scrollIntoView({ block: "center" });
     row.classList.add("flash");
-    row.querySelector("a").focus({ preventScroll: true });
+    row.querySelector("th a").focus({ preventScroll: true });
     setTimeout(function () { row.classList.remove("flash"); }, 1600);
   }
 
