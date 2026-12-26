@@ -352,7 +352,8 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   {# Pick locally before changing the form. An empty window leaves even an unsent search alone, and only
-     a second, explicit choice widens the window (#605). #}
+     a second, explicit choice widens the window. On a phone the first search adds the filters above the map,
+     so bring what the choice found into view (#605). #}
   function surpriseMe(windowSize) {
     var pairs = JSON.parse(surprise.dataset.pairs);
     var candidates = pairs[windowSize];
@@ -360,6 +361,7 @@ document.addEventListener("DOMContentLoaded", function () {
       anyDay.hidden = !pairs[""].length;
       noPair.textContent = anyDay.hidden
         ? "No pair on any board day. Try a search instead." : "No pair in this board window.";
+      noPair.parentElement.scrollIntoView({ block: "nearest" });
       return;
     }
     indexTopics();
@@ -373,6 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
     since.value = windowSize;
     order.selectedIndex = 0;
     run(1, true, undefined, pair.map(function (id) { return paths.get(id); }));
+    chosen.parentElement.scrollIntoView({ block: "nearest" });
   }
 
   function clearSurpriseNote() {

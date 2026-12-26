@@ -122,7 +122,8 @@ class SurpriseOnSearch(BuildTest):
         page.set_default_timeout(10_000)
         page.route("**/api/discover*", answer)
         page.goto(f"{site}/search/{query}")
-        expect(page.locator(".search-name")).to_have_text("example/start")
+        if query:
+            expect(page.locator(".search-name")).to_have_text("example/start")
         self.asked.clear()
         self.surprise = page.get_by_role("button", name="Surprise me", exact=True)
         self.assertTrue(self.surprise.is_visible())
@@ -151,6 +152,15 @@ class SurpriseOnSearch(BuildTest):
         expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
         expect(page.locator("#trail-chosen")).to_have_text("Each match has both topics. " + " · ".join(paths))
         self.assertEqual(self.asked[-1], self.asked[0])
+
+    def test_on_a_phone_the_first_surprise_brings_its_topics_or_the_reason_for_none_into_view(self):
+        # The first search adds the filters above the map, and the button may sit at the foot of the screen (#605).
+        for window, shown in (("", "Each match has both topics."), ("7", "No pair in this board window.")):
+            with self.subTest(window=window):
+                page = self.open(self.site, "")
+                page.locator("#archive-since").select_option(window)
+                self.surprise.press("Enter")
+                expect(page.get_by_text(shown)).to_be_in_viewport(ratio=1)
 
     def test_a_window_without_a_pair_offers_any_board_day_without_seeking_a_match_until_asked(self):
         page = self.open(self.site, "?q=git&since=7")
