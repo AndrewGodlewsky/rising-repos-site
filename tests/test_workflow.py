@@ -8,6 +8,7 @@ credential. Each test below names one thing the workflow has to guarantee.
 import http.server
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -419,7 +420,8 @@ class TheIndexNowPing(unittest.TestCase):
         self.assertLess(steps.index("Refuse code that would run on Cloudflare"), steps.index(KEY_FILE))
         self.assertLess(steps.index(KEY_FILE), steps.index("Upload to Cloudflare Pages"))
 
-    def test_after_an_upload_to_production_it_tells_indexnow_of_the_four_pages_a_new_board_day_changes(self):
+    def test_after_an_upload_to_production_it_tells_indexnow_of_the_five_pages_a_new_board_day_changes(self):
+        """#365: Languages shows the newest board, as the sitemap's lastmod for it says (#310)."""
         self.newest("2026-11-28")
         done = self.run_step(PING)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -433,7 +435,13 @@ class TheIndexNowPing(unittest.TestCase):
                         "host": "risingrepos.com",
                         "key": self.key,
                         "keyLocation": f"{site}/{self.key}.txt",
-                        "urlList": [f"{site}/", f"{site}/days/", f"{site}/baseline/", f"{site}/days/2026-11-28/"],
+                        "urlList": [
+                            f"{site}/",
+                            f"{site}/days/",
+                            f"{site}/baseline/",
+                            f"{site}/languages/",
+                            f"{site}/days/2026-11-28/",
+                        ],
                     },
                 )
             ],
@@ -442,6 +450,49 @@ class TheIndexNowPing(unittest.TestCase):
         self.assertEqual(ping["if"], "steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'")
         steps = [step.get("name") for step in self.deploy["steps"]]
         self.assertLess(steps.index("Upload to Cloudflare Pages"), steps.index(PING))
+
+    def uploaded(self, days: list[str], months: list[str]) -> None:
+        """The artifact's board day and month folders, by their names."""
+        for name in days:
+            (self.root / "site" / "days" / name).mkdir(parents=True)
+        for name in months:
+            (self.root / "site" / "months" / name).mkdir(parents=True)
+
+    def sent(self) -> list[str]:
+        """The addresses of the one ping received, by their paths."""
+        self.assertEqual(len(self.received), 1, self.received)
+        return [url.removeprefix("https://risingrepos.com") for url in self.received[0][1]["urlList"]]
+
+    def test_a_months_page_is_sent_on_the_first_board_day_on_or_after_its_last_day_and_not_after(self):
+        """#365: a month's page is written on that board day and does not change after (#320)."""
+        cases = [
+            ("the month's last day", ["2026-11-29", "2026-11-30"], "2026-11-30", True),
+            (
+                "the first board day after a month whose last day had none",
+                ["2026-11-29", "2026-12-01"],
+                "2026-12-01",
+                True,
+            ),
+            ("a later board day", ["2026-11-30", "2026-12-01"], "2026-12-01", False),
+        ]
+        for case, days, newest, expected in cases:
+            with self.subTest(case):
+                self.received.clear()
+                for folder in ("days", "months"):
+                    shutil.rmtree(self.root / "site" / folder, ignore_errors=True)
+                self.uploaded(days, ["2026-10", "2026-11"])
+                self.newest(newest)
+                done = self.run_step(PING)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertEqual("/months/2026-11/" in self.sent(), expected, self.sent())
+                self.assertNotIn("/months/2026-10/", self.sent())
+
+    def test_no_months_page_is_sent_while_no_month_is_over(self):
+        self.uploaded(["2026-11-28"], [])
+        self.newest("2026-11-28")
+        done = self.run_step(PING)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertFalse(any(path.startswith("/months/") for path in self.sent()))
 
     def test_a_ping_that_indexnow_refuses_or_that_cannot_be_sent_is_a_warning_and_never_fails_the_deploy(self):
         self.newest("2026-11-28")
