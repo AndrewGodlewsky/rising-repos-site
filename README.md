@@ -1280,14 +1280,13 @@ its best rank linked to the board day it first had it, and its stars. The
 language and the description sit under the name, not in columns of their own, so
 that on a phone the name keeps the width of three short columns; a column of
 language beside the figures ran into the stars at every width. The headings of
-the
-figures do not wrap. No row carries a place number, since the order is a sort
-and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
+the figures do not wrap. No row carries a place number, since the order is a
+sort and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
 GitHub", with the board's mark after it, as a board's names do. A best rank
 names the repository in `?open=` as that board day lists it, since one renamed
-later in the month is listed there by its earlier name, so that the board
-opens its row and brings it into view, as it does for a search result's board
-day (#376). The new ones are those on none of the site's boards before the
+later in the month is listed there by its earlier name, so that the board opens
+its row and brings it into view, as it does for a search result's board day
+(#376). The new ones are those on none of the site's boards before the
 month, each followed by its GitHub id, and are headed with the count the
 opening gives, as "New in November: the 2,403 that reached a board for the
 first time, highest first" (#636). They go by the best rank, then the most
