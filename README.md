@@ -269,19 +269,19 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #675, the root
-  is 236,464 bytes, the heaviest board day 241,510 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,831 bytes, History 118,069,
-  Baseline 176,877, Languages 85,487, Search 260,874, How it works 92,716,
-  For agents 77,663, the README card builder 77,831, the heaviest month's
+  is 236,968 bytes, the heaviest board day 241,510 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
+  Baseline 183,069, Languages 85,562, Search 261,906, How it works 93,672,
+  For agents 77,780, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
   (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
-  and the largest `history.json`, the board of 24 December 2026's, 1,294,217.
+  and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,334 bytes, 53,666
+  350. The heaviest page is the continuation page, at 496,381 bytes, 53,619
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #675, it came to 67,342 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,658 under the budget, and the real root
-  came to 69,812 bytes.
+  2026, with #675, it came to 67,334 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,666 under the budget, and the real root
+  came to 69,317 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
