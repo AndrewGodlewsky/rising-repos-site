@@ -354,6 +354,12 @@ def allowed_for(lead: int) -> list[str]:
     return ship.allowed(said)
 
 
+def asked_before(said: list[dict], question: str) -> bool:
+    """Whether any run has put this question to the owner on the issue, however its lines were broken."""
+    words = f"Question: {' '.join(question.split())}"
+    return any(words in " ".join(one["body"].split()) for one in issue.of_loop_kind(said, "question"))
+
+
 def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
     """Post each verdict on its issue, link each group under its lead, ask the owner, and close what needs no
     change, and give a line for each thing done. The closes come here and not after the pull request, since they
@@ -393,11 +399,18 @@ def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
                 text = f"{rules.LEAD}: #{verdict['lead']}\n\n{verdict['why_grouped'].strip()}"
                 done.append(comment_on(number, "grouped", run, text))
         # The question is asked once, and asked again only by being left open: a run posts no new one while the
-        # issue waits for the owner (the review of the first pull request, 28 November 2026).
-        if given == "ask the owner" and not waiting and not has(said, "question", run):
-            shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
-            text = f"Question: {verdict['question'].strip()}\nChoice: {verdict['choice'].strip()}"
-            done.append(comment_on(number, "question", run, text))
+        # issue waits for the owner (the review of the first pull request, 28 November 2026). The label is read as
+        # it is now, since the gathered file is from before a record that put it on, and the questions on the issue
+        # are read under every run's name, so that no saved verdicts ask twice (#303).
+        if given == "ask the owner" and not has(said, "question", run):
+            if rules.NEEDS_OWNER in issue.labels(issue.read(number)):
+                done.append(f"#{number}: waits for the owner already, so nothing new was asked")
+            elif asked_before(said, verdict["question"]):
+                done.append(f"#{number}: this question was asked before, so it was not asked again")
+            else:
+                shell.gh("issue", "edit", str(number), "--add-label", rules.NEEDS_OWNER)
+                text = f"Question: {verdict['question'].strip()}\nChoice: {verdict['choice'].strip()}"
+                done.append(comment_on(number, "question", run, text))
         # An answer that let the loop decide ends the wait, so that a later run may ask the issue a question of its
         # own. The label is read again first, since a record taken up again has taken it off already.
         if given != "ask the owner" and waiting and rules.NEEDS_OWNER in issue.labels(issue.read(number)):

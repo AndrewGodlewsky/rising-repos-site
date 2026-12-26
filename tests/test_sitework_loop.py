@@ -599,7 +599,11 @@ def recording(said=None, states=None) -> dict:
         given[comments_of(number)] = (said or {}).get(number, [])
         given[f"gh api repos/{{owner}}/{{repo}}/issues/{number} --jq .id"] = f"990{number}"
         given[f"gh api repos/{{owner}}/{{repo}}/issues/{number}/sub_issues"] = []
-        given[f"gh issue view {number}"] = {"number": number, "state": (states or {}).get(number, "OPEN")}
+        given[f"gh issue view {number}"] = {
+            "number": number,
+            "state": (states or {}).get(number, "OPEN"),
+            "labels": [],
+        }
     return given
 
 
@@ -670,11 +674,23 @@ class TheRecord(unittest.TestCase):
 
     def test_a_question_is_not_asked_again_while_the_issue_waits_for_the_owner(self):
         # A later run gives an unanswered question the same verdict, and posts nothing new on it (the review of the
-        # first pull request, 28 November 2026).
-        waiting = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 233 else one for one in GATHERED["open"]]
-        with mock.patch.dict(GATHERED, {"open": waiting}):
-            _, _, stand_in = record(recording())
+        # first pull request, 28 November 2026). The label is on the issue and not in the gathered file, as when the
+        # record that put it on is run again from the same file (#303).
+        given = recording()
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        _, _, stand_in = record(given)
         self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+
+    def test_verdicts_recorded_again_under_another_run_s_name_ask_no_question_twice(self):
+        # The run of 28 November 2026 was given a new name after its first record, and asked #64's question twice
+        # (#303). The owner may have taken the label off by then, with an answer.
+        asked = "Question: May the deploy wait\nfor the upload?\nChoice: Yes, with a retry."
+        _, _, stand_in = record(recording(said={233: [comment(loop.body("question", "loop/2026-11-27", asked))]}))
+        self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+        self.assertNotIn("gh issue edit 233", " ".join(stand_in.ran))
+        other = "Question: May the deploy be left out?\nChoice: No."
+        _, _, stand_in = record(recording(said={233: [comment(loop.body("question", "loop/2026-11-27", other))]}))
+        self.assertEqual(len([body for body in posted(stand_in, 233) if "question" in body.splitlines()[0]]), 1)
 
     def test_an_answered_question_takes_needs_owner_off_the_issue(self):
         # The owner's answer let the loop decide, so the issue waits on them no longer, and a later run may ask it

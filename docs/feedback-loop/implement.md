@@ -59,11 +59,15 @@ of a long file. A command says what it takes and what it prints with
    `sitework loop land` reads the first number of that line as the group's
    lead, and merges only when that lead's review passed.
 4. `sitework check --loop <lead>`. It reads the change from what is
-   committed, and runs the lint, the format, white space, the guard as the
-   loop's landing reads it, the tests of the files you changed, and that
-   each new test fails on the commit before. Mend the code, fold the mend
-   into the one commit with `git commit --amend --no-edit`, and check again,
-   until it passes. Leave the check as it is, and the push to the run.
+   committed, and names each step as it runs it: the lint, the format, white
+   space, the prose, the guarded paths as the loop's landing reads them, the
+   branch as `sitework loop place` reads it, the agents' tests the change
+   touches, and those of the files it edits, the owner's tests the change
+   touches, and the new tests, each of which has to fail on the commit
+   before or have its row and its line (step 1). Mend the code, fold the
+   mend into the one commit with `git commit --amend --no-edit`, and check
+   again, until it passes. Leave the check as it is, and the push to the
+   run.
 5. Report the commit, what changed for each member, each test you added and
    what taking its condition away showed, and anything the plan had wrong.
 
