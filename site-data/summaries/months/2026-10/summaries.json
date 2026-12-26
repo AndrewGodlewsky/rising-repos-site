@@ -40921,16 +40921,39 @@
     {
       "github_id": 1164343347,
       "board_day": "2026-10-26",
-      "headline": "Python syscall stub generator for Windows AV/EDR evasion",
-      "what_it_is": "SysWhispers4 is a Python-based syscall stub generator for Windows. It produces C and assembly code that invokes NT kernel functions directly, bypassing user-mode hooks placed by AV/EDR products on ntdll.dll. It helps developers and security researchers build Windows programs that call NT functions without going through hooked library functions. It requires Python 3.10 or later and targets Windows from NT 3.1 through Windows 11 24H2 on x64, x86, WoW64, and ARM64.",
-      "how": "The generator takes selected NT functions, target architecture, and chosen resolution and invocation methods, then emits C and assembly stubs for them. At runtime, the generated code resolves syscall numbers using a static table or dynamic methods that parse ntdll, sort its exports, or read a clean copy from disk. It then invokes the kernel directly or via a gadget inside ntdll, with optional obfuscation and evasion helpers.",
+      "headline": "Python generator for direct Windows syscalls bypassing AV EDR hooks",
+      "what_it_is": "SysWhispers4 is a Python command-line generator that creates C and assembly syscall stubs for Windows. It helps developers call NT kernel functions directly instead of through ntdll.dll. This bypasses user-mode hooks placed by antivirus and EDR products. It requires Python 3.10 or later and targets Windows systems.",
+      "how": "It selects requested NT functions and resolves their syscall numbers using methods such as reading a clean ntdll copy, sorting exports by address, or scanning neighbouring stubs when hooks are present. It then generates stubs that invoke the kernel directly or jump through a gadget inside ntdll. Optional obfuscation, encryption and stack spoofing reduce detection signals in the generated code.",
       "groups": [
-        "pentesting/exploit-dev",
         "pentesting/edr-evasion"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T05:05:33Z",
-      "readme_language": null
+      "summarised_at": "2026-12-25T23:48:17Z",
+      "readme_language": "English",
+      "kind": "cli",
+      "platforms": [
+        "windows"
+      ],
+      "alternatives_to": [],
+      "search_phrases": [
+        "generate direct Windows syscall stubs",
+        "bypass EDR ntdll hooks",
+        "resolve NT syscall numbers dynamically",
+        "create C assembly syscall code"
+      ],
+      "ai_clients": [],
+      "llm_providers": [],
+      "integrates_with": [],
+      "built_on": [],
+      "requirements": [],
+      "modalities": {
+        "inputs": [],
+        "outputs": []
+      },
+      "audience": [
+        "developers",
+        "researchers"
+      ]
     },
     {
       "github_id": 1164372019,
