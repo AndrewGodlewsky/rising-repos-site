@@ -51,8 +51,8 @@ pages, the list, the Baseline page, which shows the newest board's chart, and La
 board's counts (#310)."""
 
 PARTS = {
-    BOARD: ("theme.js", "old-board.js", "filters.js"),
-    board_day_page(NEWEST): ("theme.js", "old-board.js", "filters.js"),
+    BOARD: ("theme.js", "old-board.js", "sections.js", "filters.js"),
+    board_day_page(NEWEST): ("theme.js", "old-board.js", "sections.js", "filters.js"),
     board_day_page(OLDER): ("theme.js", "old-board.js"),
     DAYS: ("theme.js", "old-board.js"),
     BASELINE: ("theme.js", "old-board.js", "baseline.js"),
@@ -64,7 +64,7 @@ PARTS = {
     NOT_FOUND: ("theme.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
-where the page carries it; a board's filters where the board has rows, which the example's earlier board has not; and
+where the page carries it; the position of a section where there is one; a board's filters where it has rows; and
 the Baseline page's readout; How it works's examples (#214); and the not-found page's message for a board day's
 address that holds no page (#411)."""
 
@@ -218,9 +218,10 @@ def may_fetch(parts: tuple[str, ...]) -> bool:
 
 def assert_policy_is_otherwise_as_it_was(test: unittest.TestCase, page: Page, *, fetches: bool) -> None:
     """The page's policy is `POLICY` but for the directive that lets its script run and, only where `fetches` says
-    the page may fetch from the site's own address, the one that lets it."""
+    the page may fetch from the site's own address, the one that lets it. Any other page has no `connect-src` at all,
+    whatever address one would name (#193)."""
     policy = page.policy()
-    test.assertEqual(" connect-src 'self';" in policy, fetches)
+    test.assertEqual(page.directives().get("connect-src"), ["'self'"] if fetches else None)
     test.assertEqual(re.sub(r" (script|connect)-src [^;]*;", "", policy), POLICY)
     test.assertTrue(policy.startswith("default-src 'none'; script-src 'sha256-"), policy)
 

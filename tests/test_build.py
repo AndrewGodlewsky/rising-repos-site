@@ -102,6 +102,8 @@ class TheBuild(BuildTest):
         its share image, the empty one too (#35)."""
         self.build_pages()
         written = sorted(path.relative_to(self.out).as_posix() for path in self.out.rglob("*") if path.is_file())
+        catalogue_manifest = read_json(self.out / "catalogue" / "index.json")
+        catalogue_files = ["catalogue/index.json", *(path.lstrip("/") for path in catalogue_manifest["parts"])]
         self.assertEqual(
             written,
             sorted(
@@ -132,7 +134,7 @@ class TheBuild(BuildTest):
                     "latest.md",
                     "latest.json",
                     "repos.tsv",
-                    "catalogue.tsv",
+                    *catalogue_files,
                     "llms.txt",
                     *[summary_bucket_path(bucket) for bucket in summary_buckets(read_summaries(self.data))],
                 ]
@@ -565,10 +567,31 @@ class TheBuild(BuildTest):
                 self.assertIn(NOINDEX, head)
                 self.assertNotIn('name="robots"', body)
 
-    def test_pages_built_without_the_option_carry_no_robots_tag(self):
+    def test_pages_built_without_the_option_carry_no_robots_tag_but_an_empty_board_days(self):
+        empty = board_day_page(OLDER)
+        self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
         for path, page in self.build_pages().items():
-            with self.subTest(path):
-                self.assertNotIn('name="robots"', page.html)
+            if path != empty:
+                with self.subTest(path):
+                    self.assertNotIn('name="robots"', page.html)
+
+    def test_a_board_days_page_whose_board_holds_no_row_asks_search_engines_not_to_index_it(self):
+        """#679: the example's older board holds no row. Its page stays, as the record of that day."""
+        self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
+        pages = self.build_pages()
+        head = pages[board_day_page(OLDER)].html.split("</head>")[0]
+        self.assertEqual(head.count('name="robots"'), 1)
+        self.assertIn(NOINDEX, head)
+        self.assertNotIn('name="robots"', pages[board_day_page(NEWEST)].html)
+        self.assertNotIn('name="robots"', pages["index.html"].html)
+
+    def test_the_root_stays_indexable_when_the_newest_board_holds_no_row(self):
+        """#679: the root is the address links from outside point at, so an empty newest board leaves it indexed."""
+        newest = read_json(self.board_file(NEWEST))
+        self.write_board({**newest, "rows": []})
+        pages = self.build_pages()
+        self.assertIn(NOINDEX, pages[board_day_page(NEWEST)].html)
+        self.assertNotIn('name="robots"', pages["index.html"].html)
 
     def test_a_folder_that_already_holds_files_is_refused_and_left_as_it_was(self):
         self.out.mkdir()
@@ -1085,6 +1108,59 @@ class TheGrowthColumn(BuildTest):
         self.assertIn('make("dd", fact[2], fact[1])', script)
         self.assertIn('make("td", "num gain " + e[4], e[3])', script)
         self.assertIn('parseFloat(grew.textContent.replace(/[+,]/g, "").replace("\N{MINUS SIGN}", "-"))', script)
+
+    def opened_gains(self, changes: dict[str, dict]) -> dict[str, list[list[str]]]:
+        """Give the newest board's rows named in `changes` the fields there, build, and read each of those rows'
+        facts of its gains over 7 and 30 days from the history file, by the row's name."""
+        board = read_json(self.board_file())
+        rows = [{**row, **changes.get(row["full_name"], {})} for row in board["rows"]]
+        self.write_board({**board, "rows": rows})
+        self.build_pages()
+        history = read_json(self.out / history_file(NEWEST))
+        return {
+            row["full_name"]: [fact for fact in entry["facts"] if fact[0].startswith("Gained in")]
+            for row, entry in zip(rows, history["rows"], strict=True)
+            if row["full_name"] in changes
+        }
+
+    def test_with_no_7_day_gain_a_repository_created_after_the_day_7_days_before_gives_its_stars_since_created(self):
+        """#672: a repository created on a later UTC day than the one 7 days before its board day had no stars on that
+        day, so every star it has came inside the 7 days, and its opened row says so, in place of "Not known". The
+        words name the shorter span, so that they claim no gain over the full 7 days."""
+        gains = self.opened_gains(
+            {"octocat/Spoon-Knife": {"created_at": "2026-11-03T00:00:00Z", "stars": 13250, "gained_7_days": None}}
+        )
+        self.assertEqual(gains["octocat/Spoon-Knife"][0], ["Gained in 7 days", "+13,250 since created"])
+
+    def test_with_no_30_day_gain_a_repository_created_after_the_day_30_days_before_gives_its_stars_since_created(self):
+        """#672: as for 7 days, a repository created on a later UTC day than the one 30 days before its board day
+        gives its stars as its gain since it was created, in place of "Not known"."""
+        gains = self.opened_gains(
+            {"octocat/Hello-World": {"created_at": "2026-10-11T23:59:59Z", "stars": 3021, "gained_30_days": None}}
+        )
+        self.assertEqual(gains["octocat/Hello-World"][1], ["Gained in 30 days", "+3,021 since created"])
+
+    def test_with_no_gain_a_repository_created_on_the_day_its_window_starts_from_still_gives_not_known(self):
+        """#672: the site is not told the hour at which the count of the day a window starts from was read, so a
+        repository created at any hour of that day may have had stars in it, and its gain stays "Not known"."""
+        gains = self.opened_gains(
+            {
+                "octocat/Spoon-Knife": {"created_at": "2026-11-02T23:59:59Z", "gained_7_days": None},
+                "octocat/Hello-World": {"created_at": "2026-10-10T00:00:00Z", "gained_30_days": None},
+            }
+        )
+        self.assertEqual(gains["octocat/Spoon-Knife"][0], ["Gained in 7 days", "Not known"])
+        self.assertEqual(gains["octocat/Hello-World"][1], ["Gained in 30 days", "Not known"])
+
+    def test_with_no_gain_a_repository_whose_creation_is_not_given_still_gives_not_known(self):
+        """#672 and STANDARDS.md P18: a snapshot that holds no creation tells nothing of when the stars came, so a
+        gain with no count stays "Not known"."""
+        gains = self.opened_gains(
+            {"octocat/Spoon-Knife": {"created_at": None, "gained_7_days": None, "gained_30_days": None}}
+        )
+        self.assertEqual(
+            gains["octocat/Spoon-Knife"], [["Gained in 7 days", "Not known"], ["Gained in 30 days", "Not known"]]
+        )
 
     def test_a_board_whose_file_gives_the_days_gains_shows_them_and_orders_by_them(self):
         rows = read_json(self.board_file())["rows"]

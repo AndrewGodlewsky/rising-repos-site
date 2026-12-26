@@ -298,14 +298,23 @@ class ArrivingByALink(BuildTest):
     def test_an_opened_rows_full_chooser_link_keeps_hide_rank_and_opens_with_the_cards_drawn(self):
         page = self.open(f"/?open={NAME}")
         box = page.locator(".readme-preview")
-        expect(box.locator("img")).to_be_visible()
+        card = box.locator("img")
+        expect(card).to_be_visible()
         link = box.get_by_role("link", name="Full chooser")
         expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        # Each change of the box hides the preview's card and asks for the new one, and the request reaches the
+        # route only some time after the click returns. The card is drawn again only from the answer to the newest
+        # request, which the route notes before it answers, so a drawn card means every request so far is noted.
+        # Clearing the notes before then let the preview's late request be counted with the chooser's (#628).
         box.get_by_label("Show rank").uncheck()
         expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&rank=hide")
+        expect(card).to_be_visible()
         box.get_by_label("Show rank").check()
         expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        expect(card).to_be_visible()
         box.get_by_label("Show rank").uncheck()
+        expect(card).to_be_visible()
+        self.assertEqual(page.asked[-1], f"/api/badge/{NAME}?style=summit&rank=hide")
         page.asked.clear()
         link.click()
         expect(page.get_by_label("GitHub repository")).to_have_value(NAME)

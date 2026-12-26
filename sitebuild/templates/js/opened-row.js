@@ -376,14 +376,25 @@
       line.textContent = said ? said[n] : "";
     }
     {# A day pointed at while the keyboard is on another takes the keyboard too, so that the ring and the line name
-       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). #}
+       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). A day is
+       pointed at when the pointer moves onto it, and not on `pointerover`, which Chrome sends also when the page moves
+       under a mouse that has not moved, so that a calendar opened after a click gave a day the reader never pointed
+       at. A move within the day the pointer last moved on comes onto no day, so it leaves the line and the keyboard
+       where they are; a press on a day, a tap among them, chooses it, as the tap's `pointerover` did (#675). #}
+    var under = -1;
     function pick(event) {
       var n = cells.indexOf(event.target.closest(".act"));
+      if (event.type === "pointermove") {
+        if (n === under) return;
+        under = n;
+      }
       if (n < 0) return;
       if (grid.contains(document.activeElement) && document.activeElement !== cells[n]) cells[n].focus();
       else chooseDay(n);
     }
-    grid.addEventListener("pointerover", pick);
+    grid.addEventListener("pointermove", pick);
+    grid.addEventListener("pointerdown", pick);
+    grid.addEventListener("pointerleave", function () { under = -1; });
     grid.addEventListener("focusin", pick);
     var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     grid.addEventListener("keydown", function (event) {
@@ -435,51 +446,6 @@
 {% include "js/card-tools.js" %}
 {% include "js/row-card.js" %}
 
-  {# The row's own link, to copy or to share, at the head of what it opens on (#491). It is the board day's own
-     address, which keeps its board for good, also for a row opened on the root, whose address names a row only until
-     the next board day is out (#490, B6). It is made from the folder the build wrote in data-history and the row's
-     own name, held to owner/name, and never from the address bar (P5, P22). The README card keeps its own copy
-     controls apart, as the owner asked on the issue. A copy says so on its button, at the width the button had, and
-     to a screen reader; one the browser refuses selects the address under the buttons and says to copy it. "Share…"
-     is drawn only where the browser has a share sheet. #}
-  function rowLink(name) {
-    var address = table.dataset.site + boardAddress + "?open=" + name;
-    var group = role(make("div", "row-link"), "group");
-    group.setAttribute("aria-label", "Link to this row");
-    var actions = group.appendChild(make("div", "row-link-actions"));
-    var copy = actions.appendChild(make("button", "", "Copy link to this row"));
-    copy.type = "button";
-    if (typeof navigator.share === "function") {
-      var share = actions.appendChild(make("button", "", "Share…"));
-      share.type = "button";
-      share.addEventListener("click", function () {
-        navigator.share({ title: name, url: address }).catch(function () {});
-      });
-    }
-    var shown = group.appendChild(make("span", "row-link-address", address));
-    var status = group.appendChild(role(make("span", "row-link-status sr"), "status"));
-    status.setAttribute("aria-live", "polite");
-    var back = 0;
-    copy.addEventListener("click", function () {
-      clearTimeout(back);
-      status.textContent = "";
-      new Promise(function (done) { done(navigator.clipboard.writeText(address)); }).then(function () {
-        copy.style.minWidth = copy.getBoundingClientRect().width + "px";
-        copy.textContent = status.textContent = "Copied";
-        status.className = "row-link-status sr";
-        back = setTimeout(function () {
-          copy.textContent = "Copy link to this row";
-          copy.style.minWidth = status.textContent = "";
-        }, 2000);
-      }, function () {
-        status.textContent = "Copy the selected link.";
-        status.className = "row-link-status";
-        getSelection().selectAllChildren(shown);
-      });
-    });
-    return group;
-  }
-
   function draw(row, data, opened, summary) {
     var entry = data.rows[row.index];
     var days = data.days, dates = data.dates;
@@ -500,7 +466,6 @@
     var left = make("div", "lt"), side = make("div", "side");
     opened.appendChild(left);
     opened.appendChild(side);
-    if (NAME.test(row.name)) left.appendChild(rowLink(row.name));
     if (summary) left.appendChild(brief(summary));
     if (entry.stars) left.appendChild(candles(entry.stars, data.spans, entry.month, entry.best));
     if (summary) left.appendChild(how(summary));

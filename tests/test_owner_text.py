@@ -7,17 +7,14 @@ import shutil
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-from helpers import BuildTest, Element, Page, read_json, shipped, write_json
+from helpers import GITHUB, BuildTest, Element, Page, links_off_the_site, read_json, shipped, write_json
 
 from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_page, licence_label
 from sitebuild.contract import summaries
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
-SCRIPT_PARTS = ("theme.js", "old-board.js", "filters.js")
-"""The parts of the root's one script, the site's own, as site.js includes them on a board with rows."""
-
-GITHUB = "https://github.com/"
-"""Where a row's name leads, with the name after it: the one address off the site that a page links to."""
+SCRIPT_PARTS = ("theme.js", "old-board.js", "sections.js", "filters.js")
+"""The parts of the root's one script, as site.js includes them on the example's board with sections and rows."""
 
 FILTERED = "/?lang="
 """Where a language on Languages leads, the newest board filtered to it, with the language after it, percent-encoded,
@@ -113,16 +110,11 @@ class OwnerWrittenText(BuildTest):
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):
-        """The repositories of the two sections beside the board come first, since the sections stand above the board
-        (#619)."""
-        board = read_json(self.board_file())
-        expected = [
-            (f"https://github.com/{item['full_name']}", item["full_name"])
-            for item in board["climbing"] + board["launches"]
-        ]
-        expected.extend((f"https://github.com/{row['full_name']}", row["full_name"]) for row in self.rows)
+        """The page links off the site to each repository it names, and to nothing else, in the order
+        `links_off_the_site` gives (#645)."""
         self.assertEqual(
-            [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))], expected
+            [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))],
+            links_off_the_site(read_json(self.board_file())),
         )
         # A row's own description, which holds a javascript: address as text, stands in its line's data-d for the
         # search to read, as text and never as an address, where its summary's headline took its place (#487).
@@ -329,8 +321,8 @@ class HostileText(BuildTest):
         """The two sections beside a board (#619) show an item's name, its language, and its description, which its
         owner wrote as a row's. On the board, at the root and on its board day's page, each section lists an item for
         each text: its one link leads to GitHub and nowhere else, with the name as its text, and the line under it
-        holds the language and the description as text and no element. The line of names a closed section shows
-        holds them as text and no element too. The copy's schema lets any name through, as for the rows above."""
+        holds the language and the description as text and no element. The day bar gives only the section names
+        and counts. The copy's schema lets any name through, as for the rows above."""
         schema = read_json(self.daily_schema)
         for kind in ("climbing", "launches"):
             del schema["properties"][kind]["items"]["properties"]["full_name"]["pattern"]
@@ -356,12 +348,11 @@ class HostileText(BuildTest):
             (beside,) = [element for element in pages[path].all("div") if "beside" in element.classes()]
             lists = beside.all("ol")
             self.assertEqual(len(lists), 2)
-            for kind, listed in zip(("climbing", "launches"), lists, strict=True):
-                # The closed section's line of names, the part of each name after its owner, in the file's order.
-                (names,) = [line for line in listed.parent.all("span") if "peek" in line.classes()]
-                with self.subTest(path, kind=kind, line="names"):
-                    self.assertEqual(names.all(), [])
-                    self.assertEqual(exact_text(names), ", ".join(HOSTILE.values()))
+            (buttons,) = [element for element in pages[path].all("div") if "section-links" in element.classes()]
+            for kind, listed, button in zip(("climbing", "launches"), lists, buttons.all("button"), strict=True):
+                title = "Climbing steadily" if kind == "climbing" else "Just launched"
+                self.assertEqual(button.text(), f"{title} {len(HOSTILE)} listed")
+                self.assertEqual([element.tag for element in button.all()], ["span", "span"])
                 for (tries, text), item in zip(HOSTILE.items(), listed.all("li"), strict=True):
                     with self.subTest(path, kind=kind, tries=tries):
                         name = f"{OWNER}/{text}"

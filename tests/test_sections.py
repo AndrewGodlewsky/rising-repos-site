@@ -20,21 +20,14 @@ def only(element, tag: str, kind: str | None = None):
 
 class TheSections(BuildTest):
     def sections(self, page) -> dict[str, dict]:
-        """Each section a board day's page shows beside its board, by the name its heading gives it: its summary as
-        a screen reader hears it, whether it opens closed, what its summary shows, the sentence on why a repository
-        is there, and each of its repositories as its link and all its text, in order."""
+        """Each section by its heading, with the reason for the list and each repository in the file's order."""
         shown = {}
         for beside in [element for element in page.all("div") if "beside" in element.classes()]:
             for section in beside.all("section"):
-                details = only(section, "details")
-                summary = only(details, "summary")
-                heading = only(summary, "h2")
+                heading = only(section, "h2")
                 shown[heading.children[0].strip()] = {
-                    "heard": summary.heard(),
-                    "closed": "open" not in details.attrs,
-                    "shown": summary.text(),
-                    "why": only(details, "p", "why").text(),
-                    "items": [(only(item, "a").attrs["href"], item.text()) for item in only(details, "ol").all("li")],
+                    "why": only(section, "p", "why").text(),
+                    "items": [(only(item, "a").attrs["href"], item.text()) for item in only(section, "ol").all("li")],
                 }
         return shown
 
@@ -79,35 +72,55 @@ class TheSections(BuildTest):
         self.assertEqual(len(headings), 2)
         self.assertLess(max(headings), board, "each section comes before the board")
 
-    def test_each_section_opens_closed_on_a_line_with_its_name_its_count_and_its_repositories_names(self):
-        """So that the sections take a line or two above the board and little of the first screen from it: each is a
-        disclosure that opens with no script, closed, and its summary says what it is, how many it lists, and their
-        names, which a screen reader does not hear twice, since the list holds them."""
+    def test_the_day_bar_opens_each_section_by_name_and_count_with_just_launched_immediately_before_search(self):
+        """The buttons and the links for a reader with scripts off lead to the same lists. No repository name or
+        explanation takes up room above the board while the lists are closed."""
         board = read_json(self.board_file())
         second = {**board["climbing"][0], "github_id": 900000099, "full_name": "someone/another-climber"}
         self.write_board({**board, "climbing": [*board["climbing"], second]})
-        sections = self.sections(self.build_pages()[board_day_page("2026-11-09")])
-        self.assertEqual(
-            {name: (section["closed"], section["shown"], section["heard"]) for name, section in sections.items()},
-            {
-                "Climbing steadily": (
-                    True,
-                    "Climbing steadily 2 listed steady-climber, another-climber",
-                    "Climbing steadily 2 listed",
-                ),
-                "Just launched": (True, "Just launched 1 listed fresh-launch", "Just launched 1 listed"),
-            },
-        )
+        pages = self.build_pages()
+        for path in ("index.html", board_day_page("2026-11-09")):
+            with self.subTest(path):
+                bar = only(pages[path], "div", "strip")
+                wrap = only(bar, "div", "wrap")
+                nav, buttons, search = [part for part in wrap.all() if part.parent is wrap]
+                self.assertEqual(nav.attrs["aria-label"], "Board days")
+                self.assertEqual(search.attrs["role"], "search")
+                self.assertEqual(only(search, "input").attrs["id"], "day-q")
+                self.assertEqual(
+                    [button.heard() for button in buttons.all("button")],
+                    ["Climbing steadily 2 listed", "Just launched 1 listed"],
+                )
+                lists = only(pages[path], "div", "beside")
+                self.assertEqual(lists.text(), " ".join(section.text() for section in lists.all("section")))
+                for button, link, section in zip(
+                    buttons.all("button"), buttons.all("a"), lists.all("section"), strict=True
+                ):
+                    heading = only(section, "h2")
+                    self.assertEqual(button.heard(), heading.text() + " listed")
+                    self.assertEqual(button.attrs["popovertarget"], section.attrs["id"])
+                    self.assertEqual(link.attrs["href"], "#" + section.attrs["id"])
+                    self.assertEqual(link.heard(), button.heard())
+                    self.assertEqual(section.attrs["popover"], "auto")
+                    self.assertEqual(section.attrs["aria-labelledby"], heading.attrs["id"])
+                    close = only(section, "button")
+                    self.assertEqual(close.attrs["popovertarget"], section.attrs["id"])
+                    self.assertEqual(close.attrs["popovertargetaction"], "hide")
+                    self.assertEqual(only(only(section, "p", "note"), "a").attrs["href"], "/how-it-works/#beside")
 
     def test_a_section_its_file_gives_empty_shows_nothing_and_a_board_day_with_both_empty_shows_neither(self):
         board = read_json(self.board_file())
         self.write_board({**board, "climbing": []})
         pages = self.build_pages()
         self.assertEqual(list(self.sections(pages[board_day_page("2026-11-09")])), ["Just launched"])
+        buttons = only(pages["index.html"], "div", "section-links")
+        self.assertEqual(only(buttons, "button").heard(), "Just launched 1 listed")
+        self.assertEqual(only(buttons, "a").heard(), "Just launched 1 listed")
         self.assertNotIn("Climbing steadily", pages[board_day_page("2026-11-09")].body_text())
         empty = pages[board_day_page("2026-11-08")]
         self.assertEqual(self.sections(empty), {})
         self.assertFalse([element for element in empty.all() if "beside" in element.classes()])
+        self.assertFalse([button for button in empty.all("button") if "popovertarget" in button.attrs])
         self.assertNotIn("Just launched", empty.body_text())
 
 

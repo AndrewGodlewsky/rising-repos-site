@@ -43,11 +43,12 @@ CSS_ADDRESS = re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)|@import\s+(['"])(.*?)\3
 def requests(page: Page) -> list[str]:
     """Every address the page makes the browser fetch: everything but the links a reader follows, and canonical or
     alternate links (such as the Atom feed link, #243), which name related addresses for crawlers and feed readers
-    and which no browser fetches (#35)."""
+    and which no browser fetches (#35). A link whose `rel` names any other word beside those two, as `canonical
+    preload` or `alternate stylesheet` does, may be fetched for that word, and is counted (#133)."""
     found = []
     for element in page.all():
         rels = set((element.attrs.get("rel") or "").lower().split())
-        non_fetching = bool(rels & {"canonical", "alternate"})
+        non_fetching = bool(rels) and rels <= {"canonical", "alternate"}
         for name, value in element.attrs.items():
             if value is None:
                 continue
@@ -383,6 +384,18 @@ class TheChecks(unittest.TestCase):
                 "https://img.example/a.png",
             ],
         )
+
+    def test_a_canonical_or_alternate_link_is_counted_once_when_its_rel_also_names_a_word_that_downloads(self):
+        """A plain one is fetched by no browser, and is not counted (#35, #243, #133)."""
+        for rel, counted in (
+            ("canonical", 0),
+            ("alternate", 0),
+            ("canonical preload", 1),
+            ("alternate stylesheet", 1),
+        ):
+            with self.subTest(rel=rel):
+                page = Page(f'<html><head><link rel="{rel}" href="https://cdn.example/a"></head><body></body></html>')
+                self.assertEqual(requests(page), ["https://cdn.example/a"] * counted)
 
     def test_the_size_counts_each_file_on_this_site_that_a_page_loads(self):
         out = Path(self.enterContext(tempfile.TemporaryDirectory()))

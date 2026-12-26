@@ -94,6 +94,16 @@ class ProgressiveBoardLoading(BuildTest):
         self.assertNotIn("<details", html)
         self.assertEqual(html.count("<td class=wy role=cell></td>"), TAIL_COUNT - INITIAL_ROWS)
 
+    def test_a_continuation_page_asks_search_engines_not_to_index_it_but_to_follow_its_links(self):
+        """#679: the continuation page is left out of the sitemap, so it says so to a crawler as well, while the
+        board day's own page stays indexable."""
+        self.build_split_board()
+        more = (self.out / board_day_more_page(NEWEST)).read_text(encoding="utf-8").split("</head>")[0]
+        self.assertEqual(more.count('name="robots"'), 1)
+        self.assertIn('<meta name="robots" content="noindex, follow">', more)
+        self.assertNotIn('name="robots"', (self.out / board_day_page(NEWEST)).read_text(encoding="utf-8"))
+        self.assertNotIn("/more/", (self.out / "sitemap.xml").read_text(encoding="utf-8"))
+
     def test_a_board_over_initial_rows_splits_into_inline_rows_more_json_and_continuation_page(self):
         self.build_split_board()
         more_page = self.out / board_day_more_page(NEWEST)

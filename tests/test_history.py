@@ -105,7 +105,7 @@ class TheHistoryFile(Boards):
                 ["Pace for size", "0.551"],
                 ["Forks gained", "6 in 2 days"],
                 ["Gained in 7 days", "+97"],
-                ["Gained in 30 days", "Not known"],
+                ["Gained in 30 days", "+482 since created"],
                 ["Language", "TypeScript"],
                 ["Licence", "MIT"],
                 ["Star band", "200–1k"],

@@ -112,7 +112,8 @@ _Avoid_: surplus, gain (every star gained, not only those above the baseline)
 The stars a repository gained over a run of days that ends on the board day.
 A row carries its gain over 1, 7, and 30 days. It is 0 when it gained none,
 below 0 for a loss, and not known when the day it is measured from has no
-count.
+count. An opened row gives a repository created after that day its stars as
+its gain since it was created (#672).
 _Avoid_: delta, change
 
 **Loss**:
@@ -145,9 +146,9 @@ _Avoid_: "Left off" as its name (the hold's way off is named so), not listed,
 filtered, banned
 
 **Section**:
-One of the two lists a board day's page shows beside its board, above its
-rows, of repositories the board does not rank, each listed for a reason of its
-own: Climbing steadily and Just launched. A section has no rank and no score,
+One of the two lists the day bar opens beside a board, Climbing steadily and
+Just launched. Each lists repositories the board does not rank, for a reason
+of its own. A section has no rank and no score,
 and a repository in one is not a row of that day's board
 (AndrewGodlewsky/RisingRepos#505, #619).
 _Avoid_: sidebar, row (said of a board's own lines alone)
@@ -298,8 +299,8 @@ _Avoid_: header, navbar
 
 **Day bar**:
 The bar under the site's bar that stays in view: the board day before, the
-board's date, and the board day after, and from 768 px up, on a board, the
-board's search (#213).
+board's date, the board day after, the buttons for any sections beside the
+board and, from 768 px up, the board's search (#213, #619).
 _Avoid_: pager, date picker
 
 **Notes above the rows**:

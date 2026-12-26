@@ -170,6 +170,33 @@ class TheSearchInTheDayBar(BuildTest):
                     self.assertEqual(page.evaluate(DRAWN), 1)
                     page.close()
 
+    def test_each_section_opens_under_its_own_button_and_follows_it_when_the_day_bar_moves(self):
+        """The closed bar looked right even when Just launched opened at the top left of a wide screen (#650).
+        Measure the open list, including when it has to move left to clear the edge of a phone."""
+        for name in ("Just launched", "Climbing steadily"):
+            with self.subTest(section=name):
+                page = self.open(self.site, width=2933)
+                self.addCleanup(page.close)
+                button = page.get_by_role("button", name=re.compile("^" + name))
+                button.click()
+                panel = page.locator(".beside section:popover-open")
+                panel.wait_for(state="visible", timeout=3000)
+                self.assertEqual(panel.get_attribute("id"), button.get_attribute("popovertarget"))
+                for width, height, scroll in ((2933, 900, 0), (390, 480, 0), (390, 480, 300), (1440, 720, 0)):
+                    with self.subTest(width=width, scroll=scroll):
+                        page.set_viewport_size({"width": width, "height": height})
+                        page.evaluate("y => window.scrollTo(0, y)", scroll)
+                        page.evaluate(
+                            "() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
+                        )
+                        trigger, box = button.bounding_box(), panel.bounding_box()
+                        self.assertAlmostEqual(box["y"], trigger["y"] + trigger["height"] + 6, delta=1)
+                        self.assertAlmostEqual(box["x"], min(trigger["x"], width - box["width"] - 16), delta=1)
+                        self.assertGreaterEqual(box["x"], 16)
+                        self.assertLessEqual(box["y"] + box["height"], height - 16)
+                page.keyboard.press("Escape")
+                self.assertFalse(panel.is_visible())
+
     def test_at_1440_px_the_filters_lie_on_one_row_on_a_board_listing_digital_command_language(self):
         page = self.open(self.site)
         self.assertIn("DIGITAL Command Language (1)", page.locator("#language option").all_text_contents())

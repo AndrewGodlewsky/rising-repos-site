@@ -322,7 +322,7 @@ jobs:
 
       - name: Tell IndexNow of the newest board day's pages
         # After each upload to production, as #316 asks. Most uploads are a
-        # board day's. A merge of code sends the same four addresses again, and
+        # board day's. A merge of code sends the same addresses again, and
         # changes those pages too: IndexNow asks only that an address is not
         # sent many times a day without a change (its FAQ). IndexNow answers 200
         # or 202 once it has the addresses, which says nothing of when Bing
@@ -336,10 +336,12 @@ jobs:
           INDEXNOW_ENDPOINT: https://api.indexnow.org/indexnow
         shell: python3 {0}
         run: |
+          import calendar
           import json
           import os
           import re
           import urllib.request
+          from pathlib import Path
 
           site, key = os.environ["INDEXNOW_SITE"], os.environ["INDEXNOW_KEY"]
           try:
@@ -349,9 +351,29 @@ jobs:
                   day = json.load(file)["board_day"]
               if not isinstance(day, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day):
                   raise ValueError(f"the newest board day is not a date: {day!r}")
-              # The four pages a new board day changes, the four the sitemap
-              # stamps with the board day's publish time.
-              addresses = [site + path for path in ("/", "/days/", "/baseline/", f"/days/{day}/")]
+              # The five pages a new board day changes, the five the sitemap
+              # stamps with the board day's publish time, Languages among them
+              # (#310, #365).
+              paths = ["/", "/days/", "/baseline/", "/languages/", f"/days/{day}/"]
+              # A month's page is written on the first board day on or after
+              # the month's last day, and does not change after (#320). It is
+              # sent on that board day alone (#365). The board days and the
+              # months are read from the folders just uploaded, by their names.
+              def named(folder, pattern):
+                  found = Path("site", folder)
+                  if not found.is_dir():
+                      return []
+                  return sorted(each.name for each in found.iterdir() if re.fullmatch(pattern, each.name))
+
+              days = named("days", r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+              months = named("months", r"[0-9]{4}-[0-9]{2}")
+              if months:
+                  month = months[-1]
+                  year, number = int(month[:4]), int(month[5:])
+                  last = f"{month}-{calendar.monthrange(year, number)[1]:02d}"
+                  if min((d for d in days if d >= last), default=None) == day:
+                      paths.append(f"/months/{month}/")
+              addresses = [site + path for path in paths]
               ping = {
                   "host": site.removeprefix("https://"),
                   "key": key,

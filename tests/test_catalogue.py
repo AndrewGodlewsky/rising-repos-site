@@ -1,13 +1,22 @@
-"""The catalogue the query service searches, `/catalogue.tsv`, in format 3 (#612, #613, #614, #616).
+"""The catalogue the query service searches, `/catalogue/index.json` and its parts, in format 3 (#612, #613, #614,
+#616, #647).
 
-Its format is a contract with the service, AndrewGodlewsky/rising-repos-api#25, which refuses the whole file for one
-line it cannot read, so these hold what that contract says: the two opening lines, the 25 fields of every line, the
-fields a board's row and an established repository's give, and one line for each repository. They build the
-example, with the summaries and the established list each case needs.
+Its format is a contract with the service, AndrewGodlewsky/rising-repos-api#25 and #34, which refuses the whole
+refresh for one bad part, repeated id, or line it cannot read, so these hold what that contract says: the manifest,
+the two opening lines and 25 fields of every part, the fields a board's row and an established repository's give,
+one line for each repository across all parts, and bounded content-hashed parts. They build the example, with the
+summaries and the established list each case needs.
 """
+
+import hashlib
+import json
+import re
+from unittest.mock import patch
 
 from helpers import BuildTest, read_json, write_json
 from test_established import LIBRARY, LIST, SPOON, repository, summary
+
+from sitebuild.repo_list import CATALOGUE_INDEX, CATALOGUE_MAX_PARTS, catalogue_parts
 
 HEADER = (
     "# rising-repos catalogue, format 3\n"
@@ -16,6 +25,9 @@ HEADER = (
     "readme_language\tkind\tplatforms\talternatives_to\tsearch_phrases\thow\n"
 )
 """The catalogue's first two lines, as the service's README gives them for format 3."""
+
+PART_PATH = re.compile(r"^/catalogue/[A-Za-z0-9_-]{1,64}\.tsv$")
+"""What AndrewGodlewsky/rising-repos-api#34 holds every manifest part path to."""
 
 NEWEST = "2026-11-09"
 BOARD_FIELDS = ("last_board_day", "last_rank", "history", "gained_1_day", "recent_forks")
@@ -26,9 +38,19 @@ class TheCatalogue(BuildTest):
     def november(self):
         return self.data / "summaries" / "months" / "2026-11" / "summaries.json"
 
-    def catalogue(self) -> str:
+    def built_parts(self) -> tuple[dict, list[tuple[str, str]]]:
+        """Build the site and return the manifest plus each listed part's manifest path and UTF-8 text."""
         self.build_pages("--no-share-images")
-        return (self.out / "catalogue.tsv").read_text(encoding="utf-8")
+        self.assertFalse((self.out / "catalogue.tsv").exists(), "monolithic catalogue.tsv is no longer written")
+        manifest = read_json(self.out / CATALOGUE_INDEX)
+        parts = [(path, (self.out / path.lstrip("/")).read_text(encoding="utf-8")) for path in manifest["parts"]]
+        return manifest, parts
+
+    def catalogue(self) -> str:
+        """The example's built catalogue, which fits in one part."""
+        _, parts = self.built_parts()
+        self.assertEqual(len(parts), 1)
+        return parts[0][1]
 
     def lines(self) -> list[dict[str, str]]:
         """Each line of the built catalogue after the two opening ones, as its fields by their names."""
@@ -183,3 +205,50 @@ class TheCatalogue(BuildTest):
         spoon = next(item for item in summarised if item["github_id"] == SPOON)
         self.assertEqual(rows["octocat/Spoon-Knife"]["how"], spoon["how"])
         self.assertEqual(rows["octocat/Hello-World"]["how"], "")
+
+    def test_the_catalogue_splits_into_content_hashed_parts_under_the_limit_listed_in_index_json(self):
+        """#647: when rows outgrow `CATALOGUE_PART_BYTES`, the build writes multiple standalone format 3 parts under
+        `catalogue/`, each named with its SHA-256 prefix, listed in order in `catalogue/index.json`, with every
+        repository present once and no monolithic `catalogue.tsv`."""
+        self.establish(repository(LIBRARY, "established-example/library", 10000))
+        limit = 1_200
+        with patch("sitebuild.repo_list.CATALOGUE_PART_BYTES", limit):
+            manifest, parts = self.built_parts()
+        self.assertIs(type(manifest["format"]), int)
+        self.assertEqual(manifest["format"], 3)
+        self.assertGreater(len(parts), 1)
+        self.assertEqual(len(manifest["parts"]), len(set(manifest["parts"])))
+        seen_ids: list[str] = []
+        for index, (path, text) in enumerate(parts, 1):
+            self.assertRegex(path, PART_PATH)
+            digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+            self.assertEqual(path, f"/catalogue/part-{index:02d}-{digest}.tsv")
+            self.assertTrue(text.startswith(HEADER))
+            self.assertLessEqual(len(text.encode("utf-8")), limit)
+            rows = text.split("\n")[2:-1]
+            self.assertTrue(rows)
+            for row in rows:
+                fields = row.split("\t")
+                self.assertEqual(len(fields), 25)
+                seen_ids.append(fields[7])
+        self.assertEqual(len(seen_ids), 6)
+        self.assertEqual(len(seen_ids), len(set(seen_ids)))
+
+    def test_an_empty_catalogue_still_writes_one_part_with_its_header_in_index_json(self):
+        """AndrewGodlewsky/rising-repos-api#34 requires 1 to 20 parts in the manifest, so an empty catalogue still
+        writes one valid header-only part."""
+        files = catalogue_parts([], {}, {})
+        manifest = json.loads(files[CATALOGUE_INDEX])
+        self.assertEqual(manifest["format"], 3)
+        self.assertEqual(len(manifest["parts"]), 1)
+        part_path = manifest["parts"][0]
+        self.assertRegex(part_path, PART_PATH)
+        self.assertEqual(files[part_path.lstrip("/")], HEADER)
+
+    def test_catalogue_parts_refuses_to_exceed_the_manifests_part_limit(self):
+        """#647: exceeding `CATALOGUE_MAX_PARTS` fails the build rather than emitting a manifest the service rejects."""
+        established = [
+            repository(1000 + i, f"established-example/repo-{i}", 10000 + i) for i in range(CATALOGUE_MAX_PARTS + 1)
+        ]
+        with self.assertRaisesRegex(ValueError, str(CATALOGUE_MAX_PARTS)):
+            catalogue_parts([], {}, {}, established, part_bytes=1)

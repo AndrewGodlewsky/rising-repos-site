@@ -26,8 +26,10 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from helpers import Element, Page, build, read_json
+from helpers import GITHUB, Element, Page, build, links_off_the_site, read_json
 from test_build import ICONS, LICENCE, history_file, strings, wrong_signs
+from test_catalogue import HEADER as CATALOGUE_HEADER
+from test_catalogue import PART_PATH as CATALOGUE_PART_PATH
 from test_history import told
 from test_llms import TASK_LINKS
 from test_old_board import (
@@ -36,7 +38,6 @@ from test_old_board import (
     assert_script_allowed,
     may_fetch,
 )
-from test_owner_text import GITHUB
 from test_page_weight import (
     SIZE_LIMIT,
     assert_no_notes_on_the_stylesheet_or_the_script,
@@ -321,13 +322,18 @@ class EveryPublishedBoard(unittest.TestCase):
     def parts(self, path: str) -> tuple[str, ...]:
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
-        among them (#320); a board's filters where the board has rows; the Baseline page's readout where the newest
-        board has rows to place; How it works's examples (#214); and the not-found page's message (#411)."""
+        among them (#320); the position of a board's sections where it has any; its filters where it has rows;
+        the Baseline page's readout where the newest board has rows to place; How it works's examples (#214);
+        and the not-found page's message (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
-        if path in self.shows and self.shows[path]["rows"]:
-            parts.append("filters.js")
+        if path in self.shows:
+            board = self.shows[path]
+            if board["climbing"] or board["launches"]:
+                parts.append("sections.js")
+            if board["rows"]:
+                parts.append("filters.js")
         if path == BASELINE and self.boards[0]["rows"]:
             parts.append("baseline.js")
         if path == HOW_IT_WORKS:
@@ -366,7 +372,15 @@ class EveryPublishedBoard(unittest.TestCase):
             "robots.txt",
             "feed.xml",
         ]
-        expected += ["latest.md", "latest.json", "repos.tsv", "catalogue.tsv", "llms.txt"]
+        catalogue_manifest = read_json(self.out / "catalogue" / "index.json")
+        expected += [
+            "latest.md",
+            "latest.json",
+            "repos.tsv",
+            "catalogue/index.json",
+            *(path.lstrip("/") for path in catalogue_manifest["parts"]),
+            "llms.txt",
+        ]
         expected += [
             board_day_page(day).replace("index.html", name) for day in days for name in ("board.md", "board.json")
         ]
@@ -386,6 +400,34 @@ class EveryPublishedBoard(unittest.TestCase):
         for path, page in self.pages.items():
             with self.subTest(path):
                 self.assertLessEqual(page_weight(self.out, path, page), SIZE_LIMIT)
+
+    def test_each_published_catalogue_part_matches_the_manifest_stays_under_10_mib_and_lists_each_id_once(self):
+        """#647: every published catalogue part stays well below Cloudflare Pages' 25 MiB per-file limit, matches
+        the manifest contract of AndrewGodlewsky/rising-repos-api#34, and repeats no GitHub id across parts."""
+        self.assertFalse((self.out / "catalogue.tsv").exists())
+        manifest = read_json(self.out / "catalogue" / "index.json")
+        self.assertIs(type(manifest["format"]), int)
+        self.assertEqual(manifest["format"], 3)
+        parts = manifest["parts"]
+        self.assertGreaterEqual(len(parts), 1)
+        self.assertLessEqual(len(parts), 20)
+        self.assertEqual(len(parts), len(set(parts)))
+        seen_ids: set[str] = set()
+        for part in parts:
+            with self.subTest(part):
+                self.assertRegex(part, CATALOGUE_PART_PATH)
+                file = self.out / part.lstrip("/")
+                self.assertTrue(file.is_file())
+                raw = file.read_bytes()
+                self.assertLessEqual(len(raw), 10 * 1024 * 1024)
+                text = raw.decode("utf-8")
+                self.assertTrue(text.startswith(CATALOGUE_HEADER))
+                for line in text.split("\n")[2:-1]:
+                    fields = line.split("\t")
+                    self.assertEqual(len(fields), 25)
+                    self.assertNotIn(fields[7], seen_ids)
+                    seen_ids.add(fields[7])
+        self.assertTrue(seen_ids)
 
     def test_no_page_requests_anything_from_another_site(self):
         for path, page in self.pages.items():
@@ -437,12 +479,18 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_external_links_are_only_board_repositories_and_the_fixed_agent_examples(self):
         """On a board, a split board's continuation page, and the Baseline page, which lists the newest board's rows.
-        A month's page links each repository it lists, and each was on one of that month's boards (#320). No other
-        page has one, so no value an owner wrote is made a link."""
+        A board's page holds the links `links_off_the_site` gives, its sections' and its first rows' (#645). The first
+        board day whose file listed a section failed the build until they were counted here
+        (AndrewGodlewsky/RisingRepos#514). A month's page links each repository it lists, and each was on one of that
+        month's boards (#320). No other page has one, so no value an owner wrote is made a link."""
+
+        def on_github(rows: list[dict]) -> list[tuple[str, str]]:
+            return [(GITHUB + row["full_name"], row["full_name"]) for row in rows]
+
         lists = {
-            **{path: board["rows"][:INITIAL_ROWS] for path, board in self.shows.items()},
-            **{path: board["rows"][INITIAL_ROWS:] for path, board in self.more_shows.items()},
-            BASELINE: self.boards[0]["rows"],
+            **{path: links_off_the_site(board) for path, board in self.shows.items()},
+            **{path: on_github(board["rows"][INITIAL_ROWS:]) for path, board in self.more_shows.items()},
+            BASELINE: on_github(self.boards[0]["rows"]),
         }
         for path, page in self.pages.items():
             if path in DISCOVERY_LINKS:
@@ -461,10 +509,9 @@ class EveryPublishedBoard(unittest.TestCase):
                     self.assertEqual([text for href, text in off if href != GITHUB + text], [])
                 continue
             with self.subTest(path):
-                rows = lists.get(path, [])
                 self.assertEqual(
                     [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
-                    [(GITHUB + row["full_name"], row["full_name"]) for row in rows],
+                    lists.get(path, []),
                 )
 
     def test_each_rows_link_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
@@ -628,7 +675,7 @@ class EveryPublishedBoard(unittest.TestCase):
         for board in self.boards:
             if not board["rows"] or "score" not in board["rows"][0]:
                 continue
-            three = board.get("formula_version", 2) >= 3
+            three = board["formula_version"] >= 3
             for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
                 words = " ".join(fact[0] for fact in entry["facts"])
                 if not three:
@@ -736,7 +783,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 if not right:
                     faults.append((board["board_day"], row["full_name"], counts, entry.get("best")))
         self.assertEqual(faults, [])
-        formula_2 = any(board.get("formula_version", 2) < 3 and board["rows"] for board in self.boards)
+        formula_2 = any(board["formula_version"] < 3 and board["rows"] for board in self.boards)
         self.assertEqual(kinds, {"this board day", "before"} | ({"none"} if formula_2 else set()))
 
     def test_no_opened_row_names_a_biggest_day_that_days_with_no_count_could_have_beaten(self):

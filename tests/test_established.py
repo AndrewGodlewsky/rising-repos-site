@@ -148,7 +148,9 @@ class TheEstablishedRepositories(BuildTest):
         )
         self.build_pages("--no-share-images")
         written = every_file(self.out)
-        self.assertNotEqual(written.pop("catalogue.tsv"), without.pop("catalogue.tsv"))
+        written_catalogue = {k: written.pop(k) for k in list(written) if k.startswith("catalogue/")}
+        without_catalogue = {k: without.pop(k) for k in list(without) if k.startswith("catalogue/")}
+        self.assertNotEqual(written_catalogue, without_catalogue)
         self.assertEqual(written, without)
 
     def test_a_wrong_established_file_fails_the_build_and_names_it(self):
