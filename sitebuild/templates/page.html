@@ -19,6 +19,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if noindex %}
 <meta name="robots" content="noindex">
+{% elif robots %}
+<meta name="robots" content="{{ robots }}">
 {% endif %}
 {# The icons and manifest come from this site. The type stays inside the page. The scripts it may run are named by
    the hash of their text: the page's one script, site.js. A board with rows, Search and the README card builder

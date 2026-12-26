@@ -38,7 +38,14 @@ class TheCrawlerFiles(BuildTest):
             for url in tree.getroot().iter(SCHEMA + "url")
         }
 
+    def fill_older(self) -> None:
+        """Give the older board day, which the example leaves empty, the newest board's rows, so that both board
+        days have a page that is listed."""
+        older = read_json(self.board_file(OLDER))
+        self.write_board({**older, "state": "rows", "rows": read_json(self.board_file(NEWEST))["rows"]})
+
     def test_the_sitemap_lists_every_page_by_its_address_with_the_closing_slash(self):
+        self.fill_older()
         found = list(self.entries())
         self.assertEqual(
             sorted(found),
@@ -60,6 +67,7 @@ class TheCrawlerFiles(BuildTest):
         self.assertTrue(all(loc.endswith("/") for loc in found))
 
     def test_each_board_days_entry_has_its_publish_time_and_the_roots_has_the_newest(self):
+        self.fill_older()
         entries = self.entries()
         published = {day: read_json(self.board_file(day))["published_at"] for day in (NEWEST, OLDER)}
         for day, moment in published.items():
@@ -68,6 +76,13 @@ class TheCrawlerFiles(BuildTest):
             self.assertEqual(entries[SITE + page], published[NEWEST], page)
         for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS):
             self.assertIsNone(entries[SITE + address(page)], page)
+
+    def test_a_board_day_whose_board_holds_no_row_is_left_out_of_the_sitemap(self):
+        """#679: the example's older board holds no row, so its page asks not to be indexed and is not listed."""
+        self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
+        entries = self.entries()
+        self.assertNotIn(SITE + day_address(OLDER), entries)
+        self.assertIn(SITE + day_address(NEWEST), entries)
 
     def test_the_robots_txt_allows_every_crawler_states_two_signals_and_names_the_sitemap(self):
         self.build_pages()
