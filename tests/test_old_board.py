@@ -218,9 +218,10 @@ def may_fetch(parts: tuple[str, ...]) -> bool:
 
 def assert_policy_is_otherwise_as_it_was(test: unittest.TestCase, page: Page, *, fetches: bool) -> None:
     """The page's policy is `POLICY` but for the directive that lets its script run and, only where `fetches` says
-    the page may fetch from the site's own address, the one that lets it."""
+    the page may fetch from the site's own address, the one that lets it. Any other page has no `connect-src` at all,
+    whatever address one would name (#193)."""
     policy = page.policy()
-    test.assertEqual(" connect-src 'self';" in policy, fetches)
+    test.assertEqual(page.directives().get("connect-src"), ["'self'"] if fetches else None)
     test.assertEqual(re.sub(r" (script|connect)-src [^;]*;", "", policy), POLICY)
     test.assertTrue(policy.startswith("default-src 'none'; script-src 'sha256-"), policy)
 
