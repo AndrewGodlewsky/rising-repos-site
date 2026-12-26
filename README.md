@@ -2100,12 +2100,14 @@ so it most likely told IndexNow of nothing. Before the upload, the job writes
 the key into `/<key>.txt` at the site's root, where IndexNow reads it back. The
 key is public by design and is no credential (C6), and the job writes the file
 itself so that a data push cannot change it. After each upload to production,
-it sends IndexNow four of the pages a new board day changes, which the sitemap
-stamps with its publish time: `/`, `/days/`, `/baseline/`, and the newest
-`/days/<board day>/`, whose date it reads from the artifact's `latest.json` and
-uses only once it is a date. The sitemap stamps `/languages/` too (#310), and
-the step does not send it: the workflow is a guarded path, which a feature
-leaves alone. IndexNow's answer says that it has the addresses,
+it sends IndexNow the five pages a new board day changes, which the sitemap
+stamps with its publish time: `/`, `/days/`, `/baseline/`, `/languages/`
+(#310, #365), and the newest `/days/<board day>/`, whose date it reads from the
+artifact's `latest.json` and uses only once it is a date. A month's page is
+written on the first board day on or after the month's last day, and does not
+change after (#320), so the step sends the newest month's page on that board
+day alone. It finds that day from the names of the artifact's `days/` and
+`months/` folders (#365). IndexNow's answer says that it has the addresses,
 and nothing of when Bing crawls them. A refusal, or a ping that cannot be sent,
 is a warning in the log and never fails the job. Both steps are short Python
 scripts written in the workflow and run by the runner's own `python3`, so the
