@@ -267,21 +267,21 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 22 December 2026, without
-  `--noindex`, on `site-data/`, with #625, the root
-  is 235,370 bytes, the heaviest board day 235,838 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 421,824 bytes, History 117,290,
-  Baseline 176,684, Languages 85,584, Search 254,191, How it works 92,716,
-  For agents 77,663, the README card builder 77,831, the heaviest month's
+  Measured by `sitework weigh` on 26 December 2026, without
+  `--noindex`, on `site-data/`, with #576, the root
+  is 236,925 bytes, the heaviest board day 241,467 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
+  Baseline 183,069, Languages 85,562, Search 261,906, How it works 93,672,
+  For agents 77,780, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 63,109 bytes,
-  and the largest `history.json`, the board of 22 December 2026's, 1,269,580.
+  (#320), and the not-found page 69,476. The root's script is 61,420 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,378,305.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,334 bytes, 53,666
+  350. The heaviest page is the continuation page, at 496,381 bytes, 53,619
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -319,10 +319,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 22 December
-  2026, with #625, it came to 67,694 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,306 under the budget, and the real root
-  came to 69,093 bytes.
+  zlib that packed them, so a change measures it there (#120). On 26 December
+  2026, with #576, it came to 67,324 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,676 under the budget, and the real root
+  came to 69,309 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
