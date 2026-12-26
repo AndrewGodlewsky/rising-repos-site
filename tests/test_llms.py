@@ -115,6 +115,12 @@ class TheLlmsTxt(BuildTest):
         self.assertIn("format=json", section)
         self.assertIn("20 to a page", section)
 
+    def test_llms_txt_says_a_search_names_the_words_past_the_eighth_that_it_left_out(self):
+        # The query service names them since AndrewGodlewsky/rising-repos-api#38 (#690).
+        section = self.text().split("## Search every repository\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("words past the eighth are not searched", section)
+        self.assertIn("left_out", section)
+
     def test_llms_txt_tells_an_agent_nothing_it_must_do(self):
         self.assertNotRegex(self.text().lower(), r"\bmust\b|\bshould\b|you need to")
 
