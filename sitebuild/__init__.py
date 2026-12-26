@@ -477,10 +477,23 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     shows the same board (#35); but the root is the address that links from outside the site point at, and the
     sitemap lists it, so it names itself and keeps a place in search indexes of its own, while each board day's page
     keeps its own for good (#313). A board day's page names its own share image, and every other page the newest
-    board day's."""
+    board day's.
+
+    Two kinds of page ask search engines to leave them out of their indexes, and the sitemap leaves them out too
+    (#679). A board day's page whose board holds no row is a bare page to a crawler, and stays for readers as the
+    record of that day. A board's continuation page lists ranks past the first `INITIAL_ROWS` for readers with
+    scripts off (P3): its rows are the board day's, so its links are followed while the page itself is not indexed.
+    The root is left alone even when the newest board is empty, since it is the address links from outside point at.
+    """
     day = context["board"]["board_day"] if page in (BOARD, BOARD_DAY, BOARD_DAY_MORE) else newest["board_day"]
     own = {NOT_FOUND: None}.get(page, address(written))
+    robots = None
+    if page == BOARD_DAY_MORE:
+        robots = "noindex, follow"
+    elif page == BOARD_DAY and not context["board"]["rows"]:
+        robots = "noindex"
     return {
+        "robots": robots,
         "canonical": own and SITE + own,
         "share_image": SITE + day_address(day) + SHARE_IMAGE,
         "share_size": (share.WIDTH, share.HEIGHT),

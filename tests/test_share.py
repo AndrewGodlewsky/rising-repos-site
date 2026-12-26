@@ -89,12 +89,14 @@ class TheCard(BuildTest):
 
 class TheTitles(BuildTest):
     def test_the_roots_title_names_no_board_day_and_each_board_days_page_names_its_own(self):
-        """The root is the address that links from outside the site point at, so its title stays the same from one
-        board day to the next, and a board day's page keeps its day in its title (#314)."""
+        """The root names the daily rankings in a stable title. Its description says what makes a repository
+        rise and carries the board day that a dated page keeps in its title (#314, #684)."""
         pages = self.build_pages()
-        root = pages[BOARD].one("title").text()
-        self.assertNotIn("9 November 2026", root)
-        self.assertNotIn("9 Nov", root)
+        self.assertEqual(pages[BOARD].one("title").text(), "Rising Repos: daily rankings of GitHub repositories")
+        self.assertEqual(
+            pages[BOARD].meta("description"),
+            ["Which GitHub repositories are gaining stars faster than usual? See the board for 9 November 2026."],
+        )
         self.assertIn("9 November 2026", pages[board_day_page(NEWEST)].one("title").text())
         self.assertIn("8 November 2026", pages[board_day_page(OLDER)].one("title").text())
 
@@ -107,16 +109,10 @@ class TheTitles(BuildTest):
                     self.assertIn("GitHub repositories", page.one("title").text())
 
     def test_each_boards_title_and_description_are_as_they_were_with_its_opening_sentence(self):
-        """The opening sentence left the board's main part, and its words stay in the head, where search engines
-        read them (#331)."""
+        """Each dated board keeps the words that moved from its opening sentence into its head (#331, #684)."""
         what = "GitHub repositories gaining stars faster than their own pace predicts."
         pages = self.build_pages()
         for path, title, description in (
-            (
-                BOARD,
-                "Rising Repos: the daily board of rising GitHub repositories",
-                f"The newest daily board, 9 November 2026: {what}",
-            ),
             (
                 board_day_page(NEWEST),
                 "Rising Repos: rising GitHub repositories for 9 November 2026",

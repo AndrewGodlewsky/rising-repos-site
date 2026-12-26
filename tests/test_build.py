@@ -567,10 +567,31 @@ class TheBuild(BuildTest):
                 self.assertIn(NOINDEX, head)
                 self.assertNotIn('name="robots"', body)
 
-    def test_pages_built_without_the_option_carry_no_robots_tag(self):
+    def test_pages_built_without_the_option_carry_no_robots_tag_but_an_empty_board_days(self):
+        empty = board_day_page(OLDER)
+        self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
         for path, page in self.build_pages().items():
-            with self.subTest(path):
-                self.assertNotIn('name="robots"', page.html)
+            if path != empty:
+                with self.subTest(path):
+                    self.assertNotIn('name="robots"', page.html)
+
+    def test_a_board_days_page_whose_board_holds_no_row_asks_search_engines_not_to_index_it(self):
+        """#679: the example's older board holds no row. Its page stays, as the record of that day."""
+        self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
+        pages = self.build_pages()
+        head = pages[board_day_page(OLDER)].html.split("</head>")[0]
+        self.assertEqual(head.count('name="robots"'), 1)
+        self.assertIn(NOINDEX, head)
+        self.assertNotIn('name="robots"', pages[board_day_page(NEWEST)].html)
+        self.assertNotIn('name="robots"', pages["index.html"].html)
+
+    def test_the_root_stays_indexable_when_the_newest_board_holds_no_row(self):
+        """#679: the root is the address links from outside point at, so an empty newest board leaves it indexed."""
+        newest = read_json(self.board_file(NEWEST))
+        self.write_board({**newest, "rows": []})
+        pages = self.build_pages()
+        self.assertIn(NOINDEX, pages[board_day_page(NEWEST)].html)
+        self.assertNotIn('name="robots"', pages["index.html"].html)
 
     def test_a_folder_that_already_holds_files_is_refused_and_left_as_it_was(self):
         self.out.mkdir()
