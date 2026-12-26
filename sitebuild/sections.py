@@ -4,8 +4,9 @@ launched (AndrewGodlewsky/RisingRepos#505, #619).
 A board day's file brings each section's items and none of these rules, so they are written here by hand from
 RisingRepos's src/risingrepos/scoring.py and src/risingrepos/boards.py, as How it works' checks are. They are not the
 formula's, so RisingRepos can change them with no new formula version, and no notice shows. This is the one place that
-holds them: the sentence on why under each section's heading on a board's page, and How it works' answer on the two
-sections, are both written from it (STANDARDS.md C17). Whoever hears of a change to them changes it here.
+holds them, and How it works' answer on the two sections is written from it (STANDARDS.md C17). A board day's page
+states none of them, since every deploy writes every board day's page again and these are only today's (#626). Whoever
+hears of a change to them changes it here.
 """
 
 from dataclasses import dataclass

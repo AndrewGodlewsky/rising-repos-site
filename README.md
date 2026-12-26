@@ -606,8 +606,11 @@ list in place before the board. A browser without popovers shows the
 sections in place before the filter and offers no buttons.
 
 Each list starts with its heading and count, then a sentence in the second
-ink at 14 px on why a repository is there, with the figures from
-`sitebuild/sections.py`. The repositories follow, each
+ink at 14 px on why a repository is there. It gives no figure of the rule
+that chose them: every deploy writes every board day's page again, so once
+a rule changed, an earlier one would state a figure its repositories were
+not chosen by (#626). The link at the foot leads to the figures in use now.
+The repositories follow, each
 under a rule: the name linked to GitHub and marked so, at 500, its language and
 its description under it as a month's page writes them, cut to two lines, as a
 card cuts a row's to three, and a line of its figures in words at 13 px, each
@@ -1394,10 +1397,10 @@ AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of the
 three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The answer
 on the sections beside a board takes every figure of their rules from
 `sitebuild/sections.py`, which is written by hand from the same two files of
-RisingRepos's and is not the formula's either, and from which each section's
-sentence on a board's page takes its figures too: whoever hears of a change to
+RisingRepos's and is not the formula's either: whoever hears of a change to
 those rules changes them there, and redraws the answer where the change is
-more than a figure (#619). The
+more than a figure (#619). It says that its figures are the rules in use now,
+since a board day's page states none and links here (#626). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, six questions are answered in plain
@@ -2401,7 +2404,7 @@ sitebuild/          the generator: python -m sitebuild <folder> [--noindex] [--d
   agent_copy.py     each board again as text and JSON for visiting agents
   repo_list.py      repos.tsv, the list of every repository that has been on a board, for the query service
   agent_register.py what a reader sees, set against what a visiting agent gets instead
-  sections.py       the rules of the two sections beside a board, which a board's page and How it works word
+  sections.py       the rules of the two sections beside a board, which How it works words
   templates/        Jinja2 templates, the stylesheet, and the parts of the page's one script, with autoescaping on for every one
   fonts/            Rising Sans and Rising Mono, which the build puts inside each page; subset.py cuts them from IBM Plex's files in source/
   static/           files served as they are, under /static/: the fonts' licence

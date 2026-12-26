@@ -376,7 +376,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
         "new_untold": NEW_UNTOLD,
-        # The rules of the two sections beside a board, which a board's page and How it works both word (#619).
+        # The rules of the two sections beside a board, which How it works alone words (#619, #626).
         "climbing_rule": sections.CLIMBING,
         "launch_rule": sections.LAUNCHED,
         "noindex": noindex,
