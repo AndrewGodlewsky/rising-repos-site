@@ -149,9 +149,9 @@ design note). The build writes these pages, which `PAGES` in
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
-| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
+| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. After the last row comes a line for each repository in the sections beside the board, which opens with its section's name, and the header says why each section lists them (#621). A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
-| `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `description`), and each row (#176) |
+| `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `language`, `description`), each row (#176), and `climbing` and `launches`, the sections beside the board, each a list in its own order, empty when the section lists nothing: a repository's `full_name`, `language`, `stars`, and `description`, with `gained_2_days` and `new_forks` in the first and `hours_old` and `forks` in the second (#621) |
 | `/latest.md` | The newest board day's `board.md`, at an address that does not change (#176) |
 | `/latest.json` | The newest board day's `board.json`, at an address that does not change (#176) |
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. `/llms.txt` names the newest month's (#320) |
@@ -623,7 +623,9 @@ neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
-nothing beside its rows (P18). The agent copy does not carry them.
+nothing beside its rows (P18). The agent copy carries them with the same
+sentence and the same figures, after the board's last row (#621). Both take
+the names and the sentences from `sitebuild/sections.py`.
 
 **The filter.** A board carries no link to repository discovery across
 all board days. #515 put one just below the filter, and the owner took it
@@ -2404,7 +2406,7 @@ sitebuild/          the generator: python -m sitebuild <folder> [--noindex] [--d
   agent_copy.py     each board again as text and JSON for visiting agents
   repo_list.py      repos.tsv, the list of every repository that has been on a board, for the query service
   agent_register.py what a reader sees, set against what a visiting agent gets instead
-  sections.py       the rules of the two sections beside a board, which How it works words
+  sections.py       the two sections beside a board, and their rules, which How it works words
   templates/        Jinja2 templates, the stylesheet, and the parts of the page's one script, with autoescaping on for every one
   fonts/            Rising Sans and Rising Mono, which the build puts inside each page; subset.py cuts them from IBM Plex's files in source/
   static/           files served as they are, under /static/: the fonts' licence

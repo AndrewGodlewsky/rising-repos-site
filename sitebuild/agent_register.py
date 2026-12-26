@@ -1,11 +1,11 @@
 """What a reader can see on the site, set against what a visiting agent can get instead (#179, decided in #160).
 
-A column, a filter, and a page are each built for a reader. A later change that gives readers a new one is reminded, by
-`tests/test_agent_register.py`, to give a visiting agent its counterpart in the agent route, or to write why it has
-none. The route is each board's agent copy (#176), `/llms.txt` (#178), and the query service (#173), which answers at
-/api/ from its own repository, AndrewGodlewsky/rising-repos-api, live since 27 November 2026. A filter that searches or
-narrows the repositories has its counterpart in the service, which does the same across every repository ever on a
-board, by a parameter that `/llms.txt` documents (#180).
+A column, a filter, a section, and a page are each built for a reader. A later change that gives readers a new one is
+reminded, by `tests/test_agent_register.py`, to give a visiting agent its counterpart in the agent route, or to write
+why it has none. The route is each board's agent copy (#176), `/llms.txt` (#178), and the query service (#173), which
+answers at /api/ from its own repository, AndrewGodlewsky/rising-repos-api, live since 27 November 2026. A filter that
+searches or narrows the repositories has its counterpart in the service, which does the same across every repository
+ever on a board, by a parameter that `/llms.txt` documents (#180).
 """
 
 from sitebuild.formulas import FORMULAS
@@ -99,6 +99,11 @@ REGISTER: dict[str, dict[str, str]] = {
             " the reader's alone"
         ),
     },
+    # The sections beside a board (#619), each the list of its repositories in the board's JSON (#621).
+    "section": {
+        "Climbing steadily": "agent copy: climbing",
+        "Just launched": "agent copy: launches",
+    },
     "page": {
         "index.html": "llms.txt: Boards as text",
         "days/index.html": "llms.txt: Boards as text",
@@ -124,4 +129,5 @@ REGISTER: dict[str, dict[str, str]] = {
 """What a reader sees, by its kind, each with its counterpart for an agent: `agent copy: <field>` of a row of a board's
 JSON, or `agent copy: <field>, <field>` for a control that reads two, `query service: <parameter>` for a parameter of
 its search that `/llms.txt` names, `llms.txt: <section>`, or `none: <reason>`. A column is named by its heading, a
-filter by the `id` of its control, and a page by its path in `PAGES`."""
+filter by the `id` of its control, a section beside a board by its heading, whose counterpart is a list of the JSON
+itself and not a field of a row, and a page by its path in `PAGES`."""
