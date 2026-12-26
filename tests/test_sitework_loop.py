@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
 
+from helpers import EXAMPLE
 from test_sitework_guard import RepositoryTest
 
 from sitework import confirm, issue, keeper, loop, pickup, rules, shell, ship
@@ -775,11 +777,18 @@ class TheRecord(unittest.TestCase):
             words = Path(folder) / "review.md"
             words.write_text(f"Verdict: pass\nCommit: {MAIN}\n\nRead it all.\n", encoding="utf-8")
             code, _, stand_in, _ = run(
-                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {"gh issue comment": POSTED}
+                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)],
+                {
+                    "gh issue comment": POSTED,
+                    "git ls-remote origin refs/heads/loop/*": f"{'1' * 40}\trefs/heads/loop/2026-11-28\n"
+                    f"{MAIN}\trefs/heads/loop/2026-11-28-page",
+                },
             )
         self.assertEqual(code, 0)
         self.assertTrue(
-            posted(stand_in, 189)[0].startswith("Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict:")
+            posted(stand_in, 189)[0].startswith(
+                "Feedback loop: review\n\nRun: loop/2026-11-28\n\nHead of: loop/2026-11-28-page\nVerdict: pass\n"
+            )
         )
 
 
@@ -801,13 +810,32 @@ PULL = {
 }
 
 
+OPENED = """\
+import os, sys
+opened = set()
+sys.addaudithook(lambda event, given: event == "open" and isinstance(given[0], str) and opened.add(given[0]))
+from sitebuild.__main__ import main
+code = main()
+top = os.getcwd() + os.sep
+for path in map(os.path.abspath, sorted(opened)):
+    if path.startswith(top):
+        print(path.removeprefix(top))
+sys.exit(code)
+"""
+"""A program that builds the pages as `python -m sitebuild` does, and prints each file of the repository it opened."""
+
+
 def commits(*bodies: tuple[str, str]) -> str:
     """The commits of a branch as `leads` reads them: each one's name and its message, oldest first."""
     return "".join(f"{name}\0{message}\x01" for name, message in bodies)
 
 
-def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner") -> dict:
-    return comment(f"Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict: {verdict}\nCommit: {commit}", login)
+def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner", of: str = "") -> dict:
+    """A review of the loop's, and with `of` one of the commit that branch's head was when it was posted."""
+    where = f"Head of: {of}\n" if of else ""
+    return comment(
+        f"Feedback loop: review\n\nRun: loop/2026-11-28\n\n{where}Verdict: {verdict}\nCommit: {commit}", login
+    )
 
 
 def landing(pull=None, reviews=None, log=None, main_now=MAIN) -> dict:
@@ -899,6 +927,42 @@ class TheLanding(unittest.TestCase):
             code, _, stand_in, _ = land(landing(reviews=[review(commit="9" * 40)]))
         self.assertEqual((code, self.merged(stand_in)), (1, []))
 
+    def test_a_review_of_the_run_s_other_branch_is_not_read_for_this_pull_request(self):
+        # A group with a commit on both branches has a review of each on its one lead, and #329's page branch had to
+        # be reviewed last each time (#476).
+        ours, page = {"of": "loop/2026-11-28"}, {"of": "loop/2026-11-28-page", "commit": "9" * 40}
+        cases = {
+            "the newest is of the page branch": ([review(**ours), review("changes needed", **page)], 0),
+            "changes were asked of this one since it passed": (
+                [review(**ours), review("changes needed", **ours), review(**page)],
+                1,
+            ),
+            "changes were asked of a branch no one named": ([review(**ours), review("changes needed")], 1),
+            "only the page branch was reviewed": ([review(**page)], 1),
+        }
+        for case, (reviews, code) in cases.items():
+            with (
+                self.subTest(case=case),
+                mock.patch.object(ship, "patch_id", side_effect=lambda commit: f"the change of {commit}"),
+            ):
+                self.assertEqual(land(landing(reviews=reviews))[0], code)
+
+    def test_a_merge_command_that_failed_is_judged_by_what_github_says_of_the_pull_request(self):
+        # gh exits 2 for a command that was cancelled, as `land` does for a merge whose follow failed (#476).
+        refused = {"gh pr merge": shell.Failed("gh pr merge: exit 2", 2)}
+        for state, code in (("MERGED", 0), ("OPEN", 1)):
+            with self.subTest(state=state):
+                given = landing() | refused | {"gh pr view 270 --json state": {"state": state}}
+                self.assertEqual(land(given)[0], code)
+        with self.assertRaises(shell.Failed):
+            land(landing() | refused | {"gh pr view 270 --json state": shell.Failed("gh pr view: exit 4", 4)})
+
+    def test_a_command_that_fails_after_the_merge_never_reads_as_nothing_merged(self):
+        given = landing() | {"gh pr view 270 --json mergeCommit": shell.Failed("gh pr view: exit 1")}
+        code, printed, _, _ = land(given)
+        self.assertEqual(code, 2)
+        self.assertIn("It is merged", printed)
+
     def test_land_merges_nothing_when_main_moved(self):
         code, printed, stand_in, _ = land(landing(main_now="2" * 40))
         self.assertEqual((code, self.merged(stand_in)), (1, []))
@@ -949,6 +1013,45 @@ class TheLanding(unittest.TestCase):
         with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": []}):
             passed = run(["follow", MERGED], {})
         self.assertEqual((failed[0], passed[0]), (2, 0))
+
+    def test_only_a_merge_known_to_change_no_page_keeps_how_the_live_check_ended_before(self):
+        # #470 changed nothing the build reads, and its follow took every try of the owner's tests twice (#476).
+        report = {"merge": MERGED, "live": {"result": "failed"}, "failed": ["live"]}
+        printed = f"holds: #270 is open\n{json.dumps(report, indent=2)}\nA line of the progress.\n"
+        cases = {
+            "sitework/pickup.py": report,
+            "sitebuild/__init__.py": None,
+            "limits.json": None,
+            "a-new-folder/notes.md": None,
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "landed.txt"
+            file.write_text(printed, encoding="utf-8")
+            for path, kept in cases.items():
+                changed = f"M\0docs/workflow/README.md\0M\0{path}\0"
+                given = {"git fetch origin": "", f"git diff --name-status --no-renames -z {MERGED}^1 {MERGED}": changed}
+                with self.subTest(path=path), mock.patch.object(confirm, "follow", return_value=report) as follow:
+                    self.assertEqual(run(["follow", MERGED, "--earlier", str(file)], given)[0], 2)
+                    follow.assert_called_once_with(MERGED, kept)
+
+    def test_the_build_opens_nothing_that_is_said_to_alter_no_page(self):
+        # The loop leaves a live check out on the word of this list, so the list is held to a build.
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            shutil.copytree(EXAMPLE, data)
+            done = subprocess.run(
+                [sys.executable, "-c", OPENED, str(Path(folder) / "dist"), "--data", str(data)],
+                cwd=shell.ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env={**os.environ, "PYTHONUTF8": "1"},
+            )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        opened = {Path(line).as_posix() for line in done.stdout.splitlines()}
+        self.assertIn("sitebuild/templates/board.html", opened)
+        named = [path for path in opened if any(fnmatchcase(path, pattern) for pattern in loop.NOT_BUILT)]
+        self.assertEqual(named, [])
 
     def test_a_merge_whose_live_check_failed_exits_2(self):
         code, printed, _, _ = land(landing(), followed={"merge": MERGED, "failed": ["live"]})
@@ -1035,6 +1138,10 @@ class TheAllowance(unittest.TestCase):
         self.assertEqual(self.on_branch("", moved="sitework/keeper.py\n"), [])
 
 
+DOCUMENT = "docs/workflow/README.md"
+"""One of the workflow's documents, which the loop leaves no longer, taken together, than main's."""
+
+
 class ThePlace(RepositoryTest):
     """An implementer asks whether a change is on the right branch before it is committed, and the loop's check asks
     again of what was (#478)."""
@@ -1064,6 +1171,54 @@ class ThePlace(RepositoryTest):
         shell.git("switch", "--quiet", "--create", RUN)
         (self.root / "sitebuild" / "page.html").write_text("another page\n", encoding="utf-8")
         self.assertEqual(self.place("--staged")[0], 1)
+
+    def both_branches(self, run: str, page: str) -> tuple[int, str]:
+        """What is said of `page` as the workflow's document on the run's page branch, once `run` is committed as it
+        on the run's own."""
+        for branch, text in ((RUN, run), (f"{RUN}-page", page)):
+            shell.git("switch", "--quiet", "--force-create", branch, "origin/main")
+            (self.root / DOCUMENT).write_text(text, encoding="utf-8", newline="\n")
+            shell.git("add", "--all")
+            if branch == RUN:
+                shell.git("commit", "--quiet", "--message", "Change the document")
+        return self.place("--staged")
+
+    def test_a_line_both_branches_cut_makes_room_in_the_workflow_s_documents_once(self):
+        # #326 and #455 cut the same sentence, and the page branch was over once the run's had landed (#476).
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+        run = "".join(["a rule of the run's\n", *lines[:10], *lines[11:]])
+        cut_the_same = "".join([*lines[:10], *lines[11:], "a rule of the page's\n"])
+        cut_another = "".join([*lines[:15], *lines[16:], "a rule of the page's\n"])
+        with mock.patch.object(loop, "allowed_on", return_value=[]):
+            code, printed = self.both_branches(run, cut_the_same)
+            self.assertEqual((code, printed.split(":")[0]), (1, rules.LOOP_SHORTER))
+            self.assertEqual(self.both_branches(run, cut_another)[0], 0)
+        with mock.patch.object(loop, "allowed_on", return_value=[rules.LOOP_SHORTER]):
+            self.assertEqual(self.both_branches(run, cut_the_same)[0], 0)
+
+    def test_two_branches_that_reword_one_line_of_a_document_are_told_so_before_either_lands(self):
+        self.on_main({DOCUMENT: "a rule\n"})
+        code, printed = self.both_branches("the run's rule\n", "the page's rule\n")
+        self.assertEqual((code, printed.split(":")[0]), (1, DOCUMENT))
+
+
+class AChangeOfDataAlone(RepositoryTest):
+    """Main takes a board day while a reviewed branch waits to land, and the branch is brought up to it (#476)."""
+
+    def test_a_review_holds_after_main_s_new_data_and_not_after_a_change_of_the_branch_s_own_to_the_data(self):
+        self.enterContext(mock.patch.object(shell, "ROOT", self.root))
+        self.on_main({"sitework/pickup.py": "a script\n", "site-data/index.json": "one day\n"})
+        shell.git("switch", "--quiet", "--create", RUN)
+        read = self.commit({"sitework/pickup.py": "a better script\n"})
+        shell.git("switch", "--quiet", "--detach", "origin/main")
+        self.on_main({"site-data/index.json": "one day\ntwo days\n"})
+        shell.git("switch", "--quiet", RUN)
+        shell.git("merge", "--quiet", "--no-edit", "origin/main")
+        said = [review(commit=read, of=RUN)]
+        self.assertTrue(ship.reviewed(said, shell.git("rev-parse", "HEAD"), of=loop.reviews_of(RUN))[0])
+        more = self.commit({"site-data/index.json": "one day\ntwo days\nthree days\n"})
+        self.assertFalse(ship.reviewed(said, more, of=loop.reviews_of(RUN))[0])
 
 
 MERGED_AT = "2026-11-28T15:04:05Z"

@@ -20,6 +20,7 @@ import tempfile
 import time
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from sitework import confirm, feedback, guard, issue, keeper, pickup, rules, shell, ship
@@ -278,6 +279,10 @@ POSTED_BY_HAND = ("plan", "review", "deferred", "question")
 `loop close` write from the verdicts and the pull request. A question is also `loop record`'s, from a verdict: the
 run asks one by hand when a group's change meets a path that asks the owner, or when its one mend failed."""
 
+HEAD_OF = "Head of"
+"""The name of the line of a review that says which of the loop's branches its commit was the head of when it was
+posted. `loop post` writes it, and never the reviewer."""
+
 COMMIT = re.compile(r"[0-9a-f]{40}")
 """A commit by its whole name, as `sitework ship` asks a review to name it."""
 
@@ -424,15 +429,20 @@ def recording(file: Path, gathered: Path, run: str) -> int:
 def post(number: int, kind: str, run: str, text: str) -> int:
     """Post one of the comments the run's agent writes: a group's plan, a review, a deferral, or a question. A
     review names its verdict and the whole commit it read, as `land` reads them, or it is refused before anything
-    is posted. A question puts `needs-owner` on the issue, as `loop record` does, so that the next run waits for
-    the answer. A plan given again with other words is edited in place, as when the implementer finds that a new
-    test holds what the code does already and the plan has no row for it (#478)."""
+    is posted. It is posted with the name of each branch of the loop's on GitHub that the commit is the head of, so
+    that `land` can tell the reviews of a run's two pull requests apart (#476). A question puts `needs-owner` on the
+    issue, as `loop record` does, so that the next run waits for the answer. A plan given again with other words is
+    edited in place, as when the implementer finds that a new test holds what the code does already and the plan has
+    no row for it (#478)."""
     if kind == "review":
         verdict, commit = issue.value(text, "Verdict"), issue.value(text, "Commit")
         if verdict not in ("pass", "changes needed") or not COMMIT.fullmatch(commit or ""):
             print("A review gives `Verdict: pass` or `Verdict: changes needed`, and `Commit: ` with all 40 digits.")
             print("Nothing was posted.")
             return 1
+        heads = shell.git("ls-remote", "origin", f"refs/heads/{rules.LOOP_BRANCH.format(date='*')}").splitlines()
+        at = [line.partition("refs/heads/")[2] for line in heads if line.startswith(commit)]
+        text = f"{HEAD_OF}: {', '.join(at)}\n{text}" if at else text
     # A plan, a deferral, or a question is posted once in a run, so that a step cut short is run again whole; a
     # plan edited after its review would also fail the review. A review is posted for each head it read.
     elif has(said := issue.comments(number, issue.owner()), kind, run):
@@ -520,13 +530,35 @@ PAGE = "-page"
 """What the name of a run's page branch has after the run's own."""
 
 
+def joined(one: str, other: str) -> tuple[str, list[str]]:
+    """The commit that merging one commit into another gives, which is on no branch, and each of the workflow's
+    documents that the two change in ways git cannot join."""
+    asked = ("merge-tree", "--write-tree", "--name-only", "--no-messages", one, other)
+    # It exits 1 when the two conflict, and still prints the tree and then each path that does.
+    printed = shell.git(*asked, check=False).splitlines()
+    if not printed or not COMMIT.fullmatch(printed[0]):
+        raise shell.Failed(f"git {' '.join(asked)}: it printed no tree")
+    commit = shell.git("commit-tree", printed[0], "-p", one, "-p", other, "-m", "The two together")
+    return commit, [path for path in printed[1:] if fnmatchcase(path, rules.LOOP_SHORTER)]
+
+
+def documents_once_both_land(first: str, second: str) -> tuple[int, list[str]]:
+    """How many lines the second of a run's branches adds to the workflow's documents once the first has landed,
+    and each document the two cannot be joined in. A line both branches take out is taken out once. Each branch
+    alone would count it, and the second would be refused after the first had landed (#476)."""
+    landed, clashes = joined("origin/main", first)
+    whole, more = joined(landed, second)
+    return guard.grown(landed, whole), sorted({*clashes, *more})
+
+
 def place(lead: int, staged: bool) -> int:
     """Say whether this checkout's branch is the one for the change it holds: 0 when it is, and 1 when not. The
     change is what the branch commits, and with `staged` what is staged on top of it as well, so that an implementer
     asks before the commit is made (#478).
 
     A run's own branch holds nothing under `sitebuild/`, whatever the group's plan said of its pages: the plan for
-    #392 said it changed none, and its implementer found that one had to change."""
+    #392 said it changed none, and its implementer found that one had to change. And the workflow's documents are
+    held to `rules.LOOP_SHORTER` as they will be once the run's branch and then its page branch have landed."""
     branch = shell.git("branch", "--show-current")
     named = OF_A_RUN.fullmatch(branch)
     if not named:
@@ -543,6 +575,23 @@ def place(lead: int, staged: bool) -> int:
     pages = guard.changed(shell.git("merge-base", "origin/main", end), end, BUILT)
     if branch == named[1] and pages:
         faults.append(f"{', '.join(pages)}: a change to a page goes on {named[1]}{PAGE}, and not on {branch}")
+    pair = (named[1], named[1] + PAGE)
+    tips = [
+        end if name == branch else shell.git("rev-parse", "--verify", "--quiet", f"refs/heads/{name}", check=False)
+        for name in pair
+    ]
+    if branch in pair and all(tips):
+        more, clashes = documents_once_both_land(*tips)
+        if clashes:
+            faults.append(f"{', '.join(clashes)}: {pair[0]} and {pair[1]} change the same lines in different ways")
+        elif more > 0:
+            # The landing reads the allowances of the branch that lands second, so they are read here as well.
+            allowed = allowed_on(tips[1], lead if branch == pair[1] else None)
+            if not any(fnmatchcase(rules.LOOP_SHORTER, pattern) for pattern in allowed):
+                faults.append(
+                    f"{rules.LOOP_SHORTER}: once {pair[0]} has landed, {pair[1]} adds {more} more than it takes out, "
+                    "since a line both take out counts once"
+                )
     for fault in faults:
         print(fault)
     if not faults:
@@ -570,10 +619,58 @@ def granted_on(head: str, numbers) -> bool:
     return False
 
 
-def follow(merge: str) -> int:
-    """Follow a merge of the loop's that `land` could not follow to its end: 0 when its deploy, the owner's tests
-    on the live site, and the eval after it all held, and 2 when one did not."""
-    report = confirm.follow(merge)
+NOT_BUILT = (
+    "sitework/**",
+    "docs/**",
+    "tests/**",
+    ".claude/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GLOSSARY.md",
+    "README.md",
+    "RUNBOOK.md",
+    "STANDARDS.md",
+    "STYLE.md",
+)
+"""What the build is known to read nothing of. Whatever is not here may alter a page: the generator and its data, a
+dependency, a limit, a workflow, and any path added since. The owner's tests and the eval are left out too, since a
+change to one alters what the live site is held to (#476)."""
+
+
+def may_alter_a_page(merge: str) -> list[str]:
+    """The paths a merge changed that the build may read: all but those `NOT_BUILT` names."""
+    changed = guard.changed(f"{merge}^1", merge)
+    return [path for path in changed if not any(fnmatchcase(path, pattern) for pattern in NOT_BUILT)]
+
+
+def report_of(merge: str, printed: str) -> dict | None:
+    """The newest report of following this merge in what `land` or `follow` printed, which other lines stand
+    round, or None when it holds none."""
+    found = None
+    for start in re.finditer(r"^\{", printed, re.MULTILINE):
+        try:
+            report, _ = json.JSONDecoder().raw_decode(printed, start.start())
+        except json.JSONDecodeError:
+            continue
+        found = report if report.get("merge") == merge else found
+    return found
+
+
+def follow(merge: str, earlier: Path | None = None) -> int:
+    """Follow a merge of the loop's again: 0 when its deploy, the owner's tests on the live site, and the eval after
+    it all held, and 2 when one did not. `earlier` is the file of what `land` or `follow` printed of it before. When
+    the merge changed nothing the build may read, how the owner's tests ended there on the same deploy stands, and
+    they are not tried again (#476)."""
+    before = report_of(merge, earlier.read_text(encoding="utf-8")) if earlier else None
+    if before:
+        shell.git("fetch", "origin")
+        built = may_alter_a_page(merge)
+        if built:
+            confirm.say(f"The owner's tests are tried again, since the merge changed {', '.join(built)}.")
+            before = None
+    elif earlier:
+        confirm.say(f"{earlier} holds no report of following {merge[:7]}, so every step is followed.")
+    report = confirm.follow(merge, before)
     print(json.dumps(report, indent=2))
     return 2 if report["failed"] else 0
 
@@ -588,10 +685,48 @@ def merge_commit(pull: int) -> str | None:
     return None
 
 
+def reviews_of(branch: str):
+    """How `ship.reviewed` reads the loop's comments for the pull request from this branch: every comment of a kind,
+    but for a review whose commit was the head of other branches alone when it was posted. A group with a commit on
+    both of a run's branches has a review of each on its one lead, and the newest may be of the other (#476). A
+    review whose branch is not known counts for every pull request, so that a request for changes is never passed
+    over for an older pass."""
+
+    def of(said: list[dict], kind: str) -> list[dict]:
+        found = issue.of_loop_kind(said, kind)
+        if kind != "review":
+            return found
+        heads = [(one, issue.value(one["body"], HEAD_OF)) for one in found]
+        return [one for one, names in heads if names is None or branch in names.split(", ")]
+
+    return of
+
+
+def merges(pull: int, head: str, subject: str, words: str) -> bool:
+    """Merge the pull request at this head, and say whether it merged. A command that failed may still have merged
+    it, as when the answer was lost on the way, so GitHub is then asked how it stands. When that cannot be read
+    either, the failure goes on to the run, which has to look before it does anything else (#476)."""
+    try:
+        shell.gh(
+            "pr", "merge", str(pull), "--merge", "--match-head-commit", head, "--subject", subject, "--body", words
+        )
+    except shell.Failed as error:
+        print(f"fails: {error}")
+        try:
+            state = shell.gh_json("pr", "view", str(pull), "--json", "state")["state"]
+        except shell.Failed:
+            print(f"GitHub did not say whether #{pull} merged.")
+            raise
+        print(f"GitHub says that #{pull} is {state.lower()}.")
+        return state == "MERGED"
+    return True
+
+
 def land(pull: int, revert: str | None = None) -> int:
     """Merge the run's pull request once every condition holds, and follow its deploy. 0 when it merged and the
     live site and the eval passed, 1 when nothing was merged, and 2 when it merged and the follow failed, which the
-    run mends once and then reverts (the design, "Land").
+    run mends once and then reverts (the design, "Land"). A git or gh command that fails before the merge ends it as
+    `shell.COMMAND_FAILED`, and one that fails after the merge as a follow that failed (#476).
 
     It holds the loop to what `sitework ship` holds a feature to: the job passed for the head, a review passed the
     head on each lead, the head holds main's head, and main's copy of the guard, which a branch cannot loosen,
@@ -645,7 +780,7 @@ def land(pull: int, revert: str | None = None) -> int:
         yield bool(found), f"the branch's commits name {len(found)} lead in their Refs lines"
         owner = issue.owner()
         for lead in found:
-            holds, what = ship.reviewed(issue.comments(lead, owner), head, of=issue.of_loop_kind)
+            holds, what = ship.reviewed(issue.comments(lead, owner), head, of=reviews_of(read["headRefName"]))
             yield holds, f"#{lead}: {what}"
         yield ship.guarded(base, head, allowed_on(head), loop=True)
 
@@ -663,12 +798,19 @@ def land(pull: int, revert: str | None = None) -> int:
         return 1
     words = f"Reverts {revert}" if revert else "Refs " + ", ".join(f"#{lead}" for lead in found)
     subject = f"Merge #{pull}: {read['title']}"
-    shell.gh("pr", "merge", str(pull), "--merge", "--match-head-commit", head, "--subject", subject, "--body", words)
-    merge = merge_commit(pull)
-    if merge is None:
-        print("It is merged, and GitHub has not named the merge commit, so its deploy was not followed.")
+    if not merges(pull, head, subject, words):
+        print("Nothing was merged.")
+        return 1
+    try:
+        merge = merge_commit(pull)
+        if merge is None:
+            print("It is merged, and GitHub has not named the merge commit, so its deploy was not followed.")
+            return 2
+        report = confirm.follow(merge)
+    except shell.Failed as error:
+        print(f"fails: {error}")
+        print("It is merged, and its deploy was not followed to the end.")
         return 2
-    report = confirm.follow(merge)
     print(json.dumps(report, indent=2))
     return 2 if report["failed"] else 0
 
@@ -854,6 +996,13 @@ def main(command: str, arguments: list[str]) -> int:
     lands.add_argument("--revert", metavar="MERGE", help="the merge commit this pull request undoes, all 40 digits")
     after = steps.add_parser("follow", help="follow a merge of the loop's again: its deploy, the live site, the eval")
     after.add_argument("merge", metavar="MERGE", help="the merge commit, all 40 digits")
+    after.add_argument(
+        "--earlier",
+        metavar="FILE",
+        type=Path,
+        help="what `land` or `follow` printed of this merge before: the owner's tests are not tried again on the "
+        "same deploy when the merge changed nothing the build may read",
+    )
     where = steps.add_parser("place", help="say whether this checkout's branch is the one for the change it holds")
     where.add_argument("lead", type=int, metavar="LEAD", help="the lead of the group whose change it is")
     where.add_argument("--staged", action="store_true", help="read what is staged too, before it is committed")
@@ -883,7 +1032,7 @@ def main(command: str, arguments: list[str]) -> int:
         if options.step == "place":
             return place(options.lead, options.staged)
         if options.step == "follow":
-            return follow(options.merge)
+            return follow(options.merge, options.earlier)
         if options.step == "close":
             return close(options.issue, options.pull, options.run, feedback.read_text(options.file))
         return end(options.run, options.feedback, options.verdicts)

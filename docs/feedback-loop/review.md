@@ -62,7 +62,9 @@ finding: the file and line, what is wrong, what would show it, and whether
 it blocks. A finding that does not block stands, and the group lands with
 it.
 
-`land` merges a pull request only when the newest review on each of its
-leads passed that pull request's head. So when the run asks you to read
-again, after a mend or a revert, read what changed since, and post again on
-every lead of that branch, naming the new head.
+`land` merges a pull request only when the newest review of its branch, on
+each of its leads, passed that pull request's head. `loop post` writes which
+branch that is from the commit, so the order you post in does not matter,
+and a group with a commit on both branches gets a review of each. So when
+the run asks you to read again, after a mend or a revert, read what changed
+since, and post again on every lead of that branch, naming the new head.

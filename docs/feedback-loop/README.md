@@ -34,16 +34,22 @@ why each part is so. Read it only when a step here leaves a choice open.
   verdicts, a plan, or a close's note, outside the repository's folder, so
   that the checkout holds only what is committed.
 - `sitework check --suite --jobs 1` takes twenty minutes or more, and
-  `sitework loop land` follows a deploy for several minutes more. Start each
-  in the background, with what it prints written to a file outside the
-  repository's folder, and wait once for it to end. Every look at the file
-  while it runs is a message that reads the whole context again.
+  `sitework loop land` follows the deploy, for over an hour when the live
+  site fails (#476). Start each in the background with a limit of two hours,
+  with what it prints written to a file outside the repository's folder, and
+  wait once for it to end. Every look at the file while it runs is a message
+  that reads the whole context again.
 - A command that was cut short has not failed: it measured nothing. Read
   what the harness said of the stop, for low memory above all. When it says
   not to start the command again unless the owner asks, the run does not
   start it again, and stops (below, "When the run stops short"): no line of
   this document is that asking (#478). Otherwise wait a minute and run it
   again, and stop when the same command was cut short three times in a row.
+- Exit 5 from any `sitework` command says that a git or GitHub command
+  failed, and nothing of what the step asks (#476). Run the step again, and
+  stop at the third such end in a row. After `sitework loop land`, first ask
+  `gh pr view <pull> --json state,mergeCommit`: once the state is `MERGED`,
+  go on with `sitework loop follow <merge>` and do not land it again.
 - Post every comment through `sitework loop record`, `sitework loop post`,
   or `sitework loop close`. Each comment of the loop's begins
   `Feedback loop: ` and names the run, and a run acts under the owner's
@@ -160,7 +166,9 @@ they share files.
    and pushed as in Start's step 4. Every other group goes on the run's
    branch. The files decide it and not the plan: `sitework loop place`,
    which the implementer runs before it commits, refuses a change under
-   `sitebuild/` on the run's branch (#478).
+   `sitebuild/` on the run's branch (#478). It also refuses a commit that
+   leaves the workflow's documents longer once both branches have landed,
+   since a line that both cut makes room once (#476).
 2. For each group, start one fresh agent of the type `loop-implementer`,
    with `model` set to `opus`, or to `sonnet` for a group whose plan changes
    only the words of documents. Give
@@ -221,14 +229,15 @@ change. It gets no pull request: remove it, `git push origin --delete
    reasoning.
 3. It posts a review on each group's lead. On `Verdict: pass` for every
    group, go on to Land.
-4. A group with `Verdict: changes needed` is mended once, by its agent, in
-   a new commit with the group's `Refs` line, and pushed. A mend of the
+4. A group with `Verdict: changes needed` is mended once, by its agent, in a
+   new commit with the group's `Refs` line, and pushed. A mend of the
    keeper's own files asks the keeper again, as Implement's step 4 says,
    before the reviewer reads it. Ask the same reviewer to read what changed
-   since. A review names the head it read,
-   and `sitework loop land` wants the newest review on each lead to have
-   passed the pull request's head, so the reviewer posts again on every
-   lead of that branch, naming the new head.
+   since. A review names the head it read, and `sitework loop land` wants
+   the newest review of that branch on each lead to have passed the pull
+   request's head, so the reviewer posts again on every lead of that branch,
+   naming the new head. A review of the run's other branch on the same lead
+   is not read for it (#476).
 5. A group that is still `changes needed` is reverted, each of its commits
    as Implement's step 6 has it, and the reviewer posts again on the leads
    that are left, naming the head after the revert.
@@ -238,7 +247,9 @@ change. It gets no pull request: remove it, `git push origin --delete
 One pull request for the run's branch, and one for its page branch when
 there is one. The run splits its work further only with a reason, such as
 a group far unlike the rest in kind or in risk, and writes that reason into
-each pull request's body (the owner, 28 November 2026).
+each pull request's body (the owner, 28 November 2026). The run's branch
+lands first, and its page branch second: `sitework loop place` measured the
+workflow's documents in that order.
 
 1. Open each pull request against `main`. Its title says what the run
    mended. Its body has a section for each group: the lead and members, what
@@ -262,10 +273,12 @@ each pull request's body (the owner, 28 November 2026).
      moved while it judged, `git fetch origin`,
      `git switch --detach origin/main`, and run it again.
    - A branch that is behind `main` has `origin/main` merged into it and
-     pushed, and its job is waited for again. When `land` then says a
-     review passed another change, main's new commits change what the
-     branch changes: ask the reviewer to read what changed, and to post
-     again on every lead.
+     pushed, and its job is waited for again. Then run `land` again, and ask
+     for no new review first: one of the earlier head still holds when the
+     branch's own change is the same, as after a publish of data (#476).
+     When `land` says a review passed another change, main's new commits
+     change what the branch changes: ask the reviewer to read what changed,
+     and to post again on every lead.
    - When the guard says a path asks the keeper, no grant of the keeper's
      holds its own files as the branch has them, or main changed them since
      the grant: ask it, as Implement's step 4 says, and run it again.
@@ -274,15 +287,19 @@ each pull request's body (the owner, 28 November 2026).
    - **It measured nothing.** GitHub had not named the merge commit, the
      deploy is `not uploaded` or `not finished`, or the eval ended
      `cancelled` or `skipped`. Nothing calls for a mend: follow it again
-     with `sitework loop follow <merge>`, the merge commit from
-     `gh pr view <pull> --json mergeCommit`. When it still does not settle,
+     with `sitework loop follow <merge> --earlier <file>`, the merge commit
+     from `gh pr view <pull> --json mergeCommit`, and the file what `land`
+     printed. When the merge changed nothing the build reads and the owner's
+     tests were tried to their end on this deploy, how they ended stands,
+     and they are not tried again (#476). When it still does not settle,
      write it into the run's file of faults, and go on to Close.
-   - **It failed on something the change cannot have caused.** A number
-     the change does not touch, measured on a slow runner, or a fault in a
-     part of a page it left alone. A change to the loop's scripts and
-     documents alone touches no page. Measure once more:
-     `gh run rerun <the eval's run>`, then `sitework loop follow <merge>`.
-     When it fails the same way twice, leave the change live, write what was
+   - **It failed on something the change cannot have caused.** A number the
+     change does not touch, measured on a slow runner, or a fault in a part
+     of a page it left alone. A change to the loop's scripts and documents
+     alone touches no page. Measure once more:
+     `gh run rerun <the eval's run>` when the eval failed, then
+     `sitework loop follow <merge> --earlier <file>`, as above. When it
+     still fails the same way, leave the change live, write what was
      measured into the run's file of faults, and go on to Close.
    - **It failed because of the change.** Mend it once (step 5).
 5. A mend is a branch from the newest `main`, in a worktree of its own,

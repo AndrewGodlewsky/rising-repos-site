@@ -81,11 +81,12 @@ plan needs of it, and what you would choose. The run asks the owner on the
 lead. A security control's refusal is met the same way: report it with its
 exact words, and stop.
 
-The guard refuses `docs/workflow/*.md` when the change leaves the
-workflow's documents, taken together, longer than main's copy, unless the
-owner allowed that pattern on the lead (#299). Make the change shorter
-first: replace a rule, or delete one the change makes untrue. Only a change
-that cannot be made shorter is reported, as above.
+The guard refuses `docs/workflow/*.md` when the change leaves the workflow's
+documents, taken together, longer than main's copy, unless the owner allowed
+that pattern on the lead (#299). Make the change shorter first: replace a
+rule, or delete one the change makes untrue. When `sitework loop place` is
+what refused it, the run's other branch cut the same line: find room in
+another. Only a change that cannot be made shorter is reported, as above.
 
 The keeper's own brief and scripts are not refused. The check lets them
 through, and names them on a line that begins `the keeper's own files,
