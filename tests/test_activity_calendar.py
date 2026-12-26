@@ -112,11 +112,20 @@ class TheActivityCalendar(BuildTest):
         """Every test reads the one build that `setUpClass` made."""
 
     def opened(
-        self, act, *, said=None, width: int = DESKTOP, cards: bool = False, expand: bool = True, touch: bool = False
+        self,
+        act,
+        *,
+        said=None,
+        width: int = DESKTOP,
+        cards: bool = False,
+        expand: bool = True,
+        touch: bool = False,
+        still: bool = False,
     ):
         """The newest board's first row, given `act` and its days' words `said`, opened at `width`, as a row or as a
-        card, on a screen that takes taps where `touch` is set; the page, the activity calendar's figure, and the file's
-        words."""
+        card, on a screen that takes taps where `touch` is set, and for a reader who asks for less motion where `still`
+        is, so that the row is brought into view in one step and the page has stopped once it is open; the page, the
+        activity calendar's figure, and the file's words."""
         words = {}
 
         def hand_over(route) -> None:
@@ -127,7 +136,9 @@ class TheActivityCalendar(BuildTest):
             words.update(history["activity"])
             route.fulfill(response=response, json=history)
 
-        page = self.browser.new_page(viewport={"width": width, "height": 900}, has_touch=touch)
+        page = self.browser.new_page(
+            viewport={"width": width, "height": 900}, has_touch=touch, reduced_motion="reduce" if still else None
+        )
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(published(self.out))
@@ -266,6 +277,41 @@ class TheActivityCalendar(BuildTest):
         expect(line).to_have_text(SAID[10])
         cells.nth(17).focus()
         expect(line).to_have_text(SAID[17])
+
+    def test_a_day_that_comes_under_a_pointer_that_has_not_moved_leaves_the_line_on_the_last_day(self):
+        """#675: the line took the day Chrome sent a `pointerover`, which it sends also when the page moves under a
+        mouse that has not moved, so that a calendar opened after a click on a phone could give a day the reader never
+        pointed at, as owner's test 61 found. Here the mouse rests on the calendar's button, above the days, and the
+        page is scrolled until a day lies under it: the line still gives the last day, and gives that day once the
+        mouse moves on it. The page asks for less motion, so that the row is not still being scrolled into view
+        smoothly when the day is measured."""
+        page, figure, _ = self.opened(BUSY, said=SAID, still=True)
+        line = figure.get_by_role("status")
+        cell = figure.locator(".act-days .act").nth(3)
+        day, button = cell.bounding_box(), figure.locator(".act-toggle").bounding_box()
+        x, y = day["x"] + day["width"] / 2, button["y"] + button["height"] / 2
+        page.mouse.move(x, y)
+        page.evaluate("(by) => scrollBy({ top: by, behavior: 'instant' })", day["y"] + day["height"] / 2 - y)
+        page.wait_for_function("(cell) => cell.matches(':hover')", arg=cell.element_handle())
+        self.assertEqual(line.text_content(), SAID[29])
+        page.mouse.move(x + 1, y)
+        expect(line).to_have_text(SAID[3])
+
+    def test_a_mouse_moving_within_the_day_it_rests_on_leaves_the_keyboard_on_the_day_it_moved_to(self):
+        """#675, from the review of #676: a day takes the keyboard when the mouse comes onto it, and a mouse that
+        twitches within the day it rests on, while the reader moves on from it with the arrow keys, comes onto no
+        other day. Chosen on `pointermove` against the day the line gave, that twitch took the keyboard back."""
+        page, figure, _ = self.opened(BUSY, said=SAID, still=True)
+        line = figure.get_by_role("status")
+        cells = figure.locator(".act-days .act")
+        cells.nth(3).hover()
+        cells.nth(3).focus()
+        page.keyboard.press("ArrowRight")
+        expect(line).to_have_text(SAID[4])
+        day = cells.nth(3).bounding_box()
+        page.mouse.move(day["x"] + day["width"] / 2 + 1, day["y"] + day["height"] / 2)
+        on = "() => [...document.querySelectorAll('.act-days .act')].indexOf(document.activeElement)"
+        self.assertEqual((page.evaluate(on), line.text_content()), (4, SAID[4]))
 
     def test_the_keyboard_stops_on_the_days_once_and_an_arrow_key_moves_a_day_or_a_week_with_its_ring(self):
         """#495: the Tab key reaches the days at the day the line gives, the arrow keys move a day back or on, or a

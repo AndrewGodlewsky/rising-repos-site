@@ -263,15 +263,15 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 22 December 2026, without
-  `--noindex`, on `site-data/`, with #625, the root
-  is 235,370 bytes, the heaviest board day 235,838 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 421,824 bytes, History 117,290,
-  Baseline 176,684, Languages 85,584, Search 254,191, How it works 92,716,
+  Measured by `sitework weigh` on 26 December 2026, without
+  `--noindex`, on `site-data/`, with #675, the root
+  is 236,464 bytes, the heaviest board day 241,510 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,831 bytes, History 118,069,
+  Baseline 176,877, Languages 85,487, Search 260,874, How it works 92,716,
   For agents 77,663, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 63,109 bytes,
-  and the largest `history.json`, the board of 22 December 2026's, 1,269,580.
+  (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
+  and the largest `history.json`, the board of 24 December 2026's, 1,294,217.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
@@ -315,10 +315,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 22 December
-  2026, with #625, it came to 67,694 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,306 under the budget, and the real root
-  came to 69,093 bytes.
+  zlib that packed them, so a change measures it there (#120). On 26 December
+  2026, with #675, it came to 67,342 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,658 under the budget, and the real root
+  came to 69,812 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -968,7 +968,14 @@ to `--shade-4`, as History's ramp key draws them, to More, in `--text-2` at
 colours its boxes keep their shades, as the days do. Under the key a line,
 in `--text` at 12 px in Rising Mono, as a candle's readout is, gives one
 day's counts in the words of `act_said`: the last day's at first, then those
-of the day a reader points at, taps, or reaches from the keyboard. The Tab
+of the day a reader points at, taps, or reaches from the keyboard. A day is
+pointed at when the pointer moves onto it, so that a day the page brings
+under a pointer that has not moved, as it scrolls or the calendar opens,
+leaves the line as it was: Chrome tells the page of such a day as if it were
+pointed at, and a calendar opened after a click on a phone gave a day the
+reader never chose (#675). A move within the day the pointer is already on
+leaves the line and the keyboard where they are, and a day pressed or
+tapped is chosen. The Tab
 key stops on the days once, at that day, the arrow keys move a day back or
 on, or a week up or down, and the day the keyboard is on takes the focus
 ring, in forced colours the system's. A day pointed at while the keyboard
