@@ -693,3 +693,28 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It reads the chosen task and the words before and after Back, whatever
     the search finds (#604).
+
+### Sorting the languages (`test_sorting_the_languages.py`)
+
+69. On Languages, pressing "Newest board" over the counts sorts the
+    languages from the largest count on the newest board to the smallest,
+    and pressing it again from the smallest to the largest.
+    `test_sorted_by_the_newest_board_the_languages_go_from_the_largest_count_to_the_smallest`
+
+    It does not claim the other headings, the third press, the arrow, the
+    line that says the order, or the keyboard, which the agents' tests hold.
+
+Sentence 69 came with #652, and reads a live site as it reads the made-up one.
+
+70. Languages shows ten languages, "Show all" shows as many as it says, and
+    the last of them, past the tenth, can be found by its name.
+    `test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name`
+
+    It does not claim a language's place, a name no language has, or the page
+    with scripts off, which the agents' tests hold. The made-up boards name
+    ten languages or fewer, so it is skipped on them, and reads only a site
+    built from real board days: a live one, or the build of `site-data/`
+    served with `SITE`.
+
+Sentence 70 came with #652, and reads only a live site, or one built from
+`site-data/`.

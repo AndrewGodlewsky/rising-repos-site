@@ -143,7 +143,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
-| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
+| `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
@@ -239,7 +239,8 @@ What every page holds to, each checked by a test in `tests/`:
   day's page, the root among them, History, Baseline, and Languages; the
   position of a section where there is one; a board's filters and opened
   rows on a board with rows, the chart's readout
-  on Baseline, and each of Search and the README card builder's own controls.
+  on Baseline, the sorts and the filter of Languages (#652), and each of
+  Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
@@ -1588,15 +1589,17 @@ Tab order (#425).
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
 days it covers and says that a repository's language is the one GitHub named
-for it on that board day, then Baseline's table, 880 px at most, of the ten
-languages with the most repositories on the boards of those days, the most
-first. A row gives the language, at 500; its line; its highest count; its
+for it on that board day, then Baseline's table, 880 px at most, of every
+language on the boards of those days, the most repositories first. Until #652
+it held ten of them, and left out C# and Java, which shared the eleventh place
+on 26 December 2026. A row gives the language, at 500; its line; its highest count; its
 count on the newest board, and under it the language's share of every row of
 that board, those with no language GitHub named among them, as "23.8%", in
 12 px on a 14 px line in `--text-3`, so that the two stand no taller than the
 line; the change in that share from the board 7 days before, under "Share in
 a week, points", to one place, "+1.3", "−4.9", or "0.0", which a screen reader
-hears with "points", the share it is measured from, and that board's day; and
+hears with "points", the share it is measured from, and that board's day, and
+which is in the ink at 500 when it rose, and not in the accent (P8); and
 its leader, under "Leading on the newest board": the row
 of that language the newest board ranks highest, as "#6 owner/name" (#375).
 Where the newest board lists the language, its name is a link to `/?lang=` and
@@ -1653,6 +1656,30 @@ rounded once, half up. A held or empty newest board gives no share, since the
 share of every row of it is not known, and no example, so that a hold never
 reads as a fall (B3). The lines and the highest counts are still counts of
 repositories. In forced colours the line and its dots take the text's colour.
+
+With scripts off the table shows every language and the page has no control
+(P3). With scripts on it shows the first ten of its rows, which the stylesheet
+cuts by their place, so that the page is as tall in its first frame as it
+stays (P11). Beside its heading, and under it on a phone, are a search box
+that keeps the languages whose name holds what is typed, and "Show all" with
+their number, one of the filter's buttons, pressed while all of them show.
+The filter looks through every language, so "Show all" is disabled while it
+holds words. A page of ten languages or fewer has neither. The headings
+Language, Highest, Newest board, and Share in a week sort every language, and
+so change which are the first ten: each is a quiet link's underline, which the
+script makes a button of the same size. A press sorts from the largest, or a
+name from A, a second press turns the order round, and a third brings back the
+order the page was built in. The heading sorted by is in the ink with an arrow
+past its words, which takes no room, and says which way in `aria-sort`. A
+column that tells no change offers no sort. A line in 13 px in `--text-2` over
+the table says how many languages show and in what order, "Showing 10 of 64,
+by newest board, largest first", and a screen reader hears it change. A
+language past the tenth gives its place beside its name, "11th", in 12 px
+Rising Mono in `--text-3`, by its repositories on these boards, and those
+level share a place: it is a count's order, as a month's list is, and no rank
+of a repository (B1). In forced colours "Show all" is outlined once pressed.
+What a reader chooses here is kept nowhere (B8).
+
 Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
 the line is not squeezed to 81 px at 768.
