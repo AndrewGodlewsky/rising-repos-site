@@ -27,11 +27,8 @@ name: Stale check
 
 on:
   schedule:
-    # 15:41 UTC. A day's board is due by 8:00 am New York time
-    # (AndrewGodlewsky/RisingRepos#399; 12:00 UTC under daylight time, 13:00
-    # UTC otherwise), and a board that made it is 26 hours old by 14:00 or
-    # 15:00 UTC the day after.
-    # Not on the hour, when GitHub delays scheduled runs most, and drops some.
+    # README.md ("When it runs") gives the sum behind this time, and why it is
+    # not on the hour.
     - cron: "41 15 * * *"
   workflow_dispatch:
     inputs:
