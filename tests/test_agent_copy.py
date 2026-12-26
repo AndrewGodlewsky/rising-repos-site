@@ -219,6 +219,22 @@ class TheAgentCopy(BuildTest):
         self.assertEqual([[fields[0], " · ".join(fields[2:5])] for fields in told], shown)
         self.assertEqual(json.loads(told[2][5]), "One line | two")
 
+    def test_the_header_says_how_many_each_section_beside_the_board_lists_and_why_as_the_page_does(self):
+        """#621: an agent that read a part without the sections still learns that they are there. A board day with
+        nothing beside its board says nothing of them."""
+        board = read_json(self.board_file())
+        second = {**board["launches"][0], "github_id": 990_000_000, "full_name": "someone/later"}
+        self.write_board({**board, "launches": [*board["launches"], second]})
+        page = self.build_pages()[board_day_page(NEWEST)]
+        shown = [section for section in page.all("section") if "popover" in section.attrs]
+        told = []
+        for section, listed in zip(shown, (1, 2), strict=True):
+            (why,) = [p.text() for p in section.all("p") if "why" in p.classes()]
+            told.append(f"- {section.all('h2')[0].children[0].strip()}, {listed} listed: {why}")
+        header = self.parts_of()[0].split(OWNER_LINE)[0]
+        self.assertEqual(header.rstrip().split("\n")[-2:], told)
+        self.assertNotIn(" listed: ", self.parts_of(OLDER)[0])
+
     def test_a_long_list_beside_a_board_is_cut_into_parts_as_its_rows_are_and_each_part_leads_to_it(self):
         """#621: no part passes the reading window, and an agent that read the first part of a long board can go
         straight to what stands beside it."""

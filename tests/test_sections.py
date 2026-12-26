@@ -139,6 +139,15 @@ class TheSections(BuildTest):
         self.assertEqual(len(before), 2)
         self.assertEqual(after, before)
 
+    def test_the_reason_a_section_gives_on_a_board_day_states_no_figure(self):
+        """#626: the reasons are fixed when sitebuild/sections.py is read, so a figure written into one there, by hand
+        or from the rules, is not one the test above can change."""
+        shown = self.sections(self.build_pages()[board_day_page("2026-11-09")])
+        self.assertEqual(len(shown), 2)
+        for heading, section in shown.items():
+            with self.subTest(heading):
+                self.assertNotRegex(section["why"], r"\d")
+
 
 class TheHoursOld(unittest.TestCase):
     def test_a_launch_is_as_many_hours_old_as_whole_hours_from_its_creation_to_its_reading_rounded_half_up(self):
