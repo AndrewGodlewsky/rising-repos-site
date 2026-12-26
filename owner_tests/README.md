@@ -693,3 +693,17 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It reads the chosen task and the words before and after Back, whatever
     the search finds (#604).
+
+### The new of a month (`test_the_new_of_a_month.py`)
+
+69. On a month's page, reached from History, the repositories new that month
+    are as many as its opening says, and a best rank among them leads to the
+    board day it names, with the row that had that rank there opened and in
+    view.
+    `test_a_months_new_are_as_many_as_its_opening_says_and_a_best_rank_opens_its_row`
+
+    It does not claim which repositories are new, their order, or how many
+    are listed, which the agents' tests hold.
+
+Sentence 69 came with #636, and reads a live site as it reads the made-up one.
+It is skipped when none of a month's repositories is new.

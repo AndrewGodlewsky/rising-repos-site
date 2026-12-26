@@ -1,9 +1,9 @@
 {% extends "page.html" %}
 {% from "board_parts.html" import named %}
 {# A month that is over (#320): what its boards held, in sentences the build writes from its counts, then the
-   repositories on the most of its boards, and the five languages with the most repositories that month, five each.
-   The order is a sort by how many of the month's boards a repository was on, then by its best rank there, then by its
-   name, and not a rank the site makes (B1), so no row carries a place number. The page is whole with scripts off, and
+   repositories on the most of its boards, those on a board for the first time that month by their best rank (#636),
+   and the five languages with the most repositories that month, five each. The first order is a sort by how many of the month's boards a repository was on, then by its best rank there, then by its
+   name, the second one by the best rank its files give, and neither is a rank the site makes (B1), so no row carries a place number. The page is whole with scripts off, and
    it uses Baseline's table (#147), with a repository's language and description in a line under its name, so that
    on a phone the name keeps the width of three short columns of figures. A name opens GitHub in a new tab and is
    marked so, as a board's names are, and a best rank opens its row on its board day (#376). #}
@@ -27,6 +27,18 @@
 </tbody>
 </table>
 {% endmacro %}
+{# The month's new repositories (#636), in the same table, with the best rank first, since it orders them, and its day
+   in the open, which the year in the page's heading completes. #}
+{% macro newcomers(kept_all, labelled) %}
+<table class="numbers standings" aria-labelledby="{{ labelled }}">
+<thead><tr><th scope="col">Repository</th><th scope="col" class="n">Best rank</th><th scope="col" class="n">Boards</th><th scope="col" class="n">Stars</th></tr></thead>
+<tbody>
+{% for kept in kept_all %}
+<tr><th scope="row">{{ named(kept) }}</th><td class="n num"><a class="dated" href="{{ kept.opens }}">#{{ kept.best }}<span class="best-day"> on {{ kept.best_day|month_day }}</span></a></td><td class="n num">{{ kept.boards }}</td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
 {% block band %}
 <div class="head">
 <p class="kind">A month of daily boards</p>
@@ -40,6 +52,18 @@
 <h2 id="leading-title">The {{ leading|length }} on the most boards</h2>
 {{ standings(leading, "leading-title") }}
 <p class="note">Boards is how many of the month's {{ month.days|length }} boards each was on. Best rank is its best on them, and links to the first board day it had it. Stars are its total on the last of them. The most boards come first, then the best rank, then the name.</p>
+</section>
+<section class="figures" aria-labelledby="new-title">
+<h2 id="new-title">{{ month.new_heading }}</h2>
+{% if new %}
+{% if month.is_first %}
+<p class="note">The boards began on {{ month.since|long_date }}, so every repository on this month's boards counts as new.</p>
+{% endif %}
+{{ newcomers(new, "new-title") }}
+<p class="note">{% if not month.is_first %}New means on none of the boards before this month, back to the first on {{ month.since|long_date }}. A repository renamed since is not new. {% endif %}{% if month.new|length > new|length %}The first {{ new|length }} are listed. {% endif %}Best rank is its best on the month's boards, and links to the first board day it had it. Boards is how many of them it was on. Stars are its total on the last of them. The best rank comes first, then the most boards, then the name.</p>
+{% else %}
+<p class="note">No repository reached a board for the first time this month.</p>
+{% endif %}
 </section>
 {% for language, count, kept in month.languages %}
 <section class="figures" aria-labelledby="language-{{ loop.index }}">

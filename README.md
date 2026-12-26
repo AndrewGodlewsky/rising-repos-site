@@ -144,7 +144,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
-| `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
+| `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
@@ -154,7 +154,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `description`), and each row (#176) |
 | `/latest.md` | The newest board day's `board.md`, at an address that does not change (#176) |
 | `/latest.json` | The newest board day's `board.json`, at an address that does not change (#176) |
-| `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. `/llms.txt` names the newest month's (#320) |
+| `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. The JSON's `new` holds the list of the month's new repositories, and `first_time` counts them all (#636). `/llms.txt` names the newest month's (#320) |
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
 | `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 3, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647) |
@@ -267,21 +267,21 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 22 December 2026, without
-  `--noindex`, on `site-data/`, with #625, the root
-  is 235,370 bytes, the heaviest board day 235,838 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 421,824 bytes, History 117,290,
-  Baseline 176,684, Languages 85,584, Search 254,191, How it works 92,716,
-  For agents 77,663, the README card builder 77,831, the heaviest month's
-  page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 63,109 bytes,
-  and the largest `history.json`, the board of 22 December 2026's, 1,269,580.
+  Measured by `sitework weigh` on 26 December 2026, without
+  `--noindex`, on `site-data/`, with #636, the root
+  is 236,726 bytes, the heaviest board day 241,268 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
+  Baseline 183,252, Languages 85,745, Search 261,906, How it works 93,672,
+  For agents 77,832, the README card builder 77,831, the heaviest month's
+  page, November 2026's, 114,625
+  (#320), and the not-found page 69,476. The root's script is 61,353 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,334 bytes, 53,666
+  350. The heaviest page is the continuation page, at 496,381 bytes, 53,619
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -1265,22 +1265,33 @@ the height of the finished month beside it (#432).
 **A month.** At `/months/<yyyy-mm>/`, under the day bar's way back to History,
 the month as its heading and two or three sentences the build writes from the
 month's counts, in the lede's size. Then the 25 repositories on the most of its
-boards, and a section for each of the five languages with the most
-repositories, in Baseline's table, `.numbers`: the name linked to GitHub, with
-its language and its description on a line under it in the second ink at
-13 px, then three columns of figures, its count of boards, its best rank linked
-to the board day it first had it, and its stars. The language and the
-description sit under the name, not in columns of their own, so that on a
-phone the name keeps the width of three short columns; a column of language
-beside the figures ran into the stars at every width. The headings of the
+boards, up to 25 of those new in the month, and a section for each of the five
+languages with the most repositories, in Baseline's table, `.numbers`: the name
+linked to GitHub, with its language and its description on a line under it in
+the second ink at 13 px, then three columns of figures, its count of boards,
+its best rank linked to the board day it first had it, and its stars. The
+language and the description sit under the name, not in columns of their own, so
+that on a phone the name keeps the width of three short columns; a column of
+language beside the figures ran into the stars at every width. The headings of
+the
 figures do not wrap. No row carries a place number, since the order is a sort
 and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
 GitHub", with the board's mark after it, as a board's names do. A best rank
 names the repository in `?open=` as that board day lists it, since one renamed
 later in the month is listed there by its earlier name, so that the board
 opens its row and brings it into view, as it does for a search result's board
-day (#376). The page has no control and no script beyond the theme, so it is
-whole with scripts off, and a best rank then leads to the board at its top.
+day (#376). The new ones are those on none of the site's boards before the
+month, each followed by its GitHub id, and are headed with the count the
+opening gives, as "New in November: the 2,403 that reached a board for the
+first time, highest first" (#636). They go by the best rank, then the most
+boards, then the name, so the best rank is the first of their columns and says
+its day in the open, "#1 on 7 November", the day in Rising Sans at 13 px. On a
+phone the day goes on a line under the rank, and the link is one box, so that
+the ring of focus goes round both. The site's first month has no board before
+it, so a line above its table says that every repository there counts as new,
+and a month with none new says so in place of the table. The page has no
+control and no script beyond the theme, so it is whole with scripts off, and a
+best rank then leads to the board at its top.
 
 **Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
 placed by its usual pace across, against its recent pace, up, both on log
