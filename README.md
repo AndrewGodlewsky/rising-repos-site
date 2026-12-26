@@ -269,12 +269,12 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #340 and #392, the root
-  is 236,758 bytes, the heaviest board day 241,300 bytes, the heaviest
+  is 237,000 bytes, the heaviest board day 241,542 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
   Baseline 183,069, Languages 85,562, Search 261,938, How it works 93,879,
   For agents 77,780, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 61,353 bytes,
+  (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #340 and #392, it came to 67,288 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,712 under the budget, and the real root
-  came to 69,274 bytes.
+  2026, with #340 and #392, it came to 67,335 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,665 under the budget, and the real root
+  came to 69,319 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -973,7 +973,14 @@ to `--shade-4`, as History's ramp key draws them, to More, in `--text-2` at
 colours its boxes keep their shades, as the days do. Under the key a line,
 in `--text` at 12 px in Rising Mono, as a candle's readout is, gives one
 day's counts in the words of `act_said`: the last day's at first, then those
-of the day a reader points at, taps, or reaches from the keyboard. The Tab
+of the day a reader points at, taps, or reaches from the keyboard. A day is
+pointed at when the pointer moves onto it, so that a day the page brings
+under a pointer that has not moved, as it scrolls or the calendar opens,
+leaves the line as it was: Chrome tells the page of such a day as if it were
+pointed at, and a calendar opened after a click on a phone gave a day the
+reader never chose (#675). A move within the day the pointer is already on
+leaves the line and the keyboard where they are, and a day pressed or
+tapped is chosen. The Tab
 key stops on the days once, at that day, the arrow keys move a day back or
 on, or a week up or down, and the day the keyboard is on takes the focus
 ring, in forced colours the system's. A day pointed at while the keyboard
@@ -1371,11 +1378,10 @@ its own, and its sum the card's width under it, so that no sum breaks across
 lines, as many did in a column beside the labels. The rule a sum is held to,
 the words after its comma such as "3 or more", stands at the right end of the
 sum's line in `--text-2`, or of the line under it where the two do not fit,
-and the comma is left for a screen reader alone (#382). It sits inside the
-sum so the reader hears it immediately after the figure (#392). Breaks out,
-the page's worked example before the diagram, is lit in the markup with its
-figures, so the page is whole with scripts off, and the buttons show only
-with them on. The star bands under "Is
+and the comma is left for a screen reader alone (#382). Breaks out, the page's
+worked example before the
+diagram, is lit in the markup with its figures, so the page is whole with
+scripts off, and the buttons show only with them on. The star bands under "Is
 its star band held today?" are the newest board's own, worded as its filter
 words them, and so is the band an example on the board falls in. Every check
 and number from "Was it counted on the board day?" to "Did it gain a fork?",
