@@ -83,9 +83,14 @@ RUFF = re.compile(r"\bruff\s+(check|format)\b")
 WRITTEN = re.compile(r"<<-?\s*([\"']?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
 """A file's text given to a command in the shell, from the word that opens it to the same word on a line of its
 own. It is what a command writes, and not what it runs."""
-GOES_ON = re.compile(r"-m\s+(?:unittest|sitework\s+(?:check|submit))\b(?:[^&|;\n]|&\d)*[;\n]\s*\S")
-"""A command that goes on after a run of tests, past a `;` or a line's end. It ends as its last part does, so the
-record says that it ended and not how the tests did."""
+AFTER_TESTS = re.compile(r"-m\s+(?:unittest|sitework\s+(?:check|submit))\b(.*)", re.DOTALL)
+"""What a command holds after the first run of tests it names."""
+GOES_ON = re.compile(r"[;\n]\s*\S|\|\||(?<![&|<>])&(?![&>])")
+"""How a command goes on past its tests so that it ends as a later part does and not as they did: a `;`, a line's end,
+an `||`, or an `&` that leaves them running. An `&&` is none of these, since it stops at tests that failed."""
+CONTINUED = re.compile(r"^([^#\n]*)(?<!\\)((?:\\\\)*)\\\r?\n", re.MULTILINE)
+"""A line that a backslash carries on to the next. One that holds a `#` is left as it is: in a comment a backslash
+carries nothing on, and what stands on the next line is a command."""
 REDIRECT = re.compile(r"\d*>>?\s*(?:&\d|\S+)|<\s*\S+")
 QUIET = {"-v", "--verbose", "-q", "--quiet", "-f", "--failfast", "-b", "--buffer", "-c", "--catch"}
 """The options of unittest that change what it prints or when it gives up, and not which tests it runs."""
@@ -120,6 +125,8 @@ class Call:
     failed: bool | None = None
     """None while the record holds no result for the call."""
     ended: datetime | None = None
+    left: bool = False
+    """Whether the command was left to run in the background, so that the record holds nothing of what it printed."""
     background: str = ""
     """What the record calls a command that was left to run in the background. Its result line comes at once and
     says only that it started, so its end is the notice that names it."""
@@ -137,8 +144,13 @@ class Call:
     @property
     def untold(self) -> bool:
         """Whether the record holds that the command ended and not how its tests did. A maker's
-        `sitework check > file; echo "exit $?" >> file` ends well whatever the check found (#413)."""
-        return self.failed is False and bool(GOES_ON.search(self.command))
+        `sitework check > file; echo "exit $?" >> file` ends well whatever the check found, and so does a check in
+        the background that is piped into `tail`. A pipe in the foreground is passed over, since the record holds
+        what it printed, where the step a check stopped at is read (#56, #413)."""
+        after = AFTER_TESTS.search(CONTINUED.sub(r"\1\2 ", self.command))
+        if self.failed is not False or not after:
+            return False
+        return bool(GOES_ON.search(after[1])) or (self.left and "|" in after[1])
 
 
 @dataclass
@@ -321,6 +333,7 @@ def read_run(records: list[Path]) -> Run:
                         begun = STARTED.match(printed(block))
                         call.background = kept.get("backgroundTaskId", "") if isinstance(kept, dict) else ""
                         call.background = call.background or (begun[1] if begun else "")
+                        call.left = bool(call.background)
                         stopped = STEP.search(printed(block)) if SUITE[1] in check_names(call.command) else None
                         call.step = stopped[1] if stopped else ""
                         # A command that ends in a pipe exits as the pipe's last command does. A check

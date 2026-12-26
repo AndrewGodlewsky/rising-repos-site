@@ -163,14 +163,19 @@ class TheCriteria(RepositoryTest):
         code, lines = self.criteria({**PROVEN, 1: f"`{FOUR}` and `{FIVE}`"})
         self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
 
-    def test_every_row_of_a_criterion_that_has_two_is_judged_and_a_later_row_replaces_none(self):
-        # The plan of #495 had two rows for one criterion, and the tests of the first were never run (#334).
-        row = f"| 1 | `{FIVE}` |"
-        (self.root / "plan.md").write_text(
-            plan(PROVEN).replace("| 1 |", f"{row}\n| 1 |"), encoding="utf-8", newline="\n"
-        )
-        code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
-        self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
+    def test_a_row_that_proves_nothing_does_not_hide_behind_another_row_of_its_criterion(self):
+        # The plan of #495 had two rows for one criterion, and the later took the earlier one's place unsaid. Read as
+        # one text, each of these pairs passed on the row that is proven, or on what the two spell together:
+        # a "looked at:" with nothing after it took the next row's words for what was looked at (#334).
+        unproven = 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
+        pairs = ((f"`{FOUR}`", "to be written"), (f"`{FOUR}`", f"`{SUMS}::test_four`"), ("looked at:", "to be written"))
+        for first, second in (*pairs, *((second, first) for first, second in pairs)):
+            with self.subTest(first=first, second=second):
+                rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {first} |\n| 1 | {second} |")
+                (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+                code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith(f"1: not proven: {unproven}"), lines[0])
 
     def test_a_test_that_proves_two_criteria_is_run_once(self):
         with mock.patch.object(newtests, "passes", return_value=True) as passes:
