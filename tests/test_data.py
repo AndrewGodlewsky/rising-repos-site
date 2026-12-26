@@ -19,7 +19,7 @@ COPIED = {
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
     "contract/summaries.schema.json": "4b10c2ac4935acb1caf59b6a2a554cf1a9a03bed0ed75282cce40b9d485d588a",
-    "contract/established-repositories.schema.json": "b6885ae851b22bfce46cb4f0b1d29ecbf58d3ce19cdd0e032ac1b91d166f6be3",
+    "contract/established-repositories.schema.json": "b748623fe67c89fd708b03bd471f548c66d412e538e285f209369aef469dd971",
     "contract/established-summaries.schema.json": "74bf241a10a16fab213128537cbd96e38ec7259eae216b52cb7e858ff868e773",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
     "boards/days/2026-11-09/daily.json": "4a369d479e691d0b1a720d5cd6ef6a0dd16fb085e12d8babaf6d3ac87aaa299d",
