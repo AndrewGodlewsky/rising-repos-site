@@ -76,7 +76,11 @@ that switch is on
   deployment, and the newest one is what risingrepos.com serves.
 - A production build leaves `<meta name="robots" content="noindex">` out of
   its pages. Only a build made with `--noindex`, as each upload to the preview
-  was, puts it in.
+  was, puts it in every page. Two kinds of page carry a robots tag in every
+  build (#679): a board day's page whose board holds no row says `noindex`,
+  and a continuation page says `noindex, follow`. The sitemap lists neither.
+  The root stays indexable when the newest board is empty, since it is the
+  address that links from outside point at.
 - Going live was one reviewed change, to the three workflows and to the site
   eval. [RUNBOOK.md](RUNBOOK.md) gives the checks made before it, every line
   it moved and why, what is looked at once it is made, and how risingrepos.com
@@ -132,7 +136,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/` | The newest board day's board |
 | `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories |
 | `/days/<board day>/` | Each board day's board, the newest included, so that a board day keeps one address |
-| `/days/<board day>/more/` | Continuation page listing ranks 51+ in static HTML for scripts-off readers on boards longer than 50 rows (AndrewGodlewsky/RisingRepos#387) |
+| `/days/<board day>/more/` | Continuation page listing ranks 51+ in static HTML for scripts-off readers on boards longer than 50 rows (AndrewGodlewsky/RisingRepos#387). It asks search engines not to index it but to follow its links, and the sitemap leaves it out (#679) |
 | `/days/<board day>/more-rows.json` | Pre-worded ranks 51+ for boards longer than 50 rows, fetched seamlessly on first user interaction (`scroll`, pointer, search/filter, or `Ctrl+F`). Until then a screen reader hears "50 of 131 shown", and once they are in the board's table drops its `data-more`, which the owner's tests wait for after a scroll (#479) |
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on hover or first opening, with compact `br` pointers to summary buckets |
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
@@ -142,7 +146,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
-| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
+| `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
@@ -532,10 +536,11 @@ the board day, and the columns, so a sentence
 under the bar that said what the board is only pushed the board down the page,
 and it was taken off (#331). Its words are in the page's title and
 description, which search engines read, in the feed's subtitle, and in the
-agent copy. The root's title names no board day, "Rising Repos: the daily
-board of rising GitHub repositories", so that the address links from outside
-point at keeps one title; a board day's page keeps its day in its title, and
-every page but the not-found page names GitHub repositories in its own (#314).
+agent copy. The root keeps one title from day to day, "Rising Repos: daily
+rankings of GitHub repositories". Its description asks which repositories
+are gaining stars faster than usual and names the newest board day (#684).
+A board day's page keeps its day in its title, and every page but the
+not-found page names GitHub repositories in its own (#314).
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band
@@ -2098,12 +2103,14 @@ so it most likely told IndexNow of nothing. Before the upload, the job writes
 the key into `/<key>.txt` at the site's root, where IndexNow reads it back. The
 key is public by design and is no credential (C6), and the job writes the file
 itself so that a data push cannot change it. After each upload to production,
-it sends IndexNow four of the pages a new board day changes, which the sitemap
-stamps with its publish time: `/`, `/days/`, `/baseline/`, and the newest
-`/days/<board day>/`, whose date it reads from the artifact's `latest.json` and
-uses only once it is a date. The sitemap stamps `/languages/` too (#310), and
-the step does not send it: the workflow is a guarded path, which a feature
-leaves alone. IndexNow's answer says that it has the addresses,
+it sends IndexNow the five pages a new board day changes, which the sitemap
+stamps with its publish time: `/`, `/days/`, `/baseline/`, `/languages/`
+(#310, #365), and the newest `/days/<board day>/`, whose date it reads from the
+artifact's `latest.json` and uses only once it is a date. A month's page is
+written on the first board day on or after the month's last day, and does not
+change after (#320), so the step sends the newest month's page on that board
+day alone. It finds that day from the names of the artifact's `days/` and
+`months/` folders (#365). IndexNow's answer says that it has the addresses,
 and nothing of when Bing crawls them. A refusal, or a ping that cannot be sent,
 is a warning in the log and never fails the job. Both steps are short Python
 scripts written in the workflow and run by the runner's own `python3`, so the
