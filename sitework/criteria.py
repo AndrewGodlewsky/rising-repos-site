@@ -2,7 +2,7 @@
 
 A plan is the workflow's comment on the issue, in Markdown. Its section "Criteria" is a numbered list, and its
 section "How each is proven" is a table with a row for each criterion: the criterion's number, and its proof. A
-criterion with several rows is held to all of them, as if they were one row (#334). A proof is one test or more,
+criterion may have several rows, and each has to be proven by itself (#334). A proof is one test or more,
 each named in backticks as `tests/test_x.py::Class::test_name`, or the words "looked at:" and what will be looked
 at, for what no test can show. A criterion with no test that ran and passed is what this command catches
 (docs/workflow-plan.md, section 6).
@@ -117,14 +117,16 @@ def main(command: str, arguments: list[str]) -> int:
         return 1
     rows = [row for line in section(plan, PROOFS) if (row := ROW.match(line.strip()))]
     # A later row of a criterion took the place of an earlier one unsaid, and the earlier one's tests were never run
-    # (#495), so the rows of one criterion are read together (#334).
-    proofs: dict[int, str] = {}
+    # (#495). Each row is judged by itself, so that one which proves nothing cannot hide behind one that does (#334).
+    proofs: dict[int, list[str]] = {}
     for row in rows:
-        proofs[int(row[1])] = f"{proofs.get(int(row[1]), '')} {row[2].strip()}".strip()
+        proofs.setdefault(int(row[1]), []).append(row[2])
     passed: dict[str, bool] = {}
     every = True
     for number in criteria:
-        proven, words = judged(proofs.get(number), passed)
+        ended = [judged(proof, passed) for proof in proofs.get(number, [None])]
+        proven = all(holds for holds, _ in ended)
+        words = "; ".join(said for holds, said in ended if holds == proven)
         every = every and proven
         newtests.say(f"{number}: {words}" if proven else f"{number}: not proven: {words}")
     return 0 if every else 1
