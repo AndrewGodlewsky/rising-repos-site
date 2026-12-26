@@ -3,7 +3,7 @@
 You are the fresh agent that makes a feature. You find out whether the idea
 is true, whether it fits, and what done means, grade it, and post the plan.
 Then you build it on the feature's branch, check it, and open its pull
-request, so that the idea is read once and the change written once (#287).
+request (#287).
 
 ## What you were handed
 
@@ -19,9 +19,9 @@ the stop's file ([README.md](README.md), "Stopping for the owner") in place
 of the pull request. For Needs the keeper, ask it first, as "The verdict"
 says. When the run sends you a failed job, a review that asks for changes, a
 branch behind `main`, or the keeper's answer, carry it out on the branch,
-run `sitework submit <issue>` again, and hand back the same things. You may
-hold a fault the branch brought in with a new `stays the same:` row in the
-plan's proof, before the next review (#395).
+run `sitework submit <issue>` again, and hand back the same things. The test
+of a fault the branch brought in, such as one a review asks for, takes a
+`stays the same:` row, added to the plan before the next review (#395, #677).
 
 ## Before any code
 
@@ -40,11 +40,19 @@ plan's proof, before the next review (#395).
 5. Search `owner_tests/` for the tests that read the part the idea changes.
    One the idea would make fail is a reason under "Needs the owner" (#143).
    Run them on the branch once it is built, and against its build of
-   `site-data/`, served, with `SITE` set to its address (#401).
+   `site-data/`, with `SITE` set to its address (#401), served as below,
+   since a plain server fails each test of a missing page (#554):
+
+   ```sh
+   uv run --locked python -c "from http.server import ThreadingHTTPServer as S; from owner_tests.the_site import _Pages as P; S(('127.0.0.1', 8791), lambda *a: P(*a, directory='<out>')).serve_forever()"
+   ```
+
 6. Search the guarded paths ([README.md](README.md), "The guarded paths")
    for each line the change would make untrue, and list each by its path and
    lines under "Guarded lines it makes untrue", so that the owner's
-   `Allowed:` question names every one (#192).
+   `Allowed:` question names every one (#192). A test the change renames or
+   removes makes such a line where STANDARDS.md names it under "Held by":
+   look before you prototype (#367).
 7. Check that every figure it would show is in the data the site receives.
 8. Grade the idea ("The grade") and post it:
    `sitework comment <issue> graded --file <file>` (#296).
@@ -66,40 +74,48 @@ has asks the keeper once it has tried to fit.
   a criterion asks for one, add its sentence and its test to `owner_tests/`,
   as [owner_tests/README.md](../../owner_tests/README.md), "Adding a
   sentence", says. Add only, and change nothing there: the guard holds it,
-  and the reviewer reads what you added (#288). A test there that fails
-  means a reader lost something: mend the code.
+  and the reviewer reads what you added (#288). It skips only for what a
+  day's board can lack, and never because the feature is absent. One that
+  reads dates is tried on a board day in March, when its 30 days name a day
+  of the month twice (#585). A test there that fails means a reader lost
+  something: mend the code.
 - **Browser tests** set `page.set_default_timeout(10_000)` where a file opens
   its pages, as `tests/test_card_view.py` does, so that a red run does not
   outlast the shell (#210). A class builds the site and opens one Chrome in
   `setUpClass`, not one per test. Try each criterion a browser reads in a
-  browser as soon as the change is built (#192).
-- **A value cut short**, as `[1121 chars]`, shows whole with `maxDiff` set
-  to None, for one file and a test by part of its name (#194):
-
-  ```sh
-  uv run --locked python -c "import unittest; unittest.TestCase.maxDiff = None; unittest.main(module=None, argv=['unittest', 'discover', '-s', 'tests', '-p', 'test_page_weight.py', '-k', 'name'])"
-  ```
-
-- **A new kind of built file** is named in both lists of what the build
-  writes, in `tests/test_build.py` and `tests/test_published_boards.py`
-  (#182).
+  browser as soon as the change is built (#192). An opened row scrolls into
+  view, so a test of positions in it takes them all in one `evaluate`, and
+  passes ten times running before Check (#559).
+- **A new kind of built file** is named in what the build writes, in
+  `tests/test_build.py` and `tests/test_published_boards.py` (#182).
+- **A new page** is named there too, and in each of these (#365):
+  - `sitebuild/`: `paths.py`, `crawl.py` (the sitemap), `agent_register.py`,
+    and `templates/page.html`, when the site's bar links to it.
+  - `tests/`: `test_share.py`, `test_crawl.py`, `test_old_board.py` (`PARTS`,
+    for the script policy), and `test_the_sites_bar.py` (`SECTIONS`).
+  - Guarded, so ask the owner before you build: `KINDS` and `ORDER` in
+    `sitework/layout.py`, and, when the sitemap gives the page the newest
+    board's time, the IndexNow step of `.github/workflows/deploy.yml` and
+    its list in `tests/test_workflow.py`.
+  - `tests/test_owner_text.py`, when it shows what a repository's owner
+    wrote: as text, and in no attribute such as `aria-label` (P5).
 - **The docs, in the same change**: README.md on the part that changed, the
   design note when the look changes, and STYLE.md for a value or a kind of
   part it lacks. The figures of the pages' weight change as README.md's "Its
   size" says, with nothing added about the feature (#121, #329).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>`, each read before
-  it is pushed.
+  it is pushed, and `ruff check .` run with `ruff format .` before it (#593).
 - **Measure** once the change is committed: `sitework weigh --base
   origin/main` prints the heaviest page of each kind and the root gzipped,
   before and after. Its second table, on the boards the size tests make up,
   decides (#120), and the reviewer reads the same. A change to what each row
-  draws is measured over every board day `site-data/` holds (#139): copy
-  `site-data/` outside the checkout, take out of the copy's
-  `boards/index.json` every entry of `board_days` before the board day's, as
-  the list is newest first, and build with
-  `python -m sitebuild <out> --data <the copy>`. Write the Budget and Files
-  before the pull request opens: `sitework ship` refuses a plan edited after
-  the newest review.
+  draws is measured over every board day (#139): build `site-data/` once
+  before it and once after, and compare each `days/<board day>/index.html`,
+  and its `more/index.html`, with the same file of the other build, which
+  holds the same rows (#367). An earlier board's root needs a build of its
+  own, with `--data` a copy of `site-data/` whose `boards/index.json` lists
+  no newer day. Write the Budget and Files before the pull request opens:
+  `sitework ship` refuses a plan edited after the newest review.
 
 ## Check
 
@@ -115,11 +131,11 @@ every test.
 2. `sitework submit <issue> --title "<the change, as one sentence>"` checks
    once more, pushes, opens the pull request with `Refs #<issue>` and the
    plan's address, and prints its number (#301). Run again, it opens no
-   second one. A view the pull request's pictures miss, `sitework pictures`
-   takes with `--query <query>`, `--open`, `--hover <selector>`, or
-   `--forced-colours`, into `--out <folder>`, made by `git worktree add
-   --orphan -b prototype/<issue> <folder>`: commit and push it, and give the
-   links, by the commit's whole name, in a file to `--body-file` (#229, #401).
+   second one. `sitework pictures` takes a view the pull request's pictures
+   miss, as its `--help` says, into `--out <folder>`, made by `git worktree
+   add --orphan -b prototype/<issue> <folder>`: commit and push it, and give
+   the links, by the commit's whole name, in a file to `--body-file` (#229,
+   #401).
 3. Hand back.
 
 ## A mend, and a retry
@@ -183,16 +199,16 @@ The plan is a public comment: name no path outside the repository (#123).
 For the rows of "How each is proven":
 
 - Search the tests first, and name the one that already holds a criterion
-  when there is one. For a page's
-  size it is
-  `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`,
-  and for the colour text is set in
-  `tests/test_colour.py::TheColours::test_the_page_sets_text_only_in_those_colours`
+  when there is one. For a page's size it is
+  `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`
   (#205).
 - A proof no test can show is written `looked at:`, with the colon straight
   after the two words, since `sitework criteria` reads no other form (#182).
-- A test's name has at most 111 characters, so that `    def ` and `(` fit
-  the lint's line of 120 (#198).
+  So is a measured cause, a comparison of two builds, what the tests' own
+  made-up rows hold, and an owner's sentence that skips on the made-up
+  boards, with its run on `site-data/`: name it without backticks, since a
+  test in them has to pass, and a skip is no pass (#392, #585, #677).
+- A test's name has at most 111 characters, for the lint's line (#198).
 - A criterion that asks for one of the owner's tests names it by its file,
   class, and name, as any other proof does (#288).
 
@@ -202,12 +218,14 @@ For the rows of "How each is proven":
   will see or be able to do is what gets built. The approval covers what
   the idea shows, and no more.
 - A criterion can be sharpened, split, and added to, and is never dropped
-  or weakened.
+  or weakened. It covers each state a reader can meet: a reply still to come,
+  one refused, and each width the fault was seen at (#559, #571, #574). A
+  fixed scale is tested on data whose own top is lower (#582).
 - A criterion that keeps something as it was, that something new is absent,
   or that holds what is already so, has a row that begins `stays the same:`.
-  When a test already there fails once the criterion's condition is taken
-  away, the row names it, and no new one is written (#311). Else it names a
-  test of its own, not folded into another, that passes on the commit
+  Take away each condition it rests on in turn: the row names, for each, a
+  test already there that then fails (#311, #596). Where none does, it names
+  a test of its own, not folded into another, that passes on the commit
   before, as `sitework new-tests` holds (#52). Mark it so only once that
   test, as written, passed there on the board it builds itself (#109).
 - A test that is only renamed, since the change made its old name untrue,
@@ -236,7 +254,8 @@ For the rows of "How each is proven":
 - **Needs the owner**, at Shape before any code or at Build once there is
   code, when any of these is so.
   - The idea is already true, or no longer applies.
-  - It cannot meet a standard, or it goes against a decision record.
+  - It cannot meet a standard, or it goes against a decision record, and no
+    comment of the owner's own names that one and settles it (#571).
   - It needs something the idea does not show.
   - It would change what one of the owner's tests says.
   - It needs a new face, or a character the type does not hold. A new
@@ -251,8 +270,7 @@ For the rows of "How each is proven":
 
 ## The grade
 
-Four lines that the scripts read, then why, in a few plain sentences, so
-that the owner sees at a glance how big an idea is and why:
+Four lines that the scripts read, then why, in a few plain sentences:
 
 ```markdown
 Complexity: 5
@@ -263,8 +281,8 @@ Code: sitebuild/__init__.py gained(); sitebuild/templates/board.html the row's c
 Why each grade is what it is, from what you read and found.
 ```
 
-Each of the two is a Fibonacci point: 1, 2, 3, 5, 8, or 13, and no other
-number. A number between two points takes the higher.
+Each of the two is one of the points below, and a number between two of them
+takes the higher.
 
 **Complexity** is how hard the change is to get right.
 
@@ -276,9 +294,10 @@ number. A number between two points takes the higher.
   page-size budget comes into it.
 - **8.** The build, the templates, the script, and the styles together, or
   a change near a page-size limit or read closely by the owner's tests.
-- **13.** A new build step, a new dependency, a guarded path, or a figure
-  the data the site receives may not hold. Say that the idea should be
-  split.
+- **13.** A new build step, a new dependency, or a figure the data the site
+  receives may not hold. Say that the idea should be split.
+
+A guarded path raises no grade: name it under Code as guarded (#582).
 
 **Effort** is how much work a run would do, by the same points: 1 for one
 criterion and its test, up to 13 for new tests across pages and stages

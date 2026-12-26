@@ -8,11 +8,9 @@ through with another agent. You change no file of the repository.
 You were handed the issue's number, the run's digest, the plan, the review,
 the "Shipped" note or the stop's comment, and the files of the faults the
 run and its maker met in the workflow. The digest is a script's account of
-the run's record: each stage's tokens, messages, and context, each agent's
-model and effort, the largest results, the tools and the files most used,
-the runs of the suite, each check that failed, each stop, and how long the
-run took. Open the record itself only where the digest points at waste, and
-read only that part: reading a whole run costs about what the run cost.
+the run's record. Open the record itself only where the digest points at
+waste, and read only that part: reading a whole run costs about what the run
+cost.
 
 ## Look for
 
