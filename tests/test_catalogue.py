@@ -1,9 +1,9 @@
-"""The catalogue the query service searches, `/catalogue/index.json` and its parts, in format 3 (#612, #613, #614,
-#616, #647).
+"""The catalogue the query service searches, `/catalogue/index.json` and its parts, in format 4 (#612, #613, #614,
+#616, #647, #659).
 
-Its format is a contract with the service, AndrewGodlewsky/rising-repos-api#25 and #34, which refuses the whole
+Its format is a contract with the service, AndrewGodlewsky/rising-repos-api#25, #34, and #40, which refuses the whole
 refresh for one bad part, repeated id, or line it cannot read, so these hold what that contract says: the manifest,
-the two opening lines and 25 fields of every part, the fields a board's row and an established repository's give,
+the two opening lines and 37 fields of every part, the fields a board's row and an established repository's give,
 one line for each repository across all parts, and bounded content-hashed parts. They build the example, with the
 summaries and the established list each case needs.
 """
@@ -19,12 +19,30 @@ from test_established import LIBRARY, LIST, SPOON, repository, summary
 from sitebuild.repo_list import CATALOGUE_INDEX, CATALOGUE_MAX_PARTS, catalogue_parts
 
 HEADER = (
-    "# rising-repos catalogue, format 3\n"
+    "# rising-repos catalogue, format 4\n"
     "full_name\tlanguage\tstars\tlast_board_day\tlast_rank\thistory\tdescription\tgithub_id\theadline\ttopics\t"
     "license\tpushed_at\tgained_1_day\trecent_forks\twhat_it_is\tcreated_at\tstar_band\tsource\tarchived\t"
-    "readme_language\tkind\tplatforms\talternatives_to\tsearch_phrases\thow\n"
+    "readme_language\tkind\tplatforms\talternatives_to\tsearch_phrases\thow\t"
+    "ai_addon\tai_clients\tllm_providers\tintegrates_with\tbuilt_on\trequirements\tdata_locality\t"
+    "commercial_model\tpaper_implementation\tmaturity\tmodalities\taudience\n"
 )
-"""The catalogue's first two lines, as the service's README gives them for format 3."""
+"""The catalogue's first two lines, as the service's README gives them for format 4."""
+
+PLUGS_INTO = {
+    "ai_addon": "mcp-server",
+    "ai_clients": ["cursor", "any-mcp-client"],
+    "llm_providers": ["ollama"],
+    "integrates_with": ["GitHub", "Café <b>Notes</b>"],
+    "built_on": ["FFmpeg"],
+    "requirements": ["api-key", "gpu"],
+    "data_locality": "local-optional",
+    "commercial_model": "open-core",
+    "paper_implementation": "official",
+    "maturity": "beta",
+    "modalities": {"inputs": ["text", "image"], "outputs": []},
+    "audience": ["developers"],
+}
+"""Every field that format 4 adds, as a summary gives it (#659)."""
 
 PART_PATH = re.compile(r"^/catalogue/[A-Za-z0-9_-]{1,64}\.tsv$")
 """What AndrewGodlewsky/rising-repos-api#34 holds every manifest part path to."""
@@ -83,7 +101,7 @@ class TheCatalogue(BuildTest):
                 {"schema_version": 1, "month": "2026-12", "summaries": list(summaries)},
             )
 
-    def test_the_catalogue_opens_with_format_3_and_its_25_field_names_and_every_line_has_25_fields(self):
+    def test_the_catalogue_opens_with_format_4_and_its_37_field_names_and_every_line_has_37_fields(self):
         self.establish(repository(LIBRARY, "established-example/library", 10000))
         text = self.catalogue()
         self.assertTrue(text.startswith(HEADER), text[: len(HEADER)])
@@ -93,7 +111,7 @@ class TheCatalogue(BuildTest):
         self.assertEqual(len(lines[2:-1]), 6, "the example's five rows and the established library")
         for line in lines[2:-1]:
             with self.subTest(line.split("\t")[0]):
-                self.assertEqual(len(line.split("\t")), 25)
+                self.assertEqual(len(line.split("\t")), 37)
 
     def test_a_board_row_gives_its_summarys_kind_platforms_alternatives_phrases_and_how_and_its_board_band(self):
         """A board's row keeps the board's figures and adds, from its summary, what format 3 adds, each list as one
@@ -121,6 +139,39 @@ class TheCatalogue(BuildTest):
         self.assertEqual(row["search_phrases"], '["practise forking a repository"]')
         self.assertEqual(row["how"], "It is a page and a stylesheet to fork.")
         self.assertEqual(row["archived"], "")
+
+    def test_a_row_gives_what_its_summary_says_it_plugs_into_and_needs_and_keeps_an_empty_list_from_no_answer(self):
+        """#659: a field with one value is its plain text, a list is one line of JSON, and `modalities` is a JSON object
+        of its two lists. An empty list stays `[]`, since for `requirements` it says that the README names none, and a
+        field the summary leaves out is empty, since it says nothing. A summary of a board and an established
+        repository's are written alike."""
+        self.summarise(SPOON, **PLUGS_INTO)
+        self.establish(
+            repository(LIBRARY, "established-example/library", 10000),
+            summaries=(summary(LIBRARY, ["none_fit"], requirements=[], maturity="moved"),),
+        )
+        rows = self.rows()
+        self.assertEqual(
+            {field: rows["octocat/Spoon-Knife"][field] for field in PLUGS_INTO},
+            {
+                "ai_addon": "mcp-server",
+                "ai_clients": '["cursor","any-mcp-client"]',
+                "llm_providers": '["ollama"]',
+                "integrates_with": '["GitHub","Café <b>Notes</b>"]',
+                "built_on": '["FFmpeg"]',
+                "requirements": '["api-key","gpu"]',
+                "data_locality": "local-optional",
+                "commercial_model": "open-core",
+                "paper_implementation": "official",
+                "maturity": "beta",
+                "modalities": '{"inputs":["text","image"],"outputs":[]}',
+                "audience": '["developers"]',
+            },
+        )
+        self.assertEqual(
+            {field: rows["established-example/library"][field] for field in PLUGS_INTO},
+            {**dict.fromkeys(PLUGS_INTO, ""), "requirements": "[]", "maturity": "moved"},
+        )
 
     def test_an_established_repository_never_on_a_board_leaves_every_board_field_empty_and_is_listed_once(self):
         """#612: one never on a board has no board day, rank, history, gain, or forks, and its band is the newest
@@ -177,7 +228,7 @@ class TheCatalogue(BuildTest):
     def test_owner_and_model_text_with_a_tab_or_a_line_break_stays_on_its_own_line_in_its_own_field(self):
         """P5: a tab, a line break, or a character that ends a line, in an owner's description or a generated text,
         is made a space, so that it cannot add a field or start a line the service would read as a repository."""
-        self.summarise(SPOON, how="One\ttwo\nthree\u2028four", headline="Head\rline")
+        self.summarise(SPOON, how="One\ttwo\nthree\u2028four", headline="Head\rline", integrates_with=["Git\u2028Hub"])
         self.establish(
             repository(LIBRARY, "established-example/library", 10000, description="Owner\twrote\r\nthis"),
             summaries=(summary(LIBRARY, ["none_fit"], what_it_is="What\x85it is"),),
@@ -186,6 +237,7 @@ class TheCatalogue(BuildTest):
         self.assertEqual(len(rows), 6)
         self.assertEqual(rows["octocat/Spoon-Knife"]["how"], "One two three four")
         self.assertEqual(rows["octocat/Spoon-Knife"]["headline"], "Head line")
+        self.assertEqual(rows["octocat/Spoon-Knife"]["integrates_with"], '["Git Hub"]')
         self.assertEqual(rows["established-example/library"]["description"], "Owner wrote  this")
         self.assertEqual(rows["established-example/library"]["what_it_is"], "What it is")
 
@@ -201,21 +253,22 @@ class TheCatalogue(BuildTest):
                 for field in ("star_band", "archived", "readme_language", "kind", "platforms", "alternatives_to"):
                     self.assertEqual(row[field], "", field)
                 self.assertEqual(row["search_phrases"], "")
+                self.assertEqual({row[field] for field in PLUGS_INTO}, {""})
         summarised = read_json(self.november)["summaries"]
         spoon = next(item for item in summarised if item["github_id"] == SPOON)
         self.assertEqual(rows["octocat/Spoon-Knife"]["how"], spoon["how"])
         self.assertEqual(rows["octocat/Hello-World"]["how"], "")
 
     def test_the_catalogue_splits_into_content_hashed_parts_under_the_limit_listed_in_index_json(self):
-        """#647: when rows outgrow `CATALOGUE_PART_BYTES`, the build writes multiple standalone format 3 parts under
+        """#647: when rows outgrow `CATALOGUE_PART_BYTES`, the build writes multiple standalone format 4 parts under
         `catalogue/`, each named with its SHA-256 prefix, listed in order in `catalogue/index.json`, with every
         repository present once and no monolithic `catalogue.tsv`."""
         self.establish(repository(LIBRARY, "established-example/library", 10000))
-        limit = 1_200
+        limit = 1_500
         with patch("sitebuild.repo_list.CATALOGUE_PART_BYTES", limit):
             manifest, parts = self.built_parts()
         self.assertIs(type(manifest["format"]), int)
-        self.assertEqual(manifest["format"], 3)
+        self.assertEqual(manifest["format"], 4)
         self.assertGreater(len(parts), 1)
         self.assertEqual(len(manifest["parts"]), len(set(manifest["parts"])))
         seen_ids: list[str] = []
@@ -229,7 +282,7 @@ class TheCatalogue(BuildTest):
             self.assertTrue(rows)
             for row in rows:
                 fields = row.split("\t")
-                self.assertEqual(len(fields), 25)
+                self.assertEqual(len(fields), 37)
                 seen_ids.append(fields[7])
         self.assertEqual(len(seen_ids), 6)
         self.assertEqual(len(seen_ids), len(set(seen_ids)))
@@ -239,7 +292,7 @@ class TheCatalogue(BuildTest):
         writes one valid header-only part."""
         files = catalogue_parts([], {}, {})
         manifest = json.loads(files[CATALOGUE_INDEX])
-        self.assertEqual(manifest["format"], 3)
+        self.assertEqual(manifest["format"], 4)
         self.assertEqual(len(manifest["parts"]), 1)
         part_path = manifest["parts"][0]
         self.assertRegex(part_path, PART_PATH)

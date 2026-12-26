@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 from helpers import BuildTest, every_file, read_json, write_json
+from test_catalogue import PLUGS_INTO
 
 import sitebuild
 from sitebuild import board_day_page, summary_bucket_path
@@ -187,10 +188,10 @@ class TheSummaryContract(BuildTest):
     def test_a_summary_may_give_its_kind_platforms_alternatives_and_search_phrases_and_only_the_catalogue_changes(
         self,
     ):
-        """#613, #614: the site takes `kind`, `platforms`, `alternatives_to`, and `search_phrases` as optional fields,
-        so a shard that gives them is not refused and one without them builds as before (P18). Only the catalogue
-        reads them, so every other file of the build is the same, byte for byte, with them or without them (C20,
-        #612): the pages, `history.json`, and the summary buckets do not carry them."""
+        """#613, #614, #659: the site takes `kind`, `platforms`, `alternatives_to`, `search_phrases`, and the twelve
+        fields of format 4 as optional ones, so a shard that gives them is not refused and one without them builds as
+        before (P18). Only the catalogue reads them, so every other file of the build is the same, byte for byte, with
+        them or without them (C20, #612): the pages, `history.json`, and the summary buckets do not carry them."""
         self.build_pages("--no-share-images")
         without = every_file(self.out)
         shutil.rmtree(self.out)
@@ -200,6 +201,7 @@ class TheSummaryContract(BuildTest):
         first["platforms"] = ["docker", "linux", "macos", "windows", "single-binary"]
         first["alternatives_to"] = ["Google Photos", "Apple Photos", "日本語の写真", "A" * 60, "<b>Notion</b>"]
         first["search_phrases"] = ["self-hosted photo library", "B" * 100, "a", "b", "c"]
+        first.update(PLUGS_INTO)
         second["kind"] = "other"
         second["platforms"] = second["alternatives_to"] = second["search_phrases"] = []
         write_json(self.shard_file, shard)

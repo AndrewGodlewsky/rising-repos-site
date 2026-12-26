@@ -280,6 +280,16 @@ FILTERS_NOTE = (
     " archived where that is known. A broad or partial answer in Markdown opens with links that narrow it by"
     " language, kind or topic, each with its count, and a partial one with links that each drop one word."
 )
+# What discovery filters by since the catalogue's format 4 (#659, AndrewGodlewsky/rising-repos-api#40).
+NEEDS_NOTE = (
+    "Five more filters take one value each, where a summary generated from the README gives one. ai_addon= keeps one"
+    " kind of AI add-on: mcp-server, agent-skill, skill-hub, workflow, agent-config, assistant-addon, assistant or"
+    " other. ai_clients= keeps what works with one AI assistant or editor, such as claude-code, cursor or"
+    " any-mcp-client. requirements= keeps what the main use requires: api-key, paid-service, gpu or account, and"
+    " requirements=none keeps a README that names none of them. data_locality= is local-only, local-optional or"
+    " cloud-required. maturity= is announced, experimental, beta, stable, unmaintained or moved. Each result gives"
+    " these fields where its summary does, and a project whose summary does not say matches no value."
+)
 RANK_NOTE = (
     "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"
     " with best_rank on first_best_day, the earliest day at that rank. Cite best_board_url for the row."
@@ -353,6 +363,7 @@ def guide(boards: list[dict], history: History) -> dict:
         "discovery_note": DISCOVERY_NOTE,
         "established_note": ESTABLISHED_NOTE,
         "filters_note": FILTERS_NOTE,
+        "needs_note": NEEDS_NOTE,
         "tracks_example": TRACKS_EXAMPLE,
         "full_example": FULL_EXAMPLE,
         "rank_note": RANK_NOTE,

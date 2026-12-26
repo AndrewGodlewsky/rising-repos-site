@@ -14,6 +14,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 
 from sitebuild.agent_copy import one_line
+from sitebuild.contract import PLUGS_INTO
 from sitebuild.history import band_of, bands_of
 
 LIST_FORMAT = 1
@@ -28,9 +29,10 @@ description, last."""
 EXTRA = ("github_id", "headline", "topics", "license", "pushed_at", "gained_1_day", "recent_forks", "what_it_is")
 """The extra columns of catalogue.tsv, format 1. An absent figure stays empty (#505, #507)."""
 
-CATALOGUE_FORMAT = 3
-"""The version of the catalogue's layout, which its first line states. Format 2 added `DATED`, and format 3 the
-established repositories and `ENRICHED` (#612, AndrewGodlewsky/rising-repos-api#25)."""
+CATALOGUE_FORMAT = 4
+"""The version of the catalogue's layout, which its first line states. Format 2 added `DATED`, format 3 the established
+repositories and `ENRICHED` (#612, AndrewGodlewsky/rising-repos-api#25), and format 4 the summary's `PLUGS_INTO` fields
+(#659, AndrewGodlewsky/rising-repos-api#40)."""
 
 CATALOGUE_DIR = "catalogue"
 """The folder holding the catalogue's manifest and its parts (#647)."""
@@ -62,10 +64,7 @@ ENRICHED = (
 summary gives of its kind, platforms, alternatives, search phrases, and how it works (#612, #613, #614, #616). A list
 is a JSON array, and a summary that does not give it leaves it empty."""
 
-CATALOGUE_FIELDS = FIELDS + EXTRA + DATED + ENRICHED
-
-LISTS = ("platforms", "alternatives_to", "search_phrases")
-"""The columns of `ENRICHED` that hold a JSON array."""
+CATALOGUE_FIELDS = FIELDS + EXTRA + DATED + ENRICHED + PLUGS_INTO
 
 
 def starting_subjects(identities: Iterable[int], summaries: dict[int, dict]) -> list[tuple[str, int]]:
@@ -144,13 +143,14 @@ def board_fields(seen: dict) -> tuple:
     )
 
 
-def as_json(values: list[str]) -> str:
-    """A list as the catalogue writes it: one line of JSON, with each character as it is."""
+def as_json(values: list[str] | dict[str, list[str]]) -> str:
+    """A list, or the two lists of `modalities`, as the catalogue writes it: one line of JSON, with each character as it
+    is."""
     return json.dumps(values, ensure_ascii=False, separators=(",", ":"))
 
 
 def catalogue_header() -> str:
-    """The two opening lines of every format 3 catalogue part."""
+    """The two opening lines of every format 4 catalogue part."""
     return f"# rising-repos catalogue, format {CATALOGUE_FORMAT}\n" + "\t".join(CATALOGUE_FIELDS) + "\n"
 
 
@@ -160,7 +160,7 @@ def catalogue_rows(
     described: Mapping[int, dict],
     established: Sequence[dict] = (),
 ) -> list[str]:
-    """Every data line of the format 3 catalogue: each repository on any of `boards`, as `/repos.tsv` gives it and
+    """Every data line of the format 4 catalogue: each repository on any of `boards`, as `/repos.tsv` gives it and
     with its summary, and then each repository of `established` that no board listed (#612).
 
     A repository on a board keeps the figures of the newest board that listed it, its band among that board's star
@@ -229,7 +229,7 @@ def catalogue(
     described: Mapping[int, dict],
     established: Sequence[dict] = (),
 ) -> str:
-    """The whole catalogue as one format 3 text."""
+    """The whole catalogue as one format 4 text."""
     rows = catalogue_rows(boards, summaries, described, established)
     return catalogue_header() + ("\n".join(rows) + "\n" if rows else "")
 
@@ -242,10 +242,10 @@ def catalogue_parts(
     *,
     part_bytes: int | None = None,
 ) -> dict[str, str]:
-    """The catalogue split into bounded format 3 parts under `catalogue/`, with `catalogue/index.json` naming each one
+    """The catalogue split into bounded format 4 parts under `catalogue/`, with `catalogue/index.json` naming each one
     in order (#647).
 
-    Each part carries the full two-line format 3 header so it parses on its own, stays within `part_bytes` UTF-8 bytes
+    Each part carries the full two-line format 4 header so it parses on its own, stays within `part_bytes` UTF-8 bytes
     (unless one row alone exceeds it), and takes a content-hashed filename (`part-01-<sha256[:8]>.tsv`) so an edge
     cache cannot pair a fresh manifest with an older part (AndrewGodlewsky/rising-repos-api#34). An empty catalogue
     still writes one header-only part so the manifest always holds at least one entry.
@@ -288,11 +288,20 @@ def described_fields(github_id: int, summaries: Mapping[int, dict], figures: tup
 
 
 def enriched_fields(github_id: int, summaries: Mapping[int, dict], described: Mapping[int, dict]) -> tuple:
-    """Format 3's `ENRICHED` fields after `source` and `archived`, from the summary and its `DESCRIBED` fields."""
+    """Format 3's `ENRICHED` fields after `source` and `archived`, and then format 4's `PLUGS_INTO`, from the summary
+    and its `DESCRIBED` fields. A field the summary leaves out is None, and an empty list is still written, since an
+    empty `requirements` says that the README names none (#659)."""
     summary = summaries.get(github_id, {})
-    given = described.get(github_id, {})
-    lists = (as_json(given[field]) if field in given else None for field in LISTS)
-    return (summary.get("readme_language"), given.get("kind"), *lists, summary.get("how"))
+    given = {
+        field: value if isinstance(value, str) else as_json(value)
+        for field, value in described.get(github_id, {}).items()
+    }
+    return (
+        summary.get("readme_language"),
+        *(given.get(field) for field in ("kind", "platforms", "alternatives_to", "search_phrases")),
+        summary.get("how"),
+        *(given.get(field) for field in PLUGS_INTO),
+    )
 
 
 def band_label(bands: list, stars: int) -> str:
