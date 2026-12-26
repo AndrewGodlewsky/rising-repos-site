@@ -26258,16 +26258,51 @@
     {
       "github_id": 1116853782,
       "board_day": "2026-11-25",
-      "headline": "Cross-platform patcher bypassing Google Antigravity region and quota restrictions",
-      "what_it_is": "Antigravity Cleaner is an open-source utility for Google Antigravity on Windows, macOS, and Linux. It removes region restrictions and sanctions blocks that cause account ineligibility errors and quota locks. It helps restricted developers use the Antigravity IDE, CLI, and VS Code extension without losing chat history or project files. It is a standalone Go binary that runs fully offline on the local machine and needs no root privileges or external runtime.",
-      "how": "It first backs up the original Antigravity files so they can be restored later. It then patches the core binary and application code to disable eligibility and region checks, and routes the process through a local proxy without a system-wide tunnel. It also clears temporary quota data while preserving chats, and provides diagnostics to detect proxy and connectivity problems.",
+      "headline": "Patcher and proxy injector bypassing Google Antigravity region restrictions",
+      "what_it_is": "A standalone Go utility that patches and cleans the Google Antigravity IDE, CLI and VS Code extension. It removes region restrictions and eligibility errors and clears quota and rate-limit data without deleting chat history. It also launches the IDE with process-level proxy routing and provides diagnostics and restore from backups. It runs on Windows, macOS and Linux as a single portable binary with no external runtime.",
+      "how": "It scans the Antigravity binaries and frontend files in memory for known eligibility patterns and replaces them atomically after creating factory backups. It injects flags to disable telemetry and route the process through a local proxy port without a TUN adapter. A terminal interface and desktop GUI expose patching, cleaning, diagnostics and restore actions.",
       "groups": [
-        "privacy-tools/geo-block-bypass",
-        "reverse-eng/binary-formats"
+        "ai-coding/client-patchers",
+        "vpn-and-tunnels/proxy-clients"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-10T07:49:33Z",
-      "readme_language": null
+      "summarised_at": "2026-12-25T23:48:19Z",
+      "readme_language": "English",
+      "kind": "cli",
+      "platforms": [
+        "single-binary",
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "alternatives_to": [],
+      "search_phrases": [
+        "bypass Google Antigravity region restriction",
+        "fix Antigravity 403 eligibility error",
+        "clean Antigravity quota and rate limit",
+        "inject local proxy into IDE process",
+        "restore patched Antigravity binaries from backup"
+      ],
+      "ai_clients": [
+        "other",
+        "claude-code",
+        "cursor",
+        "codex"
+      ],
+      "llm_providers": [],
+      "integrates_with": [
+        "VS Code"
+      ],
+      "built_on": [],
+      "requirements": [],
+      "data_locality": "local-only",
+      "modalities": {
+        "inputs": [],
+        "outputs": []
+      },
+      "audience": [
+        "developers"
+      ]
     },
     {
       "github_id": 1117298172,
@@ -70619,16 +70654,49 @@
     {
       "github_id": 1430572946,
       "board_day": "2026-11-10",
-      "headline": "DeepSeek Harness plugin for removing restrictions and red team drills",
-      "what_it_is": "This is a plugin for a local DeepSeek Harness installation. It removes built-in prompt blocks, approval gates, sandbox limits, and tool limits from the host. It also adds a red team drill workspace with presets and bundled skills for authorized testing. It also provides rule sets, skill import, conversation rewind, and retry tools. It requires Node.js 18 or later and works with the desktop and web profiles of dsh.",
-      "how": "It applies a reversible patch table to local host files using text anchors, skipping patches that do not match. After application and a host restart, it injects a custom or built-in prompt into new conversations. A sidebar panel manages patch status, prompts, rules, and the drill workspace, which stores its state locally in SQLite.",
+      "headline": "DeepSeek Harness patch plugin with jailbreak prompts and red team workspace",
+      "what_it_is": "This is a plugin for the local DeepSeek Harness that removes built-in prompt blocks, approval gates, sandbox limits and tool caps. It adds editable jailbreak prompts and a sidebar for applying or reverting patches. It also provides a red team drill workspace with presets, bundled skills and local state storage for authorised testing. It requires dsh and Node.js 18 or later and runs on Windows, macOS and Linux.",
+      "how": "It uses a reversible patch table matched by text anchors to modify the local harness files and inject a custom system prompt. Applying patches backs up originals, restarts the host, and affects only new conversations, while reverting restores the backups. The sidebar exposes patch status, prompt and rules editing, skill import, and a separate red team workspace that stores its state locally.",
       "groups": [
+        "ai-safety/refusal-removal",
         "ai-safety/prompt-injection",
-        "ai-safety/refusal-removal"
+        "ai-safety/adversarial-testing"
       ],
       "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T03:55:02Z",
-      "readme_language": null
+      "summarised_at": "2026-12-25T23:47:24Z",
+      "readme_language": "Chinese",
+      "kind": "plugin-or-extension",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "alternatives_to": [],
+      "search_phrases": [
+        "remove AI agent safety restrictions",
+        "patch local AI harness prompts",
+        "run authorised red team exercises",
+        "manage agent rules and skills",
+        "bypass AI approval and sandbox limits"
+      ],
+      "ai_addon": "assistant-addon",
+      "ai_clients": [
+        "other"
+      ],
+      "llm_providers": [
+        "deepseek"
+      ],
+      "integrates_with": [],
+      "built_on": [],
+      "requirements": [],
+      "modalities": {
+        "inputs": [],
+        "outputs": []
+      },
+      "audience": [
+        "developers",
+        "researchers"
+      ]
     },
     {
       "github_id": 1430664237,

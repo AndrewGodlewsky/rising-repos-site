@@ -1004,6 +1004,13 @@
       "description": "Tools that convert pixel art views into rotatable pseudo-3D sprites using stacked slices for games and previews."
     },
     {
+      "id": "3d-graphics/garment-pattern-design",
+      "domain": "3d-graphics",
+      "name": "Garment Pattern Design",
+      "path": "3D Graphics > Garment Pattern Design",
+      "description": "Applications for drafting 2D garment patterns, sewing pieces together, and previewing fitted clothing on avatars."
+    },
+    {
       "id": "3d-graphics/gaussian-splatting",
       "domain": "3d-graphics",
       "name": "Gaussian Splatting",
@@ -1445,6 +1452,13 @@
       "description": "Hands-free dictation and command navigation for computers."
     },
     {
+      "id": "agent-skills/3d-graphics-skills",
+      "domain": "agent-skills",
+      "name": "3D Graphics Skills",
+      "path": "Agent Skills > 3D Graphics Skills",
+      "description": "Skill packs for 3D modeling, character rigging, corrective deformation, animation, and Blender inspection workflows for AI agents."
+    },
+    {
       "id": "agent-skills/business-skills",
       "domain": "agent-skills",
       "name": "Business Skills",
@@ -1466,6 +1480,13 @@
       "description": "Skill packs for traditional divination, fortune charts, and fengshui consultation."
     },
     {
+      "id": "agent-skills/game-development-skills",
+      "domain": "agent-skills",
+      "name": "Game Development Skills",
+      "path": "Agent Skills > Game Development Skills",
+      "description": "Skill packs that help AI agents design, build, render, and review games, game assets, and real-time visual effects."
+    },
+    {
       "id": "agent-skills/genealogy-skills",
       "domain": "agent-skills",
       "name": "Genealogy Skills",
@@ -1473,11 +1494,46 @@
       "description": "Skill packs for researching family history, ancestors, and migration stories."
     },
     {
+      "id": "agent-skills/music-skills",
+      "domain": "agent-skills",
+      "name": "Music Skills",
+      "path": "Agent Skills > Music Skills",
+      "description": "Skill packs for music theory, notation, audio production, MIDI, and musical reasoning."
+    },
+    {
       "id": "agent-skills/personal-skills",
       "domain": "agent-skills",
       "name": "Personal Skills",
       "path": "Agent Skills > Personal Skills",
       "description": "Skill packs for personal life, creative writing, relationships, and everyday decisions."
+    },
+    {
+      "id": "agent-skills/research-skills",
+      "domain": "agent-skills",
+      "name": "Research Skills",
+      "path": "Agent Skills > Research Skills",
+      "description": "Skill packs for research, investigation, and producing structured reports with sources and evidence."
+    },
+    {
+      "id": "agent-skills/security-skills",
+      "domain": "agent-skills",
+      "name": "Security Skills",
+      "path": "Agent Skills > Security Skills",
+      "description": "Skill packs that guide AI agents through security engineering tasks such as code review, vulnerability assessment, and secure coding checks."
+    },
+    {
+      "id": "agent-skills/speech-skills",
+      "domain": "agent-skills",
+      "name": "Speech Skills",
+      "path": "Agent Skills > Speech Skills",
+      "description": "Skill packs that enable AI agents to perform speech synthesis, voice cloning, and other spoken-audio tasks."
+    },
+    {
+      "id": "agent-skills/web-development-skills",
+      "domain": "agent-skills",
+      "name": "Web Development Skills",
+      "path": "Agent Skills > Web Development Skills",
+      "description": "Skill packs for building, designing, or deploying websites and web applications with AI agents."
     },
     {
       "id": "ai-agents/agent-adapters",
@@ -4784,6 +4840,13 @@
       "description": "Tools and apps that generate anti-noise signals to acoustically cancel ambient sounds through speakers or headphones."
     },
     {
+      "id": "audio-tools/ai-audio-tools",
+      "domain": "audio-tools",
+      "name": "AI Audio Tools",
+      "path": "Audio Tools > AI Audio Tools",
+      "description": "Tools that use AI agents or models to edit, generate, or control audio and music parameters."
+    },
+    {
       "id": "audio-tools/ambient-sound-mixers",
       "domain": "audio-tools",
       "name": "Ambient Sound Mixers",
@@ -4957,6 +5020,13 @@
       "name": "Podcast Tools",
       "path": "Audio Tools > Podcast Tools",
       "description": "Recording, loudness levelling, chapter editors, and RSS hosts."
+    },
+    {
+      "id": "audio-tools/recording-forensics",
+      "domain": "audio-tools",
+      "name": "Recording Forensics",
+      "path": "Audio Tools > Recording Forensics",
+      "description": "Tools that analyze audio or video recordings to determine when they were captured by matching embedded signals such as electrical hum or light flicker against reference data."
     },
     {
       "id": "audio-tools/samplers-and-loopers",
@@ -11553,6 +11623,13 @@
       "description": "Client libraries that connect applications to database servers to run queries, manage connections and pooling, and return results."
     },
     {
+      "id": "databases/database-tutorials",
+      "domain": "databases",
+      "name": "Database Tutorials",
+      "path": "Databases > Database Tutorials",
+      "description": "Tutorials, books, and example-driven lessons that teach database concepts and SQL through runnable examples and exercises."
+    },
+    {
       "id": "databases/db-proxies",
       "domain": "databases",
       "name": "DB Proxies",
@@ -11747,6 +11824,13 @@
       "name": "Debugging Guides",
       "path": "Debugging > Debugging Guides",
       "description": "Books, guides, and tutorials that teach debugging methodologies, techniques, and practical tool recipes."
+    },
+    {
+      "id": "debugging/debugging-memory",
+      "domain": "debugging",
+      "name": "Debugging Memory",
+      "path": "Debugging > Debugging Memory",
+      "description": "Tools that record debugging commands, outputs, failures, and fixes locally so they can be searched and reused when similar problems recur."
     },
     {
       "id": "debugging/deterministic-replay",
@@ -12601,6 +12685,13 @@
       "name": "Cross-Device Sharing",
       "path": "Desktop Utils > Cross-Device Sharing",
       "description": "Tools that link computers and mobile devices to share mouse and keyboard input, screens, files, clipboard, and notifications over local connections."
+    },
+    {
+      "id": "desktop-utils/cursor-customizers",
+      "domain": "desktop-utils",
+      "name": "Cursor Customizers",
+      "path": "Desktop Utils > Cursor Customizers",
+      "description": "Desktop tools that replace or customize the mouse pointer's appearance, trails, and animated effects."
     },
     {
       "id": "desktop-utils/custom-installers",
@@ -15039,6 +15130,13 @@
       "description": "Cycle-accurate and HLE emulators for home and handheld consoles."
     },
     {
+      "id": "emulation/controller-emulators",
+      "domain": "emulation",
+      "name": "Controller Emulators",
+      "path": "Emulation > Controller Emulators",
+      "description": "Software that emulates console gamepads and controllers so other devices can act as those controllers."
+    },
+    {
       "id": "emulation/emulation-cores",
       "domain": "emulation",
       "name": "Emulation Cores",
@@ -15219,6 +15317,13 @@
       "name": "Mainframe & Legacy",
       "path": "Enterprise Glue > Mainframe & Legacy",
       "description": "COBOL, AS/400, and legacy protocol bridges and emulators."
+    },
+    {
+      "id": "enterprise-glue/master-data-management",
+      "domain": "enterprise-glue",
+      "name": "Master Data Management",
+      "path": "Enterprise Glue > Master Data Management",
+      "description": "Platforms that define, deduplicate, and distribute shared master records such as suppliers and materials across enterprise systems."
     },
     {
       "id": "erp-and-ops/asset-tracking",
@@ -19869,6 +19974,13 @@
       "description": "Unified OpenAI-compatible proxies routing across cloud and local providers."
     },
     {
+      "id": "llm-serving/model-grafting",
+      "domain": "llm-serving",
+      "name": "Model Grafting",
+      "path": "LLM Serving > Model Grafting",
+      "description": "Tools that graft a pretrained memory table or adapter from a donor model onto a different frozen model to transfer its knowledge without retraining or modifying either model."
+    },
+    {
       "id": "llm-serving/model-loading",
       "domain": "llm-serving",
       "name": "Model Loading",
@@ -21101,6 +21213,13 @@
       "description": "Tools that build bots, bridges, or automation for Feishu and Lark messaging, including reading and sending messages through those platforms."
     },
     {
+      "id": "messaging-auto/imessage-tools",
+      "domain": "messaging-auto",
+      "name": "iMessage Tools",
+      "path": "Messaging Auto > iMessage Tools",
+      "description": "Alternative iMessage clients, protocol libraries, and automation tools for reading and sending messages through the Apple iMessage protocol."
+    },
+    {
       "id": "messaging-auto/instagram-automation",
       "domain": "messaging-auto",
       "name": "Instagram Automation",
@@ -22317,6 +22436,13 @@
       "name": "HTTP Proxies",
       "path": "Networking > HTTP Proxies",
       "description": "HTTP proxy tools that forward client requests to websites and modify headers, user agents, or responses for testing and debugging."
+    },
+    {
+      "id": "networking/ip-address-management",
+      "domain": "networking",
+      "name": "IP Address Management",
+      "path": "Networking > IP Address Management",
+      "description": "Tools for managing IP address allocation, tracking network and host inventory, and finding free addresses in local and small networks."
     },
     {
       "id": "networking/ip-reputation",
@@ -26050,6 +26176,13 @@
       "description": "Alternative firmware for handheld and mobile radios that replaces vendor firmware with expanded digital voice, data, and hotspot capabilities."
     },
     {
+      "id": "radio-and-sdr/rc-control-links",
+      "domain": "radio-and-sdr",
+      "name": "RC Control Links",
+      "path": "Radio & SDR > RC Control Links",
+      "description": "Radio links that carry low-latency control and telemetry signals for remote-controlled aircraft, vehicles, and FPV systems."
+    },
+    {
       "id": "radio-and-sdr/rf-design",
       "domain": "radio-and-sdr",
       "name": "RF Design",
@@ -29317,6 +29450,13 @@
       "name": "Notification Components",
       "path": "UI Components > Notification Components",
       "description": "Reusable UI components for displaying notifications, live activities, and status updates in a persistent area of the interface."
+    },
+    {
+      "id": "ui-components/one-time-password-inputs",
+      "domain": "ui-components",
+      "name": "One-Time Password Inputs",
+      "path": "UI Components > One-Time Password Inputs",
+      "description": "Reusable components for entering one-time passwords and verification codes through accessible, custom-styled input fields."
     },
     {
       "id": "ui-components/pdf-components",
