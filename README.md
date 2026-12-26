@@ -442,11 +442,24 @@ For example, this Markdown shows Switchback without the rank. Its link still
 opens the repository's row on the board day it first reached its best rank.
 
 ```markdown
-[![Ranked on Rising Repos](https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide)](https://risingrepos.com/api/go/magnitudedev/magnitude)
+<a href="https://risingrepos.com/api/go/magnitudedev/magnitude"><picture><source media="(prefers-color-scheme: dark)" srcset="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide&theme=dark"><img alt="Ranked on Rising Repos" src="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide"></picture></a>
 ```
 
-The image takes `style=summit`, `style=switchback` or `style=plain` and
-`rank=show` or `rank=hide`. Existing addresses give Summit with the rank.
+It is the `<picture>` form
+[GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github)
+for an image that follows its reader's theme (#502). A reader whose GitHub is
+dark sees the dark card, and every other reader the light one, which is the
+`<img>`. It stays on one line, so that it also works in a line of words or in
+a table. On 26 December 2026 a README on GitHub kept the link round both
+cards and asked for the dark address in the dark theme alone. GitHub's
+`/markdown` API draws the same text with the image outside the picture, so
+look at a README to check a change to the form.
+
+The image takes `style=summit`, `style=switchback` or `style=plain`,
+`rank=show` or `rank=hide`, and `theme=dark` for the dark card
+(AndrewGodlewsky/rising-repos-api#39). Existing addresses give Summit with
+the rank, and an address with no theme gives the light card, so a snippet
+already in a README keeps working.
 The owner pastes the Markdown once. A new best changes both the picture
 and where the link leads, and a tie keeps the first board day.
 
@@ -459,11 +472,15 @@ Hide rank chosen. A name no board lists is said to be so at once, and a
 value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
-rank visibility asks the service again, and typing a name takes the cards
+rank visibility or of theme asks the service again, and typing a name takes the cards
 away until the next press. The page shows the replies as images at data
-addresses, so the policy for images stays the same. Selecting a design
+addresses, so the policy for images stays the same. "Preview on GitHub's"
+offers Light theme, which it opens on, and Dark theme, and draws the cards for
+the one chosen on GitHub's own page colour, `#ffffff` or `#0d1117`. Those two
+are GitHub's and no tokens of this site. The old cards stay until the new ones
+are ready, and the Markdown is the same for both (#502). Selecting a design
 changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser, which keeps a hidden rank. The
+light card's address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
 With scripts off the page gives the Markdown to edit by hand.

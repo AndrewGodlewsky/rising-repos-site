@@ -384,7 +384,8 @@ _Avoid_: API, backend, search engine
 The picture an owner can put in a repository's README to show it made a
 board. The owner chooses Summit, Switchback or Plain and whether to show the
 best rank. The first two include the board day it first reached that rank.
-The query service draws the picture and leads its link to that board day.
+The query service draws the picture, light or dark, and leads its link to that
+board day. The Markdown shows each reader the one for their GitHub theme (#502).
 The owner can copy the Markdown from the builder an opened row links to
 and keep it when the repository reaches a new best (#333).
 _Avoid_: badge (the word its address uses), shield, card on its own (a card is

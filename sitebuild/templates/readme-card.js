@@ -1,5 +1,5 @@
 {# An address that names a repository opens with its cards drawn, and with Hide rank chosen when it says so. Else
-   only Preview cards and a later change of rank request pictures, and a visit naming none requests nothing
+   only Preview cards and a later change of rank or of theme request pictures, and a visit naming none requests nothing
    (#333, #500). Treat the replies as images, never as markup on this page (P5, P6). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("builder");
@@ -41,10 +41,13 @@ document.addEventListener("DOMContentLoaded", function () {
     status.textContent = initial;
   }
 
-  async function preview(arriving) {
-    reset();
+  {# `kept` is a change of theme, whose choice is among the cards: they stay, with the focus on it, until the new
+     ones are ready, and the colour behind them changes with them (#502). #}
+  async function preview(arriving, kept) {
+    ++revision;
     repo = nameOf(input.value);
     if (!repo) {
+      reset();
       status.textContent = "Enter owner/repository or the repository's full https://github.com/ address.";
       input.focus();
       return;
@@ -54,14 +57,16 @@ document.addEventListener("DOMContentLoaded", function () {
     {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11).
        Until the service has answered, nothing in it can be chosen or copied, so that no Markdown is offered for a
        repository no board lists (#500). #}
-    choices.hidden = !arriving;
-    choices.inert = true;
+    choices.hidden = !arriving && !kept;
+    choices.inert = !kept;
+    var theme = form.elements.theme.value;
     try {
       var pictures = await Promise.all(designs.map(function (design) {
-        return cardPicture(links(design.value).path);
+        return cardPicture(links(design.value)[theme === "dark" ? "dark" : "path"]);
       }));
       {# An earlier response must never label a later repository's Markdown (#333). #}
       if (current !== revision) return;
+      choices.dataset.theme = theme;
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
       choices.hidden = choices.inert = false;
@@ -87,6 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (query.get("repo")) preview(true);
   form.addEventListener("change", function (event) {
     if (event.target.name === "rank" && repo) preview();
+    if (event.target.name === "theme") preview(false, true);
     if (event.target.name === "design") selectDesign();
   });
   form.querySelectorAll("[data-copy]").forEach(function (button) {
