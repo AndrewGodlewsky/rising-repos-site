@@ -261,7 +261,7 @@ class TheLinks(LanguagesTest):
         self.assertEqual([named(java["Language"]), counted(java["Newest board"])], ["Java", "0"])
         self.assertEqual([a for cell in java.values() for a in cell.all("a")], [])
         leader = java["Leading on the newest board"]
-        self.assertEqual((seen(leader), leader.heard()), ("—", "None on the newest board"))
+        self.assertEqual((seen(leader), leader.heard()), ("—", "No repository on the newest board"))
 
     def test_the_note_says_each_language_opens_the_board_filtered_to_it_only_when_one_does(self):
         said = "Each language opens the newest board filtered to it."

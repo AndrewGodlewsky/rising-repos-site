@@ -1614,7 +1614,7 @@ takes `--accent-soft`, as a board's row does, and its name takes the accent of
 a link under the pointer. A language the newest board does not list links
 nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
-as "None on the newest board". The leader is a column 19 em wide at the least,
+as "No repository on the newest board". The leader is a column 19 em wide at the least,
 16 px from the change in share, which wraps a long name. Below 768 px a sixth
 column does not fit a 390 px phone, so the column is hidden, and the leader is
 a second line under the language's name, "Leading:" and its link, in 13 px in

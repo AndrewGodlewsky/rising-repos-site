@@ -22,7 +22,7 @@
    heading whose column tells nothing, or a table of one language, offers no sort. A language past the tenth gives its
    place by its repositories on these boards, beside its name. #}
 {% macro orders(ascending, descending, when=true) %}{% if when and counted.lines|length > 1 %} data-ascending="{{ ascending }}" data-descending="{{ descending }}"{% endif %}{% endmacro %}
-{% macro leader(line) %}{% if line.leader %}{% set owner, _, name = line.leader[1].partition("/") %}<a href="{{ line.opens }}">#{{ line.leader[0] }} <span>{{ owner }}/</span>{{ name }}</a>{% else %}<span aria-hidden="true">—</span><span class="sr">None on the newest board</span>{% endif %}{% endmacro %}
+{% macro leader(line) %}{% if line.leader %}{% set owner, _, name = line.leader[1].partition("/") %}<a href="{{ line.opens }}">#{{ line.leader[0] }} <span>{{ owner }}/</span>{{ name }}</a>{% else %}<span aria-hidden="true">—</span><span class="sr">No repository on the newest board</span>{% endif %}{% endmacro %}
 {% block title %}Rising Repos: languages of rising GitHub repositories{% endblock %}
 {% block description %}How many rising GitHub repositories of each language were on each daily board of the last {{ days }} days, with the newest board's count and share, and the change in each share in a week.{% endblock %}
 {% block strip %}

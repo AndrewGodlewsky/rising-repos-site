@@ -323,8 +323,8 @@ class EveryPublishedBoard(unittest.TestCase):
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
         among them (#320); the position of a board's sections where it has any; its filters where it has rows;
-        the Baseline page's readout where the newest board has rows to place; How it works's examples (#214);
-        and the not-found page's message (#411)."""
+        the Baseline page's readout where the newest board has rows to place; Languages' sorts and filter (#652);
+        How it works's examples (#214); and the not-found page's message (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
@@ -336,6 +336,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 parts.append("filters.js")
         if path == BASELINE and self.boards[0]["rows"]:
             parts.append("baseline.js")
+        if path == LANGUAGES:
+            parts.append("languages.js")
         if path == HOW_IT_WORKS:
             parts.append("how-it-works.js")
         if path == SEARCH:
