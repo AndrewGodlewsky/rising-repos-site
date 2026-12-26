@@ -1568,6 +1568,13 @@ a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name opens no row
 and loads at its top (#308).
 
+The number of a result's best rank leads to the first board day at that
+rank, which the query service gives as `first_best_day`, and opens the
+repository's row there under the name that board listed. It is underlined as
+the last board day's link is, and a screen reader hears the day after the
+number, as on a month's page. Without such a day the number is plain text
+(#599).
+
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On

@@ -2,9 +2,10 @@
    search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
    A search without words or topics sends no request, and drops the answer to a search still on its way (#306,
    #600). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
-   and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
-   form and the results set to match the address (#425). #}
+   place (C17). A result's board day leads to that day's board with the repository's row opened (#308), and its best
+   rank to the first board day at that rank (#599). Each search and each press of Previous or Next is a step of the
+   browser's history, which Back and Forward return to, with the form and the results set to match the address
+   (#425). #}
 {# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
 document.documentElement.toggleAttribute("data-search", !!location.search);
 document.addEventListener("DOMContentLoaded", function () {
@@ -389,7 +390,11 @@ document.addEventListener("DOMContentLoaded", function () {
     return link;
   }
 
-  {# Profiles follow a repository's identity through moves. Each day opens the name that board used (#533). #}
+  {# A repository keeps its identity through moves, so each day opens the name that board used (#533). #}
+  function nameOn(day, repo, fullName) {
+    return Object.fromEntries(names[repo.github_id] || [])[day] || fullName;
+  }
+
   function historyFor(repo, fullName) {
     var box = make("details", "search-history");
     var list = make("p");
@@ -406,11 +411,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!response.ok) throw new Error(response.status);
         return response.json();
       }).then(function (profile) {
-        var earlier = Object.fromEntries(names[repo.github_id] || []);
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
           if (!ISO_DAY.test(entry.day) || !Number.isInteger(entry.rank)) return;
-          var link = boardLink(entry.day, earlier[entry.day] || fullName);
+          var link = boardLink(entry.day, nameOn(entry.day, repo, fullName));
           link.appendChild(document.createTextNode(" · #" + entry.rank));
           list.appendChild(link);
         });
@@ -573,7 +577,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         meta.appendChild(seen);
       }
-      if (Number.isInteger(repo.best_rank)) meta.appendChild(make("strong", "", "Best rank #" + repo.best_rank));
+      {# The number leads to the first board day at that rank, and a screen reader hears the day after it, as on a
+         month's page (#599). The day and the name are held to their forms before they reach the address (P5). #}
+      if (Number.isInteger(repo.best_rank)) {
+        var best = make("strong", "", "Best rank ");
+        var peak = "#" + repo.best_rank;
+        if (ISO_DAY.test(repo.first_best_day)) {
+          var first = boardLink(repo.first_best_day, nameOn(repo.first_best_day, repo, fullName));
+          var said = make("span", "sr", " on ");
+          said.append(...first.childNodes);
+          first.append(peak, said);
+          best.append(first);
+        } else {
+          best.append(peak);
+        }
+        meta.appendChild(best);
+      }
       top.appendChild(meta);
       li.appendChild(top);
       var descText = repo.generated_headline || repo.owner_description || "";

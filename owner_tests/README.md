@@ -496,6 +496,18 @@ Sentence 51 came with #375, and reads a live site as it reads the made-up one.
 
 Sentence 52 came with #376, and reads a live site as it reads the made-up one.
 
+### A best rank on Search (`test_a_best_rank_on_search.py`)
+
+70. On Search, a repository's best rank leads to the board day it first
+    reached it, with that repository's row opened and in view.
+    `test_a_best_rank_on_search_leads_to_its_board_day_with_that_repositorys_row_opened`
+
+    It takes a repository from the board before the newest and stands in for
+    the query service, which gives that board day and the rank there. The
+    agents' tests hold a repository renamed since.
+
+Sentence 70 came with #599, and reads a live site as it reads the made-up one.
+
 ### The Age menu (`test_the_age_menu.py`)
 
 53. Choosing an age in the newest board's Age menu shows only the
