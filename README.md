@@ -1843,7 +1843,7 @@ site-data/
   contract/daily.schema.json              with them in the same commit
   contract/taxonomy.schema.json           optional schema shipped with summaries/taxonomy.json
   contract/summaries.schema.json          optional schema shipped with monthly summary shards
-  established/repositories.json           optional list of every established repository
+  established/repositories.json           optional list of the established repositories whose README was read
   established/summaries/<YYYY-MM>.json    optional summaries of established repositories
   contract/established-repositories.schema.json  their two schemas, which the site
   contract/established-summaries.schema.json     wrote first, for RisingRepos to publish
@@ -1970,8 +1970,9 @@ against the schema shipped with it before it writes a page:
   read no item's `rank`, and keep the file's order, which the contract gives as
   each item's place.
 - `established/` holds the established repositories (#612,
-  AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
-  `least_stars`, 10,000 when it began, whether or not it was ever on a board.
+  AndrewGodlewsky/RisingRepos#503): each repository with at least the list's
+  `least_stars`, 10,000 when it began, whose README RisingRepos has read, or
+  found missing or empty, whether or not it was ever on a board (#633).
   The folder is optional, and a data folder without it builds as before. Once
   it is there, `repositories.json` must be too. It gives each repository's
   `github_id`, `full_name`, `language`, `stars`, `description`, `license`,
@@ -1990,14 +1991,17 @@ against the schema shipped with it before it writes a page:
   `contract/established-summaries.schema.json`, and against these rules,
   before any page is written. Only the discovery catalogue reads the folder, so
   a build with it writes every other file as a build without it (#647).
-- A publish writes its own copy of the contract's four schemas, `index`,
-  `daily`, `taxonomy`, and `summaries`, and leaves any other file in
-  `contract/` alone. So a field the site takes first stays in `site-data/`'s
-  copy of `summaries.schema.json` only until the next publish, unless
-  RisingRepos has added it too: the publish of 14 December 2026 wrote over
-  `readme_language` (#487). The tests hold such a field in their own copy
-  (below). The two established
-  schemas are the site's, and stay until RisingRepos publishes its own.
+- A publish writes its own copy of the contract's six schemas, `index`,
+  `daily`, `taxonomy`, `summaries`, `established-repositories`, and
+  `established-summaries`, and leaves any other file in `contract/` alone. So
+  a field the site takes first stays in `site-data/`'s copy of
+  `summaries.schema.json` only until the next publish, unless RisingRepos has
+  added it too: the publish of 14 December 2026 wrote over `readme_language`
+  (#487). The tests hold such a field in their own copy (below). The site
+  wrote the two established schemas first (#612), and RisingRepos publishes
+  them now: the publish of 24 December 2026 wrote its own copy over the site's
+  of `established-summaries.schema.json`. So a change to either lasts here
+  only once RisingRepos has it too (#633).
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`
