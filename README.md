@@ -640,7 +640,9 @@ from 768 px up is in the day bar (#213). The page holds a box in each place,
 the stylesheet draws one of them by the width, and the script keeps the two
 holding the same words, so that a window made wider or narrower keeps the
 search in view. The switch inside the right edge of the field marks the
-local search as Today when the root shows the current UTC day and This board otherwise. All days
+local search as Today when the root's board day is the date where the
+reader is, by the browser's clock and time zone, and as This board on any
+other date (#670). All days
 opens Search with the same words, leaving the filters and sort order on
 the board for Back (#532). In the order by most often, each row says after its name the
 count it is sorted by, "on 8 of 14 boards": the build writes both numbers,
