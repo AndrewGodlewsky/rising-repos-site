@@ -36,7 +36,9 @@ of a long file. A command says what it takes and what it prints with
   reason.
 - A new test that has not earned its place. Take its one condition out of
   the code yourself, and see whether it fails, and whether a test already
-  there fails with it.
+  there fails with it. For a test the plan marks "stays the same:", which no
+  script saw fail, that is the only proof there is: hold what you see to the
+  commit's line that begins "Taken out for" (#478).
 - A document that now says what no script does, or names a command or an
   option its `--help` does not have.
 - A sentence a fresh agent could take two ways. A run follows these

@@ -19,6 +19,8 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
 
+from test_sitework_guard import RepositoryTest
+
 from sitework import confirm, issue, keeper, loop, pickup, rules, shell, ship
 
 MAIN = "5d6b1b8" + "0" * 33
@@ -104,9 +106,14 @@ def comments_of(number: int) -> str:
     return f"gh api repos/{{owner}}/{{repo}}/issues/{number}/comments"
 
 
+EVERY_COMMENT = "gh api repos/{owner}/{repo}/issues/comments?since="
+LOOPS_OWN = f"gh issue list --label {rules.LOOP_FEEDBACK} --state all"
+"""How a start reads the comments on every issue since a day, and the issues runs filed about the loop itself."""
+
+
 def answers(opened=(), closed=(), said=None, pulls=(), taken=()) -> dict:
     """What GitHub and git answer for a start: the open and the closed feedback issues, each one's comments, the
-    open pull requests, and the loop branches already on GitHub."""
+    open pull requests, and the loop branches already on GitHub. No earlier run of the day left another trace."""
     given = {
         "git fetch origin": "",
         "git rev-parse origin/main": MAIN,
@@ -114,15 +121,13 @@ def answers(opened=(), closed=(), said=None, pulls=(), taken=()) -> dict:
         f"gh issue list --label {rules.FEEDBACK} --state open": list(opened),
         f"gh issue list --label {rules.FEEDBACK} --state closed": list(closed),
         "gh pr list --state open": list(pulls),
-        "git ls-remote origin refs/heads/loop/": "",
+        "git ls-remote origin refs/heads/loop/": "\n".join(f"{'1' * 40}\trefs/heads/{branch}" for branch in taken),
+        "gh pr list --state all": [],
+        EVERY_COMMENT: [],
+        LOOPS_OWN: [],
     }
     for number, bodies in (said or {}).items():
         given[comments_of(number)] = bodies
-    for branch in taken:
-        given[f"git ls-remote origin refs/heads/{branch}"] = f"{'1' * 40}\trefs/heads/{branch}"
-        # A command is answered by the longest start it begins with, so the name after a taken one is answered
-        # as free in words of its own.
-        given.setdefault(f"git ls-remote origin refs/heads/{branch}-2", "")
     for issue_ in [*opened, *closed]:
         given.setdefault(comments_of(issue_["number"]), [])
     return given
@@ -254,7 +259,24 @@ class TheStart(unittest.TestCase):
     def test_a_second_run_on_one_day_gets_a_branch_of_its_own(self):
         stand_in = Shell(answers(taken=["loop/2026-11-28"]))
         with mock.patch.object(shell, "run", stand_in):
-            self.assertEqual(loop.run_branch(TODAY), "loop/2026-11-28-2")
+            self.assertEqual(loop.run_branch(TODAY, "the-owner"), "loop/2026-11-28-2")
+
+    def test_a_run_never_takes_the_name_of_an_earlier_run_whose_branches_are_gone(self):
+        # Under that name `record` finds the earlier run's comments, takes them for its own, and posts none (#478).
+        page = {"number": 270, "headRefName": "loop/2026-11-28-2-page", "isCrossRepository": False}
+        traces = {
+            "a pull request": {"gh pr list --state all": [page]},
+            "a comment": {EVERY_COMMENT: [comment("Feedback loop: graded\n\nRun: loop/2026-11-28-2\n\nVerdict: fix")]},
+            "a loop feedback issue": {
+                LOOPS_OWN: [{"title": "What the feedback loop's run loop/2026-11-28-2 would change about itself"}]
+            },
+        }
+        for trace, given in traces.items():
+            with (
+                self.subTest(trace=trace),
+                mock.patch.object(shell, "run", Shell(answers(taken=["loop/2026-11-28"]) | given)),
+            ):
+                self.assertEqual(loop.run_branch(TODAY, "the-owner"), "loop/2026-11-28-3")
 
     def test_every_open_pull_request_of_the_loop_s_is_work_for_the_next_run(self):
         # A fix to a page goes in a pull request of its own, so a run that ended early may leave two.
@@ -703,6 +725,23 @@ class TheRecord(unittest.TestCase):
             )
         self.assertEqual((code, posted(stand_in, 189)), (0, []))
 
+    def test_a_plan_given_again_with_other_words_is_edited_in_place(self):
+        # The implementer may find that a test holds what the code does already, which the plan has no row for (#478).
+        said = [comment("Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan.")]
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "plan.md"
+            words.write_text("The plan, with a row more.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "plan", "--run", RUN, "--file", str(words)],
+                {"gh repo view --json owner": OWNER, comments_of(189): said, "gh api --method PATCH": ""},
+            )
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+        edit = f"gh api --method PATCH repos/{{owner}}/{{repo}}/issues/comments/{said[0]['id']}"
+        self.assertEqual(
+            json.loads(stand_in.read(edit))["body"],
+            "Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan, with a row more.\n",
+        )
+
     def test_a_question_posted_by_hand_waits_for_the_owner(self):
         # A group whose change meets a path that asks the owner, or whose one mend failed, asks on its lead, and the
         # next run waits for the answer as it does for a question Assess asked.
@@ -994,6 +1033,37 @@ class TheAllowance(unittest.TestCase):
         # A branch that merged main and kept its own side of the keeper's files would still hold them as the keeper
         # read them, and so undo main's change unread (the review of #265, 29 November 2026).
         self.assertEqual(self.on_branch("", moved="sitework/keeper.py\n"), [])
+
+
+class ThePlace(RepositoryTest):
+    """An implementer asks whether a change is on the right branch before it is committed, and the loop's check asks
+    again of what was (#478)."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch.object(shell, "ROOT", self.root))
+        self.on_main({"sitebuild/page.html": "a page\n", "sitework/pickup.py": "a script\n"})
+
+    def place(self, *arguments: str) -> tuple[int, str]:
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            code = loop.main("loop", ["place", "189", *arguments])
+        return code, printed.getvalue()
+
+    def test_a_change_to_a_page_goes_on_the_run_s_page_branch_and_not_on_its_own(self):
+        for branch, code in ((RUN, 1), (f"{RUN}-page", 0)):
+            with self.subTest(branch=branch):
+                shell.git("switch", "--quiet", "--create", branch, "origin/main")
+                (self.root / "sitebuild" / "page.html").write_text("another page\n", encoding="utf-8")
+                shell.git("add", "--all")
+                self.assertEqual(self.place("--staged")[0], code)
+                shell.git("commit", "--quiet", "--message", "Change a page")
+                self.assertEqual(self.place()[0], code)
+
+    def test_a_change_not_yet_staged_is_not_said_to_be_on_the_right_branch(self):
+        shell.git("switch", "--quiet", "--create", RUN)
+        (self.root / "sitebuild" / "page.html").write_text("another page\n", encoding="utf-8")
+        self.assertEqual(self.place("--staged")[0], 1)
 
 
 MERGED_AT = "2026-11-28T15:04:05Z"

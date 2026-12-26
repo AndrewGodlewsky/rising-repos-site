@@ -22,7 +22,7 @@ from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from sitework import confirm, feedback, issue, keeper, pickup, rules, shell, ship
+from sitework import confirm, feedback, guard, issue, keeper, pickup, rules, shell, ship
 
 RUN_RECORD = "The run on #"
 """How the title of a run's own record begins: the issue the look back files for the run as a whole and closes at
@@ -43,12 +43,39 @@ def seen_again(said: list[dict]) -> int:
     return sum(1 for comment in said if comment["body"].lstrip().startswith(SEEN_AGAIN))
 
 
-def run_branch(day: date) -> str:
-    """The branch of a run on this day: `loop/<day>`, or with `-2`, `-3` after it when GitHub has that name
-    already, so that a second run on one day never takes up the first one's branch."""
+OF_A_RUN = re.compile(rf"({rules.LOOP_BRANCH.format(date='[0-9-]{10}')}(?:-[0-9]+)?)(?:-[a-z][a-z-]*)?")
+"""A branch of a run's: the run's name, which is its own branch's, and what the page branch, a mend, or a revert has
+after it."""
+
+
+def names_used(day: date, owner: str) -> set[str]:
+    """The name of every run that left a trace of its own under this day: a branch on GitHub, a pull request, open
+    or not, a comment of the loop's, or its `loop feedback` issue. A run deletes its branches when it ends, so the
+    branches alone would free its name, and a second run under it would take the first one's comments for its own
+    and post nothing (#478)."""
     base = rules.LOOP_BRANCH.format(date=day.isoformat())
+    heads = shell.git("ls-remote", "origin", f"refs/heads/{base}*").splitlines()
+    found = [line.partition("refs/heads/")[2] for line in heads]
+    found += [pull["headRefName"] for pull in issue.pulls() if not pull["isCrossRepository"]]
+    # A comment that names the day was written on it or later. The day before is asked for as well, since GitHub's
+    # moments are UTC and the run's day is this machine's.
+    since = (day - timedelta(days=1)).isoformat()
+    asked = f"{issue.REPOSITORY}/issues/comments?since={since}T00:00:00Z&per_page=100"
+    for comment in shell.gh_json("api", asked, "--paginate"):
+        if comment["user"]["login"] == owner and rules.loop_kind_of(comment["body"]):
+            found.append(issue.value(comment["body"], "Run") or "")
+    told = ("issue", "list", "--label", rules.LOOP_FEEDBACK, "--state", "all", "--limit", "1000", "--json", "title")
+    found += [word for one in shell.gh_json(*told) for word in one["title"].split()]
+    return {run[1] for name in found if (run := OF_A_RUN.fullmatch(name))}
+
+
+def run_branch(day: date, owner: str) -> str:
+    """The branch of a run on this day: `loop/<day>`, or with `-2`, `-3` after it when a run has used that name
+    already, so that no run ever takes up another's branch or its comments."""
+    base = rules.LOOP_BRANCH.format(date=day.isoformat())
+    used = names_used(day, owner)
     name, count = base, 1
-    while shell.git("ls-remote", "origin", f"refs/heads/{name}"):
+    while name in used:
         count += 1
         name = f"{base}-{count}"
     return name
@@ -120,7 +147,7 @@ def gather() -> dict:
             )
     return {
         "main": shell.git("rev-parse", "origin/main"),
-        "branch": run_branch(today()),
+        "branch": run_branch(today(), owner),
         "pulls": open_loop_pulls(),
         "open": opened,
         "precedent": precedent,
@@ -398,7 +425,8 @@ def post(number: int, kind: str, run: str, text: str) -> int:
     """Post one of the comments the run's agent writes: a group's plan, a review, a deferral, or a question. A
     review names its verdict and the whole commit it read, as `land` reads them, or it is refused before anything
     is posted. A question puts `needs-owner` on the issue, as `loop record` does, so that the next run waits for
-    the answer."""
+    the answer. A plan given again with other words is edited in place, as when the implementer finds that a new
+    test holds what the code does already and the plan has no row for it (#478)."""
     if kind == "review":
         verdict, commit = issue.value(text, "Verdict"), issue.value(text, "Commit")
         if verdict not in ("pass", "changes needed") or not COMMIT.fullmatch(commit or ""):
@@ -406,8 +434,15 @@ def post(number: int, kind: str, run: str, text: str) -> int:
             print("Nothing was posted.")
             return 1
     # A plan, a deferral, or a question is posted once in a run, so that a step cut short is run again whole; a
-    # plan posted again after its review would also fail the review. A review is posted for each head it read.
-    elif has(issue.comments(number, issue.owner()), kind, run):
+    # plan edited after its review would also fail the review. A review is posted for each head it read.
+    elif has(said := issue.comments(number, issue.owner()), kind, run):
+        ours = [one for one in issue.of_loop_kind(said, kind) if issue.value(one["body"], "Run") == run][-1]
+        words = body(kind, run, text)
+        if kind == "plan" and ours["body"].split() != words.split():
+            path = f"{issue.REPOSITORY}/issues/comments/{ours['id']}"
+            shell.gh("api", "--method", "PATCH", path, "--input", "-", stdin=json.dumps({"body": words}))
+            print(f"#{number}: edited this run's plan, which a review from before the edit no longer passes.")
+            return 0
         print(f"#{number}: this run posted its {kind} comment already, so nothing was posted.")
         return 0
     if kind == "question":
@@ -450,17 +485,69 @@ def diff_id(start: str, end: str) -> str:
         return shell.run("git", "patch-id", "--verbatim", stdin=diff).split(" ")[0]
 
 
+def leads_on(head: str, lead: int | None = None) -> list[int]:
+    """The lead of each group a branch holds, and the one a check is run for, whose commit may not be in yet."""
+    named = leads(shell.git("merge-base", "origin/main", head), head)
+    return list(dict.fromkeys([*named, *([lead] if lead is not None else [])]))
+
+
+def plans_on(head: str, lead: int) -> list[str]:
+    """The newest plan of the loop's on the lead of each group a branch holds. `sitework new-tests --loop` reads the
+    rows that begin "stays the same:" from them. It reads them all, since it runs every test the branch adds, and
+    not those of the last group alone (#478)."""
+    owner = issue.owner()
+    plans = [issue.of_loop_kind(issue.comments(one, owner), "plan") for one in leads_on(head, lead)]
+    return [plan[-1]["body"] for plan in plans if plan]
+
+
 def allowed_on(head: str, lead: int | None = None) -> list[str]:
     """The paths the owner let a branch's change touch: the `Allowed:` lines on the group of each lead its commits
     name, and on the group of the lead a check is run for, whose commit may not be in yet. `sitework check --loop`
     and `land` both read it, since each guards the whole branch, so that the two never differ on what the guard
     lets through (the review of the second pull request, 28 November 2026)."""
-    named = leads(shell.git("merge-base", "origin/main", head), head)
-    every = dict.fromkeys([*named, *([lead] if lead is not None else [])])
+    every = leads_on(head, lead)
     patterns = {pattern for one in every for pattern in allowed_for(one)}
     if granted_on(head, every):
         patterns.update(rules.KEEPER_OWN)
     return sorted(patterns)
+
+
+BUILT = "sitebuild/"
+"""What makes the pages. A change to it goes on the run's page branch, so that a fault on the live site is reverted
+alone and not with the week's work."""
+
+PAGE = "-page"
+"""What the name of a run's page branch has after the run's own."""
+
+
+def place(lead: int, staged: bool) -> int:
+    """Say whether this checkout's branch is the one for the change it holds: 0 when it is, and 1 when not. The
+    change is what the branch commits, and with `staged` what is staged on top of it as well, so that an implementer
+    asks before the commit is made (#478).
+
+    A run's own branch holds nothing under `sitebuild/`, whatever the group's plan said of its pages: the plan for
+    #392 said it changed none, and its implementer found that one had to change."""
+    branch = shell.git("branch", "--show-current")
+    named = OF_A_RUN.fullmatch(branch)
+    if not named:
+        print(f"This checkout is on {branch or 'no branch'}, and not on a branch of the loop's.")
+        return 1
+    end = shell.git("rev-parse", "HEAD")
+    if staged:
+        if not shell.git("diff", "--cached", "--name-only"):
+            print("Nothing is staged, so there is nothing to say. Stage the change with `git add` first.")
+            return 1
+        # The commit is on no branch: it only gives what is staged a name that git can compare.
+        end = shell.git("commit-tree", shell.git("write-tree"), "-p", end, "-m", "What is staged")
+    faults = []
+    pages = guard.changed(shell.git("merge-base", "origin/main", end), end, BUILT)
+    if branch == named[1] and pages:
+        faults.append(f"{', '.join(pages)}: a change to a page goes on {named[1]}{PAGE}, and not on {branch}")
+    for fault in faults:
+        print(fault)
+    if not faults:
+        print(f"{branch} is the branch for the change of #{lead}'s group.")
+    return 1 if faults else 0
 
 
 def granted_on(head: str, numbers) -> bool:
@@ -767,6 +854,9 @@ def main(command: str, arguments: list[str]) -> int:
     lands.add_argument("--revert", metavar="MERGE", help="the merge commit this pull request undoes, all 40 digits")
     after = steps.add_parser("follow", help="follow a merge of the loop's again: its deploy, the live site, the eval")
     after.add_argument("merge", metavar="MERGE", help="the merge commit, all 40 digits")
+    where = steps.add_parser("place", help="say whether this checkout's branch is the one for the change it holds")
+    where.add_argument("lead", type=int, metavar="LEAD", help="the lead of the group whose change it is")
+    where.add_argument("--staged", action="store_true", help="read what is staged too, before it is committed")
     shut = steps.add_parser("close", help="close an issue the run changed, once its pull request merged")
     shut.add_argument("issue", type=int, metavar="ISSUE", help="the issue, closed after every member if it leads")
     shut.add_argument("--pull", type=int, metavar="PULL", required=True, help="the pull request that changed it")
@@ -790,6 +880,8 @@ def main(command: str, arguments: list[str]) -> int:
             return land(options.pull, options.revert)
         if options.step == "post":
             return post(options.issue, options.kind, options.run, feedback.read_text(options.file))
+        if options.step == "place":
+            return place(options.lead, options.staged)
         if options.step == "follow":
             return follow(options.merge)
         if options.step == "close":

@@ -34,16 +34,28 @@ of a long file. A command says what it takes and what it prints with
    A fix to code starts from its test, held to AGENTS.md, "A new test earns
    its place": it names the behaviour, it fails with its one condition taken
    out of the code and passes with it put back, and no test already there
-   fails with it. Words in a document are plain, complete sentences that
-   say why, in British spelling, matching the file they are in.
-   A mend to the workflow replaces a rule or deletes one, and does not add
-   one beside it. It cites the issue that decided it by its number alone,
-   and tells nothing of what went wrong (#299).
+   fails with it. A test of what the code does already passes on the commit
+   before, so the plan has to name it in a row that begins "stays the
+   same:", and the commit's body has to hold one line for it, whatever its
+   length: ``Taken out for `tests/test_x.py::Class::test_name`: `` and then
+   what you took out and how the test failed. When the plan has no such row,
+   report the test, and the run adds it (#478). Words in a document are
+   plain, complete sentences that say why, in British spelling, matching the
+   file they are in. A mend to the workflow replaces a rule or deletes one,
+   and does not add one beside it. It cites the issue that decided it by its
+   number alone, and tells nothing of what went wrong (#299).
 2. For a change to a page, `sitework weigh` before you change it and after,
    and put both in your report.
-3. `uv run --locked ruff format .`, then commit. The subject is one plain
-   sentence in the imperative, with no type prefix. The body says why, and
-   its last line cites the group, lead first: `Refs #<lead>, #<member>, ...`.
+3. `uv run --locked ruff format .`, stage the change, and run
+   `sitework loop place <lead> --staged` where you work. On exit 1 it says
+   what may not be committed on this branch. When that is a change to a
+   page, write the change to a file outside the repository's folder with
+   `git diff --cached --binary --output=<file>`, take it out with
+   `git reset --hard`, and report the file: the run gives you the page
+   branch's worktree, where `git apply --index <file>` puts it back, and you
+   go on from here. On exit 0, commit. The subject is one plain sentence in
+   the imperative, with no type prefix. The body says why, and its last line
+   cites the group, lead first: `Refs #<lead>, #<member>, ...`.
    `sitework loop land` reads the first number of that line as the group's
    lead, and merges only when that lead's review passed.
 4. `sitework check --loop <lead>`. It reads the change from what is
