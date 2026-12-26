@@ -155,10 +155,10 @@ class SurpriseOnSearch(BuildTest):
 
     def test_on_a_phone_the_first_surprise_brings_its_topics_or_the_reason_for_none_into_view(self):
         # The first search adds the filters above the map, and the button may sit at the foot of the screen (#605).
-        for window, shown in (("", "Each match has both topics."), ("7", "No pair in this board window.")):
-            with self.subTest(window=window):
+        for since, shown in (("", "Each match has both topics."), ("7", "No pair in this board window.")):
+            with self.subTest(since=since):
                 page = self.open(self.site, "")
-                page.locator("#archive-since").select_option(window)
+                page.locator("#archive-since").select_option(since)
                 self.surprise.press("Enter")
                 expect(page.get_by_text(shown)).to_be_in_viewport(ratio=1)
 
