@@ -147,11 +147,13 @@ class TheWorkflow(unittest.TestCase):
         self.assertRegex(hour, r"^[0-9]+$")
         # Not on the hour, when GitHub delays scheduled runs most, and drops some.
         self.assertNotEqual(int(minute), 0)
-        # 8:00 am in US Eastern daylight time (UTC-4) and standard time (UTC-5), 26 hours on, is 14:00 and 15:00
-        # UTC the day after. The check runs once a day after both.
+        # US Eastern daylight time (UTC-4) and standard time (UTC-5). README.md, "When it runs", gives the sum, in
+        # which the run is the one of the day after the board's (#463).
+        limit = int(self.workflow["env"]["DEFAULT_MAX_AGE_HOURS"])
         for behind_utc in (4, 5):
-            stale = (8 + behind_utc + 26) % 24
-            self.assertGreater(int(hour) * 60 + int(minute), stale * 60)
+            with self.subTest(behind_utc=behind_utc):
+                stale = 8 + behind_utc + limit
+                self.assertGreater((24 + int(hour)) * 60 + int(minute), stale * 60)
 
     def test_its_token_has_no_permission(self):
         # The job reads nothing from this repository, so its token needs no permission, contents: read included.
