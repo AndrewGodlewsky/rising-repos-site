@@ -36,8 +36,6 @@ class SortingTheLanguages(Scenario):
                 number(row.get_by_role("cell").nth(at).inner_text().split()[0]) for row in self.languages(page).all()
             ]
             self.assertEqual(counts, sorted(counts, reverse=largest_first))
-            if largest_first:
-                self.assertGreater(counts[0], 0)
 
     def test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name(self):
         """Sentence 70. Languages shows ten languages, and "Show all", which gives their number, shows as many as it

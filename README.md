@@ -272,7 +272,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with #652, the root
   is 236,726 bytes, the heaviest board day 241,268 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
-  Baseline 183,069, Languages 155,033, Search 261,906, How it works 93,672,
+  Baseline 183,069, Languages 155,699, Search 261,906, How it works 93,672,
   For agents 77,780, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
   (#320), and the not-found page 69,476. The root's script is 61,353 bytes,
@@ -1614,38 +1614,38 @@ takes `--accent-soft`, as a board's row does, and its name takes the accent of
 a link under the pointer. A language the newest board does not list links
 nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
-as "No repository on the newest board". The leader is a column 19 em wide at the least,
-16 px from the change in share, which wraps a long name. Below 768 px a sixth
-column does not fit a 390 px phone, so the column is hidden, and the leader is
-a second line under the language's name, "Leading:" and its link, in 13 px in
-`--text-2`, with its owner in `--text-3` as Baseline's names have it on a
-phone, and the language's column is 7 em wide at the least, so that the table
-still fits a 360 px screen. That line runs the table's width under the
+as "No repository on the newest board". The leader is a column 19 em wide at
+the least, 16 px from the change in share, which wraps a long name. Below 768
+px a sixth column does not fit a 390 px phone, so the column is hidden, and the
+leader is a second line under the language's name, "Leading:" and its link, in
+13 px in `--text-2`, with its owner in `--text-3` as Baseline's names have it
+on a phone, and the language's column is 7 em wide at the least, so that the
+table still fits a 360 px screen. That line runs the table's width under the
 row's line and figures, 8 px above the row's foot, on one line that a name too
-long for it ends in an ellipsis, and the row's cells keep 2 px, the line of
-13 px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
+long for it ends in an ellipsis, and the row's cells keep 2 px, the line of 13
+px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
 (#410). The line keeps 4 px inside its edges, which hide what passes them, for
 its link's focus ring (P14). In the language's column alone it took three or
-four lines and broke names inside a word. It is still the language's cell's,
-so a screen reader hears the one of the two that shows. The line is
-an SVG the build draws, 36 px tall, stretched to its column as Baseline's chart
-is, with a stroke that keeps its width: 1.5 px
-in `--text-2`, and the newest board's count a dot in `--text`, so that a
-count of a language takes no hue (P8). Each language's line has its own scale,
-from 0 at its foot to its highest count at its top, which its row gives, so
-that a language of 15 shows its moves as plainly as one of 90. A day with no
-board, and a board that held a star band back or listed no repository, are a
-gap in the line, a board alone between two gaps a dot, and no change is told
-across one, so that a hold never reads as a fall (B3). Each line is an image
-named in words: the language, its count on the newest board, and its highest
-and lowest counts with the first board day of each (P13). Under the table,
-notes in the quiet aside's type say that each language opens the newest
-board filtered to it, when one does, what the scale and a gap are, what a
-share counts, the first language listed worked through as an example of a
-change in share, its counts and shares on both boards, or why no change is
-told, and how many of the newest board's repositories had no language GitHub
-named, which are left out of the list. When the newest board holds a band
-back, the note says that its counts leave out that band's repositories.
+four lines and broke names inside a word. It is still the language's cell's, so
+a screen reader hears the one of the two that shows. The line is an SVG the
+build draws, 36 px tall, stretched to its column as Baseline's chart is, with a
+stroke that keeps its width: 1.5 px in `--text-2`, and the newest board's count
+a dot in `--text`, so that a count of a language takes no hue (P8). Each
+language's line has its own scale, from 0 at its foot to its highest count at
+its top, which its row gives, so that a language of 15 shows its moves as
+plainly as one of 90. A day with no board, and a board that held a star band
+back or listed no repository, are a gap in the line, a board alone between two
+gaps a dot, and no change is told across one, so that a hold never reads as a
+fall (B3). Each line is an image named in words: the language, its count on the
+newest board, and its highest and lowest counts with the first board day of
+each (P13). Under the table, notes in the quiet aside's type say that each
+language opens the newest board filtered to it, when one does, what the scale
+and a gap are, what a share counts, the first language listed worked through as
+an example of a change in share, its counts and shares on both boards, or why
+no change is told, and how many of the newest board's repositories had no
+language GitHub named, which are left out of the list. When the newest board
+holds a band back, the note says that its counts leave out that band's
+repositories.
 
 A count's change in a week read a larger or a smaller board as every language
 rising or falling: on 19 December 2026 the board had 265 rows against 120 a
