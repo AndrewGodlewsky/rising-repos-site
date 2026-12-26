@@ -89,7 +89,12 @@ class WhatTheSitePromises(Scenario):
         """Sentence 26. A page of each kind is loaded and used: on a board the first row is opened, which fetches
         the board day's history, and on every page the theme is switched and switched back. Every request that
         leaves the browser goes to the site's own address, and the browser refuses the page nothing. A request the
-        browser refused to send is counted among the refusals, and not among the requests."""
+        browser refused to send is counted among the refusals, and not among the requests.
+
+        No request goes to /cdn-cgi/ either, the folder the host serves its own files from on the site's address. The
+        page's policy is a tag in its head, and governs only what follows it, so it refuses nothing to a script the
+        host put before it. Sentence 27 counts such a script while it stays in the page. One that takes itself out is
+        found by what it asks for there (#193)."""
         page = self.reader()
         asked, stopped = [], []
         page.on("request", lambda request: asked.append(request.url))
@@ -111,6 +116,7 @@ class WhatTheSitePromises(Scenario):
         ]
         self.assertTrue(asked)
         self.assertEqual(elsewhere, [])
+        self.assertEqual([address for address in asked if urlsplit(address).path.startswith("/cdn-cgi/")], [])
         self.assertEqual(refused, [])
 
     def test_a_page_runs_one_script_and_no_other(self):
