@@ -141,7 +141,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, and the five languages with the most repositories that month, five each. The order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
-| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, five questions about the site answered in plain prose (#315, #619), and what the site is set in (#214) |
+| `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash. A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
@@ -1395,11 +1395,13 @@ those rules changes them there, and redraws the answer where the change is
 more than a figure (#619). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
-would hide its text. Under the diagram, five questions are answered in plain
+would hide its text. Under the diagram, six questions are answered in plain
 prose, each heading worded as the question people ask: what Rising Repos is,
 how it differs from GitHub's Trending list, why a fast-growing repository is
-not on a board, what the two sections beside a board are, and how to follow
-the boards (#315, #619). Within a site, the page
+not on a board, what the two sections beside a board are, which repositories
+gained the most stars on a board day and how to follow the boards (#315,
+#619, #685). The answer on order compares Breaks out with Just found to
+show why the larger gain can have the lower rank. Within a site, the page
 whose title and paragraphs match the question asked is the one an AI answer
 cites (arXiv 2610.15033). Their figures are the diagram's, the formula's and
 the star floor of who is followed, so a redraw of the diagram redraws them
