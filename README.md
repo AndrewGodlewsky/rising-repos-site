@@ -272,7 +272,7 @@ What every page holds to, each checked by a test in `tests/`:
   is 237,158 bytes, the heaviest board day 241,700 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
   Baseline 183,069, Languages 85,562, Search 261,906, How it works 93,672,
-  For agents 77,780, the README card builder 79,040, the heaviest month's
+  For agents 77,780, the README card builder 79,074, the heaviest month's
   page, October 2026's, 99,628
   (#320), and the not-found page 69,476. The root's script is 61,785 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
