@@ -6,8 +6,6 @@
    opened (#308), and its best rank to the first board day at that rank (#599). Each search and each press of
    Previous or Next is a step of the browser's history, which Back and Forward return to, with the form and the
    results set to match the address (#425). #}
-{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
-document.documentElement.toggleAttribute("data-search", !!location.search);
 {# The repository an address names for Related, by its GitHub id. Only a whole number above zero gets as far as a
    request, and nothing else in an address is read as one (P22, #725). The mark shows that view from the first
    frame, so that the topic map is not drawn and then taken away (P11). #}
@@ -15,7 +13,19 @@ function relatedIn(address) {
   var id = new URLSearchParams(address).get("related");
   return /^[1-9][0-9]*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : undefined;
 }
-document.documentElement.toggleAttribute("data-related", !!relatedIn(location.search));
+{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). A language
+   or a board window alone shows none of them, and leaves a phone's map first. A topic or a choice the page does
+   not know cannot be told apart yet, since the page's own lists come after the head (#723). #}
+(function (root, asked) {
+  var related = !!relatedIn(location.search);
+  var searches = !!(asked.get("q") || "").trim() || !!asked.get("topic");
+  root.toggleAttribute("data-related", related);
+  root.toggleAttribute("data-search", related || searches
+    || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
+  {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
+  root.toggleAttribute("data-waiting", searches);
+  root.toggleAttribute("data-list", history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
+})(document.documentElement, new URLSearchParams(location.search));
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -73,7 +83,34 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
     filters.querySelector("button").disabled = !any;
-    document.documentElement.toggleAttribute("data-search", guide.hidden || any);
+    root.toggleAttribute("data-search", guide.hidden || any);
+    arrange();
+  }
+
+  {# A phone draws the matches before the map. Move the map itself, so that the keyboard and a screen reader keep
+     to the order drawn. Results stays in the page, since its status line may not be spoken when it is put back.
+     The chosen topics stand with the matches there, as the map is out of sight below them (#723). #}
+  function arrange() {
+    var held = document.activeElement;
+    var after = phone.matches && root.hasAttribute("data-search");
+    if (phone.matches !== matches.contains(selection)) {
+      if (phone.matches) matchesHeading.parentElement.after(selection);
+      else field.before(selection);
+    }
+    if (after !== (search.lastElementChild === map)) search.insertBefore(map, after ? null : matches);
+    if (held !== document.activeElement) held.focus({ preventScroll: true });
+  }
+
+  function firstHeading() {
+    return search.lastElementChild === map ? matchesHeading : heading;
+  }
+
+  {# On a phone a choice of topic adds the filters and puts the matches above the map, so go to whichever part
+     now comes first (#723). #}
+  function land() {
+    var target = firstHeading();
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
   }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
   {# A board day as the query service names it: the text of a day the calendar has, so that it can be worded and
@@ -126,6 +163,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var reset = document.getElementById("trail-reset");
   var steps = document.getElementById("trail-steps");
   var search = results.closest(".trail-split");
+  var matches = results.closest(".trail-results");
+  var matchesHeading = document.getElementById("matches");
+  var map = field.closest(".trail-map");
+  var selection = chosen.parentElement;
+  var root = document.documentElement;
+  var phone = matchMedia("(max-width: 767.98px)");
+  phone.addEventListener("change", arrange);
   var related = document.getElementById("related");
   var relatedHeading = document.getElementById("related-heading");
   var source = document.getElementById("related-source");
@@ -241,8 +285,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. A result
      owns its controls, so opening an earlier result's board history cannot move the keyboard. Its extra links
-     live only until the results are drawn again, when the history opens from its summary (#601). A control is
-     found again by its place among those on show, so the view that is hidden is not counted (#725). #}
+     live only until the results are drawn again, when the history opens from its summary (#601). Only the
+     view on show is looked through for the control to return to, since a topic can be in both (#725). #}
   var controls = "#archive-search :is(input,select,button),.trail-split:not([hidden]) :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
   document.addEventListener("focusin", function (event) {
     var past = event.target.closest(".search-history");
@@ -250,17 +294,26 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (event.target.matches(controls)) focused = event.target;
   });
 
+  {# A control's place in the page changes with the screen's width, the topics and the answer. So know it by its id,
+     by a topic's full path, which is its title, or by its words. Within one result its number will do (#723). #}
+  function keyOf(control) {
+    return control.id || control.title || control.textContent;
+  }
+
   function remember() {
     var result = focused?.closest(".search-item");
     places.set(position, {
       y: scrollY, repository: result?.querySelector(".search-name").textContent,
-      focus: Array.from((result || document).querySelectorAll(controls)).indexOf(focused),
-      list: field.classList.contains("as-list"), pivot: pivot
+      focus: result ? Array.from(result.querySelectorAll(controls)).indexOf(focused) : focused && keyOf(focused),
+      list: root.hasAttribute("data-list"), pivot: pivot
     });
   }
 
   function snapshot() {
-    return { trail: trail, position: position, offset: offset, place: places.get(position), from: from };
+    return {
+      trail: trail, position: position, offset: offset, place: places.get(position), from: from,
+      list: root.hasAttribute("data-list")
+    };
   }
 
   function save() {
@@ -286,12 +339,16 @@ document.addEventListener("DOMContentLoaded", function () {
   function restore(place) {
     if (!place) return;
     var rows = relatedId ? neighbours : results;
-    var scope = place.repository === undefined ? document : Array.from(rows.children).find(function (result) {
-      return result.querySelector(".search-name").textContent === place.repository;
+    var result = Array.from(rows.children).find(function (item) {
+      return item.querySelector(".search-name").textContent === place.repository;
     });
-    var target = scope?.querySelectorAll(controls)[place.focus];
+    var target = place.repository === undefined
+      ? Array.from(document.querySelectorAll(controls)).find(function (control) {
+        return !control.closest(".search-item") && control.getClientRects().length && keyOf(control) === place.focus;
+      })
+      : result?.querySelectorAll(controls)[place.focus];
     if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
-    else (relatedId ? relatedHeading : heading).focus({ preventScroll: true });
+    else (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
     window.scrollTo(0, place.y);
   }
 
@@ -305,8 +362,10 @@ document.addEventListener("DOMContentLoaded", function () {
       : topics.length || q.value.trim() ? "Choose a topic to narrow these matches." : firstHint;
   }
 
+  {# The first frame, too, needs the reader's last choice, so each one is kept with the step (#723). #}
   function layout(asList) {
-    field.classList.toggle("as-list", asList);
+    root.toggleAttribute("data-list", asList);
+    save();
     draw.setAttribute("aria-pressed", String(!asList));
     list.setAttribute("aria-pressed", String(asList));
   }
@@ -353,6 +412,7 @@ document.addEventListener("DOMContentLoaded", function () {
      their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600). #}
   function showMap(nodes, matches) {
     choices.inert = false;
+    root.removeAttribute("data-waiting");
     clear(choices);
     clear(connections);
     var initial = nodes === starting;
@@ -402,7 +462,7 @@ document.addEventListener("DOMContentLoaded", function () {
     form.reset();
     order.selectedIndex = 0;
     run(1, true, undefined, []);
-    layout(false);
+    layout(phone.matches);
     q.focus();
     q.scrollIntoView();
   });
@@ -759,11 +819,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# The address keeps ids and the discovery request takes paths. A fresh choice after going back cuts off
      the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
-  function run(page, updateUrl, pressed, selection) {
+  function run(page, updateUrl, pressed, selected) {
     dismiss();
     clearSurpriseNote();
     var params = currentParams(page);
-    if (selection) topics = selection;
+    if (selected) topics = selected;
     if (topics.length || params.has("q")) indexTopics();
     var place;
     if (updateUrl) {
@@ -781,8 +841,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!trail.length) trail.push(stepName(page));
       place = places.get(position) || history.state?.place;
       if (place) places.set(position, place);
-      layout(!!place?.list);
-      save();
+      layout(place?.list ?? history.state?.list ?? phone.matches);
     }
     heldStep = undefined;
     parentView = undefined;
@@ -790,8 +849,8 @@ document.addEventListener("DOMContentLoaded", function () {
     related.hidden = true;
     search.hidden = false;
     {# A topic chosen on Related leaves a view that is now hidden, so the map's heading can take the keyboard
-       only from here on (#725). #}
-    if (selection) heading.focus();
+       only from here on (#725). A phone goes to the matches once they are put first, below (#723). #}
+    if (selected && !phone.matches) heading.focus();
     shown = location.search;
     drawTrail();
     clearTopics.hidden = !topics.length;
@@ -805,6 +864,7 @@ document.addEventListener("DOMContentLoaded", function () {
       pager.hidden = true;
       showMap(starting);
       showCounts();
+      if (selected && phone.matches) land();
       status.textContent = hasFilter() ? TYPE_A_WORD : firstStatus;
       restore(place);
       return;
@@ -819,6 +879,8 @@ document.addEventListener("DOMContentLoaded", function () {
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     showCounts(null, true);
+    root.toggleAttribute("data-waiting", !results.firstChild);
+    if (selected && phone.matches) land();
     status.textContent = "Searching the archive\u2026";
     choices.inert = true;
     results.inert = true;
