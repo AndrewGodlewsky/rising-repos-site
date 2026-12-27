@@ -171,9 +171,10 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    since the type holds no arrow that points that way. It takes the link's colour, so it dims with a visited name. The
    empty text after the slash keeps a screen reader from reading "upwards arrow" into the name; the first declaration
    is for a browser that does not know that form. A month's page marks each of its names, which open GitHub in a new
-   tab too, with the same rule (#376), and so does Search each result's name that links to GitHub (#383).
-   A line may break before a part that is turned, so on a board and a month's page the mark is drawn after the name's
-   last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
+   tab too, with the same rule (#376), and so do Baseline's table (#598) and Search each result's name that links to
+   GitHub (#383).
+   A line may break before a part that is turned, so but on Search the mark is drawn after the name's last three
+   letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
    mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
    repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone

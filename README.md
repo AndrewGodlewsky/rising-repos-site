@@ -1384,7 +1384,11 @@ below, so that a name breaks at its slash and not inside a word (#147): only
 a single word wider than the column is broken to fit. The line break is
 generated content with empty alternative text, so the link and what a screen
 reader hears still read `owner/name` as one run. From 768 px the owner is in
-the name's own ink and type again, on the name's line. `pace_chart` in
+the name's own ink and type again, on the name's line. A name opens GitHub in
+a new tab, titled "Opens on GitHub", with the mark after it, as a month's
+names do. A rank reads "#1", as a month's best rank does, and opens its
+repository's row on the board day the page shows, by `?open=` (#598). The
+chart's marks give the rank without the sign. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
 pace is the divisor the file gives, and the recent pace its recent stars over
 its recent days. The page's words are those of the formula that ranked the
@@ -1782,16 +1786,16 @@ the type holds no arrow that points that way. The stylesheet draws it after
 the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
-its own, and a line may break before one, so on a board and a month's page
+its own, and a line may break before one, so everywhere but on Search
 the mark is drawn after the name's last three letters, which the build wraps
 in a span that does not break: the mark always shares its line with them, and
 a long name still wraps before them. On a board that span is inside the name,
 so the mark sets the link's own type, 15 px and regular, as it did when the
 link drew it (#384). A month's page marks each name it links to GitHub, in a
-new tab, with the same rule (#376), and so does Search each result's name,
-which takes a board's own rules for the owner and the name as well (#383).
+new tab, with the same rule (#376), and so do Baseline's table (#598) and
+Search each result's name, which takes a board's own rules for the owner and the name as well (#383).
 Search still draws the mark after the link itself, so there it can begin a
-line of its own. Baseline's table does not (#104). A browser lets a
+line of its own. A browser lets a
 visited link change only its colours, so the visited state is a change of
 colour. To see it in an automated browser, whose
 fresh contexts record no visits, force the state on a link with the DevTools
@@ -1882,9 +1886,8 @@ root.
   loss, the neutrals for the rest. A new text colour comes with a background
   that gives it 4.5:1, in both themes, and a line in `tests/test_colour.py`.
 - An underline means a link, and a visited repository dims. A repository's
-  name on a board, a month's page, or Search, which leaves the site, carries
-  the turned arrow after it. Baseline's table links each name to GitHub without
-  it, in the same tab.
+  name on a board, a month's page, Baseline, or Search, which leaves the site,
+  carries the turned arrow after it.
 - Tabular figures for any number in a column.
 - A drawing comes with its figures in words, for a screen reader.
 - A page that reads at a phone's width (390 px) and a desktop's (1440 px), in

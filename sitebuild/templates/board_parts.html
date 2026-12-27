@@ -91,15 +91,17 @@
 </section>
 {% endmacro %}
 
-{#- A repository that is not a board's row, by its name: linked to GitHub in a new tab, and marked so, with its
-    language and its description in a line under it. A month's page lists its repositories so, in its table (#320,
-    #376), and a board day's two sections beside its board list theirs the same way (#619). The last three letters of
-    the name are a span of their own, which the mark is drawn after, so that the mark never wraps alone (#384). -#}
+{#- A repository's name outside a board's rows: linked to GitHub in a new tab, and marked so. The last three letters
+    of the name are a span of their own, which the mark is drawn after, so that the mark never wraps alone (#384).
+    Baseline's table names its repositories so (#598), and `named` its own. -#}
 {% macro github_link(full_name) %}
 {% set owner, _, name = full_name.partition("/") %}
 <a href="https://github.com/{{ full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>
 {%- endmacro %}
 
+{#- A repository that is not a board's row, by its name, with its language and its description in a line under it. A
+    month's page lists its repositories so, in its table (#320, #376), and a board day's two sections beside its board
+    list theirs the same way (#619). -#}
 {% macro named(kept) %}
 {{ github_link(kept.full_name) }}{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
 {%- endmacro %}
