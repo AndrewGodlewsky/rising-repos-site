@@ -423,7 +423,10 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         if board["rows"]:
             day_dir = (out / board_day_page(board["board_day"])).parent
             (day_dir / "history.json").write_text(
-                json.dumps(history_file(boards, history, number, summaries=repo_summaries), separators=(",", ":")),
+                json.dumps(
+                    history_file(boards, history, number, summaries=repo_summaries, described=described),
+                    separators=(",", ":"),
+                ),
                 encoding="utf-8",
             )
             if len(board["rows"]) > INITIAL_ROWS:

@@ -277,7 +277,8 @@ What every page holds to, each checked by a test in `tests/`:
   For agents 79,173, the README card builder 79,472, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
+  and the largest `history.json`, the board of 26 December 2026's, 1,383,160
+  since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
@@ -998,12 +999,14 @@ and under the rest on a phone:
   which had no stars that day, it gives the repository's stars instead, as
   "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
-  supplies it, the licence, whether an organisation or one person owns the
-  repository and how many people committed to its default branch where the
-  board supplies them, with "Not counted" for a count GitHub did not give
-  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
-  any earlier name. The count is short, as "14 people", so that it fits its half
-  of a line, and a note under the topic's facts says what it covers
+  supplies it, the licence, the stage a model read in its README where the
+  summary gives one, marked "(read by AI)" since it can be wrong, whether an
+  organisation or one person owns the repository and how many people
+  committed to its default branch where the board supplies them, with "Not
+  counted" for a count GitHub did not give
+  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
+  and any earlier name. The count is short, as "14 people", so that it fits
+  its half of a line, and a note under the topic's facts says what it covers
   (AndrewGodlewsky/RisingRepos#432).
 
 The topics share the 15 px headings and small icons of the left column.
@@ -2118,8 +2121,11 @@ against the schema shipped with it before it writes a page:
   `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
   `audience`. `contract/summaries.schema.json` describes each, and holds all
   but the product names of `integrates_with` and `built_on` to a closed list
-  of words. They are generated from the owner's README and not trusted. Only
-  the discovery catalogue reads them, as it does `kind`.
+  of words. They are generated from the owner's README and not trusted. The
+  discovery catalogue gives them all. An opened row gives `maturity` too, as
+  the stage in its README, in the words of `STAGES` in
+  `sitebuild/formatting.py`. It is in `history.json`, so no page carries it. A
+  value that has no words there yet is left out, and the build goes on.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as

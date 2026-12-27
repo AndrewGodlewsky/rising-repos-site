@@ -10,7 +10,7 @@ import re
 import shutil
 import unittest
 
-from helpers import BuildTest, read_json, write_json
+from helpers import BuildTest, every_file, read_json, write_json
 
 from sitebuild import (
     BOARD,
@@ -30,9 +30,15 @@ from sitebuild import (
 )
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
+SPOON = 1300192
+"""octocat/Spoon-Knife's id, a row of the example with a summary."""
 
 
 class Boards(BuildTest):
+    @property
+    def november(self):
+        return self.data / "summaries" / "months" / "2026-11" / "summaries.json"
+
     def newest_rows(self) -> list[dict]:
         return read_json(self.board_file())["rows"]
 
@@ -169,6 +175,55 @@ class TheHistoryFile(Boards):
         self.assertEqual(terms[terms.index("Language") + 1], "README language")
         self.assertEqual(told(by_id[given["github_id"]])["README language"], "English")
         self.assertNotIn("README language", told(by_id[other["github_id"]]))
+
+    def spoon_at(self, maturity: str) -> None:
+        """Give the summary of octocat/Spoon-Knife the stage `maturity`."""
+        shard = read_json(self.november)
+        next(item for item in shard["summaries"] if item["github_id"] == SPOON)["maturity"] = maturity
+        write_json(self.november, shard)
+
+    def test_a_row_whose_readme_gives_its_stage_says_it_in_plain_words_after_its_licence_and_no_page_changes(self):
+        """#659: each stage the contract names has words a reader understands, and beside them that AI read it, since it
+        can be wrong. A row whose summary gives none says nothing. They are in history.json alone, which a row fetches
+        as it opens, so no page and no closed row grows. A stage RisingRepos adds before the site has words for it is
+        left out, and the build goes on, since a publish goes straight to `main`."""
+        words = {
+            "announced": "Not fully released",
+            "experimental": "Experimental",
+            "beta": "Beta",
+            "stable": "Stable",
+            "unmaintained": "Unmaintained",
+            "moved": "Moved elsewhere",
+        }
+        contract = self.data / "contract" / "summaries.schema.json"
+        schema = read_json(contract)
+        stages = schema["properties"]["summaries"]["items"]["properties"]["maturity"]["enum"]
+        self.assertEqual(sorted(words), sorted(stages))
+        self.build_pages("--no-share-images")
+        without = every_file(self.out)
+        at = [row["github_id"] for row in self.newest_rows()].index(SPOON)
+        for maturity, said in words.items():
+            with self.subTest(maturity):
+                self.spoon_at(maturity)
+                shutil.rmtree(self.out)
+                self.build_pages("--no-share-images")
+                entries = self.history()["rows"]
+                facts = entries[at]["facts"]
+                after = [fact[0] for fact in facts].index("Licence") + 1
+                self.assertEqual(facts[after], ["Stage in its README", said, "", "(read\u00a0by\u00a0AI)"])
+                self.assertFalse(any("Stage in its README" in told(e) for n, e in enumerate(entries) if n != at))
+        written = every_file(self.out)
+        changed = {name for name in written.keys() | without.keys() if written.get(name) != without.get(name)}
+        self.assertEqual(
+            {name for name in changed if not name.startswith("catalogue/")},
+            {board_day_page(NEWEST).replace("index.html", "history.json")},
+        )
+        stages.append("hibernating")
+        write_json(contract, schema)
+        self.spoon_at("hibernating")
+        shutil.rmtree(self.out)
+        self.build_pages("--no-share-images")
+        self.assertNotIn("Stage in its README", told(self.history()["rows"][at]))
 
     def test_the_file_names_each_of_the_31_days_of_a_rows_stars_for_its_candles(self):
         """#487: an opened row's candles give, for a day a reader points at, its date, so the file names the 31 days
