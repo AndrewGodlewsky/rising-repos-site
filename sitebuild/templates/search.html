@@ -107,9 +107,10 @@
 <button type="button" id="surprise-any" class="search-page" hidden>Try any board day</button>
 </div>
 <p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
-<div class="trail-selection js-only" hidden>
+{# A screen reader may not speak a live region that is shown and filled at once, so it stands here empty (#605). #}
+<div class="trail-selection js-only">
 <p id="trail-chosen" aria-live="polite"></p>
-<button id="trail-clear" class="search-page" type="button">Clear topics</button>
+<button id="trail-clear" class="search-page" type="button" hidden>Clear topics</button>
 </div>
 <noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
 <div class="trail-field" id="trail-field">

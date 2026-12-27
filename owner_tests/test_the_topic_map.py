@@ -33,9 +33,9 @@ class TheSearchTrail(Scenario):
 
 class SurpriseMe(Scenario):
     def test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start(self):
-        """70. On a phone the keyboard can ask for a surprise and return to the start."""
+        """74. On a phone the keyboard can ask for a surprise and return to the start."""
         page = self.reader(width=PHONE)
-        answer = {"results": [], "total": 0, "page_size": 20}
+        answer = {"results": [{"repository": "example/tool"}], "total": 1, "page_size": 20}
         page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
         self.visit(page, "/search/")
         surprise = page.get_by_role("button", name="Surprise me", exact=True)

@@ -271,7 +271,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with #605, the root
   is 236,975 bytes, the heaviest board day 241,517 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 85,765, Search 267,403, How it works 94,011,
+  Baseline 183,272, Languages 85,765, Search 267,579, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
   (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
@@ -1486,8 +1486,9 @@ Surprise me sits beside Narrow and Re-centre, in the pager's button
 style (#605). It replaces the words and topics, keeps the board window
 and resets the other filters and the order. The chosen topics appear
 above the map with their full paths, and the page brings them into view
-when a phone's screen ends before them. Each match has both. The address
-and Back work as for two topics chosen by hand.
+when a phone's screen ends before them. When there are matches, the words
+after the topics say that each has both. The address and Back work as for
+two topics chosen by hand.
 
 For each window the build takes a repeatable sample of up to twelve
 distinct pairs. Each pair comes from one repository's summary and
@@ -1495,7 +1496,8 @@ spans two subjects. The repository must appear in the window, counting
 only board days with rows. Search picks at random, skipping the current
 pair when it has another. With no pair it leaves the search alone and
 makes no request. If a wider window would help, Try any board day
-offers to search the whole archive.
+offers to search the whole archive. The reason goes when the window
+changes or a search runs.
 
 Three text links below the form open live searches for self-hosted photo
 albums, PDF extraction in Python and

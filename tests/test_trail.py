@@ -1,7 +1,6 @@
 """The map beside Search counts repositories across board days and follows one choice at a time (#600)."""
 
 import json
-from itertools import batched, combinations
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, read_json, window, write_json
@@ -13,11 +12,15 @@ from sitework.layout import chrome, served
 
 class StartingSubjects(BuildTest):
     def test_each_window_offers_at_most_twelve_pairs_from_different_subjects_on_the_same_repository(self):
-        # Fifteen pairs first appear on the seventh board with rows, eight calendar days back (#605).
+        # Ten repositories have two topics of one subject and one of another. The oldest board with rows, the
+        # seventh, is eight calendar days back, and the window of seven has too few pairs without it (#605).
         rows = read_json(self.board_file())["rows"]
         groups = read_json(self.data / "summaries/taxonomy.json")["groups"]
-        distinct = list({group["domain"]: group["id"] for group in groups}.values())[:15]
-        triples = list(batched(distinct, 3, strict=True))
+        subjects = {}
+        for group in groups:
+            subjects.setdefault(group["domain"], []).append(group["id"])
+        subjects = list(subjects.values())
+        triples = [[*subjects[index][:2], subjects[10 + index][0]] for index in range(10)]
         path = self.data / "summaries/months/2026-11/summaries.json"
         shard = read_json(path)
         shard["summaries"] = [
@@ -25,13 +28,16 @@ class StartingSubjects(BuildTest):
             for index, triple in enumerate(triples)
         ]
         write_json(path, shard)
-        older = [{**row, "github_id": 100 + index} for index, row in enumerate(rows)]
+        older = {
+            place: [{**row, "github_id": first + index} for index, row in enumerate(rows)]
+            for place, first in ((6, 100), (7, 105))
+        }
         empty = read_json(self.board_file("2026-11-08"))
-        self.write_window(window("2026-11-09", 8), lambda place, day: older if place == 7 else rows)
+        self.write_window(window("2026-11-09", 8), lambda place, day: older.get(place, rows))
         self.write_board(empty)
         search = self.build_pages("--no-share-images")[SEARCH]
         (pairs,) = [json.loads(b.attrs["data-pairs"]) for b in search.all("button") if "data-pairs" in b.attrs]
-        possible = {frozenset(pair) for triple in triples for pair in combinations(triple, 2)}
+        possible = {frozenset((topic, other)) for *same, other in triples for topic in same}
         for since in ("7", "30", "90", ""):
             choices = [frozenset(pair) for pair in pairs[since]]
             self.assertEqual(len(choices), 12)
@@ -110,10 +116,14 @@ class SurpriseOnSearch(BuildTest):
 
     def open(self, site, query):
         self.asked = []
+        self.reply = None
 
         def answer(route):
             params = parse_qs(urlsplit(route.request.url).query)
             self.asked.append(params)
+            if self.reply:
+                route.fulfill(**self.reply)
+                return
             name = "example/start" if "q" in params else "octocat/Spoon-Knife"
             route.fulfill(json={"results": [{"repository": name}], "page_size": 20, "total": 1})
 
@@ -143,21 +153,25 @@ class SurpriseOnSearch(BuildTest):
         self.assertEqual(parse_qs(urlsplit(address).query), {"since": ["30"], "topic": ids})
         request = {"since": ["30"], "topic": paths, "graph": ["topics"], "scope": ["rising"]}
         self.assertEqual(self.asked, [{**request, "format": ["json"], "facets": ["1"]}])
-        expect(page.locator("#trail-chosen")).to_have_text("Each match has both topics. " + " · ".join(paths))
+        expect(page.locator("#trail-chosen")).to_have_text(" · ".join(paths) + ". Each match has both topics.")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(page).to_have_url(start)
         expect(page.locator("#archive-best")).to_have_value("10")
         expect(self.surprise).to_be_focused()
         page.goto(address)
         expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
-        expect(page.locator("#trail-chosen")).to_have_text("Each match has both topics. " + " · ".join(paths))
+        expect(page.locator("#trail-chosen")).to_have_text(" · ".join(paths) + ". Each match has both topics.")
         self.assertEqual(self.asked[-1], self.asked[0])
 
     def test_on_a_phone_the_first_surprise_brings_its_topics_or_the_reason_for_none_into_view(self):
         # The first search adds the filters above the map, and the button may sit at the foot of the screen (#605).
+        # With a topic to narrow by, everything above the chosen topics stays as they gain a line with the matches.
+        nodes = [{"topic": "Git Tools > Git Hooks", "count": 1}]
+        reply = {"results": [{"repository": "example/tool"}], "page_size": 20, "total": 1, "graph": {"nodes": nodes}}
         for since, shown in (("", "Each match has both topics."), ("7", "No pair in this board window.")):
             with self.subTest(since=since):
                 page = self.open(self.site, "")
+                self.reply = {"json": reply}
                 page.locator("#archive-since").select_option(since)
                 self.surprise.press("Enter")
                 expect(page.get_by_text(shown)).to_be_in_viewport(ratio=1)
@@ -177,6 +191,67 @@ class SurpriseOnSearch(BuildTest):
         page.go_back()
         expect(page).to_have_url(start)
         expect(page.locator("#archive-since")).to_have_value("7")
+
+    def test_the_reason_for_no_pair_goes_when_the_window_changes_or_a_search_runs(self):
+        page = self.open(self.site, "")
+        since = page.locator("#archive-since")
+        reason = page.get_by_text("No pair in this board window.")
+        widen = page.get_by_role("button", name="Try any board day")
+        since.select_option("7")
+        self.surprise.click()
+        expect(reason).to_be_visible()
+        since.select_option("30")
+        expect(reason).to_have_count(0)
+        expect(widen).to_be_hidden()
+        since.select_option("7")
+        self.surprise.click()
+        expect(reason).to_be_visible()
+        page.get_by_role("searchbox").fill("git")
+        page.get_by_role("searchbox").press("Enter")
+        expect(page.locator(".search-name")).to_have_text("example/start")
+        expect(reason).to_have_count(0)
+        expect(widen).to_be_hidden()
+
+    def test_back_from_any_board_day_returns_the_keyboard_to_surprise_me(self):
+        page = self.open(self.site, "?q=git&since=7")
+        self.surprise.press("Enter")
+        page.get_by_role("button", name="Try any board day").press("Enter")
+        expect(page.locator(".search-name")).to_have_text("octocat/Spoon-Knife")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(page.locator(".search-name")).to_have_text("example/start")
+        expect(self.surprise).to_be_focused()
+
+    def test_surprise_me_again_skips_the_pair_already_shown(self):
+        page = self.open(self.site, "")
+        tutorials = "education/coding-tutorials"
+        pairs = [[tutorials, "git-tools/git-tuis"], ["api-tools/api-clients", tutorials]]
+        # The random choice always takes the first pair it is offered, so only the skip can bring the second.
+        self.surprise.evaluate(
+            "(el, pairs) => { el.dataset.pairs = JSON.stringify(pairs); Math.random = () => 0; }", {"": pairs}
+        )
+        for pair in (*pairs, pairs[0]):
+            self.surprise.click()
+            page.wait_for_url(lambda url, pair=pair: parse_qs(urlsplit(url).query).get("topic") == pair)
+
+    def test_no_match_or_no_answer_names_the_topics_and_claims_nothing_of_matches(self):
+        empty = {"json": {"results": [], "page_size": 20, "total": 0}}
+        for reply, status in ((empty, "No repository"), ({"status": 503}, "could not be reached")):
+            with self.subTest(status=status):
+                page = self.open(self.site, "")
+                self.reply = reply
+                self.surprise.click()
+                expect(page.locator("#archive-status")).to_contain_text(status)
+                chosen = page.locator("#trail-chosen")
+                expect(chosen).to_have_text("Education > Coding Tutorials · Git Tools > Git TUIs")
+
+    def test_the_chosen_topics_are_announced_in_a_place_already_there_before_the_first_choice(self):
+        page = self.open(self.site, "")
+        chosen = page.locator("#trail-chosen")
+        expect(chosen).to_have_attribute("aria-live", "polite")
+        expect(chosen).to_have_text("")
+        self.assertIsNone(chosen.evaluate("el => el.closest('[hidden]')"))
+        self.assertNotEqual(chosen.evaluate("el => getComputedStyle(el.parentElement).display"), "none")
+        expect(page.get_by_role("button", name="Clear topics")).to_be_hidden()
 
     def test_no_pair_on_any_board_leaves_the_search_in_place_and_says_why(self):
         page = self.open(self.none, "?q=git")

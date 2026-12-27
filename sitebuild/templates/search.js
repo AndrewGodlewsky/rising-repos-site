@@ -93,6 +93,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var hint = document.getElementById("trail-hint");
   var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
+  var clearTopics = document.getElementById("trail-clear");
   var surprise = document.getElementById("trail-surprise");
   var since = document.getElementById("archive-since");
   var noPair = document.getElementById("surprise-note");
@@ -347,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
     q.focus();
     q.scrollIntoView();
   });
-  document.getElementById("trail-clear").addEventListener("click", function () {
+  clearTopics.addEventListener("click", function () {
     run(1, true, undefined, []);
   });
 
@@ -679,9 +680,8 @@ document.addEventListener("DOMContentLoaded", function () {
     search.hidden = false;
     shown = location.search;
     drawTrail();
-    chosen.parentElement.hidden = !topics.length;
-    var both = topics.length === 2 && topics.every(function (topic) { return topic.includes(" > "); });
-    chosen.textContent = (both ? "Each match has both topics. " : "") + topics.join(" · ");
+    clearTopics.hidden = !topics.length;
+    chosen.textContent = topics.join(" · ");
     action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
     if (!guide.hidden) {
@@ -719,6 +719,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         showCounts(data.facets);
         render(data, page);
+        if (data.results.length && topics.length === 2
+            && topics.every(function (topic) { return topic.includes(" > "); })) {
+          chosen.append(". Each match has both topics.");
+        }
         if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
           status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
         }
