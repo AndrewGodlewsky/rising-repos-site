@@ -36,7 +36,9 @@ of a long file. A command says what it takes and what it prints with
   reason.
 - A new test that has not earned its place. Take its one condition out of
   the code yourself, and see whether it fails, and whether a test already
-  there fails with it.
+  there fails with it. For a test the plan marks "stays the same:", which no
+  script saw fail, that is the only proof there is: hold what you see to the
+  commit's line that begins "Taken out for" (#478).
 - A document that now says what no script does, or names a command or an
   option its `--help` does not have.
 - A sentence a fresh agent could take two ways. A run follows these
@@ -60,7 +62,9 @@ finding: the file and line, what is wrong, what would show it, and whether
 it blocks. A finding that does not block stands, and the group lands with
 it.
 
-`land` merges a pull request only when the newest review on each of its
-leads passed that pull request's head. So when the run asks you to read
-again, after a mend or a revert, read what changed since, and post again on
-every lead of that branch, naming the new head.
+`land` merges a pull request only when the newest review of its branch, on
+each of its leads, passed that pull request's head. `loop post` writes which
+branch that is from the commit, so the order you post in does not matter,
+and a group with a commit on both branches gets a review of each. So when
+the run asks you to read again, after a mend or a revert, read what changed
+since, and post again on every lead of that branch, naming the new head.

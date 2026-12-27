@@ -469,10 +469,14 @@ def confirm(number: int, reverting: bool = False) -> int:
     return 1 if report["failed"] else 0
 
 
-def follow(merge: str) -> dict:
+def follow(merge: str, earlier: dict | None = None) -> dict:
     """Follow one merge through the three steps: its deploy, the owner's tests on the live site, and the eval
     after the deploy. The feedback loop follows its own merges this way too, since a merge of the loop's is a
-    deploy as a feature's is (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Land")."""
+    deploy as a feature's is (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Land").
+
+    `earlier` is what following this merge gave before, when the caller knows that the merge changed nothing the
+    build reads. The owner's tests are then not tried again on the same deploy if they were tried to their end, and
+    how they ended stands, a failure as much as a pass (#476)."""
     deploy, run = deployed(merge)
     report = {
         "merge": merge,
@@ -481,7 +485,12 @@ def follow(merge: str) -> dict:
         "eval": {"run": None, "result": "not run"},
     }
     if deploy["result"] == "success":
-        report["live"] = live(merge, deploy["commit"])
+        tried = (earlier or {}).get("live", {})
+        if tried.get("result") in ("passed", "failed") and earlier["deploy"] == deploy:
+            say("The owner's tests were tried to their end on this deploy before, and are not tried again.")
+            report["live"] = tried
+        else:
+            report["live"] = live(merge, deploy["commit"])
         report["eval"] = measured(run)
         if report["eval"]["result"] in MEASURED:
             report["eval"] |= numbers(report["eval"]["run"])

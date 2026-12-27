@@ -190,6 +190,34 @@ class ConfirmTest(unittest.TestCase):
         return code, json.loads(text) if text.lstrip().startswith("{") else None, text + progress.getvalue()
 
 
+class TheMergeFollowedAgain(ConfirmTest):
+    """The feedback loop follows a merge that changed no page a second time, for the eval or for what the first follow
+    could not read, with what that one found (#476)."""
+
+    def again(self, earlier: dict) -> dict:
+        with contextlib.redirect_stderr(io.StringIO()):
+            return confirm.follow(MERGE, earlier)
+
+    def test_the_owner_s_tests_tried_to_their_end_on_this_deploy_are_not_tried_again_and_a_failure_stands(self):
+        self.answers[OWNERS_TESTS] = failing("test_the_board_opens")
+        with contextlib.redirect_stderr(io.StringIO()):
+            earlier = confirm.follow(MERGE)
+        tried = self.shell.count(OWNERS_TESTS)
+        report = self.again(earlier)
+        self.assertEqual(self.shell.count(OWNERS_TESTS), tried)
+        self.assertEqual((report["live"], report["failed"]), (earlier["live"], ["live"]))
+
+    def test_the_owner_s_tests_are_tried_again_when_the_deploy_is_another_or_they_did_not_end(self):
+        deploy = {"run": 500, "commit": MERGE, "result": "success"}
+        cases = {
+            "another deploy": {"deploy": deploy | {"run": 499}, "live": {"result": "failed"}},
+            "not run": {"deploy": deploy, "live": {"result": "not run"}},
+        }
+        for case, earlier in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.again(earlier)["live"]["result"], "passed")
+
+
 class TheRuns(ConfirmTest):
     def test_the_newest_deploy_is_looked_for_among_the_pushes_to_main_alone(self):
         self.answers[DEPLOYS] = [run(501)]

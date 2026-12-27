@@ -5,7 +5,8 @@ where a browser, or GitHub's CLI, is missing.
 
 A git or gh command that fails ends the command that ran it with `fails:` and what it printed, and not with a
 traceback, also where that command does not catch it itself. So a spent GitHub rate limit reaches the run as the
-one line `shell.gh` makes of it (#326).
+one line `shell.gh` makes of it (#326). The exit is then `shell.COMMAND_FAILED`, whatever git or gh exited with, so
+that it never reads as a result of the command's own (#476).
 """
 
 import importlib
@@ -65,7 +66,7 @@ def main(argv: list[str]) -> int:
         return importlib.import_module(module).main(argv[1], argv[2:])
     except shell.Failed as error:
         print(f"fails: {error}", file=sys.stderr)
-        return error.code or 1
+        return shell.COMMAND_FAILED
 
 
 if __name__ == "__main__":
