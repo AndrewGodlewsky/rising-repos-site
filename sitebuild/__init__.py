@@ -31,6 +31,7 @@ from sitebuild.formatting import (
     NEW_UNTOLD,
     SHORT_MONTHS,
     WEEKDAYS,
+    beside_figures,
     clock,
     daily_job,
     day_in_month,
@@ -40,7 +41,6 @@ from sitebuild.formatting import (
     gain_class,
     gained,
     holds,
-    hours_old,
     lacked_days,
     licence_label,
     listed,
@@ -339,8 +339,7 @@ def _render_environment() -> Environment:
         per_day_class=per_day_class,
         own_pace=own_pace,
         forks_gained=forks_gained,
-        signed_count=lambda value: signed(figure(value, 0)),
-        hours_old=hours_old,
+        beside_figures=beside_figures,
         stars_line=stars_line,
         baseline_figure=lambda value: figure(value, 2),
         script_hash=lambda text: script_hash(str(text)),
@@ -376,7 +375,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
         "new_untold": NEW_UNTOLD,
-        # The rules of the two sections beside a board, which a board's page and How it works both word (#619).
+        # The rules of the two sections beside a board, which How it works alone words (#619, #626).
         "climbing_rule": sections.CLIMBING,
         "launch_rule": sections.LAUNCHED,
         "noindex": noindex,
@@ -536,6 +535,7 @@ def _pages(
                 "opening": months.opening(month),
                 "description": months.description(month),
                 "leading": month.standings[: months.LEADING],
+                "new": month.new[: months.LEADING],
             },
         )
     # Breaks out, How it works' worked example, has 4,200 stars, and its readout names the newest board's band for
@@ -645,8 +645,6 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "age_marks": marks,
         "ages": offered,
         "formula": formula_of(board),
-        # The two sections beside the board (AndrewGodlewsky/RisingRepos#505, #619), each listed apart from the rows,
-        # and empty for a file from before them, which lists nothing beside its rows (P18).
-        "climbing": board.get("climbing", []),
-        "launches": board.get("launches", []),
+        # The two sections beside the board (AndrewGodlewsky/RisingRepos#505, #619), each listed apart from the rows.
+        "sections": sections.beside(board),
     }

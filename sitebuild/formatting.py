@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from functools import cache
 from types import ModuleType
+from typing import NamedTuple
 
 MONTHS = (
     "January",
@@ -334,6 +335,38 @@ def hours_old(item: dict) -> int:
     glossary gives in whole days before a board day. The contract gives both times for every item."""
     seconds = (datetime.fromisoformat(item["fetched_at"]) - datetime.fromisoformat(item["created_at"])).total_seconds()
     return int(rounded(seconds / 3600, 0))
+
+
+class BesideFigure(NamedTuple):
+    """One figure of a repository in a section beside a board: the field of the agent copy's JSON it is, the figure as
+    written, and the words after it."""
+
+    field: str
+    figure: str
+    words: str
+
+
+def beside_figures(item: dict, key: str) -> list[BesideFigure]:
+    """What a repository in the section `key` shows of why it is there, in order, on the page and in the agent copy
+    alike (#619, #621): '+2,200 stars in 2 days', '+24 forks', and '74,000 stars', or '42 hours old', '31 forks', and
+    '640 stars'. How old a launch was is in words below an hour. The 2 days of a gain are the contract's, the span its
+    `gained` counts, and not the figure of a rule (#626)."""
+    stars = BesideFigure("stars", figure(item["stars"], 0), "stars")
+    if key == "climbing":
+        forks = item["new_forks"]
+        return [
+            BesideFigure("gained_2_days", signed(figure(item["gained"], 0)), "stars in 2 days"),
+            BesideFigure("new_forks", signed(figure(forks, 0)), "fork" if forks == 1 else "forks"),
+            stars,
+        ]
+    hours, forks = hours_old(item), item["forks"]
+    return [
+        BesideFigure("hours_old", figure(hours, 0), "hour old" if hours == 1 else "hours old")
+        if hours
+        else BesideFigure("hours_old", "Under an hour", "old"),
+        BesideFigure("forks", figure(forks, 0), "fork" if forks == 1 else "forks"),
+        stars,
+    ]
 
 
 def stars_line(row: dict) -> dict | None:

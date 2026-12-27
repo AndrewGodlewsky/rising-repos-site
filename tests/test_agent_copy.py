@@ -197,6 +197,71 @@ class TheAgentCopy(BuildTest):
         self.assertEqual(json.loads(description), re.sub("[\t\n\r ]", " ", awkward))
         self.assertEqual(len([row for row in text.split("\n") if ROW_LINE.match(row)]), 5)
 
+    def test_the_text_lists_the_sections_beside_the_board_after_its_last_row_in_the_pages_figures(self):
+        """#621: the agent copy's text carries each section's items, in their order, as its JSON does. A line opens
+        with its section's name and not with a number, which would read as a rank of the board. What the owner wrote
+        stays one quoted line, as a row's does (P5)."""
+        board = read_json(self.board_file())
+        launch = board["launches"][0]
+        second = {**launch, "github_id": 990_000_000, "full_name": "someone/later", "description": "One\nline | two"}
+        self.write_board({**board, "launches": [launch, second]})
+        page = self.build_pages()[board_day_page(NEWEST)]
+        (text,) = self.parts_of()
+        lines = text.rstrip("\n").split("\n")
+        self.assertEqual(lines[-4], "", "the lines beside the board stand apart from its rows")
+        self.assertRegex(lines[-5], ROW_LINE)
+        shown = []
+        for section in [section for section in page.all("section") if "popover" in section.attrs]:
+            for item in section.all("li"):
+                (figures,) = [p.text() for p in item.all("p") if "fig" in p.classes()]
+                shown.append([f"{section.all('h2')[0].children[0].strip()}: {item.all('a')[0].text()}", figures])
+        told = [text.split(" | ", 5) for text in lines[-3:]]
+        self.assertEqual([[fields[0], " · ".join(fields[2:5])] for fields in told], shown)
+        self.assertEqual(json.loads(told[2][5]), "One line | two")
+
+    def test_the_header_says_how_many_each_section_beside_the_board_lists_and_why_as_the_page_does(self):
+        """#621: an agent that read a part without the sections still learns that they are there. A board day with
+        nothing beside its board says nothing of them."""
+        board = read_json(self.board_file())
+        second = {**board["launches"][0], "github_id": 990_000_000, "full_name": "someone/later"}
+        self.write_board({**board, "launches": [*board["launches"], second]})
+        page = self.build_pages()[board_day_page(NEWEST)]
+        shown = [section for section in page.all("section") if "popover" in section.attrs]
+        told = []
+        for section, listed in zip(shown, (1, 2), strict=True):
+            (why,) = [p.text() for p in section.all("p") if "why" in p.classes()]
+            told.append(f"- {section.all('h2')[0].children[0].strip()}, {listed} listed: {why}")
+        header = self.parts_of()[0].split(OWNER_LINE)[0]
+        self.assertEqual(header.rstrip().split("\n")[-2:], told)
+        self.assertNotIn(" listed: ", self.parts_of(OLDER)[0])
+
+    def test_a_long_list_beside_a_board_is_cut_into_parts_as_its_rows_are_and_each_part_leads_to_it(self):
+        """#621: no part passes the reading window, and an agent that read the first part of a long board can go
+        straight to what stands beside it."""
+        self.long_board()
+        board = read_json(self.board_file())
+        many = [
+            {
+                **board["launches"][0],
+                "github_id": 990_000_000 + k,
+                "full_name": f"new/one-{k}",
+                "description": "A" * 350,
+            }
+            for k in range(200)
+        ]
+        self.write_board({**board, "launches": many})
+        self.build_pages()
+        parts = self.parts_of()
+        self.assertLessEqual(max(len(part) for part in parts), LIMIT)
+        opening = "Just launched: "
+        named = [line.split(" | ")[0] for part in parts for line in part.split("\n") if line.startswith(opening)]
+        self.assertEqual(named, [f"{opening}new/one-{k}" for k in range(200)])
+        begins = next(k for k, part in enumerate(parts, 1) if "\nClimbing steadily: " in part)
+        self.assertGreater(begins, 1)
+        self.assertGreater(len(parts), begins)
+        address = f"The repositories beside the board begin in {SITE}{day_address(NEWEST)}board-{begins}.md\n"
+        self.assertEqual([address in part for part in parts], [k < begins for k in range(1, len(parts) + 1)])
+
     def test_a_board_with_no_rows_has_a_copy_that_says_so(self):
         self.build_pages()
         text = self.built(folder(OLDER) + "board.md")
@@ -207,7 +272,8 @@ class TheAgentCopy(BuildTest):
 
     def test_a_board_with_no_rows_has_no_gain_wording_in_its_copy_or_in_the_guide_to_it(self):
         board = read_json(self.board_file())
-        self.write_board({**board, "rows": []})
+        # The example's repository climbing steadily has the word in its owner's description.
+        self.write_board({**board, "rows": [], "climbing": []})
         pages = self.build_pages()
         newest = self.built(folder(NEWEST) + "board.md")
         self.assertIn("No repositories.", newest)
