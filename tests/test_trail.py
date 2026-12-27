@@ -427,6 +427,20 @@ class TheTopicMap(TrailPage):
         expect(page.locator(".trail-centre")).to_contain_text("Git Hooks")
         expect(page.get_by_role("button", name="Coding Tutorials 1", exact=True)).to_be_visible()
 
+    def test_the_list_gives_each_topic_with_its_subject_and_the_map_its_own_name_each_with_the_same_count(self):
+        """A button is read by its topic in both, so only what is drawn tells the two apart (#606)."""
+        page = self.open()
+        page.get_by_role("button", name="Git Tools 1", exact=True).press("Enter")
+        choice = page.get_by_role("button", name="Coding Tutorials 1", exact=True)
+        for layout, words in (
+            ("Map", "Coding Tutorials"),
+            ("List", "Education > Coding Tutorials"),
+            ("Map", "Coding Tutorials"),
+        ):
+            page.get_by_role("button", name=layout, exact=True).press("Enter")
+            expect(choice.locator(".trail-label")).to_have_text(words, use_inner_text=True)
+            expect(choice.locator(".num")).to_have_text("1", use_inner_text=True)
+
     def test_recentring_from_the_list_keeps_language_and_window_and_back_restores_the_narrower_search(self):
         page = self.open()
         self.narrow(page)
