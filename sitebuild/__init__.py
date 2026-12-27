@@ -47,6 +47,7 @@ from sitebuild.formatting import (
     long_date,
     long_dates,
     made_late,
+    missed_by_day,
     month_day,
     month_name,
     new_means,
@@ -325,6 +326,7 @@ def _render_environment() -> Environment:
         month_name=month_name,
         last_day=months.last_day,
         month_day=month_day,
+        missed_by_day=missed_by_day,
         utc_time=utc_time,
         clock=clock,
         took=took,
@@ -421,7 +423,10 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         if board["rows"]:
             day_dir = (out / board_day_page(board["board_day"])).parent
             (day_dir / "history.json").write_text(
-                json.dumps(history_file(boards, history, number, summaries=repo_summaries), separators=(",", ":")),
+                json.dumps(
+                    history_file(boards, history, number, summaries=repo_summaries, described=described),
+                    separators=(",", ":"),
+                ),
                 encoding="utf-8",
             )
             if len(board["rows"]) > INITIAL_ROWS:
