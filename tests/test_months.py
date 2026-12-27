@@ -414,6 +414,41 @@ class TheNewOfAMonth(MonthTest):
         self.assertIn(said, page.one("main").text())
 
 
+class TheLineUnderAName(MonthTest):
+    """The line under a repository's name on a month's page. A section headed with one language does not say it again
+    under each name, and the two lists that mix languages say each repository's (#720). Every row's repository is new
+    that month, so each of the lists holds all of them."""
+
+    def lines(self, labelled: str) -> dict[str, list[str]]:
+        """What stands under each name in the section headed by the element `labelled`, by the name: the text of each
+        paragraph, so that an empty one shows as an empty text."""
+        self.add_board(
+            "2026-10-31",
+            [
+                self.row(1, "example/said", language="Python", description="Reads logs."),
+                self.row(2, "example/bare", language="Python", description=None),
+            ],
+        )
+        page = self.build_pages()[OCTOBER]
+        (section,) = [each for each in page.all("section") if each.attrs.get("aria-labelledby") == labelled]
+        names = [row.all("th")[0] for row in section.all("tbody")[0].all("tr")]
+        return {name.all("a")[0].text(): [line.text() for line in name.all("p")] for name in names}
+
+    def test_in_a_languages_section_the_line_is_the_description_without_the_language(self):
+        self.assertEqual(self.lines("language-1")["example/said"], ["Reads logs."])
+
+    def test_in_a_languages_section_a_repository_with_no_description_has_no_line(self):
+        self.assertEqual(self.lines("language-1")["example/bare"], [])
+
+    def test_in_the_two_lists_that_mix_languages_the_line_still_starts_with_the_language(self):
+        for labelled in ("leading-title", "new-title"):
+            with self.subTest(labelled):
+                self.out = self.out.with_name(f"site-{labelled}")
+                self.assertEqual(
+                    self.lines(labelled), {"example/said": ["Python \u00b7 Reads logs."], "example/bare": ["Python"]}
+                )
+
+
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
 
