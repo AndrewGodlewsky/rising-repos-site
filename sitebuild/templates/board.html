@@ -73,9 +73,9 @@
 <h2 id="list-title" class="sr">The board</h2>
 {% if board.rows %}
 {# The filter: shown only where the page's script runs, by the stylesheet's .js-only, which reads the mark the script
-   sets on the root element in the head, before the first paint. So the controls are in place from the first frame and
-   move nothing when the script is ready, and without the script the page shows the whole board and no control that
-   does nothing. #}
+   sets on the root element in the head, before the first paint. So the controls are in place from the first frame that
+   holds them all and move nothing when the script is ready, and without the script the page shows the whole board and
+   no control that does nothing. #}
 <div class="segments js-only" id="kinds" role="group" aria-label="All or new">
 <button type="button" data-kind="" aria-pressed="true">All <span class="num" id="count-all">{{ board.rows|length }}</span></button>
 {% if history.new is not none %}<button type="button" data-kind="new" aria-pressed="false" aria-describedby="new-means">New <span class="num" id="count-new">{{ history.new }}</span></button>{% endif %}
@@ -140,6 +140,9 @@
    is right from the first frame. #}
 <div class="segments js-only" id="layout" role="group" aria-label="View"><button type="button" data-layout="" aria-pressed="true">List</button><button type="button" data-layout="cards" aria-pressed="false">Cards</button></div>
 {{ board_search("q") }}
+{# The stylesheet draws none of the filter's controls until #shown is in (#717), so it stays the last element of
+   .toolbar and its direct child. A control after it could push down those already drawn, and with #shown inside another
+   element, or outside .toolbar, no control would ever show. #}
 <p class="sr" id="shown" aria-live="polite"></p>
 {% endif %}
 </div>
@@ -210,7 +213,7 @@
 <p class="formula">Ranked by formula version {{ board.formula_version }}. <a href="{{ how_address }}">How it ranks</a></p>
 {% endif %}
 {% for day in lacked if day.kind == "partial" %}
-<p class="partial">The ranking needs each repository's stars on {{ day.day|long_date }}, whose snapshot missed some repositories, though none it could otherwise have ranked.</p>
+<p class="partial">The snapshot of {{ day.day|long_date }} missed some repositories, and that kept none of them from being ranked.</p>
 {% endfor %}
 {% if partial and partial.recent %}
 <p class="partial">The ranking's recent pace takes in {{ partial.recent|long_dates }}, whose snapshot{{ "s" if partial.recent|length > 1 else "" }} missed some repositories.</p>
