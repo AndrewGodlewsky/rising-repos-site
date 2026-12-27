@@ -2,7 +2,11 @@
 {# Every board day as month calendars, newest month first, Monday first: each day a cell that links to its board, with
    its count of repositories, how many were new, and a shade on a fixed four-step ramp by that count. A board with no
    repository has no shade and a dashed edge, and says no count of new (#91); a day between the first board and the
-   newest without a board is a hatched cell; the newest board's cell is outlined. The legend names all three. #}
+   newest without a board is a hatched cell; the newest board's cell is outlined. The legend names all three.
+   Total and New choose the count each day shows and is shaded by (#721). The page holds both, each day's two shades
+   and the words of each, and the stylesheet draws those of New once the script has marked the root. What only New
+   shows is out of the page with scripts off: `hidden` in a cell, `js-only` in the title block. #}
+{% macro step(total, new) %}<span class="swap"><span class="when-total">{{ total }}</span><span class="when-new js-only">{{ new }}</span></span>{% endmacro %}
 {% block title %}Rising Repos: daily history of rising GitHub repositories{% endblock %}
 {% block description %}Every daily board of GitHub repositories gaining stars faster than their own pace predicts, day by day.{% endblock %}
 {% block strip %}
@@ -18,18 +22,24 @@
 <p class="kind">Every daily board</p>
 <h1 id="days">History</h1>
 <p class="lede published">{{ boards|length }} board day{{ "" if boards|length == 1 else "s" }}, newest first, from <time datetime="{{ boards[-1].board_day }}">{{ boards[-1].board_day|long_date }}</time> to <time datetime="{{ newest.board_day }}">{{ newest.board_day|long_date }}</time>.</p>
+<div class="ramp">
+<div class="segments js-only" id="counts" role="group" aria-label="Count on each day"><button type="button" data-kind="" aria-pressed="true">Total</button><button type="button" data-kind="new" aria-pressed="false">New</button></div>
 <div class="ramp-legend">
-<span class="ramp-title">Repositories on the board</span>
-<span><i class="shade-1"></i>under {{ ramp[0] }}</span>
-<span><i class="shade-2"></i>{{ ramp[0] }}–{{ ramp[1] - 1 }}</span>
-<span><i class="shade-3"></i>{{ ramp[1] }}–{{ ramp[2] - 1 }}</span>
-<span><i class="shade-4"></i>{{ ramp[2] }} or more</span>
+<span class="ramp-title">{{ step("Repositories on the board", "New repositories") }}</span>
+<span><i class="shade-1"></i>{{ step("under " ~ ramp[0], "under " ~ new_ramp[0]) }}</span>
+<span><i class="shade-2"></i>{{ step(ramp[0] ~ "–" ~ (ramp[1] - 1), new_ramp[0] ~ "–" ~ (new_ramp[1] - 1)) }}</span>
+<span><i class="shade-3"></i>{{ step(ramp[1] ~ "–" ~ (ramp[2] - 1), new_ramp[1] ~ "–" ~ (new_ramp[2] - 1)) }}</span>
+<span><i class="shade-4"></i>{{ step(ramp[2] ~ " or more", new_ramp[2] ~ " or more") }}</span>
 <span><i class="newest-key"></i>the newest board</span>
 <span id="held-legend"><i class="held-key"></i>some star bands held back</span>
 <span><i class="empty-key"></i>no repository on the board</span>
 <span><i class="gap-key"></i>no board</span>
 </div>
-<p class="ramp-note fresh-note">Under each count, how many of its repositories were new: under a name on none of the boards before it.</p>
+</div>
+<div class="ramp-notes">
+<p class="ramp-note fresh-note when-total">Under each count, how many of its repositories were new: under a name on none of the boards before it.</p>
+<p class="new-note when-new js-only">New counts repositories under a name on none of the boards before it. A dash means no count of new.</p>
+</div>
 <p class="see-also"><a href="{{ languages_address }}">Languages</a> draws how many repositories of each language were on the boards of the last 30 days.</p>
 {% if years|length > 1 %}
 <nav class="years" aria-label="Years">
@@ -53,7 +63,7 @@
 <thead aria-hidden="true"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
 <tbody>
 {% for week in month.weeks %}
-<tr>{% for cell in week %}{% if cell is none %}<td></td>{% elif cell.count is none %}<td><span class="gap"><span class="date" aria-hidden="true">{{ cell.date }}</span><span class="sr">{{ cell.day|day_in_month }}: no board</span></span></td>{% else %}<td><a class="shade-{{ cell.shade }}{% if cell.newest %} newest{% endif %}{% if cell.held %} held{% endif %}" href="{{ cell.day|day_address }}"{% if cell.newest %} aria-current="date"{% endif %}{% if cell.held %} aria-describedby="held-legend" title="Some star bands held back"{% endif %}><span class="date" aria-hidden="true">{{ cell.date }}</span><span class="sr"><time datetime="{{ cell.day }}">{{ cell.day|day_in_month }}</time>: </span><span class="count">{{ cell.count|thousands }}<span class="sr"> {{ "repository" if cell.count == 1 else "repositories" }}</span></span>{% if cell.new is not none %}<span class="fresh">{{ cell.new }} new</span>{% endif %}</a></td>{% endif %}{% endfor %}</tr>
+<tr>{% for cell in week %}{% if cell is none %}<td></td>{% elif cell.count is none %}<td><span class="gap"><span class="date" aria-hidden="true">{{ cell.date }}</span><span class="sr">{{ cell.day|day_in_month }}: no board</span></span></td>{% else %}<td><a class="shade-{{ cell.shade }} new-{{ cell.new_shade }}{% if cell.newest %} newest{% endif %}{% if cell.held %} held{% endif %}" href="{{ cell.day|day_address }}"{% if cell.newest %} aria-current="date"{% endif %}{% if cell.held %} aria-describedby="held-legend" title="Some star bands held back"{% endif %}><span class="date" aria-hidden="true">{{ cell.date }}</span><span class="sr"><time datetime="{{ cell.day }}">{{ cell.day|day_in_month }}</time>: </span><span class="count">{{ cell.count|thousands }}<span class="sr"> {{ "repository" if cell.count == 1 else "repositories" }}</span></span>{% if cell.new is not none %}<span class="fresh">{{ cell.new }}<span class="word"> new</span></span>{% else %}<span class="untold" hidden><span aria-hidden="true">—</span>{% if cell.count %}<span class="sr">(how many were new cannot be told)</span>{% endif %}</span>{% endif %}</a></td>{% endif %}{% endfor %}</tr>
 {% endfor %}
 </tbody>
 </table>

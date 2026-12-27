@@ -70,6 +70,7 @@ from sitebuild.formulas import formula_of
 from sitebuild.history import (
     ABOUT,
     HISTORY_WINDOW,
+    NEW_RAMP,
     RAMP,
     WINDOW,
     Band,
@@ -147,6 +148,7 @@ __all__ = [
     "NEW_UNTOLD",
     "NOT_FOUND",
     "PAGES",
+    "NEW_RAMP",
     "RAMP",
     "README_CARD",
     "SHARE_IMAGE",
@@ -529,6 +531,7 @@ def _pages(
             "calendar": cal,
             "years": sorted({month["month"][:4] for month in cal}, reverse=True),
             "ramp": RAMP,
+            "new_ramp": NEW_RAMP,
             "month_pages": {month.month for month in found},
         },
     )

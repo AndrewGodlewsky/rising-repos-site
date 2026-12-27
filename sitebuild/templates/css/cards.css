@@ -77,6 +77,11 @@
   .cal a:focus-visible { outline-width: 2px; outline-offset: 2px; }
   .cal a.held::after, .ramp-legend i.held-key::after { forced-color-adjust: none; background: CanvasText; }
   .ramp-legend .ramp-title, .ramp-legend span:has(> i[class^="shade"]) { display: none; }
+  {# The button pressed is edged, as a chosen star band is, since its tint is gone here (#721). The edge is a border and
+     not an outline, so that the focus ring shows beside it, and the other button has its room, so that a press moves
+     nothing. #}
+  #counts button { padding: 0 8px; border: 2px solid Canvas; }
+  :root:not([data-show]) #counts [data-kind=""], :root[data-show=new] #counts [data-kind=new] { border-color: Highlight; }
   {% endif %}
 }
 {% endif %}

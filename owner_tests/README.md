@@ -782,6 +782,15 @@ Sentence 73 came with #652, and reads only a live site, or one built from
     It reads the chosen words, the address and that the page answers. It
     stands in for the query service, whatever the search finds (#722).
 
+### Past the last page of a search (`test_the_topic_map.py`)
+
+78. On a phone a link past the last page of a search says so and leads to the
+    last page.
+    [`test_on_a_phone_a_link_past_the_last_page_of_a_search_says_so_and_leads_to_the_last_page`](test_the_topic_map.py)
+
+    It stands in for the query service with 41 matches and asks for page 99,
+    since a live search's count changes with the archive (#724).
+
 ### A rank on Baseline (`test_a_rank_on_baseline.py`)
 
 75. On Baseline, a repository's rank leads to the board day shown, with that
@@ -817,3 +826,16 @@ Sentence 75 came with #598, and reads a live site as it reads the made-up one.
     nothing.
 
 Sentence 82 came with #502, and reads a live site as it reads the made-up one.
+
+### The new of each board day on History (`test_the_new_on_history.py`)
+
+76. On a phone, pressing New on History shows how many of each board day's
+    repositories were new, shades the days by that count, in the steps the
+    legend then gives, and Back brings the total back.
+    `test_on_a_phone_new_on_history_shows_and_shades_each_days_count_of_new_and_back_brings_the_total_back`
+
+    It does not claim the shades themselves, the dash of a day whose new
+    repositories cannot be told, the total under each count on a wider
+    screen, or the keyboard, which the agents' tests hold.
+
+Sentence 76 came with #721, and reads a live site as it reads the made-up one.
