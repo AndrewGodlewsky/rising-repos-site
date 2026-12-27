@@ -73,6 +73,8 @@ class Shell:
             "git branch --list",
             "git branch --show-current",
             "git merge-base",
+            "git for-each-ref",
+            "git worktree list",
         )
         return [line for line in self.ran if not line.startswith(reads)]
 
@@ -128,6 +130,7 @@ class IssueTest(unittest.TestCase):
             ON_GITHUB: "",
             LOCAL: "",
             "git fetch origin main": "",
+            "git for-each-ref": "",
             SCHEMA: {"properties": {"rows": {"items": {"properties": {name: {} for name in ROW}}}}},
             INDEX: {"schema_version": 1, "board_days": [{"board_day": day, "row_count": 1} for day in DAYS]},
             BOARD % DAYS[0]: {"board_day": DAYS[0], "rows": [{"description": "A tool."}]},
@@ -458,6 +461,25 @@ class TheKeeperRuling(IssueTest):
         self.assertIn(filed, printed)
 
 
+class TheOtherCheckouts(IssueTest):
+    def test_a_close_names_each_checkout_left_on_a_branch_main_holds_and_leaves_it_as_it_is(self):
+        # The workspaces of the runs on #383, #443, #445, and #462 stood on their branches for days (#482).
+        self.answers["git for-each-ref"] = "refs/heads/agent/9-over\nrefs/heads/agent/8-over"
+        self.answers["git worktree list --porcelain"] = "\n".join(
+            f"worktree /work/{name}\nHEAD {40:040x}\nbranch refs/heads/agent/{name}\n"
+            for name in ("9-over", "8-over", "7-at-work")
+        )
+        self.answers["git -C /work/9-over status --porcelain"] = " M README.md"
+        self.answers["git -C /work/8-over status --porcelain"] = ""
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0)
+        told = [line for line in printed.splitlines() if line.startswith("The checkout at")]
+        self.assertEqual(["9-over" in told[0], "8-over" in told[1], len(told)], [True, True, 2])
+        self.assertIn("changes that are in no commit", told[0])
+        self.assertIn("nothing uncommitted", told[1])
+        self.assertEqual([line for line in self.shell.ran if "remove" in line and "worktree" in line], [])
+
+
 class TheLocalBranch(IssueTest):
     """A finished run leaves no branch behind, so `close` deletes the feature's branch in this repository as well
     as on GitHub, and throws no work away to do it. Here the repository has the branch, origin/main holds its
@@ -472,8 +494,8 @@ class TheLocalBranch(IssueTest):
         self.answers[DELETE] = f"Deleted branch {BRANCH} (was 0000028)."
 
     def git(self) -> list[str]:
-        """The git commands that were run, in the order they ran."""
-        return [line for line in self.shell.ran if line.startswith("git")]
+        """The git commands that were run, in the order they ran, but for the reading of the other checkouts."""
+        return [line for line in self.shell.ran if line.startswith("git") and not line.startswith("git for-each-ref")]
 
     def assertLeft(self, printed: str, *parts: str) -> None:
         """Expect exactly one printed line to name the branch, with each of `parts` in it."""

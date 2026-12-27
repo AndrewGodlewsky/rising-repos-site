@@ -297,6 +297,30 @@ def delete_local(branch: str) -> str | None:
     return None
 
 
+def stale_checkouts() -> list[str]:
+    """A line for each other checkout of this repository that is on a feature's branch whose every commit main holds:
+    the workspace of a run that is over, which nothing removes. The owner asked on 18 December 2026 that they be
+    reported and left as they are, since one can hold work that is in no commit, so each line says whether it does
+    (#482). No failure leaves here, as none leaves `delete_local`."""
+    features = "refs/heads/" + rules.BRANCH.partition("{")[0]
+    found, folder = [], ""
+    try:
+        held = shell.git("for-each-ref", "--merged", "origin/main", "--format=%(refname)", features).splitlines()
+        for line in shell.git("worktree", "list", "--porcelain").splitlines() if held else ():
+            name, _, rest = line.partition(" ")
+            if name == "worktree":
+                folder = rest
+            elif name == "branch" and rest in held and Path(folder) != shell.ROOT:
+                work = "holds changes that are in no commit" if shell.git("-C", folder, "status", "--porcelain") else ""
+                found.append(
+                    f"The checkout at {folder} is still on {rest.removeprefix('refs/heads/')}, which main holds, and "
+                    f"{work or 'has nothing uncommitted'}. It is left for you to look at."
+                )
+    except shell.Failed as error:
+        found.append(f"The other checkouts could not be read: {one_line(error)}")
+    return found
+
+
 def comment(options: argparse.Namespace, text: str) -> int:
     print(post(options.issue, options.kind, text))
     return 0
@@ -401,6 +425,8 @@ def close(options: argparse.Namespace, text: str) -> int:
     left = delete_local(pull["headRefName"])
     if left:
         print(left)
+    for line in stale_checkouts():
+        print(line)
     return 0
 
 
