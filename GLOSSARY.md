@@ -226,10 +226,12 @@ under 3 months old, under a year old, or 5 years old or more (#387).
 _Avoid_: freshness, maturity, launch date
 
 **Stage**:
-How far along a repository's README says it is: not released yet,
+How far along a repository is, by its README: not fully released,
 experimental, beta, stable, unmaintained, or moved elsewhere. An opened row
-gives it among its facts where the summary's `maturity` does. It is the
-README's word, read by a model, and no judgement of the site's (#659).
+gives it among its facts where the summary's `maturity` does, and says it was
+read by AI. It is a model's reading of the README, which may be wrong, and no
+judgement of the site's. An old board shows the reading of today's summary,
+not of that board day (#659).
 _Avoid_: status, health, maturity (the field, and the search's filter)
 
 **Move**:

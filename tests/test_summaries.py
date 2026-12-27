@@ -191,11 +191,11 @@ class TheSummaryContract(BuildTest):
     def test_a_summary_may_give_its_kind_platforms_alternatives_and_search_phrases_and_only_the_catalogue_changes(
         self,
     ):
-        """#613, #614, #659: the site takes `kind`, `platforms`, `alternatives_to`, `search_phrases`, and the twelve
-        fields of format 4 as optional ones, so a shard that gives them is not refused and one without them builds as
-        before (P18). Only the catalogue reads them, so every other file of the build is the same, byte for byte, with
-        them or without them (C20, #612): the pages, `history.json`, and the summary buckets do not carry them. An
-        opened row gives `maturity` as well, which `tests/test_history.py` holds, so it is left out here."""
+        """#613, #614, #659: the site takes `kind`, `platforms`, `alternatives_to`, `search_phrases`, and eleven of the
+        twelve fields of format 4 as optional ones, so a shard that gives them is not refused and one without them
+        builds as before (P18). Only the catalogue reads these, so every other file of the build is the same, byte for
+        byte, with them or without them (C20, #612): the pages, `history.json`, and the summary buckets do not carry
+        them. The twelfth, `maturity`, is in an opened row too, and `tests/test_history.py` holds where it goes."""
         self.build_pages("--no-share-images")
         without = every_file(self.out)
         shutil.rmtree(self.out)

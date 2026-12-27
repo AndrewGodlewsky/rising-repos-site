@@ -345,16 +345,17 @@ def facts(
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. The best
-    board rank gives a fourth, the words of its day, which stand under it (#576). `on` is the row's entries in its
-    history and `days` the board days they are placed in; `first` is the first board that listed it, `best` its best
-    rank on any board and the first board day that gave it, and `was` its earlier name, as `History` finds them. The
-    best may be on a board after the one shown, as its README card's is, and the day says so. `about` says whether the
-    board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and `formula` is
-    the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
+    board rank gives a fourth, the words of its day, which stand under it (#576), and so does the stage, which says
+    after it that a model read it, since a reader would take it for the owner's own word (#659). `on` is the row's
+    entries in its history and `days` the board days they are placed in; `first` is the first board that listed it,
+    `best` its best rank on any board and the first board day that gave it, and `was` its earlier name, as `History`
+    finds them. The best may be on a board after the one shown, as its README card's is, and the day says so. `about`
+    says whether the board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and
+    `formula` is the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
     `readme_language` is the language its README is written in, where its summary gives it, which follows its language
-    (#487). `maturity` is the stage its README gives it, where its summary says one, which follows its licence in the
-    words of `STAGES` (#659). A stage RisingRepos adds before it has words there is left out, so that a publish does
-    not wait on them. The row's owner and contributors follow its star band, from a file that carries them
+    (#487). `maturity` is the stage a model read in its README, where its summary gives one, which follows its licence
+    in the words of `STAGES` (#659). A stage RisingRepos adds before it has words there is left out, so that a publish
+    does not wait on them. The row's owner and contributors follow its star band, from a file that carries them
     (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
@@ -372,7 +373,8 @@ def facts(
     if about:
         told.append(["Licence", licence_label(row.get("license"))])
     if maturity in STAGES:
-        told.append(["Stage in its README", STAGES[maturity]])
+        # No line breaks inside the note, so that it goes under a long stage whole.
+        told.append(["Stage in its README", STAGES[maturity], "", "(read\u00a0by\u00a0AI)"])
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
     # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null

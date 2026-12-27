@@ -183,12 +183,12 @@ class TheHistoryFile(Boards):
         write_json(self.november, shard)
 
     def test_a_row_whose_readme_gives_its_stage_says_it_in_plain_words_after_its_licence_and_no_page_changes(self):
-        """#659: each stage the contract names has words a reader understands, and a row whose summary gives none says
-        nothing. They are in history.json alone, which a row fetches as it opens, so no page and no closed row grows. A
-        stage RisingRepos adds before the site has words for it is left out, and the build goes on, since a publish goes
-        straight to `main`."""
+        """#659: each stage the contract names has words a reader understands, and beside them that AI read it, since it
+        can be wrong. A row whose summary gives none says nothing. They are in history.json alone, which a row fetches
+        as it opens, so no page and no closed row grows. A stage RisingRepos adds before the site has words for it is
+        left out, and the build goes on, since a publish goes straight to `main`."""
         words = {
-            "announced": "Not released yet",
+            "announced": "Not fully released",
             "experimental": "Experimental",
             "beta": "Beta",
             "stable": "Stable",
@@ -208,9 +208,9 @@ class TheHistoryFile(Boards):
                 shutil.rmtree(self.out)
                 self.build_pages("--no-share-images")
                 entries = self.history()["rows"]
-                terms = [fact[0] for fact in entries[at]["facts"]]
-                self.assertEqual(terms[terms.index("Licence") + 1], "Stage in its README")
-                self.assertEqual(told(entries[at])["Stage in its README"], said)
+                facts = entries[at]["facts"]
+                after = [fact[0] for fact in facts].index("Licence") + 1
+                self.assertEqual(facts[after], ["Stage in its README", said, "", "(read\u00a0by\u00a0AI)"])
                 self.assertFalse(any("Stage in its README" in told(e) for n, e in enumerate(entries) if n != at))
         written = every_file(self.out)
         changed = {name for name in written.keys() | without.keys() if written.get(name) != without.get(name)}
