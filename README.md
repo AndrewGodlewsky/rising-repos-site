@@ -1637,13 +1637,13 @@ Related sits opposite the board count, in the pager's button style (#602).
 It opens a step in the trail. Its address is `/search/?related=` and the
 repository's GitHub ID, and nothing of the search that led there, so that
 the view can be shared (#725). The order takes the map's place, over the
-repository's current name, which opens it on GitHub, and its topics. Each result lists
-the topics the two share under its description. These topics are buttons
-too. Each opens that topic by itself and keeps the filters, since neither
-the switch nor the topics chosen before are on show here. The name, board
-day and board history work as in the search. Back to that search uncovers
-the same list, including any board histories left open. It restores the
-words and filters as the reader left them, even an unsent draft. The
+repository's current name, which opens it on GitHub, and its topics. Each
+result lists the topics the two share under its description. These topics
+are buttons too. Each opens that topic by itself and keeps the filters,
+since neither the switch nor the topics chosen before are on show here. The
+name, board day and board history work as in the search. Back to that search
+uncovers the same list, including any board histories left open. It restores
+the words and filters as the reader left them, even an unsent draft. The
 keyboard and the page return to the chosen button even after a jump to the
 top.
 
@@ -1666,11 +1666,11 @@ search (#725). It comes before anything beside it: words, filters and topics
 there only wait in the form for the next search. Only a whole number above
 zero counts. With any other value the page reads the rest of the address as
 if `related` were not there. The page opens at its top, as a shared search
-does, and the keyboard goes to Related's heading only after a press on
-Related. The view holds a screen's height, and what it says of itself stands
-over the name, so the answer moves nothing already drawn. A number that the archive does not have and a
-service that gives no answer are each told in words, one pointing to the
-search box and the other to a reload.
+does, and leaves the keyboard alone. The view holds a screen's height, and
+what it says of itself stands over the name, so the answer moves nothing
+already drawn. A number that the
+archive does not have and a service that gives no answer are each told in
+words, one pointing to the search box and the other to a reload.
 
 Each result gives the last board day and the rank there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and
