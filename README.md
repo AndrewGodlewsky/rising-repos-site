@@ -573,8 +573,10 @@ each says something different about the rows:
   day with its count, starting "Some repositories could not be ranked.", so
   that the same words do not push the rows down once for each day (#719). It
   adds up no total, since a repository missed on two days is in both counts.
-  A missing day keeps a note of its own, which starts "No repository could be
-  ranked."
+  A missing day keeps a note of its own. On a board that lists no row it starts
+  "No repository could be ranked." On a board with rows it starts with the
+  count, as a partial day's does, since the others were ranked without that
+  day (#735).
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),

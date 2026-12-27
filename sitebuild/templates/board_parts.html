@@ -20,12 +20,17 @@
    same words are not said once a day above the rows (#719). One such day keeps a note worded for it alone. #}
 {% set short = lacked|selectattr("kind", "equalto", "unranked")|list %}
 {% for day in lacked %}
-{% if day.kind == "missing" %}
+{# A missing day kept every repository off a board that lists none. On a board with rows it kept off only as many
+   as the file counts, since the ranking can do without one day for a repository that has the others (#735). #}
+{% if day.kind == "missing" and not board.rows %}
 <p class="unranked"><strong>No repository could be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and no snapshot was kept that day{% if day.repositories %}, so none of the {{ day.repositories|repositories }} it could otherwise have ranked is on this board{% endif %}.</p>
+{% elif day.kind == "missing" and day.repositories %}
+{% set one = day.repositories == 1 %}
+<p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs {{ "its" if one else "their" }} stars on {{ day.day|long_date }}, and no snapshot was kept that day, so {{ "it is" if one else "they are" }} not on this board.</p>
 {% elif day.kind == "unranked" and short|length == 1 %}
 <p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and that day's snapshot missed {{ "it" if day.repositories == 1 else "them" }}, so {{ "it is" if day.repositories == 1 else "they are" }} not on this board.</p>
 {% elif day.kind == "unranked" and day is sameas short[0] %}
-<p class="unranked"><strong>Some repositories could not be ranked.</strong> This board leaves out those a snapshot missed on a day the ranking needs: {{ short|missed_by_day }}.</p>
+<p class="unranked"><strong>Some repositories could not be ranked.</strong> This board leaves out those whose stars a snapshot missed on a day the ranking needs: {{ short|missed_by_day }}.</p>
 {% endif %}
 {% endfor %}
 {% endset %}
