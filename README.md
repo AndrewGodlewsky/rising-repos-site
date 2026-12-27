@@ -449,13 +449,16 @@ opens the repository's row on the board day it first reached its best rank.
 
 It is the `<picture>` form
 [GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github)
-for an image that follows its reader's theme (#502). A reader whose GitHub is
-dark sees the dark card, and every other reader the light one, which is the
-`<img>`. It stays on one line, so that it also works in a line of words or in
-a table. On 26 December 2026 a README on GitHub kept the link round both
-cards and asked for the dark address in the dark theme alone. GitHub's
-`/markdown` API draws the same text with the image outside the picture, so
-look at a README to check a change to the form.
+for an image that follows its reader's theme (#502). On GitHub a reader in the
+dark theme sees the dark card, and every other reader the light one, which is
+the `<img>`. A site that shows the README elsewhere has no say in it: the
+browser goes by the reader's own setting, also on a white page. The snippet
+stays on one line, so that it also works in a line of words or in a table. On
+26 December 2026 a README on GitHub kept the link round both cards and asked
+for the dark address in the dark theme alone. GitHub's `/markdown` API draws
+the same text with the image outside the picture in its default mode, and as
+a README does with `mode=gfm`, so look at a README to check a change to the
+form.
 
 The image takes `style=summit`, `style=switchback` or `style=plain`,
 `rank=show` or `rank=hide`, and `theme=dark` for the dark card
@@ -480,12 +483,14 @@ data addresses, so the policy for images stays the same. "Preview on GitHub's"
 offers Light theme, which it opens on, and Dark theme, and draws the cards for
 the one chosen on GitHub's own page colour, `#ffffff` or `#0d1117`. Those two
 are GitHub's and no tokens of this site. The old cards stay until the new ones
-are ready, and the Markdown is the same for both (#502). Selecting a design
-changes the Markdown without another request. The owner can also copy the
-light card's address or the link to the chooser, which keeps a hidden rank.
-The three copy buttons sit one above the next. Each has a short explanation
-beside it, or below it on a phone, which stays in view after a copy (#333).
-With scripts off the page gives the Markdown to edit by hand.
+are ready, with the room of the line above them. When the new ones cannot be
+had, the old ones stay, and so does the choice they were drawn for. The
+Markdown is the same for both themes (#502). Selecting a design changes the
+Markdown without another request. The owner can also copy the light card's
+address or the link to the chooser, which keeps a hidden rank. The three copy
+buttons sit one above the next. Each has a short explanation beside it, or
+below it on a phone, which stays in view after a copy (#333). With scripts off
+the page gives the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice

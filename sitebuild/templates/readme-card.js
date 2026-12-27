@@ -38,11 +38,13 @@ document.addEventListener("DOMContentLoaded", function () {
     ++revision;
     repo = "";
     choices.hidden = true;
+    status.style.minHeight = "";
     status.textContent = initial;
   }
 
   {# `kept` is a change of theme, whose choice is among the cards: they stay, with the focus on it, until the new
-     ones are ready, and the colour behind them changes with them (#502). #}
+     ones are ready, and the colour behind them changes with them. When the new ones cannot be had they stay for good,
+     and the choice goes back to the theme they are drawn for (#502). #}
   async function preview(arriving, kept) {
     ++revision;
     repo = nameOf(input.value);
@@ -53,6 +55,9 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     var current = revision;
+    {# The line above the cards says less while a theme loads, and on a phone takes fewer lines. It keeps the height it
+       has, so that the choice just pressed does not move (P11, #502). #}
+    status.style.minHeight = kept ? status.getBoundingClientRect().height + "px" : "";
     status.textContent = "Loading cards for " + repo + "\u2026";
     {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11).
        Until the service has answered, nothing in it can be chosen or copied, so that no Markdown is offered for a
@@ -70,9 +75,15 @@ document.addEventListener("DOMContentLoaded", function () {
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
       choices.hidden = choices.inert = false;
+      status.style.minHeight = "";
       status.textContent = "Cards for " + repo + ". " + pictures[0].title;
     } catch (error) {
       if (current !== revision) return;
+      if (kept) {
+        form.elements.theme.value = choices.dataset.theme;
+        status.textContent = "The " + theme + " cards could not be loaded. Try again.";
+        return;
+      }
       choices.hidden = true;
       status.textContent = error.message === "404"
         ? "No board lists that repository. Check its current GitHub name."
