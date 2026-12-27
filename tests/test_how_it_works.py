@@ -624,12 +624,30 @@ class TheExamples(unittest.TestCase):
             "steps",
         )
 
-    def test_a_screen_reader_hears_a_sums_comma_at_once_after_its_figure_as_600_comma_needs_20(self):
-        """Chrome put a space before the comma that is for a screen reader alone, "600 , needs 20", while the
-        markup's text, which `assert_chosen` reads, held "600, needs 20" (#392)."""
-        self.choose("One big day")
-        new_stars = self.page.locator(".trace").filter(visible=True).locator("dd").first
-        self.assertEqual(new_stars.aria_snapshot(), "- definition: 4 + 596 = 600, needs 20")
+    def test_a_screen_reader_hears_a_sums_comma_at_once_after_its_figure_and_the_comma_is_not_drawn(self):
+        """The browser tests' own reading of the page put a space before the comma, "600 , needs 20", while the
+        markup's text, which `assert_chosen` reads, held "600, needs 20" (#392). Every sum with a rule is read."""
+        heard = {}
+        for name in EXAMPLES:
+            self.choose(name)
+            rows = self.page.locator(".trace").filter(visible=True).locator("dd:has(.trace-rule)")
+            for row in rows.all():
+                comma = row.locator(".trace-comma")
+                self.assertEqual(comma.evaluate("comma => comma.getBoundingClientRect().width"), 0, row.inner_text())
+                heard.setdefault(name, []).append(row.aria_snapshot().removeprefix("- definition: ").strip('"'))
+        self.assertEqual(
+            heard,
+            {
+                "Breaks out": ["520 ÷ 2 ÷ 21.56 = 12.06, 3 or more", "3k–10k, not held"],
+                "Fast but steady": ["900 ÷ 2 ÷ 284.03 = 1.58, under 3"],
+                "One big day": ["4 + 596 = 600, needs 20", "4 and 596, 4 is under a fifth of 600"],
+                "Just found": [
+                    "1 + 300 ÷ 1,000 = 1.3, its size alone",
+                    "120 ÷ 2 ÷ 1.3 = 46.15, 3 or more",
+                    "200–1k, not held",
+                ],
+            },
+        )
 
     def test_just_found_is_held_to_the_pace_for_its_size_alone_and_goes_on_to_the_board(self):
         """First counted two days before the board day, it has no own pace, so its usual pace is 1 + 300 ÷ 1,000; its
