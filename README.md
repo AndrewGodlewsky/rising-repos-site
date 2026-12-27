@@ -269,8 +269,8 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #717, the root
-  is 237,233 bytes, the heaviest board day 241,775 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #742, the root
+  is 237,290 bytes, the heaviest board day 241,832 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
@@ -321,9 +321,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #717, it came to 67,378 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,622 under the budget, and the real root
-  came to 69,352 bytes.
+  2026, with #742, it came to 67,399 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,601 under the budget, and the real root
+  came to 69,374 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -539,7 +539,12 @@ below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
 64 px from 768 px up and 88 px where the buttons for the sections need a
 second line. `scroll-padding-top` clears it and the column headings under it
-on a desktop.
+on a desktop. A browser can draw the page while the bar is still arriving, and
+Latest, the buttons for the sections and the search lie at its right-hand end, so
+each that came pushed those before it to the left, or the board days up where the
+buttons take a second line. So on a board with rows the stylesheet keeps the
+bar's room and draws nothing in it until the last link in it, the search's "All
+days", is in (#742).
 
 **What a board says it is.** A board's page goes from the day bar straight on
 to its notes, its filter and its rows.
