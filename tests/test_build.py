@@ -834,8 +834,11 @@ class TheBoardDays(BuildTest):
                 self.assertNotIn("An earlier board", pages[path].body_text())
 
     def cells(self, month) -> list[tuple[int, object]]:
-        """A month's calendar, by the weekday each cell is in, Monday 0: each cell holding a day."""
+        """A month's calendar, by the weekday each cell is in, Monday 0: each cell holding a day, as the page is first
+        drawn, without the words that `hidden` keeps from every reader until New is pressed (#721)."""
         (table,) = month.all("table")
+        for link in table.all("a"):
+            link.children = [part for part in link.children if isinstance(part, str) or "hidden" not in part.attrs]
         (body,) = table.all("tbody")
         return [(weekday, cell) for week in body.all("tr") for weekday, cell in enumerate(week.all("td")) if cell.all()]
 

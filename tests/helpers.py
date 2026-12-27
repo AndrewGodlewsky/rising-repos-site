@@ -315,8 +315,7 @@ class Element:
 
     def heard(self) -> str:
         """The text as a screen reader reads it: as `text`, without what aria-hidden hides, such as a calendar
-        day's number beside the date the screen reader is given in words, and without what `hidden` hides until a
-        reader asks for it, such as the words of a calendar day under New (#721)."""
+        day's number beside the date the screen reader is given in words."""
         return " ".join(self._text(hidden=False).split())
 
     def _text(self, hidden: bool = True) -> str:
@@ -324,9 +323,7 @@ class Element:
         for child in self.children:
             if isinstance(child, str):
                 parts.append(child)
-            elif child.tag == "script" or (
-                not hidden and (child.attrs.get("aria-hidden") == "true" or "hidden" in child.attrs)
-            ):
+            elif child.tag == "script" or (not hidden and child.attrs.get("aria-hidden") == "true"):
                 continue  # a script's text is code, which no reader sees
             else:
                 text = child._text(hidden)
