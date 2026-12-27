@@ -17,11 +17,12 @@ An agent changed the draft on the same day, after reading Cloudflare's pages
 again: the notice's words, and in rules 5, 6, and 8 the order of a removal,
 what an extension keeps, and how a board meets a request that fails. The owner
 approved the notice's wording and those three changes later that day, and that
-an invitation carries the notice. Building it added three things the owner has not
-ruled on, and does before anyone is invited: in rule 3, that a tester chooses
-the label as a nickname on joining, and that the database holds a random word,
-the revision, beside each tester; and in rule 8, that a board asks again when a
-tester comes back to its tab.
+an invitation carries the notice.
+
+Building it added three things, which the owner rules on before anyone is
+invited: in rule 3, that a tester chooses the label as a nickname on joining,
+and that the database holds a random word, the revision, beside each tester;
+and in rule 8, that a board asks again when a tester comes back to its tab.
 
 For a signed-in tester alone, it narrows
 [0004](0004-a-page-holds-everything-it-needs.md) on what the browser stores
@@ -223,9 +224,11 @@ read against what it finds.
 
 ## Confirmed by
 
-`tests/test_testers_likes.py` holds the board's side: what a browser keeps, when
-a board asks for likes, and that a visit without the mark asks for nothing. The
-pilot's own tests, in its repository, hold who may read and change a like, and
+`tests/test_testers_likes.py::TheHearts::test_a_visit_that_has_not_signed_in_asks_the_pilot_for_nothing_and_shows_no_heart`,
+`tests/test_testers_likes.py::TheHearts::test_a_tester_asks_once_and_a_press_saves_one_like_and_opens_no_row`,
+`tests/test_testers_likes.py::TheHearts::test_a_sign_in_that_ended_takes_the_likes_and_the_mark_away`, and
+`tests/test_testers_likes.py::TheHearts::test_with_no_last_day_set_no_page_has_any_part_of_the_pilot`.
+The pilot's own tests, in its repository, hold who may read and change a like, and
 what leaving, removal and the last day delete. What Cloudflare Access does is
 tested by hand, with invented people, before anyone is invited (#666).
 
