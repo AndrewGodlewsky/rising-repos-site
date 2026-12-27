@@ -1072,12 +1072,15 @@ its biggest counted day, since one of those days could have been bigger.
 
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
-board, the number its Best board rank gives (#576), and that every board day
-is in History, with a link to it (#221): "And 14 boards before 28 Oct, the
-first on 7 Aug 2026. Its best rank on any board: 1. Every board day is in
-History." They are counted by the
-repository's GitHub id from the same walk of the older boards as the agent
-copy's earlier boards, so the two agree. Each part says what it is in a
+board, the number its Best board rank gives, and that every board day is in
+History, with a link to it (#221): "And 8 boards before 19 Nov, the first on
+17 Aug 2026. Its best rank on any board: 2, on 20 Aug 2026. Every board day is
+in History." The day of the best rank is left out where it is one of the board
+days the table covers. The boards are counted by the repository's GitHub id
+from the same walk of the older boards as the agent copy's earlier boards, so
+the count and the first day agree with it. The best rank is over every board,
+later ones too, and the agent copy's over the boards before its own, so those
+two can differ (#576). Each part says what it is in a
 caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
 script places them and writes no figure of its own but a candle's gain and the

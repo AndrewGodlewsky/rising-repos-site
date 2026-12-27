@@ -297,10 +297,9 @@ class TheHistoryFile(Boards):
 
     def test_a_row_on_boards_before_the_window_says_how_many_the_first_and_its_best_rank_on_any_board(self):
         """#221: the table lists the last 30 board days alone, so a row on boards older than those says how many,
-        the first that listed it, and its best rank on any board. The board at 1 is the one shown: the newer board at
-        0 gave it a better rank than any, which the README card beside the line gives too (#576), and the board at 30
+        the first that listed it, and its best rank on any board. The board at 1 is the one shown, and the board at 30
         is the window's first, so it is in the table and not in the line."""
-        ranks = {0: 1, 1: 5, 3: 3, 30: 9, 31: 8, 35: 4, 38: 6}
+        ranks = {0: 7, 1: 5, 3: 3, 30: 9, 31: 8, 35: 4, 38: 6}
         boards = [
             {
                 "board_day": f"2026-{10 + (40 - number) // 31:02d}-{(40 - number) % 31 + 1:02d}",
@@ -312,7 +311,7 @@ class TheHistoryFile(Boards):
         ]
         (entry,) = history_file(boards, History(boards), 1)["rows"]
         self.assertEqual(
-            entry["before"], "And 3 boards before 11 Oct, the first on 3 Oct 2026. Its best rank on any board: 1."
+            entry["before"], "And 3 boards before 11 Oct, the first on 3 Oct 2026. Its best rank on any board: 3."
         )
 
     def test_a_rows_best_board_rank_is_its_best_on_any_board_with_the_first_day_it_had_it(self):
@@ -335,6 +334,31 @@ class TheHistoryFile(Boards):
         self.assertEqual(
             [entry["facts"][-1] for entry in entries],
             [["Best board rank", "2", "", "on 6 Oct 2026"], ["Best board rank", "1", "", "on 10 Nov 2026"]],
+        )
+
+    def test_the_line_of_earlier_boards_gives_the_day_of_a_best_rank_that_its_table_does_not_list(self):
+        """#576: the board at 1 is the one shown. The first row's best came on the newer board, which nothing above the
+        line tells of, and the second's on a board before the window. The third's is in the table, with its day."""
+        ranks = {7: {0: 2, 1: 5, 38: 6}, 8: {1: 9, 35: 3, 38: 8}, 9: {1: 4, 4: 1, 38: 7}}
+        boards = [
+            {
+                "board_day": f"2026-{10 + (40 - number) // 31:02d}-{(40 - number) % 31 + 1:02d}",
+                "rows": [
+                    {"rank": given[number], "github_id": github_id, "full_name": f"o/r{github_id}", "stars": 500}
+                    for github_id, given in ranks.items()
+                    if number in given
+                ],
+            }
+            for number in range(40)
+        ]
+        lines = [entry["before"] for entry in history_file(boards, History(boards), 1)["rows"]]
+        self.assertEqual(
+            [line[line.index("Its best") :] for line in lines],
+            [
+                "Its best rank on any board: 2, on 10 Nov 2026.",
+                "Its best rank on any board: 3, on 6 Oct 2026.",
+                "Its best rank on any board: 1.",
+            ],
         )
 
     def test_a_row_on_one_board_before_the_window_says_so_in_the_singular(self):

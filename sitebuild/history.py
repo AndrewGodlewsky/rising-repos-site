@@ -538,17 +538,20 @@ def biggest_day(row: dict, day: str) -> list | None:
     return [at, label, sentence]
 
 
-def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:
+def before_words(older: list[tuple[str, int]], days: list[str], best: tuple[int, str]) -> str:
     """The line under an opened row's table of the boards it was on, for a repository that was also on `older`, the
-    boards before the window's first board day `start`, newest first, as `History.listed_before` gives them: how many,
-    the first, worded as the row's "First on a board" fact words it, and `best`, its best rank on any board, as the
-    row's "Best board rank" fact gives it (#221, #576)."""
-    first = day_name(older[-1][0])
+    boards before the first of the window's board `days`, newest first, as `History.listed_before` gives them: how
+    many, the first, worded as the row's "First on a board" fact words it, and `best`, its best rank on any board and
+    the first board day that gave it, as the row's "Best board rank" fact gives them (#221, #576). The line gives that
+    day only where the table over it, which covers `days`, does not: a best on an older board, or on one after the
+    board shown, which a reader could not tell apart without it."""
+    start, first = days[0], day_name(older[-1][0])
     if len(older) == 1:
         said = f"And 1 board before {short_date(start)}, on {first}."
     else:
         said = f"And {len(older)} boards before {short_date(start)}, the first on {first}."
-    return f"{said} Its best rank on any board: {best}."
+    rank, day = best
+    return f"{said} Its best rank on any board: {rank}{'' if day in days else f', on {day_name(day)}'}."
 
 
 def move_words(mark: dict, rank: int, before: dict | None, day: str, ranked: bool) -> list | None:
@@ -599,8 +602,8 @@ def history_file(
     its reason and the words of its drawing of its own pace, and the file named the formula that drew it; the redesign
     of the opened row took those out. A row whose
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
-    many, the first, and its best rank on any board, from `before_words`, since the table lists those board days
-    alone (#221). From a file that carries them (RisingRepos#193
+    many, the first, and its best rank on any board, with its day where the table does not list it, from
+    `before_words`, since the table lists those board days alone (#221, #576). From a file that carries them (RisingRepos#193
     to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
     none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
     (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
@@ -660,7 +663,7 @@ def history_file(
         entry = {"on": on, "facts": [move, *told] if move else told}
         older = history.listed_before(span[0], row["github_id"])
         if older:
-            entry["before"] = before_words(older, days[0], history.best[row["github_id"]][0])
+            entry["before"] = before_words(older, days, history.best[row["github_id"]])
         # A card on an older board still asks for the latest name of that GitHub ID (#536).
         latest = history.latest_name[row["github_id"]]
         if latest != row["full_name"]:

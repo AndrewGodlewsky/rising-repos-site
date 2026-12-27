@@ -80,8 +80,9 @@ ROLES = """(row) => {
 """Run on a board's row once it is opened: the role each part of its table names, as its own attribute."""
 
 
-BEFORE = "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best rank on any board: 1."
-"""The line of boards older than the window that #9 openJiuwen-ai/jiuwenswarm gives on the 26 Nov 2026 board (#221)."""
+BEFORE = "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best rank on any board: 143, on 27 Nov 2026."
+"""The line of a repository on many boards older than the window (#221), whose best rank came on a day its table does
+not list, so that the line is as long as the build words one (#576)."""
 
 ONE_BEFORE = "And 1 board before 28 Oct, on 7 Aug 2026. Its best rank on any board: 11."
 """The line of a repository on one board older than the window: on a phone it wraps so that "History" starts a line

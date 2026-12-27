@@ -909,8 +909,9 @@ class EveryPublishedBoard(unittest.TestCase):
     ):
         """#221: a row has the line exactly when it was on a board older than the boards its table covers. Its count,
         added to the boards its table lists other than this one, is the agent copy's count of earlier boards, its
-        first board day is the agent copy's first, and its best rank the row's own "Best board rank" (#576). The
-        agent copy is read as the build wrote it, beside the board day's page."""
+        first board day is the agent copy's first, and its best rank the row's own "Best board rank", with the
+        day under that where no row of the table is of that day (#576). The agent copy is read as the build wrote it,
+        beside the board day's page."""
         for board in self.boards:
             if not board["rows"]:
                 continue
@@ -932,7 +933,9 @@ class EveryPublishedBoard(unittest.TestCase):
                             f"{day_name(found['first'])}."
                         )
                     if expected:
-                        expected += f" Its best rank on any board: {told(entry)['Best board rank']}."
+                        (rank, on) = next((best[1], best[3]) for best in entry["facts"] if best[0] == "Best board rank")
+                        listed = on.removeprefix("on ") in [name for _, name in history["dates"]]
+                        expected += f" Its best rank on any board: {rank}{'' if listed else f', {on}'}."
                     if entry.get("before") != expected:
                         faults.append((row["full_name"], entry.get("before"), expected))
                 self.assertEqual(faults, [])
