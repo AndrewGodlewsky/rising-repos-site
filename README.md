@@ -135,7 +135,7 @@ design note). The build writes these pages, which `PAGES` in
 | Address | Page |
 | --- | --- |
 | `/` | The newest board day's board |
-| `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories |
+| `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories, or, where a reader chooses New, of the new ones (#721) |
 | `/days/<board day>/` | Each board day's board, the newest included, so that a board day keeps one address |
 | `/days/<board day>/more/` | Continuation page listing ranks 51+ in static HTML for scripts-off readers on boards longer than 50 rows (AndrewGodlewsky/RisingRepos#387). It asks search engines not to index it but to follow its links, and the sitemap leaves it out (#679) |
 | `/days/<board day>/more-rows.json` | Pre-worded ranks 51+ for boards longer than 50 rows, fetched seamlessly on first user interaction (`scroll`, pointer, search/filter, or `Ctrl+F`). Until then a screen reader hears "50 of 131 shown", and once they are in the board's table drops its `data-more`, which the owner's tests wait for after a scroll (#479) |
@@ -270,9 +270,9 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #724, the root
+  `--noindex`, on `site-data/`, with #721, the root
   is 240,604 bytes, the heaviest board day 244,543 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 118,608,
+  continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 129,354,
   Baseline 210,472, Languages 156,006, Search 271,649, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
@@ -323,7 +323,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #724, it came to 67,685 bytes with the zlib-ng that
+  2026, with #721, it came to 67,685 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,315 under the budget, and the real root
   came to 70,011 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -413,9 +413,9 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), the dates over each row of an opened row's strip of board days on a phone (#443), and a language's share under its count on Languages (#442): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), a row's forks while it is in the order by them (#458), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
-| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
+| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, History's New button (#721), and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
-| `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories, an opened row's days on a board, in the third, and its days of activity (AndrewGodlewsky/RisingRepos#405): each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
+| `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories or, where a reader chooses New, of the new ones (#721), an opened row's days on a board, in the third, and its days of activity (AndrewGodlewsky/RisingRepos#405): each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
 
 The tints, `--accent-soft`, `--gain-soft`, and `--new-soft`, are the accent and
 amber at 8% to 20%, and `--line`, `--line-strong`, and `--dot` the ink at 10%
@@ -1377,6 +1377,30 @@ which says when its page comes, as "On the most boards in December 2026 ·
 comes with its last board, on 31 December", so that its calendar starts at
 the height of the finished month beside it (#432).
 
+**Total and New.** Beside the legend, two of the filter's buttons choose the
+count each day of History shows (#721). Total is the calendar as above. New
+puts how many of the board's repositories were new in the large figure, and
+under it, from 768 px up, the board's count, as "292 total". It shades the day
+by its count of new, on a fixed ramp of its own (`NEW_RAMP`): under 60, 60 to
+79, 80 to 99, and 100 or more. On 26 December 2026 the 141 board days that can
+tell what was new had a median of 88, and a quarter of them 100 or more. The
+legend gives the steps of the count that shows, and a note says what New counts.
+A phone shows that note from the start, since it has no other. A board day
+whose new repositories cannot be told, as the first, one after a hold, and one
+after an empty board, has a dash in `--text-3` and no shade, and a screen
+reader hears "(how many were new cannot be told)". An empty board has the
+dash too, and is heard to have 0 repositories (#91). A screen reader hears
+both counts of any other day, whichever shows. The page holds both counts and
+the words of both, and the stylesheet draws one by the root's mark,
+`data-show`, so the script words no figure. The words of the two lie in one
+place, so that a press moves nothing. New is in the address, as `?show=new`,
+which a board's filter reads too, and any other value is Total. The script
+reads it in the `<head>`, so that the first frame is the one asked for. A press
+adds an entry to the browser's history, as the filter's do, so that Back undoes
+it, and returns to New from a board. The browser keeps nothing of it. In forced
+colours the button pressed is edged in the highlight. With scripts off the
+page is Total, with neither the buttons nor their words.
+
 **A month.** At `/months/<yyyy-mm>/`, under the day bar's way back to History,
 the month as its heading and two or three sentences the build writes from the
 month's counts, in the lede's size. Then the 25 repositories on the most of its
@@ -2034,8 +2058,8 @@ script, `site.js`, the site's bar, the notice of an old board's place, which
 and `nav.html` holds the links between board days that the day bar and a
 board's foot share. The script's parts are `theme.js`, `old-board.js`,
 `sections.js`, `filters.js` (assembled from `sitebuild/templates/js/`),
-`baseline.js`, `how-it-works.js`, and `not-found.js`. The Python generator
-is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
+`baseline.js`, `days.js`, `how-it-works.js`, and `not-found.js`. The Python
+generator is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
 `sitebuild/history.py`, and
 `sitebuild/charts.py`,
 all re-exported from `sitebuild/__init__.py` (#252), and
