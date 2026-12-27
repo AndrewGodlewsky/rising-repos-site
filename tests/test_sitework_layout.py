@@ -13,6 +13,8 @@ import struct
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -313,6 +315,14 @@ ROW = (
 
 
 class TheServer(unittest.TestCase):
+    def test_an_address_that_holds_no_page_is_answered_with_the_built_not_found_page_as_the_site_answers_it(self):
+        # Four of the owner's tests read that page, and failed on every build served from here (#482).
+        folder = write(Path(self.enterContext(tempfile.TemporaryDirectory())), {"404.html": "Not here"})
+        with layout.served(folder) as site, self.assertRaises(urllib.error.HTTPError) as answered:
+            urllib.request.urlopen(f"{site}/no-page/")
+        with answered.exception as answer:
+            self.assertEqual((answer.code, answer.read()), (404, b"Not here"))
+
     def test_a_browser_that_hangs_up_leaves_no_traceback_and_any_other_error_does(self):
         # `confirm` printed the traceback of one among the lines of a failure (#482).
         with http.server.HTTPServer(("127.0.0.1", 0), layout.Quiet) as address:
@@ -439,6 +449,14 @@ class TheBrowser(FolderTest):
         )
         self.assertEqual(names[2:], ["root-press-Show-calendar-390.png", "root-press-Show-calendar-1440.png"])
         self.assertEqual(says, ["Show calendar"] * 2 + ["Hide calendar"] * 2)
+
+    def test_a_button_no_row_has_by_its_whole_name_fails_and_the_buttons_there_are_named(self):
+        # No picture and no word of it read as a picture that showed nothing new (#585).
+        row = ROW.replace("<p>What the row holds</p>", "<button>Show calendar</button>")
+        with self.assertRaises(shell.Failed) as refused:
+            self.seen_when_taken(row, "1", press="Show")
+        self.assertIn('whose whole name is "Show"', str(refused.exception))
+        self.assertIn("The buttons there: Show calendar.", str(refused.exception))
 
     def test_with_hover_a_picture_is_taken_with_the_pointer_over_the_first_element_the_selector_finds(self):
         names, over = self.seen_when_taken("", "document.querySelector('h1').matches(':hover')", hover="h1")

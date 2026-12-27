@@ -67,13 +67,16 @@ SITE = {
     "sitebuild/__init__.py": "",
     "sitebuild/__main__.py": """\
 import pathlib, sys
+if "--no-share-images" in sys.argv:
+    sys.exit("a reader's whole site was not asked for")
 out = pathlib.Path(sys.argv[1])
 out.mkdir()
 (out / "index.html").write_text(pathlib.Path(sys.argv[3], "board.txt").read_text())
 """,
     "site-data/board.txt": "forks 12",
 }
-"""A site that is built from one real board day, which has the forks the made-up boards lack."""
+"""A site that is built from one real board day, which has the forks the made-up boards lack. It is built with its
+share images or not at all, since the owner's tests read them."""
 FORKS = "owner_tests/test_forks.py"
 READS_FORKS = f"{FORKS}::Forks::test_a_reader_sees_%s"
 READS = """\

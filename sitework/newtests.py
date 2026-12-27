@@ -58,14 +58,20 @@ def command(test: str) -> list[str]:
     return [sys.executable, "-c", RUN_ONE, ".".join((*module, *names))]
 
 
-def outcome(test: str, checkout: Path | None = None, site: str | None = None) -> str:
-    """How the test ends when run in `checkout`, which is this repository when none is given. With `site`, one of the
-    owner's tests reads the site at that address in place of the made-up boards."""
+def tried(test: str, checkout: Path | None = None, site: str | None = None) -> tuple[str, str]:
+    """How the test ends when run in `checkout`, which is this repository when none is given, and what a run that did
+    not pass printed. With `site`, one of the owner's tests reads the site at that address in place of the made-up
+    boards."""
     try:
         shell.run(*command(test), cwd=checkout, env={"SITE": site} if site else None)
     except shell.Failed as error:
-        return SKIPPED if error.code == 3 else FAILED
-    return PASSED
+        return SKIPPED if error.code == 3 else FAILED, str(error)
+    return PASSED, ""
+
+
+def outcome(test: str, checkout: Path | None = None, site: str | None = None) -> str:
+    """How the test ends, as `tried` runs it."""
+    return tried(test, checkout, site)[0]
 
 
 class RealBoards:
@@ -92,7 +98,7 @@ class RealBoards:
             from sitework import layout
 
             out = Path(self.open.enter_context(tempfile.TemporaryDirectory())) / "dist"
-            layout.make(self.checkout or shell.ROOT, out)
+            layout.make(self.checkout or shell.ROOT, out, images=True)
             self.site = self.open.enter_context(layout.served(out))
         return self.site
 
@@ -178,8 +184,13 @@ def main(command: str, arguments: list[str]) -> int:
     proved_nothing = bool(outside)
     with before(base, head, files) as checkout, RealBoards(checkout) as boards:
         for test in new:
-            passed = boards.judge(test)[0] == PASSED
-            if test in kept and passed:
+            how, published = boards.judge(test)
+            passed = how == PASSED
+            if published and how == SKIPPED:
+                # Neither kind of board gave it a start, so whether it holds anything was not seen (#585).
+                proved_nothing = True
+                print(f"is skipped before, on the published boards too, so it proves nothing: {test}")
+            elif test in kept and passed:
                 print(f"passes before, as the plan says of what stays the same: {test}")
             elif test in kept:
                 proved_nothing = True

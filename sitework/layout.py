@@ -308,6 +308,21 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *arguments):
         """Say nothing: the report is what this command prints."""
 
+    def send_error(self, code, message=None, explain=None):
+        """The built 404.html, with the status 404, at an address that holds no page, as the site's host answers. A
+        test of the owner's that reads that page failed on every build served from here, for that alone (#482)."""
+        page = Path(self.directory) / NOT_FOUND
+        if code != 404 or not page.is_file():
+            super().send_error(code, message, explain)
+            return
+        held = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(held)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(held)
+
 
 class Server(http.server.ThreadingHTTPServer):
     def handle_error(self, request, client_address):
@@ -488,7 +503,7 @@ class View:
     query: str = ""
     opens: bool = False
     press: str = ""
-    """The words of a button in the opened row, which is pressed once the row is open."""
+    """The whole name of a button in the opened row, which is pressed once the row is open."""
     hover: str = ""
     """A selector, whose first element the pointer is put over."""
     forced_colours: bool = False
@@ -523,7 +538,7 @@ def shown(page, view: View) -> bool:
         mark.click()
         page.wait_for_selector("td.wy details[open]:not([aria-busy])")
     if view.press:
-        button = page.locator("td.wy details[open]").first.get_by_role("button", name=view.press).first
+        button = page.locator("td.wy details[open]").first.get_by_role("button", name=view.press, exact=True).first
         if not button.count():
             return False
         button.click()
@@ -552,13 +567,13 @@ def take_pictures(
     is a second view of every chosen page, opened at the page's address with `?` and the query, and its files are
     named for the query too, as `root-view-cards-390.png`. The pull request's job names no query, so its pictures
     are what they were, and a run takes a view's pictures itself (#229). The flags are views a query cannot reach:
-    `opens` opens the first row of each board, `press` opens it and presses the button in it of that name, as "Show
-    calendar" for a part that is closed until then (#585), `hover` puts the pointer over the first element a selector
-    finds, and `forced_colours` lays the page out as a reader's forced colours do, each named for its view, as
-    `root-open-390.png` (#401)."""
+    `opens` opens the first row of each board, `press` opens it and presses the button in it of that name, for a
+    part that is closed until then (#585), and fails when no page has one, `hover` puts the pointer over the first
+    element a selector finds, and `forced_colours` lays the page out as a reader's forced colours do, each named for
+    its view, as `root-open-390.png` (#401)."""
     out.mkdir(parents=True, exist_ok=True)
     clock = published(head)
-    written = []
+    written, pressed, buttons = [], False, []
     with served(head) as site, chrome() as browser:
         for chosen_page in chosen:
             name = chosen_page.path.removesuffix("index.html").removesuffix(".html").strip("/").replace("/", "-")
@@ -570,7 +585,16 @@ def take_pictures(
                         named = [name or "root", view.name, str(width)]
                         written.append(out / ("-".join(part for part in named if part) + ".png"))
                         page.screenshot(path=written[-1], full_page=True)
+                        pressed = pressed or bool(view.press)
+                    elif view.press and (row := page.locator("td.wy details[open]")).count():
+                        buttons += re.findall(r'button "([^"]+)"', row.first.aria_snapshot())
                     page.close()
+    if press and not pressed:
+        raise shell.Failed(
+            f'no first row of these pages has a button whose whole name is "{press}", so no picture was taken with it '
+            f"pressed. The {count(len(written), 'other picture is', 'other pictures are')} in {out}. The buttons "
+            f"there: {', '.join(dict.fromkeys(buttons)) or 'none'}."
+        )
     return written
 
 
@@ -583,11 +607,13 @@ def read_stylesheet(code: Path) -> str:
     return "\n".join([main_css, *(path.read_text(encoding="utf-8") for path in sorted(partials.glob("*.css")))])
 
 
-def make(code: Path, out: Path, data: Path | None = None) -> None:
+def make(code: Path, out: Path, data: Path | None = None, images: bool = False) -> None:
     """Build the pages by the code of the checkout `code` into `out`, without the share images where that code can
-    leave them out. The data is this checkout's, whichever code it is, or the folder `data` names."""
+    leave them out, unless `images` asks for the whole site. The data is this checkout's, whichever code it is, or the
+    folder `data` names."""
     cli = code / "sitebuild" / "__main__.py"
-    options = ["--no-share-images"] if cli.is_file() and "--no-share-images" in cli.read_text(encoding="utf-8") else []
+    can = cli.is_file() and "--no-share-images" in cli.read_text(encoding="utf-8")
+    options = ["--no-share-images"] if can and not images else []
     shell.run(
         sys.executable,
         "-m",
@@ -640,8 +666,8 @@ def main(command: str, arguments: list[str]) -> int:
             "--press",
             default="",
             metavar="NAME",
-            help="a view of each board with its first row opened and the button of that name in it pressed, such as "
-            '"Show calendar"',
+            help="a view of each board with its first row opened and the button in it pressed whose whole name, as a "
+            "screen reader says it, is NAME. It exits 1 when no board has one",
         )
         parser.add_argument(
             "--hover",

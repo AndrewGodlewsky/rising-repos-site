@@ -24,6 +24,7 @@ Progress goes to the error stream, so that what is printed is the one JSON objec
 
 import argparse
 import contextlib
+import itertools
 import json
 import re
 import sys
@@ -80,6 +81,8 @@ NEWEST_RUNS = 20
 """How many of the newest runs of the deploy are read for a commit's run when GitHub lists none by the commit."""
 FAILED = re.compile(r"^(?:FAIL|ERROR): (.+)$", re.MULTILINE)
 """The line in which the tests' runner names a test that failed, or one that raised an error."""
+CLOSES = re.compile(r"\s*(?:Call log|Aria snapshot):|-{70}$")
+"""The line after which a failure's report says no more of what was found."""
 FRAME = re.compile(r'  File "[^"]*owner_tests[\\/][^"]*", line \d+, in ')
 """A traceback's line that names a place in the owner's tests. The line after it is that place as it is written."""
 NAMED = re.compile(r"\((owner_tests\.\w+)\.(\w+)\.(\w+)\)")
@@ -176,6 +179,10 @@ class Failure(NamedTuple):
     error: str
     """The first line of its error: the line after the last traceback's frames, which names the exception, or the
     first line of the report when it has no traceback."""
+    whole: str = ""
+    """All of the error that says what was found: from that line as far as Playwright's log of its call, its picture of
+    the page's outline, or the runner's rule. Playwright gives what a page held on the second line, so 9 found before a
+    change and 0 after it have the same first line (#482)."""
     at: tuple[str, ...] = ()
     """The lines of the owner's tests the error came through, as they are written and without their numbers, which
     move from one commit to another."""
@@ -190,7 +197,12 @@ def failures(printed: str) -> dict[str, Failure]:
         lines = report[frames[-1] + 1 :] if frames else report
         said = [line for line in lines if line.strip() and not line[0].isspace() and set(line) != {"-"}]
         at = tuple(line.strip() for frame, line in zip(report, report[1:], strict=False) if FRAME.match(frame))
-        found[header[1].strip()] = Failure(said[0] if said else "", at)
+        whole = (
+            list(itertools.takewhile(lambda line: not CLOSES.match(line), lines[lines.index(said[0]) :]))
+            if said
+            else []
+        )
+        found[header[1].strip()] = Failure(said[0] if said else "", "\n".join(whole).strip(), at)
     return found
 
 
@@ -201,7 +213,7 @@ def same_failure(one: Failure, other: Failure | None) -> bool:
     whose words the runner did not give matches nothing (#482)."""
     if other is None or not one.error:
         return False
-    return ADDRESS.sub("", one.error) == ADDRESS.sub("", other.error) and one.at == other.at
+    return ADDRESS.sub("", one.whole) == ADDRESS.sub("", other.whole) and one.at == other.at
 
 
 @contextlib.contextmanager
@@ -222,9 +234,9 @@ def built(commit: str, live: str) -> Iterator[tuple[str, Path]]:
 
 
 def before(merge: str, live: str) -> dict[str, Failure]:
-    """The owner's tests that fail on the commit before `merge`, its first parent, with the first line of each
-    error. It is tried with its own owner's tests, so that a test the change added is not run where it cannot
-    pass. Nothing is named when it cannot be built or served, which is said in the progress (#355)."""
+    """The owner's tests that fail on the commit before `merge`, its first parent, with how each failed. It is
+    tried with its own owner's tests, so that a test the change added is not run where it cannot pass. Nothing is
+    named when it cannot be built or served, which is said in the progress (#355)."""
     try:
         shell.git("fetch", "origin", "main")
         with built(f"{merge}^", live) as (site, code):
@@ -238,18 +250,28 @@ def before(merge: str, live: str) -> dict[str, Failure]:
         return {}
 
 
-def rates(merge: str, live: str, failing: list[str]) -> dict[str, dict[str, str]]:
-    """How often each of these tests fails on the commit before the merge and on the one that is live, both built
-    with the same data and served from this machine, as `2 of 5`. A test that fails some of the time on both was
-    not brought in by the change, and one that fails only after it was, which one try of each cannot tell: on #672
-    a run built both by hand to find it (#482). A test the commit before does not have, or that was skipped there,
-    says so, and never counts as one that failed. Nothing is given when either cannot be built."""
+def rates(merge: str, live: str, failing: dict[str, Failure]) -> dict[str, dict[str, str]]:
+    """How often each of these tests fails as it did on the live site, on the commit before the merge and on the one
+    that is live, both built with the same data and served from this machine, as `2 of 5`. A run that failed in any
+    other way, as one whose browser did not start, is not counted with them, and is told apart: `0 of 5, 5 failed
+    otherwise`. A test that fails the same way some of the time before the merge had the fault then, which one try of
+    it cannot tell: on #672 a run built both commits by hand to find it (#482). Five runs that pass before it do not
+    show that the merge brought the fault in, since one that is rare can pass five times.
+
+    A test the commit before does not have, or that was skipped there, says so, and never counts as one that failed.
+    Nothing is given when either cannot be built."""
     from sitework import altered, newtests
 
     tests = {}
     for name in failing:
         if (found := NAMED.search(name)) and len(tests) < RATED:
             tests[test_name(name)] = f"{found[1].replace('.', '/')}.py::{found[2]}::{found[3]}"
+    as_live = {name: [failed for each, failed in failing.items() if test_name(each) == name] for name in tests}
+
+    def the_same(name: str, printed: str) -> bool:
+        ways = [failed for each, failed in failures(printed).items() if test_name(each) == name]
+        return any(same_failure(way, one) for way in ways for one in as_live[name])
+
     counted: dict[str, dict[str, str]] = {name: {} for name in tests}
     try:
         for when, commit in (("before", f"{merge}^"), ("after", live)) if tests else ():
@@ -258,9 +280,14 @@ def rates(merge: str, live: str, failing: list[str]) -> dict[str, dict[str, str]
                     if test not in altered.tests_at(commit, test.split("::")[0]):
                         counted[name][when] = ABSENT
                         continue
-                    ended = [newtests.outcome(test, code, site) for _ in range(RATE_RUNS)]
-                    skipped = newtests.SKIPPED in ended
-                    counted[name][when] = "skipped" if skipped else f"{ended.count(newtests.FAILED)} of {RATE_RUNS}"
+                    ended = [newtests.tried(test, code, site) for _ in range(RATE_RUNS)]
+                    failed = [printed for how, printed in ended if how == newtests.FAILED]
+                    same = sum(the_same(name, printed) for printed in failed)
+                    counted[name][when] = f"{same} of {RATE_RUNS}"
+                    if len(failed) > same:
+                        counted[name][when] += f", {len(failed) - same} failed otherwise"
+                    if newtests.SKIPPED in [how for how, _ in ended]:
+                        counted[name][when] = "skipped"
     except (shell.Failed, OSError) as error:
         say(f"How often the tests fail on each commit could not be measured: {str(error).splitlines()[0]}")
         return {}
@@ -286,6 +313,12 @@ def test_name(name: str) -> str:
 
 def test_names(failing: dict[str, Failure]) -> set[str]:
     return {test_name(name) for name in failing}
+
+
+def first_lines(failing: dict[str, Failure]) -> dict[str, str]:
+    """Each failure by its first line, which is what the retry decision reads for a change (#550). The rest of an
+    error can differ from one try to the next of a page a cache serves alike, and would end the wait too soon."""
+    return {name: failed.error for name, failed in failing.items()}
 
 
 def live(merge: str, deployed: str) -> dict:
@@ -331,7 +364,7 @@ def live(merge: str, deployed: str) -> dict:
         if (
             len(recent) == REPEATED_FAILURES
             and all(test_names(previous) == test_names(failing) for previous in recent)
-            and any(previous != failing for previous in recent)
+            and any(first_lines(previous) != first_lines(failing) for previous in recent)
         ):
             say(f"The same tests failed {REPEATED_FAILURES} times with changing details. Stopping at try {tries}.")
             break
@@ -342,7 +375,7 @@ def live(merge: str, deployed: str) -> dict:
             say(f"The owner's tests do not pass on {DEPLOYED_SITE} yet. Try {tries} of {LIVE_TRIES}.")
             sleep(LIVE_WAIT)
     say(f"The owner's tests fail on {DEPLOYED_SITE}:\n{failure}")
-    found = rates(merge, deployed, [name for name in failing if name not in shared])
+    found = rates(merge, deployed, {name: failed for name, failed in failing.items() if name not in shared})
     say(summary(DEPLOYED_SITE, failing, shared))
     for name, counted in found.items():
         say(f"Built here with the live data, {name} failed: {counted['before']} before, {counted['after']} after.")

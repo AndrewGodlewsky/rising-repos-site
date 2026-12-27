@@ -54,6 +54,11 @@ def failing(*tests: str) -> shell.Failed:
     return shell.Failed("\n".join(printed))
 
 
+def failed_run(printed: str) -> shell.Failed:
+    """One of the owner's tests run alone, failing as `printed` has it."""
+    return shell.Failed(printed.replace("Ran 37 tests", "Ran 1 test"))
+
+
 def head(commit: str) -> str:
     """The head of main, as `git ls-remote` gives it."""
     return f"{commit}\trefs/heads/main"
@@ -402,13 +407,34 @@ class Confirm(ConfirmTest):
     def test_a_test_that_failed_otherwise_before_the_change_is_not_said_to_have_failed_before(self):
         # Its name and its exception are the same each time, and what went wrong is not (#482).
         now = str(failing("test_row")).replace("test_it.py", "owner_tests/test_it.py")
-        for was in (now.replace("found nothing", "found two"), now.replace("self.fail()", "self.assertFalse(rows)")):
+        # Playwright gives what a page held on the second line of its error, after what was expected of it.
+        now = now.replace("found nothing", "Locator expected to have count '5'\nActual value: 0")
+        for was in (
+            now.replace("count '5'", "count '6'"),
+            now.replace("value: 0", "value: 9"),
+            now.replace("self.fail()", "self.assertFalse(rows)"),
+        ):
             with self.subTest(was=was):
                 self.answers[OWNERS_TESTS] = InTurn(shell.Failed(now), shell.Failed(was), shell.Failed(now))
                 _, report, printed = self.run_command("27")
                 self.assertEqual(report["live"]["result"], "failed")
                 self.assertNotIn("failed before", report["live"])
                 self.assertNotIn("failed before the change too", printed)
+
+    def test_what_playwright_logged_of_its_call_does_not_tell_two_failures_apart(self):
+        now = str(failing("test_row")).replace(
+            "found nothing", "count '5'\nActual value: 9\nCall log:\n  - waited 9 ms"
+        )
+        was = shell.Failed(now.replace("9 ms", "8 ms"))
+        self.answers[OWNERS_TESTS] = InTurn(shell.Failed(now), was, shell.Failed(now))
+        _, report, _ = self.run_command("27")
+        self.assertIn("failed before", report["live"])
+
+    def test_a_failure_whose_error_the_runner_did_not_give_matches_none(self):
+        bare = shell.Failed(f"FAIL: test_row (owner_tests.test_it.Sentence.test_row)\n{'-' * 70}\n")
+        self.answers[OWNERS_TESTS] = bare
+        _, report, _ = self.run_command("27")
+        self.assertNotIn("failed before", report["live"])
 
     def test_the_address_of_the_site_in_an_error_does_not_tell_two_failures_apart(self):
         def at(site: str) -> shell.Failed:
@@ -438,19 +464,51 @@ class Confirm(ConfirmTest):
         source = "class Sentence:\n    def test_row(self): pass\n"
         self.answers["git show"] = source
         self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
-        failed = shell.Failed("failed")
+        failed = failed_run(str(failing("test_row")))
         self.answers[ONE_TEST] = InTurn(failed, "", "", "", "", failed, "", failed, failed, "")
         code, report, _ = self.run_command("27")
         name = "test_row (owner_tests.test_it.Sentence.test_row)"
         self.assertEqual((code, report["live"]["result"]), (1, "failed"))
         self.assertEqual(report["live"]["rates"], {name: {"before": "1 of 5", "after": "3 of 5"}})
 
+    def test_a_run_that_fails_otherwise_than_on_the_live_site_is_not_counted_with_those_that_fail_so(self):
+        # A Chrome that did not start would have read as the fault being there before the change (#482).
+        self.answers["git show"] = "class Sentence:\n    def test_row(self): pass\n"
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
+        as_live = str(failing("test_row"))
+        otherwise = failed_run(as_live.replace("AssertionError: test_row found nothing", "Error: no browser"))
+        self.answers[ONE_TEST] = InTurn(*[otherwise] * 5, failed_run(as_live), "", "", otherwise, "")
+        _, report, _ = self.run_command("27")
+        (rates,) = report["live"]["rates"].values()
+        self.assertEqual(rates, {"before": "0 of 5, 5 failed otherwise", "after": "1 of 5, 1 failed otherwise"})
+
+    def test_a_test_skipped_on_the_commit_before_is_not_said_to_have_passed_there(self):
+        self.answers["git show"] = "class Sentence:\n    def test_row(self): pass\n"
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
+        self.answers[ONE_TEST] = InTurn(*[shell.Failed("skipped", 3)] * 5, failed_run(str(failing("test_row"))))
+        _, report, _ = self.run_command("27")
+        (rates,) = report["live"]["rates"].values()
+        self.assertEqual(rates, {"before": "skipped", "after": "5 of 5"})
+
+    def test_a_first_try_after_ten_minutes_is_tried_three_times_all_the_same(self):
+        # The commit before is built and tried after the first, which can take the ten minutes by itself (#482).
+        passed = [0.0]
+        self.enterContext(mock.patch.object(confirm, "clock", lambda: passed[0]))
+
+        def slow(command: tuple[str, ...]):
+            passed[0] += 700
+            return failing("test_row") if self.shell.env[" ".join(command)] == {"SITE": DEPLOYED_SITE} else ""
+
+        self.answers[OWNERS_TESTS] = slow
+        _, report, _ = self.run_command("27")
+        self.assertEqual(report["live"]["tries"], 3)
+
     def test_a_test_the_change_added_is_not_said_to_have_failed_on_the_commit_before(self):
         # Run there by its name it would end in an error, which reads as a failure (#482).
         self.answers["git show"] = "class Sentence:\n    def test_row(self): pass\n"
         self.answers[f"git show {MERGE}^:"] = ""
         self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
-        self.answers[ONE_TEST] = shell.Failed("failed")
+        self.answers[ONE_TEST] = failed_run(str(failing("test_row")))
         _, report, _ = self.run_command("27")
         (rates,) = report["live"]["rates"].values()
         self.assertEqual(rates, {"before": "not there", "after": "5 of 5"})

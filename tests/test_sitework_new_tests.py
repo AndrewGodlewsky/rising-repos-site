@@ -139,17 +139,15 @@ class TheNewTests(RepositoryTest):
         built = SITE["sitebuild/__main__.py"]
         self.on_main(SITE)
         self.commit({"sitebuild/__main__.py": built.replace(".read_text()", '.read_text() + " rank 1"'), FORKS: READS})
-        self.assertEqual(
-            self.new_tests(),
-            (
-                1,
-                [
-                    f"passes before, so it proves nothing: {READS_FORKS % 'forks'}",
-                    f"fails before: {READS_FORKS % 'the_rank'}",
-                    f"fails before: {READS_FORKS % 'stars'}",
-                ],
-            ),
-        )
+        passes = f"passes before, so it proves nothing: {READS_FORKS % 'forks'}"
+        others = [
+            f"fails before: {READS_FORKS % 'the_rank'}",
+            f"is skipped before, on the published boards too, so it proves nothing: {READS_FORKS % 'stars'}",
+        ]
+        self.assertEqual(self.new_tests(), (1, [passes, *others]))
+        # The one that is skipped fails the command by itself.
+        self.commit({FORKS: READS.replace("def test_a_reader_sees_forks", "def reader_sees_forks")})
+        self.assertEqual(self.new_tests(), (1, others))
 
     def test_a_change_that_adds_no_test_says_so_and_passes(self):
         self.commit({"product.py": PRODUCT + TRIPLE, SUMS: TESTS.replace("VALUE), 4", "VALUE), 4.0")})
