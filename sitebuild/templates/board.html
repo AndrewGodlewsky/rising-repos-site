@@ -210,7 +210,7 @@
 <p class="formula">Ranked by formula version {{ board.formula_version }}. <a href="{{ how_address }}">How it ranks</a></p>
 {% endif %}
 {% for day in lacked if day.kind == "partial" %}
-<p class="partial">The ranking needs each repository's stars on {{ day.day|long_date }}, whose snapshot missed some repositories, though none it could otherwise have ranked.</p>
+<p class="partial">The snapshot of {{ day.day|long_date }} missed some repositories, and that kept none of them from being ranked.</p>
 {% endfor %}
 {% if partial and partial.recent %}
 <p class="partial">The ranking's recent pace takes in {{ partial.recent|long_dates }}, whose snapshot{{ "s" if partial.recent|length > 1 else "" }} missed some repositories.</p>

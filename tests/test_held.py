@@ -108,7 +108,7 @@ class UnrankedRepositories(Notes):
         (note,) = self.notes(self.build_pages()[BOARD], "unranked")
         self.assertEqual(
             note.text(),
-            "2,183 repositories could not be ranked. The ranking needs each repository's stars on 7 November 2026, "
+            "2,183 repositories could not be ranked. The ranking needs their stars on 7 November 2026, "
             "and that day's snapshot missed them, so they are not on this board.",
         )
         self.assertEqual([strong.text() for strong in note.all("strong")], ["2,183 repositories could not be ranked."])
@@ -118,7 +118,7 @@ class UnrankedRepositories(Notes):
         (note,) = self.notes(page, "unranked")
         self.assertEqual(
             note.text(),
-            "1 repository could not be ranked. The ranking needs each repository's stars on 6 November 2026, and that "
+            "1 repository could not be ranked. The ranking needs its stars on 6 November 2026, and that "
             "day's snapshot missed it, so it is not on this board.",
         )
 
@@ -156,7 +156,7 @@ class UnrankedRepositories(Notes):
         several, missing = self.notes(page, "unranked")
         self.assertIn("missed them: 40 on 7 November and 38 on 5 November.", several.text())
         self.assertTrue(missing.text().startswith("No repository could be ranked."), missing.text())
-        self.assertIn("none of the 169 repositories", missing.text())
+        self.assertIn("which left 169 repositories unranked.", missing.text())
 
     def test_one_day_that_kept_repositories_off_is_worded_alone_beside_a_day_that_kept_none(self):
         """Two days lacked, and one count to give, so the note is not the one for several (#719)."""
@@ -169,7 +169,7 @@ class UnrankedRepositories(Notes):
         (note,) = self.notes(page, "unranked")
         self.assertEqual(
             note.text(),
-            "40 repositories could not be ranked. The ranking needs each repository's stars on 7 November 2026, and "
+            "40 repositories could not be ranked. The ranking needs their stars on 7 November 2026, and "
             "that day's snapshot missed them, so they are not on this board.",
         )
 
@@ -179,8 +179,7 @@ class UnrankedRepositories(Notes):
         (line,) = self.notes(page, "partial")
         self.assertEqual(
             line.text(),
-            "The ranking needs each repository's stars on 6 November 2026, whose snapshot missed some repositories, "
-            "though none it could otherwise have ranked.",
+            "The snapshot of 6 November 2026 missed some repositories, and that kept none of them from being ranked.",
         )
         self.assertEqual(line.classes(), ["partial"])
 
@@ -190,9 +189,8 @@ class UnrankedRepositories(Notes):
         (note,) = self.notes(page, "unranked")
         self.assertEqual(
             note.text(),
-            "No repository could be ranked. The ranking needs each repository's stars on 6 November 2026, and no "
-            "snapshot was kept that day, so none of the 269,078 repositories it could otherwise have ranked is on "
-            "this board.",
+            "No repository could be ranked. No snapshot was kept on 6 November 2026, which left 269,078 repositories "
+            "unranked.",
         )
         self.assertEqual(
             self.message(page),
