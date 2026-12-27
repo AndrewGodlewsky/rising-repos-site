@@ -270,14 +270,14 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #722, the root
-  is 239,972 bytes, the heaviest board day 244,486 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 226,618, Languages 156,015, Search 268,441, How it works 94,011,
+  `--noindex`, on `site-data/`, with #742, the root
+  is 240,604 bytes, the heaviest board day 244,543 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 118,608,
+  Baseline 210,472, Languages 156,006, Search 268,206, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,383,160
+  and the largest `history.json`, the board of 26 December 2026's, 1,383,189
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -323,9 +323,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #722, it came to 67,673 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,327 under the budget, and the real root
-  came to 70,038 bytes.
+  2026, with #742, it came to 67,685 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,315 under the budget, and the real root
+  came to 70,011 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -571,7 +571,12 @@ below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
 64 px from 768 px up and 88 px where the buttons for the sections need a
 second line. `scroll-padding-top` clears it and the column headings under it
-on a desktop.
+on a desktop. A browser can draw the page while the bar is still arriving, and
+Latest, the buttons for the sections and the search lie at its right-hand end, so
+each that came pushed those before it to the left, or the board days up where the
+buttons take a second line. So on a board with rows the stylesheet keeps the
+bar's room and draws nothing in it until the last link in it, the search's "All
+days", is in (#742).
 
 **What a board says it is.** A board's page goes from the day bar straight on
 to its notes, its filter and its rows.
@@ -1467,7 +1472,7 @@ opens GitHub in a new tab, titled "Opens on GitHub", with the mark after it,
 as a month's names do. A rank reads "#1", as a month's best rank does, and
 opens its repository's row on the board day the page shows, by `?open=`
 (#598). The chart's readout gives it with the sign too, as it copies the
-table, and the chart's marks without. Below 360 px the columns stand 6 px
+table, and the chart's marks without. Up to 390 px wide the columns stand 6 px
 apart, not 8 px, with the figures at 13 px, so that the mark takes no room
 from the name. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
