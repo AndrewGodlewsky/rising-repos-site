@@ -106,7 +106,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (event.target.name === "theme") preview(false, true);
     if (event.target.name === "design") selectDesign();
   });
-  form.querySelectorAll("[data-copy]").forEach(function (button) {
+  form.querySelectorAll("[data-copy]").forEach(function (button, i) {
+    {# A wide screen gives the words on the pressed button's own line (#718). #}
+    function say(words) {
+      copied.style.setProperty("--line", i + 1);
+      copied.textContent = words;
+    }
     button.addEventListener("click", async function () {
       var kind = button.dataset.copy;
       var value = links()[kind];
@@ -115,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
       try {
         await navigator.clipboard.writeText(value);
         if (current !== revision || value !== links()[kind]) return;
-        copied.textContent = { markdown: "Markdown copied.", image: "Image URL copied.", chooser: "Chooser link copied." }[kind];
+        say({ markdown: "Markdown copied.", image: "Image URL copied.", chooser: "Chooser link copied." }[kind]);
       } catch (error) {
         if (current !== revision || value !== links()[kind]) return;
         var field = kind === "markdown" ? snippet : manual;
@@ -123,7 +128,7 @@ document.addEventListener("DOMContentLoaded", function () {
         field.hidden = false;
         field.focus();
         field.select();
-        copied.textContent = "Copy the selected text using your browser's Copy command.";
+        say("Copy the selected text using your browser's Copy command.");
       }
     });
   });
