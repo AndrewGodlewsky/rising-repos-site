@@ -189,6 +189,20 @@ class TheHearts(BuildTest):
             expect(self.hearts(page)).to_have_count(0)
             expect(page.get_by_text("You are signed out of the pilot.")).to_be_visible()
 
+    def test_a_slow_check_on_coming_back_to_the_tab_does_not_undo_a_press_made_since(self):
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            expect(self.hearts(page).first).to_be_visible()
+            held = []
+            page.route("**/pilot/api/likes?*", held.append)
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            before = {"revision": self.pilot.revision, "liked": [], "repositories": self.pilot.ids}
+            self.hearts(page).first.click()
+            expect(page.get_by_text("1 like.", exact=True)).to_be_visible()
+            held[0].fulfill(json=before)
+            page.wait_for_timeout(300)
+            expect(self.hearts(page).first).to_be_checked()
+
     def test_another_person_who_signs_in_replaces_the_likes_in_an_open_tab(self):
         first, second = (github_id for github_id, _ in self.file["repositories"][:2])
         self.pilot.liked.add(first)

@@ -258,9 +258,10 @@
       if (!state) return;
       if (!marked()) return clear();
       if (sending || wanted.size) return;
-      var now = visit;
+      var now = visit, was = state;
       ask("?day=" + day).then(function (answer) {
-        if (now !== visit || sending || wanted.size) return;
+        {# A save made meanwhile has newer likes than this answer. #}
+        if (now !== visit || was !== state || sending || wanted.size) return;
         if (!answer) return ended();
         state = answer;
         show();
