@@ -146,9 +146,10 @@ class TheCatalogue(BuildTest):
         field the summary leaves out is empty, since it says nothing. A summary of a board and an established
         repository's are written alike."""
         self.summarise(SPOON, **PLUGS_INTO)
+        none = ("ai_clients", "llm_providers", "integrates_with", "built_on", "requirements")
         self.establish(
             repository(LIBRARY, "established-example/library", 10000),
-            summaries=(summary(LIBRARY, ["none_fit"], requirements=[], maturity="moved"),),
+            summaries=(summary(LIBRARY, ["none_fit"], maturity="moved", **{field: [] for field in none}),),
         )
         rows = self.rows()
         self.assertEqual(
@@ -170,7 +171,7 @@ class TheCatalogue(BuildTest):
         )
         self.assertEqual(
             {field: rows["established-example/library"][field] for field in PLUGS_INTO},
-            {**dict.fromkeys(PLUGS_INTO, ""), "requirements": "[]", "maturity": "moved"},
+            {**dict.fromkeys(PLUGS_INTO, ""), **dict.fromkeys(none, "[]"), "maturity": "moved"},
         )
 
     def test_an_established_repository_never_on_a_board_leaves_every_board_field_empty_and_is_listed_once(self):

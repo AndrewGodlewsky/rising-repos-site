@@ -64,13 +64,17 @@ false. An established result has no board day, rank or board link, and its
   - `maturity=` is `announced`, `experimental`, `beta`, `stable`,
     `unmaintained` or `moved`.
 - A result gives the same five fields when its summary does, so a project's
-  maturity is shown and hides nothing. A project whose summary does not say
-  matches no value of that filter, `none` included. The words are generated
-  from the README, so check them there before relying on them.
+  maturity is shown and hides nothing. A README that names no requirement
+  gives `requirements` as `[]`, and one that names no client gives no
+  `ai_clients` at all. A project whose summary does not say matches no value
+  of that filter, `none` included. The words are generated from the README,
+  so check them there before relying on them.
 - [`detail=full`](https://risingrepos.com/api/discover?q=self-hosted+photo+library&detail=full)
   gives ten results a page, each with what it does, how it works, its
   search phrases, licence and last push, so a comparison needs no profile
-  for each (#616).
+  for each (#616). Where its summary names any, a result also gives
+  `llm_providers`, `integrates_with`, `built_on`, `commercial_model`,
+  `paper_implementation`, `modalities` and `audience` (#659).
 
 Every result carries `caveats`, worked out from the catalogue alone. They
 give how recently it was pushed, as `active`, `quiet` or `stale` with the

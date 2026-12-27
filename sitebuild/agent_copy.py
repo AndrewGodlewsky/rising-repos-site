@@ -288,7 +288,8 @@ NEEDS_NOTE = (
     " any-mcp-client. requirements= keeps what the main use requires: api-key, paid-service, gpu or account, and"
     " requirements=none keeps a README that names none of them. data_locality= is local-only, local-optional or"
     " cloud-required. maturity= is announced, experimental, beta, stable, unmaintained or moved. Each result gives"
-    " these fields where its summary does, and a project whose summary does not say matches no value."
+    " these fields where its summary does, with requirements empty for none and ai_clients left out when the README"
+    " names no client. A project whose summary does not say matches no value."
 )
 RANK_NOTE = (
     "Follow a result's profile_url for the complete rank history. Compare last_rank on last_board_day"

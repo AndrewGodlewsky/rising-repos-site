@@ -45,10 +45,11 @@ whose branch's commit d79a8b154611462f8b99b7d0afc3a49a66d0b070 the daily schema 
 from, and which RisingRepos's main holds unchanged at 2bcd790a4311b21d42ce45208be002b93ad6e0de, the two sections beside
 a board, Climbing steadily and Just launched, which 2026-11-09 lists one item in each of and 2026-11-08 none (#619). The
 site takes a field before RisingRepos publishes it, so the summaries schema also gives `readme_language` (#487) and the
-optional `kind`, `platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the two established schemas are
-the site's own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). Both summaries schemas are as RisingRepos
-published them on 24 December 2026, with the twelve optional fields from `ai_addon` to `audience` (#659). A change
-to the contract reaches this copy by a pull request here that changes these too."""
+optional `kind`, `platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the schema of the established
+list is the site's own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). Both summaries schemas, a board's and the
+established repositories', are as RisingRepos published them on 24 December 2026, with the twelve optional fields from
+`ai_addon` to `audience` (#659). A change to the contract reaches this copy by a pull request here that changes these
+too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)
