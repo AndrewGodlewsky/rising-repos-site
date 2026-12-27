@@ -346,6 +346,70 @@ class SearchSuggestions(TrailPage):
         expect(page.locator(".search-name")).to_have_count(2)
         self.assertEqual(self.asked[-1].get("lang"), ["Python"])
 
+    def test_an_example_link_runs_its_search_here_with_its_own_choices_and_back_returns_to_the_link(self):
+        page = self.open()
+        choices = {key: page.locator("#archive-" + key) for key in ("q", "lang", "since", "order")}
+        # An order runs at once, and without words it leaves the examples in place. The rest is a draft (#722).
+        choices["order"].select_option("stars")
+        start = f"{self.site}/search/?order=stars"
+        expect(page).to_have_url(start)
+        for example, query in (
+            ("self-hosted photo albums", "q=self-hosted+photo+album"),
+            ("PDF extraction in Python", "q=pdf+extraction&lang=Python"),
+            ("improving Windows performance", "q=improving+Windows+performance"),
+        ):
+            choices["q"].fill("draft")
+            choices["lang"].select_option("Rust")
+            choices["since"].select_option("7")
+            link = page.get_by_role("link", name=example, exact=True)
+            link.press("Enter") if "lang" in query else link.click()
+            expect(page).to_have_url(f"{self.site}/search/?{query}")
+            expect(page.locator(".search-name")).to_have_count(2)
+            wanted = {key: value for key, [value] in parse_qs(query).items()}
+            for key, choice in choices.items():
+                expect(choice).to_have_value(wanted.get(key, ""))
+            [asked] = self.asked
+            self.assertEqual({key: value for key, [value] in asked.items() if key in choices}, wanted)
+            self.asked.clear()
+            page.go_back()
+            expect(page).to_have_url(start)
+            expect(link).to_be_focused()
+
+    def test_on_a_phone_an_example_link_brings_the_word_that_its_search_is_running_into_view(self):
+        page = self.open(width=390)
+        # The answer is still to come, when the filters stand above the map and push the status line down (#722).
+        page.route("**/api/discover*", lambda route: self.asked.append(route))
+        page.get_by_role("link", name="self-hosted photo albums", exact=True).click()
+        status = page.locator("#archive-status")
+        expect(status).to_have_text("Searching the archive…")
+        # The browser may leave a hundredth of a pixel past the edge (#722).
+        expect(status).to_be_in_viewport(ratio=0.9)
+        self.asked[0].fulfill(json={"results": [], "total": 0, "page_size": 20})
+        expect(status).to_contain_text("No repository")
+        expect(status).to_be_in_viewport(ratio=0.9)
+
+    def test_an_example_link_pressed_for_a_new_tab_opens_its_plain_address_there_and_searches_nothing_here(self):
+        page = self.open()
+        link = page.get_by_role("link", name="PDF extraction in Python", exact=True)
+        plain = "https://risingrepos.com/api/discover?q=pdf+extraction&lang=Python&format=html"
+        # A new tab is outside the routes of the page, so the live service is kept out of the test here (#722).
+        page.context.route("https://risingrepos.com/**", lambda route: route.fulfill(body="plain"))
+        with page.context.expect_page() as tab:
+            link.click(button="middle")
+        self.assertEqual(tab.value.url, plain)
+        # What each key makes of a click is the browser's own and differs by system, so read only that the page
+        # leaves the click to it (#722).
+        page.evaluate(
+            "() => { window.left = []; addEventListener('click', event => {"
+            " left.push(!event.defaultPrevented); event.preventDefault(); }); }"
+        )
+        for key in ("Control", "Meta", "Shift", "Alt"):
+            with self.subTest(key):
+                link.click(modifiers=[key])
+                self.assertEqual(page.evaluate("left.splice(0)"), [True])
+                self.assertEqual(page.url, f"{self.site}/search/")
+                self.assertEqual(self.asked, [])
+
     def test_shared_words_distinguish_text_a_subject_a_topic_and_a_repository_and_run_each_choice(self):
         page = self.open(query="?q=tools")
         for choice, query in (

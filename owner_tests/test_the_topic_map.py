@@ -95,6 +95,24 @@ class FiltersOnSearch(Scenario):
         expect(rank).to_have_value("10")
 
 
+class ExamplesOnSearch(Scenario):
+    def test_on_a_phone_a_reader_can_run_an_example_search_and_go_back_to_the_examples(self):
+        """77. On a phone a reader can run an example search and go back to the examples."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [], "total": 0, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/")
+        example = page.get_by_role("link", name="self-hosted photo albums", exact=True)
+        example.click()
+        box = page.get_by_role("searchbox")
+        expect(box).to_have_value("self-hosted photo album")
+        expect(page.get_by_text("No repository in the archive matches that search.", exact=True)).to_be_visible()
+        expect(page).to_have_url(f"{self.site.address}/search/?q=self-hosted+photo+album")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(page).to_have_url(f"{self.site.address}/search/")
+        expect(example).to_be_visible()
+
+
 class SuggestionsOnSearch(Scenario):
     def test_on_a_phone_the_keyboard_can_choose_a_task_and_go_back_to_the_previous_search(self):
         """68. On a phone the keyboard can choose a task and go back to the previous search."""
