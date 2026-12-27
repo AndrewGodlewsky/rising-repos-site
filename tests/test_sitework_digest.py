@@ -69,6 +69,12 @@ def stage(name: str, message: str = "", **more) -> dict:
     )
 
 
+def claimed(issue: int, **more) -> dict:
+    """The agent's message that takes up the issue. What it claimed is told by the branch it makes."""
+    command = f"python -m sitework pickup --claim > claim.json && python -m sitework branch {issue}"
+    return said(f"claim {issue}", shell_call(f"claim {issue}", command), **more)
+
+
 def result(call_id: str, at: str = "2026-11-02T10:00:01.000Z", failed: bool = False, background: str = "", printed=""):
     """The line that holds a call's result, as the record keeps it. `printed` is what the command printed, which
     the record keeps as text or as a list of parts."""
@@ -899,7 +905,7 @@ class TheFigures(RecordTest):
             ]
         )
         with mock.patch.object(shell, "run", return_value=timeline) as asked:
-            text = self.digest(said("a", tokens=(1, 1, 1, 1)), issue=7)
+            text = self.digest(claimed(7, tokens=(1, 1, 1, 1)), issue=7)
         self.assertEqual(self.figures(text)[2], "| #7 | 0 | 0 | 0 | 4 | no | 5.5 |")
         self.assertEqual(asked.call_args.args[:2], ("gh", "api"))
         self.assertIn("issues/7/timeline", " ".join(asked.call_args.args))
@@ -925,7 +931,7 @@ class TheCommand(RecordTest):
         return mock.Mock(return_value="labeled\tapproved\t2026-11-01T09:00:00Z\nclosed\t\t2026-11-01T10:00:00Z")
 
     def test_with_an_issue_it_names_the_issue_and_asks_github_for_its_hours(self):
-        first = self.record("first", said("a"))
+        first = self.record("first", claimed(7))
         with mock.patch.object(shell, "run", self.github()):
             code, printed, _ = self.run_digest(str(first), "--issue", "7")
         self.assertEqual(code, 0)
@@ -933,7 +939,7 @@ class TheCommand(RecordTest):
         self.assertIn("| #7 | 0 | 0 | 0 | 10 | no | 1.0 |", printed)
 
     def test_when_github_does_not_answer_it_prints_the_digest_without_the_hours_and_exits_1(self):
-        first = self.record("first", said("a"))
+        first = self.record("first", claimed(7))
         with mock.patch.object(shell, "run", side_effect=shell.Failed("gh api: exit 1")):
             code, printed, complained = self.run_digest(str(first), "--issue", "7")
         self.assertEqual(code, 1)
@@ -962,9 +968,9 @@ SESSION = "5e55104d-made-up"
 """The name a made-up session goes by. A real one's is longer, and is never written here."""
 
 
-class ThisRun(RecordTest):
-    """A run finds its own records: its session's, and beside it the record of each fresh agent the session
-    started, in a made-up folder that is laid out as the one Claude Code keeps its records in."""
+class ThisRunsRecords(RecordTest):
+    """A made-up folder that is laid out as the one Claude Code keeps its records in: a session's, and beside it the
+    record of each fresh agent the session started."""
 
     def setUp(self):
         super().setUp()
@@ -990,6 +996,10 @@ class ThisRun(RecordTest):
             about = {"agentType": "general-purpose", "description": "Words of the run's agent", "toolUseId": started_by}
             path.with_suffix(".meta.json").write_text(json.dumps(about), encoding="utf-8")
         return path
+
+
+class ThisRun(ThisRunsRecords):
+    """A run finds its own records: its session's, and beside it the record of each fresh agent."""
 
     def test_it_finds_the_sessions_record_and_then_each_agents_record_oldest_first(self):
         session = self.session(said("a"))
@@ -1078,6 +1088,189 @@ class ThisRun(RecordTest):
         with mock.patch.dict(os.environ, {digest.RECORDS_ENV: str(self.folder / "missing.jsonl")}):
             with self.assertRaises(digest.NoRecord):
                 digest.this_run()
+
+
+class ARunAmongOthers(ThisRunsRecords):
+    """A session that works one idea after another holds every run it made, and a digest is of one of them. The
+    digests of the eleven runs of one session each held all the runs before it, up to 436 million tokens (#334)."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch.object(digest, "hours_to_close", return_value=None))
+
+    @staticmethod
+    def at(minute: int) -> str:
+        return f"2026-11-02T{10 + minute // 60}:{minute % 60:02}:00.000Z"
+
+    def turn(self, name: str, minute: int, tokens: int, command: str = "", printed: str = "") -> list[dict]:
+        """A message of the session's that runs a command, and the command's result."""
+        used = (tokens, 0, 0, 0)
+        return [
+            said(name, shell_call(name, command or "git status"), at=self.at(minute), tokens=used),
+            result(name, at=self.at(minute), printed=printed),
+        ]
+
+    def starts(self, agent: str, minute: int) -> list[dict]:
+        """The session starts a fresh agent and leaves it to run."""
+        words = "Async agent launched successfully. Its end is told later."
+        return [
+            said(f"start {agent}", call(f"start {agent}", "Agent", prompt="Go."), at=self.at(minute), tokens=(0,) * 4),
+            result(f"start {agent}", at=self.at(minute), printed=words),
+        ]
+
+    def ends(self, agent: str, minute: int, status: str = "completed") -> dict:
+        line = ended(agent, self.at(minute), status)
+        line["content"] = line["content"].replace("<status>", f"<tool-use-id>start {agent}</tool-use-id><status>")
+        return line
+
+    def looks_back(self, issue: int, minute: int, tokens: int) -> list[dict]:
+        """The run's last stage begins, and its digest is made."""
+        command = f'python -m sitework stage "look back"; python -m sitework digest --issue {issue} --this-run'
+        return self.turn(f"look back {issue}", minute, tokens, command)
+
+    def first_begins(self) -> list[dict]:
+        return [
+            *self.turn("claim-7", 1, 10, "python -m sitework pickup --claim", '{\n  "issue": 7,\n  "why": "Named."\n}'),
+            *self.turn("build-7", 2, 20, "python -m sitework branch 7 && python -m sitework stage build"),
+        ]
+
+    def first_run(self) -> list[dict]:
+        """The run on #7: an agent that builds, which starts one of its own, and an agent that looks back."""
+        self.agent("maker-7", said("m7", call("start helper-7", "Agent"), tokens=(100, 0, 0, 0)), started_by="start 7a")
+        self.agent("helper-7", said("h7", at=self.at(5), tokens=(200, 0, 0, 0)), started_by="start helper-7")
+        self.agent("looks-7", said("l7", at=self.at(9), tokens=(400, 0, 0, 0)), started_by="start 7b")
+        return [
+            *self.first_begins(),
+            *self.starts("7a", 3),
+            self.ends("7a", 6),
+            *self.looks_back(7, 7, 40),
+            *self.starts("7b", 8),
+            self.ends("7b", 10),
+        ]
+
+    def second_run(self) -> list[dict]:
+        """The run on #8 after it, whose claim said nothing, since its answer went to a file."""
+        self.agent("maker-8", said("m8", at=self.at(33), tokens=(3000, 0, 0, 0)), started_by="start 8a")
+        return [
+            *self.turn("claim-8", 30, 1000, "python -m sitework pickup --claim --issue 8 > claim.json"),
+            *self.turn("build-8", 31, 2000, "python -m sitework branch 8 && python -m sitework stage build"),
+            *self.starts("8a", 32),
+            self.ends("8a", 34),
+        ]
+
+    def counted(self, issue: int) -> tuple[str, dict[str, str], list[str]]:
+        """The digest's sentence on what it counted, its tokens by stage, and its fresh agents."""
+        text = digest.digest(digest.this_run(), issue)
+        tokens = {row[0]: row[-1] for row in self.rows(text, "Tokens by stage")}
+        agents = self.section(text, "Fresh agents")
+        named = [name for name in ("maker-7", "helper-7", "looks-7", "maker-8", "stray") if f"agent-{name} " in agents]
+        return text.splitlines()[3], tokens, named
+
+    def test_of_two_runs_in_one_session_the_second_is_counted_with_its_own_agents_and_nothing_of_the_first(self):
+        self.session(*self.first_run(), *self.second_run(), *self.looks_back(8, 40, 4000))
+        words, tokens, agents = self.counted(8)
+        self.assertEqual(tokens, {"pick up": "1,000", "build": "5,000", "look back": "4,000", "Total": "10,000"})
+        self.assertEqual(agents, ["maker-8"])
+        self.assertEqual(
+            words,
+            "It counts the run on #8 alone, from where #8 was taken up, at 2026-11-02 10:30 UTC, to the digest made at "
+            "its end.",
+        )
+
+    def test_the_first_of_two_runs_is_counted_to_the_end_of_its_look_back_with_the_agents_its_agents_started(self):
+        # Between two runs a session mended the site for hours, after a claim that was refused.
+        refused = '{\n  "why": "The site eval ended in failure."\n}'
+        mended = [
+            *self.turn("again", 12, 50000, "python -m sitework pickup --claim && python -m sitework branch 8", refused),
+            *self.turn("mend", 20, 60000),
+        ]
+        self.session(*self.turn("talk", 0, 70000), *self.first_run(), *mended, *self.second_run())
+        words, tokens, agents = self.counted(7)
+        self.assertEqual(tokens, {"pick up": "10", "build": "320", "look back": "440", "Total": "770"})
+        self.assertEqual(agents, ["maker-7", "helper-7", "looks-7"])
+        self.assertIn("at 2026-11-02 10:01 UTC, to the end of its look back, at 2026-11-02 10:10 UTC.", words)
+
+    def test_a_run_with_no_look_back_ends_at_the_next_pick_up_whatever_that_answered(self):
+        stopped = self.first_run()[:6]
+        refused = self.turn("again", 12, 50000, "python -m sitework pickup --claim", '{"why": "A run is at work."}')
+        self.session(*stopped, *refused, *self.turn("mend", 20, 60000), *self.second_run())
+        words, tokens, _ = self.counted(7)
+        self.assertEqual(tokens["Total"], "330")
+        self.assertIn("to the next pick up, at 2026-11-02 10:12 UTC.", words)
+
+    def test_what_a_session_did_after_the_run_is_not_counted_in_a_digest_made_later(self):
+        # Counted to the end of its session's record, the run on #477 was 315 million tokens, and it took 104 (#334).
+        later = [*self.turn("after", 90, 80000), *self.looks_back(7, 95, 90000)]
+        self.session(*self.first_run(), *later)
+        self.assertEqual(self.counted(7)[1]["Total"], "770")
+
+    def test_a_look_back_whose_agent_failed_has_not_ended(self):
+        lines = self.first_run()
+        self.session(*lines[:-1], self.ends("7b", 10, "failed"), *self.turn("after", 90, 80000))
+        self.assertIn("The record does not show where the run ended", self.counted(7)[0])
+
+    def test_a_run_whose_session_files_its_record_itself_ends_there(self):
+        files = "python -m sitework feedback file --run {} --title T --file w.md --digest d.md"
+        for run, total in ((7, "85"), (8, "80,085")):
+            with self.subTest(run=run):
+                self.session(
+                    *self.first_begins(),
+                    *self.looks_back(7, 7, 40),
+                    *self.turn("files", 9, 15, files.format(run)),
+                    *self.turn("after", 90, 80000),
+                )
+                self.assertEqual(self.counted(7)[1]["Total"], total)
+
+    def test_a_record_that_does_not_show_where_the_run_ended_has_the_digest_say_so(self):
+        self.session(*self.first_begins(), *self.turn("after", 90, 80000))
+        words, tokens, _ = self.counted(7)
+        self.assertIn("**The record does not show where the run ended**", words)
+        self.assertEqual(tokens["Total"], "80,030")
+
+    def test_an_issue_taken_up_more_than_once_is_counted_from_the_last_time_and_the_digest_says_so(self):
+        again = self.turn("claim-again", 50, 500, "python -m sitework pickup --claim", '{\n  "issue": 7,\n  "why": ""}')
+        self.session(*self.first_run(), *again, *self.looks_back(7, 60, 600))
+        words, tokens, agents = self.counted(7)
+        self.assertEqual((tokens["Total"], agents), ("1,100", []))
+        self.assertTrue(words.endswith("#7 was taken up 2 times in this record, and this counts the last alone."))
+
+    def test_a_record_that_does_not_say_where_the_run_begins_gives_no_figure_as_the_runs(self):
+        unsaid = self.turn("claim-9", 70, 1, "python -m sitework pickup --claim > claim.json")
+        # The branch that a refused claim's command names was never made.
+        both = "python -m sitework pickup --claim --issue 6 && python -m sitework branch 6"
+        refused = self.turn("claim-6", 70, 1, both, '{"why": "A run is at work."}')
+        for issue, more in ((9, []), (8, unsaid), (6, refused)):
+            with self.subTest(issue=issue):
+                self.session(*self.first_run(), *self.second_run(), *more)
+                text = digest.digest(digest.this_run(), issue)
+                self.assertIn(f"Where the run on #{issue} begins and ends could not be told", text)
+                self.assertIn(f"| #{issue} | - | - | - | - | - | - |", text)
+
+    def test_an_agent_that_nothing_says_who_started_is_left_out_only_where_there_is_another_run(self):
+        self.agent("stray", said("s", at=self.at(35), tokens=(7, 0, 0, 0)))
+        self.session(*self.first_run())
+        words, _, agents = self.counted(7)
+        self.assertEqual(("stray" in agents, "left out" in words), (True, False))
+        self.session(*self.first_run(), *self.second_run())
+        words, _, agents = self.counted(7)
+        self.assertEqual(("stray" in agents, "left out" in words), (False, True))
+
+    def test_a_run_whose_record_holds_no_claim_begins_at_its_first_stage(self):
+        self.session(
+            *self.turn("talk", 0, 70000),
+            *self.turn("build", 2, 20, "python -m sitework stage build"),
+            *self.looks_back(7, 7, 40),
+        )
+        words, tokens, _ = self.counted(7)
+        self.assertEqual(tokens["Total"], "60")
+        self.assertIn("from its first stage, at 2026-11-02 10:02 UTC,", words)
+
+    def test_a_message_in_which_the_next_run_begins_is_that_runs_alone(self):
+        # A message is several lines of the record, and its call is in the last of them.
+        second = self.second_run()
+        words = said("claim-8", {"type": "text", "text": "Next."}, at=self.at(29), tokens=(1000, 0, 0, 0))
+        self.session(*self.first_begins(), words, *second)
+        self.assertEqual(self.counted(7)[1]["Total"], "30")
 
 
 if __name__ == "__main__":

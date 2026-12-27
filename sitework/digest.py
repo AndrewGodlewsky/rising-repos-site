@@ -32,7 +32,8 @@ from typing import NamedTuple
 from sitework import rules, shell
 from sitework.issue import REPOSITORY
 
-STAGES = ("sort", *rules.STAGES, "look back")
+LOOK_BACK = "look back"
+STAGES = ("sort", *rules.STAGES, LOOK_BACK)
 """The stages a run marks, in the order it meets them: each stage an issue can stop at, and the look back, which
 comes after the last of them. The sort, which graded the ideas that wait and chose the lead's partners from 25
 November 2026, is kept only so that the record of a run made before the owner dropped it on 29 November is still
@@ -77,8 +78,12 @@ SITEWORK_CHECK = re.compile(
 """A call of one of the workflow's checks. One that only asks for its help checks nothing, and was listed as a run of
 the whole suite that passed in a second (#413)."""
 CLAIM = re.compile(SITEWORK + r"pickup\b(?=[^&|;\n]*\s--claim\b)(?![^&|;\n]*\s(?:--help|-h)\b)")
+DIGEST = re.compile(SITEWORK + r"digest\b")
+FILED = re.compile(SITEWORK + r"feedback\s+file\b(?=[^&|;\n]*\s--digest\b)[^&|;\n]*\s--run[\s=]+(\d+)\b")
+"""The call that files a run's own record, by the issue of the run."""
 BRANCH = re.compile(SITEWORK + r"branch\s+(\d+)\b")
-"""The two calls that say which issue a run is on: the claim, by what it printed, and the branch made after it."""
+"""With the claim, the two calls that say which issue a run is on: the claim by what it printed, and the branch that is
+made after it."""
 TOOK = re.compile(r'"issue":\s*(\d+)')
 """How a claim's answer names the issue it took. One that took none gives only its `why`."""
 STOP = re.compile(SITEWORK + r"stop\b([^&|;\n]*)")
@@ -140,6 +145,12 @@ STARTED = re.compile(r"Command running in background with ID: ([\w-]+)")
 without the `toolUseResult` that the run's own record names the command in (#413)."""
 ENDED = re.compile(r"<task-id>([^<]+)</task-id>")
 STATUS = re.compile(r"<status>([^<]+)</status>")
+STARTED_BY = re.compile(r"<tool-use-id>([^<]+)</tool-use-id>")
+"""The call that a notice of an end is about: what started the command or the agent."""
+STARTS_AGENT = ("Agent", "Task")
+"""The names of the tool that starts a fresh agent."""
+LEFT_TO_RUN = re.compile(r"Async agent launched|Command running in background")
+"""How the result begins of a call whose work goes on after it."""
 
 CONFIG, SESSION = "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_SESSION_ID"
 """The two variables Claude Code gives a session: the folder it keeps its records in, and the session's name."""
@@ -387,9 +398,43 @@ def points(lines: list[dict]) -> list[tuple[int, int | None, bool]]:
     return found
 
 
+def looked_back(lines: list[dict], first: int, last: int, issue: int) -> int | None:
+    """The line in which the run's look back ended, or None when these lines do not show it. The look back is the
+    last stage of a run, and what it files is a run's last act: the run's own record. A fresh agent files it, so the
+    look back ends as the agent does, or as the `sitework feedback` ends that files the record from the session."""
+    waited: set[str] = set()
+    looks = False
+    for at in range(first, last):
+        line = lines[at]
+        if line.get("type") == "assistant":
+            for block in tool_calls(line):
+                command = CONTINUED.sub(r"\1\2 ", shell_command(block.get("input", {})))
+                if begun := stage_begun(block):
+                    looks = begun == LOOK_BACK
+                filed = (own := FILED.search(command)) and int(own[1]) == issue
+                if filed or (looks and block["name"] in STARTS_AGENT):
+                    waited.add(block["id"])
+        elif notice := ended_notice(line):
+            call, status = STARTED_BY.search(notice), STATUS.search(notice)
+            if call and call[1] in waited and status and status[1] == "completed":
+                return at
+        elif line.get("type") == "user" and isinstance(line["message"].get("content"), list):
+            for block in line["message"]["content"]:
+                if isinstance(block, dict) and block.get("tool_use_id") in waited and not block.get("is_error"):
+                    # The result of an agent left to run says only that it started. Its end is a notice.
+                    if not LEFT_TO_RUN.match(printed(block)):
+                        return at
+    return None
+
+
 def part_of(lines: list[dict], issue: int) -> Part | None:
-    """Where the newest run on the issue is in a session's record, or None when the record does not say. Without a
-    claim or a branch of any issue, the run is the only one, and begins at its first stage."""
+    """Where the newest run on the issue is in a session's record, or None when the record does not say where it
+    begins. Without a claim or a branch of any issue, the run is the only one, and begins at its first stage.
+
+    It ends with its look back, or at the next pick up when that comes first. A digest made at the look back is made
+    before either, and is the last thing its session called. In any other record the end is not known, and what the
+    session did after the run may be in it: counted so, the run on #477 came to 315 million tokens, and it took 104
+    (#334)."""
 
     def whole(at: int) -> int:
         """The first line of the message that the line is a part of, so that no message is counted in two runs."""
@@ -404,21 +449,35 @@ def part_of(lines: list[dict], issue: int) -> Part | None:
         return f"{when(lines[at]['timestamp']):%Y-%m-%d %H:%M} UTC"
 
     found = points(lines)
-    if not found:
+    own = [place for place, (_, number, _) in enumerate(found) if number == issue]
+    if found:
+        if not own or not all(told for _, _, told in found[own[-1] :]):
+            return None
+        first, after = found[own[-1]][0], found[own[-1] + 1 :]
+        last = whole(after[0][0]) if after else len(lines)
+        begins = f"from where #{issue} was taken up, at {time(first)},"
+    else:
         stages = (at for at, line in enumerate(lines) if line.get("type") == "assistant" and first_stage([line]))
         first = next(stages, None)
         if first is None:
             return None
-        return Part(whole(first), len(lines), f"from its first stage at {time(first)} to the end of the record", True)
-    own = [place for place, (_, number, _) in enumerate(found) if number == issue]
-    if not own or not all(told for _, _, told in found[own[-1] :]):
-        return None
-    first, after = found[own[-1]][0], found[own[-1] + 1 :]
-    alone = all(number in (issue, None) for _, number, _ in found)
-    begins = f"from where #{issue} was taken up, at {time(first)},"
-    if not after:
-        return Part(whole(first), len(lines), f"{begins} to the end of the record", alone)
-    return Part(whole(first), whole(after[0][0]), f"{begins} to the next pick up, at {time(after[0][0])}", alone)
+        after, last, begins = [], len(lines), f"from its first stage, at {time(first)},"
+    if (end := looked_back(lines, first, last, issue)) is not None:
+        last, ends = end + 1, f"to the end of its look back, at {time(end)}."
+    elif after:
+        ends = f"to the next pick up, at {time(after[0][0])}."
+    else:
+        called = [block for line in lines if line.get("type") == "assistant" for block in tool_calls(line)]
+        if DIGEST.search(shell_command(called[-1].get("input", {}))):
+            ends = "to the digest made at its end."
+        else:
+            ends = (
+                "to the end of the record. **The record does not show where the run ended**, so what the session did "
+                "after it may be counted too."
+            )
+    if len(own) > 1:
+        ends += f" #{issue} was taken up {len(own)} times in this record, and this counts the last alone."
+    return Part(whole(first), last, f"{begins} {ends}", all(number in (issue, None) for _, number, _ in found))
 
 
 def read_run(records: list[Path], issue: int | None = None) -> Run:
@@ -510,9 +569,9 @@ def read_run(records: list[Path], issue: int | None = None) -> Run:
                         call.failed = status[1] != "completed"
     records, run.records = read, len(read)
     if issue is not None:
-        run.span = f"It counts the run on #{issue} alone, {part.words}." if part else NOT_TOLD.format(issue=issue)
+        run.span = f"It counts the run on #{issue} alone, {part.words}" if part else NOT_TOLD.format(issue=issue)
     if unplaced:
-        run.span += f" {unplaced} records of fresh agents are left out, since nothing says which run started them."
+        run.span += f" Fresh agents left out, since nothing says which run started them: {unplaced}."
     used = Counter()
     pairs = Counter()
     for stage, tokens, number, model, effort in counted.values():
