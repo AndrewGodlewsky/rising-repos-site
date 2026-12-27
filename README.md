@@ -269,19 +269,19 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #636, the root
-  is 236,992 bytes, the heaviest board day 241,534 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
-  Baseline 183,252, Languages 85,745, Search 261,906, How it works 93,672,
-  For agents 77,832, the README card builder 77,831, the heaviest month's
-  page, November 2026's, 114,639
-  (#320), and the not-found page 69,476. The root's script is 61,619 bytes,
+  is 237,044 bytes, the heaviest board day 241,586 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
+  Baseline 183,272, Languages 85,765, Search 261,958, How it works 93,899,
+  For agents 77,852, the README card builder 77,851, the heaviest month's
+  page, November 2026's, 114,659
+  (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,381 bytes, 53,619
+  350. The heaviest page is the continuation page, at 496,401 bytes, 53,599
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
