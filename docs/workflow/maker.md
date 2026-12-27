@@ -20,8 +20,9 @@ of the pull request. For Needs the keeper, ask it first, as "The verdict"
 says. When the run sends you a failed job, a review that asks for changes, a
 branch behind `main`, or the keeper's answer, carry it out on the branch,
 run `sitework submit <issue>` again, and hand back the same things. The test
-of a fault the branch brought in, such as one a review asks for, takes a
-`stays the same:` row, added to the plan before the next review (#395, #677).
+of something `main` did right and the branch broke, also when a review asks
+for it, takes a `stays the same:` row, added to the plan before the next
+review (#395, #677).
 
 ## Before any code
 
@@ -40,8 +41,9 @@ of a fault the branch brought in, such as one a review asks for, takes a
 5. Search `owner_tests/` for the tests that read the part the idea changes.
    One the idea would make fail is a reason under "Needs the owner" (#143).
    Run them on the branch once it is built, and against its build of
-   `site-data/`, with `SITE` set to its address (#401), served as below,
-   since a plain server fails each test of a missing page (#554):
+   `site-data/`, with `SITE` set to its address (#401). A plain server fails
+   each test of a missing page (#554), so serve it with this, started in the
+   background, as it never returns, with forward slashes in `<out>`:
 
    ```sh
    uv run --locked python -c "from http.server import ThreadingHTTPServer as S; from owner_tests.the_site import _Pages as P; S(('127.0.0.1', 8791), lambda *a: P(*a, directory='<out>')).serve_forever()"
@@ -76,8 +78,8 @@ has asks the keeper once it has tried to fit.
   sentence", says. Add only, and change nothing there: the guard holds it,
   and the reviewer reads what you added (#288). It skips only for what a
   day's board can lack, and never because the feature is absent. One that
-  reads dates is tried on a board day in March, when its 30 days name a day
-  of the month twice (#585). A test there that fails means a reader lost
+  reads dates is tried on a board day early in March, whose 30 days hold a
+  day of the month twice (#585). One that fails means a reader lost
   something: mend the code.
 - **Browser tests** set `page.set_default_timeout(10_000)` where a file opens
   its pages, as `tests/test_card_view.py` does, so that a red run does not
@@ -93,10 +95,9 @@ has asks the keeper once it has tried to fit.
     and `templates/page.html`, when the site's bar links to it.
   - `tests/`: `test_share.py`, `test_crawl.py`, `test_old_board.py` (`PARTS`,
     for the script policy), and `test_the_sites_bar.py` (`SECTIONS`).
-  - Guarded, so ask the owner before you build: `KINDS` and `ORDER` in
-    `sitework/layout.py`, and, when the sitemap gives the page the newest
-    board's time, the IndexNow step of `.github/workflows/deploy.yml` and
-    its list in `tests/test_workflow.py`.
+  - Guarded, so ask the owner first: `KINDS` in `sitework/layout.py`, and,
+    when the sitemap gives the page the newest board's time, IndexNow's step
+    of `.github/workflows/deploy.yml` and list in `tests/test_workflow.py`.
   - `tests/test_owner_text.py`, when it shows what a repository's owner
     wrote: as text, and in no attribute such as `aria-label` (P5).
 - **The docs, in the same change**: README.md on the part that changed, the
@@ -108,14 +109,13 @@ has asks the keeper once it has tried to fit.
 - **Measure** once the change is committed: `sitework weigh --base
   origin/main` prints the heaviest page of each kind and the root gzipped,
   before and after. Its second table, on the boards the size tests make up,
-  decides (#120), and the reviewer reads the same. A change to what each row
-  draws is measured over every board day (#139): build `site-data/` once
-  before it and once after, and compare each `days/<board day>/index.html`,
-  and its `more/index.html`, with the same file of the other build, which
-  holds the same rows (#367). An earlier board's root needs a build of its
-  own, with `--data` a copy of `site-data/` whose `boards/index.json` lists
-  no newer day. Write the Budget and Files before the pull request opens:
-  `sitework ship` refuses a plan edited after the newest review.
+  decides (#120). A change to what each row draws is measured over every
+  board day (#139): build `site-data/` once before it and once after, and
+  compare each `days/<board day>/index.html`, and its `more/index.html`, with
+  the same file of the other build, which holds the same rows (#367). An
+  earlier board's root is built with `--data` a copy of `site-data/` whose
+  `boards/index.json` lists no newer day. Write the Budget and Files before
+  you submit: `sitework ship` refuses a plan edited after the newest review.
 
 ## Check
 
@@ -195,22 +195,18 @@ What the idea touches that this change leaves alone.
 What only the owner can answer, and what the agent would choose.
 ```
 
-The plan is a public comment: name no path outside the repository (#123).
-For the rows of "How each is proven":
+The plan is public: name no path outside the repository (#123), and give no
+figure you did not measure (#571). For the rows of "How each is proven":
 
 - Search the tests first, and name the one that already holds a criterion
-  when there is one. For a page's size it is
-  `tests/test_published_boards.py::EveryPublishedBoard::test_no_page_is_over_the_size_limit`
-  (#205).
+  when there is one (#205). Each test you add has a row that names it (#482).
 - A proof no test can show is written `looked at:`, with the colon straight
   after the two words, since `sitework criteria` reads no other form (#182).
-  So is a measured cause, a comparison of two builds, what the tests' own
-  made-up rows hold, and an owner's sentence that skips on the made-up
-  boards, with its run on `site-data/`: name it without backticks, since a
-  test in them has to pass, and a skip is no pass (#392, #585, #677).
-- A test's name has at most 111 characters, for the lint's line (#198).
-- A criterion that asks for one of the owner's tests names it by its file,
-  class, and name, as any other proof does (#288).
+  So is a measured cause, a comparison of two builds, and what the tests'
+  own made-up rows hold (#367, #392, #677).
+- One of the owner's tests is named by its file, class, and name, as any
+  other is (#288), also one that skips on the made-up boards, which the
+  check runs on the published ones (#585).
 
 **The rules of Shape**
 
@@ -219,18 +215,21 @@ For the rows of "How each is proven":
   the idea shows, and no more.
 - A criterion can be sharpened, split, and added to, and is never dropped
   or weakened. It covers each state a reader can meet: a reply still to come,
-  one refused, and each width the fault was seen at (#559, #571, #574). A
-  fixed scale is tested on data whose own top is lower (#582).
+  a reply or a copy refused, each way through a new early return, and each
+  width the fault was seen at (#554, #559, #571, #574). A fixed scale is
+  tested on data whose own top is lower (#582).
 - A criterion that keeps something as it was, that something new is absent,
   or that holds what is already so, has a row that begins `stays the same:`.
   Take away each condition it rests on in turn: the row names, for each, a
-  test already there that then fails (#311, #596). Where none does, it names
-  a test of its own, not folded into another, that passes on the commit
-  before, as `sitework new-tests` holds (#52). Mark it so only once that
-  test, as written, passed there on the board it builds itself (#109).
-- A test that is only renamed, since the change made its old name untrue,
-  is read as new, and is held by a `stays the same:` row of its own whose
-  criterion says what the test keeps (#222).
+  test already there, edited by the change or not, that then fails (#311,
+  #392, #596). Where none does, it names a test of its own, not folded into
+  another, that passes on the commit before, as `sitework new-tests` holds
+  (#52). Mark it so only once that test, as written, passed there on the
+  board it builds itself (#109).
+- A test that is only renamed, or whose class is, is read as new, and is
+  held by a `stays the same:` row whose criterion says what it keeps (#222,
+  #367). One whose body follows the rename, so that it fails before, takes a
+  plain row (#392).
 - The run never applies `approved` and never files an idea, also for an
   idea the owner directs (#218). What is worth doing outside the idea goes
   under Out of scope.
@@ -254,8 +253,9 @@ For the rows of "How each is proven":
 - **Needs the owner**, at Shape before any code or at Build once there is
   code, when any of these is so.
   - The idea is already true, or no longer applies.
-  - It cannot meet a standard, or it goes against a decision record, and no
-    comment of the owner's own names that one and settles it (#571).
+  - It cannot meet a standard.
+  - It goes against a decision record, unless the owner's own comment names
+    that record and allows its change, which lands with the feature (#571).
   - It needs something the idea does not show.
   - It would change what one of the owner's tests says.
   - It needs a new face, or a character the type does not hold. A new

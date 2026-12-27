@@ -74,9 +74,11 @@ agent marks its own (#165).
   that a board is not hidden for its age. Keep it outside the repository,
   and run it from the top of the checkout with
   `PYTHONPATH=. uv run --locked python -X utf8 <file>`, since a pipe is
-  written in cp1252 otherwise (#101). Sort with `LC_ALL=C sort` (#130).
-  Git commits either line ending alike, and the files here differ in theirs:
-  write a file as you read it, bytes or text, or each CR doubles (#362).
+  written in cp1252 otherwise (#101). Compare computed styles by name, since
+  Chrome changes the order of custom properties (#367). Sort with
+  `LC_ALL=C sort` (#130). Git commits either line ending alike, and the files
+  here differ in theirs: write a file as you read it, bytes or text, or each
+  CR doubles (#362).
 - Keep a file, outside the repository, of each fault of the workflow's own
   that the run meets: a command that failed or misled, an instruction that
   was wrong or missing, a check that held back right work. Write a line as
@@ -145,9 +147,9 @@ reviewer at once, beside the pull request's job (#295).
    what blocks, makes a finding a check could have found a test in the same
    pull request, and pushes. Ask the same reviewer to read the changes
    since. When all that blocks in this second look is a missing test, for
-   code the review calls right, the maker adds that test and nothing else,
-   and the same reviewer reads that commit alone (#677). Any other second
-   `changes needed`, and any third, stops for the owner.
+   code the review calls right, the maker adds that test, with its row in the
+   plan, and nothing else, and the same reviewer reads that commit alone
+   (#677). Any other second `changes needed`, or a third, stops for the owner.
 
 ## Ship
 
@@ -264,8 +266,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
 [its brief](keeper.md).
 
 - **Try first.** Ask only after at least one measured attempt of your own to
-  fit, by changing how the work is built or by another method. A request
-  with no measured attempt in it is not made.
+  fit, by changing how the work is built or by another method.
 - **Who asks.** Before the merge the maker asks, from the branch, and you
   start the keeper. Each round after the first goes back to the same maker,
   which measures each way the keeper named on the branch, revises the plan,
