@@ -32,6 +32,11 @@ criterion above it."""
 ROW = re.compile(r"\|\s*(\d+)\s*\|(.*)\|$")
 """A row of the table: a criterion's number, and its proof. The table's heading has no number, and is passed over."""
 
+RULE = re.compile(r"\|?[\s:|-]*-[\s:|-]*")
+"""The line under the table's heading."""
+A_ROW = re.compile(r"\||\d+\w*[.)]?\s*\|")
+"""How a line begins that Markdown reads as a row of the table, or that was meant as one."""
+
 TEST = re.compile(rf"`((?:{altered.TESTS}|{rules.OWNERS_TESTS})[^`\s:]+\.py::\w+::\w+)`")
 """A test a proof names: one of the agents' or of the owner's, by its file, its class, and its name."""
 
@@ -73,6 +78,19 @@ def section(plan: str, heading: str) -> list[str]:
         elif inside:
             lines.append(line)
     return lines
+
+
+def unread(plan: str) -> list[str]:
+    """Each line of the plan's proofs that is a row of the table and is not in the form `ROW` reads, as one with no
+    closing bar or numbered `1b`. Such a row was dropped without a word, so what it was to prove went unproven behind
+    another row of its criterion that was (#334). The heading, which is the line above the rule, is no such row."""
+    lines = [line.strip() for line in section(plan, PROOFS)]
+    after = [*lines[1:], ""]
+    return [
+        line
+        for line, below in zip(lines, after, strict=True)
+        if A_ROW.match(line) and not ROW.match(line) and not RULE.fullmatch(line) and not RULE.fullmatch(below)
+    ]
 
 
 def judged(proof: str | None, ended: dict[str, tuple[str, bool]], boards: newtests.RealBoards) -> tuple[bool, str]:
@@ -139,7 +157,10 @@ def main(command: str, arguments: list[str]) -> int:
     for row in rows:
         proofs.setdefault(int(row[1]), []).append(row[2])
     ran: dict[str, tuple[str, bool]] = {}
-    every = True
+    lost = unread(plan)
+    for line in lost:
+        newtests.say(f"not proven: a row of the table is not in the form `| <number> | <proof> |`: {line}")
+    every = not lost
     with newtests.RealBoards() as boards:
         for number in criteria:
             ended = [judged(proof, ran, boards) for proof in proofs.get(number, [None])]

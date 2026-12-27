@@ -215,6 +215,17 @@ class TheCriteria(RepositoryTest):
                 self.assertEqual(code, 1)
                 self.assertTrue(lines[0].startswith(f"1: not proven: {unproven}"), lines[0])
 
+    def test_a_row_the_table_s_form_does_not_hold_is_named_and_does_not_hide_behind_one_that_is_proven(self):
+        # Each was dropped without a word, so the proven row beside it passed the criterion alone (#334).
+        for row in (f"| 1 | `{FIVE}`", f"| 1b | `{FIVE}` |", f"1 | `{FIVE}` |", f"| one | `{FIVE}` |"):
+            with self.subTest(row=row):
+                rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {PROVEN[1]} |\n{row}")
+                (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+                code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith("not proven: ") and lines[0].endswith(row), lines[0])
+                self.assertEqual(lines[1], f"1: proven by {FOUR}")
+
     def test_a_test_that_proves_two_criteria_is_run_once(self):
         with mock.patch.object(newtests, "outcome", return_value=newtests.PASSED) as outcome:
             code, _ = self.criteria({1: f"`{FOUR}`", 2: f"`{FOUR}`", 3: LOOKED_AT})
