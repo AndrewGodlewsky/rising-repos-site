@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "The established repositories",
-  "description": "site-data/established/repositories.json, in version 1 of the RisingRepos data contract. Each repository with at least `least_stars` stars whose README RisingRepos has read, or found missing or empty, whether or not it was ever on a board, with what GitHub gave of it when RisingRepos looked it up (AndrewGodlewsky/rising-repos-site#612, AndrewGodlewsky/RisingRepos#503). The folder site-data/established/ is optional, and a site without it builds as before. A field whose description starts with 'Untrusted' holds text the repository's owner chose. Every field is listed here and no other may appear.",
+  "description": "site-data/established/repositories.json, in version 1 of the RisingRepos data contract. Every repository with at least `least_stars` stars, whether or not it was ever on a board, with what GitHub gave of it when RisingRepos looked it up (AndrewGodlewsky/rising-repos-site#612, AndrewGodlewsky/RisingRepos#503). The folder site-data/established/ is optional, and a site without it builds as before. A field whose description starts with 'Untrusted' holds text the repository's owner chose. Every field is listed here and no other may appear.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "least_stars", "repositories"],
@@ -16,7 +16,7 @@
       "minimum": 1
     },
     "repositories": {
-      "description": "The established repositories whose README RisingRepos has read, or found missing or empty, archived ones too, ordered by `github_id` ascending, each once. A repository that has been on a board is listed here as well.",
+      "description": "Every established repository, archived ones too, ordered by `github_id` ascending, each once. A repository that has been on a board is listed here as well.",
       "type": "array",
       "items": {
         "type": "object",

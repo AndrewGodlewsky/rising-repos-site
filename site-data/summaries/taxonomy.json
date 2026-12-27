@@ -1459,6 +1459,20 @@
       "description": "Skill packs for 3D modeling, character rigging, corrective deformation, animation, and Blender inspection workflows for AI agents."
     },
     {
+      "id": "agent-skills/agent-learning",
+      "domain": "agent-skills",
+      "name": "Agent Learning",
+      "path": "Agent Skills > Agent Learning",
+      "description": "Skill packs that teach AI agents to learn from past work, reuse approved methods, and improve their own skills over time."
+    },
+    {
+      "id": "agent-skills/agent-setup",
+      "domain": "agent-skills",
+      "name": "Agent Setup",
+      "path": "Agent Skills > Agent Setup",
+      "description": "Skill packs for configuring AI coding assistants with repository-specific commands, permissions, hooks, and safeguards for safe agent workflows."
+    },
+    {
       "id": "agent-skills/business-skills",
       "domain": "agent-skills",
       "name": "Business Skills",
@@ -2185,6 +2199,13 @@
       "name": "AI Drawing Assistants",
       "path": "AI Assistants > AI Drawing Assistants",
       "description": "AI assistants that create and edit sketches, illustrations, and diagrams on a canvas from conversational prompts."
+    },
+    {
+      "id": "ai-assistants/ai-subscription-guides",
+      "domain": "ai-assistants",
+      "name": "AI Subscription Guides",
+      "path": "AI Assistants > AI Subscription Guides",
+      "description": "Guides that explain how to subscribe to AI assistant services, covering payment methods, regional restrictions, and account setup steps."
     },
     {
       "id": "ai-assistants/ai-verification",
@@ -8676,6 +8697,13 @@
       "description": "Real-time bounding-box detectors and vision backbones."
     },
     {
+      "id": "computer-vision/object-pose-estimation",
+      "domain": "computer-vision",
+      "name": "Object Pose Estimation",
+      "path": "Computer Vision > Object Pose Estimation",
+      "description": "Tools that estimate the 6DoF position and orientation of objects in images and video, including zero-shot methods using 3D CAD models."
+    },
+    {
       "id": "computer-vision/ocr-engines",
       "domain": "computer-vision",
       "name": "OCR Engines",
@@ -11866,6 +11894,13 @@
       "name": "Interactive Debuggers",
       "path": "Debugging > Interactive Debuggers",
       "description": "Breakpoint, step-through, and time-travel source debuggers."
+    },
+    {
+      "id": "debugging/log-viewers",
+      "domain": "debugging",
+      "name": "Log Viewers",
+      "path": "Debugging > Log Viewers",
+      "description": "Tools that parse, search, filter, and tail log files to help diagnose system and application issues."
     },
     {
       "id": "debugging/memory-profilers",
@@ -21829,6 +21864,13 @@
       "description": "iOS apps that run console or PC games natively on Apple mobile devices through binary translation or native ports."
     },
     {
+      "id": "mobile-apps/kiosk-mode-apps",
+      "domain": "mobile-apps",
+      "name": "Kiosk Mode Apps",
+      "path": "Mobile Apps > Kiosk Mode Apps",
+      "description": "Mobile apps that lock a device to a single website, app, or media player and prevent users from leaving that screen."
+    },
+    {
       "id": "mobile-apps/led-light-controls",
       "domain": "mobile-apps",
       "name": "LED Light Controls",
@@ -25798,6 +25840,13 @@
       "description": "Array, dataframe, and numerical computing foundations for Python."
     },
     {
+      "id": "python-ecosystem/date-utilities",
+      "domain": "python-ecosystem",
+      "name": "Date Utilities",
+      "path": "Python Ecosystem > Date Utilities",
+      "description": "Python libraries and scripts for generating, formatting, and manipulating dates, calendars, and time ranges."
+    },
+    {
       "id": "python-ecosystem/progress-bars",
       "domain": "python-ecosystem",
       "name": "Progress Bars",
@@ -27863,6 +27912,13 @@
       "description": "Queueing, manufacturing, and logistics discrete-event sims."
     },
     {
+      "id": "simulation/engine-simulation",
+      "domain": "simulation",
+      "name": "Engine Simulation",
+      "path": "Simulation > Engine Simulation",
+      "description": "Repositories that simulate internal combustion engines, including cylinder pressure, combustion, exhaust acoustics, and drivetrain load, to reproduce engine behavior and sound."
+    },
+    {
       "id": "simulation/fluid-and-particle",
       "domain": "simulation",
       "name": "Fluid & Particle",
@@ -28561,6 +28617,13 @@
       "name": "Community Tools",
       "path": "Team Chat > Community Tools",
       "description": "Moderation, polls, event RSVPs, and member directories."
+    },
+    {
+      "id": "team-chat/decentralized-chat",
+      "domain": "team-chat",
+      "name": "Decentralized Chat",
+      "path": "Team Chat > Decentralized Chat",
+      "description": "Decentralized or peer-to-peer chat applications that run without a central backend server."
     },
     {
       "id": "team-chat/forum-platforms",
