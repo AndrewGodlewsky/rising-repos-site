@@ -270,11 +270,11 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #502, the root
+  `--noindex`, on `site-data/`, with #736, the root
   is 239,839 bytes, the heaviest board day 244,353 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 79,173, the README card builder 79,438, the heaviest month's
+  For agents 79,173, the README card builder 79,472, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
@@ -322,7 +322,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #502, it came to 67,628 bytes with the zlib-ng that
+  2026, with #736, it came to 67,628 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,372 under the budget, and the real root
   came to 69,995 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
