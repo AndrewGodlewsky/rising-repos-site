@@ -111,3 +111,23 @@ class SuggestionsOnSearch(Scenario):
         expect(box).to_have_value("self-hosted photo album")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(box).to_have_value("tables")
+
+
+class ResultsOnSearch(Scenario):
+    def test_on_a_phone_a_search_shows_its_results_before_the_topic_map(self):
+        """79. On a phone a search shows its results before the topic map."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [{"repository": "example/tool"}], "total": 1, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/")
+        box = page.get_by_role("searchbox")
+        box.fill("tables")
+        box.press("Enter")
+        match = page.get_by_role("link", name="example/tool", exact=True)
+        expect(match).to_be_visible()
+        topics = page.get_by_role("heading", name="Topic map", exact=True)
+        expect(topics).to_be_visible()
+        self.assertLess(match.bounding_box()["y"], topics.bounding_box()["y"])
+        match.focus()
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Results", exact=True)).to_be_focused()

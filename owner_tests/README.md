@@ -757,3 +757,12 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
+
+### The results of a search on a phone (`test_the_topic_map.py`)
+
+79. On a phone a search shows its results before the topic map.
+    [`test_on_a_phone_a_search_shows_its_results_before_the_topic_map`](test_the_topic_map.py)
+
+    It searches from the search box, and reads the order that is drawn and
+    the order the keyboard follows. It stands in for the query service with
+    one result (#723).

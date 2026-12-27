@@ -1477,11 +1477,19 @@ one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
 
 The topic map sits to the left of Results. Below 960 px it sits above them,
-with a link to each heading from the other. Up to six choices surround the
+with a link to each heading from the other. Below 768 px a search puts
+Results first, so that the matches come straight after the filters (#723).
+The script moves the map in the page itself, and the keyboard and a screen
+reader keep to the order drawn. The chosen topics and Clear topics stand under
+the Results heading at that width, and choosing a topic leads there. The map
+waits unseen for the first answer, so the matches push nothing down, and the
+status line keeps room for two lines. Up to six choices surround the
 current topic. Each gives the number of matching repositories that share it.
 The lines from the centre are in the third ink. List puts the same buttons
-in a column with their full paths. With scripts off, the starting subjects
-and counts are a plain list.
+in a column with their full paths. Below 768 px the list comes first, since
+on the map's narrow circle the names meet, and Map is one press away (#723).
+Start over returns to the layout the width starts with. With scripts off, the
+starting subjects and counts are a plain list.
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.
@@ -1494,10 +1502,10 @@ for visiting agents describe the same choices.
 Surprise me sits beside Narrow and Re-centre, in the pager's button
 style (#605). It replaces the words and topics, keeps the board window
 and resets the other filters and the order. The chosen topics appear
-above the map with their full paths, and the page brings them into view
-when a phone's screen ends before them. When there are matches, the words
-after the topics say that each has both. The address and Back work as for
-two topics chosen by hand.
+above the map, or above the matches on a phone, with their full paths, and the
+page brings them into view when a phone's screen ends before them. When there
+are matches, the words after the topics say that each has both. The address and
+Back work as for two topics chosen by hand.
 
 For each window the build takes a repeatable sample of up to twelve
 distinct pairs. Each pair comes from one repository's summary and
