@@ -270,10 +270,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #752, the root
+  `--noindex`, on `site-data/`, with #750, the root
   is 240,604 bytes, the heaviest board day 244,543 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 129,421,
-  Baseline 210,472, Languages 156,006, Search 274,150, How it works 94,011,
+  Baseline 210,472, Languages 156,006, Search 277,274, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
@@ -323,7 +323,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #752, it came to 67,685 bytes with the zlib-ng that
+  2026, with #750, it came to 67,685 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,315 under the budget, and the real root
   came to 70,011 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1605,6 +1605,13 @@ the map's narrow circle the names meet, and Map is one press away (#723).
 Start over returns to the layout the width starts with. With scripts off, the
 starting subjects and counts are a plain list.
 
+When a search leaves no topic to choose, the hint's line says why: that none
+connects, or, when the service gave no answer or left the counts out, that
+they could not be counted (#727). From 768 px up the drawing keeps its place
+around the centre, and the switches their room. The parts of Search fill the
+screen, so the foot starts below it. So the answer to a shared search moves
+nothing in sight, whether it finds much or nothing (P11).
+
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.
 When there is a previous step, the map's centre goes back to it. Each
@@ -1639,11 +1646,13 @@ scripts off, or in a new tab, a link opens the query service's own plain
 page, where following a result opens its profile. Both agent guides take
 the same searches from `agent_copy.TASK_SEARCHES`.
 
-Clicking the empty box or pressing Down in it offers those three tasks
-by name (#604). Typing adds a text search and looks for the words in
-the tasks, subjects, topics and repository names. The list offers up
-to two subjects, three topics and three repositories. A topic gives
-its full path. The repository names come from the results at hand and
+Clicking the empty box or pressing Down in it offers those three tasks by name
+(#604). Typing adds a text search and looks for the words in the tasks,
+subjects, topics and repository names. The list offers up to two subjects,
+three topics and three repositories. A subject or topic with a word that
+begins with what was typed comes before one that only holds it inside a word,
+so "table" gives Table Extraction before Printable Furniture (#726). A topic
+gives its full path. The repository names come from the results at hand and
 the newest board's first 50 rows. Suggestions need no request.
 
 The menu opens under the box, with each kind of choice in the second
@@ -1682,6 +1691,16 @@ results and the counts cover only repositories that appeared on a board.
 The query service counts each choice before paging and returns the
 count for clearing a filter under the empty key. Within a group it
 counted, a choice left out means zero.
+
+A browser can draw the page while it is still arriving, and none of Search's
+own parts moves when the rest comes (P11, #750). The trail, the search box's
+row, the filters and the head of the map are each drawn once their own last
+part is in, and wait for nothing after it. The line of the trail holds a
+step's height, since the script writes the first step only when the whole page
+is in. Order stays at the right of the status line's first row from 768 px up,
+however long the words are. A shared address that names a topic keeps a line
+for the chosen topics, so that the map and the results stay in place when the
+script names them there.
 
 A shared search makes room for the menus before the first frame. Each
 request clears the old counts. While it runs, each new menu with no
@@ -1758,9 +1777,10 @@ search (#725). It comes before anything beside it: words, filters and topics
 there only wait in the form for the next search. Only a whole number above
 zero counts. With any other value the page reads the rest of the address as
 if `related` were not there. The page opens at its top, as a shared search
-does, and leaves the keyboard alone. The view holds a screen's height, and
-what it says of itself stands over the name, so the answer moves nothing
-already drawn. A number that the
+does, and leaves the keyboard alone. The view holds a screen's height until
+the answer is in, and what it says of itself stands over the name, so the
+answer moves nothing already drawn. A short answer then gives back the height
+below this screen, where the foot comes up unseen. A number that the
 archive does not have and a service that gives no answer are each told in
 words, one pointing to the search box and the other to a reload.
 
@@ -1790,19 +1810,22 @@ subject or topic by its taxonomy id, one `topic` per choice, up to six.
 Search takes only ids in its own list and ignores repeats. Clear topics
 keeps the words and menus, even on a first visit with no matches (#601).
 
-Typing alone adds no step. The tab keeps the trail in its own history.
-Going back restores the map or list, the choice of Narrow or Re-centre,
-the place down the page and the keyboard's place. Within the results the
-keyboard goes back to the same repository, even after a reader has opened
-the board history of an earlier result. The page asks for the matches again
-unless there are no words or topics or the list is still there under Related.
-A step that changes only the fragment, as "Back to the top" does, asks for
-nothing and leaves the form as the reader left it. Back from the top
-returns to the same place down
-the list. After Previous or Next the keyboard stays on the button
-pressed, and when that button is disabled on the page it led to, as Next is on
-the last, it goes to the status line that gives the count, which is out of the
-Tab order (#425).
+Typing alone adds no step. The tab keeps the trail in its own history. Going
+back restores the map or list, the choice of Narrow or Re-centre, the place
+down the page and the keyboard's place. Once the screen has been turned, that
+place can be far from the control the keyboard returns to, so the page goes to
+a control that was in sight (#723). A refresh returns to the same place, which
+the page saves once the reader has kept still for 0.3 seconds. It leaves the
+keyboard alone for a reader who had only scrolled. Within the results the
+keyboard goes back to the same repository, even after a reader has opened the
+board history of an earlier result. The page asks for the matches again unless
+there are no words or topics or the list is still there under Related. A step
+that changes only the fragment, as "Back to the top" does, asks for nothing
+and leaves the form as the reader left it. Back from the top returns to the
+same place down the list. After Previous or Next the keyboard stays on the
+button pressed, and when that button is disabled on the page it led to, as
+Next is on the last, it goes to the status line that gives the count, which is
+out of the Tab order (#425).
 
 An address can name a page past the last, as a shared one does once fewer
 repositories match. The status line then says which page was asked for and
@@ -1810,6 +1833,16 @@ how many matches and pages there are. In place of Previous and Next stand Go
 to page 1 and, when there is more than one page, Go to last page with its
 number, in the same style. Either keeps the search, and Back returns to the
 address that led there (#724).
+
+The service refuses some searches, with 400 or 414 and no reason, and the
+status line says what to change (#727). A search takes up to 100 characters,
+and the line gives the number this one has. It takes a page up to 1,000,000,
+and past that the reader can go to page 1. For anything else the line asks for
+fewer words, topics or filters. A visitor who sends more requests than the
+site allows is answered 429, and is asked to wait ten seconds. Any other
+status, or no answer, is told as a service that could not be reached. "No
+repository in the archive matches that search" is said only when the service
+counted none, or listed none on page 1 without a count.
 
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30

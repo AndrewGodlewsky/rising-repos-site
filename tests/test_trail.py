@@ -305,6 +305,22 @@ class TrailPage(BuildTest):
 
 
 class SearchSuggestions(TrailPage):
+    # Three topics are all the menu offers, and these three hold "table" inside a word (#726).
+    PRINTABLE = ["3D Printing > Printable Furniture", "3D Printing > Printable Keys", "3D Printing > Printable Toys"]
+
+    @classmethod
+    def prepare(cls, summaries):
+        path = summaries / "taxonomy.json"
+        taxonomy = read_json(path)
+        printed = [group for group in taxonomy["groups"] if group["domain"] == "3d-printing"][:3]
+        for group, named in zip(printed, cls.PRINTABLE, strict=True):
+            group.update(path=named, name=named.partition(" > ")[2])
+        write_json(path, taxonomy)
+        path = summaries / "months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][1]["groups"] = [group["id"] for group in printed]
+        write_json(path, shard)
+
     def open(self, width=1440, query=""):
         page = self.browser.new_page(viewport={"width": width, "height": 820})
         self.addCleanup(page.close)
@@ -443,6 +459,14 @@ class SearchSuggestions(TrailPage):
             expect(self.box).to_have_value("tools")
         self.box.fill("spoon")
         expect(self.menu.get_by_role("option", name="Repository octocat/Spoon-Knife")).to_be_visible()
+
+    def test_a_topic_with_a_word_that_begins_with_what_is_typed_comes_before_those_that_hold_it_inside_a_word(self):
+        self.open()
+        topics = self.menu.get_by_role("option", name="Topic ").locator("span")
+        self.box.fill("Table")
+        expect(topics).to_have_text([TABLE, *self.PRINTABLE[:2]])
+        self.box.fill("rintable")
+        expect(topics).to_have_text(self.PRINTABLE)
 
     def test_typing_hover_arrows_and_escape_keep_the_draft_local_and_enter_can_still_submit_it(self):
         page = self.open()
@@ -770,7 +794,7 @@ class TheTopicMap(TrailPage):
             )
         expect(page.locator(".search-name")).to_have_text("example/text")
         expect(page.get_by_text("Old topic")).to_have_count(0)
-        expect(page.get_by_text("No connected topics", exact=False)).to_be_visible()
+        expect(page.get_by_text("The topics of this search could not be counted.")).to_be_visible()
 
     def test_the_map_sits_beside_or_above_results_with_the_same_counts_and_visible_keyboard_focus(self):
         for width, scheme, forced in ((1440, "light", "none"), (390, "dark", "none"), (390, "dark", "active")):
@@ -996,7 +1020,47 @@ class SearchOnAPhone(TrailPage):
                 self.turn(page, turned, 844)
                 self.count = 5
                 page.locator("#trail-back").press("Enter")
-                expect(page.get_by_role("button", name="Layout Parsing 5", exact=True)).to_be_focused()
+                choice = page.get_by_role("button", name="Layout Parsing 5", exact=True)
+                expect(choice).to_be_focused()
+                expect(choice).to_be_in_viewport()
+
+    def test_back_on_a_turned_screen_brings_the_control_out_from_under_the_trail(self):
+        page = self.open("?q=tables", width=744, height=1133)
+        name = page.get_by_role("link", name="example/tool-5", exact=True)
+        trail = page.get_by_role("navigation", name="Search trail")
+        expect(name).to_be_visible()
+        # A small tablet: from this place down the page the name is in sight, and on the turned screen under the trail.
+        self.turn(page, 1133, 744)
+        place = page.evaluate("scrollY") + name.bounding_box()["y"] - 80
+        self.turn(page, 744, 1133)
+        page.evaluate("place => scrollTo(0, place)", place)
+        name.evaluate("name => name.focus({preventScroll: true})")
+        page.evaluate("document.querySelector('#archive-order').value = 'stars'")
+        page.evaluate("document.querySelector('#archive-search').requestSubmit()")
+        expect(page).to_have_url(f"{self.site}/search/?q=tables&order=stars")
+        self.turn(page, 1133, 744)
+        page.go_back()
+        expect(name).to_be_focused()
+        above = trail.bounding_box()
+        self.assertGreaterEqual(name.bounding_box()["y"], above["y"] + above["height"])
+
+    def test_forward_to_a_place_the_reader_had_scrolled_to_stays_there_with_the_keyboard_left_above_it(self):
+        page = self.open("?q=tables")
+        box = page.get_by_role("searchbox")
+        box.fill("other tables")
+        box.press("Enter")
+        status = page.locator("#archive-status")
+        expect(status).to_contain_text("matched")
+        expect(page.locator("#trail-back")).to_be_enabled()
+        page.evaluate("scrollTo(0, 2000)")
+        page.go_back()
+        expect(box).to_have_value("tables")
+        expect(status).to_contain_text("matched")
+        page.go_forward()
+        expect(box).to_have_value("other tables")
+        expect(status).to_contain_text("matched")
+        expect(box).to_be_focused()
+        self.assertEqual(page.evaluate("scrollY"), 2000)
 
     def test_back_to_a_topic_that_is_gone_puts_the_keyboard_at_the_results_and_their_status(self):
         page = self.open("?q=tables")
@@ -1018,17 +1082,20 @@ class SearchOnAPhone(TrailPage):
         expect(page.get_by_role("heading", name="Topic map", exact=True)).to_be_in_viewport()
 
     def test_nothing_drawn_moves_when_the_answer_to_a_shared_search_comes(self):
-        # What the browser saw move, less what was not on the screen before, such as the foot of a page that closes up.
+        # What the browser saw move, less what was not on the screen before, such as the foot of a page that closes up,
+        # and less the words in the middle of the map, which are others once the answer is in.
         watch = """window.moved = [];
           new PerformanceObserver(list => moved.push(...list.getEntries().flatMap(entry => entry.sources)
               .filter(({previousRect: old, currentRect: now}) => old.height && (old.x !== now.x || old.y !== now.y))
+              .filter(({node}) => !node?.parentElement?.closest(".trail-centre"))
               .map(({node}) => node?.id || node?.className || String(node?.nodeName))))
             .observe({type: "layout-shift", buffered: true});"""
         settled = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))"
-        # A tall screen has the results and what follows them in sight, where a move can be seen.
-        for query in ("?q=tables", "?q=nothing", "?q=down"):
-            with self.subTest(query=query):
-                page = self.open(query, height=1600, hold=True, script=watch)
+        # A tall screen has the results and what follows them in sight, where a move can be seen. A wide one draws the
+        # map from the start, and an answer with no topics closed it up (#727).
+        for query, width in itertools.product(("?q=tables", "?q=nothing", "?q=down"), (390, 768, 1440)):
+            with self.subTest(query=query, width=width):
+                page = self.open(query, width=width, height=1600, hold=True, script=watch)
                 expect(page.locator("#archive-status")).to_contain_text("Searching")
                 page.evaluate(f"document.fonts.ready.then(() => {settled})")
                 page.evaluate("moved.length = 0")
@@ -1240,13 +1307,63 @@ class TheSearchTrail(TrailPage):
         expect(status).to_have_text("Page 3 is past the end of these 40 matches (2 pages).")
         expect(status).to_be_focused()
 
-    def test_an_answer_that_lists_nothing_on_a_page_within_the_matches_is_not_said_to_be_past_the_end(self):
-        page = self.open("", total=43)
-        reply = {"total": 43, "page": 3, "page_size": 20, "results": []}
-        page.route("**/api/discover*", lambda route: route.fulfill(json=reply))
-        page.goto(f"{self.site}/search/?q=tables&page=3")
-        expect(page.locator("#archive-status")).to_have_text("No repository in the archive matches that search.")
-        expect(page.locator("#archive-pager")).to_be_hidden()
+    def answered(self, query, status=200, **reply):
+        """The page of a shared search that the service answers in these words, or with this status."""
+        page = self.open("")
+        reply = {"page_size": 20, "results": [], **reply}
+        page.route("**/api/discover*", lambda route: route.fulfill(status=status, json=reply))
+        page.goto(f"{self.site}/search/{query}")
+        return page
+
+    def test_an_answer_that_lists_nothing_says_that_no_repository_matches_only_when_none_does(self):
+        # A page can be empty within the matches, or come without their number (#724, #727).
+        nothing = "The search service listed nothing on page 3."
+        for reply, said in (({"total": 43}, nothing), ({}, nothing), ({"total": 0}, "No repository in the archive")):
+            with self.subTest(reply=reply):
+                page = self.answered("?q=tables&page=3", page=3, **reply)
+                expect(page.locator("#archive-status")).to_contain_text(said)
+
+    def test_a_page_past_the_end_says_so_when_the_star_band_in_its_address_was_not_counted(self):
+        page = self.answered("?q=tables&band=30k%2B&page=99", total=43, page=99, facets={"lang": {"": 43}})
+        expect(page.locator("#archive-status")).to_have_text("Page 99 is past the end of these 43 matches (3 pages).")
+
+    def test_the_map_says_that_no_topic_connects_only_when_the_service_counted_the_topics(self):
+        unknown = "The topics of this search could not be counted."
+        for status, reply, said in (
+            (200, {"total": 0, "graph": {"nodes": []}}, "No connected topics for this search."),
+            (200, {"total": 0}, unknown),
+            (503, {}, unknown),
+            (400, {}, unknown),
+        ):
+            with self.subTest(status=status, reply=reply):
+                page = self.answered("?q=tables", status, **reply)
+                expect(page.get_by_role("region", name="Topic map").get_by_text(said)).to_be_visible()
+
+    def test_a_search_the_service_refuses_says_what_to_change_and_one_it_fails_to_answer_does_not(self):
+        # Each emoji is one character to the service and two to the script.
+        long, fits = "%F0%9F%93%B7" * 101, "%F0%9F%93%B7" * 100
+        for query, status, said in (
+            (f"?q={long}", 400, "takes up to 100 characters, and this one has 101. Shorten it and search again."),
+            (f"?q={long}", 503, "could not be reached right now"),
+            (f"?q={fits}", 400, "does not take this search. Try fewer words, topics or filters."),
+            (f"?q={fits}", 414, "does not take this search. Try fewer words, topics or filters."),
+            ("?q=tables&page=10000000", 400, "Page 10000000 is further than any search goes."),
+            ("?q=tables&page=10000000", 404, "could not be reached right now"),
+            ("?q=tables", 429, "Too many requests came from your connection at once. Wait ten seconds, then search"),
+        ):
+            with self.subTest(query=query[-24:], status=status):
+                page = self.answered(query, status)
+                expect(page.locator("#archive-status")).to_contain_text(said)
+
+    def test_from_a_page_the_service_refuses_a_reader_can_go_to_page_1_of_the_same_search(self):
+        page = self.answered("?q=tables&page=10000000", 400)
+        page.unroute("**/api/discover*")
+        page.route(
+            "**/api/discover*", lambda route: route.fulfill(json={"results": [{"repository": "a/b"}], "page_size": 20})
+        )
+        page.get_by_role("button", name="Go to page 1", exact=True).press("Enter")
+        expect(page.locator(".search-name")).to_have_text("a/b")
+        self.assertEqual(page.url, f"{self.site}/search/?q=tables")
 
     def test_the_trail_stays_in_reach_on_a_phone_and_only_a_submitted_search_adds_a_step(self):
         page = self.open("", width=390)
@@ -1632,6 +1749,37 @@ class RelatedRepositories(TrailPage):
                 page.evaluate(drawn)
                 self.assertEqual(page.evaluate("moved"), [])
 
+    def test_a_short_answer_to_related_brings_the_foot_up_to_the_end_of_the_screen_and_moves_nothing_on_it(self):
+        watch = """window.moved = []; new PerformanceObserver(list => moved.push(...list.getEntries()
+            .flatMap(entry => entry.sources).map(({node}) => node?.id || node?.className || String(node?.nodeName))))
+            .observe({type: "layout-shift", buffered: true})"""
+        drawn = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))"
+        # On a phone an opened address has Related below the first screen, and the foot comes right after it.
+        for width, height, pressed in ((390, 844, False), (390, 844, True), (1440, 900, False), (1440, 900, True)):
+            with self.subTest(width=width, pressed=pressed):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.add_init_script(watch)
+                held = []
+                page.route("**/api/related/42", lambda route, *, held=held: held.append(route))
+                found = {"results": [{"repository": "new/name", "github_id": 42}], "total": 1, "page_size": 20}
+                page.route("**/api/discover*", lambda route, *, found=found: route.fulfill(json=found))
+                with page.expect_request("**/api/related/42"):
+                    page.goto(f"{self.site}/search/{'?q=tables' if pressed else '?related=42'}")
+                    if pressed:
+                        page.get_by_role("button", name="Related", exact=True).press("Enter")
+                page.evaluate(drawn)
+                page.evaluate("moved.length = 0")
+                held[0].fulfill(json={"github_id": 42, "repository": "new/name", "topics": [TABLE], "results": []})
+                topics = page.get_by_role("group", name="Topics")
+                expect(topics).to_be_visible()
+                page.evaluate(drawn)
+                self.assertEqual(page.evaluate("moved"), [])
+                foot, last = page.locator(".foot").bounding_box()["y"], topics.bounding_box()
+                self.assertGreaterEqual(foot, height)
+                self.assertLess(foot, max(height, last["y"] + last["height"]) + 90)
+
     def test_a_shared_related_address_shows_the_filters_that_a_topic_there_would_keep(self):
         page = self.open(width=390, address="?related=42")
         expect(self.panel).to_contain_text("new/name")
@@ -1641,6 +1789,59 @@ class RelatedRepositories(TrailPage):
         page = self.open(width=390, address="?related=42")
         expect(self.panel.get_by_role("listitem")).to_have_count(2)
         self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [0, "BODY"])
+
+    def test_a_refresh_returns_to_the_place_down_the_page_and_the_control_the_reader_was_on(self):
+        near = [{"repository": f"example/n{i}", "github_id": 72 + i} for i in range(10)]
+        for address in ("?q=tables", "?related=42"):
+            with self.subTest(address=address):
+                page = self.open(address=address)
+                self.answer["results"] = [{"shared_topics": [TABLE], "profile": profile} for profile in near]
+                page.reload()
+                control = page.get_by_role("button", name="Related", exact=True).nth(9)
+                control.focus()
+                page.evaluate("scrollTo(0, 700)")
+                for _ in range(60):
+                    if page.evaluate("history.state?.place?.y") == 700:
+                        break
+                    page.wait_for_timeout(50)
+                page.reload()
+                expect(control).to_be_focused()
+                self.assertEqual(page.evaluate("scrollY"), 700)
+
+    def test_a_refresh_after_only_scrolling_returns_to_the_place_and_leaves_the_keyboard_alone(self):
+        for address, width in itertools.product(("?q=tables", "?related=42"), (390, 1440)):
+            with self.subTest(address=address, width=width):
+                page = self.open(address=address, width=width)
+                self.answer["results"] *= 5
+                page.reload()
+                results = page.get_by_role("button", name="Related", exact=True)
+                expect(results.nth(9)).to_be_visible()
+                page.evaluate("scrollTo(0, 700)")
+                for _ in range(60):
+                    if page.evaluate("history.state?.place?.y") == 700:
+                        break
+                    page.wait_for_timeout(50)
+                page.reload()
+                expect(results.nth(9)).to_be_visible()
+                self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [700, "BODY"])
+
+    def test_the_place_that_back_to_related_returned_to_is_kept_through_a_refresh_and_a_second_one(self):
+        page = self.open()
+        near = [{"repository": f"example/n{i}", "github_id": 72 + i} for i in range(10)]
+        self.answer["results"] = [{"shared_topics": [TABLE], "profile": profile} for profile in near]
+        self.button.press("Enter")
+        last = self.panel.get_by_role("button", name="Related", exact=True).nth(9)
+        last.focus()
+        page.evaluate("scrollTo(0, 700)")
+        last.press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        page.go_back()
+        for refresh in range(3):
+            with self.subTest(refresh=refresh):
+                if refresh:
+                    page.reload()
+                expect(last).to_be_focused()
+                self.assertEqual(page.evaluate("scrollY"), 700)
 
     def test_after_back_to_related_and_a_refresh_forward_names_the_step_it_leads_to(self):
         page = self.open()

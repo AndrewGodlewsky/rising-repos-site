@@ -1,4 +1,4 @@
-"""A board drawn before all of it has arrived does not move when the rest does (#581, #717, #742).
+"""A board, or Search, drawn before all of it has arrived does not move when the rest does (#581, #717, #742, #750).
 
 A browser can draw a page while the page is still arriving. Until the first rows were in, a board was too short to
 scroll. When the rest came, a browser whose scrollbar takes room from the page, as Chrome's does on Windows and on
@@ -14,19 +14,28 @@ first, so it pushed the star bands and every other control down by 50 px. So thi
 The parts at the right-hand end of the day bar pushed each other to the left as they came (#742). A first mend drew the
 bar only when the whole page was in, and it then pushed the rows down. So this holds the board back twice: inside the
 bar, and at the rows, by when the bar has to be drawn.
+
+Search moved in the same ways, and once more when its script ran, which waits for the whole page (#750). The line of the
+trail stood empty until then and pushed the form down 31 px on a phone. On a desktop the status line held longer words
+until then, and Order, which they had pushed on to a line of its own, went back up beside them.
 """
 
 import http.server
+import itertools
 import threading
 
 from helpers import BuildTest
 
-from sitework.layout import published
+from sitework.layout import chrome, published
 
 WINDOW = {"width": 1350, "height": 600}
 """A desktop's window, as wide as the site eval's, and short enough that the example's board has to scroll."""
 
 PHONE = {"width": 390, "height": 844}
+
+SCREENS = {320: 700, 390: 1600, 768: 1600, 1440: 1600}
+"""The widths Search is held to, each with a height. A tall screen has every part in sight. At 320 px the status line's
+first words take a line more than it has room for, below the first screen of a phone that narrow (#723)."""
 
 PLACE = """() => ({
   left: document.querySelector('main').getBoundingClientRect().left,
@@ -47,27 +56,40 @@ BAR = """() => Object.fromEntries([...document.querySelectorAll(
   .map(([part, box]) => [part.role || part.textContent.trim(), [box.left, box.top]]))"""
 """Where each part of the day bar that a reader can see is, by its words, and the search by its role."""
 
+MOVED = """() => {
+  const before = window.before ??= new Map();
+  return [...document.querySelectorAll('main :is(h1, h2, p, ol, label, input, select, button, a)')].flatMap(part => {
+    if (!part.checkVisibility({visibilityProperty: true})) return [];
+    const {x, y, height} = part.getBoundingClientRect(), old = before.get(part);
+    if (height && y < innerHeight) before.set(part, [x, y]);
+    return old && Math.hypot(x - old[0], y - old[1]) >= 1 ? [[part.id || part.textContent.trim(), old, [x, y]]] : [];
+  });
+}"""
+"""Each part of the page that stood on the screen at the last look and is somewhere else now, and where."""
+
 DRAWN = """() => new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(() => drawn(true))))"""
 """Wait until the browser has drawn what the page holds so far. It draws once between one frame and the next."""
 
 
-class ABoardThatArrivesInTwoParts(BuildTest):
+class PageInParts(BuildTest):
+    ADDRESS = "/"
+
     def setUp(self):
         super().setUp()
         self.build_pages("--no-share-images")
-        self.page = (self.out / "index.html").read_bytes()
+        self.page = (self.out / self.ADDRESS[1:] / "index.html").read_bytes()
 
     def held_back_at(self, *marks: bytes, after: bytes = b"<div class=toolbar>") -> tuple[str, list[threading.Event]]:
-        """The address of the newest board, held back from the first of each of `marks` that follows `after`, and what
-        lets it go on from each, in the order they come."""
-        page, begins = self.page, self.page.index(after)
+        """The page's address, held back from the first of each of `marks` that follows `after`, and what lets it go on
+        from each, in the order they come."""
+        page, begins, address = self.page, self.page.index(after), self.ADDRESS
         cuts = [page.index(mark, begins) for mark in marks]
         parts = [page[start:end] for start, end in zip([0, *cuts], [*cuts, len(page)], strict=True)]
         rests = [threading.Event() for _ in marks]
 
         class InParts(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
-                if self.path != "/":
+                if self.path.partition("?")[0] != address:
                     self.send_error(404)
                     return
                 self.send_response(200)
@@ -89,8 +111,10 @@ class ABoardThatArrivesInTwoParts(BuildTest):
         self.addCleanup(server.shutdown)
         for rest in rests:
             self.addCleanup(rest.set)
-        return f"http://127.0.0.1:{server.server_address[1]}/", rests
+        return f"http://127.0.0.1:{server.server_address[1]}{address}", rests
 
+
+class ABoardThatArrivesInTwoParts(PageInParts):
     def test_a_board_drawn_before_its_rows_arrive_does_not_move_sideways_when_they_do(self):
         from playwright.sync_api import sync_playwright
 
@@ -174,3 +198,42 @@ class ABoardThatArrivesInTwoParts(BuildTest):
         self.assertEqual({part: whole.get(part) for part in first}, first)
         self.assertEqual(len(second), 5, second)
         self.assertEqual(whole, second)
+
+
+class SearchThatArrivesInParts(PageInParts):
+    ADDRESS = "/search/"
+
+    # The last part of each row, whose arrival moved those before it, and then the end of the page, each by its
+    # selector and its markup.
+    LAST = {
+        "#trail-reset": b"<button type=button id=trail-reset",
+        ".search-go": b"<button type=submit class=search-go",
+        "#archive-filters button": b"<button type=submit class=search-page",
+        "#trail-list": b"<button type=button id=trail-list",
+        "#archive-order": b"<select id=archive-order",
+        ".colophon": b"<footer class=colophon",
+    }
+
+    def test_no_part_of_a_shared_address_moves_as_the_rest_arrives_or_when_the_script_runs(self):
+        shared = ("?q=tables&topic=education/coding-tutorials", "?related=42")
+        with chrome() as browser:
+            for query, (width, height) in itertools.product(shared, SCREENS.items()):
+                with self.subTest(query=query, width=width):
+                    address, rests = self.held_back_at(*self.LAST.values(), after=b"<main")
+                    page = browser.new_page(viewport={"width": width, "height": height})
+                    page.set_default_timeout(10_000)
+                    # No answer comes, so whatever moves here moves without one.
+                    page.add_init_script("window.fetch = () => new Promise(() => {})")
+                    page.goto(address + query, wait_until="commit")
+                    page.locator("#trail-steps").wait_for(state="attached")
+                    moved = []
+                    for part, rest in zip(self.LAST, rests, strict=True):
+                        page.evaluate(DRAWN)
+                        self.assertEqual(page.locator(part).count(), 0, "this part was not held back")
+                        moved += page.evaluate(MOVED)
+                        rest.set()
+                        page.locator(part).wait_for(state="attached")
+                    page.wait_for_load_state("load")
+                    page.evaluate(DRAWN)
+                    self.assertEqual(moved + page.evaluate(MOVED), [])
+                    page.close()
