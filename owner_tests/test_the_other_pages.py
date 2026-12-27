@@ -31,7 +31,8 @@ class TheOtherPages(Scenario):
         length, which is how the chart's drawing makes a dot."""
         page, listed = self.baseline()
         table = page.get_by_role("main").get_by_role("table")
-        self.assertEqual([name.strip() for name in table.get_by_role("link").all_inner_texts()], listed)
+        links = table.get_by_role("rowheader").get_by_role("link")
+        self.assertEqual([name.strip() for name in links.all_inner_texts()], listed)
         expect(chart(page)).to_have_accessible_name(re.compile(rf"\b{len(listed):,} repositor"))
         strokes = chart(page).locator("path").evaluate_all("paths => paths.map(path => path.getAttribute('d'))")
         self.assertEqual(sum(stroke.count("M") for stroke in strokes), len(listed))

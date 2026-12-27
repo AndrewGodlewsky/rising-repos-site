@@ -234,8 +234,7 @@ made-up one.
     `test_a_rows_name_opens_its_repository_on_github_in_a_new_tab_and_the_board_stays_with_scripts_on_or_off`
 
     It does not claim anything of the mark drawn after the name, which the
-    agents' tests hold, or of Baseline's table, whose names still open GitHub
-    in the same tab. GitHub answers with a stand-in, so the test asks nothing
+    agents' tests hold. GitHub answers with a stand-in, so the test asks nothing
     of it.
 
 Sentence 38 came with #30, and reads a live site as it reads the made-up one.
