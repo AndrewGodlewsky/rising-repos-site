@@ -84,9 +84,30 @@ def branch(number: int) -> int:
     return 0
 
 
+def behind() -> int:
+    """How many commits GitHub's main has that this branch does not."""
+    shell.git("fetch", "origin", "main")
+    return int(shell.git("rev-list", "--count", "HEAD..origin/main"))
+
+
+def body_of(number: int, body: Path | None) -> str:
+    """The pull request's body: `Refs`, the address of the issue's newest plan, and what the file holds."""
+    plans = issue.of_kind(issue.comments(number, issue.owner()), "plan")
+    words = [f"Refs #{number}", *([f"The plan: {plans[-1]['html_url']}"] if plans else [])]
+    if body:
+        words.append(body.read_text(encoding="utf-8").strip())
+    return "\n\n".join(words) + "\n"
+
+
 def submit(number: int, title: str | None, body: Path | None) -> int:
     """Check the change, push it, and open its pull request against main when none of the issue's is open, with
-    `Refs` and the plan's address in its body. The pull request's number is the last line it prints.
+    `Refs` and the plan's address in its body. The pull request's number is the last line it prints. One that is open
+    keeps its body, unless a file of more for it is given: then its body is written again with that, since the
+    figures of a first submission stood on after a mend had changed them (#567).
+
+    A branch that main has passed is neither checked nor pushed: a merge needs main's head on it, so the minutes of
+    the check, and the pull request's job after it, would be spent on a head that has to change. Main is asked again
+    once the check has ended, since it moved during one (#567).
 
     It does not wait for the pull request's job: the run starts the reviewer as soon as the pull request is open,
     and waits for the job beside it (#295)."""
@@ -94,8 +115,19 @@ def submit(number: int, title: str | None, body: Path | None) -> int:
     if not on.startswith(issue.branch_start(number)):
         said("the branch", f"failed: this checkout is on {on or 'no branch'}, which is not one of #{number}'s")
         return 1
-    if check.main("check", ["--issue", str(number)]) != 0:
-        return 1
+    for when in ("before the check", "after the check"):
+        try:
+            passed_by = behind()
+        except shell.Failed as failure:
+            said("main", "failed: it could not be fetched")
+            print(failure)
+            return 1
+        if passed_by:
+            held = f"GitHub's main has {passed_by} commit{'' if passed_by == 1 else 's'} this branch does not hold"
+            said("main", f"failed {when}: {held}. Merge origin/main, and submit again. Nothing was pushed")
+            return 1
+        if when == "before the check" and check.main("check", ["--issue", str(number)]) != 0:
+            return 1
     try:
         shell.git("push", "--set-upstream", "origin", on)
     except shell.Failed as failure:
@@ -105,18 +137,19 @@ def submit(number: int, title: str | None, body: Path | None) -> int:
     said("the push", f"passed: {on} is on GitHub")
     opened = issue.feature(issue.pulls("open"), number)
     if opened:
-        said("the pull request", f"passed: #{opened[-1]['number']} is open, and holds the push")
-        print(opened[-1]["number"])
+        open_one = str(opened[-1]["number"])
+        if body:
+            shell.gh("pr", "edit", open_one, "--body", body_of(number, body))
+        said(
+            "the pull request", f"passed: #{open_one} is open, and holds the push{' and the new body' if body else ''}"
+        )
+        print(open_one)
         return 0
     if not title:
         said("the pull request", "failed: none is open, and opening one takes `--title`")
         return 1
-    plans = issue.of_kind(issue.comments(number, issue.owner()), "plan")
-    words = [f"Refs #{number}", *([f"The plan: {plans[-1]['html_url']}"] if plans else [])]
-    if body:
-        words.append(body.read_text(encoding="utf-8").strip())
     address = shell.gh(
-        "pr", "create", "--base", "main", "--head", on, "--title", title, "--body", "\n\n".join(words) + "\n"
+        "pr", "create", "--base", "main", "--head", on, "--title", title, "--body", body_of(number, body)
     )
     # `gh pr create` prints the new pull request's address, which ends in its number.
     pull = address.rstrip("/").rsplit("/", 1)[-1]
@@ -130,11 +163,17 @@ def main(command: str, arguments: list[str]) -> int:
     parser.add_argument("issue", type=int, help="the feature's issue")
     if command == "submit":
         parser.description = (
-            "Run the check for the issue, push the branch, and open its pull request when none is open. Print one "
-            "line for each step, and the pull request's number last. Exit 0 when every step passed."
+            "Run the check for the issue, push the branch, and open its pull request when none is open. A branch that "
+            "does not hold main's head is not pushed. Print one line for each step, and the pull request's number "
+            "last. Exit 0 when every step passed."
         )
         parser.add_argument("--title", help="the pull request's title, when one is to be opened")
-        parser.add_argument("--body-file", type=Path, help="more for the pull request's body, after Refs and the plan")
+        parser.add_argument(
+            "--body-file",
+            type=Path,
+            help="more for the pull request's body, after Refs and the plan. A pull request that is open has its body "
+            "written again with it",
+        )
         options = parser.parse_args(arguments)
         return submit(options.issue, options.title, options.body_file)
     parser.description = (
