@@ -172,6 +172,7 @@ FIGURES = """trace => {
         label: dd.previousElementSibling.getBoundingClientRect().toJSON(),
         figure: dd.getBoundingClientRect().toJSON(),
         overflow: dd.scrollWidth - dd.clientWidth,
+        gap: parseFloat(getComputedStyle(dd).columnGap),
         sum: edges(sum.map(each => each.box)),
         rule: edges(rule.map(each => each.box)),
         sumColours: [...new Set(sum.map(each => each.colour))],
@@ -184,7 +185,8 @@ FIGURES = """trace => {
 that the commit before is measured as this one is. A figure's sum is its text before its last ", ", and its rule the
 words after it, as the issue splits them: for each, the box its drawn characters cover and on how many lines they lie,
 and their colours. With them, where the figure's label and the figure sit, how far the figure's text reaches past its
-own box, the card's edges and its list's box, and the colours the page's ink and its second ink resolve to."""
+own box, the gap the figure sets between its parts, the card's edges and its list's box, and the colours the page's
+ink and its second ink resolve to."""
 
 
 def setUpModule():
@@ -536,8 +538,9 @@ class TheFigures(unittest.TestCase):
                 self.assertAlmostEqual(rule["right"], box["right"], delta=1, msg="the rule is not at the line's end")
                 self.assertEqual(figure["ruleColours"], [seen["second"]], "the rule is not in the second ink")
                 self.assertEqual(rule["lines"], 1, "the rule breaks across lines")
-                # 16 px is the widest gap the readout had between two of its parts, between a label and its figure.
-                widths = (sum_["right"] - sum_["left"]) + 16 + (rule["right"] - rule["left"])
+                # The sum and the rule share a line when both fit with the 12 px the figure sets between its parts.
+                self.assertEqual(figure["gap"], 12, "the gap between the sum and the rule is not 12 px")
+                widths = (sum_["right"] - sum_["left"]) + figure["gap"] + (rule["right"] - rule["left"])
                 if widths <= box["width"]:
                     self.assertAlmostEqual(rule["top"], sum_["top"], delta=1, msg="the rule is not on the sum's line")
                     self.assertGreater(rule["left"], sum_["right"], "the rule is not apart from the sum")
@@ -619,6 +622,31 @@ class TheExamples(unittest.TestCase):
             "One big day",
             ["1,800 stars", "4 + 596 = 600, needs 20", "4 and 596, 4 is under a fifth of 600", "Not rising"],
             "steps",
+        )
+
+    def test_a_screen_reader_hears_a_sums_comma_at_once_after_its_figure_and_the_comma_is_not_drawn(self):
+        """The browser tests' own reading of the page put a space before the comma, "600 , needs 20", while the
+        markup's text, which `assert_chosen` reads, held "600, needs 20" (#392). Every sum with a rule is read."""
+        heard = {}
+        for name in EXAMPLES:
+            self.choose(name)
+            rows = self.page.locator(".trace").filter(visible=True).locator("dd:has(.trace-rule)")
+            for row in rows.all():
+                comma = row.locator(".trace-comma")
+                self.assertEqual(comma.evaluate("comma => comma.getBoundingClientRect().width"), 0, row.inner_text())
+                heard.setdefault(name, []).append(row.aria_snapshot().removeprefix("- definition: ").strip('"'))
+        self.assertEqual(
+            heard,
+            {
+                "Breaks out": ["520 ÷ 2 ÷ 21.56 = 12.06, 3 or more", "3k–10k, not held"],
+                "Fast but steady": ["900 ÷ 2 ÷ 284.03 = 1.58, under 3"],
+                "One big day": ["4 + 596 = 600, needs 20", "4 and 596, 4 is under a fifth of 600"],
+                "Just found": [
+                    "1 + 300 ÷ 1,000 = 1.3, its size alone",
+                    "120 ÷ 2 ÷ 1.3 = 46.15, 3 or more",
+                    "200–1k, not held",
+                ],
+            },
         )
 
     def test_just_found_is_held_to_the_pace_for_its_size_alone_and_goes_on_to_the_board(self):
