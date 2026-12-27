@@ -269,9 +269,9 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #605, the root
-  is 236,968 bytes, the heaviest board day 241,510 bytes, the heaviest
+  is 237,000 bytes, the heaviest board day 241,542 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
-  Baseline 183,069, Languages 85,562, Search 267,351, How it works 93,672,
+  Baseline 183,069, Languages 85,562, Search 261,938, How it works 93,879,
   For agents 77,780, the README card builder 77,831, the heaviest month's
   page, October 2026's, 99,628
   (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #605, it came to 67,334 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,666 under the budget, and the real root
-  came to 69,317 bytes.
+  2026, with #605, it came to 67,335 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,665 under the budget, and the real root
+  came to 69,319 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -1391,10 +1391,11 @@ its own, and its sum the card's width under it, so that no sum breaks across
 lines, as many did in a column beside the labels. The rule a sum is held to,
 the words after its comma such as "3 or more", stands at the right end of the
 sum's line in `--text-2`, or of the line under it where the two do not fit,
-and the comma is left for a screen reader alone (#382). Breaks out, the page's
-worked example before the
-diagram, is lit in the markup with its figures, so the page is whole with
-scripts off, and the buttons show only with them on. The star bands under "Is
+and the comma is left for a screen reader alone (#382). It sits inside the
+sum so the reader hears it immediately after the figure (#392). Breaks out,
+the page's worked example before the diagram, is lit in the markup with its
+figures, so the page is whole with scripts off, and the buttons show only
+with them on. The star bands under "Is
 its star band held today?" are the newest board's own, worded as its filter
 words them, and so is the band an example on the board falls in. Every check
 and number from "Was it counted on the board day?" to "Did it gain a fork?",
