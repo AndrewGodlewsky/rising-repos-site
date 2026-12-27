@@ -10,7 +10,9 @@ whose file does not say. What the menu does to them is for a browser to say, so 
 Chrome the machine already has, with the clock at the newest board's publish time, so that no page hides its board.
 """
 
+import gzip
 import itertools
+import random
 import unittest
 from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -18,9 +20,18 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from helpers import BuildTest, Page, read_json, write_json
 from test_age_menu import AGES, BANDS, EARLIER, EARLIER_RANKS, FACTS, MOVE, NEWEST, write_boards, written
 from test_colour import contrast, rgb
-from test_page_weight import typical_rows
+from test_page_weight import (
+    LARGEST_BOARD,
+    SIZE_LIMIT,
+    WIRE_BUDGET,
+    WIRE_ROWS,
+    made_up_rows,
+    page_weight,
+    summarise_at_length,
+    typical_rows,
+)
 
-from sitebuild import board_day_page
+from sitebuild import BOARD, board_day_page
 from sitework.layout import chrome, published, served
 
 OWNERS = {"org": [1, 4, 6], "person": [2, 3, 5, 9, 10]}
@@ -131,6 +142,13 @@ def owned(ranks: dict[str, list[int]], rank: int) -> bool | None:
     return True if rank in ranks["org"] else False if rank in ranks["person"] else None
 
 
+def with_owners(rows: list[dict]) -> list[dict]:
+    """The rows of the size tests with an owner named for each, which theirs do not name: four in ten an
+    organisation's, about as on a published board, in no order, so that the owners pack as real ones do (P4)."""
+    draw = random.Random(637)
+    return [{**row, "owned_by_organisation": draw.random() < 0.4} for row in rows]
+
+
 def write_owned_boards(test: BuildTest) -> None:
     """Write the boards of `tests/test_age_menu.py` with an owner for each row, and one more, older than both, whose
     rows name none."""
@@ -176,6 +194,14 @@ class TheMenu(BuildTest):
             with self.subTest(row.text()[:20]):
                 self.assertLessEqual(set(row.attrs), {"role", "data-o", "data-l"})
 
+    def test_the_root_of_a_long_board_that_names_each_rows_owner_stays_within_its_gzipped_budget(self):
+        """The size tests' own 713 rows name no owner, so their root draws no Owner menu (P4)."""
+        self.write_board({**read_json(self.board_file()), "rows": with_owners(typical_rows(WIRE_ROWS))})
+        self.build_pages()
+        root = (self.out / BOARD).read_bytes()
+        self.assertIn(b"<select id=owner", root)
+        self.assertLess(len(gzip.compress(root, compresslevel=6, mtime=0)), WIRE_BUDGET)
+
 
 class Browsing(BuildTest):
     @classmethod
@@ -186,7 +212,7 @@ class Browsing(BuildTest):
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
         write(shared)
-        shared.build_pages()
+        cls.pages = shared.build_pages()
         cls.built = shared.out
         cls.site = cls.enterClassContext(served(cls.built))
         cls.browser = cls.enterClassContext(chrome())
@@ -456,6 +482,42 @@ class OnALongBoard(Browsing):
                     ranks = [rank for rank in range(1, 71) if (rank % 3 == 0) == wanted]
                     seen = page.evaluate(SEEN)
                     self.assertEqual((seen["shown"], seen["all"]), (ranks, str(len(ranks))))
+
+
+class OnTheLargestBoard(Browsing):
+    @classmethod
+    def setUpClass(cls):
+        """The size tests' board of the most rows, each at its longest, with an owner named for each, on a day that
+        follows a board with rows, so that it tells which are New and its filter holds every control."""
+
+        def write(test: BuildTest) -> None:
+            write_boards(test)
+            rows = with_owners(made_up_rows(LARGEST_BOARD))
+            test.write_board({**read_json(test.board_file(NEWEST)), "rows": rows})
+            summarise_at_length(test.data, rows)
+
+        cls.serve(write)
+
+    def test_each_page_of_the_largest_board_that_names_each_rows_owner_is_within_the_size_limit(self):
+        self.assertIn("<select id=owner", self.pages[BOARD].html)
+        for path, page in self.pages.items():
+            with self.subTest(path):
+                self.assertLessEqual(page_weight(self.built, path, page), SIZE_LIMIT)
+
+    def test_the_filter_is_one_line_at_900_and_1024_px_and_at_768_px_only_list_and_cards_leave_the_first(self):
+        """As it lay before the Owner menu came: at 768 px the Order menu ends the first line (#634)."""
+        for width, first in ((768, 4), (900, 5), (1024, 5)):
+            for query in ("", "?owner=org", "?owner=person&show=new"):
+                with self.subTest(query, width=width):
+                    page = self.open(query=query, width=width)
+                    self.assertTrue(page.locator("#owner").is_visible())
+                    self.assertTrue(page.locator("#count-new").is_visible())
+                    laid = page.evaluate(LAID)
+                    middles = laid["middles"]
+                    self.assertEqual(
+                        [middle == middles[0] for middle in middles], [True] * first + [False] * (5 - first)
+                    )
+                    self.assertEqual((laid["group"], laid["short"], laid["over"]), (38, 0, 0), laid)
 
 
 if __name__ == "__main__":

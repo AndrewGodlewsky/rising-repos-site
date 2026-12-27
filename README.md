@@ -736,12 +736,14 @@ to the repositories an organisation owns, or to those a person does, by the
 file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
 A row whose file does not say is shown under Any owner alone, and a board on
 which no row says, as every board before 18 December 2026, offers no menu.
-From 768 px up the closed menu shows its words, and is 118 px wide whichever
-is chosen, so that the filter keeps one line from 1,024 px up. A phone has no
-room for the words beside All, New, List and Cards, so there the menu is 40
-px wide, a small person and a chevron, and below 390 px those four buttons
-take 8 px at each side in place of 10, so that they still share one line at
-360 px. In all else it is built as the Age menu is: the build writes each
+From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
+is chosen, and the filter keeps to one line. Below that the filter has no room
+for them, so the menu is 36 px wide, a small person and a chevron, and All,
+New, List and Cards take 8 px at each side in place of 10. So those four
+still share a phone's line at 360 px. From 768 px to 1,023 px the controls
+also lie 6 px apart in place of 16, so that the filter lies as it did before
+the menu: on one line from about 870 px, and below that with List and Cards
+alone on a second. In all else it is built as the Age menu is: the build writes each
 row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an organisation: 129 of 353.", with a button,
