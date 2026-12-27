@@ -1777,9 +1777,10 @@ search (#725). It comes before anything beside it: words, filters and topics
 there only wait in the form for the next search. Only a whole number above
 zero counts. With any other value the page reads the rest of the address as
 if `related` were not there. The page opens at its top, as a shared search
-does, and leaves the keyboard alone. The view holds a screen's height, and
-what it says of itself stands over the name, so the answer moves nothing
-already drawn. A number that the
+does, and leaves the keyboard alone. The view holds a screen's height until
+the answer is in, and what it says of itself stands over the name, so the
+answer moves nothing already drawn. A short answer then gives back the height
+below this screen, where the foot comes up unseen. A number that the
 archive does not have and a service that gives no answer are each told in
 words, one pointing to the search box and the other to a reload.
 

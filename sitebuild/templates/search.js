@@ -628,6 +628,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return saved.place;
   }
 
+  {# The view holds a screen's height until its answer is in, so that nothing moves the foot in sight. A short answer
+     then needs only what is left of this screen, and the foot comes up to its edge unseen (P11, #725). #}
+  function settle() {
+    var left = innerHeight - related.getBoundingClientRect().top;
+    related.style.minHeight = "min(100vh, " + left + "px)";
+  }
+
   {# The keyboard goes to the heading after a press on Related, and not when an address has just been opened,
      where the reader has pressed nothing (#725). #}
   function showRelated(place, opened) {
@@ -637,6 +644,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clear(neighbours);
     clear(source);
     explanation.textContent = "Looking for shared topics…";
+    related.style.minHeight = "";
     drawTrail();
     place = departure(place);
     {# Hold just the preceding list of neighbours with its opened histories, however long the trail grows (#602). #}
@@ -670,12 +678,13 @@ document.addEventListener("DOMContentLoaded", function () {
         return item.profile.github_id !== relatedId;
       }).slice(0, 10);
       if (!data.topics.length) explanation.textContent = "This repository has no assigned topics.";
-      else if (!items.length) explanation.textContent = "No other repository shares these topics.";
+      else if (!items.length) explanation.textContent = "No other repository shares a topic with this one.";
       else {
         neighbours.appendChild(resultList(items));
         explanation.textContent = "Up to ten repositories, most shared topics first. Ties go by newest board day, then board rank.";
       }
       restore(place);
+      settle();
     }).catch(function (error) {
       if (request !== token) return;
       explanation.textContent = error.status === 404
@@ -683,6 +692,7 @@ document.addEventListener("DOMContentLoaded", function () {
         : error.status === 429 ? TOO_MANY + "reload the page."
         : "Related repositories are unavailable right now. Reload the page to try again.";
       restore(place);
+      settle();
     });
   }
 

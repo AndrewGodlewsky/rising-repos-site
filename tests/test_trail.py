@@ -1709,6 +1709,37 @@ class RelatedRepositories(TrailPage):
                 page.evaluate(drawn)
                 self.assertEqual(page.evaluate("moved"), [])
 
+    def test_a_short_answer_to_related_brings_the_foot_up_to_the_end_of_the_screen_and_moves_nothing_on_it(self):
+        watch = """window.moved = []; new PerformanceObserver(list => moved.push(...list.getEntries()
+            .flatMap(entry => entry.sources).map(({node}) => node?.id || node?.className || String(node?.nodeName))))
+            .observe({type: "layout-shift", buffered: true})"""
+        drawn = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))"
+        # On a phone an opened address has Related below the first screen, and the foot comes right after it.
+        for width, height, pressed in ((390, 844, False), (390, 844, True), (1440, 900, False), (1440, 900, True)):
+            with self.subTest(width=width, pressed=pressed):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.add_init_script(watch)
+                held = []
+                page.route("**/api/related/42", lambda route, *, held=held: held.append(route))
+                found = {"results": [{"repository": "new/name", "github_id": 42}], "total": 1, "page_size": 20}
+                page.route("**/api/discover*", lambda route, *, found=found: route.fulfill(json=found))
+                with page.expect_request("**/api/related/42"):
+                    page.goto(f"{self.site}/search/{'?q=tables' if pressed else '?related=42'}")
+                    if pressed:
+                        page.get_by_role("button", name="Related", exact=True).press("Enter")
+                page.evaluate(drawn)
+                page.evaluate("moved.length = 0")
+                held[0].fulfill(json={"github_id": 42, "repository": "new/name", "topics": [TABLE], "results": []})
+                topics = page.get_by_role("group", name="Topics")
+                expect(topics).to_be_visible()
+                page.evaluate(drawn)
+                self.assertEqual(page.evaluate("moved"), [])
+                foot, last = page.locator(".foot").bounding_box()["y"], topics.bounding_box()
+                self.assertGreaterEqual(foot, height)
+                self.assertLess(foot, max(height, last["y"] + last["height"]) + 90)
+
     def test_a_shared_related_address_shows_the_filters_that_a_topic_there_would_keep(self):
         page = self.open(width=390, address="?related=42")
         expect(self.panel).to_contain_text("new/name")
@@ -1718,6 +1749,24 @@ class RelatedRepositories(TrailPage):
         page = self.open(width=390, address="?related=42")
         expect(self.panel.get_by_role("listitem")).to_have_count(2)
         self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [0, "BODY"])
+
+    def test_the_place_that_back_to_related_returned_to_is_kept_through_a_refresh_and_a_second_one(self):
+        page = self.open()
+        near = [{"repository": f"example/n{i}", "github_id": 72 + i} for i in range(10)]
+        self.answer["results"] = [{"shared_topics": [TABLE], "profile": profile} for profile in near]
+        self.button.press("Enter")
+        last = self.panel.get_by_role("button", name="Related", exact=True).nth(9)
+        last.focus()
+        page.evaluate("scrollTo(0, 700)")
+        last.press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        page.go_back()
+        for refresh in range(3):
+            with self.subTest(refresh=refresh):
+                if refresh:
+                    page.reload()
+                expect(last).to_be_focused()
+                self.assertEqual(page.evaluate("scrollY"), 700)
 
     def test_after_back_to_related_and_a_refresh_forward_names_the_step_it_leads_to(self):
         page = self.open()
