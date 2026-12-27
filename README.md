@@ -269,8 +269,8 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #736, the root
+  Measured by `sitework weigh` on 27 December 2026, without
+  `--noindex`, on `site-data/`, with #718, the root
   is 239,839 bytes, the heaviest board day 244,353 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
@@ -322,8 +322,8 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #736, it came to 67,628 bytes with the zlib-ng that
+  zlib that packed them, so a change measures it there (#120). On 27 December
+  2026, with #718, it came to 67,628 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,372 under the budget, and the real root
   came to 69,995 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -488,6 +488,9 @@ changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
+The words that say what was copied have their room before they come, so that
+they move nothing. From 768 px up they stand on the pressed button's own
+line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
 
 "Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
@@ -977,11 +980,13 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser
-  available. Its link to the full chooser keeps Show rank's setting (#500).
-  Both places use the latest name for the GitHub ID. A phone places the preview
-  just after the summary. The pictures load only for opened rows, one design
-  at a time, using the same image policy as the chooser.
+  refuses it. "Markdown copied." comes on a line under the button that is kept
+  for it, so that it moves nothing (#718). A failed preview offers a retry and
+  keeps the full chooser available. Its link to the full chooser keeps Show
+  rank's setting (#500). Both places use the latest name for the GitHub ID. A
+  phone places the preview just after the summary. The pictures load only for
+  opened rows, one design at a time, using the same image policy as the
+  chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
