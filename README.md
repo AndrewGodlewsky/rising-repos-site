@@ -270,20 +270,21 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #725, the root
-  is 239,839 bytes, the heaviest board day 244,353 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #718, the root
+  is 239,972 bytes, the heaviest board day 244,486 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 156,015, Search 271,153, How it works 94,011,
-  For agents 79,173, the README card builder 79,438, the heaviest month's
+  Baseline 226,618, Languages 156,015, Search 268,147, How it works 94,011,
+  For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
+  and the largest `history.json`, the board of 26 December 2026's, 1,383,160
+  since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,401 bytes, 53,599
+  350. The heaviest page is the continuation page, at 496,389 bytes, 53,611
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -322,9 +323,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #725, it came to 67,628 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,372 under the budget, and the real root
-  came to 69,995 bytes.
+  2026, with #718, it came to 67,673 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,327 under the budget, and the real root
+  came to 70,038 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -478,12 +479,18 @@ value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
-cards away until the next press. The page shows the replies as images at data
+cards away until the next press. After Back, a page that the browser kept
+whole stands as the reader left it. One that it loads afresh opens with the
+rank its address has and on Light theme, as its cards are drawn, and with the
+design last chosen (#736). The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
+The words that say what was copied have their room before they come, so that
+they move nothing. From 768 px up they stand on the pressed button's own
+line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
 
 "Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
@@ -600,8 +607,11 @@ each says something different about the rows:
   adds up no total, since a repository missed on two days is in both counts,
   and it says nothing of the others those snapshots missed, since formula 3
   ranks a repository that lacks one of the three days before the board day.
-  A missing day keeps a note of its own, which starts "No repository could be
-  ranked."
+  For the same reason a note for a single day says that the ranking needs
+  "their stars" on it, and not each repository's (#735). A missing day keeps a
+  note of its own. On a board that lists no row it starts "No repository could
+  be ranked." On a board with rows it starts with the count, as a partial
+  day's does.
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),
@@ -970,11 +980,13 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser
-  available. Its link to the full chooser keeps Show rank's setting (#500).
-  Both places use the latest name for the GitHub ID. A phone places the preview
-  just after the summary. The pictures load only for opened rows, one design
-  at a time, using the same image policy as the chooser.
+  refuses it. "Markdown copied." comes on a line under the button that is kept
+  for it, so that it moves nothing (#718). A failed preview offers a retry and
+  keeps the full chooser available. Its link to the full chooser keeps Show
+  rank's setting (#500). Both places use the latest name for the GitHub ID. A
+  phone places the preview just after the summary. The pictures load only for
+  opened rows, one design at a time, using the same image policy as the
+  chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
@@ -992,12 +1004,14 @@ and under the rest on a phone:
   which had no stars that day, it gives the repository's stars instead, as
   "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
-  supplies it, the licence, whether an organisation or one person owns the
-  repository and how many people committed to its default branch where the
-  board supplies them, with "Not counted" for a count GitHub did not give
-  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
-  any earlier name. The count is short, as "14 people", so that it fits its half
-  of a line, and a note under the topic's facts says what it covers
+  supplies it, the licence, the stage a model read in its README where the
+  summary gives one, marked "(read by AI)" since it can be wrong, whether an
+  organisation or one person owns the repository and how many people
+  committed to its default branch where the board supplies them, with "Not
+  counted" for a count GitHub did not give
+  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
+  and any earlier name. The count is short, as "14 people", so that it fits
+  its half of a line, and a note under the topic's facts says what it covers
   (AndrewGodlewsky/RisingRepos#432).
 
 The topics share the 15 px headings and small icons of the left column.
@@ -1445,10 +1459,17 @@ the table gives every repository in words, so the chart holds nothing a
 screen reader cannot reach. Below 768 px a name's owner and its slash stand on
 a line of their own in the table, in `--text-3` at 13 px, and the name starts
 below, so that a name breaks at its slash and not inside a word (#147): only
-a single word wider than the column is broken to fit. The line break is
-generated content with empty alternative text, so the link and what a screen
-reader hears still read `owner/name` as one run. From 768 px the owner is in
-the name's own ink and type again, on the name's line. `pace_chart` in
+a single word that, with its mark, is wider than the column is broken to fit.
+The line break is generated content with empty alternative text, so the link
+and what a screen reader hears still read `owner/name` as one run. From 768 px
+the owner is in the name's own ink and type again, on the name's line. A name
+opens GitHub in a new tab, titled "Opens on GitHub", with the mark after it,
+as a month's names do. A rank reads "#1", as a month's best rank does, and
+opens its repository's row on the board day the page shows, by `?open=`
+(#598). The chart's readout gives it with the sign too, as it copies the
+table, and the chart's marks without. Below 360 px the columns stand 6 px
+apart, not 8 px, with the figures at 13 px, so that the mark takes no room
+from the name. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
 pace is the divisor the file gives, and the recent pace its recent stars over
 its recent days. The page's words are those of the formula that ranked the
@@ -1871,22 +1892,22 @@ the type holds no arrow that points that way. The stylesheet draws it after
 the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
-its own, and a line may break before one, so on a board and a month's page
+its own, and a line may break before one, so everywhere but on Search
 the mark is drawn after the name's last three letters, which the build wraps
 in a span that does not break: the mark always shares its line with them, and
 a long name still wraps before them. On a board that span is inside the name,
 so the mark sets the link's own type, 15 px and regular, as it did when the
 link drew it (#384). A month's page marks each name it links to GitHub, in a
-new tab, with the same rule (#376), and so does Search each result's name,
-which takes a board's own rules for the owner and the name as well (#383).
-Search still draws the mark after the link itself, so there it can begin a
-line of its own. Baseline's table does not (#104). A browser lets a
-visited link change only its colours, so the visited state is a change of
-colour. To see it in an automated browser, whose
-fresh contexts record no visits, force the state on a link with the DevTools
-protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
-`<summary>` shows a 2 px ring in the accent when the keyboard reaches it, and
-so does Search's status line when the script puts the keyboard on it (#425).
+new tab, with the same rule (#376), and so do Baseline's table (#598) and
+Search each result's name, which takes a board's own rules for the owner and
+the name as well (#383). Search still draws the mark after the link itself, so
+there it can begin a line of its own. A browser lets a visited link change
+only its colours, so the visited state is a change of colour. To see it in an
+automated browser, whose fresh contexts record no visits, force the state on a
+link with the DevTools protocol's `CSS.forcePseudoState` and `visited`. Every
+control, link, and `<summary>` shows a 2 px ring in the accent when the
+keyboard reaches it, and so does Search's status line when the script puts the
+keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
 backgrounds take system colours, each row's line of its stars and its dot take
@@ -1971,9 +1992,8 @@ root.
   loss, the neutrals for the rest. A new text colour comes with a background
   that gives it 4.5:1, in both themes, and a line in `tests/test_colour.py`.
 - An underline means a link, and a visited repository dims. A repository's
-  name on a board, a month's page, or Search, which leaves the site, carries
-  the turned arrow after it. Baseline's table links each name to GitHub without
-  it, in the same tab.
+  name on a board, a month's page, Baseline, or Search, which leaves the site,
+  carries the turned arrow after it.
 - Tabular figures for any number in a column.
 - A drawing comes with its figures in words, for a screen reader.
 - A page that reads at a phone's width (390 px) and a desktop's (1440 px), in
@@ -2137,8 +2157,11 @@ against the schema shipped with it before it writes a page:
   `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
   `audience`. `contract/summaries.schema.json` describes each, and holds all
   but the product names of `integrates_with` and `built_on` to a closed list
-  of words. They are generated from the owner's README and not trusted. Only
-  the discovery catalogue reads them, as it does `kind`.
+  of words. They are generated from the owner's README and not trusted. The
+  discovery catalogue gives them all. An opened row gives `maturity` too, as
+  the stage in its README, in the words of `STAGES` in
+  `sitebuild/formatting.py`. It is in `history.json`, so no page carries it. A
+  value that has no words there yet is left out, and the build goes on.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as

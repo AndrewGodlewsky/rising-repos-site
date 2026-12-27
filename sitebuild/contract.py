@@ -84,9 +84,9 @@ PLUGS_INTO = (
 gives them as columns of the same names in this order, which the query service holds it to."""
 
 DESCRIBED = ("kind", "platforms", "alternatives_to", "search_phrases", *PLUGS_INTO)
-"""The fields of a summary that only the discovery catalogue gives, for the query service (#612, #613, #614, #647,
-#659). They are kept apart from what the pages keep of a summary, so that the pages, `history.json`, and the summary
-buckets stay as they were."""
+"""The fields of a summary that the discovery catalogue gives, for the query service (#612, #613, #614, #647, #659).
+They are kept apart from what the pages keep of a summary, so that the pages and the summary buckets carry none of them.
+An opened row's facts, in `history.json`, give `maturity` and no other (#659)."""
 
 
 def summaries(data: Path) -> dict[int, dict]:
@@ -159,8 +159,8 @@ def _summary(path: Path, item: dict, group_paths: dict[str, str]) -> dict[str, o
     """What the pages keep of one summary in the file at `path`, a board's or an established repository's, with its
     canonical group ids resolved to their paths.
 
-    The `DESCRIBED` fields are left out, and `_describe` keeps them for the catalogue alone, so that the pages,
-    `history.json`, and the summary buckets stay as they were (#612, #613, #614, #659).
+    The `DESCRIBED` fields are left out, and `_describe` keeps them apart, so that the pages and the summary buckets
+    carry none of them (#612, #613, #614, #659).
     """
     github_id = item["github_id"]
     _real_time(path, item["summarised_at"])

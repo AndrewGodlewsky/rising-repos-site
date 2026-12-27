@@ -88,12 +88,12 @@ gives each token's job and its contrast.
   surface; `--line` and `--line-strong` for a rule or an edge.
 - A link keeps the colour of the text round it, so that a colour always means
   one of the things above.
-- A repository's name on a board, a month's page, or Search, which leaves the
-  site for GitHub, carries a mark after its text: the type's upwards arrow,
-  turned 45 degrees to point up and right, in the link's own colour, drawn by
-  the stylesheet with empty text for a screen reader, so that it is no part of
-  the link's name. Those are the site's only links that do so: Baseline's table
-  links each name to GitHub without it, in the same tab (#104, #376, #383).
+- A repository's name on a board, a month's page, Baseline, or Search, which
+  leaves the site for GitHub, carries a mark after its text: the type's
+  upwards arrow, turned 45 degrees to point up and right, in the link's own
+  colour, drawn by the stylesheet with empty text for a screen reader, so that
+  it is no part of the link's name. Those are the site's only links that do so
+  (#376, #383, #598).
 - Whatever a colour says is said in words or in a sign as well: a loss has
   its minus, and New is a word.
 
@@ -114,7 +114,7 @@ sentence of a note, and everything else is 400.
 | 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), and a day's date in the corner of its box of the activity calendar, at 400, beside its count (#495), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
 | 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, a stage of How it works' diagram, and a language's share under its count on Languages, on a 14 px line, and its place beside its name, in Rising Mono |
-| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |
+| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone, its figures below 360 px |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |
 | 16 px | A repository's name, 17 px from 768 px up, and a check or a step of How it works' diagram |
