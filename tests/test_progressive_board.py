@@ -172,16 +172,22 @@ class ProgressiveBoardLoading(BuildTest):
             self.assertFalse(page.locator("#more-rows-note").is_visible())
 
             # 2. Quick pointer sweep across inline rows does not fire summary bucket fetches (hover dwell debounce).
+            #    The page's clock stands still but for the 50 ms given to each row, under the dwell of 75 ms, and for
+            #    more than the dwell once the pointer has left: on a loaded machine one move took longer than the dwell.
             boxes = page.evaluate(
                 "() => [...document.querySelectorAll('table.chart > tbody > tr')].slice(0, 5)"
                 ".map(tr => { const r = tr.getBoundingClientRect();"
                 " return [r.left + r.width / 2, r.top + r.height / 2]; })"
             )
+            page.clock.pause_at(published(self.out))
             for x, y in boxes:
                 page.mouse.move(x, y)
+                page.clock.run_for(50)
             page.mouse.move(0, 0)
+            page.clock.run_for(120)
             page.wait_for_timeout(120)
             self.assertFalse(any("/summaries/" in u for u in fetched))
+            page.clock.resume()
 
             # 3. Pressing Ctrl+F seamlessly loads the remaining rows into the DOM with safe text escaping.
             page.keyboard.press("Control+f")
