@@ -285,6 +285,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .fa .best-rank::before { content: "#"; }
 .fa dl:has(.standing) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 8px; }
 .fa .standing dd { font: 500 17px/1.2 var(--sans); letter-spacing: -0.025em; }
+.fa .standing span { display: block; margin-top: 2px; color: var(--text-3); font-size: 12px; font-weight: 400; letter-spacing: 0; }
 .fa .standing + .standing { border-left: 1px solid var(--line); padding-left: 12px; }
 .fa .date, .fa .wide { grid-column: 1 / -1; }
 .fa .date { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; }

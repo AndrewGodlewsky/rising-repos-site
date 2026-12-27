@@ -268,14 +268,14 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #637, the root
-  is 239,296 bytes, the heaviest board day 243,810 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #576, the root
+  is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 85,765, Search 262,526, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
-  (#320), and the not-found page 69,496. The root's script is 62,352 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
+  (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #637, it came to 67,498 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,502 under the budget, and the real root
-  came to 69,843 bytes.
+  2026, with #576, it came to 67,359 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,641 under the budget, and the real root
+  came to 69,333 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -934,8 +934,12 @@ and under the rest on a phone:
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
 - **Board history** pairs the best rank with the number of appearances in
-  the window. The move since the board day before and the first board that
-  listed the repository follow underneath.
+  the window. The best rank is the best on any board, and under it stands
+  the first board day that gave it, as "on 20 Aug 2026", at 12 px in
+  `--text-3`. They are the rank and the day the README card gives, so an
+  earlier board day's page also shows a best reached on a later board, and
+  the day says when it came (#576). The move since the board day before and
+  the first board that listed the repository follow underneath.
 - **Growth** gives the multiple, the pace for size and forks gained under
   formula 3, the star band and the gains over 7 and 30 days where the board
   supplies them. A gain the board gives no count for reads "Not known". For
@@ -1091,11 +1095,15 @@ its biggest counted day, since one of those days could have been bigger.
 
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
-board up to this one, and that every board day is in History, with a link to
-it (#221): "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best
-rank on any board: 1. Every board day is in History." They are counted by the
-repository's GitHub id from the same walk of the older boards as the agent
-copy's earlier boards, so the two agree. Each part says what it is in a
+board, the number its Best board rank gives, and that every board day is in
+History, with a link to it (#221): "And 8 boards before 19 Nov, the first on
+17 Aug 2026. Its best rank on any board: 2, on 20 Aug 2026. Every board day is
+in History." The day of the best rank is left out where it is one of the board
+days the table covers. The boards are counted by the repository's GitHub id
+from the same walk of the older boards as the agent copy's earlier boards, so
+the count and the first day agree with it. The best rank is over every board,
+later ones too, and the agent copy's over the boards before its own, so those
+two can differ (#576). Each part says what it is in a
 caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
 script places them and writes no figure of its own but a candle's gain and the

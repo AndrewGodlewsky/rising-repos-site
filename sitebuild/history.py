@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from datetime import date, timedelta
+from functools import cached_property
 from types import ModuleType
 from typing import NamedTuple
 
@@ -198,6 +199,20 @@ class History:
                 self.latest_name[row["github_id"]] = row["full_name"]
         self._rows: dict[int, dict] = {}
 
+    @cached_property
+    def best(self) -> dict[int, tuple[int, str]]:
+        """Each repository's best rank on any board, by its GitHub id, and the first board day that gave it: what its
+        README card shows, which the query service draws from the same boards, so that an opened row gives the two on
+        every board day's page (#576). Worked out once, when a row first asks, since the calendar and the marks need
+        no rank."""
+        best: dict[int, tuple[int, str]] = {}
+        for board in reversed(self.boards):  # oldest first, so a rank had twice keeps its first day
+            for row in board["rows"]:
+                github_id, rank = row["github_id"], row["rank"]
+                if github_id not in best or rank < best[github_id][0]:
+                    best[github_id] = (rank, board["board_day"])
+        return best
+
     def was(self, number: int, row: dict) -> str | None:
         """The name that `row`, on the board at `number`, had on the latest earlier board that listed it under another,
         at any distance, when it has been renamed or moved since: what its opened row says it was listed as before."""
@@ -319,6 +334,7 @@ def facts(
     on: list[list],
     days: list[str],
     first: str,
+    best: tuple[int, str],
     was: str | None,
     about: bool,
     bands: list[Band],
@@ -326,13 +342,16 @@ def facts(
     readme_language: str | None = None,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
-    stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. `on` is the
-    row's entries in its history and `days` the board days they are placed in; `first` is the first board that listed
-    it and `was` its earlier name, as `History` finds them; `about` says whether the board gives a licence, creation, or
-    last push for any row, `bands` are the board's star bands, and `formula` is the module of the formula that ranked
-    the board, whose own facts follow the row's multiple (#428). `readme_language` is the language its README is written
-    in, where its summary gives it, which follows its language (#487). The row's owner and contributors follow its star
-    band, from a file that carries them (AndrewGodlewsky/RisingRepos#426)."""
+    stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. The best
+    board rank gives a fourth, the words of its day, which stand under it (#576). `on` is the row's entries in its
+    history and `days` the board days they are placed in; `first` is the first board that listed it, `best` its best
+    rank on any board and the first board day that gave it, and `was` its earlier name, as `History` finds them. The
+    best may be on a board after the one shown, as its README card's is, and the day says so. `about` says whether the
+    board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and `formula` is
+    the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
+    `readme_language` is the language its README is written in, where its summary gives it, which follows its language
+    (#487). The row's owner and contributors follow its star band, from a file that carries them
+    (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
         grew = formula.growth(row)
@@ -365,7 +384,7 @@ def facts(
     if was:
         told.append(["Listed before as", was])
     told.append([f"On the last {len(days)} boards", f"{len(on)} of {len(days)}"])
-    told.append(["Best board rank", str(min(entry[1] for entry in on))])
+    told.append(["Best board rank", str(best[0]), "", f"on {day_name(best[1])}"])
     return told
 
 
@@ -547,17 +566,20 @@ def biggest_day(row: dict, day: str) -> list | None:
     return [at, label, sentence]
 
 
-def before_words(older: list[tuple[str, int]], start: str, best: int) -> str:
+def before_words(older: list[tuple[str, int]], days: list[str], best: tuple[int, str]) -> str:
     """The line under an opened row's table of the boards it was on, for a repository that was also on `older`, the
-    boards before the window's first board day `start`, newest first, as `History.listed_before` gives them: how many,
-    the first, worded as the row's "First on a board" fact words it, and `best`, its best rank on any board up to the
-    one shown (#221)."""
-    first = day_name(older[-1][0])
+    boards before the first of the window's board `days`, newest first, as `History.listed_before` gives them: how
+    many, the first, worded as the row's "First on a board" fact words it, and `best`, its best rank on any board and
+    the first board day that gave it, as the row's "Best board rank" fact gives them (#221, #576). The line gives that
+    day only where the table over it, which covers `days`, does not: a best on an older board, or on one after the
+    board shown, which a reader could not tell apart without it."""
+    start, first = days[0], day_name(older[-1][0])
     if len(older) == 1:
         said = f"And 1 board before {short_date(start)}, on {first}."
     else:
         said = f"And {len(older)} boards before {short_date(start)}, the first on {first}."
-    return f"{said} Its best rank on any board: {best}."
+    rank, day = best
+    return f"{said} Its best rank on any board: {rank}{'' if day in days else f', on {day_name(day)}'}."
 
 
 def move_words(mark: dict, rank: int, before: dict | None, day: str, ranked: bool) -> list | None:
@@ -608,14 +630,15 @@ def history_file(
     its reason and the words of its drawing of its own pace, and the file named the formula that drew it; the redesign
     of the opened row took those out. A row whose
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
-    many, the first, and its best rank on any board, from `before_words`, since the table lists those board days
-    alone (#221). From a file that carries them (RisingRepos#193
-    to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
-    (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
-    A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
-    A row whose repository an earlier board listed under another name gives `named`, each such board day with that
-    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).
+    many, the first, and its best rank on any board, with its day where the table does not list it, from
+    `before_words`, since the table lists those board days alone (#221, #576). From a file that carries them
+    (RisingRepos#193 to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null
+    where there is none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from
+    `biggest_day` (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle
+    reads it (#487). A row's facts open with its move since the board day before, from `move_words`, where that
+    can be told (#309). A row whose repository an earlier board listed under another name gives `named`, each such
+    board day with that name, in the window or before it, so that the row's links to those board days open it there by
+    `?open=` (#462).
     From a file that carries it (AndrewGodlewsky/RisingRepos#405), `act` is the row's activity over the 30 days before
     the board day, its arrays in `ACTIVITY`'s order, or null where it was not read, and `act_said` each day in words,
     from `activity_said`, where it has a count; the file gives the activity calendar's words once, as `activity`, from
@@ -653,15 +676,23 @@ def history_file(
         first = boards[history.first[row["github_id"]]]["board_day"]
         summary = (summaries or {}).get(row["github_id"], {})
         told = facts(
-            row, on, days, first, history.was(number, row), about, bands, formula, summary.get("readme_language")
+            row,
+            on,
+            days,
+            first,
+            history.best[row["github_id"]],
+            history.was(number, row),
+            about,
+            bands,
+            formula,
+            summary.get("readme_language"),
         )
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)
         entry = {"on": on, "facts": [move, *told] if move else told}
         older = history.listed_before(span[0], row["github_id"])
         if older:
-            best = min([rank for _, rank in older] + [seen[1] for seen in on])
-            entry["before"] = before_words(older, days[0], best)
+            entry["before"] = before_words(older, days, history.best[row["github_id"]])
         # A card on an older board still asks for the latest name of that GitHub ID (#536).
         latest = history.latest_name[row["github_id"]]
         if latest != row["full_name"]:
