@@ -33,7 +33,7 @@
     rank.addEventListener("change", showCard);
     var copy = bar.appendChild(make("button", "", "Copy Markdown"));
     copy.type = "button";
-    var status = box.appendChild(role(make("span", "readme-status"), "status"));
+    var status = bar.appendChild(role(make("span", "readme-status"), "status"));
     var manual = box.appendChild(make("textarea"));
     manual.readOnly = true;
     manual.setAttribute("aria-label", "README Markdown");
