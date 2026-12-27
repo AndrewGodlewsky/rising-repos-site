@@ -272,7 +272,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with #605, the root
   is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
+  Baseline 226,445, Languages 156,015, Search 268,147, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
   (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
@@ -1381,14 +1381,14 @@ the table gives every repository in words, so the chart holds nothing a
 screen reader cannot reach. Below 768 px a name's owner and its slash stand on
 a line of their own in the table, in `--text-3` at 13 px, and the name starts
 below, so that a name breaks at its slash and not inside a word (#147): only
-a single word wider than the column is broken to fit. The line break is
-generated content with empty alternative text, so the link and what a screen
-reader hears still read `owner/name` as one run. From 768 px the owner is in
-the name's own ink and type again, on the name's line. A name opens GitHub in
-a new tab, titled "Opens on GitHub", with the mark after it, as a month's
-names do. A rank reads "#1", as a month's best rank does, and opens its
-repository's row on the board day the page shows, by `?open=` (#598). The
-chart's marks give the rank without the sign. `pace_chart` in
+a single word that, with its mark, is wider than the column is broken to fit.
+The line break is generated content with empty alternative text, so the link
+and what a screen reader hears still read `owner/name` as one run. From 768 px
+the owner is in the name's own ink and type again, on the name's line. A name
+opens GitHub in a new tab, titled "Opens on GitHub", with the mark after it,
+as a month's names do. A rank reads "#1", as a month's best rank does, and
+opens its repository's row on the board day the page shows, by `?open=`
+(#598). The chart's marks give the rank without the sign. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
 pace is the divisor the file gives, and the recent pace its recent stars over
 its recent days. The page's words are those of the formula that ranked the
@@ -1793,15 +1793,15 @@ a long name still wraps before them. On a board that span is inside the name,
 so the mark sets the link's own type, 15 px and regular, as it did when the
 link drew it (#384). A month's page marks each name it links to GitHub, in a
 new tab, with the same rule (#376), and so do Baseline's table (#598) and
-Search each result's name, which takes a board's own rules for the owner and the name as well (#383).
-Search still draws the mark after the link itself, so there it can begin a
-line of its own. A browser lets a
-visited link change only its colours, so the visited state is a change of
-colour. To see it in an automated browser, whose
-fresh contexts record no visits, force the state on a link with the DevTools
-protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
-`<summary>` shows a 2 px ring in the accent when the keyboard reaches it, and
-so does Search's status line when the script puts the keyboard on it (#425).
+Search each result's name, which takes a board's own rules for the owner and
+the name as well (#383). Search still draws the mark after the link itself, so
+there it can begin a line of its own. A browser lets a visited link change
+only its colours, so the visited state is a change of colour. To see it in an
+automated browser, whose fresh contexts record no visits, force the state on a
+link with the DevTools protocol's `CSS.forcePseudoState` and `visited`. Every
+control, link, and `<summary>` shows a 2 px ring in the accent when the
+keyboard reaches it, and so does Search's status line when the script puts the
+keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
 backgrounds take system colours, each row's line of its stars and its dot take
