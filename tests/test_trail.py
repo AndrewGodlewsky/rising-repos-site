@@ -895,9 +895,11 @@ class SearchOnAPhone(TrailPage):
     def test_the_first_frame_has_both_parts_where_the_finished_page_has_them(self):
         # The page's script waits for the end of the document. Without that event the page stays as first drawn.
         unfinished = "addEventListener('DOMContentLoaded', event => event.stopImmediatePropagation(), true)"
-        first, finished = self.open(script=unfinished), self.open()
-        self.assertEqual(first.locator("#archive-topics button").count(), 0)
-        self.assertEqual(first.evaluate(self.PLACES), finished.evaluate(self.PLACES))
+        # A language alone runs no search, so its address opens as a blank visit does.
+        for query in ("?lang=Rust", ""):
+            first, finished = self.open(query, script=unfinished), self.open(query)
+            self.assertEqual(first.locator("#archive-topics button").count(), 0)
+            self.assertEqual(first.evaluate(self.PLACES), finished.evaluate(self.PLACES))
         finished.get_by_role("button", name="Map", exact=True).click()
         mapped = finished.evaluate(self.PLACES)
         finished.add_init_script(unfinished)

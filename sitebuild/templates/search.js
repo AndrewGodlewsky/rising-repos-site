@@ -6,8 +6,10 @@
    rank to the first board day at that rank (#599). Each search and each press of Previous or Next is a step of the
    browser's history, which Back and Forward return to, with the form and the results set to match the address
    (#425). #}
-{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
-document.documentElement.toggleAttribute("data-search", !!location.search);
+{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). A language
+   or a board window alone shows none of them, and leaves a phone's map first (#723). #}
+document.documentElement.toggleAttribute("data-search",
+  /[?&](q|topic|band|license|age|best|appearances)=[^&]/.test(location.search));
 {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
 document.documentElement.toggleAttribute("data-waiting", /[?&](q|topic)=[^&]/.test(location.search));
 document.documentElement.toggleAttribute("data-list",
