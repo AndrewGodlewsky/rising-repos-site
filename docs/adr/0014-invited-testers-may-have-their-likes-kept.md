@@ -8,10 +8,17 @@ leave or the pilot ends. Every other visit stays as it was.
 
 ## Status
 
-Accepted on 27 December 2026, by the owner, who took the rules recommended in
-the draft on #660. **Not yet in force**: nothing of it is built, and nobody is
-invited. Until sign-in ships (#661), B8 of [STANDARDS.md](../../STANDARDS.md)
-holds as it stands, and it changes in the pull request that brings sign-in.
+Accepted on 27 December 2026, in a working session, by the owner, who took the
+rules recommended in the draft on #660. **Not yet in force**: nothing of it is
+built, and nobody is invited. Until sign-in ships (#661), B8 of
+[STANDARDS.md](../../STANDARDS.md) holds as it stands, and it changes in the
+pull request that brings sign-in.
+
+An agent changed the draft on the same day, after reading Cloudflare's pages
+again: the notice's words, and in rules 5, 6, and 8 the order of a removal,
+what an extension keeps, and how a board meets a request that fails. The
+notice's wording and those three changes need the owner's approval before
+anyone is invited.
 
 For a signed-in tester alone, it narrows
 [0004](0004-a-page-holds-everything-it-needs.md) on what the browser stores
@@ -39,14 +46,16 @@ requests made as a page loads.
    boards or the query service, and neither of those can read a like.
 5. **Leaving, and being removed.** "Leave the pilot" on My likes deletes the
    tester's likes, label, and IDs from the database at once. The owner then
-   takes the address off the list and deletes the Access user, by hand. When
-   the owner removes a tester, the same things are deleted, and the tester's
-   sessions are revoked. A tester who is invited again starts with no likes.
+   takes the address off the list and deletes the Access user, by hand. Until
+   the address is off the list, that person can still sign in, and would begin
+   again as a new tester. When the owner removes a tester, the address comes
+   off the list first, then the tester's sessions are revoked, and then the
+   same things are deleted. A tester who is invited again starts with no likes.
 6. **The end, and backups.** Only current likes are kept, with no history of
-   what was unticked. Eight weeks after the first invitation everything is
-   deleted: the rows first, then the database, then the Access application and
-   its users. Only a tester who agrees to an extension is carried past that
-   date. The database is never exported, and never restored to an earlier
+   what was unticked. Eight weeks after the first invitation, each tester who
+   has not agreed to an extension is removed, as in rule 5. When no tester is
+   left, the database is deleted, and then the Access application and its
+   users. The database is never exported, and never restored to an earlier
    time, since a restore would undo a tester's deletion. If it is lost, the
    pilot starts again empty.
 7. **What the browser keeps.** A sign-in lasts 7 days. The sign-in cookie is
@@ -59,8 +68,10 @@ requests made as a page loads.
    from the page.
 8. **When a board asks for likes.** Only where the mark is: one request once
    the page has loaded, and then one for each tick. A visit without the mark
-   sends `/pilot/` nothing. The mark gives no access. When the service
-   refuses, the mark is removed, and the board is the public one.
+   sends `/pilot/` nothing. The mark gives no access. When Access answers that
+   the session has ended, or the service that this person is no tester, the
+   mark is removed, and the board is the public one. After any other failure
+   the mark stays, and the board says that likes are unavailable (#663).
 9. **Logs, ranking, and agents.** The service's own request logs are off.
    Likes never reach the ranking, the published data, the agent copy,
    `/llms.txt`, or the query service. An agent gets no counterpart, with the
@@ -74,30 +85,40 @@ requests made as a page loads.
 > that it was you. Other testers and visitors cannot. Likes do not change the
 > ranking.
 >
-> Cloudflare runs the sign-in and stores the likes for this site. It has had
-> your email address since the owner invited you, and it emails you a code.
-> Your address is not stored with your likes. At Cloudflare, the owner can see
-> your address, and when you signed in lately, from which IP address and
-> country.
+> The pilot keeps each like with its board day and time, a private label for
+> you, and an ID that Cloudflare gives you. It does not keep your email address
+> with them.
 >
-> You can leave at any time, and your likes are then deleted from the pilot at
-> once. The pilot ends on [date], and your likes are then deleted, unless you
-> agree to an extension. For up to 30 days after a deletion, automatic backups
-> could still bring likes back, which the owner will not do.
+> Cloudflare stores the likes and runs the sign-in. It has had your address
+> since you were invited, and it emails you a code. The owner can see there
+> when you signed in, and from which IP address and country.
 >
-> Cloudflare keeps records of its own, which the owner may not be able to
-> clear. Its log of settings can hold your address for up to 18 months after it
-> is taken off the invitation list. Its list of people who signed in may hold
-> it for longer. It does not say how long it keeps deleted data itself.
+> This browser stays signed in for 7 days, unless you sign out. It keeps
+> Cloudflare's cookies, one of which holds your address and country, and a mark
+> that you signed in. On a shared device, sign out when you finish.
+>
+> You can leave at any time, and all that the pilot keeps about you is deleted
+> at once. The owner then takes your address off the list. If you sign in again
+> before that, you start as a new tester. The pilot ends on [date], and all of
+> it is deleted then too, unless you agree to an extension. For up to 30 days
+> after a deletion, automatic backups could bring it back. The owner will not
+> do that.
+>
+> Cloudflare has records that the owner may not be able to clear. Its log of
+> settings can hold your address for up to 18 months after the owner's last
+> change that involves it. Its list of people can hold your address and your
+> latest sign-ins, with IP address and country, and it gives no end for that.
+> Nor does it say how long it keeps deleted data.
 
 ## What Cloudflare does
 
 Read in Cloudflare's own pages on 27 December 2026. The rules and the notice
 rest on these.
 
-- **Codes.** Access emails a code only to an address its policy allows. A code
-  works once, within 10 minutes. The page says that a code was sent either
-  way, so it does not tell who is invited
+- **Codes.** Sign-in by an emailed code has to be turned on, since a new
+  organisation no longer has it from the start. Access emails a code only to
+  an address its policy allows. A code works once, within 10 minutes. The page
+  says that a code was sent either way, so it does not tell who is invited
   ([one-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)).
 - **Cost.** The Free plan is $0, with a limit of 50 users
   ([plans](https://www.cloudflare.com/plans/zero-trust-services/)), and its
@@ -106,7 +127,9 @@ rest on these.
 - **Sessions.** An application's session can last up to a month, and lasts 24
   hours unless it is set. Signing out ends the person's session in every
   Access application of the account, and tokens given before stop working
-  within 20 to 30 seconds
+  within 20 to 30 seconds. Access itself answers a request whose session has
+  ended, and with a 401 when the request carries the header
+  `X-Requested-With: XMLHttpRequest`
   ([sessions](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/)).
 - **Cookies.** The sign-in cookie holds the address and the country
   ([token](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/application-token/)).
@@ -117,6 +140,13 @@ rest on these.
 - **The person's ID.** It belongs to one address in one account, and is a new
   one when the person is removed and added again (the page on the token,
   above).
+- **The list of people.** Everyone who signed in is on it, with their five
+  latest attempts to sign in
+  ([users](https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/users/))
+  and the identity last seen: the address, the country, the IP address, and a
+  time
+  ([last seen identity](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/users/subresources/last_seen_identity/methods/get/)).
+  Neither page says for how long, so these can outlast the sign-in log.
 - **Logs.** The sign-in log holds the address, the IP address, the country,
   and the time
   ([sign-ins](https://developers.cloudflare.com/cloudflare-one/insights/logs/dashboard-logs/access-authentication-logs/)),
@@ -129,8 +159,8 @@ rest on these.
   days on Workers Paid, which this account is on (`RUNBOOK.md`). This is
   always on
   ([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)).
-- **Deleted databases.** One can be brought back for 7 days, as it was when it
-  was deleted, and then cannot be put back to any time before that
+- **Deleted databases.** One can be brought back for 7 days, under its old
+  name, and then cannot be put back to any time before it was brought back
   ([`d1 undelete`](https://developers.cloudflare.com/d1/cli-commands/)). So the
   rows go before the database does.
 - **A Worker's logs.** They are on for a new Worker, can hold IP addresses, and
@@ -149,8 +179,9 @@ read against what it finds.
   ([seats](https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/seat-management/)).
   The command reference has a command that deletes a user
   ([`zero-trust access users delete`](https://developers.cloudflare.com/cloudflare-one/access-controls/cli-commands/)).
-  Until a test shows that it takes the address with it, rule 5's last step and
-  the end of rule 6 are what the owner does, and not what a tester is promised.
+  Until a test shows that it takes the address, the latest sign-ins, and the
+  identity last seen with it, deleting the Access user, in rules 5 and 6, is
+  what the owner does, and not what a tester is promised.
 - **Whether the log of settings shows the addresses of a policy.** The notice
   assumes that it does.
 - **How far the further cookie on the site's domain reaches.** Cloudflare's
@@ -159,6 +190,8 @@ read against what it finds.
   page that was read says.
 - **Whether this account already uses Access.** Signing out of the pilot would
   then sign a person out of those applications too.
+- **How long an extension lasts.** The owner sets its end before any tester is
+  asked to agree to one.
 - **When a person is first told.** Their address reaches Cloudflare when the
   owner adds it to the list, before they see the notice. Whether the
   invitation carries the same words first is the owner's to decide, before
