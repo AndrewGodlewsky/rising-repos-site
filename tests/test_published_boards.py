@@ -834,8 +834,8 @@ class EveryPublishedBoard(unittest.TestCase):
             listed.append((rank, [link.attrs["href"] for link in line.all("a")], usual, multiple))
         ranked = [
             (
-                row.cells["rk"].text(),
-                [GITHUB + row.name],
+                f"#{row.cells['rk'].text()}",
+                [f"{day_address(newest['board_day'])}?open={row.name}", GITHUB + row.name],
                 row.paces()[0],
                 found.group() if (found := MULTIPLE.search(row.cells["mo"].attrs.get("data-m") or "")) else NO_FIGURE,
             )
