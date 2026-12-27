@@ -650,6 +650,12 @@ class TheBoardDayLinkOfAResult(BuildTest):
         page = self.results(self.result(self.rows[29]["full_name"], day="2026-13-09"))
         self.assertEqual(page.locator(".search-seen").count(), 0)
 
+    def test_a_result_whose_board_day_is_no_day_of_its_month_shows_no_board_day_link(self):
+        for day in ("2026-11-99", "2026-02-30"):
+            with self.subTest(day=day):
+                page = self.results(self.result(self.rows[29]["full_name"], day=day))
+                self.assertEqual(page.locator(".search-seen").count(), 0)
+
     def test_following_a_link_to_a_board_that_does_not_list_the_repository_opens_no_row_and_stays_at_its_top(self):
         landed = self.follow(self.results(self.result("renamed-owner/renamed-repository")))
         self.assertEqual(landed["opened"], [])
@@ -667,12 +673,17 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(landed["opened"], [29])
         self.assertTrue(landed["inView"])
 
+    def test_a_result_whose_id_is_no_number_is_listed_with_its_best_rank_linked(self):
+        page = self.results({**self.best(self.rows[4]), "github_id": "constructor"})
+        link = page.locator(".search-meta strong a")
+        self.assertEqual(link.get_attribute("href"), f"/days/{EARLIER}/?open={self.rows[4]['full_name']}")
+
     def test_a_screen_reader_hears_a_best_rank_with_its_board_day(self):
         page = self.results(self.best(self.rows[4]))
         self.assertEqual(page.get_by_role("link", name="#7 on 8 Nov 2026", exact=True).count(), 1)
 
     def test_a_best_rank_with_no_board_day_to_link_is_plain_text(self):
-        for day in (None, "2026-13-08", "2026-11-08/../../search"):
+        for day in (None, "2026-13-08", "2026-11-99", "2026-11-08/../../search", ["2026-11-08"]):
             with self.subTest(day=day):
                 rank = self.results(self.best(self.rows[4], day)).locator(".search-meta strong")
                 self.assertEqual(rank.inner_html(), "Best rank #7")

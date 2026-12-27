@@ -58,8 +58,12 @@ document.addEventListener("DOMContentLoaded", function () {
     document.documentElement.toggleAttribute("data-search", guide.hidden || any);
   }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
-  var ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
+  {# A board day as the query service names it: the text of a day the calendar has, so that it can be worded and
+     put into an address. A browser may read 30 February as 2 March, so the day is written back and compared. #}
+  function isDay(value) {
+    var read = new Date(value);
+    return !isNaN(read) && read.toISOString().slice(0, 10) === value;
+  }
   {# The months as the site's short date writes them, which the build writes into the page from the one list every
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
@@ -390,9 +394,11 @@ document.addEventListener("DOMContentLoaded", function () {
     return link;
   }
 
-  {# A repository keeps its identity through moves, so each day opens the name that board used (#533). #}
+  {# A repository keeps its identity through moves, so each day opens the name that board used (#533). An id is
+     looked up only among those the page holds (P22). #}
   function nameOn(day, repo, fullName) {
-    return Object.fromEntries(names[repo.github_id] || [])[day] || fullName;
+    var earlier = Object.hasOwn(names, repo.github_id) ? names[repo.github_id] : [];
+    return Object.fromEntries(earlier)[day] || fullName;
   }
 
   function historyFor(repo, fullName) {
@@ -413,7 +419,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }).then(function (profile) {
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
-          if (!ISO_DAY.test(entry.day) || !Number.isInteger(entry.rank)) return;
+          if (!isDay(entry.day) || !Number.isInteger(entry.rank)) return;
           var link = boardLink(entry.day, nameOn(entry.day, repo, fullName));
           link.appendChild(document.createTextNode(" · #" + entry.rank));
           list.appendChild(link);
@@ -568,7 +574,7 @@ document.addEventListener("DOMContentLoaded", function () {
       {# The board day the repository was last on, as "28 Nov 2026" in a <time> that holds the day itself, linked to
          that board day with the repository's row opened by ?open=, as a shared address opens it. Only a name held
          to owner/name is put into the address; a board that does not list it opens no row (P5, P22, #308). #}
-      if (typeof repo.last_board_day === "string" && ISO_DAY.test(repo.last_board_day)) {
+      if (isDay(repo.last_board_day)) {
         var day = repo.last_board_day;
         var seen = make("span", "search-seen", "Last on ");
         seen.appendChild(boardLink(day, fullName));
@@ -582,7 +588,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (Number.isInteger(repo.best_rank)) {
         var best = make("strong", "", "Best rank ");
         var peak = "#" + repo.best_rank;
-        if (ISO_DAY.test(repo.first_best_day)) {
+        if (isDay(repo.first_best_day)) {
           var first = boardLink(repo.first_best_day, nameOn(repo.first_best_day, repo, fullName));
           var said = make("span", "sr", " on ");
           said.append(...first.childNodes);
