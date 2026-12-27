@@ -126,5 +126,14 @@
   .cal .count { margin-top: 8px; font-size: 20px; }
   .fresh-note { display: block; }
   .cal .fresh { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--text); font-size: 12px; line-height: 1.4; }
+  {# New's own note lies in the place of Total's, and a day's total under its count of new (#721). #}
+  .ramp-notes { display: grid; }
+  .ramp-notes > p { grid-area: 1 / 1; }
+  .ramp-notes .when-new, :root[data-show=new] .ramp-notes .when-total { visibility: hidden; }
+  :root[data-show=new] .ramp-notes .when-new { visibility: visible; }
+  :root[data-show=new] .cal :is(.fresh, .untold) { margin-top: 8px; font-size: 20px; }
+  :root[data-show=new] .cal .count { position: static; order: 2; width: auto; height: auto; margin-top: 0; overflow: visible; clip-path: none; font: 400 12px/1.4 var(--sans); }
+  :root[data-show=new] .cal .count::after { content: " total"; content: " total" / ""; }
+  :root[data-show=new] .cal .new-0 .count { margin-bottom: -6px; color: var(--text); }
   {% endif %}
 }

@@ -42,6 +42,10 @@ RAMP = (200, 275, 350)
 """The board days calendar's fixed ramp: a board of fewer rows than the first step
 takes the first shade, and each step after takes the next. Fixed, so that a shade means the same count every month."""
 
+NEW_RAMP = (60, 80, 100)
+"""The calendar's other fixed ramp, for a reader who asks for the new repositories of each board day (#721): the same
+four shades by how many of a board's rows were new, which are about a third of them."""
+
 
 class Band(NamedTuple):
     """A star band as the board offers it: its number, lowest first; its `label` on its button, '1k–3k' or '30k+';
@@ -765,8 +769,8 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
     """The board days as month calendars, newest month first: each month's weeks from Monday, and each day a cell
     holding its board, its count of rows, its shade on the fixed `RAMP` (0 for a board with none), and how many of its
     rows were new (None when that cannot be told, and for a board with none, which has no row that could be new:
-    #91); a cell with no count for a day between the first board and the newest that has none; and None outside
-    them."""
+    #91), with the shade of that count on the fixed `NEW_RAMP` (0 for None: #721); a cell with no count for a day
+    between the first board and the newest that has none; and None outside them."""
     by_day = {board["board_day"]: number for number, board in enumerate(boards)}
     months = sorted({board["board_day"][:7] for board in boards}, reverse=True)
     oldest, newest = boards[-1]["board_day"], boards[0]["board_day"]
@@ -782,13 +786,15 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
             if iso in by_day:
                 at = by_day[iso]
                 count = len(boards[at]["rows"])
+                new = history.rows(at)["new"] if count else None
                 cells.append(
                     {
                         "day": iso,
                         "date": day.day,
                         "count": count,
                         "shade": (1 + sum(count >= step for step in RAMP)) if count else 0,
-                        "new": history.rows(at)["new"] if count else None,
+                        "new": new,
+                        "new_shade": 0 if new is None else 1 + sum(new >= step for step in NEW_RAMP),
                         "newest": at == 0,
                         "held": holds(boards[at]) is not None,
                     }

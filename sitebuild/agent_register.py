@@ -66,6 +66,8 @@ REGISTER: dict[str, dict[str, str]] = {
     "filter": {
         "kinds": "agent copy: new",
         "bands": "agent copy: stars",
+        # History's Total and New (#721), two counts of each board's rows, each of which says whether it is new.
+        "counts": "agent copy: new",
         "language": "query service: lang",
         # The Age menu (#387), which narrows a board by when each repository was created.
         "age": (
