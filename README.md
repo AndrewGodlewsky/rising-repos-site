@@ -594,7 +594,14 @@ each says something different about the rows:
 - **Repositories that could not be ranked.** When a day the ranking needs is
   partial or missing, the file says how many repositories it kept from the
   ranking, and the note starts with that count: "2,183 repositories could not
-  be ranked." A missing day's starts "No repository could be ranked."
+  be ranked." When several partial days each kept some, one note gives each
+  day with its count, starting "Some repositories could not be ranked.", so
+  that the same words do not push the rows down once for each day (#719). It
+  adds up no total, since a repository missed on two days is in both counts,
+  and it says nothing of the others those snapshots missed, since formula 3
+  ranks a repository that lacks one of the three days before the board day.
+  A missing day keeps a note of its own, which starts "No repository could be
+  ranked."
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),

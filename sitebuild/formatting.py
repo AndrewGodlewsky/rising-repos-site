@@ -186,6 +186,13 @@ def lacked_days(board: dict) -> list[dict]:
     ]
 
 
+def missed_by_day(days: list[dict]) -> str:
+    """How many repositories each of several days kept from the ranking, for the one note that names them all (#719):
+    '174 on 28 July, 179 on 27 July, and 177 on 26 July'. `days` are as `lacked_days` gives them. The counts are never
+    added up, since a repository that two days' snapshots missed is in the count of each."""
+    return listed([f"{day['repositories']:,} on {month_day(day['day'])}" for day in days])
+
+
 def why_none(board: dict, held: dict | None, lacked: list[dict]) -> str | None:
     """Why a board that lists no row lists none, as the message under it says, so that a board held back, or one whose
     ranking lacked a day, never reads as a day on which nothing rose (AndrewGodlewsky/RisingRepos#13): "held" when it

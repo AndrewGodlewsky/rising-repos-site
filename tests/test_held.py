@@ -122,6 +122,57 @@ class UnrankedRepositories(Notes):
             "day's snapshot missed it, so it is not on this board.",
         )
 
+    def test_several_days_that_each_kept_repositories_from_the_ranking_are_one_note_with_each_days_count(self):
+        """As 2026-08-02's board, whose ranking lacked three days (#719). A day that kept none is not among them."""
+        page = self.older(
+            unranked=[
+                {"snapshot_day": "2026-11-07", "status": "partial", "repositories": 1475},
+                {"snapshot_day": "2026-11-06", "status": "partial", "repositories": 1},
+                {"snapshot_day": "2026-11-05", "status": "partial", "repositories": 653},
+                {"snapshot_day": "2026-11-04", "status": "partial", "repositories": 0},
+            ]
+        )
+        (note,) = self.notes(page, "unranked")
+        self.assertEqual(
+            note.text(),
+            "Some repositories could not be ranked. The ranking needs their stars on days whose snapshots missed them: "
+            "1,475 on 7 November, 1 on 6 November, and 653 on 5 November.",
+        )
+        self.assertEqual([strong.text() for strong in note.all("strong")], ["Some repositories could not be ranked."])
+
+    def test_a_hold_a_missing_day_and_several_partial_days_are_each_a_note_of_their_own(self):
+        page = self.older(
+            state="held",
+            holds=EVERY_BAND[:1],
+            missed_stars=[{"least_stars": 412, "most_stars": 440}],
+            unranked=[
+                {"snapshot_day": "2026-11-07", "status": "partial", "repositories": 40},
+                {"snapshot_day": "2026-11-06", "status": "missing", "repositories": 169},
+                {"snapshot_day": "2026-11-05", "status": "partial", "repositories": 38},
+            ],
+        )
+        (held,) = self.notes(page, "held")
+        self.assertNotIn("ranked", held.text())
+        several, missing = self.notes(page, "unranked")
+        self.assertIn("missed them: 40 on 7 November and 38 on 5 November.", several.text())
+        self.assertTrue(missing.text().startswith("No repository could be ranked."), missing.text())
+        self.assertIn("none of the 169 repositories", missing.text())
+
+    def test_one_day_that_kept_repositories_off_is_worded_alone_beside_a_day_that_kept_none(self):
+        """Two days lacked, and one count to give, so the note is not the one for several (#719)."""
+        page = self.older(
+            unranked=[
+                {"snapshot_day": "2026-11-07", "status": "partial", "repositories": 40},
+                {"snapshot_day": "2026-11-06", "status": "partial", "repositories": 0},
+            ]
+        )
+        (note,) = self.notes(page, "unranked")
+        self.assertEqual(
+            note.text(),
+            "40 repositories could not be ranked. The ranking needs each repository's stars on 7 November 2026, and "
+            "that day's snapshot missed them, so they are not on this board.",
+        )
+
     def test_a_partial_day_that_kept_none_from_the_ranking_is_a_plain_line(self):
         page = self.older(unranked=[{"snapshot_day": "2026-11-06", "status": "partial", "repositories": 0}])
         self.assertEqual(self.notes(page, "unranked"), [])
