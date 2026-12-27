@@ -538,8 +538,8 @@ class TheSuite(RecordTest):
         )
 
     def in_the_background(self, command: str) -> list[str]:
-        """The time and the result the whole suite's table gives `command`, left to run for 5 minutes in the background, where it ended
-        well."""
+        """The time and the result the whole suite's table gives `command`, left to run for 5 minutes in the background,
+        where it ended well."""
         text = self.digest(
             said("a", shell_call("1", command), at="2026-11-02T10:00:00.000Z"),
             left_running("1", "task9", at="2026-11-02T10:00:01.000Z"),
