@@ -1306,7 +1306,9 @@ the second ink at 13 px, then three columns of figures, its count of boards,
 its best rank linked to the board day it first had it, and its stars. The
 language and the description sit under the name, not in columns of their own, so
 that on a phone the name keeps the width of three short columns; a column of
-language beside the figures ran into the stars at every width. The headings of
+language beside the figures ran into the stars at every width. In a language's
+own section, whose heading says the language, the line is the description
+alone, and a repository without one has no line (#720). The headings of
 the figures do not wrap. No row carries a place number, since the order is a
 sort and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
 GitHub", with the board's mark after it, as a board's names do. A best rank
