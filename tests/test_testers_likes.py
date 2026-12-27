@@ -194,7 +194,7 @@ class TheHearts(BuildTest):
             page = self.opened(browser, address)
             expect(self.hearts(page).first).to_be_visible()
             held = []
-            page.route("**/pilot/api/likes?*", held.append)
+            page.route("**/pilot/api/likes?*", lambda route: held.append(route))
             page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
             before = {"revision": self.pilot.revision, "liked": [], "repositories": self.pilot.ids}
             self.hearts(page).first.click()
