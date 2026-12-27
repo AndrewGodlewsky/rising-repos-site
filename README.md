@@ -270,12 +270,12 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #717, the root
+  `--noindex`, on `site-data/`, with #720, the root
   is 239,649 bytes, the heaviest board day 244,163 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
   For agents 79,173, the README card builder 77,851, the heaviest month's
-  page, November 2026's, 114,659
+  page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,419 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
@@ -322,7 +322,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #717, it came to 67,551 bytes with the zlib-ng that
+  2026, with #720, it came to 67,551 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,449 under the budget, and the real root
   came to 69,922 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1337,7 +1337,9 @@ the second ink at 13 px, then three columns of figures, its count of boards,
 its best rank linked to the board day it first had it, and its stars. The
 language and the description sit under the name, not in columns of their own, so
 that on a phone the name keeps the width of three short columns; a column of
-language beside the figures ran into the stars at every width. The headings of
+language beside the figures ran into the stars at every width. In a language's
+own section, whose heading says the language, the line is the description
+alone, and a repository without one has no line (#720). The headings of
 the figures do not wrap. No row carries a place number, since the order is a
 sort and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
 GitHub", with the board's mark after it, as a board's names do. A best rank
