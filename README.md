@@ -571,7 +571,12 @@ below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
 64 px from 768 px up and 88 px where the buttons for the sections need a
 second line. `scroll-padding-top` clears it and the column headings under it
-on a desktop.
+on a desktop. A browser can draw the page while the bar is still arriving, and
+Latest, the buttons for the sections and the search lie at its right-hand end, so
+each that came pushed those before it to the left, or the board days up where the
+buttons take a second line. So on a board with rows the stylesheet keeps the
+bar's room and draws nothing in it until the last link in it, the search's "All
+days", is in (#742).
 
 **What a board says it is.** A board's page goes from the day bar straight on
 to its notes, its filter and its rows.
