@@ -628,8 +628,8 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387); the star bands,
-from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387) and the owner
+(#637); the star bands, from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most forks gained
 on a board whose rows give them, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the
@@ -692,8 +692,8 @@ earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
 before the same date five years before. Each age gives its count of the whole
 board, which the build writes. The owner asked on #387 that it take no room
-the filter does not have, so it is the last segment of All and New's group, a
-chevron 30 px wide and no words, which takes the pressed look of the filter's
+the filter does not have, so it is a segment at the end of All and New's
+group, a chevron 30 px wide and no words, which takes the pressed look of the filter's
 buttons once an age is chosen, and the open list names each age. Its name,
 "Age", is for a screen reader and the pointer's tip. The build writes each
 row's age once, on the table, as one character a row in the rows' order
@@ -712,9 +712,27 @@ is drawn with the page and pushes down no row, and again with each change of
 the view. The line is in the second ink, its age in the accent at 500, as the
 pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
-reader hears of the filter already gives the count. The filter says
-how many rows it shows, to a screen reader. When none match, a line names what
-is chosen ("No repository on this board matches the search among New, 1k–3k
+reader hears of the filter already gives the count.
+
+After the Age menu, and last in that group, the Owner menu narrows the board
+to the repositories an organisation owns, or to those a person does, by the
+file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
+A row whose file does not say is shown under Any owner alone, and a board on
+which no row says, as every board before 18 December 2026, offers no menu.
+From 768 px up the closed menu shows its words, and is 118 px wide whichever
+is chosen, so that the filter keeps one line from 1,024 px up. A phone has no
+room for the words beside All, New, List and Cards, so there the menu is 40
+px wide, a small person and a chevron, and below 390 px those four buttons
+take 8 px at each side in place of 10, so that they still share one line at
+360 px. In all else it is built as the Age menu is: the build writes each
+row's owner once, on the table (`data-owned`), the menu takes the pressed
+look once an owner is chosen, and a line under the filter says the choice,
+"Only repositories owned by an organisation: 129 of 353.", with a button,
+"Show any owner". The open list gives no counts, since the line does. With an
+age and an owner both chosen each has its line.
+
+The filter says how many rows it shows, to a screen reader. When none match, a
+line names what is chosen ("No repository on this board matches the search among New, 1k–3k
 stars, and Rust.", or "the filters:" when nothing is searched; the rows with
 no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
@@ -722,9 +740,8 @@ chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
-button hides with its line. Its
-state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
-so a filtered board can be linked to, and so is the board's layout, as
+button hides with its line. Its state is in the address
+(`?show=new&age=90d&owner=org&band=1k-3k&lang=Rust&sort=gained&q=…`), so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and
 the order, so that stepping a day keeps them, and never the search, whose words

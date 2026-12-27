@@ -73,30 +73,43 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    closed menu reads as it did before the counts. The pointer goes through it to the menu. In forced colours it is
    drawn in the same system colours as the menu, and still covers the menu's words. #}
 .lang-name { position: absolute; top: 1px; bottom: 1px; left: 11px; right: 22px; overflow: hidden; background: var(--surface); color: var(--text); font: 400 13px/36px var(--sans); white-space: nowrap; text-overflow: ellipsis; pointer-events: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-{# The Age menu (#387) is the last segment of All and New's group, a chevron and no words, so that it takes 30 px of a
-   filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
+{# The Age menu (#387) is a segment at the end of All and New's group, a chevron and no words, so that it takes 30 px of
+   a filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
    they are cut off. Its holder draws the chevron in borders, which forced colours keep, in the ink the menu takes from
-   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. #}
-{% if ages %}
-.age { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
-.age:hover { color: var(--text); }
-.age:has(:checked:not([value=""])) { color: var(--accent); }
-.age::after { content: ""; position: absolute; top: 11px; left: 12px; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); pointer-events: none; }
-#age { flex: none; box-sizing: border-box; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
-#age:has(:checked:not([value=""])) { background: var(--gain-soft); }
-#age option { background: var(--surface); color: var(--text); }
-{# The line under the filter that names the age chosen (#418), drawn from the root's mark, which the script sets only
-   to an age the menu offers: the line is there once for each age, and the mark shows the one it names. Its words are
-   in the second ink, the age in the accent and the weight of the filter's pressed button, which says the same choice,
-   and its button is drawn as a link in running text is, in the text's own ink, so that it adds no control's box to the
-   line. #}
-.age-note { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
-:root[data-age] .age-note { display: block; }
-.age-note strong { color: var(--accent); font-weight: 500; }
-.age-note span { display: none; }
-{% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
-.age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
-.age-note button:hover { color: var(--accent); text-decoration-color: currentColor; }
+   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. The
+   Owner menu after it is made the same way (#637). On a phone it is 40 px wide, with a person drawn in the ink before
+   its chevron, since a second bare arrow would not say what it is for, and from 768 px up responsive.css gives it the
+   width its words need. #}
+{% if ages or owners %}
+.mini { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
+.mini:hover { color: var(--text); }
+.mini:has(:checked:not([value=""])) { color: var(--accent); }
+.mini::after { content: ""; position: absolute; top: 11px; right: 12px; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); pointer-events: none; }
+.mini select { flex: none; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
+.mini select:has(:checked:not([value=""])) { background: var(--gain-soft); }
+.mini option { background: var(--surface); color: var(--text); }
+{% if owners %}
+.owner::after { right: 8px; }
+.owner select { width: 40px; padding-left: 40px; }
+.owner svg { position: absolute; top: 9px; left: 7px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+{# Below 390 px the group and List and Cards share their line only when their buttons sit closer, as the day bar's
+   parts do there (#28): at 360 px the line has 44 px for the menu, and 28 px with the buttons as wide as elsewhere. #}
+@media (max-width: 389px) {
+  #kinds button, #layout button { padding: 0 8px; }
+}
+{% endif %}
+{# The line under the filter that names the age chosen (#418), or the owner (#637), drawn from the root's mark, which
+   the script sets only to one the menu offers: the line is there once for each, and the mark shows the one it names.
+   Its words are in the second ink, the age or the owner in the accent and the weight of the filter's pressed button,
+   which says the same choice, and its button is drawn as a link in running text is, in the text's own ink, so that it
+   adds no control's box to the line. #}
+.narrowed { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+:root[data-age] #age-note, :root[data-owner] #owner-note { display: block; }
+.narrowed strong { color: var(--accent); font-weight: 500; }
+.narrowed span { display: none; }
+{% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last or owners }}{% endfor %}{% for owner in owners %}:root[data-owner="{{ owner.word }}"] [data-owner="{{ owner.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
+.narrowed button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+.narrowed button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }
 .board-query { position: relative; min-width: 0; }
