@@ -40,6 +40,9 @@ Baseline's find to it in `sitebuild/agent_register.py`. On 28 November 2026,
 #242 added `/search/` and on-demand earlier-board expansion in opened rows using
 those same `/api/` endpoints.
 
+[0014](0014-invited-testers-may-have-their-likes-kept.md) narrows this for
+invited testers who sign in, and is not yet in force.
+
 ## Consequences
 
 - Every figure in the agent copy is the page's, worded as the page words it,
