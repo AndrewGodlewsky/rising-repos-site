@@ -474,8 +474,8 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   .section-links > *, .beside button, :root:not([data-js]) .beside .back { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 14px var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
   .section-links > :hover, .beside button:hover { background: var(--raised); color: var(--text); }
   .section-links > *::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
-  {% for id, title, items in sections if items %}
-  body:has(#{{ id }}:popover-open) [popovertarget={{ id }}]::after { margin-top: 3px; transform: rotate(225deg); }
+  {% for section, items in sections %}
+  body:has(#{{ section.key }}:popover-open) [popovertarget={{ section.key }}]::after { margin-top: 3px; transform: rotate(225deg); }
   {% endfor %}
   .beside button, :root:not([data-js]) .beside .back { float: right; margin: -6px -6px 0 4px; width: 34px; font-size: 18px; }
   :root:not([data-js]) .beside section:target { display: block; position: static; margin: 16px 0 0; width: auto; max-height: none; }
@@ -491,7 +491,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
   }
   {# Two sections and an earlier board's extra dates each need more room. Where the buttons would crowd the
      dates or search, keep them together on a second line and allow for it above a row scrolled into view. #}
-  {% set both = climbing and launches %}
+  {% set both = sections|length == 2 %}
   {% set phone = 768 if after else 560 if both else 390 %}
   {% set desktop = 1100 if after and both else 960 if after else 900 if both else 768 %}
   @media (width < 768px) {
