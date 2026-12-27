@@ -787,8 +787,9 @@ CSV = "File Conversion > CSV & Parquet"
 class TheSearchTrail(TrailPage):
     """A reader can return to a step and take another route, or share just that search (#601)."""
 
-    def open(self, query="?q=tables", width=1440):
+    def open(self, query="?q=tables", width=1440, total=60):
         self.asked = []
+        self.total = total
 
         def answer(route):
             params = parse_qs(urlsplit(route.request.url).query)
@@ -796,15 +797,17 @@ class TheSearchTrail(TrailPage):
             number = int(params.get("page", ["1"])[0])
             topics = params.get("topic", [])
             empty = topics == [TABLE, LAYOUT]
+            # Past the last page the service lists nothing and still counts every match (#724).
+            past = (number - 1) * 20 >= self.total
             results = [{"repository": f"example/page-{number}-{i}"} for i in range(20)]
             results[0].update(github_id=1, board_count=1)
             nodes = [LAYOUT, CSV] if TABLE in topics else [TABLE]
             route.fulfill(
                 json={
-                    "total": 0 if empty else 60,
+                    "total": 0 if empty else self.total,
                     "page": number,
                     "page_size": 20,
-                    "results": [] if empty else results,
+                    "results": [] if empty or past else results,
                     "graph": {"nodes": [] if empty else [{"topic": path, "count": 4} for path in nodes]},
                 }
             )
@@ -910,6 +913,62 @@ class TheSearchTrail(TrailPage):
         page.locator("#trail-back").click()
         expect(page.locator("#archive-status")).to_contain_text("No repository")
         expect(page.get_by_role("button", name="Forward", exact=True)).to_be_enabled()
+
+    def test_a_page_past_the_end_says_how_many_matches_and_pages_there_are_and_offers_the_first_and_the_last(self):
+        for total, said, offered in (
+            (43, "these 43 matches (3 pages).", ["Go to page 1", "Go to last page (3)"]),
+            (1200, "these 1,200 matches (60 pages).", ["Go to page 1", "Go to last page (60)"]),
+            (1, "this 1 match (1 page).", ["Go to page 1"]),
+        ):
+            with self.subTest(total=total):
+                page = self.open("?q=tables&page=99", total=total)
+                expect(page.locator("#archive-status")).to_have_text("Page 99 is past the end of " + said)
+                pager = page.get_by_role("navigation", name="Search result pages")
+                expect(pager.get_by_role("button")).to_have_text(offered)
+                expect(page.locator(".trail-centre .num")).to_have_text(f"{total:,}")
+
+    def test_from_past_the_end_each_button_keeps_the_search_and_back_and_forward_retrace_the_step(self):
+        page = self.open("?q=tables&lang=Rust&page=99", total=43)
+        beyond = page.url
+        status = page.locator("#archive-status")
+        for name, number, address in (
+            ("Go to last page (3)", 3, "?q=tables&lang=Rust&page=3"),
+            ("Go to page 1", 1, "?q=tables&lang=Rust"),
+        ):
+            with self.subTest(name):
+                button = page.get_by_role("button", name=name, exact=True)
+                button.press("Enter")
+                expect(page.locator(".search-name").first).to_have_text(f"example/page-{number}-0")
+                self.assertEqual(page.url, f"{self.site}/search/{address}")
+                # Previous or Next is disabled there, so the keyboard is on the count, as after either (#425).
+                expect(status).to_have_text(f"43 repositories matched (page {number} of 3).")
+                expect(status).to_be_focused()
+                page.go_back()
+                expect(page).to_have_url(beyond)
+                expect(status).to_contain_text("Page 99 is past the end")
+                expect(button).to_be_focused()
+                page.go_forward()
+                expect(status).to_contain_text(f"(page {number} of 3)")
+                page.go_back()
+                expect(button).to_be_focused()
+
+    def test_next_onto_a_page_the_matches_no_longer_fill_puts_the_keyboard_on_the_words_that_say_so(self):
+        page = self.open("?q=tables&page=2", total=43)
+        following = page.get_by_role("button", name="Next", exact=True)
+        expect(following).to_be_enabled()
+        self.total = 40
+        following.press("Enter")
+        status = page.locator("#archive-status")
+        expect(status).to_have_text("Page 3 is past the end of these 40 matches (2 pages).")
+        expect(status).to_be_focused()
+
+    def test_an_answer_that_lists_nothing_on_a_page_within_the_matches_is_not_said_to_be_past_the_end(self):
+        page = self.open("", total=43)
+        reply = {"total": 43, "page": 3, "page_size": 20, "results": []}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=reply))
+        page.goto(f"{self.site}/search/?q=tables&page=3")
+        expect(page.locator("#archive-status")).to_have_text("No repository in the archive matches that search.")
+        expect(page.locator("#archive-pager")).to_be_hidden()
 
     def test_the_trail_stays_in_reach_on_a_phone_and_only_a_submitted_search_adds_a_step(self):
         page = self.open("", width=390)

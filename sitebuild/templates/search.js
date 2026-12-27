@@ -626,7 +626,25 @@ document.addEventListener("DOMContentLoaded", function () {
     var matches = typeof data.total === "number" ? data.total : items.length;
     var totalPages = Math.ceil(matches / data.page_size);
     var shownPage = typeof data.page === "number" ? data.page : page;
+    function turn(name, to, pressed) {
+      var button = make("button", "search-page", name);
+      button.type = "button";
+      button.addEventListener("click", function () { run(to, true, pressed); });
+      pager.appendChild(button);
+      return button;
+    }
     if (!items.length) {
+      {# Fewer repositories may match by the day a shared address is opened, so that its page is past the last. The
+         menus and the map still count those that match, so say how many there are and lead to them (#724). #}
+      if (matches > 0 && shownPage > totalPages) {
+        status.textContent = "Page " + shownPage + " is past the end of "
+          + (matches === 1 ? "this 1 match" : "these " + matches.toLocaleString("en-US") + " matches")
+          + " (" + totalPages + (totalPages === 1 ? " page)." : " pages).");
+        turn("Go to page 1", 1, "prev");
+        if (totalPages > 1) turn("Go to last page (" + totalPages + ")", totalPages, "next");
+        pager.hidden = false;
+        return;
+      }
       status.textContent = "No repository in the archive matches that search.";
       return;
     }
@@ -638,18 +656,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     results.appendChild(resultList(items));
     if (totalPages > 1) {
-      var prev = make("button", "search-page", "Previous");
-      prev.type = "button";
+      var prev = turn("Previous", shownPage - 1, "prev");
       prev.disabled = shownPage <= 1;
-      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
-      var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
-      var next = make("button", "search-page", "Next");
-      next.type = "button";
+      pager.appendChild(make("span", "search-page-info", "Page " + shownPage + " of " + totalPages));
+      var next = turn("Next", shownPage + 1, "next");
       next.disabled = shownPage >= totalPages;
-      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
-      pager.appendChild(prev);
-      pager.appendChild(info);
-      pager.appendChild(next);
       pressable = { prev: prev, next: next };
       pager.hidden = false;
     }
