@@ -537,15 +537,15 @@ class TheSuite(RecordTest):
             self.rows(text, "The whole suite"), [["build", "4m 43s", "ended, and the record does not say how"]]
         )
 
-    def in_the_background(self, command: str) -> str:
-        """What the whole suite's table says of `command`, left to run for 5 minutes in the background, where it ended
+    def in_the_background(self, command: str) -> list[str]:
+        """The time and the result the whole suite's table gives `command`, left to run for 5 minutes in the background, where it ended
         well."""
         text = self.digest(
             said("a", shell_call("1", command), at="2026-11-02T10:00:00.000Z"),
             left_running("1", "task9", at="2026-11-02T10:00:01.000Z"),
             ended_in_an_agent("task9", at="2026-11-02T10:05:00.000Z"),
         )
-        return self.rows(text, "The whole suite")[0][2]
+        return self.rows(text, "The whole suite")[0][1:]
 
     def test_a_background_check_that_is_piped_or_whose_failure_is_passed_over_is_not_said_to_have_passed(self):
         """Each of these ends as its last part does, whatever the check found, and what it printed is not in the
@@ -561,13 +561,15 @@ class TheSuite(RecordTest):
                 " > check.txt 2>&1 # to a file \\\necho done",
             ):
                 with self.subTest(command=check + after):
-                    self.assertEqual(self.in_the_background(check + after), "ended, and the record does not say how")
+                    self.assertEqual(
+                        self.in_the_background(check + after), ["5m 00s", "ended, and the record does not say how"]
+                    )
 
     def test_a_background_check_that_its_command_ends_as_is_said_to_have_passed(self):
         check = "uv run --locked python -m sitework check"
         for command in (f"{check} \\\n  --issue 7 > check.txt 2>&1", f"git status; {check} &> check.txt && echo done"):
             with self.subTest(command=command):
-                self.assertEqual(self.in_the_background(command), "passed")
+                self.assertEqual(self.in_the_background(command), ["5m 00s", "passed"])
 
     def test_a_call_that_asks_a_check_for_its_help_is_not_a_run_of_the_suite(self):
         # The digest of the run on #501 listed such a call as a pass within a second (#413).
