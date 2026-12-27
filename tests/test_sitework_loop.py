@@ -727,6 +727,30 @@ class TheRecord(unittest.TestCase):
         _, _, stand_in = record(given)
         self.assertEqual(len([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")]), 1)
 
+    def questions(self, gathered: dict, *asked: str) -> int:
+        """How many questions a record posts on #233, which has `needs-owner` and these older questions on it now,
+        when the gathered file holds `gathered` of it."""
+        older = [comment(loop.body("question", "loop/2026-11-27", f"Question: {one}\nChoice: Yes.")) for one in asked]
+        given = recording(said={233: older})
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        held = [one | gathered if one["number"] == 233 else one for one in GATHERED["open"]]
+        with mock.patch.dict(GATHERED, {"open": held}):
+            _, _, stand_in = record(given)
+        return len([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")])
+
+    def test_an_earlier_run_s_question_still_waiting_when_a_run_gathers_it_is_not_asked_again_in_other_words(self):
+        older = {"body": loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes.")}
+        self.assertEqual(self.questions({"labels": [rules.NEEDS_OWNER], "comments": [older]}, "May it wait?"), 0)
+
+    def test_a_question_answered_before_a_run_began_does_not_hide_that_its_own_was_cut_off(self):
+        # The older question is in the gathered file and the label is not, so the label is this run's own.
+        older = {"body": loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes.")}
+        self.assertEqual(self.questions({"labels": [], "comments": [older]}, "May it wait?"), 1)
+
+    def test_a_label_gathered_with_no_question_behind_it_has_the_question_posted(self):
+        # The run that put it on was cut off and never taken up again, or the owner put it on by hand.
+        self.assertEqual(self.questions({"labels": [rules.NEEDS_OWNER], "comments": []}), 1)
+
     def test_verdicts_recorded_again_under_another_run_s_name_ask_no_question_twice(self):
         # The run of 28 November 2026 was given a new name after its first record, and asked #64's question twice
         # (#303). The owner may have taken the label off by then, with an answer.

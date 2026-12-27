@@ -420,11 +420,12 @@ def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
         # issue waits for the owner (the review of the first pull request, 28 November 2026). The label is read as
         # it is now, and the questions on the issue are read under every run's name, so that no saved verdicts ask
         # twice (#303). The label alone does not say that the owner was asked: it goes on before the question, so a
-        # record cut off between the two left it on with nothing asked. It counts when the gathered file had it, or
-        # when a question was put since.
+        # record cut off between the two left it on with nothing asked, and so does an owner who puts it on by hand.
+        # It counts when the gathered file had it with a question of the loop's, or when a question was put since.
+        # Otherwise the question is posted, whichever run meets the label.
         if given == "ask the owner" and not has(said, "question", run):
             put = len(issue.of_loop_kind(said, "question")) > held.get(number, 0)
-            if (waiting or put) and rules.NEEDS_OWNER in issue.labels(issue.read(number)):
+            if ((waiting and held.get(number)) or put) and rules.NEEDS_OWNER in issue.labels(issue.read(number)):
                 done.append(f"#{number}: waits for the owner already, so nothing new was asked")
             elif asked_before(said, verdict["question"]):
                 done.append(f"#{number}: this question was asked before, so it was not asked again")
