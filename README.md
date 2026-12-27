@@ -268,10 +268,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #636, the root
+  `--noindex`, on `site-data/`, with #599, the root
   is 236,975 bytes, the heaviest board day 241,517 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 85,765, Search 261,958, How it works 94,011,
+  Baseline 183,272, Languages 85,765, Search 262,526, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
   (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
@@ -320,7 +320,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #621 and #626, it came to 67,321 bytes with the zlib-ng that
+  2026, with #599, it came to 67,321 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,679 under the budget, and the real root
   came to 69,297 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1596,6 +1596,13 @@ the script words it from the months the build writes into the page from
 a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name opens no row
 and loads at its top (#308).
+
+The number of a result's best rank leads to the first board day at that
+rank, which the query service gives as `first_best_day`, and opens the
+repository's row there under the name that board listed. It is underlined as
+the last board day's link is, and a screen reader hears the day after the
+number, as on a month's page. Without such a day the number is plain text
+(#599).
 
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
