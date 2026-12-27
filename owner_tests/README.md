@@ -773,6 +773,24 @@ Sentence 73 came with #652, and reads only a live site, or one built from
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
 
+### The examples on Search (`test_the_topic_map.py`)
+
+77. On a phone a reader can run an example search and go back to the
+    examples.
+    [`test_on_a_phone_a_reader_can_run_an_example_search_and_go_back_to_the_examples`](test_the_topic_map.py)
+
+    It reads the chosen words, the address and that the page answers. It
+    stands in for the query service, whatever the search finds (#722).
+
+### Past the last page of a search (`test_the_topic_map.py`)
+
+78. On a phone a link past the last page of a search says so and leads to the
+    last page.
+    [`test_on_a_phone_a_link_past_the_last_page_of_a_search_says_so_and_leads_to_the_last_page`](test_the_topic_map.py)
+
+    It stands in for the query service with 41 matches and asks for page 99,
+    since a live search's count changes with the archive (#724).
+
 ### A rank on Baseline (`test_a_rank_on_baseline.py`)
 
 75. On Baseline, a repository's rank leads to the board day shown, with that
@@ -784,6 +802,16 @@ Sentence 73 came with #652, and reads only a live site, or one built from
     scripts off, where no row opens.
 
 Sentence 75 came with #598, and reads a live site as it reads the made-up one.
+
+### A shared Related view (`test_the_topic_map.py`)
+
+81. On a phone the address of Related shows another reader the same
+    repositories.
+    [`test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories`](test_the_topic_map.py)
+
+    It takes two names from the board and stands in for the query service.
+    It does not claim the topics, an address that names no repository, or
+    a service that fails, which the agents' tests hold (#725).
 
 ### The README card's Markdown (`test_the_readme_cards_markdown.py`)
 

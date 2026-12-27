@@ -1,17 +1,26 @@
 {# Archive search client for /search/ (#242): sends no request until the reader submits a query or opens a shared
-   search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
-   A search without words or topics sends no request, and drops the answer to a search still on its way (#306,
-   #600). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). A result's board day leads to that day's board with the repository's row opened (#308), and its best
-   rank to the first board day at that rank (#599). Each search and each press of Previous or Next is a step of the
-   browser's history, which Back and Forward return to, with the form and the results set to match the address
-   (#425). #}
+   address with query parameters, of a search or of Related (#725), and renders every owner-written field through
+   textContent alone (P5, P6). A search without words or topics sends no request, and drops the answer to a search
+   still on its way (#306, #600). The status line's first words are the template's, read once here, so that they
+   are written in one place (C17). A result's board day leads to that day's board with the repository's row
+   opened (#308), and its best rank to the first board day at that rank (#599). Each search and each press of
+   Previous or Next is a step of the browser's history, which Back and Forward return to, with the form and the
+   results set to match the address (#425). #}
+{# The repository an address names for Related, by its GitHub id. Only a whole number above zero gets as far as a
+   request, and nothing else in an address is read as one (P22, #725). The mark shows that view from the first
+   frame, so that the topic map is not drawn and then taken away (P11). #}
+function relatedIn(address) {
+  var id = new URLSearchParams(address).get("related");
+  return /^[1-9][0-9]*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : undefined;
+}
 {# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). A language
    or a board window alone shows none of them, and leaves a phone's map first. A topic or a choice the page does
    not know cannot be told apart yet, since the page's own lists come after the head (#723). #}
 (function (root, asked) {
+  var related = !!relatedIn(location.search);
   var searches = !!(asked.get("q") || "").trim() || !!asked.get("topic");
-  root.toggleAttribute("data-search", searches
+  root.toggleAttribute("data-related", related);
+  root.toggleAttribute("data-search", related || searches
     || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
   {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
   root.toggleAttribute("data-waiting", searches);
@@ -35,7 +44,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lang && !Array.from(language.options).some(function (option) { return option.value === lang; })) {
       language.add(new Option(lang, lang));
     }
-    return { name: link.textContent, params: params };
+    var task = { name: link.textContent, params: params };
+    {# Run the example here. The browser keeps a click with a held key, as for a new tab, and a middle click never
+       sends this event. On a phone the links lie well below the form, and the first search adds the filters above
+       the map, so bring the status line into view to show that the search ran (#605, #722). #}
+    link.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      runTask(task);
+      status.scrollIntoView({ block: "nearest" });
+    });
+    return task;
   });
   var filters = document.getElementById("archive-filters");
   var menus = Array.from(form.querySelectorAll("select"), function (menu) {
@@ -157,6 +176,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var explanation = document.getElementById("related-status");
   var neighbours = document.getElementById("related-results");
   var relatedId;
+  {# The search that the first of these Related steps was opened from. Their own address holds only the
+     repository, so that it can be shared, and this keeps the form as it was on Forward and after a refresh (#725). #}
+  var from;
+  var UNNAMED = "Related repositories";
   var heldStep;
   var parentView;
   var departures = new Map();
@@ -204,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var name = topics.length ? label(topics[topics.length - 1]) : q.value.trim() || firstCentre;
     if (!topics.length && !q.value.trim() && !order.value && !hasFilter()) return firstCentre;
     if (trail.length && page === 1) {
-      var old = new URLSearchParams(shown);
+      var old = new URLSearchParams(from ?? shown);
       if (q.value.trim() && q.value.trim() !== old.get("q")) return q.value.trim();
       if (topics.map(function (topic) { return ids.get(topic); }).join() === old.getAll("topic").join()) {
         for (var [key, menu] of menus.concat([["order", order]])) {
@@ -262,8 +285,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# A click in the trail moves focus before its action runs. Keep the last place outside it instead. A result
      owns its controls, so opening an earlier result's board history cannot move the keyboard. Its extra links
-     live only until the results are drawn again, when the history opens from its summary (#601). #}
-  var controls = "#archive-search :is(input,select,button),.trail-split :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
+     live only until the results are drawn again, when the history opens from its summary (#601). Only the
+     view on show is looked through for the control to return to, since a topic can be in both (#725). #}
+  var controls = "#archive-search :is(input,select,button),.trail-split:not([hidden]) :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
   document.addEventListener("focusin", function (event) {
     var past = event.target.closest(".search-history");
     if (past) focused = past.querySelector("summary");
@@ -287,7 +311,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function snapshot() {
     return {
-      trail: trail, position: position, offset: offset, place: places.get(position), relatedId: relatedId,
+      trail: trail, position: position, offset: offset, place: places.get(position), from: from,
       list: root.hasAttribute("data-list")
     };
   }
@@ -350,6 +374,40 @@ document.addEventListener("DOMContentLoaded", function () {
     return topic.split(" > ").pop();
   }
 
+  {# The map and a result's topics search alike. From Related, where neither the topics chosen before nor the
+     switch is on show, a topic is opened by itself, keeping the filters (#725). #}
+  function choose(topic, alone) {
+    var next = alone || pivot ? [topic] : topics.concat(topic);
+    if (alone || pivot) q.value = "";
+    run(1, true, undefined, next);
+  }
+
+  {# A search gives each topic as an object and Related as its path. Two subjects can each have a topic of one
+     name, and then both show their paths. A topic the search already has, which the service refuses to be asked
+     for twice, and one this page has no id for are words and no button (#725). #}
+  function topicTags(name, given, alone) {
+    indexTopics();
+    var group = make("div", "search-topics");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", name);
+    var known = (Array.isArray(given) ? given : []).map(function (topic) {
+      return topic?.topic ?? topic;
+    }).filter(function (path) { return typeof path === "string"; });
+    var short = known.map(label);
+    known.forEach(function (path, i) {
+      var opens = ids.has(path) && (alone || !topics.includes(path));
+      var alike = short.indexOf(short[i]) !== short.lastIndexOf(short[i]);
+      var tag = make(opens ? "button" : "span", "search-topic", alike ? path : short[i]);
+      tag.title = path;
+      if (opens) {
+        tag.type = "button";
+        tag.addEventListener("click", function () { choose(path, alone); });
+      }
+      group.appendChild(tag);
+    });
+    return group;
+  }
+
   {# Position the buttons and their lines from the same points. In the text layout the very same buttons show
      their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600). #}
   function showMap(nodes, matches) {
@@ -390,11 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
       title.appendChild(document.createTextNode(short));
       button.appendChild(title);
       button.appendChild(make("span", "num", count));
-      button.addEventListener("click", function () {
-        var next = pivot ? [node.topic] : topics.concat(node.topic);
-        if (pivot) q.value = "";
-        run(1, true, undefined, next);
-      });
+      button.addEventListener("click", function () { choose(node.topic); });
       item.appendChild(button);
       choices.appendChild(item);
     });
@@ -545,14 +599,17 @@ document.addEventListener("DOMContentLoaded", function () {
     departures.set(step, { place: places.get(position), words: q.value, filters: currentParams() });
     if (relatedId) {
       parentView = {
-        step: step, rows: Array.from(neighbours.children), name: source.textContent, note: explanation.textContent
+        step: step, rows: Array.from(neighbours.children), source: Array.from(source.childNodes),
+        note: explanation.textContent
       };
     } else {
       heldStep = step;
       parentView = undefined;
     }
     relatedId = repo.github_id;
-    appendStep("Related to " + repo.repository, location.pathname + location.search);
+    from = from ?? shown;
+    appendStep("Related to " + repo.repository, location.pathname + "?related=" + relatedId);
+    shown = location.search;
     showRelated();
   }
 
@@ -564,7 +621,9 @@ document.addEventListener("DOMContentLoaded", function () {
     return saved.place;
   }
 
-  function showRelated(place) {
+  {# The keyboard goes to the heading after a press on Related, and not when an address has just been opened,
+     where the reader has pressed nothing (#725). #}
+  function showRelated(place, opened) {
     var request = ++token;
     search.hidden = true;
     related.hidden = false;
@@ -575,22 +634,31 @@ document.addEventListener("DOMContentLoaded", function () {
     place = departure(place);
     {# Hold just the preceding list of neighbours with its opened histories, however long the trail grows (#602). #}
     if (parentView?.step === currentStep() + offset) {
-      source.textContent = parentView.name;
+      source.append(...parentView.source);
       explanation.textContent = parentView.note;
       neighbours.append(...parentView.rows);
       restore(place);
       return;
     }
-    relatedHeading.focus();
-    relatedHeading.scrollIntoView();
+    if (!opened) {
+      relatedHeading.focus();
+      relatedHeading.scrollIntoView();
+    }
     fetch("/api/related/" + relatedId).then(function (response) {
-      if (!response.ok) throw new Error(response.status);
+      if (!response.ok) throw response;
       return response.json();
     }).then(function (data) {
       if (request !== token) return;
       if (data.github_id !== relatedId || typeof data.repository !== "string"
           || !Array.isArray(data.topics) || !Array.isArray(data.results)) throw new Error("Invalid related results");
-      source.textContent = data.repository;
+      source.append(nameOf(data.repository));
+      if (data.topics.length) source.append(topicTags("Topics", data.topics, true));
+      {# A shared address gives no name, so the step takes it from the answer (#725). #}
+      if (trail[currentStep()] === UNNAMED) {
+        trail[currentStep()] = "Related to " + data.repository;
+        drawTrail();
+        save();
+      }
       var items = data.results.filter(function (item) {
         return item.profile.github_id !== relatedId;
       }).slice(0, 10);
@@ -601,9 +669,11 @@ document.addEventListener("DOMContentLoaded", function () {
         explanation.textContent = "Up to ten repositories, most shared topics first. Ties go by newest board day, then board rank.";
       }
       restore(place);
-    }).catch(function () {
+    }).catch(function (error) {
       if (request !== token) return;
-      explanation.textContent = "Related repositories are unavailable. Go back and try again.";
+      explanation.textContent = error.status === 404
+        ? "The archive has no repository with the number in this address. Search for it by name above."
+        : "Related repositories are unavailable right now. Reload the page to try again.";
       restore(place);
     });
   }
@@ -616,7 +686,25 @@ document.addEventListener("DOMContentLoaded", function () {
     var matches = typeof data.total === "number" ? data.total : items.length;
     var totalPages = Math.ceil(matches / data.page_size);
     var shownPage = typeof data.page === "number" ? data.page : page;
+    function turn(name, to, pressed) {
+      var button = make("button", "search-page", name);
+      button.type = "button";
+      button.addEventListener("click", function () { run(to, true, pressed); });
+      pager.appendChild(button);
+      return button;
+    }
     if (!items.length) {
+      {# Fewer repositories may match by the day a shared address is opened, so that its page is past the last. The
+         menus and the map still count those that match, so say how many there are and lead to them (#724). #}
+      if (matches > 0 && shownPage > totalPages) {
+        status.textContent = "Page " + shownPage + " is past the end of "
+          + (matches === 1 ? "this 1 match" : "these " + matches.toLocaleString("en-US") + " matches")
+          + " (" + totalPages + (totalPages === 1 ? " page)." : " pages).");
+        turn("Go to page 1", 1, "prev");
+        if (totalPages > 1) turn("Go to last page (" + totalPages + ")", totalPages, "next");
+        pager.hidden = false;
+        return;
+      }
       status.textContent = "No repository in the archive matches that search.";
       return;
     }
@@ -628,21 +716,29 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     results.appendChild(resultList(items));
     if (totalPages > 1) {
-      var prev = make("button", "search-page", "Previous");
-      prev.type = "button";
+      var prev = turn("Previous", shownPage - 1, "prev");
       prev.disabled = shownPage <= 1;
-      prev.addEventListener("click", function () { run(shownPage - 1, true, "prev"); });
-      var info = make("span", "search-page-info", "Page " + shownPage + " of " + totalPages);
-      var next = make("button", "search-page", "Next");
-      next.type = "button";
+      pager.appendChild(make("span", "search-page-info", "Page " + shownPage + " of " + totalPages));
+      var next = turn("Next", shownPage + 1, "next");
       next.disabled = shownPage >= totalPages;
-      next.addEventListener("click", function () { run(shownPage + 1, true, "next"); });
-      pager.appendChild(prev);
-      pager.appendChild(info);
-      pager.appendChild(next);
       pressable = { prev: prev, next: next };
       pager.hidden = false;
     }
+  }
+
+  {# A name held to owner/name is drawn as a board's row draws it, from the same rules: the owner and its slash
+     muted, the name underlined, and the mark after it that it opens on GitHub in a new tab (#383). #}
+  function nameOf(fullName) {
+    if (!REPO_NAME.test(fullName)) return make("span", "search-name", fullName);
+    var slash = fullName.indexOf("/") + 1;
+    var link = make("a", "search-name");
+    link.appendChild(make("span", "ow", fullName.slice(0, slash)));
+    link.appendChild(make("span", "nm", fullName.slice(slash)));
+    link.href = "https://github.com/" + fullName;
+    link.referrerPolicy = "strict-origin";
+    link.target = "_blank";
+    link.title = "Opens on GitHub";
+    return link;
   }
 
   function resultList(items) {
@@ -652,21 +748,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var li = make("li", "search-item");
       var top = make("div", "search-item-head");
       var fullName = typeof repo.repository === "string" ? repo.repository : "";
-      {# A name held to owner/name is drawn as a board's row draws it, from the same rules: the owner and its slash
-         muted, the name underlined, and the mark after it that it opens on GitHub in a new tab (#383). #}
-      if (REPO_NAME.test(fullName)) {
-        var slash = fullName.indexOf("/") + 1;
-        var link = make("a", "search-name");
-        link.appendChild(make("span", "ow", fullName.slice(0, slash)));
-        link.appendChild(make("span", "nm", fullName.slice(slash)));
-        link.href = "https://github.com/" + fullName;
-        link.referrerPolicy = "strict-origin";
-        link.target = "_blank";
-        link.title = "Opens on GitHub";
-        top.appendChild(link);
-      } else {
-        top.appendChild(make("span", "search-name", fullName));
-      }
+      top.appendChild(nameOf(fullName));
       var meta = make("div", "search-meta");
       if (typeof repo.language === "string" && repo.language) {
         meta.appendChild(make("span", "search-lang", repo.language));
@@ -709,11 +791,16 @@ document.addEventListener("DOMContentLoaded", function () {
       if (descText) desc.dir = "auto";
       li.appendChild(desc);
       if (relatedId) {
-        li.appendChild(make("p", "search-why", "Shared topics: " + item.shared_topics.join(" · ")));
-      } else if (Array.isArray(repo.matched) && repo.matched.length) {
-        var why = "Matched " + repo.matched.join(", ") + ".";
-        if (Array.isArray(repo.omitted) && repo.omitted.length) why += " Missing words: " + repo.omitted.join(", ") + ".";
-        li.appendChild(make("p", "search-why", why));
+        var shared = topicTags("Shared topics", item.shared_topics, true);
+        shared.prepend("Shared topics:");
+        li.appendChild(shared);
+      } else {
+        if (Array.isArray(repo.matched) && repo.matched.length) {
+          var why = "Matched " + repo.matched.join(", ") + ".";
+          if (Array.isArray(repo.omitted) && repo.omitted.length) why += " Missing words: " + repo.omitted.join(", ") + ".";
+          li.appendChild(make("p", "search-why", why));
+        }
+        if (repo.topics?.length) li.appendChild(topicTags("Topics", repo.topics.slice(0, 3)));
       }
       if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0) {
         var actions = make("div", "search-actions");
@@ -746,10 +833,10 @@ document.addEventListener("DOMContentLoaded", function () {
       if (relatedId || nextSearch !== location.search) {
         remember();
         save();
-        relatedId = undefined;
-        appendStep(stepName(page), location.pathname + nextSearch);
+        var name = stepName(page);
+        relatedId = from = undefined;
+        appendStep(name, location.pathname + nextSearch);
       }
-      if (selected && !phone.matches) heading.focus();
     } else {
       if (!trail.length) trail.push(stepName(page));
       place = places.get(position) || history.state?.place;
@@ -761,6 +848,9 @@ document.addEventListener("DOMContentLoaded", function () {
     departures.clear();
     related.hidden = true;
     search.hidden = false;
+    {# A topic chosen on Related leaves a view that is now hidden, so the map's heading can take the keyboard
+       only from here on (#725). A phone goes to the matches once they are put first, below (#723). #}
+    if (selected && !phone.matches) heading.focus();
     shown = location.search;
     drawTrail();
     clearTopics.hidden = !topics.length;
@@ -856,6 +946,13 @@ document.addEventListener("DOMContentLoaded", function () {
     suggestions.appendChild(item);
   }
 
+  function runTask(task) {
+    q.value = task.params.get("q");
+    setFilters(task.params);
+    order.value = "";
+    run(1, true, undefined, []);
+  }
+
   function suggest() {
     dismiss();
     var words = q.value.trim();
@@ -863,12 +960,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (words) offer("Text search", words, function () { form.requestSubmit(); });
     for (let task of tasks) {
       if (!task.name.toLowerCase().includes(match)) continue;
-      offer("Task", task.name, function () {
-        q.value = task.params.get("q");
-        setFilters(task.params);
-        order.value = "";
-        run(1, true, undefined, []);
-      });
+      offer("Task", task.name, function () { runTask(task); });
     }
     if (words) {
       indexTopics();
@@ -948,8 +1040,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function fromAddress() {
-    var initial = new URLSearchParams(location.search);
+  function fromAddress(address) {
+    var initial = new URLSearchParams(address ?? location.search);
     if (initial.has("topic")) indexTopics();
     topics = Array.from(new Set(initial.getAll("topic").filter(function (id) {
       return paths.has(id);
@@ -962,26 +1054,36 @@ document.addEventListener("DOMContentLoaded", function () {
     return Number.isSafeInteger(page) && page > 0 ? page : 1;
   }
 
-  function resume() {
-    var id = history.state?.relatedId;
-    relatedId = Number.isSafeInteger(id) && id > 0 ? id : undefined;
+  {# An address that names a repository opens Related and runs no search, whatever stands beside it. The words,
+     filters and topics beside it only wait in the form, as those of the search that led to Related do (#725).
+     Each return saves the trail as it now stands. Its later steps may be others than when the entry was made,
+     and a refresh reads them from the entry. #}
+  function resume(opened) {
+    relatedId = relatedIn(location.search);
+    from = history.state?.from;
     var place = places.get(position) || history.state?.place;
+    if (place) places.set(position, place);
     if (relatedId) {
-      fromAddress();
+      fromAddress(from);
       shown = location.search;
-      showRelated(place);
+      if (!trail.length) trail.push(UNNAMED);
+      save();
+      showRelated(place, opened);
     } else if (heldStep === currentStep() + offset) {
       ++token;
+      shown = location.search;
       related.hidden = true;
       search.hidden = false;
       drawTrail();
+      save();
       restore(departure(place));
     } else {
       run(fromAddress(), false);
     }
   }
 
-  resume();
+  resume(true);
+  document.documentElement.removeAttribute("data-related");
   function leave() {
     remember();
     save();

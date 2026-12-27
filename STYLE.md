@@ -54,6 +54,7 @@ a page that already does the nearest job, and build from it.
 | A choice among many | The filter's list of languages. Chrome draws a `<select>` at `line-height: normal` whatever the rule's `font` sets, so a test of a menu's computed style does not hold its line height to the rule's value (#340) | `.toolbar select` |
 | A choice among a few that has no room of its own | The Age menu: a segment at the end of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387). A second one has to say what it is for: the Owner menu shows its words, 118 px wide, from 1,024 px up, and below that a small person before its chevron, 36 px wide (#637) | `.mini`, `.owner` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
+| A few topics that each lead on | A result's topics on Search: buttons 32 px tall at least with an oval edge, each giving the topic's own name with its whole path as the title. A long name wraps inside its button, and a topic that would lead nowhere is plain words in the same line (#725) | `.search-topics`, `.search-topic` |
 | Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |
@@ -113,7 +114,7 @@ sentence of a note, and everything else is 400.
 | 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), and a day's date in the corner of its box of the activity calendar, at 400, beside its count (#495), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
 | 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, a stage of How it works' diagram, and a language's share under its count on Languages, on a 14 px line, and its place beside its name, in Rising Mono |
-| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone, its figures below 360 px |
+| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone, its figures up to 390 px wide |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |
 | 16 px | A repository's name, 17 px from 768 px up, and a check or a step of How it works' diagram |

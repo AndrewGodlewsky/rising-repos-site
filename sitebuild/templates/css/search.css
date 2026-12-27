@@ -133,6 +133,13 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 #archive-guide { padding-top: 16px; border-top: 1px solid var(--line); }
 #archive-guide p + p { margin-top: 12px; }
 .search-why { overflow-wrap: anywhere; }
+{# A topic is a button a finger can press, and one that would lead nowhere is plain words in the same line. A long
+   name wraps inside its button, and a middle dot parts two that are words. The ring keeps the button's own corners (P14, #725). #}
+.search-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-2); font-size: 14px; }
+.search-topic { min-width: 0; font: 400 13px/1.4 var(--sans); overflow-wrap: anywhere; }
+.search-topics span + span::before { content: "·"; margin-right: 8px; }
+button.search-topic { min-height: 32px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text-2); text-align: left; cursor: pointer; }
+button.search-topic:hover { border-color: var(--line-strong); background: var(--raised); color: var(--text); }
 .search-actions { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .search-actions button { margin-left: auto; }
 .search-history { flex: 1 1 160px; font-size: 14px; }
@@ -146,6 +153,11 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 .search-results { margin-top: 16px; }
 #related-results { margin-top: 0; }
 #related-source { color: var(--text); font-weight: 500; }
+{# A shared address for Related draws that view alone from the first frame, before the script can reach it. The
+   view holds a screen's height, so that the answer cannot push a foot already drawn (P11, #725). #}
+#related { min-height: 100vh; align-content: start; }
+:root[data-related] .trail-split:not(#related) { display: none; }
+:root[data-related] #related { display: grid !important; }
 .search-item { padding: 18px 0; border-top: 1px solid var(--line); }
 .search-item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 {# A result's name that links to GitHub takes a board's `.ow` and `.nm` from board.css, and the mark after it, so it

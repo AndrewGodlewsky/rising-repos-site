@@ -95,6 +95,42 @@ class FiltersOnSearch(Scenario):
         expect(rank).to_have_value("10")
 
 
+class ExamplesOnSearch(Scenario):
+    def test_on_a_phone_a_reader_can_run_an_example_search_and_go_back_to_the_examples(self):
+        """77. On a phone a reader can run an example search and go back to the examples."""
+        page = self.reader(width=PHONE)
+        answer = {"results": [], "total": 0, "page_size": 20}
+        page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
+        self.visit(page, "/search/")
+        example = page.get_by_role("link", name="self-hosted photo albums", exact=True)
+        example.click()
+        box = page.get_by_role("searchbox")
+        expect(box).to_have_value("self-hosted photo album")
+        expect(page.get_by_text("No repository in the archive matches that search.", exact=True)).to_be_visible()
+        expect(page).to_have_url(f"{self.site.address}/search/?q=self-hosted+photo+album")
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(page).to_have_url(f"{self.site.address}/search/")
+        expect(example).to_be_visible()
+
+
+class PastTheLastPageOfSearch(Scenario):
+    def test_on_a_phone_a_link_past_the_last_page_of_a_search_says_so_and_leads_to_the_last_page(self):
+        """78. On a phone a link past the last page of a search says so and leads to the last page."""
+        page = self.reader(width=PHONE)
+
+        def answer(route):
+            last = "page=3&" in route.request.url
+            results = [{"repository": "example/last"}] if last else []
+            route.fulfill(json={"results": results, "total": 41, "page": 3 if last else 99, "page_size": 20})
+
+        page.route("**/api/discover*", answer)
+        self.visit(page, "/search/?q=tables&page=99")
+        expect(page.get_by_text("Page 99 is past the end of these 41 matches (3 pages).", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Go to last page (3)", exact=True).press("Enter")
+        expect(page.get_by_text("example/last", exact=True)).to_be_visible()
+        expect(page).to_have_url(f"{self.site.address}/search/?q=tables&page=3")
+
+
 class SuggestionsOnSearch(Scenario):
     def test_on_a_phone_the_keyboard_can_choose_a_task_and_go_back_to_the_previous_search(self):
         """68. On a phone the keyboard can choose a task and go back to the previous search."""
@@ -111,6 +147,33 @@ class SuggestionsOnSearch(Scenario):
         expect(box).to_have_value("self-hosted photo album")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(box).to_have_value("tables")
+
+
+class ASharedRelatedView(Scenario):
+    def test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories(self):
+        """81. On a phone the address of Related shows another reader the same repositories."""
+        from owner_tests.scenario import names
+
+        page = self.reader(width=PHONE)
+        self.visit(page, "/")
+        choices = names(page)
+        self.given(choices[1:], "two repositories on the newest board")
+        source, neighbour = ({"repository": name, "github_id": place} for place, name in enumerate(choices[:2], 1))
+        matches = {"results": [source], "total": 1, "page_size": 20}
+        related = {**source, "topics": ["A > B"], "results": [{"shared_topics": ["A > B"], "profile": neighbour}]}
+        other = self.reader(width=PHONE)
+        for reader in (page, other):
+            reader.route("**/api/discover*", lambda route: route.fulfill(json=matches))
+            reader.route("**/api/related/1", lambda route: route.fulfill(json=related))
+        self.visit(page, "/search/")
+        box = page.get_by_role("searchbox")
+        box.fill(choices[0])
+        box.press("Enter")
+        page.get_by_role("button", name="Related", exact=True).press("Enter")
+        expect(page.get_by_role("link", name=choices[1], exact=True)).to_be_visible()
+        self.visit(other, page.url.removeprefix(self.site.address))
+        for name in choices[:2]:
+            expect(other.get_by_role("link", name=name, exact=True)).to_be_visible()
 
 
 class ResultsOnSearch(Scenario):

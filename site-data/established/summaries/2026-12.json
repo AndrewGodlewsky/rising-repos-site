@@ -91,39 +91,6 @@
       ]
     },
     {
-      "github_id": 15435,
-      "headline": "Secure stateless template engine for rendering HTML and emails",
-      "what_it_is": "A library that provides the Liquid template engine. It lets users edit templates safely without running insecure code on the server. It helps applications render HTML and emails from templates stored in a database. You install it by adding the liquid gem to your gemfile.",
-      "how": "It parses and compiles a template once into a reusable form. It then renders that form repeatedly by passing in local variables and objects. Custom tags and filters can be scoped to a specific environment to avoid conflicts. Strict error modes can report undefined variables and filters during rendering.",
-      "groups": [
-        "frontend-frameworks/template-engines"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:27:42Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "render secure user editable templates",
-        "render html and email templates",
-        "create custom template tags and filters",
-        "separate template compile and render steps"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 34096,
       "headline": "Collection of Hello World programs in many programming languages",
       "what_it_is": "This repository is a collection of Hello World programs in many computer languages. It shows the basic starting example for each language in one place. It helps you compare how the same simple program looks across different languages. It is organised as a browsable list of language examples.",
@@ -94603,46 +94570,6 @@
       ]
     },
     {
-      "github_id": 132129752,
-      "headline": "PII detection and anonymization SDK for text and images",
-      "what_it_is": "Presidio is a data protection SDK for detecting and removing personally identifiable information. It identifies private entities in text such as names, locations, credit card numbers and social security numbers. It also redacts PII from images including medical images. You can use it from Python or PySpark, through Docker, or on Kubernetes.",
-      "how": "It uses predefined or custom recognizers that combine named entity recognition, regular expressions, rule based logic and checksum checks with surrounding context to find PII in multiple languages. Detected entities are then passed to anonymization or redaction modules that replace or mask them in text and images. External detection models can be connected and recognizers can be tailored to specific business needs.",
-      "groups": [
-        "data-privacy/pii-scanners",
-        "data-privacy/anonymisation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:20:17Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [
-        "python-pkg",
-        "docker"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "detect personally identifiable information in text",
-        "anonymize PII in unstructured text",
-        "redact PII from images",
-        "de-identify sensitive data automatically"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "PySpark"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "maturity": "moved",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 132145189,
       "headline": "Fast linters runner for Go with parallel execution and caching",
       "what_it_is": "A command-line tool that runs many Go linters together. It helps developers find code issues quickly across a Go codebase. It runs linters in parallel and uses caching to speed up repeated checks. It supports YAML configuration and integrates with major IDEs.",
@@ -130447,49 +130374,6 @@
       ]
     },
     {
-      "github_id": 429485913,
-      "headline": "Run any Linux distribution inside integrated terminal containers",
-      "what_it_is": "Distrobox is a command-line tool that lets you use any Linux distribution inside your terminal. It solves the problem of needing software from a different distribution than your host system. It creates containers that are tightly integrated with the host, including your home directory and graphical applications. It requires a container manager such as podman, docker, or lilipod.",
-      "how": "It uses an OCI image of your chosen distribution to create a container through podman, docker, or lilipod. It then connects that container to the host by sharing your home directory, display sockets, networking, and devices. You enter the container from your terminal and use its distribution as if it were installed locally, while helpers inside let you export applications back to the host.",
-      "groups": [
-        "containers/container-clis",
-        "containers/system-container-managers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:12:27Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "single-binary",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "run any linux distribution in terminal",
-        "use ubuntu software on fedora host",
-        "create integrated linux container environment",
-        "mix stable and bleeding edge linux"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "podman",
-        "docker",
-        "lilipod"
-      ],
-      "requirements": [],
-      "maturity": "stable",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "end-users"
-      ]
-    },
-    {
       "github_id": 434497397,
       "headline": "Android location simulation app with map routes and joystick",
       "what_it_is": "影梭 (VirtGO) is an Android app for simulating locations and movement routes. It lets you pick a place on a map, search a place, or enter coordinates directly. It also lets you build a route from multiple points and move along it, or control movement with a floating joystick. You can save favourite places and routes, view history, and import or export routes as GPX files. It targets Android 10 and above and works through the Android mock location interface without root.",
@@ -152603,47 +152487,6 @@
       ]
     },
     {
-      "github_id": 778431525,
-      "headline": "LLM data pipeline extracting structured knowledge graphs from unstructured text",
-      "what_it_is": "GraphRAG is a data pipeline and transformation suite for extracting structured data from unstructured text using large language models. It helps you build knowledge graph memory structures that give LLMs targeted context for question answering over private data. It is a research project largely in maintenance mode, with bug fixes but no new features. Indexing can be expensive, so the README advises starting small.",
-      "how": "It runs unstructured text through an LLM-based pipeline that extracts structured data and builds knowledge graph memory structures. Those structures form targeted context that is supplied to the LLM when answering questions about the data. The README recommends tuning prompts for your data, as default prompts may not give the best results.",
-      "groups": [
-        "rag-systems/knowledge-graphs"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:46:25Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [
-        "python-pkg"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "extract structured data from unstructured text",
-        "build knowledge graph for LLM question answering",
-        "enhance LLM reasoning over private data",
-        "create graph memory for LLM outputs"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "paper_implementation": "official",
-      "modalities": {
-        "inputs": [
-          "text"
-        ],
-        "outputs": [
-          "text"
-        ]
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 778556932,
       "headline": "Firefox-based open-source browser focused on user productivity",
       "what_it_is": "Zen Browser is an open-source web browser based on Firefox. It is presented as a browser for improving productivity. You download it from the project website to use it as your web browser. The project welcomes community contributions through its GitHub issues and discussions.",
@@ -159996,56 +159839,6 @@
       "audience": [
         "developers",
         "end-users"
-      ]
-    },
-    {
-      "github_id": 986421638,
-      "headline": "GitHub Action using Claude Code for PR and issue automation",
-      "what_it_is": "A GitHub Action that brings Claude Code into pull requests and issues. It can answer questions about code and implement code changes when triggered by mentions, assignments, or explicit prompts. It supports Anthropic direct API, Amazon Bedrock, Google Vertex AI, and Microsoft Foundry for authentication. It runs on your own GitHub runner while API calls go to your chosen provider.",
-      "how": "It runs as a GitHub Action on your own runner and detects whether a workflow should trigger interactive assistance or automation from mentions, assignments, or explicit prompts. It then invokes Claude Code with your prompt and arguments, giving it access to GitHub APIs and files to answer questions, review changes, or implement edits, and reports progress and structured results back to the PR or issue.",
-      "groups": [
-        "ci-and-cd/ci-agent-automation",
-        "ai-coding/issue-automation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T23:57:32Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "answer GitHub PR comments with AI",
-        "implement code changes from issue mentions",
-        "automate GitHub issue triage with Claude",
-        "run Claude Code in GitHub Actions"
-      ],
-      "ai_clients": [
-        "claude-code"
-      ],
-      "llm_providers": [
-        "anthropic",
-        "aws-bedrock",
-        "google-vertex",
-        "other"
-      ],
-      "integrates_with": [
-        "GitHub"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [
-          "text",
-          "code"
-        ],
-        "outputs": [
-          "text",
-          "code"
-        ]
-      },
-      "audience": [
-        "developers"
       ]
     },
     {
