@@ -528,7 +528,8 @@ _Avoid_: bot, AI user
 Whoever controls a repository on a board, and wrote its name, its description,
 its language, and its licence. On GitHub it is an organisation or one person,
 and an opened row says which, where the board day's file gives it
-(AndrewGodlewsky/RisingRepos#426).
+(AndrewGodlewsky/RisingRepos#426). A board's Owner menu narrows it to the
+repositories that organisations own, or to those that people do (#637).
 _Avoid_: author, maintainer
 
 **Contributors**:
