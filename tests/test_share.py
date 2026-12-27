@@ -19,6 +19,7 @@ from sitebuild import (
     NOT_FOUND,
     README_CARD,
     SEARCH,
+    TESTERS,
     board_day_page,
     share_lines,
 )
@@ -71,6 +72,7 @@ class TheCard(BuildTest):
                 LANGUAGES,
                 SEARCH,
                 README_CARD,
+                TESTERS,
                 NOT_FOUND,
                 board_day_page(NEWEST),
                 board_day_page(OLDER),
