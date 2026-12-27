@@ -73,7 +73,7 @@ has asks the keeper once it has tried to fit.
   in `tests/`, see it fail, and then write the code, as AGENTS.md, "A new
   test earns its place", has it. Where a test of another file, also one the
   change edits, fails for the same fault, that one holds it, and no new one
-  is added (#392). Every test still has to pass.
+  is added (#392).
 - **The owner's tests.** When the feature adds something a reader can do, or
   a criterion asks for one, add its sentence and its test to `owner_tests/`,
   as [owner_tests/README.md](../../owner_tests/README.md), "Adding a
@@ -119,7 +119,8 @@ has asks the keeper once it has tried to fit.
   the same file of the other build, which holds the same rows (#367). An
   earlier board's root is built with `--data` a copy of `site-data/` whose
   `boards/index.json` lists no newer day. Write the Budget and Files before
-  you submit: `sitework ship` refuses a plan edited after the newest review.
+  you submit, and not again when `main` moves them: README.md's figures
+  count, and `sitework ship` refuses a plan edited after the newest review.
 
 ## Check
 
@@ -131,14 +132,13 @@ cheapest checks first. The pull request's job runs every test.
    made to fit at least once, and measured, ask the keeper.
 2. `sitework submit <issue> --title "<the change, as one sentence>"` checks
    once more, pushes, opens the pull request with `Refs #<issue>` and the
-   plan's address, and prints its number (#301). It pushes nothing while
-   `main` is ahead: merge `origin/main`, and run it again. Run again, it
-   opens no second one, and writes the body anew only when given a
-   `--body-file`, which then holds all it should say (#567). `sitework
-   pictures` takes a view the pull request's pictures miss, as its `--help`
-   says, into `--out <folder>`, made by `git worktree add --orphan -b
-   prototype/<issue> <folder>`: commit and push it, and give the links, by
-   the commit's whole name, in that file (#229, #401).
+   plan's address, and prints its number (#301). It checks nothing while
+   `main` is ahead, and pushes nothing in conflict with it: merge
+   `origin/main`, and run it again. It opens no second one, and writes the
+   body anew only from a whole `--body-file` (#567). `sitework pictures`
+   takes a view the job's pictures miss into `--out <folder>`, made by `git
+   worktree add --orphan -b prototype/<issue> <folder>`: commit and push it,
+   and give the links, by the commit's whole name, in that file (#229, #401).
 3. Hand back.
 
 ## A mend, and a retry

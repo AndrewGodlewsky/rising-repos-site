@@ -90,6 +90,16 @@ def behind() -> int:
     return int(shell.git("rev-list", "--count", "HEAD..origin/main"))
 
 
+def clash() -> str | None:
+    """What git says of a merge of GitHub's main into this branch that conflicts, or None when it makes the merge by
+    itself. The merge is made among git's objects alone, so the branch and the checkout stay as they are."""
+    try:
+        shell.git("merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", "origin/main")
+    except shell.Failed as failure:
+        return str(failure)
+    return None
+
+
 def body_of(number: int, body: Path | None) -> str:
     """The pull request's body: `Refs`, the address of the issue's newest plan, and what the file holds."""
     plans = issue.of_kind(issue.comments(number, issue.owner()), "plan")
@@ -106,8 +116,12 @@ def submit(number: int, title: str | None, body: Path | None) -> int:
     figures of a first submission stood on after a mend had changed them (#567).
 
     A branch that main has passed is neither checked nor pushed: a merge needs main's head on it, so the minutes of
-    the check, and the pull request's job after it, would be spent on a head that has to change. Main is asked again
-    once the check has ended, since it moved during one (#567).
+    the check, and the pull request's job after it, would be spent on a head that has to change (#567). Main is asked
+    again once the check has ended. When it moved meanwhile, the branch is pushed all the same, unless the two
+    conflict: with several branches at work main moved during nearly every check, of 20 to 50 minutes, and #721
+    passed four times and was not pushed once. Nothing reaches main sooner for it. The pull request's job runs every
+    test, on the branch merged into main, and `ship` merges only a head that holds main's and whose job passed. A
+    branch in conflict is not pushed, since GitHub starts no job for it.
 
     It does not wait for the pull request's job: the run starts the reviewer as soon as the pull request is open,
     and waits for the job beside it (#295)."""
@@ -122,12 +136,21 @@ def submit(number: int, title: str | None, body: Path | None) -> int:
             said("main", "failed: it could not be fetched")
             print(failure)
             return 1
-        if passed_by:
-            held = f"GitHub's main has {passed_by} commit{'' if passed_by == 1 else 's'} this branch does not hold"
-            said("main", f"failed {when}: {held}. Merge origin/main, and submit again. Nothing was pushed")
-            return 1
-        if when == "before the check" and check.main("check", ["--issue", str(number)]) != 0:
-            return 1
+        held = f"GitHub's main has {passed_by} commit{'' if passed_by == 1 else 's'} this branch does not hold"
+        again = "Merge origin/main, and submit again. Nothing was pushed"
+        if when == "before the check":
+            if passed_by:
+                said("main", f"failed {when}: {held}. {again}")
+                return 1
+            if check.main("check", ["--issue", str(number)]) != 0:
+                return 1
+        elif passed_by:
+            if conflict := clash():
+                said("main", f"failed {when}: {held}, and the two conflict. {again}")
+                print(conflict)
+                return 1
+            merges = "The two merge without a conflict, so the branch is pushed as it was checked"
+            said("main", f"moved during the check: {held}. {merges}. Merge origin/main before `sitework ship`")
     try:
         shell.git("push", "--set-upstream", "origin", on)
     except shell.Failed as failure:
@@ -165,8 +188,9 @@ def main(command: str, arguments: list[str]) -> int:
     if command == "submit":
         parser.description = (
             "Run the check for the issue, push the branch, and open its pull request when none is open. A branch that "
-            "does not hold main's head is not pushed. Print one line for each step, and the pull request's number "
-            "last. Exit 0 when every step passed."
+            "does not hold main's head is not checked, and one that main passed during the check is pushed unless the "
+            "two conflict. Print one line for each step, and the pull request's number last. Exit 0 when every step "
+            "passed."
         )
         parser.add_argument("--title", help="the pull request's title, when one is to be opened")
         parser.add_argument(
