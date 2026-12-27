@@ -30,6 +30,5 @@ td.lk:has(:checked) { color: var(--text); }
   .chart thead th.lk { position: absolute; top: 0; right: 0; width: 40px; text-align: center; }
 }
 @media (forced-colors: active) {
-  td.lk { forced-color-adjust: none; color: CanvasText; }
   .lk input:focus-visible { outline-color: Highlight; }
 }
