@@ -1020,7 +1020,27 @@ class SearchOnAPhone(TrailPage):
                 self.turn(page, turned, 844)
                 self.count = 5
                 page.locator("#trail-back").press("Enter")
-                expect(page.get_by_role("button", name="Layout Parsing 5", exact=True)).to_be_focused()
+                choice = page.get_by_role("button", name="Layout Parsing 5", exact=True)
+                expect(choice).to_be_focused()
+                expect(choice).to_be_in_viewport()
+
+    def test_forward_to_a_place_the_reader_had_scrolled_to_stays_there_with_the_keyboard_left_above_it(self):
+        page = self.open("?q=tables")
+        box = page.get_by_role("searchbox")
+        box.fill("other tables")
+        box.press("Enter")
+        status = page.locator("#archive-status")
+        expect(status).to_contain_text("matched")
+        expect(page.locator("#trail-back")).to_be_enabled()
+        page.evaluate("scrollTo(0, 2000)")
+        page.go_back()
+        expect(box).to_have_value("tables")
+        expect(status).to_contain_text("matched")
+        page.go_forward()
+        expect(box).to_have_value("other tables")
+        expect(status).to_contain_text("matched")
+        expect(box).to_be_focused()
+        self.assertEqual(page.evaluate("scrollY"), 2000)
 
     def test_back_to_a_topic_that_is_gone_puts_the_keyboard_at_the_results_and_their_status(self):
         page = self.open("?q=tables")

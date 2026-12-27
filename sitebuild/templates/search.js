@@ -304,12 +304,17 @@ document.addEventListener("DOMContentLoaded", function () {
     return control.id || control.title || control.textContent;
   }
 
+  function inSight(control) {
+    var box = control.getBoundingClientRect();
+    return box.bottom > 0 && box.top < innerHeight;
+  }
+
   function remember() {
     var result = focused?.closest(".search-item");
     places.set(position, {
       y: scrollY, repository: result?.querySelector(".search-name").textContent,
       focus: result ? Array.from(result.querySelectorAll(controls)).indexOf(focused) : focused && keyOf(focused),
-      list: root.hasAttribute("data-list"), pivot: pivot
+      seen: !!focused && inSight(focused), list: root.hasAttribute("data-list"), pivot: pivot
     });
   }
 
@@ -357,6 +362,9 @@ document.addEventListener("DOMContentLoaded", function () {
       (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
     }
     window.scrollTo(0, place.y);
+    {# On a screen turned since, the same height down the page is another place. Bring back a control that was in
+       sight, and leave alone a reader who had scrolled away from it (#723). #}
+    if (place.seen && document.activeElement === target && !inSight(target)) target.scrollIntoView({ block: "nearest" });
   }
 
   function action(replace) {
