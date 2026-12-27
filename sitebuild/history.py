@@ -604,12 +604,13 @@ def history_file(
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
     many, the first, and its best rank on any board, with its day where the table does not list it, from
     `before_words`, since the table lists those board days alone (#221, #576). From a file that carries them
-    (RisingRepos#193 to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
-    none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
-    (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
-    A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
-    A row whose repository an earlier board listed under another name gives `named`, each such board day with that
-    name, in the window or before it, so that the row's links to those board days open it there by `?open=` (#462).
+    (RisingRepos#193 to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null
+    where there is none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from
+    `biggest_day` (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle
+    reads it (#487). A row's facts open with its move since the board day before, from `move_words`, where that
+    can be told (#309). A row whose repository an earlier board listed under another name gives `named`, each such
+    board day with that name, in the window or before it, so that the row's links to those board days open it there by
+    `?open=` (#462).
     From a file that carries it (AndrewGodlewsky/RisingRepos#405), `act` is the row's activity over the 30 days before
     the board day, its arrays in `ACTIVITY`'s order, or null where it was not read, and `act_said` each day in words,
     from `activity_said`, where it has a count; the file gives the activity calendar's words once, as `activity`, from
