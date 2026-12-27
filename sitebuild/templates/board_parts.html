@@ -16,11 +16,21 @@
 {% set one = held.bands|length == 1 %}
 <p class="held"><strong>{{ "One star band is" if one else held.bands|length ~ " star bands are" }} held back.</strong> This day's snapshot missed repositories of {{ held.missed|listed }} stars, so the board leaves out every repository of {{ held.bands|listed("or") }} stars rather than rank {{ "that band from part of its" if one else "those bands from part of their" }} repositories.</p>
 {% endif %}
+{# Several days that each kept repositories from the ranking are one note, in the place of the first, so that the
+   same words are not said once a day above the rows (#719). One such day keeps a note worded for it alone. The
+   joined note speaks only of the repositories the counts are of: formula 3 can do without one of the three days
+   before the board day, so others that the same snapshots missed are ranked. #}
+{% set short = lacked|selectattr("kind", "equalto", "unranked")|list %}
 {% for day in lacked %}
-{% if day.kind == "missing" %}
-<p class="unranked"><strong>No repository could be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and no snapshot was kept that day{% if day.repositories %}, so none of the {{ day.repositories|repositories }} it could otherwise have ranked is on this board{% endif %}.</p>
-{% elif day.kind == "unranked" %}
-<p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and that day's snapshot missed {{ "it" if day.repositories == 1 else "them" }}, so {{ "it is" if day.repositories == 1 else "they are" }} not on this board.</p>
+{# Rows that lack the day can stand on the board, for the same reason, so the note for one day, partial or missing,
+   gives the count its file has, and says what the ranking needs of those repositories alone (#735). #}
+{% if day.kind == "missing" and not board.rows %}
+<p class="unranked"><strong>No repository could be ranked.</strong> No snapshot was kept on {{ day.day|long_date }}{% if day.repositories %}, which left {{ day.repositories|repositories }} unranked{% endif %}.</p>
+{% elif day.kind == "missing" and day.repositories or day.kind == "unranked" and short|length == 1 %}
+{% set one = day.repositories == 1 %}
+<p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs {{ "its" if one else "their" }} stars on {{ day.day|long_date }}, and {% if day.kind == "missing" %}no snapshot was kept that day{% else %}that day's snapshot missed {{ "it" if one else "them" }}{% endif %}, so {{ "it is" if one else "they are" }} not on this board.</p>
+{% elif day.kind == "unranked" and day is sameas short[0] %}
+<p class="unranked"><strong>Some repositories could not be ranked.</strong> The ranking needs their stars on days whose snapshots missed them: {{ short|missed_by_day }}.</p>
 {% endif %}
 {% endfor %}
 {% endset %}
@@ -91,11 +101,19 @@
 </section>
 {% endmacro %}
 
-{#- A repository that is not a board's row, by its name: linked to GitHub in a new tab, and marked so, with its
-    language and its description in a line under it. A month's page lists its repositories so, in its table (#320,
-    #376), and a board day's two sections beside its board list theirs the same way (#619). The last three letters of
-    the name are a span of their own, which the mark is drawn after, so that the mark never wraps alone (#384). -#}
-{% macro named(kept) %}
-{% set owner, _, name = kept.full_name.partition("/") %}
-<a href="https://github.com/{{ kept.full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
+{#- A repository's name outside a board's rows: linked to GitHub in a new tab, and marked so. The last three letters
+    of the name are a span of their own, which the mark is drawn after, so that the mark never wraps alone (#384).
+    Baseline's table names its repositories so (#598), and `named` its own. -#}
+{% macro github_link(full_name) %}
+{% set owner, _, name = full_name.partition("/") %}
+<a href="https://github.com/{{ full_name }}" referrerpolicy="strict-origin" target="_blank" title="Opens on GitHub"><span>{{ owner }}/</span>{{ name[:-3] }}<span class="end">{{ name[-3:] }}</span></a>
+{%- endmacro %}
+
+{#- A repository that is not a board's row, by its name, with its language and its description in a line under it. A
+    month's page lists its repositories so, in its table (#320, #376), and a board day's two sections beside its board
+    list theirs the same way (#619). A list whose heading names its one language passes `show_language=False`, so that
+    the line does not say it again under each name, and a repository with no description then has no line (#720). -#}
+{% macro named(kept, show_language=True) %}
+{% set language = kept.language if show_language else None %}
+{{ github_link(kept.full_name) }}{% if language or kept.description %}<p class="what" dir="auto">{{ language or "" }}{{ " · " if language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
 {%- endmacro %}

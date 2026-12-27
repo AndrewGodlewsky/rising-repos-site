@@ -133,9 +133,13 @@ def job(number: int | None) -> int:
             sleep(WAIT)
             continue
         if pull.get("mergeable") == "CONFLICTING":
+            # GitHub starts no job for a head in conflict, and lets one it started before main moved run to its end.
+            why = "so its checks never start"
+            if pull["statusCheckRollup"]:
+                why = "though its checks started before that. Whatever they find, this head cannot be merged"
             print(
-                f"Pull request #{pull['number']} is in conflict with main, so its checks never start. Merge main "
-                "into the branch, push, and wait again (#395)."
+                f"Pull request #{pull['number']} is in conflict with main, {why}. Merge main into the branch, push, "
+                "and wait again (#395)."
             )
             return 1
         if ended(pull["statusCheckRollup"]):

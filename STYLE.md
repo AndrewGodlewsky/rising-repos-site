@@ -42,18 +42,20 @@ a page that already does the nearest job, and build from it.
 | A box that holds a chart or a row's detail | The card that holds Baseline's chart, or an opened row | `.card`, `.op` |
 | A flow of steps, each with a way out | How it works' diagram: a spine in the third ink, a diamond for a check, a square for a step, an oval for the start and the end, a dashed edge for a way off, and a key along its foot (#214) | `.flow`, `.spine`, `.step`, `.box`, `.way`, `.off`, `.finish`, `.key` |
 | A choice among a few | The filter's buttons, each with `aria-pressed` | `.segments button` |
-| A subject and its connections | Search's topic map, with up to six buttons around a centre, each giving a count. List puts the same choices in a column and shows each full path (#600) | `.trail-map`, `.trail-centre`, `#archive-topics` |
+| A subject and its connections | Search's topic map, with up to six buttons around a centre, each giving a count. List puts the same choices in a column and shows each full path (#600). A phone starts with the list, and a search there puts the map after the results (#723) | `.trail-map`, `.trail-centre`, `#archive-topics` |
 | A way back through several steps | Search's trail stays below the day bar. Back names the previous step and an underline marks the current one. On a phone the steps have a line to themselves (#601) | `.trail-nav`, `#trail-steps` |
 | A choice of how to see the same things | The board's layout, List or Cards: the filter's buttons, at the right-hand end of its row, and on a phone of All and New's line (#270), whose pressed look also follows the root's mark, so that it is right from the first frame (#227) | `#layout` |
+| A choice of which of two counts a drawing shows | History's Total and New, beside its legend: the filter's buttons, each at least 56 px wide so that the bolder one does not widen it. The words of the two lie in one place of the legend and only one is seen, so that a press moves nothing, and the two figures of a day change places at the sizes they had (#721) | `#counts`, `.swap` |
 | One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 304 px or wider (#487), 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
 | A mark of where the reader is, among links | The site bar's link to the page it is on: a 2 px underline in the accent, set 7 px lower than a plain underline, unlike a link in running text, whose line is 1 px in `--line-strong`, and never taken by a link under the pointer, which only darkens (#385) | `.site nav a[aria-current]` |
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
-| One action at the end of a sentence, which gives back what the sentence says is left out | Show any age, at the end of the line that names the age chosen: a link in running text's underline, in the text's ink, and no edge, so that the line holds no control's box (#418) | `.age-note button` |
+| One action at the end of a sentence, which gives back what the sentence says is left out | Show any age, at the end of the line that names the age chosen, and Show any owner in the owner's (#637): a link in running text's underline, in the text's ink, and no edge, so that the line holds no control's box (#418) | `.narrowed button` |
 | A plain-text summary and its groups in an opened row | The summary has a 3 px `--accent` edge on its left. How it works takes up to 680 px. Both wrap long words. Each domain stands above its labels, separated by middle dots (AndrewGodlewsky/RisingRepos#374, #487) | `.brief`, `.how`, `.dm` |
 | Facts by topic in a narrow column | A 15 px heading with a small icon starts each topic. Short facts sit side by side with a 12 px term above each value. Best rank and appearances stand out at 17 px, and the day of the best rank stands under it at 12 px in the third ink (#576). Dates line up on the right. A move or a former name gets the full width under its term (#487) | `.side .part-title`, `.fa`, `.fa .wide` |
 | A choice among many | The filter's list of languages. Chrome draws a `<select>` at `line-height: normal` whatever the rule's `font` sets, so a test of a menu's computed style does not hold its line height to the rule's value (#340) | `.toolbar select` |
-| A choice among a few that has no room of its own | The Age menu: the last segment of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387) | `.age`, `#age` |
+| A choice among a few that has no room of its own | The Age menu: a segment at the end of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387). A second one has to say what it is for: the Owner menu shows its words, 118 px wide, from 1,024 px up, and below that a small person before its chevron, 36 px wide (#637) | `.mini`, `.owner` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
+| A few topics that each lead on | A result's topics on Search: buttons 32 px tall at least with an oval edge, each giving the topic's own name with its whole path as the title. A long name wraps inside its button, and a topic that would lead nowhere is plain words in the same line (#725) | `.search-topics`, `.search-topic` |
 | Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |
@@ -87,12 +89,12 @@ gives each token's job and its contrast.
   surface; `--line` and `--line-strong` for a rule or an edge.
 - A link keeps the colour of the text round it, so that a colour always means
   one of the things above.
-- A repository's name on a board, a month's page, or Search, which leaves the
-  site for GitHub, carries a mark after its text: the type's upwards arrow,
-  turned 45 degrees to point up and right, in the link's own colour, drawn by
-  the stylesheet with empty text for a screen reader, so that it is no part of
-  the link's name. Those are the site's only links that do so: Baseline's table
-  links each name to GitHub without it, in the same tab (#104, #376, #383).
+- A repository's name on a board, a month's page, Baseline, or Search, which
+  leaves the site for GitHub, carries a mark after its text: the type's
+  upwards arrow, turned 45 degrees to point up and right, in the link's own
+  colour, drawn by the stylesheet with empty text for a screen reader, so that
+  it is no part of the link's name. Those are the site's only links that do so
+  (#376, #383, #598).
 - Whatever a colour says is said in words or in a sign as well: a loss has
   its minus, and New is a word.
 
@@ -113,7 +115,7 @@ sentence of a note, and everything else is 400.
 | 10 px | The gain over each of an opened row's candles, at 500, where thirty share one chart (#487), and a day's date in the corner of its box of the activity calendar, at 400, beside its count (#495), in Rising Mono |
 | 11 px | A chart's ticks and the labels along its edge, and the YES and NO on How it works' branches, in Rising Mono |
 | 12 px | The smallest labels: the count in a filter's button, the New mark, the name of a fact in an opened row, a day's count in the activity calendar, a stage of How it works' diagram, and a language's share under its count on Languages, on a 14 px line, and its place beside its name, in Rising Mono |
-| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone |
+| 13 px | The filter's buttons, a table's column headings, a quiet note, the colophon, the owner over a name in Baseline's table on a phone, its figures up to 390 px wide |
 | 14 px | The second level of text: a description, the links of the two bars, the lines of About this board |
 | 15 px | The body, and a small heading at 500 |
 | 16 px | A repository's name, 17 px from 768 px up, and a check or a step of How it works' diagram |

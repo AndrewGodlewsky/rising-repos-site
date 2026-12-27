@@ -834,8 +834,11 @@ class TheBoardDays(BuildTest):
                 self.assertNotIn("An earlier board", pages[path].body_text())
 
     def cells(self, month) -> list[tuple[int, object]]:
-        """A month's calendar, by the weekday each cell is in, Monday 0: each cell holding a day."""
+        """A month's calendar, by the weekday each cell is in, Monday 0: each cell holding a day, as the page is first
+        drawn, without the words that `hidden` keeps from every reader until New is pressed (#721)."""
         (table,) = month.all("table")
+        for link in table.all("a"):
+            link.children = [part for part in link.children if isinstance(part, str) or "hidden" not in part.attrs]
         (body,) = table.all("tbody")
         return [(weekday, cell) for week in body.all("tr") for weekday, cell in enumerate(week.all("td")) if cell.all()]
 
@@ -1376,8 +1379,9 @@ class TheBaseline(BuildTest):
         dots = [path for path in svg.all("path") if "dot" in path.classes()]
         self.assertEqual(sum(path.attrs["d"].count("h0") for path in dots), len(rows))
         (table,) = page.all("table")
-        listed = [(row.all("td")[0].text(), row.all("a")[0].attrs["href"]) for row in table.all("tbody")[0].all("tr")]
-        self.assertEqual(listed, [(str(row["rank"]), f"https://github.com/{row['full_name']}") for row in rows])
+        lines = table.all("tbody")[0].all("tr")
+        listed = [(line.all("td")[0].text(), line.all("th")[0].all("a")[0].attrs["href"]) for line in lines]
+        self.assertEqual(listed, [(f"#{row['rank']}", f"https://github.com/{row['full_name']}") for row in rows])
 
     def test_a_row_below_the_floor_or_falling_has_no_multiple_in_the_table(self):
         """Under formula 2, whose newest board site-data/ holds until every board day is published again (#428)."""

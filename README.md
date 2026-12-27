@@ -31,12 +31,12 @@ The query service also reads the discovery catalogue from
 original format, the build splits the catalogue into content-hashed parts
 (`/catalogue/part-01-<hash>.tsv`, and on) of at most 8 MiB each, well under
 Cloudflare Pages' 25 MiB per-file limit, which the service has read since
-AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 3` and the
-ordered `parts` paths, and each part is a whole format 3 catalogue (#612,
-AndrewGodlewsky/rising-repos-api#25): its first line is
-`# rising-repos catalogue, format 3`, its second names its 25 columns in the
+AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 4` and the
+ordered `parts` paths, and each part is a whole format 4 catalogue (#659,
+AndrewGodlewsky/rising-repos-api#40): its first line is
+`# rising-repos catalogue, format 4`, its second names its 37 columns in the
 order of the table below separated by single tabs, and each line after that is
-one repository with 25 fields ending in a line feed. A tab or a line break
+one repository with 37 fields ending in a line feed. A tab or a line break
 inside a field is made a space, and a missing fact stays blank. The service
 refuses the whole refresh for one bad part, repeated id, or unreadable line,
 and keeps the catalogue it already holds.
@@ -49,6 +49,7 @@ and keeps the catalogue it already holds.
 | `source` | `board` for a repository that has been on a board, or `established` for one listed only for its stars |
 | `archived` | `1` or `0`, from the established list, or blank for a repository the list does not hold |
 | `readme_language`, `kind`, `platforms`, `alternatives_to`, `search_phrases`, `how` | From the summary: the README's language, the repository's kind, its platforms, alternatives and search phrases, each list a JSON array, and a generated account of how it works |
+| `ai_addon`, `ai_clients`, `llm_providers`, `integrates_with`, `built_on`, `requirements`, `data_locality`, `commercial_model`, `paper_implementation`, `maturity`, `modalities`, `audience` | From the summary, under the summary's own field names, what the repository plugs into, needs, and says of its own stage. Each list is a JSON array, and `modalities` is a JSON object of two arrays, `inputs` and `outputs`. An empty list stays `[]`, which for `requirements` says that the README names none, and a field the summary leaves out is blank |
 
 Each repository is listed once, by its GitHub id. One that has been on a
 board keeps the figures, band and history of the last board that listed it,
@@ -134,7 +135,7 @@ design note). The build writes these pages, which `PAGES` in
 | Address | Page |
 | --- | --- |
 | `/` | The newest board day's board |
-| `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories |
+| `/days/` | History: every board day as month calendars, newest first, each day with its count of repositories, or, where a reader chooses New, of the new ones (#721) |
 | `/days/<board day>/` | Each board day's board, the newest included, so that a board day keeps one address |
 | `/days/<board day>/more/` | Continuation page listing ranks 51+ in static HTML for scripts-off readers on boards longer than 50 rows (AndrewGodlewsky/RisingRepos#387). It asks search engines not to index it but to follow its links, and the sitemap leaves it out (#679) |
 | `/days/<board day>/more-rows.json` | Pre-worded ranks 51+ for boards longer than 50 rows, fetched seamlessly on first user interaction (`scroll`, pointer, search/filter, or `Ctrl+F`). Until then a screen reader hears "50 of 131 shown", and once they are in the board's table drops its `data-more`, which the owner's tests wait for after a scroll (#479) |
@@ -157,7 +158,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. The JSON's `new` holds the list of the month's new repositories, and `first_time` counts them all (#636). `/llms.txt` names the newest month's (#320) |
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
-| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 3, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647) |
+| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 4, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647, #659) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
@@ -268,21 +269,22 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #605, the root
-  is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 78,341, the README card builder 77,851, the heaviest month's
-  page, November 2026's, 114,659
-  (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
+  Measured by `sitework weigh` on 27 December 2026, without
+  `--noindex`, on `site-data/`, with #750, the root
+  is 240,604 bytes, the heaviest board day 244,543 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 129,421,
+  Baseline 210,472, Languages 156,006, Search 277,274, How it works 94,011,
+  For agents 79,173, the README card builder 79,886, the heaviest month's
+  page, November 2026's, 114,376
+  (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,383,189
+  since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,401 bytes, 53,599
+  350. The heaviest page is the continuation page, at 496,389 bytes, 53,611
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -320,10 +322,10 @@ What every page holds to, each checked by a test in `tests/`:
   set it at 150,000, and the owner raised it on 27 November 2026 (#184).
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #605, it came to 67,359 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,641 under the budget, and the real root
-  came to 69,333 bytes.
+  zlib that packed them, so a change measures it there (#120). On 27 December
+  2026, with #750, it came to 67,685 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,315 under the budget, and the real root
+  came to 70,011 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -411,9 +413,9 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--text-3` | `#6b675d` | `#939087` | The quietest text: the ranks past the top ten, the headings over the figures, an owner over its name in Baseline's table on a phone, a visited repository, the spine, arrows, and branches of How it works' diagram, the rule from the label of an opened row's biggest day down to its dot (#419), the line under History's month in progress (#432), the dates over each row of an opened row's strip of board days on a phone (#443), and a language's share under its count on Languages (#442): 5.22:1, 5.84:1 |
 | `--accent` | `#12704b` | `#5cc896` | Evergreen: what a repository gained, the top ten ranks, a pressed filter, the focus ring, a link under the pointer, the line under the site bar's link to the page it is on (#385), an opened card's edge, and on How it works "On the board" and the path a chosen example takes, an opened row's move up, which reads P8's "what a repository gained" as places as well as stars (#309), the dot and the label of the biggest day on an opened row's 30-day line (#419), a row's multiple while the board is in the order by it (#445), a row's forks while it is in the order by them (#458), and History's ring round the newest board (#389): 5.64:1, 9.01:1 |
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
-| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
+| `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, History's New button (#721), and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
-| `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories, an opened row's days on a board, in the third, and its days of activity (AndrewGodlewsky/RisingRepos#405): each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
+| `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories or, where a reader chooses New, of the new ones (#721), an opened row's days on a board, in the third, and its days of activity (AndrewGodlewsky/RisingRepos#405): each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
 
 The tints, `--accent-soft`, `--gain-soft`, and `--new-soft`, are the accent and
 amber at 8% to 20%, and `--line`, `--line-strong`, and `--dot` the ink at 10%
@@ -443,11 +445,27 @@ For example, this Markdown shows Switchback without the rank. Its link still
 opens the repository's row on the board day it first reached its best rank.
 
 ```markdown
-[![Ranked on Rising Repos](https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide)](https://risingrepos.com/api/go/magnitudedev/magnitude)
+<a href="https://risingrepos.com/api/go/magnitudedev/magnitude"><picture><source media="(prefers-color-scheme: dark)" srcset="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide&theme=dark"><img alt="Ranked on Rising Repos" src="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide"></picture></a>
 ```
 
-The image takes `style=summit`, `style=switchback` or `style=plain` and
-`rank=show` or `rank=hide`. Existing addresses give Summit with the rank.
+It is the `<picture>` form
+[GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github)
+for an image that follows its reader's theme (#502). On GitHub a reader in the
+dark theme sees the dark card, and every other reader the light one, which is
+the `<img>`. A site that shows the README elsewhere has no say in it: the
+browser goes by the reader's own setting, also on a white page. The snippet
+stays on one line, so that it also works in a line of words or in a table. On
+26 December 2026 a README on GitHub kept the link round both cards and asked
+for the dark address in the dark theme alone. GitHub's `/markdown` API draws
+the same text with the image outside the picture in its default mode, and as
+a README does with `mode=gfm`, so look at a README to check a change to the
+form.
+
+The image takes `style=summit`, `style=switchback` or `style=plain`,
+`rank=show` or `rank=hide`, and `theme=dark` for the dark card
+(AndrewGodlewsky/rising-repos-api#39). Existing addresses give Summit with
+the rank, and an address with no theme gives the light card, so a snippet
+already in a README keeps working.
 The owner pastes the Markdown once. A new best changes both the picture
 and where the link leads, and a tie keeps the first board day.
 
@@ -460,14 +478,28 @@ Hide rank chosen. A name no board lists is said to be so at once, and a
 value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
-rank visibility asks the service again, and typing a name takes the cards
-away until the next press. The page shows the replies as images at data
+rank visibility or theme asks the service again, and typing a name takes the
+cards away until the next press. After Back, a page that the browser kept
+whole stands as the reader left it. One that it loads afresh opens with the
+rank its address has and on Light theme, as its cards are drawn, and with the
+design last chosen (#736). The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
+The words that say what was copied have their room before they come, so that
+they move nothing. From 768 px up they stand on the pressed button's own
+line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
+
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
+which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
+or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+stay until the new ones are ready, and the line above them keeps its height,
+so that nothing moves. When the new ones cannot be had, the old ones stay, and
+the choice goes back to the theme they are drawn for. The Markdown is the same
+for both themes, and the image address is the light card's (#502).
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
@@ -539,7 +571,12 @@ below 768 px the search stays in the filter. History's, Baseline's, and How
 it works' bars lead back to the newest board instead. The bar is 52 px tall,
 64 px from 768 px up and 88 px where the buttons for the sections need a
 second line. `scroll-padding-top` clears it and the column headings under it
-on a desktop.
+on a desktop. A browser can draw the page while the bar is still arriving, and
+Latest, the buttons for the sections and the search lie at its right-hand end, so
+each that came pushed those before it to the left, or the board days up where the
+buttons take a second line. So on a board with rows the stylesheet keeps the
+bar's room and draws nothing in it until the last link in it, the search's "All
+days", is in (#742).
 
 **What a board says it is.** A board's page goes from the day bar straight on
 to its notes, its filter and its rows.
@@ -569,7 +606,17 @@ each says something different about the rows:
 - **Repositories that could not be ranked.** When a day the ranking needs is
   partial or missing, the file says how many repositories it kept from the
   ranking, and the note starts with that count: "2,183 repositories could not
-  be ranked." A missing day's starts "No repository could be ranked."
+  be ranked." When several partial days each kept some, one note gives each
+  day with its count, starting "Some repositories could not be ranked.", so
+  that the same words do not push the rows down once for each day (#719). It
+  adds up no total, since a repository missed on two days is in both counts,
+  and it says nothing of the others those snapshots missed, since formula 3
+  ranks a repository that lacks one of the three days before the board day.
+  For the same reason a note for a single day says that the ranking needs
+  "their stars" on it, and not each repository's (#735). A missing day keeps a
+  note of its own. On a board that lists no row it starts "No repository could
+  be ranked." On a board with rows it starts with the count, as a partial
+  day's does.
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),
@@ -645,8 +692,8 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387); the star bands,
-from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387) and the owner
+(#637); the star bands, from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most forks gained
 on a board whose rows give them, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the
@@ -709,8 +756,8 @@ earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
 before the same date five years before. Each age gives its count of the whole
 board, which the build writes. The owner asked on #387 that it take no room
-the filter does not have, so it is the last segment of All and New's group, a
-chevron 30 px wide and no words, which takes the pressed look of the filter's
+the filter does not have, so it is a segment at the end of All and New's
+group, a chevron 30 px wide and no words, which takes the pressed look of the filter's
 buttons once an age is chosen, and the open list names each age. Its name,
 "Age", is for a screen reader and the pointer's tip. The build writes each
 row's age once, on the table, as one character a row in the rows' order
@@ -729,18 +776,40 @@ is drawn with the page and pushes down no row, and again with each change of
 the view. The line is in the second ink, its age in the accent at 500, as the
 pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
-reader hears of the filter already gives the count. The filter says
-how many rows it shows, to a screen reader. When none match, a line names what
-is chosen ("No repository on this board matches the search among New, 1k–3k
-stars, and Rust.", or "the filters:" when nothing is searched; the rows with
-no language are "no language named"), and under it one
+reader hears of the filter already gives the count.
+
+After the Age menu, and last in that group, the Owner menu narrows the board
+to the repositories an organisation owns, or to those a person does, by the
+file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
+A row whose file does not say is shown under Any owner alone, and a board on
+which no row says, as every board before 18 December 2026, offers no menu.
+From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
+is chosen, and the filter keeps to one line. Below that the filter has no room
+for them, so the menu is 36 px wide, a small person and a chevron, and All,
+New, List and Cards take 8 px at each side in place of 10. So those four
+still share a phone's line at 360 px. From 768 px to 1,023 px the controls
+also lie 6 px apart in place of 16, so that the filter lies as it did before
+the menu: on one line from about 870 px, and below that with List and Cards
+alone on a second.
+
+In all else the Owner menu is built as the Age menu is: the build writes each
+row's owner once, on the table (`data-owned`), the menu takes the pressed
+look once an owner is chosen, and a line under the filter says the choice,
+"Only repositories owned by an organisation: 129 of 353.", with a button,
+"Show any owner". The open list gives no counts, since the line does. With an
+age and an owner both chosen each has its line.
+
+The filter says how many rows it shows, to a screen reader. When none match, a
+line names what is chosen ("No repository on this board matches the search
+among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
+searched; the rows with no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
-button hides with its line. Its
-state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
+button hides with its line. Its state is in the address
+(`?show=new&age=90d&owner=org&band=1k-3k&lang=Rust&sort=gained&q=…`),
 so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and
@@ -750,7 +819,15 @@ stay in the search field alone: the search box starts empty on the next day
 language follows a reader back only to the first day with no row of it. The
 controls are marked `js-only`, which the stylesheet shows only once the script
 has marked the root element, in the `<head>`, so they are in place from the
-first frame and move nothing, and without the script the page shows the whole board and no control.
+first frame that holds the whole filter and move nothing, and without the script
+the page shows the whole board and no control. A browser can draw the page while
+the filter is still arriving. On a phone the search box, last in the markup, is
+drawn over the other controls, so it pushed down those already drawn: the site
+eval now and then measured a layout shift of 0.007 to 0.015 there, against its
+limit of 0.010. At 320 px List and Cards can take a line over the star bands,
+and moved them in the same way. So the stylesheet draws none of the controls
+until all of them are in, which `#shown`, the element after them, tells it
+(#717).
 
 **New.** A repository is New when its name, in any case, was on none of the
 boards before this one, back to the first; a renamed or moved repository is
@@ -908,11 +985,13 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser
-  available. Its link to the full chooser keeps Show rank's setting (#500).
-  Both places use the latest name for the GitHub ID. A phone places the preview
-  just after the summary. The pictures load only for opened rows, one design
-  at a time, using the same image policy as the chooser.
+  refuses it. "Markdown copied." comes on a line under the button that is kept
+  for it, so that it moves nothing (#718). A failed preview offers a retry and
+  keeps the full chooser available. Its link to the full chooser keeps Show
+  rank's setting (#500). Both places use the latest name for the GitHub ID. A
+  phone places the preview just after the summary. The pictures load only for
+  opened rows, one design at a time, using the same image policy as the
+  chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
@@ -930,12 +1009,14 @@ and under the rest on a phone:
   which had no stars that day, it gives the repository's stars instead, as
   "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
-  supplies it, the licence, whether an organisation or one person owns the
-  repository and how many people committed to its default branch where the
-  board supplies them, with "Not counted" for a count GitHub did not give
-  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
-  any earlier name. The count is short, as "14 people", so that it fits its half
-  of a line, and a note under the topic's facts says what it covers
+  supplies it, the licence, the stage a model read in its README where the
+  summary gives one, marked "(read by AI)" since it can be wrong, whether an
+  organisation or one person owns the repository and how many people
+  committed to its default branch where the board supplies them, with "Not
+  counted" for a count GitHub did not give
+  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
+  and any earlier name. The count is short, as "14 people", so that it fits
+  its half of a line, and a note under the topic's facts says what it covers
   (AndrewGodlewsky/RisingRepos#432).
 
 The topics share the 15 px headings and small icons of the left column.
@@ -1296,6 +1377,30 @@ which says when its page comes, as "On the most boards in December 2026 ·
 comes with its last board, on 31 December", so that its calendar starts at
 the height of the finished month beside it (#432).
 
+**Total and New.** Beside the legend, two of the filter's buttons choose the
+count each day of History shows (#721). Total is the calendar as above. New
+puts how many of the board's repositories were new in the large figure, and
+under it, from 768 px up, the board's count, as "292 total". It shades the day
+by its count of new, on a fixed ramp of its own (`NEW_RAMP`): under 60, 60 to
+79, 80 to 99, and 100 or more. On 26 December 2026 the 141 board days that can
+tell what was new had a median of 88, and a quarter of them 100 or more. The
+legend gives the steps of the count that shows, and a note says what New counts.
+A phone shows that note from the start, since it has no other. A board day
+whose new repositories cannot be told, as the first, one after a hold, and one
+after an empty board, has a dash in `--text-3` and no shade, and a screen
+reader hears "(how many were new cannot be told)". An empty board has the
+dash too, and is heard to have 0 repositories (#91). A screen reader hears
+both counts of any other day, whichever shows. The page holds both counts and
+the words of both, and the stylesheet draws one by the root's mark,
+`data-show`, so the script words no figure. The words of the two lie in one
+place, so that a press moves nothing. New is in the address, as `?show=new`,
+which a board's filter reads too, and any other value is Total. The script
+reads it in the `<head>`, so that the first frame is the one asked for. A press
+adds an entry to the browser's history, as the filter's do, so that Back undoes
+it, and returns to New from a board. The browser keeps nothing of it. In forced
+colours the button pressed is edged in the highlight. With scripts off the
+page is Total, with neither the buttons nor their words.
+
 **A month.** At `/months/<yyyy-mm>/`, under the day bar's way back to History,
 the month as its heading and two or three sentences the build writes from the
 month's counts, in the lede's size. Then the 25 repositories on the most of its
@@ -1306,7 +1411,9 @@ the second ink at 13 px, then three columns of figures, its count of boards,
 its best rank linked to the board day it first had it, and its stars. The
 language and the description sit under the name, not in columns of their own, so
 that on a phone the name keeps the width of three short columns; a column of
-language beside the figures ran into the stars at every width. The headings of
+language beside the figures ran into the stars at every width. In a language's
+own section, whose heading says the language, the line is the description
+alone, and a repository without one has no line (#720). The headings of
 the figures do not wrap. No row carries a place number, since the order is a
 sort and not a rank (#320). A name opens GitHub in a new tab, titled "Opens on
 GitHub", with the board's mark after it, as a board's names do. A best rank
@@ -1381,10 +1488,17 @@ the table gives every repository in words, so the chart holds nothing a
 screen reader cannot reach. Below 768 px a name's owner and its slash stand on
 a line of their own in the table, in `--text-3` at 13 px, and the name starts
 below, so that a name breaks at its slash and not inside a word (#147): only
-a single word wider than the column is broken to fit. The line break is
-generated content with empty alternative text, so the link and what a screen
-reader hears still read `owner/name` as one run. From 768 px the owner is in
-the name's own ink and type again, on the name's line. `pace_chart` in
+a single word that, with its mark, is wider than the column is broken to fit.
+The line break is generated content with empty alternative text, so the link
+and what a screen reader hears still read `owner/name` as one run. From 768 px
+the owner is in the name's own ink and type again, on the name's line. A name
+opens GitHub in a new tab, titled "Opens on GitHub", with the mark after it,
+as a month's names do. A rank reads "#1", as a month's best rank does, and
+opens its repository's row on the board day the page shows, by `?open=`
+(#598). The chart's readout gives it with the sign too, as it copies the
+table, and the chart's marks without. Up to 390 px wide the columns stand 6 px
+apart, not 8 px, with the figures at 13 px, so that the mark takes no room
+from the name. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
 pace is the divisor the file gives, and the recent pace its recent stars over
 its recent days. The page's words are those of the formula that ranked the
@@ -1477,11 +1591,26 @@ one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
 
 The topic map sits to the left of Results. Below 960 px it sits above them,
-with a link to each heading from the other. Up to six choices surround the
+with a link to each heading from the other. Below 768 px a search puts Results
+first, so that the matches come straight after the filters (#723). The script
+moves the map in the page itself, and the keyboard and a screen reader keep to
+the order drawn. The chosen topics and Clear topics stand under the Results
+heading at that width, and choosing a topic leads there. The map and the link
+to it wait unseen for the first answer, so the matches push nothing down, and
+the status line keeps room for two lines. Up to six choices surround the
 current topic. Each gives the number of matching repositories that share it.
-The lines from the centre are in the third ink. List puts the same buttons
-in a column with their full paths. With scripts off, the starting subjects
-and counts are a plain list.
+The lines from the centre are in the third ink. List puts the same buttons in
+a column with their full paths. Below 768 px the list comes first, since on
+the map's narrow circle the names meet, and Map is one press away (#723).
+Start over returns to the layout the width starts with. With scripts off, the
+starting subjects and counts are a plain list.
+
+When a search leaves no topic to choose, the hint's line says why: that none
+connects, or, when the service gave no answer or left the counts out, that
+they could not be counted (#727). From 768 px up the drawing keeps its place
+around the centre, and the switches their room. The parts of Search fill the
+screen, so the foot starts below it. So the answer to a shared search moves
+nothing in sight, whether it finds much or nothing (P11).
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.
@@ -1494,10 +1623,10 @@ for visiting agents describe the same choices.
 Surprise me sits beside Narrow and Re-centre, in the pager's button
 style (#605). It replaces the words and topics, keeps the board window
 and resets the other filters and the order. The chosen topics appear
-above the map with their full paths, and the page brings them into view
-when a phone's screen ends before them. When there are matches, the words
-after the topics say that each has both. The address and Back work as for
-two topics chosen by hand.
+above the map, or above the matches on a phone, with their full paths, and the
+page brings them into view when a phone's screen ends before them. When there
+are matches, the words after the topics say that each has both. The address and
+Back work as for two topics chosen by hand.
 
 For each window the build takes a repeatable sample of up to twelve
 distinct pairs. Each pair comes from one repository's summary and
@@ -1508,17 +1637,22 @@ makes no request. If a wider window would help, Try any board day
 offers to search the whole archive. The reason goes when the window
 changes or a search runs.
 
-Three text links below the form open live searches for self-hosted photo
+Three text links under Results open live searches for self-hosted photo
 albums, PDF extraction in Python and
-Windows performance (#525). They use the ordinary body links and work
-without scripts. Both agent guides take the same searches from
-`agent_copy.TASK_SEARCHES`. Following a result opens its profile.
+Windows performance (#525). They use the ordinary body links. A click runs
+the search on the page, as the same task under the box does. It brings the
+status line into view on a phone, and Back returns to the link (#722). With
+scripts off, or in a new tab, a link opens the query service's own plain
+page, where following a result opens its profile. Both agent guides take
+the same searches from `agent_copy.TASK_SEARCHES`.
 
-Clicking the empty box or pressing Down in it offers those three tasks
-by name (#604). Typing adds a text search and looks for the words in
-the tasks, subjects, topics and repository names. The list offers up
-to two subjects, three topics and three repositories. A topic gives
-its full path. The repository names come from the results at hand and
+Clicking the empty box or pressing Down in it offers those three tasks by name
+(#604). Typing adds a text search and looks for the words in the tasks,
+subjects, topics and repository names. The list offers up to two subjects,
+three topics and three repositories. A subject or topic with a word that
+begins with what was typed comes before one that only holds it inside a word,
+so "table" gives Table Extraction before Printable Furniture (#726). A topic
+gives its full path. The repository names come from the results at hand and
 the newest board's first 50 rows. Suggestions need no request.
 
 The menu opens under the box, with each kind of choice in the second
@@ -1558,6 +1692,16 @@ The query service counts each choice before paging and returns the
 count for clearing a filter under the empty key. Within a group it
 counted, a choice left out means zero.
 
+A browser can draw the page while it is still arriving, and none of Search's
+own parts moves when the rest comes (P11, #750). The trail, the search box's
+row, the filters and the head of the map are each drawn once their own last
+part is in, and wait for nothing after it. The line of the trail holds a
+step's height, since the script writes the first step only when the whole page
+is in. Order stays at the right of the status line's first row from 768 px up,
+however long the words are. A shared address that names a topic keeps a line
+for the chosen topics, so that the map and the results stay in place when the
+script names them there.
+
 A shared search makes room for the menus before the first frame. Each
 request clears the old counts. While it runs, each new menu with no
 selection is disabled. If a group is missing, Unavailable takes the
@@ -1591,14 +1735,28 @@ repository and its best rank. The board count opens its full history on
 demand, newest first, from the profile under its GitHub ID. Only days on
 which the name differed need an entry in the page's table of earlier names.
 
+Under those words stand up to three of the repository's topics, each a
+button 32 px tall at least, in `--text-2` on `--surface`, with an oval edge
+(#725). A button gives the topic's own name, and its title the whole path.
+When two topics of one repository share a name, as Knowledge Graphs does
+under two subjects, both show their paths. A topic adds to the search or
+starts a new one, as Narrow and Re-centre say for the map. One the search
+already has cannot narrow it, so it is plain words, and so is one that the
+page has no id for. A middle dot parts two that stand side by side as words.
+
 Related sits opposite the board count, in the pager's button style (#602).
-It opens a step in the trail, keeping the search address. The repository's
-current name and the order take the map's place. Each result lists the
-topics the two share under its description. The name, board day and board
-history work as in the search. Back to that search uncovers the same list,
-including any board histories left open. It restores the words and filters
-as the reader left them, even an unsent draft. The keyboard and the page
-return to the chosen button even after a jump to the top.
+It opens a step in the trail. Its address is `/search/?related=` and the
+repository's GitHub ID, and nothing of the search that led there, so that
+the view can be shared (#725). The order takes the map's place, over the
+repository's current name, which opens it on GitHub, and its topics. Each
+result lists the topics the two share under its description. These topics
+are buttons too. Each opens that topic by itself and keeps the filters,
+since neither the switch nor the topics chosen before are on show here. The
+name, board day and board history work as in the search. Back to that search
+uncovers the same list, including any board histories left open. It restores
+the words and filters as the reader left them, even an unsent draft. The
+keyboard and the page return to the chosen button even after a jump to the
+top.
 
 The tab keeps the search and one list of neighbours in reserve (#602).
 Choosing Related on a neighbour keeps that list with its histories open.
@@ -1613,6 +1771,18 @@ newest board day, then board rank. Each result pairs `shared_topics` with a
 `profile`. An empty `topics` means the repository has no assigned topics.
 Otherwise an empty `results` means no other repository shares one. Both
 guides for visiting agents describe the same read.
+
+An address with `related` opens that view from the first frame and runs no
+search (#725). It comes before anything beside it: words, filters and topics
+there only wait in the form for the next search. Only a whole number above
+zero counts. With any other value the page reads the rest of the address as
+if `related` were not there. The page opens at its top, as a shared search
+does, and leaves the keyboard alone. The view holds a screen's height until
+the answer is in, and what it says of itself stands over the name, so the
+answer moves nothing already drawn. A short answer then gives back the height
+below this screen, where the foot comes up unseen. A number that the
+archive does not have and a service that gives no answer are each told in
+words, one pointing to the search box and the other to a reload.
 
 Each result gives the last board day and the rank there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and
@@ -1640,19 +1810,39 @@ subject or topic by its taxonomy id, one `topic` per choice, up to six.
 Search takes only ids in its own list and ignores repeats. Clear topics
 keeps the words and menus, even on a first visit with no matches (#601).
 
-Typing alone adds no step. The tab keeps the trail in its own history.
-Going back restores the map or list, the choice of Narrow or Re-centre,
-the place down the page and the keyboard's place. Within the results the
-keyboard goes back to the same repository, even after a reader has opened
-the board history of an earlier result. The page asks for the matches again
-unless there are no words or topics or the list is still there under Related.
-A step that changes only the fragment, as "Back to the top" does, asks for
-nothing and leaves the form as the reader left it. Back from the top
-returns to the same place down
-the list. After Previous or Next the keyboard stays on the button
-pressed, and when that button is disabled on the page it led to, as Next is on
-the last, it goes to the status line that gives the count, which is out of the
-Tab order (#425).
+Typing alone adds no step. The tab keeps the trail in its own history. Going
+back restores the map or list, the choice of Narrow or Re-centre, the place
+down the page and the keyboard's place. Once the screen has been turned, that
+place can be far from the control the keyboard returns to, so the page goes to
+a control that was in sight (#723). A refresh returns to the same place, which
+the page saves once the reader has kept still for 0.3 seconds. It leaves the
+keyboard alone for a reader who had only scrolled. Within the results the
+keyboard goes back to the same repository, even after a reader has opened the
+board history of an earlier result. The page asks for the matches again unless
+there are no words or topics or the list is still there under Related. A step
+that changes only the fragment, as "Back to the top" does, asks for nothing
+and leaves the form as the reader left it. Back from the top returns to the
+same place down the list. After Previous or Next the keyboard stays on the
+button pressed, and when that button is disabled on the page it led to, as
+Next is on the last, it goes to the status line that gives the count, which is
+out of the Tab order (#425).
+
+An address can name a page past the last, as a shared one does once fewer
+repositories match. The status line then says which page was asked for and
+how many matches and pages there are. In place of Previous and Next stand Go
+to page 1 and, when there is more than one page, Go to last page with its
+number, in the same style. Either keeps the search, and Back returns to the
+address that led there (#724).
+
+The service refuses some searches, with 400 or 414 and no reason, and the
+status line says what to change (#727). A search takes up to 100 characters,
+and the line gives the number this one has. It takes a page up to 1,000,000,
+and past that the reader can go to page 1. For anything else the line asks for
+fewer words, topics or filters. A visitor who sends more requests than the
+site allows is answered 429, and is asked to wait ten seconds. Any other
+status, or no answer, is told as a service that could not be reached. "No
+repository in the archive matches that search" is said only when the service
+counted none, or listed none on page 1 without a count.
 
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
@@ -1782,22 +1972,22 @@ the type holds no arrow that points that way. The stylesheet draws it after
 the link's text, in the link's colour, with empty text for a screen reader, so
 it dims with a visited name and the name a reader, the search, and a screen
 reader read is the name alone. A part that is turned is laid out as a box of
-its own, and a line may break before one, so on a board and a month's page
+its own, and a line may break before one, so everywhere but on Search
 the mark is drawn after the name's last three letters, which the build wraps
 in a span that does not break: the mark always shares its line with them, and
 a long name still wraps before them. On a board that span is inside the name,
 so the mark sets the link's own type, 15 px and regular, as it did when the
 link drew it (#384). A month's page marks each name it links to GitHub, in a
-new tab, with the same rule (#376), and so does Search each result's name,
-which takes a board's own rules for the owner and the name as well (#383).
-Search still draws the mark after the link itself, so there it can begin a
-line of its own. Baseline's table does not (#104). A browser lets a
-visited link change only its colours, so the visited state is a change of
-colour. To see it in an automated browser, whose
-fresh contexts record no visits, force the state on a link with the DevTools
-protocol's `CSS.forcePseudoState` and `visited`. Every control, link, and
-`<summary>` shows a 2 px ring in the accent when the keyboard reaches it, and
-so does Search's status line when the script puts the keyboard on it (#425).
+new tab, with the same rule (#376), and so do Baseline's table (#598) and
+Search each result's name, which takes a board's own rules for the owner and
+the name as well (#383). Search still draws the mark after the link itself, so
+there it can begin a line of its own. A browser lets a visited link change
+only its colours, so the visited state is a change of colour. To see it in an
+automated browser, whose fresh contexts record no visits, force the state on a
+link with the DevTools protocol's `CSS.forcePseudoState` and `visited`. Every
+control, link, and `<summary>` shows a 2 px ring in the accent when the
+keyboard reaches it, and so does Search's status line when the script puts the
+keyboard on it (#425).
 
 **Forced colours and motion.** In forced colours, the drawings made of
 backgrounds take system colours, each row's line of its stars and its dot take
@@ -1882,9 +2072,8 @@ root.
   loss, the neutrals for the rest. A new text colour comes with a background
   that gives it 4.5:1, in both themes, and a line in `tests/test_colour.py`.
 - An underline means a link, and a visited repository dims. A repository's
-  name on a board, a month's page, or Search, which leaves the site, carries
-  the turned arrow after it. Baseline's table links each name to GitHub without
-  it, in the same tab.
+  name on a board, a month's page, Baseline, or Search, which leaves the site,
+  carries the turned arrow after it.
 - Tabular figures for any number in a column.
 - A drawing comes with its figures in words, for a screen reader.
 - A page that reads at a phone's width (390 px) and a desktop's (1440 px), in
@@ -1902,8 +2091,8 @@ script, `site.js`, the site's bar, the notice of an old board's place, which
 and `nav.html` holds the links between board days that the day bar and a
 board's foot share. The script's parts are `theme.js`, `old-board.js`,
 `sections.js`, `filters.js` (assembled from `sitebuild/templates/js/`),
-`baseline.js`, `how-it-works.js`, and `not-found.js`. The Python generator
-is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
+`baseline.js`, `days.js`, `how-it-works.js`, and `not-found.js`. The Python
+generator is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
 `sitebuild/history.py`, and
 `sitebuild/charts.py`,
 all re-exported from `sitebuild/__init__.py` (#252), and
@@ -2042,6 +2231,17 @@ against the schema shipped with it before it writes a page:
   characters. The site took them before RisingRepos published them. Only the
   discovery catalogue reads them, so every other file of a build is the same
   with them or without them (#612, #647).
+- Twelve more optional fields of a summary say what a repository plugs into
+  and needs (#659): `ai_addon`, `ai_clients`, `llm_providers`,
+  `integrates_with`, `built_on`, `requirements`, `data_locality`,
+  `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
+  `audience`. `contract/summaries.schema.json` describes each, and holds all
+  but the product names of `integrates_with` and `built_on` to a closed list
+  of words. They are generated from the owner's README and not trusted. The
+  discovery catalogue gives them all. An opened row gives `maturity` too, as
+  the stage in its README, in the words of `STAGES` in
+  `sitebuild/formatting.py`. It is in `history.json`, so no page carries it. A
+  value that has no words there yet is left out, and the build goes on.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
@@ -2133,10 +2333,10 @@ row's activity on GitHub with each day's level
 (AndrewGodlewsky/RisingRepos#405), and the two sections beside a board
 (AndrewGodlewsky/RisingRepos#505), which its newest board day lists one item
 in each of and its older one none (#619). Its summaries schema also takes
-`readme_language` and the four fields of #613 and #614, and it carries the two
-established schemas, ahead of RisingRepos (#612). Both its
-board days were ranked by formula 3. Its newest board is held and its
-older one empty, so the tests render both. Its newest board's five rows hold
+`readme_language`, the four fields of #613 and #614, and the twelve of #659, and
+it carries the two established schemas (#612). Both its board days were ranked
+by formula 3. Its newest board is held and its older one empty, so the tests
+render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
 repository with no count before its recent days, one read over three days,
 and two whose count had stood higher before them (#428). A test of how a

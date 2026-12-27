@@ -326,8 +326,9 @@ class EveryPublishedBoard(unittest.TestCase):
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
         among them (#320); the position of a board's sections where it has any; its filters where it has rows;
-        the Baseline page's readout where the newest board has rows to place; Languages' sorts and filter (#652);
-        How it works's examples (#214); and the not-found page's message (#411)."""
+        History's choice of count (#721); the Baseline page's readout where the newest board has rows to place;
+        Languages' sorts and filter (#652); How it works's examples (#214); and the not-found page's message
+        (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
@@ -337,6 +338,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 parts.append("sections.js")
             if board["rows"]:
                 parts.append("filters.js")
+        if path == DAYS:
+            parts.append("days.js")
         if path == BASELINE and self.boards[0]["rows"]:
             parts.append("baseline.js")
         if path == LANGUAGES:
@@ -412,7 +415,7 @@ class EveryPublishedBoard(unittest.TestCase):
         self.assertFalse((self.out / "catalogue.tsv").exists())
         manifest = read_json(self.out / "catalogue" / "index.json")
         self.assertIs(type(manifest["format"]), int)
-        self.assertEqual(manifest["format"], 3)
+        self.assertEqual(manifest["format"], 4)
         parts = manifest["parts"]
         self.assertGreaterEqual(len(parts), 1)
         self.assertLessEqual(len(parts), 20)
@@ -429,7 +432,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertTrue(text.startswith(CATALOGUE_HEADER))
                 for line in text.split("\n")[2:-1]:
                     fields = line.split("\t")
-                    self.assertEqual(len(fields), 25)
+                    self.assertEqual(len(fields), 37)
                     self.assertNotIn(fields[7], seen_ids)
                     seen_ids.add(fields[7])
         self.assertTrue(seen_ids)
@@ -834,8 +837,8 @@ class EveryPublishedBoard(unittest.TestCase):
             listed.append((rank, [link.attrs["href"] for link in line.all("a")], usual, multiple))
         ranked = [
             (
-                row.cells["rk"].text(),
-                [GITHUB + row.name],
+                f"#{row.cells['rk'].text()}",
+                [f"{day_address(newest['board_day'])}?open={row.name}", GITHUB + row.name],
                 row.paces()[0],
                 found.group() if (found := MULTIPLE.search(row.cells["mo"].attrs.get("data-m") or "")) else NO_FIGURE,
             )

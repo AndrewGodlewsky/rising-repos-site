@@ -1,7 +1,8 @@
-{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652), and the
-   buttons of an opened row's activity calendar, which the pages with a filter bar draw
+{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652),
+   History's choice of count (#721), and the buttons of an opened row's activity calendar, which the pages with a
+   filter bar draw
    (AndrewGodlewsky/RisingRepos#405). #}
-{% if filtering or template in ("how-it-works.html", "languages.html") %}
+{% if filtering or template in ("how-it-works.html", "languages.html", "days.html") %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
 .segments button:hover { color: var(--text); }
@@ -33,6 +34,11 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% if filtering %}
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
+{# A browser can draw the filter while it is still arriving. A phone draws the search box, which comes last in the
+   markup, over the other controls, and List and Cards over the star bands, so each pushed down what was already drawn
+   (#717). So no control is drawn until #shown, which comes after them all, is in, and then all are drawn at once. The
+   rows come later still, so nothing under the filter waits or moves, and no control works before then anyway. #}
+.toolbar:not(:has(> #shown)) > .js-only { display: none; }
 {# The star bands open over the board so that the filter and the rows stay in place (#634). #}
 #bands { position: relative; flex: 1 1 100%; flex-wrap: nowrap; gap: 0; }
 #band-toggle { position: relative; flex: 1; min-width: 0; padding: 0 20px 0 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
@@ -74,30 +80,43 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    closed menu reads as it did before the counts. The pointer goes through it to the menu. In forced colours it is
    drawn in the same system colours as the menu, and still covers the menu's words. #}
 .lang-name { position: absolute; top: 1px; bottom: 1px; left: 11px; right: 22px; overflow: hidden; background: var(--surface); color: var(--text); font: 400 13px/36px var(--sans); white-space: nowrap; text-overflow: ellipsis; pointer-events: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-{# The Age menu (#387) is the last segment of All and New's group, a chevron and no words, so that it takes 30 px of a
-   filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
+{# The Age menu (#387) is a segment at the end of All and New's group, a chevron and no words, so that it takes 30 px of
+   a filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
    they are cut off. Its holder draws the chevron in borders, which forced colours keep, in the ink the menu takes from
-   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. #}
-{% if ages %}
-.age { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
-.age:hover { color: var(--text); }
-.age:has(:checked:not([value=""])) { color: var(--accent); }
-.age::after { content: ""; position: absolute; top: 11px; left: 12px; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); pointer-events: none; }
-#age { flex: none; box-sizing: border-box; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
-#age:has(:checked:not([value=""])) { background: var(--gain-soft); }
-#age option { background: var(--surface); color: var(--text); }
-{# The line under the filter that names the age chosen (#418), drawn from the root's mark, which the script sets only
-   to an age the menu offers: the line is there once for each age, and the mark shows the one it names. Its words are
-   in the second ink, the age in the accent and the weight of the filter's pressed button, which says the same choice,
-   and its button is drawn as a link in running text is, in the text's own ink, so that it adds no control's box to the
-   line. #}
-.age-note { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
-:root[data-age] .age-note { display: block; }
-.age-note strong { color: var(--accent); font-weight: 500; }
-.age-note span { display: none; }
-{% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
-.age-note button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
-.age-note button:hover { color: var(--accent); text-decoration-color: currentColor; }
+   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. The
+   Owner menu after it is made the same way (#637). Below 1,024 px it is 36 px wide, with a person drawn in the ink
+   before its chevron, since a second bare arrow would not say what it is for, and from there up responsive.css has it
+   show its words. #}
+{% if ages or owners %}
+.mini { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
+.mini:hover { color: var(--text); }
+.mini:has(:checked:not([value=""])) { color: var(--accent); }
+.mini::after { content: ""; position: absolute; top: 11px; right: 12px; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); pointer-events: none; }
+.mini select { flex: none; width: 30px; height: 32px; padding: 0 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: inherit; appearance: none; }
+.mini select:has(:checked:not([value=""])) { background: var(--gain-soft); }
+.mini option { background: var(--surface); color: var(--text); }
+{% if owners %}
+.owner::after { right: 7px; }
+.owner select { width: 36px; padding-left: 36px; }
+.owner svg { position: absolute; top: 9px; left: 6px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+{# There All, New, List and Cards sit closer too, which gives back 16 px of the menu's 38, so that the group and List
+   and Cards still share a phone's line at 360 px. #}
+@media (max-width: 1023px) {
+  #kinds button, #layout button { padding: 0 8px; }
+}
+{% endif %}
+{# The line under the filter that names the age chosen (#418), or the owner (#637), drawn from the root's mark, which
+   the script sets only to one the menu offers: the line is there once for each, and the mark shows the one it names.
+   Its words are in the second ink, the age or the owner in the accent and the weight of the filter's pressed button,
+   which says the same choice, and its button is drawn as a link in running text is, in the text's own ink, so that it
+   adds no control's box to the line. #}
+.narrowed { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+:root[data-age] #age-note, :root[data-owner] #owner-note { display: block; }
+.narrowed strong { color: var(--accent); font-weight: 500; }
+.narrowed span { display: none; }
+{% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last or owners }}{% endfor %}{% for owner in owners %}:root[data-owner="{{ owner.word }}"] [data-owner="{{ owner.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
+.narrowed button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+.narrowed button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }
 .board-query { position: relative; min-width: 0; }
@@ -171,14 +190,15 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    since the type holds no arrow that points that way. It takes the link's colour, so it dims with a visited name. The
    empty text after the slash keeps a screen reader from reading "upwards arrow" into the name; the first declaration
    is for a browser that does not know that form. A month's page marks each of its names, which open GitHub in a new
-   tab too, with the same rule (#376), and so does Search each result's name that links to GitHub (#383).
-   A line may break before a part that is turned, so on a board and a month's page the mark is drawn after the name's
-   last three letters, which the build wraps in a span of their own that does not break: the mark then always shares
+   tab too, with the same rule (#376), and so do Baseline's table (#598) and Search each result's name that links to
+   GitHub (#383).
+   A line may break before a part that is turned. So everywhere but on Search the mark is drawn after the name's last
+   three letters, which the build wraps in a span of their own that does not break: the mark then always shares
    its line with them, and a long name still wraps before them (#384). On a board that span is inside the name, so its
    mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
    repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone
    (#619). #}
-{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + (["a.search-name"] if template == "search.html" else []) %}
+{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + ([".numbers th .end"] if template == "baseline.html" else []) + (["a.search-name"] if template == "search.html" else []) %}
 {% if ends %}
 {% if template != "search.html" %}
 {{ ends|join(", ") }} { white-space: nowrap; }
@@ -391,7 +411,7 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .readme-link { color: var(--text-2); font-size: 12px; }
 .readme-art { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 86px; margin-top: 3px; color: var(--text-2); }
 .readme-art img { display: block; max-width: 100%; height: auto; }
-.readme-art span:empty, .readme-status:empty { display: none; }
+.readme-art span:empty { display: none; }
 .readme-preview button { min-height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--text); background: var(--surface); font: 500 13px/1.3 var(--sans); cursor: pointer; }
 .readme-design { flex-wrap: nowrap; font-weight: 500; }
 .readme-design > span { order: -1; margin-right: auto; }
@@ -403,7 +423,11 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .readme-actions label { display: flex; align-items: center; gap: 5px; min-height: 36px; cursor: pointer; }
 .readme-actions input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
 .readme-actions button { flex: 1 0 auto; padding: 6px 9px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.readme-preview textarea { box-sizing: border-box; width: 100%; height: 84px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: 12px/1.4 var(--mono); }
+{# The words a copy is answered with keep their line under the button before they come, by the same words unseen, so
+   that they move nothing at any size of text (#718). The line is drawn up to the button and to the rule below. #}
+.readme-status { flex: 1 0 100%; margin: -2px 0 -6px; }
+.readme-status:empty::before { content: "Markdown copied."; visibility: hidden; }
+.readme-preview textarea { margin-top: 6px; box-sizing: border-box; width: 100%; height: 84px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: 12px/1.4 var(--mono); }
 @media (max-width: 767px) {
   .op .lt, .op .side { display: contents; }
   .op .brief { order: -2; }

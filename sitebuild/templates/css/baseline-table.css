@@ -31,4 +31,15 @@
   .standings .dated { display: block; }
   .standings .best-day { display: block; }
 }
+{% if template == "baseline.html" %}
+{# On a phone Baseline's three columns of figures leave the name little, and the mark after it takes some of that: at
+   320 px, 269 of the 353 names of 26 December 2026 broke inside a word where 178 had, and at 360 px, 37 where 23 had.
+   Closer columns and smaller figures give more than the mark took: 140 and 15 do. At 390 px they still keep two names
+   whole that the mark broke, and from 393 px up they are not needed (#598). #}
+@media (max-width: 390.98px) {
+  .numbers th, .numbers td { padding-right: 6px; }
+  .numbers .n { padding-right: 0; padding-left: 6px; }
+  .numbers td.n { font-size: 13px; }
+}
+{% endif %}
 {% endif %}

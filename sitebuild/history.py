@@ -7,6 +7,7 @@ from types import ModuleType
 from typing import NamedTuple
 
 from sitebuild.formatting import (
+    STAGES,
     STARS_VIEWBOX,
     WEEKDAYS,
     day_name,
@@ -41,6 +42,10 @@ WINDOW = 14
 RAMP = (200, 275, 350)
 """The board days calendar's fixed ramp: a board of fewer rows than the first step
 takes the first shade, and each step after takes the next. Fixed, so that a shade means the same count every month."""
+
+NEW_RAMP = (60, 80, 100)
+"""The calendar's other fixed ramp, for a reader who asks for the new repositories of each board day (#721): the same
+four shades by how many of a board's rows were new, which are about a third of them."""
 
 
 class Band(NamedTuple):
@@ -139,6 +144,34 @@ def ages(board: dict) -> tuple[str, list[Age]]:
     marks = "".join(_mark(row.get("created_at"), day) for row in board["rows"])
     offered = (("90d", "Under 3 months old", "n"), ("1y", "Under a year old", "ny"), ("5y", "5 years old or more", "o"))
     return marks, [Age(word, label, kept, sum(marks.count(mark) for mark in kept)) for word, label, kept in offered]
+
+
+class Owner(NamedTuple):
+    """A kind of owner the board's Owner menu offers (#637): the `word` that names it in the board's address, which a
+    reader may have shared, its `label` in the menu, how a line of the page has `said` it, the `mark` of the rows it
+    shows, in the form `owners` writes them, and its `count` of the board's rows."""
+
+    word: str
+    label: str
+    said: str
+    mark: str
+    count: int
+
+
+def owners(board: dict) -> tuple[str, list[Owner]]:
+    """Each row's owner on the board, one character a row in its order: "o" for an organisation, "p" for a person, and
+    "-" where the file does not say; and the owners the Owner menu offers, each with its count (#637). They go on the
+    board's table as one attribute, as the ages do (`ages`). A board on which no row says who owns it, as every one
+    before RisingRepos read the owner, gives none, and its page offers no menu that would show nothing (P3, P18)."""
+    written = {True: "o", False: "p"}
+    marks = "".join(written.get(row.get("owned_by_organisation"), "-") for row in board["rows"])
+    if not marks.strip("-"):
+        return "", []
+    offered = (
+        ("org", "Organisations", "owned by an organisation", "o"),
+        ("person", "People", "owned by a person", "p"),
+    )
+    return marks, [Owner(word, label, said, mark, marks.count(mark)) for word, label, said, mark in offered]
 
 
 def comparable(board: dict) -> bool:
@@ -312,17 +345,21 @@ def facts(
     bands: list[Band],
     formula: ModuleType,
     readme_language: str | None = None,
+    maturity: str | None = None,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. The best
-    board rank gives a fourth, the words of its day, which stand under it (#576). `on` is the row's entries in its
-    history and `days` the board days they are placed in; `first` is the first board that listed it, `best` its best
-    rank on any board and the first board day that gave it, and `was` its earlier name, as `History` finds them. The
-    best may be on a board after the one shown, as its README card's is, and the day says so. `about` says whether the
-    board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and `formula` is
-    the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
+    board rank gives a fourth, the words of its day, which stand under it (#576), and so does the stage, which says
+    after it that a model read it, since a reader would take it for the owner's own word (#659). `on` is the row's
+    entries in its history and `days` the board days they are placed in; `first` is the first board that listed it,
+    `best` its best rank on any board and the first board day that gave it, and `was` its earlier name, as `History`
+    finds them. The best may be on a board after the one shown, as its README card's is, and the day says so. `about`
+    says whether the board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and
+    `formula` is the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
     `readme_language` is the language its README is written in, where its summary gives it, which follows its language
-    (#487). The row's owner and contributors follow its star band, from a file that carries them
+    (#487). `maturity` is the stage a model read in its README, where its summary gives one, which follows its licence
+    in the words of `STAGES` (#659). A stage RisingRepos adds before it has words there is left out, so that a publish
+    does not wait on them. The row's owner and contributors follow its star band, from a file that carries them
     (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
@@ -339,6 +376,9 @@ def facts(
         told.append(["README language", readme_language])
     if about:
         told.append(["Licence", licence_label(row.get("license"))])
+    if maturity in STAGES:
+        # No line breaks inside the note, so that it goes under a long stage whole.
+        told.append(["Stage in its README", STAGES[maturity], "", "(read\u00a0by\u00a0AI)"])
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
     # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null
@@ -584,13 +624,15 @@ def history_file(
     number: int,
     *,
     summaries: Mapping[int, dict] | None = None,
+    described: Mapping[int, dict] | None = None,
 ) -> dict:
     """What a board's opened rows show beyond their line, as the file `days/<board day>/history.json`, which the
     board's script fetches from the site's own address on row hover, touch, focus, or opening. Every word and figure
     the row shows is written here, as the board writes the same ones, and the script places it: it keeps numbers only
     where it draws a line. When `summaries` holds an entry for a repository, its row carries a compact `br` pair
     `[bucket, github_id]` resolving to `/summaries/<bucket>.json` instead of inlining summary prose
-    (AndrewGodlewsky/RisingRepos#387).
+    (AndrewGodlewsky/RisingRepos#387). Of the fields in `described`, which the buckets leave out, a row's facts give
+    `maturity` alone (#659).
 
     `days` are the last `HISTORY_WINDOW` board days, oldest first, ending with this one, for the addresses of their
     boards, and `dates` name each as [its short name, its long name]. `rows`, in the board's order, give in `on` one
@@ -658,6 +700,7 @@ def history_file(
             bands,
             formula,
             summary.get("readme_language"),
+            (described or {}).get(row["github_id"], {}).get("maturity"),
         )
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)
@@ -765,8 +808,8 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
     """The board days as month calendars, newest month first: each month's weeks from Monday, and each day a cell
     holding its board, its count of rows, its shade on the fixed `RAMP` (0 for a board with none), and how many of its
     rows were new (None when that cannot be told, and for a board with none, which has no row that could be new:
-    #91); a cell with no count for a day between the first board and the newest that has none; and None outside
-    them."""
+    #91), with the shade of that count on the fixed `NEW_RAMP` (0 for None: #721); a cell with no count for a day
+    between the first board and the newest that has none; and None outside them."""
     by_day = {board["board_day"]: number for number, board in enumerate(boards)}
     months = sorted({board["board_day"][:7] for board in boards}, reverse=True)
     oldest, newest = boards[-1]["board_day"], boards[0]["board_day"]
@@ -782,13 +825,15 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
             if iso in by_day:
                 at = by_day[iso]
                 count = len(boards[at]["rows"])
+                new = history.rows(at)["new"] if count else None
                 cells.append(
                     {
                         "day": iso,
                         "date": day.day,
                         "count": count,
                         "shade": (1 + sum(count >= step for step in RAMP)) if count else 0,
-                        "new": history.rows(at)["new"] if count else None,
+                        "new": new,
+                        "new_shade": 0 if new is None else 1 + sum(new >= step for step in NEW_RAMP),
                         "newest": at == 0,
                         "held": holds(boards[at]) is not None,
                     }

@@ -234,8 +234,7 @@ made-up one.
     `test_a_rows_name_opens_its_repository_on_github_in_a_new_tab_and_the_board_stays_with_scripts_on_or_off`
 
     It does not claim anything of the mark drawn after the name, which the
-    agents' tests hold, or of Baseline's table, whose names still open GitHub
-    in the same tab. GitHub answers with a stand-in, so the test asks nothing
+    agents' tests hold. GitHub answers with a stand-in, so the test asks nothing
     of it.
 
 Sentence 38 came with #30, and reads a live site as it reads the made-up one.
@@ -724,6 +723,22 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 Sentence 69 came with #636, and reads a live site as it reads the made-up one.
 It is skipped when none of a month's repositories is new.
 
+### The Owner menu (`test_the_owner_menu.py`)
+
+71. Choosing Organisations or People in the newest board's Owner menu shows
+    only the repositories whose opened rows say that owner.
+    `test_choosing_an_owner_shows_only_the_repositories_whose_opened_rows_say_that_owner`
+
+    A line under the filter says the choice in words, with as many
+    repositories as are left, and its Show any owner button gives back every
+    one. It does not claim the menu's place or its width, an owner kept in
+    the address or carried to another board day, or an owner chosen with the
+    other filters, which the agents' tests hold. The made-up boards are from
+    before a file said who owns a repository, so it is skipped on them.
+
+Sentence 71 came with #637, and reads only a live site, or one built from
+`site-data/`.
+
 ### Sorting the languages (`test_sorting_the_languages.py`)
 
 72. On Languages, pressing "Newest board" over the counts sorts the
@@ -757,3 +772,79 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
+
+### The examples on Search (`test_the_topic_map.py`)
+
+77. On a phone a reader can run an example search and go back to the
+    examples.
+    [`test_on_a_phone_a_reader_can_run_an_example_search_and_go_back_to_the_examples`](test_the_topic_map.py)
+
+    It reads the chosen words, the address and that the page answers. It
+    stands in for the query service, whatever the search finds (#722).
+
+### Past the last page of a search (`test_the_topic_map.py`)
+
+78. On a phone a link past the last page of a search says so and leads to the
+    last page.
+    [`test_on_a_phone_a_link_past_the_last_page_of_a_search_says_so_and_leads_to_the_last_page`](test_the_topic_map.py)
+
+    It stands in for the query service with 41 matches and asks for page 99,
+    since a live search's count changes with the archive (#724).
+
+### A rank on Baseline (`test_a_rank_on_baseline.py`)
+
+75. On Baseline, a repository's rank leads to the board day shown, with that
+    repository's row opened.
+    `test_on_baseline_a_repositorys_rank_leads_to_the_board_day_shown_with_that_repositorys_row_opened`
+
+    It follows the first rank and the last. It does not claim how the rank
+    is written, which the agents' tests hold, or anything of the page with
+    scripts off, where no row opens.
+
+Sentence 75 came with #598, and reads a live site as it reads the made-up one.
+
+### A shared Related view (`test_the_topic_map.py`)
+
+81. On a phone the address of Related shows another reader the same
+    repositories.
+    [`test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories`](test_the_topic_map.py)
+
+    It takes two names from the board and stands in for the query service.
+    It does not claim the topics, an address that names no repository, or
+    a service that fails, which the agents' tests hold (#725).
+
+### The README card's Markdown (`test_the_readme_cards_markdown.py`)
+
+82. With scripts off, the README card page gives Markdown that shows the dark
+    card to a reader in the dark theme and the light one to any other, with
+    one link round both.
+    `test_with_scripts_off_the_markdown_given_shows_a_dark_reader_the_dark_card_and_any_other_the_light_one`
+
+    It does not claim how GitHub draws the Markdown, what the card looks
+    like, where the link leads, or the page with scripts on, which the
+    agents' tests hold in part. It asks the service that draws the cards for
+    nothing.
+
+Sentence 82 came with #502, and reads a live site as it reads the made-up one.
+
+### The new of each board day on History (`test_the_new_on_history.py`)
+
+76. On a phone, pressing New on History shows how many of each board day's
+    repositories were new, shades the days by that count, in the steps the
+    legend then gives, and Back brings the total back.
+    `test_on_a_phone_new_on_history_shows_and_shades_each_days_count_of_new_and_back_brings_the_total_back`
+
+    It does not claim the shades themselves, the dash of a day whose new
+    repositories cannot be told, the total under each count on a wider
+    screen, or the keyboard, which the agents' tests hold.
+
+Sentence 76 came with #721, and reads a live site as it reads the made-up one.
+
+### The results of a search on a phone (`test_the_topic_map.py`)
+
+79. On a phone a search shows its results before the topic map.
+    [`test_on_a_phone_a_search_shows_its_results_before_the_topic_map`](test_the_topic_map.py)
+
+    It searches from the search box, and reads the order that is drawn and
+    the order the keyboard follows. It stands in for the query service with
+    one result (#723).

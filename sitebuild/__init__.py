@@ -47,6 +47,7 @@ from sitebuild.formatting import (
     long_date,
     long_dates,
     made_late,
+    missed_by_day,
     month_day,
     month_name,
     new_means,
@@ -69,6 +70,7 @@ from sitebuild.formulas import formula_of
 from sitebuild.history import (
     ABOUT,
     HISTORY_WINDOW,
+    NEW_RAMP,
     RAMP,
     WINDOW,
     Band,
@@ -85,6 +87,7 @@ from sitebuild.history import (
     history_file,
     month_words,
     more_rows_file,
+    owners,
     summary_buckets,
 )
 from sitebuild.paths import (
@@ -145,6 +148,7 @@ __all__ = [
     "NEW_UNTOLD",
     "NOT_FOUND",
     "PAGES",
+    "NEW_RAMP",
     "RAMP",
     "README_CARD",
     "SHARE_IMAGE",
@@ -324,6 +328,7 @@ def _render_environment() -> Environment:
         month_name=month_name,
         last_day=months.last_day,
         month_day=month_day,
+        missed_by_day=missed_by_day,
         utc_time=utc_time,
         clock=clock,
         took=took,
@@ -420,7 +425,10 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         if board["rows"]:
             day_dir = (out / board_day_page(board["board_day"])).parent
             (day_dir / "history.json").write_text(
-                json.dumps(history_file(boards, history, number, summaries=repo_summaries), separators=(",", ":")),
+                json.dumps(
+                    history_file(boards, history, number, summaries=repo_summaries, described=described),
+                    separators=(",", ":"),
+                ),
                 encoding="utf-8",
             )
             if len(board["rows"]) > INITIAL_ROWS:
@@ -523,6 +531,7 @@ def _pages(
             "calendar": cal,
             "years": sorted({month["month"][:4] for month in cal}, reverse=True),
             "ramp": RAMP,
+            "new_ramp": NEW_RAMP,
             "month_pages": {month.month for month in found},
         },
     )
@@ -617,15 +626,16 @@ def _missing(boards: list[dict]) -> dict:
 def _beside(boards: list[dict], number: int, history: History) -> dict:
     """What a board's page is given: the board, what it says about the bands it holds back, the days its ranking
     lacked, why it lists no row when it lists none, its partial days, the day's update, whether it was made after its
-    day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387), its rows'
-    languages and how many give none, each with its count, for the Language menu (#457), the formula whose words
-    its rows take, which is the one its file names (#428), and the two sections its file lists beside the board
-    (#619)."""
+    day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387) and
+    owners for the Owner menu (#637), its rows' languages and how many give none, each with its count, for the
+    Language menu (#457), the formula whose words its rows take, which is the one its file names (#428), and the two
+    sections its file lists beside the board (#619)."""
     board = boards[number]
     lacked = lacked_days(board)
     held = holds(board)
     bands = bands_of(board)
     marks, offered = ages(board)
+    owner_marks, owned = owners(board)
     return {
         "board": board,
         "held": held,
@@ -647,6 +657,8 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "held_bands": held_bands(board, bands),
         "age_marks": marks,
         "ages": offered,
+        "owner_marks": owner_marks,
+        "owners": owned,
         "formula": formula_of(board),
         # The two sections beside the board (AndrewGodlewsky/RisingRepos#505, #619), each listed apart from the rows.
         "sections": sections.beside(board),
