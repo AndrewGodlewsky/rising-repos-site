@@ -59,6 +59,19 @@ class MonthTest(BuildTest):
         self.add_board("2026-10-30", [a, e, c])
         self.add_board("2026-10-31", [{**c, "stars": 1200}, b, d])
 
+    def october_with_a_climber(self) -> None:
+        """Three October boards that tell the page's two orders apart. example/z is on two of them and never above
+        second, and example/m is on one and first on it, so each order puts another of the two ahead. example/b and
+        example/e are on one each, both second, and example/e comes first in the files. example/k is third on one,
+        and example/old, first on two of them, was on September's board too."""
+        old, e, z, k, m, b = (
+            self.row(github_id, f"example/{name}") for github_id, name in enumerate(["old", "e", "z", "k", "m", "b"], 1)
+        )
+        self.add_board("2026-09-30", [old])
+        self.add_board("2026-10-29", [old, e])
+        self.add_board("2026-10-30", [old, z, k])
+        self.add_board("2026-10-31", [m, b, z])
+
     def listed(self, section) -> list[str]:
         """The full names of a section's table, in order."""
         return [row.all("a")[0].text() for row in section.all("tbody")[0].all("tr")]
@@ -93,12 +106,15 @@ class TheMonthPages(MonthTest):
         self.assertIn("months/2026-11/index.html", self.build_pages())
 
     def test_the_order_is_the_most_boards_first_then_the_best_rank_then_the_name(self):
-        self.october()
+        self.october_with_a_climber()
         page = self.build_pages()[OCTOBER]
         leading = next(
             section for section in page.all("section") if section.attrs.get("aria-labelledby") == "leading-title"
         )
-        self.assertEqual(self.listed(leading), ["example/c", "example/a", "example/b", "example/e", "example/d"])
+        self.assertEqual(
+            self.listed(leading),
+            ["example/old", "example/z", "example/m", "example/b", "example/e", "example/k"],
+        )
 
     def test_each_one_shows_its_count_of_boards_its_best_rank_and_that_board_day_and_its_stars_on_its_last_board(self):
         self.october()
@@ -316,15 +332,7 @@ class TheNewOfAMonth(MonthTest):
         self.assertIn("4 of them reached a board for the first time that month.", page.one("main").all("p")[1].text())
 
     def test_the_new_were_on_no_board_before_the_month_by_best_rank_then_most_boards_then_name(self):
-        """example/old was on September's board. Of the rest example/z, example/b, and example/e share their best
-        rank, 2, and example/z was on two boards, and example/e comes before example/b in the files."""
-        old, e, z, k, m, b = (
-            self.row(github_id, f"example/{name}") for github_id, name in enumerate(["old", "e", "z", "k", "m", "b"], 1)
-        )
-        self.add_board("2026-09-30", [old])
-        self.add_board("2026-10-29", [old, e])
-        self.add_board("2026-10-30", [old, z, k])
-        self.add_board("2026-10-31", [m, b, z])
+        self.october_with_a_climber()
         self.assertEqual(
             self.listed(self.the_new(self.build_october())),
             ["example/m", "example/z", "example/b", "example/e", "example/k"],
