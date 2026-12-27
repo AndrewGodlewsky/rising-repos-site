@@ -783,3 +783,17 @@ Sentence 73 came with #652, and reads only a live site, or one built from
     It takes two names from the board and stands in for the query service.
     It does not claim the topics, an address that names no repository, or
     a service that fails, which the agents' tests hold (#725).
+
+### The README card's Markdown (`test_the_readme_cards_markdown.py`)
+
+82. With scripts off, the README card page gives Markdown that shows the dark
+    card to a reader in the dark theme and the light one to any other, with
+    one link round both.
+    `test_with_scripts_off_the_markdown_given_shows_a_dark_reader_the_dark_card_and_any_other_the_light_one`
+
+    It does not claim how GitHub draws the Markdown, what the card looks
+    like, where the link leads, or the page with scripts on, which the
+    agents' tests hold in part. It asks the service that draws the cards for
+    nothing.
+
+Sentence 82 came with #502, and reads a live site as it reads the made-up one.

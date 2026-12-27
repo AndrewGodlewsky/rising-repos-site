@@ -23,9 +23,13 @@
 .builder .progress, .actions p { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
 .builder .progress:not(:empty) { margin-top: 10px; }
 #choices { margin-top: 24px; }
+.preview-on + fieldset { margin-top: 20px; }
 .designs { gap: 16px; }
 .designs label { flex: 1 1 302px; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }
-.designs .drawing { justify-content: center; margin: 14px 0 6px; min-height: 96px; }
+{# The previews lie on GitHub's own page colours, which are none of this page's and so no token (#502). The card's
+   border and the selected edge, 1px each, stay in view round them. #}
+.designs .drawing { justify-content: center; margin: 14px -13px -13px; padding: 16px 13px; min-height: 128px; border-radius: 0 0 10px 10px; background: #fff; }
+#choices[data-theme=dark] .drawing { background: #0d1117; }
 .drawing img { display: block; max-width: 100%; height: auto; }
 .builder fieldset label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .embed { margin-top: 24px; }
