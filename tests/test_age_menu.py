@@ -181,11 +181,12 @@ def written(colour: str) -> str:
 
 def write_boards(test: BuildTest) -> list[dict]:
     """Write the newest board, of ten rows created as `CREATED` gives, and the earlier board, which lists two of them,
-    in the copy of the example, and give the newest board's rows."""
+    in the copy of the example, and give the newest board's rows. No row says who owns it, so that the Age menu ends
+    the group: `tests/test_owner_menu.py` names the owners and tests the menu after it."""
     empty = read_json(test.board_file(EMPTY))
     rows = typical_rows(10)
     for row in rows:
-        row["created_at"] = CREATED[row["rank"]]
+        row.update(created_at=CREATED[row["rank"]], owned_by_organisation=None)
     earlier = [{**rows[rank - 1], "rank": place} for place, rank in enumerate(EARLIER_RANKS, 1)]
     for day, held, at in ((NEWEST, rows, "2026-11-11T00:41:07Z"), (EARLIER, earlier, "2026-11-10T00:41:07Z")):
         write_json(
