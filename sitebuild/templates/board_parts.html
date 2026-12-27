@@ -16,11 +16,16 @@
 {% set one = held.bands|length == 1 %}
 <p class="held"><strong>{{ "One star band is" if one else held.bands|length ~ " star bands are" }} held back.</strong> This day's snapshot missed repositories of {{ held.missed|listed }} stars, so the board leaves out every repository of {{ held.bands|listed("or") }} stars rather than rank {{ "that band from part of its" if one else "those bands from part of their" }} repositories.</p>
 {% endif %}
+{# Several days that each kept repositories from the ranking are one note, in the place of the first, so that the
+   same words are not said once a day above the rows (#719). One such day keeps a note worded for it alone. #}
+{% set short = lacked|selectattr("kind", "equalto", "unranked")|list %}
 {% for day in lacked %}
 {% if day.kind == "missing" %}
 <p class="unranked"><strong>No repository could be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and no snapshot was kept that day{% if day.repositories %}, so none of the {{ day.repositories|repositories }} it could otherwise have ranked is on this board{% endif %}.</p>
-{% elif day.kind == "unranked" %}
+{% elif day.kind == "unranked" and short|length == 1 %}
 <p class="unranked"><strong>{{ day.repositories|repositories }} could not be ranked.</strong> The ranking needs each repository's stars on {{ day.day|long_date }}, and that day's snapshot missed {{ "it" if day.repositories == 1 else "them" }}, so {{ "it is" if day.repositories == 1 else "they are" }} not on this board.</p>
+{% elif day.kind == "unranked" and day is sameas short[0] %}
+<p class="unranked"><strong>Some repositories could not be ranked.</strong> This board leaves out those a snapshot missed on a day the ranking needs: {{ short|missed_by_day }}.</p>
 {% endif %}
 {% endfor %}
 {% endset %}
