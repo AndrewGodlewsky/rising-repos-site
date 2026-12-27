@@ -379,6 +379,9 @@ class SearchSuggestions(TrailPage):
         expect(status).to_have_text("Searching the archive…")
         # The browser may leave a hundredth of a pixel past the edge (#722).
         expect(status).to_be_in_viewport(ratio=0.9)
+        self.asked[0].fulfill(json={"results": [], "total": 0, "page_size": 20})
+        expect(status).to_contain_text("No repository")
+        expect(status).to_be_in_viewport(ratio=0.9)
 
     def test_an_example_link_pressed_for_a_new_tab_opens_its_plain_address_there_and_searches_nothing_here(self):
         page = self.open()

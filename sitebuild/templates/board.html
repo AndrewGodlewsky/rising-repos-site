@@ -83,10 +83,17 @@
    does not have. Closed, it shows no words: the stylesheet draws its chevron, and a chosen age gives it the pressed
    look. Each age's count is of the whole board, as the build counted it. A board whose rows do not say when they
    were created offers no menu. #}
-{% if ages %}<span class="age"><label class="sr" for="age">Age</label><select id="age" title="Age">
+{% if ages %}<span class="mini"><label class="sr" for="age">Age</label><select id="age" title="Age">
 <option value="">Any age</option>
 {% for age in ages %}<option value="{{ age.word }}" data-a="{{ age.marks }}">{{ age.label }} ({{ age.count }})</option>
 {% endfor %}</select></span>{% endif %}
+{# The Owner menu (#637), whose words show when it is closed from 768 px up, where the filter has the room. A phone's
+   has not, and draws the small person in their place, before the chevron. The menu gives no counts: the line under the
+   filter gives the count of the owner chosen. A board whose rows do not say who owns them offers no menu. #}
+{% if owners %}<span class="mini owner"><label class="sr" for="owner">Owner</label><select id="owner" title="Owner">
+<option value="">Any owner</option>
+{% for owner in owners %}<option value="{{ owner.word }}" data-a="{{ owner.mark }}">{{ owner.label }}</option>
+{% endfor %}</select><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4" r="2.7"/><path d="M1.7 13a5.3 5.3 0 0 1 10.6 0"/></svg></span>{% endif %}
 </div>
 {# A file from before `star_bands` gives no bands, and the group is hidden: the script still finds it. #}
 <div class="segments js-only" id="bands"{% if not bands %} hidden{% endif %}>
@@ -142,14 +149,16 @@
    and the stylesheet draws the one the root's mark names: the script marks the root before the board is parsed, when
    the address asks for an age, so that the line is drawn with the page and pushes down no row (P11), and again with
    each change of the view. It is not a live region, since #shown already says what the filter leaves. #}
-{% if ages %}<p class="age-note js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
+{% if ages %}<p class="narrowed js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
+{# The owner chosen, said the same way (#637): on a phone the closed menu shows no words either. #}
+{% if owners %}<p class="narrowed js-only" id="owner-note">{% for owner in owners %}<span data-owner="{{ owner.word }}">Only repositories <strong>{{ owner.said }}</strong>: {{ owner.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any owner</button></p>{% endif %}
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the
    formula the board's file names (sitebuild/formulas.py): each row's reason and multiple are its words (#428). #}
 {# data-a: each row's age, one character a row in the rows' order, which the Age menu reads, so that no row carries an
-   attribute of its own for it (#387). #}
-<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-site="{{ site }}" data-designs="{{ card_designs|join(' ') }}" data-chooser="{{ readme_card_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}>
+   attribute of its own for it (#387). data-owned: each row's owner, in the same form, for the Owner menu (#637). #}
+<table class="chart{% if not explained %} plain{% endif %}" role="table" aria-labelledby="board" data-history="{{ history_address }}" data-site="{{ site }}" data-designs="{{ card_designs|join(' ') }}" data-chooser="{{ readme_card_address }}"{% if more_rows_address %} data-more="{{ more_rows_address }}"{% endif %} data-w="{{ history.window }}"{% if ages %} data-a="{{ age_marks }}"{% endif %}{% if owners %} data-owned="{{ owner_marks }}"{% endif %}>
 {{ board_head(explained, gains, formula) }}
 <tbody role="rowgroup">
 {% for row in board.rows[:initial_rows] %}
