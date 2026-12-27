@@ -269,10 +269,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #652, the root
+  `--noindex`, on `site-data/`, with #605, the root
   is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 156,015, Search 262,526, How it works 94,011,
+  Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
   For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
   (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
@@ -321,7 +321,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #652, it came to 67,359 bytes with the zlib-ng that
+  2026, with #605, it came to 67,359 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,641 under the budget, and the real root
   came to 69,333 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1490,6 +1490,23 @@ choice asks `/api/discover` once, with one `topic` per choice and
 `graph=topics` for counts across all matches. An earlier reply changes
 nothing. A reply without the counts still gives its results. Both guides
 for visiting agents describe the same choices.
+
+Surprise me sits beside Narrow and Re-centre, in the pager's button
+style (#605). It replaces the words and topics, keeps the board window
+and resets the other filters and the order. The chosen topics appear
+above the map with their full paths, and the page brings them into view
+when a phone's screen ends before them. When there are matches, the words
+after the topics say that each has both. The address and Back work as for
+two topics chosen by hand.
+
+For each window the build takes a repeatable sample of up to twelve
+distinct pairs. Each pair comes from one repository's summary and
+spans two subjects. The repository must appear in the window, counting
+only board days with rows. Search picks at random, skipping the current
+pair when it has another. With no pair it leaves the search alone and
+makes no request. If a wider window would help, Try any board day
+offers to search the whole archive. The reason goes when the window
+changes or a search runs.
 
 Three text links below the form open live searches for self-hosted photo
 albums, PDF extraction in Python and
