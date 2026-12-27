@@ -1,6 +1,7 @@
-{# Segmented controls, shared by a board's filter bar, How it works's examples, and the buttons of an opened row's
-   activity calendar, which the pages with a filter bar draw (AndrewGodlewsky/RisingRepos#405). #}
-{% if filtering or template == "how-it-works.html" %}
+{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652), and the
+   buttons of an opened row's activity calendar, which the pages with a filter bar draw
+   (AndrewGodlewsky/RisingRepos#405). #}
+{% if filtering or template in ("how-it-works.html", "languages.html") %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .segments button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
 .segments button:hover { color: var(--text); }

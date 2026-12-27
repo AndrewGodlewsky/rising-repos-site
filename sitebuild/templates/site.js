@@ -1,8 +1,9 @@
 {# The page's one script: written in the page and allowed by the hash of its text, which
    page.html works out. It runs in the head, so the reader's theme is set before the first paint. Each page carries
    only the parts it uses: every page the theme; the pages with the notice of an old board, the notice; a board's
-   page, the position of its sections and its filters; Baseline, its readout; How it works, its examples (#214);
-   and the not-found page, its message for a board day's address that holds no page (#411). #}
+   page, the position of its sections and its filters; Baseline, its readout; Languages, its sorts and its filter
+   (#652); How it works, its examples (#214); and the not-found page, its message for a board day's address that
+   holds no page (#411). #}
 {% include "theme.js" %}
 {% if notice %}
 {% include "old-board.js" %}
@@ -15,6 +16,9 @@
 {% endif %}
 {% if template == "baseline.html" and chart %}
 {% include "baseline.js" %}
+{% endif %}
+{% if template == "languages.html" and counted.lines|length > 1 %}
+{% include "languages.js" %}
 {% endif %}
 {% if template == "how-it-works.html" %}
 {% include "how-it-works.js" %}
