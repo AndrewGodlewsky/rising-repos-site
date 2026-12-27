@@ -273,7 +273,7 @@ What every page holds to, each checked by a test in `tests/`:
   `--noindex`, on `site-data/`, with #723, the root
   is 239,972 bytes, the heaviest board day 244,486 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 226,618, Languages 156,015, Search 270,248, How it works 94,011,
+  Baseline 226,618, Languages 156,015, Search 270,630, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
@@ -1562,17 +1562,17 @@ one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
 
 The topic map sits to the left of Results. Below 960 px it sits above them,
-with a link to each heading from the other. Below 768 px a search puts
-Results first, so that the matches come straight after the filters (#723).
-The script moves the map in the page itself, and the keyboard and a screen
-reader keep to the order drawn. The chosen topics and Clear topics stand under
-the Results heading at that width, and choosing a topic leads there. The map
-and the link to it wait unseen for the first answer, so the matches push
-nothing down, and the status line keeps room for two lines. Up to six choices
-surround the current topic. Each gives the number of matching repositories that share it.
-The lines from the centre are in the third ink. List puts the same buttons
-in a column with their full paths. Below 768 px the list comes first, since
-on the map's narrow circle the names meet, and Map is one press away (#723).
+with a link to each heading from the other. Below 768 px a search puts Results
+first, so that the matches come straight after the filters (#723). The script
+moves the map in the page itself, and the keyboard and a screen reader keep to
+the order drawn. The chosen topics and Clear topics stand under the Results
+heading at that width, and choosing a topic leads there. The map and the link
+to it wait unseen for the first answer, so the matches push nothing down, and
+the status line keeps room for two lines. Up to six choices surround the
+current topic. Each gives the number of matching repositories that share it.
+The lines from the centre are in the third ink. List puts the same buttons in
+a column with their full paths. Below 768 px the list comes first, since on
+the map's narrow circle the names meet, and Map is one press away (#723).
 Start over returns to the layout the width starts with. With scripts off, the
 starting subjects and counts are a plain list.
 
