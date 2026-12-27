@@ -593,7 +593,7 @@ class TheSuite(RecordTest):
             said("b", shell_call("2", SUITE + " -k test_the_root")),
             result("2"),
             said("c", shell_call("3", f"cd tests/.. && {SUITE} -v 2>&1 | tail -3"), at="2026-11-02T10:00:00.000Z"),
-            result("3", at="2026-11-02T10:04:00.000Z"),
+            result("3", at="2026-11-02T10:04:00.000Z", printed="Ran 900 tests in 239.1s\n\nOK"),
         )
         self.assertEqual(self.rows(text, "The whole suite"), [["pick up", "4m 00s", "passed"]])
 
@@ -703,6 +703,60 @@ class TheChecks(RecordTest):
                     self.section(text, "Checks that failed"),
                     "- `sitework check`, in pick up: failed 1 time, and did not pass in the record.",
                 )
+
+    def test_no_check_whose_exit_the_command_wrote_to_a_file_is_said_to_pass_after_it_failed(self):
+        # Only the runs of tests were read so, and a Confirm "passed on try 2" whatever it had found (#413).
+        for check in ("sitework confirm 7", "sitework criteria --issue 7", "sitework new-tests", "sitework guard"):
+            command = f"uv run --locked python -m {check}"
+            with self.subTest(check=check):
+                text = self.digest(
+                    stage("build"),
+                    said("a", shell_call("1", command)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", f'{command} > f.txt 2>&1; echo "exit $?" >> f.txt')),
+                    result("2", background="task9"),
+                    ended("task9", at="2026-11-02T10:05:00.000Z"),
+                )
+                (line,) = self.section(text, "Checks that failed").strip().splitlines()
+                self.assertIn("did not pass in the record", line)
+
+    def test_a_piped_run_of_tests_is_read_from_the_last_line_the_tests_printed(self):
+        # The pipe exits as `tail` does, so a run that printed how many of its tests failed read as passed (#413).
+        command = "uv run --locked python -m unittest discover -s tests 2>&1 | tail -30"
+        for printed, outcome in (
+            ("Ran 9 tests in 1.2s\n\nFAILED (failures=2)", "failed"),
+            ("Ran 9 tests in 1.2s\n\nOK (skipped=1)", "passed"),
+            ("....", "ended, and the record does not say how"),
+        ):
+            with self.subTest(printed=printed):
+                text = self.digest(stage("build"), said("a", shell_call("1", command)), result("1", printed=printed))
+                self.assertEqual(self.rows(text, "The whole suite")[0][2], outcome)
+
+    def test_a_piped_check_passes_after_it_failed_only_where_what_came_through_says_so(self):
+        # A pipe exits as its last command does, so each of these read "passed on try 2" whatever it found (#413).
+        cases = (
+            ("confirm 7", '  },\n  "failed": []\n}', True),
+            ("confirm 7", '  "failed": [\n    "live"\n  ]\n}', False),
+            ("confirm 7", "The deploy has not finished.", False),
+            ("ship 7", "a" * 40, True),
+            ("ship 7", "Nothing was merged.", False),
+            ("criteria --issue 7", "3: proven by a test", False),
+            ("new-tests", "fails before: a test", False),
+            ("check --issue 7", "the criteria: passed in 4.0 s", True),
+            ("check --issue 7", "the end of what a step printed", False),
+        )
+        for check, printed, passed in cases:
+            command = f"uv run --locked python -m sitework {check}"
+            with self.subTest(check=check, printed=printed):
+                text = self.digest(
+                    stage("build"),
+                    said("a", shell_call("1", command)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", f"{command} 2>&1 | tail -5")),
+                    result("2", printed=printed),
+                )
+                (line,) = self.section(text, "Checks that failed").strip().splitlines()
+                self.assertEqual("passed on try 2" in line, passed, line)
 
     def test_a_step_is_read_only_from_what_the_check_itself_printed(self):
         printed = "a line of the test: failed after 3 s"

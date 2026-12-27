@@ -14,20 +14,26 @@ of the owner's tests ran on the live site: a run that had only "success" to go o
 them in five further messages (#63).
 
 A failure of the owner's tests can be the site's own and not the change's, such as one that the board day's data
-brought, and no wait and no revert mends it (#355). So the commit before the merge is tried as well, and a failure
-it shares is named as the site's own.
+brought, and no wait and no revert mends it (#355). So the commit before the merge is tried as well, on the data
+the live site was built from, and a failure it shares, word for word, is named as the site's own. A failure it does
+not share may still come and go, so each such test is run several times on both commits and the rates are given
+(#482). Neither turns a failure into a pass: they are what the run, or the owner, judges the failure by.
 
 Progress goes to the error stream, so that what is printed is the one JSON object.
 """
 
 import argparse
+import contextlib
+import itertools
 import json
 import re
 import sys
 import tempfile
 import time
 from collections import deque
+from collections.abc import Iterator
 from pathlib import Path
+from typing import NamedTuple
 
 from sitework import issue, rules, shell
 
@@ -60,15 +66,32 @@ LIVE_TRIES = 11
 """The owner's tests are tried once, and then once a minute for 10 minutes: a cache can serve the old page for a
 while after a deploy. A failure that the commit before the merge shares is not tried again, since no wait mends it
 (#355)."""
+LIVE_FOR = 600
+"""How many seconds after the first failure a cache can be to blame: the 10 minutes above. The tests themselves take
+minutes, so 11 tries of one fault ran for an hour on #441, and the harness cut the command off (#482)."""
 REPEATED_FAILURES = 3
-"""How many consecutive runs of the same failing tests with changing details end the wait (#550)."""
+"""How many consecutive runs of the same failing tests with changing details end the wait (#550), and how many tries
+there are before `LIVE_FOR` ends it (#482)."""
+ABSENT = "not there"
+"""What is said of a test that one of the two commits does not have, in the place of how often it failed there."""
+RATE_RUNS = 5
+RATED = 3
+"""How many times a test that still fails is run on each of the two commits, and how many such tests are (#482)."""
 NEWEST_RUNS = 20
 """How many of the newest runs of the deploy are read for a commit's run when GitHub lists none by the commit."""
 FAILED = re.compile(r"^(?:FAIL|ERROR): (.+)$", re.MULTILINE)
 """The line in which the tests' runner names a test that failed, or one that raised an error."""
+CLOSES = re.compile(r"\s*(?:Call log|Aria snapshot):|-{70}$")
+"""The line after which a failure's report says no more of what was found."""
+FRAME = re.compile(r'  File "[^"]*owner_tests[\\/][^"]*", line \d+, in ')
+"""A traceback's line that names a place in the owner's tests. The line after it is that place as it is written."""
+NAMED = re.compile(r"\((owner_tests\.\w+)\.(\w+)\.(\w+)\)")
+"""A test's module, class, and name, as the runner writes them in that line."""
+ADDRESS = re.compile(r"https?://[^\s/'\"]+")
+"""The address of a site in an error, which differs between the live site and a build served from this machine."""
 
-sleep = time.sleep
-"""The wait between two looks. A test replaces it, so that no test waits."""
+sleep, clock = time.sleep, time.monotonic
+"""The wait between two looks, and the time that has passed. A test replaces them, so that no test waits."""
 
 
 def deploy_run(commit: str | None = None) -> dict | None:
@@ -150,80 +173,171 @@ def owners_tests(site: str, code: Path | None = None) -> str:
     )
 
 
-def failures(printed: str) -> dict[str, str]:
-    """Each test the runner named as failed, by its name, with the first line of its error: the line after the
-    last traceback's frames, which names the exception, or the first line of the report when it has no
-    traceback."""
+class Failure(NamedTuple):
+    """How one test failed."""
+
+    error: str
+    """The first line of its error: the line after the last traceback's frames, which names the exception, or the
+    first line of the report when it has no traceback."""
+    whole: str = ""
+    """All of the error that says what was found: from that line as far as Playwright's log of its call, its picture of
+    the page's outline, or the runner's rule. Playwright gives what a page held on the second line, so 9 found before a
+    change and 0 after it have the same first line (#482)."""
+    at: tuple[str, ...] = ()
+    """The lines of the owner's tests the error came through, as they are written and without their numbers, which
+    move from one commit to another."""
+
+
+def failures(printed: str) -> dict[str, Failure]:
+    """Each test the runner named as failed, by its name, with how it failed."""
     found = {}
     for header in FAILED.finditer(printed):
         report = printed[header.end() :].split("\n" + "=" * 70)[0].splitlines()
         frames = [place for place, line in enumerate(report) if line.startswith("Traceback")]
         lines = report[frames[-1] + 1 :] if frames else report
         said = [line for line in lines if line.strip() and not line[0].isspace() and set(line) != {"-"}]
-        found[header[1].strip()] = said[0] if said else ""
+        at = tuple(line.strip() for frame, line in zip(report, report[1:], strict=False) if FRAME.match(frame))
+        whole = (
+            list(itertools.takewhile(lambda line: not CLOSES.match(line), lines[lines.index(said[0]) :]))
+            if said
+            else []
+        )
+        found[header[1].strip()] = Failure(said[0] if said else "", "\n".join(whole).strip(), at)
     return found
 
 
-def kind(error: str | None) -> str | None:
-    """The exception an error's first line names, which is how two failures of one test are told to be the same:
-    the rest of the line can name the address of the site, which differs between the two."""
-    return None if error is None else error.split(":")[0].strip()
+def same_failure(one: Failure, other: Failure | None) -> bool:
+    """Whether two failures of one test are the same: the same words, but for the site's address, from the same line
+    of the test. The exception alone was compared before, and nearly every failure is an AssertionError, so a new
+    fault in a test that failed for another reason before the change would have been said to be the site's own. One
+    whose words the runner did not give matches nothing (#482)."""
+    if other is None or not one.error:
+        return False
+    return ADDRESS.sub("", one.whole) == ADDRESS.sub("", other.whole) and one.at == other.at
 
 
-def before(merge: str) -> dict[str, str]:
-    """The owner's tests that fail on the commit before `merge`, its first parent, with the first line of each
-    error. The commit is built with its own data into a folder outside this checkout, served from this machine,
-    and tried with its own owner's tests, so that a test the change added is not run where it cannot pass. Nothing
-    is named when it cannot be built or served, which is said in the progress (#355)."""
+@contextlib.contextmanager
+def built(commit: str, live: str) -> Iterator[tuple[str, Path]]:
+    """`commit` built with the data of `live`, the commit whose pages are on the site, and served from this machine:
+    the address, and the checkout it was built from. The two sites then differ only by their code, so a failure that
+    a new board day brought shows on the commit before too. On #441 a board day was published after the merge, the
+    commit before was built with its own older data, and the failure the new day brought was not matched (#482)."""
     # The generator comes with `layout`, which `pickup` has no use for when it reads the runs through this module.
     from sitework import layout
 
-    parent = f"{merge}^"
+    with tempfile.TemporaryDirectory() as folder, shell.worktree(commit) as code:
+        shell.git("checkout", live, "--", "site-data", cwd=code)
+        out = Path(folder) / "dist"
+        shell.run(sys.executable, "-m", "sitebuild", str(out), "--data", str(code / "site-data"), cwd=code)
+        with layout.served(out) as site:
+            yield site, code
+
+
+def before(merge: str, live: str) -> dict[str, Failure]:
+    """The owner's tests that fail on the commit before `merge`, its first parent, with how each failed. It is
+    tried with its own owner's tests, so that a test the change added is not run where it cannot pass. Nothing is
+    named when it cannot be built or served, which is said in the progress (#355)."""
     try:
         shell.git("fetch", "origin", "main")
-        with tempfile.TemporaryDirectory() as folder, shell.worktree(parent) as code:
-            out = Path(folder) / "dist"
-            shell.run(sys.executable, "-m", "sitebuild", str(out), "--data", str(code / "site-data"), cwd=code)
-            with layout.served(out) as site:
-                try:
-                    owners_tests(site, code)
-                except shell.Failed as error:
-                    return failures(str(error))
-                return {}
+        with built(f"{merge}^", live) as (site, code):
+            try:
+                owners_tests(site, code)
+            except shell.Failed as error:
+                return failures(str(error))
+            return {}
     except (shell.Failed, OSError) as error:
         say(f"The commit before {merge[:7]} could not be built and tried: {str(error).splitlines()[0]}")
         return {}
 
 
-def summary(site: str, failing: dict[str, str], shared: list[str]) -> str:
+def rates(merge: str, live: str, failing: dict[str, Failure]) -> dict[str, dict[str, str]]:
+    """How often each of these tests fails as it did on the live site, on the commit before the merge and on the one
+    that is live, both built with the same data and served from this machine, as `2 of 5`. A run that failed in any
+    other way, as one whose browser did not start, is not counted with them, and is told apart: `0 of 5, 5 failed
+    otherwise`. A test that fails the same way some of the time before the merge had the fault then, which one try of
+    it cannot tell: on #672 a run built both commits by hand to find it (#482). Five runs that pass before it do not
+    show that the merge brought the fault in, since one that is rare can pass five times.
+
+    A test the commit before does not have, or that was skipped there, says so, and never counts as one that failed.
+    Nothing is given when either cannot be built."""
+    from sitework import altered, newtests
+
+    tests = {}
+    for name in failing:
+        if (found := NAMED.search(name)) and len(tests) < RATED:
+            tests[test_name(name)] = f"{found[1].replace('.', '/')}.py::{found[2]}::{found[3]}"
+    as_live = {name: [failed for each, failed in failing.items() if test_name(each) == name] for name in tests}
+
+    def the_same(name: str, printed: str) -> bool:
+        ways = [failed for each, failed in failures(printed).items() if test_name(each) == name]
+        return any(same_failure(way, one) for way in ways for one in as_live[name])
+
+    counted: dict[str, dict[str, str]] = {name: {} for name in tests}
+    try:
+        for when, commit in (("before", f"{merge}^"), ("after", live)) if tests else ():
+            with built(commit, live) as (site, code):
+                for name, test in tests.items():
+                    if test not in altered.tests_at(commit, test.split("::")[0]):
+                        counted[name][when] = ABSENT
+                        continue
+                    ended = [newtests.tried(test, code, site) for _ in range(RATE_RUNS)]
+                    failed = [printed for how, printed in ended if how == newtests.FAILED]
+                    same = sum(the_same(name, printed) for printed in failed)
+                    counted[name][when] = f"{same} of {RATE_RUNS}"
+                    if len(failed) > same:
+                        counted[name][when] += f", {len(failed) - same} failed otherwise"
+                    if newtests.SKIPPED in [how for how, _ in ended]:
+                        counted[name][when] = "skipped"
+    except (shell.Failed, OSError) as error:
+        say(f"How often the tests fail on each commit could not be measured: {str(error).splitlines()[0]}")
+        return {}
+    return {name: found for name, found in counted.items() if set(found.values()) != {ABSENT}}
+
+
+def summary(site: str, failing: dict[str, Failure], shared: list[str]) -> str:
     """One line for each test that failed on `site`, with the first line of its error, and whether it failed
     before the change too. It is printed last, after the whole of what the tests printed, which can run to
     thousands of lines (#452)."""
     lines = [f"The owner's tests that failed on {site}, {len(failing)} of them:"]
-    for name, error in failing.items():
-        lines.append(f"{name}: {error}." + (" It failed before the change too." if name in shared else ""))
+    for name, failed in failing.items():
+        lines.append(f"{name}: {failed.error}." + (" It failed before the change too." if name in shared else ""))
     return "\n".join(lines)
 
 
-def test_names(failing: dict[str, str]) -> set[str]:
-    """Only the retry decision ignores unittest's subtest details after the qualified test name (#550)."""
-    return {name.partition(") ")[0] for name in failing}
+def test_name(name: str) -> str:
+    """A failure's test without unittest's subtest details, which only the retry decision and the rates ignore
+    (#550)."""
+    start, closed, _ = name.partition(") ")
+    return start + ")" if closed else name
 
 
-def live(merge: str) -> dict:
+def test_names(failing: dict[str, Failure]) -> set[str]:
+    return {test_name(name) for name in failing}
+
+
+def first_lines(failing: dict[str, Failure]) -> dict[str, str]:
+    """Each failure by its first line, which is what the retry decision reads for a change (#550). The rest of an
+    error can differ from one try to the next of a page a cache serves alike, and would end the wait too soon."""
+    return {name: failed.error for name, failed in failing.items()}
+
+
+def live(merge: str, deployed: str) -> dict:
     """Run the owner's tests against the live site, until they pass or the tries run out. The result holds how
-    many tests the last try ran, when the runner said.
+    many tests the last try ran, when the runner said. `deployed` is the commit whose pages are on the site, which
+    is a newer one than `merge` when a later push uploaded them.
 
     After the first failure the commit before the merge is tried once. When every test that failed fails the
-    same way there, with the same exception, the failure is the site's own, which no wait mends, so the tries stop
-    at once and the result names those tests under "failed before". The result is still `failed`: what the live
-    site does is what is confirmed, and a failure there is never read as a pass (#355)."""
+    same way there, with the same error, the failure is the site's own, which no wait mends, so the tries stop
+    at once and the result names those tests under "failed before". Otherwise the tries end once a cache can no
+    longer be to blame, and how often each test fails before the change and after it is given under "rates" (#482).
+    The result is still `failed`: what the live site does is what is confirmed, and a failure there is never read as
+    a pass (#355)."""
     # The live address has one owner, the eval, where RUNBOOK.md's table and tests/test_runbook.py hold it. It is
     # imported here and not above because the eval's module brings the generator with it, which `pickup` has no
     # use for when it reads the runs through this module.
     from evals.site.measure import DEPLOYED_SITE
 
-    earlier = None
+    earlier, first = None, 0.0
     recent = deque(maxlen=REPEATED_FAILURES)
     for tries in range(1, LIVE_TRIES + 1):
         try:
@@ -235,8 +349,9 @@ def live(merge: str) -> dict:
             return {"result": "passed", "tries": tries} | ran(printed)
         failing = failures(str(failure))
         if earlier is None:
-            earlier = before(merge)
-        shared = [name for name, error in failing.items() if kind(earlier.get(name)) == kind(error)]
+            first = clock()
+            earlier = before(merge, deployed)
+        shared = [name for name, failed in failing.items() if same_failure(failed, earlier.get(name))]
         if failing and len(shared) == len(failing):
             say(f"Each of the owner's tests that fail on {DEPLOYED_SITE} failed before the change too.")
             break
@@ -249,16 +364,23 @@ def live(merge: str) -> dict:
         if (
             len(recent) == REPEATED_FAILURES
             and all(test_names(previous) == test_names(failing) for previous in recent)
-            and any(previous != failing for previous in recent)
+            and any(first_lines(previous) != first_lines(failing) for previous in recent)
         ):
             say(f"The same tests failed {REPEATED_FAILURES} times with changing details. Stopping at try {tries}.")
+            break
+        if tries >= REPEATED_FAILURES and clock() - first >= LIVE_FOR:
+            say(f"The owner's tests still fail {LIVE_FOR // 60} minutes after they first did. Stopping at try {tries}.")
             break
         if tries < LIVE_TRIES:
             say(f"The owner's tests do not pass on {DEPLOYED_SITE} yet. Try {tries} of {LIVE_TRIES}.")
             sleep(LIVE_WAIT)
     say(f"The owner's tests fail on {DEPLOYED_SITE}:\n{failure}")
+    found = rates(merge, deployed, {name: failed for name, failed in failing.items() if name not in shared})
     say(summary(DEPLOYED_SITE, failing, shared))
-    return {"result": "failed", "tries": tries} | ran(str(failure)) | ({"failed before": shared} if shared else {})
+    for name, counted in found.items():
+        say(f"Built here with the live data, {name} failed: {counted['before']} before, {counted['after']} after.")
+    more = ({"failed before": shared} if shared else {}) | ({"rates": found} if found else {})
+    return {"result": "failed", "tries": tries} | ran(str(failure)) | more
 
 
 def measured(deploy: dict) -> dict:
@@ -368,7 +490,7 @@ def follow(merge: str, earlier: dict | None = None) -> dict:
             say("The owner's tests were tried to their end on this deploy before, and are not tried again.")
             report["live"] = tried
         else:
-            report["live"] = live(merge)
+            report["live"] = live(merge, deploy["commit"])
         report["eval"] = measured(run)
         if report["eval"]["result"] in MEASURED:
             report["eval"] |= numbers(report["eval"]["run"])

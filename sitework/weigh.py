@@ -18,7 +18,11 @@ script and the largest `history.json` too, which README.md's size paragraph give
 that every figure there comes from one run (#329, #423). It weighs each page as the size tests do, with the files on
 this site that it makes the browser fetch, and builds the largest made-up board with the summaries the size test gives
 its rows, so that the room it gives is the room the tests leave. It weighed a page's HTML alone, and README.md gave
-the heaviest made-up page's room from it, more than the test leaves by the bytes of its icons and manifest (#625). It
+the heaviest made-up page's room from it, more than the test leaves by the bytes of its icons and manifest (#625).
+
+It says how long the build of `site-data/` took on each side, since the tests that build it have a minute for it and
+a change that drew more in every row was first seen to slow it when a runner went past that (#482). And it says which
+of its figures README.md does not give, since a feature that found one out of date paid to find that out (#567). It
 informs and judges nothing: the tests are what a change has to pass.
 """
 
@@ -33,7 +37,7 @@ import tempfile
 import zlib
 from pathlib import Path
 
-from sitework import layout, limits, shell
+from sitework import guard, layout, limits, shell
 
 PAGE_LIMIT = limits.limit("page_bytes")
 WIRE_BUDGET = limits.limit("root_gzipped_bytes")
@@ -181,6 +185,54 @@ def made_up(base: str, head: str | None, folder: Path) -> dict[str, tuple[int | 
     return {"page": (sizes[0], sizes[1]), "root": (was, long_root("head", head, long))}
 
 
+README_SIZES = re.compile(r"^- \*\*Its size\.\*\*.*?(?=^#)", re.DOTALL | re.MULTILINE)
+"""The part of README.md that gives the pages' weights: "Its size", and "The root on the wire" after it."""
+
+
+def figures(head: Path, made_up: dict[str, tuple[int | None, int]] | None) -> dict[str, int]:
+    """Each figure of the site after the change that README.md's paragraphs on size give, by what it weighs."""
+    found = {f"{kind}, `{layout.address(page)}`": size for kind, (page, size) in heaviest(head).items()}
+    history = largest_history(head)
+    more = {
+        "the root gzipped": packed(head),
+        "the root's script": script(head),
+        "the largest history.json": history[1] if history else None,
+        "the largest made-up board's heaviest page": made_up["page"][1] if made_up and "page" in made_up else None,
+        "the 713-row root gzipped": made_up["root"][1] if made_up and "root" in made_up else None,
+    }
+    return found | {name: size for name, size in more.items() if size is not None}
+
+
+def not_in_readme(measured: dict[str, int], readme: str) -> list[str]:
+    """The lines that say which of the figures README.md's paragraphs on size do not hold. A board day published
+    since they were measured moves some of them with no change to the code, so nothing fails on it."""
+    said = README_SIZES.search(readme)
+    text = said[0] if said else ""
+    missing = [
+        f"{name}: {size:,}"
+        for name, size in measured.items()
+        if not re.search(rf"(?<!\d)(?<!\d,){size:,}(?!,?\d)", text)
+    ]
+    where = 'README.md, "Its size" and "The root on the wire"'
+    if not missing:
+        return [f"{where}, give every figure of this run."]
+    return [
+        f"{where}, do not give these {len(missing)} figures of this run. A change that alters a page's weight replaces "
+        "them all, and a board day published since they were measured moves some of them too:",
+        "",
+        *(f"- {line}" for line in missing),
+    ]
+
+
+def seconds(took: dict[str, float]) -> str:
+    """How long the build of `site-data/` took on each side."""
+    return (
+        f"The build of `site-data/`, without the share images: {took['base']:.1f} s before, {took['head']:.1f} s "
+        "after, one build of each on this machine, whose other work can move either by some seconds. The tests' own "
+        "build of it, which draws the share images too, has 60 s on GitHub's runner (`build` in tests/helpers.py)."
+    )
+
+
 def change(before: int | None, after: int) -> str:
     """How a weight moved, with its sign, or that the page is new."""
     return "new" if before is None else "the same" if after == before else f"{after - before:+,}"
@@ -280,8 +332,9 @@ def main(command: str, arguments: list[str]) -> int:
         prog=f"python -m sitework {command}",
         description="Build the site before a change and after it, and print the heaviest page of each kind, "
         "the root's gzipped weight, the root's script, and the largest history.json, and, on the boards the size "
-        "tests make up, the heaviest page of the largest and the 713-row root gzipped, in bytes. It informs: it "
-        "exits 1 only when a build fails.",
+        "tests make up, the heaviest page of the largest and the 713-row root gzipped, in bytes. It says how long "
+        "each build took, and which of its figures README.md does not give. It informs: it exits 1 only when a build "
+        "fails.",
     )
     parser.add_argument(
         "--base", metavar="REF", help="the commit before the change (default: the merge base of origin/main and HEAD)"
@@ -296,11 +349,18 @@ def main(command: str, arguments: list[str]) -> int:
         with tempfile.TemporaryDirectory() as folder:
             base, head = Path(folder) / "base", Path(folder) / "head"
             before = options.base or shell.git("merge-base", "origin/main", "HEAD")
-            layout.build("base", before, base)
-            layout.build("head", options.head, head)
-            said = report(base, head, made_up(before, options.head, Path(folder)))
+            took: dict[str, float] = {}
+            layout.build("base", before, base, took=took)
+            layout.build("head", options.head, head, took=took)
+            boards = made_up(before, options.head, Path(folder))
+            readme = (
+                guard.read(options.head, "README.md")
+                if options.head
+                else (shell.ROOT / "README.md").read_text(encoding="utf-8")
+            )
+            lines = [report(base, head, boards), "", seconds(took), "", *not_in_readme(figures(head, boards), readme)]
     except shell.Failed as error:
         print(f"{command}: {error}", file=sys.stderr)
         return 1
-    print(said)
+    print("\n".join(lines))
     return 0

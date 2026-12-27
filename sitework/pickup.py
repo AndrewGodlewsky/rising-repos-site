@@ -165,6 +165,36 @@ def _write_runs(runs: Path, entries: list[str]) -> None:
         raise
 
 
+QUIET_FOR = 24 * 60 * 60
+"""How many seconds with nothing happening in a workspace whose every agent is done make its run one that died. A run
+that waits for the owner's answer looks the same to Orca, and is given a day (#95). One that had died held the
+schedule for three (#482)."""
+
+RELEASE = (
+    f"It is let go of after a day with nothing happening in its workspace. To let a dead run go sooner, take its line "
+    f"out of the file `{RUNS}` in git's common folder; its workspace and its branch stay as they are"
+)
+"""How the owner lets a dead run go, which its refusal says. Closing the workspace did not do it for the run of 22
+December 2026: Orca went on listing it, with its one agent done (#482)."""
+
+
+def died(worktree: dict) -> bool:
+    """Whether a workspace, as Orca lists it, holds a run that died: Orca calls it inactive, each of its agents is
+    done, and nothing has happened in it for `QUIET_FOR`. Without each of the three to go by it did not.
+
+    When something last happened is the newest of what Orca says of the workspace and of its agents. The workspace's
+    own moment lags: three of the 120 listed on 26 December 2026 had an agent that moved 36 to 49 hours after it."""
+    last = worktree.get("lastActivityAt")
+    if not last:
+        return False
+    moved = [agent.get(moment) or 0 for agent in worktree["agents"] for moment in ("stateStartedAt", "updatedAt")]
+    return (
+        worktree.get("status") == "inactive"
+        and all(agent["state"] == "done" for agent in worktree["agents"])
+        and time.time() - max(last, *moved) / 1000 > QUIET_FOR
+    )
+
+
 def at_work() -> list[str]:
     """Each run that an agent is still at work on, by the name of its checkout's folder. A run's checkout is one
     that claimed an issue, which `claim` wrote down, or one that is on a feature's branch. Orca says which agents
@@ -175,7 +205,8 @@ def at_work() -> list[str]:
     finished its turn, until the run files its record. On 25 November 2026 the run on #30 had a command stopped
     by its harness, asked the owner what to do, and finished its turn to wait for the answer. Its agent was `done`,
     so the next check of the schedule took #30 up again, and two runs worked it at once (#95). An agent that is
-    only waiting is still the run's. Closing its workspace is how the owner lets the next run go.
+    only waiting is still the run's, for a day (`died`). Closing its workspace is how the owner lets the next run
+    go, and where Orca lists the workspace still, `RELEASE` says how.
 
     A checkout that was not written down, one that is only on a feature's branch, is at work while its agent is
     working, as before: no run claimed from it, so no record of its will end it.
@@ -184,10 +215,10 @@ def at_work() -> list[str]:
     back over itself for some minutes more. Asked of the labels in those minutes, a check of the schedule would
     start the next issue beside a run that has not ended.
 
-    A checkout that was written down and whose workspace holds no agent at all is forgotten here, so that the
-    file names only the runs that may still be going. The agent that asks counts for that, though it holds
-    nothing up: a run that asked again would otherwise take its own checkout out of the file while it was at
-    work."""
+    A checkout that was written down and whose workspace holds no agent at all, or a run that died, is forgotten
+    here, so that the file names only the runs that may still be going. The agent that asks counts for that, though
+    it holds nothing up: a run that asked again would otherwise take its own checkout out of the file while it was
+    at work."""
     held, path = {}, ""
     for line in shell.git("worktree", "list", "--porcelain").splitlines():
         name, _, rest = line.partition(" ")
@@ -203,7 +234,7 @@ def at_work() -> list[str]:
         return []
     listed = json.loads(shell.run("orca", "worktree", "ps", "--json", "--limit", "1000"))["result"]["worktrees"]
     asking = os.environ.get("ORCA_AGENT_SESSION_ID")
-    agents_in = {same(worktree["path"]): worktree["agents"] for worktree in listed}
+    agents_in = {same(worktree["path"]): [] if died(worktree) else worktree["agents"] for worktree in listed}
     claimed = {same(checkout) for checkout in written}
 
     def holds(checkout: str) -> bool:
@@ -415,16 +446,25 @@ def facts(taken: Taken, pulls: list[dict]) -> dict:
     merges on the feature's branch, and a second stops for the owner (#297). `keeper` is how far the talk with
     the keeper came: its rounds, the newest verdict, whether a request waits, the numbers granted, and what the
     run does next. A run talking to the keeper may mend once for each way the keeper names, bounded by the
-    rounds, so the number of merges alone does not say when a run is done (#261)."""
+    rounds, so the number of merges alone does not say when a run is done (#261).
+
+    `pull_request` is the newest on the branch the issue's newest `picked up` comment names, and None when that
+    branch has none. With no such comment, no branch is known to be the feature's, and it is the newest of all. A mend
+    the owner directs after the feature is on a branch that cites the issue as well, and was named as the feature's
+    own (#578). Such pull requests are listed under `others`. They count among `standing` all the same, since a
+    revert that left one on main would not put the site back."""
     plans, reviews = issue.of_kind(taken.said, "plan"), issue.of_kind(taken.said, "review")
     ours = issue.feature(pulls, taken.issue["number"])
-    newest = ours[-1] if ours else None
+    claimed = bool(issue.of_kind(taken.said, "picked up"))
+    on_its_branch = [pull for pull in ours if not claimed or pull["headRefName"] == branch(taken)]
+    newest = on_its_branch[-1] if on_its_branch else None
     standing = issue.standing_among(pulls, taken.issue["number"])
     put_back = [pull for pull in issue.revert(pulls, taken.issue["number"]) if pull["state"] == "MERGED"]
     return {
         "labels": issue.labels(taken.issue),
         "plan": {"exists": bool(plans), "verdict": plan_verdict(plans[-1]["body"]) if plans else None},
         "pull_request": {"number": newest["number"], "state": newest["state"]} if newest else None,
+        "others": [pull["number"] for pull in ours if pull not in on_its_branch],
         "review": {name.lower(): issue.value(reviews[-1]["body"], name) for name in ("Verdict", "Commit")}
         if reviews
         else None,
@@ -462,6 +502,7 @@ def claim(taken: Taken, branch: str, owner: str) -> None:
     told(issue.set_status(number, rules.WORKING))
     issue.post(number, "picked up", f"Branch: {branch}\nTaken up: {taken.take_up}. {taken.why}")
     hold()
+    told(unrecorded())
 
 
 def hold() -> None:
@@ -476,8 +517,24 @@ def hold() -> None:
             _write_runs(runs, [*written, str(shell.ROOT)])
 
 
+def unrecorded() -> str | None:
+    """The line to print when this run leaves no record `sitework digest` can read, so that the run keeps its own
+    account from the start. Five runs, #600 to #604, learnt it at the look back, when their figures were gone
+    (#413)."""
+    from sitework import digest
+
+    try:
+        digest.this_run()
+    except digest.NoRecord as error:
+        return (
+            f"This run leaves no record that `sitework digest` can read: {error}. Note as it goes when each stage "
+            "begins and how long each check takes, for the look back."
+        )
+    return None
+
+
 def told(refused: str | None) -> None:
-    """Say on standard error what GitHub refused, if anything."""
+    """Say on standard error what was refused or is missing, if anything."""
     if refused:
         print(refused, file=sys.stderr)
 
@@ -498,7 +555,8 @@ def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
     try:
         busy = at_work()
         if busy:
-            raise End(NOTHING, f"A run is still at work in {'; '.join(busy)}. Nothing starts until it has ended.")
+            still = f"A run is still at work in {'; '.join(busy)}. Nothing starts until it has ended."
+            raise End(NOTHING, f"{still} {RELEASE}.")
         owner = issue.owner()
         opened = open_issues()
         pulls = issue.pulls()
@@ -507,7 +565,12 @@ def pickup(claiming: bool, number: int | None = None) -> tuple[int, dict]:
             # Features go one at a time, so an issue in flight is carried on before any other is named.
             flying = in_flight(opened, comments)
             if flying and flying.issue["number"] != number:
-                raise End(REFUSED, f"#{flying.issue['number']} is in flight, and is carried on before #{number}.")
+                held = flying.issue["number"]
+                raise End(
+                    REFUSED,
+                    f"#{held} is in flight, and is carried on before #{number}: the plain `sitework pickup --claim` "
+                    f"takes it up. Where the owner wants it left, taking {rules.IN_PROGRESS} off #{held} lets it go.",
+                )
             healthy(opened, comments)
             taken = named(number, opened, owner, comments, pulls)
         else:
