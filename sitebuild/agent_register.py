@@ -72,6 +72,11 @@ REGISTER: dict[str, dict[str, str]] = {
             "none: a repository's age is the time since GitHub created it, which GitHub's own API gives an agent for"
             " each full_name the agent copy lists"
         ),
+        # The Owner menu (#637), which narrows a board by whether an organisation or one person owns each repository.
+        "owner": (
+            "none: the dated daily files that /llms.txt names give owned_by_organisation for each row of a board, by"
+            " which an agent narrows the rows itself"
+        ),
         # The orders, "Biggest multiple first" among them (#445): a multiple is the recent pace over the usual one, the
         # two paces of the agent copy's `pace`. "Most forks gained" (#458) orders by the forks each row gained, which
         # the agent copy does not give, and the discovery catalogue gives for the newest board each repository was on.
