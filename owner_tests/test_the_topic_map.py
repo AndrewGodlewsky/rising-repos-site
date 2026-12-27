@@ -33,7 +33,7 @@ class TheSearchTrail(Scenario):
 
 class SurpriseMe(Scenario):
     def test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start(self):
-        """69. On a phone the keyboard can ask for a surprise and return to the start."""
+        """70. On a phone the keyboard can ask for a surprise and return to the start."""
         page = self.reader(width=PHONE)
         answer = {"results": [], "total": 0, "page_size": 20}
         page.route("**/api/discover*", lambda route: route.fulfill(json=answer))
