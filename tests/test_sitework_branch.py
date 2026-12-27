@@ -50,7 +50,7 @@ class BranchTest(unittest.TestCase):
 
     def changes(self) -> list[str]:
         """The commands that change a branch or a worktree, here or on GitHub, in the order they were run."""
-        kinds = ("git switch", "git -C", "git merge", "git push", "gh pr create")
+        kinds = ("git switch", "git -C", "git merge ", "git push", "gh pr create")
         return [line for line in self.shell.ran if line.startswith(kinds) and "status" not in line]
 
 
@@ -145,15 +145,32 @@ class Submit(BranchTest):
         self.checked.assert_not_called()
         self.assertIn("main has 3 commits this branch does not hold", lines[-1])
 
-    def test_a_branch_main_passed_while_the_check_ran_is_not_pushed(self):
+    def main_moves_during_the_check(self, merge: str | shell.Failed) -> None:
+        """Main gains a commit while the check runs, and `merge` is how git answers a merge of it into the branch."""
+
         def moved(*arguments) -> int:
             self.answers["git rev-list --count HEAD..origin/main"] = "1"
+            self.answers["git merge-tree --write-tree"] = merge
             return 0
 
         self.checked.side_effect = moved
+
+    def test_a_branch_main_passed_while_the_check_ran_is_pushed_when_the_two_merge_and_told_to_hold_main_first(self):
+        # On #721 the check passed four times, and main had moved by its end each time, so nothing was pushed.
+        self.main_moves_during_the_check("d" * 40)
+        code, lines = self.run_command("submit", "27", "--title", "Stop clipping the table on phones")
+        self.assertEqual((code, lines[-1]), (0, "41"))
+        self.assertEqual(self.changes()[0], f"git push --set-upstream origin {BRANCH}")
+        self.assertIn("main has 1 commit this branch does not hold", lines[0])
+        self.assertIn("Merge origin/main before `sitework ship`", lines[0])
+
+    def test_a_branch_in_conflict_with_what_main_gained_while_the_check_ran_is_not_pushed(self):
+        # GitHub starts no job for a pull request in conflict, so the push would be of a head nothing can judge.
+        self.main_moves_during_the_check(shell.Failed(f"git merge-tree: exit 1\n{'d' * 40}\nREADME.md"))
         code, lines = self.run_command("submit", "27", "--title", "Stop clipping the table on phones")
         self.assertEqual((code, self.changes()), (1, []))
-        self.assertIn("failed after the check", lines[-1])
+        self.assertIn("failed after the check", lines[0])
+        self.assertEqual(lines[-1], "README.md")
 
     def test_run_again_with_a_file_for_the_body_it_writes_the_open_pull_request_s_body_again(self):
         # The pull request of #602 gave the first build's figures after the mend had changed them (#567).
