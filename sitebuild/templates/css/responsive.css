@@ -36,6 +36,12 @@
      the open star filter they covered its title and the tops of its buttons because the table comes later (#634). #}
   .chart { isolation: isolate; }
   .toolbar > select, .lang-menu { flex: none; order: 0; }
+  {% if owners %}
+  {# Up to 1,023 px the controls lie 6 px apart in place of 16, which with the closer buttons makes up for the Owner menu
+     (#637). So the filter lies as it did before the menu: on one line from about 870 px, and at 768 px with the Order
+     menu at the end of the first line and List and Cards alone on a second (#634). #}
+  .toolbar { column-gap: 6px; }
+  {% endif %}
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# An opened row, from here to its strip of board days, which only the pages with a filter bar draw (#474). #}
@@ -128,3 +134,12 @@
   .cal .fresh { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--text); font-size: 12px; line-height: 1.4; }
   {% endif %}
 }
+{% if filtering and owners %}
+{# From here up the Owner menu shows its words, at one width whichever is chosen, so that a choice moves nothing beside
+   it (#637), and the controls lie as far apart as on a phone. #}
+@media (min-width: 1024px) {
+  .toolbar { column-gap: 16px; }
+  .owner select { width: 118px; padding: 0 22px 0 10px; }
+  .owner svg { display: none; }
+}
+{% endif %}

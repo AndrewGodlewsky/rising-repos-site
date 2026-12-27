@@ -141,6 +141,34 @@ def ages(board: dict) -> tuple[str, list[Age]]:
     return marks, [Age(word, label, kept, sum(marks.count(mark) for mark in kept)) for word, label, kept in offered]
 
 
+class Owner(NamedTuple):
+    """A kind of owner the board's Owner menu offers (#637): the `word` that names it in the board's address, which a
+    reader may have shared, its `label` in the menu, how a line of the page has `said` it, the `mark` of the rows it
+    shows, in the form `owners` writes them, and its `count` of the board's rows."""
+
+    word: str
+    label: str
+    said: str
+    mark: str
+    count: int
+
+
+def owners(board: dict) -> tuple[str, list[Owner]]:
+    """Each row's owner on the board, one character a row in its order: "o" for an organisation, "p" for a person, and
+    "-" where the file does not say; and the owners the Owner menu offers, each with its count (#637). They go on the
+    board's table as one attribute, as the ages do (`ages`). A board on which no row says who owns it, as every one
+    before RisingRepos read the owner, gives none, and its page offers no menu that would show nothing (P3, P18)."""
+    written = {True: "o", False: "p"}
+    marks = "".join(written.get(row.get("owned_by_organisation"), "-") for row in board["rows"])
+    if not marks.strip("-"):
+        return "", []
+    offered = (
+        ("org", "Organisations", "owned by an organisation", "o"),
+        ("person", "People", "owned by a person", "p"),
+    )
+    return marks, [Owner(word, label, said, mark, marks.count(mark)) for word, label, said, mark in offered]
+
+
 def comparable(board: dict) -> bool:
     """Whether a board can stand as the board before when telling what is new: it listed its rows as usual. A held
     board left whole star bands off and an empty one listed nothing, so a repository missing from either may have been
