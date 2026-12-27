@@ -214,7 +214,9 @@ _Avoid_: beta, draft
 
 **New**:
 Said of a repository whose name was on none of the boards before this one. It
-cannot be told on a board that follows one with a hold or with no rows.
+cannot be told on a board that follows one with a hold or with no rows. On a
+month's page, one that was on none of the boards before that month, followed
+by its GitHub id, so that one renamed since is not new there (#636).
 _Avoid_: first-time, fresh, debut
 
 **Age**:

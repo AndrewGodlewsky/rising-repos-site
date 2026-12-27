@@ -59,13 +59,27 @@ class MonthTest(BuildTest):
         self.add_board("2026-10-30", [a, e, c])
         self.add_board("2026-10-31", [{**c, "stars": 1200}, b, d])
 
+    def october_with_a_climber(self) -> None:
+        """Three October boards that tell the page's two orders apart. example/z is on two of them and never above
+        second, and example/m is on one and first on it, so each order puts another of the two ahead. example/b and
+        example/e are on one each, both second, and example/e comes first in the files. example/k is third on one,
+        and example/old, first on two of them, was on September's board too."""
+        old, e, z, k, m, b = (
+            self.row(github_id, f"example/{name}") for github_id, name in enumerate(["old", "e", "z", "k", "m", "b"], 1)
+        )
+        self.add_board("2026-09-30", [old])
+        self.add_board("2026-10-29", [old, e])
+        self.add_board("2026-10-30", [old, z, k])
+        self.add_board("2026-10-31", [m, b, z])
+
     def listed(self, section) -> list[str]:
         """The full names of a section's table, in order."""
         return [row.all("a")[0].text() for row in section.all("tbody")[0].all("tr")]
 
     @staticmethod
     def rows(page) -> list:
-        """Every row of every table of a month's page, in order: the leading repositories', then each language's."""
+        """Every row of every table of a month's page, in order: the leading repositories', the new ones', then each
+        language's."""
         return [row for body in page.all("tbody") for row in body.all("tr")]
 
     @staticmethod
@@ -92,12 +106,15 @@ class TheMonthPages(MonthTest):
         self.assertIn("months/2026-11/index.html", self.build_pages())
 
     def test_the_order_is_the_most_boards_first_then_the_best_rank_then_the_name(self):
-        self.october()
+        self.october_with_a_climber()
         page = self.build_pages()[OCTOBER]
         leading = next(
             section for section in page.all("section") if section.attrs.get("aria-labelledby") == "leading-title"
         )
-        self.assertEqual(self.listed(leading), ["example/c", "example/a", "example/b", "example/e", "example/d"])
+        self.assertEqual(
+            self.listed(leading),
+            ["example/old", "example/z", "example/m", "example/b", "example/e", "example/k"],
+        )
 
     def test_each_one_shows_its_count_of_boards_its_best_rank_and_that_board_day_and_its_stars_on_its_last_board(self):
         self.october()
@@ -157,10 +174,10 @@ class TheMonthPages(MonthTest):
         self.october()
         page = self.build_pages()[OCTOBER]
         names = [row.all("th")[0].all("a")[0] for row in self.rows(page)]
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 13)
         self.assertEqual(
             [(name.attrs.get("target"), name.attrs.get("title")) for name in names],
-            [("_blank", "Opens on GitHub")] * 9,
+            [("_blank", "Opens on GitHub")] * 13,
         )
 
     def test_the_opening_says_its_board_days_its_repositories_how_many_were_new_to_the_boards_and_its_languages(self):
@@ -287,6 +304,115 @@ class TheMonthPages(MonthTest):
         self.assertFalse(re.search(r"^- example/forged", text, re.MULTILINE))
 
 
+class TheNewOfAMonth(MonthTest):
+    """The repositories on a board for the first time in a month, listed after those on the most of its boards (#636).
+    A repository is followed by its GitHub id, so one renamed since an earlier month is not among them."""
+
+    def build_october(self):
+        return self.build_pages()[OCTOBER]
+
+    @staticmethod
+    def the_new(page):
+        """The section of the month's new repositories, by the id of its heading."""
+        (section,) = [each for each in page.all("section") if each.attrs.get("aria-labelledby") == "new-title"]
+        return section
+
+    def test_the_new_come_right_after_the_most_boards_counted_as_the_opening_counts_them(self):
+        self.october()
+        page = self.build_october()
+        headings = [heading.text() for heading in page.one("main").all("h2")]
+        self.assertEqual(
+            headings[:3],
+            [
+                "The 5 on the most boards",
+                "New in October: the 4 that reached a board for the first time, highest first",
+                "Python: 2 repositories",
+            ],
+        )
+        self.assertIn("4 of them reached a board for the first time that month.", page.one("main").all("p")[1].text())
+
+    def test_the_new_were_on_no_board_before_the_month_by_best_rank_then_most_boards_then_name(self):
+        self.october_with_a_climber()
+        self.assertEqual(
+            self.listed(self.the_new(self.build_october())),
+            ["example/m", "example/z", "example/b", "example/e", "example/k"],
+        )
+
+    def test_at_most_25_of_the_new_are_listed_and_the_note_says_so_only_when_there_are_more(self):
+        for count, listed, said in ((25, 25, False), (26, 25, True)):
+            with self.subTest(count):
+                self.add_board("2026-10-31", [self.row(at, f"example/r-{at}") for at in range(1, count + 1)])
+                self.out = self.out.with_name(f"site-{count}")
+                section = self.the_new(self.build_october())
+                self.assertIn(f"the {count} that reached", section.all("h2")[0].text())
+                self.assertEqual(self.listed(section), [f"example/r-{at}" for at in range(1, listed + 1)])
+                self.assertEqual("The first 25 are listed." in section.all("p")[-1].text(), said)
+
+    def test_a_new_ones_best_rank_gives_its_day_and_leads_to_its_row_there_before_its_boards_and_stars(self):
+        """example/c had its best rank on 30 October, and was renamed by the board after, in the same month."""
+        self.add_board("2026-10-29", [self.row(8, "example/other"), self.row(3, "example/c")])
+        self.add_board("2026-10-30", [self.row(3, "example/c")])
+        self.add_board("2026-10-31", [self.row(9, "example/more"), self.row(3, "example/c-two", stars=1200)])
+        section = self.the_new(self.build_october())
+        self.assertEqual(
+            [heading.text() for heading in section.all("thead")[0].all("th")],
+            ["Repository", "Best rank", "Boards", "Stars"],
+        )
+        (row,) = [row for row in section.all("tbody")[0].all("tr") if row.all("a")[0].text() == "example/c-two"]
+        self.assertEqual([cell.text() for cell in row.all("td")], ["#1 on 30 October", "3", "1,200"])
+        self.assertEqual(row.all("td")[0].all("a")[0].attrs["href"], "/days/2026-10-30/?open=example/c")
+
+    def test_a_repository_renamed_since_an_earlier_month_is_not_among_the_new(self):
+        self.add_board("2026-09-30", [self.row(7, "example/before")])
+        self.add_board("2026-10-31", [self.row(7, "example/after"), self.row(8, "example/other")])
+        section = self.the_new(self.build_october())
+        self.assertEqual(self.listed(section), ["example/other"])
+        self.assertEqual(section.all("h2")[0].text(), "New in October: the 1 that reached a board for the first time")
+
+    def test_the_first_month_says_above_its_table_that_no_board_came_before_it(self):
+        """Every repository of the site's first month was on no board before it, since there was none, so the page
+        says that before it lists them (B3). A later month has boards before it, and says from which day."""
+        self.october()
+        pages = self.build_pages()
+        first, later = (self.the_new(pages[page]) for page in ("months/2026-09/index.html", OCTOBER))
+        said = "The boards began on 30 September 2026, so every repository on this month's boards counts as new."
+        self.assertEqual(first.all("p")[0].text(), said)
+        self.assertLess(first.text().index(said), first.text().index("Best rank"))
+        self.assertNotIn("The boards began", later.text())
+        self.assertIn("back to the first on 30 September 2026", later.all("p")[-1].text())
+
+    def test_a_month_with_none_new_says_so_and_holds_no_table_of_them(self):
+        self.add_board("2026-09-30", [self.row(7, "example/kept")])
+        self.add_board("2026-10-31", [self.row(7, "example/kept")])
+        section = self.the_new(self.build_october())
+        self.assertEqual(section.all("h2")[0].text(), "New in October")
+        self.assertEqual(
+            [each.text() for each in section.all("p")], ["No repository reached a board for the first time this month."]
+        )
+        self.assertEqual(section.all("table"), [])
+
+    def test_the_months_text_and_json_list_the_new_in_the_pages_order(self):
+        self.october()
+        self.build_pages()
+        order = ["example/c", "example/b", "example/e", "example/d"]
+        folder = self.out / "months" / "2026-10"
+        text = (folder / "month.md").read_text(encoding="utf-8")
+        _, _, after = text.partition(
+            "## New in October: the 4 that reached a board for the first time, highest first\n\n"
+        )
+        lines = after.partition("\n\n")[0].splitlines()
+        self.assertEqual([line.split(" | ")[0] for line in lines], [f"- {name}" for name in order])
+        copy = json.loads((folder / "month.json").read_text(encoding="utf-8"))
+        self.assertEqual([kept["full_name"] for kept in copy["new"]], order)
+
+    def test_llms_txt_and_for_agents_say_a_months_copy_lists_the_repositories_new_that_month(self):
+        self.october()
+        page = self.build_pages()["for-agents/index.html"]
+        said = "with the first 25 of the repositories new that month and its five leading languages"
+        self.assertIn(said, (self.out / "llms.txt").read_text(encoding="utf-8"))
+        self.assertIn(said, page.one("main").text())
+
+
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
 
@@ -388,7 +514,7 @@ class TheLinksInABrowser(MonthTest):
                           return [after.content, after.display, after.transform, same, link.textContent];
                         }})"""
                     )
-                    self.assertEqual(len(seen), 30)
+                    self.assertEqual(len(seen), 55)
                     for content, display, transform, same_colour, text in seen:
                         self.assertEqual(content.split('"')[1] if content.count('"') >= 2 else "", "\N{UPWARDS ARROW}")
                         self.assertEqual((display, transform, same_colour), ("inline-block", TURNED, True), text)
@@ -413,6 +539,31 @@ class TheLinksInABrowser(MonthTest):
             )
         self.assertEqual(heard[0], self.names[:25])
         self.assertEqual(heard[1], [f"#{rank} on 31 October 2026" for rank in range(1, 26)])
+
+    def test_at_390_and_1440_px_the_table_of_the_new_fits_and_each_best_rank_shows_its_day(self):
+        """The table of the new gives each best rank its day in words, where the other tables keep it for a screen
+        reader, so its columns are the widest a month's page has (#636). On a phone the day goes under the rank, so
+        that the name keeps its width, and the rank stays on the line of the row's other figures."""
+        for width, stacked in ((390, True), (1440, False)):
+            with self.subTest(width):
+                page = self.month(width)
+                self.assertLessEqual(page.evaluate("() => document.documentElement.scrollWidth"), width)
+                links = page.locator('section[aria-labelledby="new-title"] tbody td a')
+                seen = links.evaluate_all(
+                    """(links) => links.map((link) => {
+                      const box = (held) => {
+                        const range = document.createRange();
+                        range.selectNodeContents(held);
+                        return range.getBoundingClientRect();
+                      };
+                      const [under, over] = [box(link.lastElementChild), box(link.firstChild)];
+                      const beside = box(link.closest("td").nextElementSibling);
+                      const level = under.width > 40 && Math.abs(over.top - beside.top) < 2;
+                      return [link.innerText.split(/\\s+/).join(" "), level, under.top >= over.bottom - 2,
+                              link.closest("tr").querySelector("th").getBoundingClientRect().width > 120];
+                    })"""
+                )
+                self.assertEqual(seen, [[f"#{rank} on 31 October", True, stacked, True] for rank in range(1, 26)])
 
 
 class TheMonthInProgressInABrowser(MonthTest):
