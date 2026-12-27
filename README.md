@@ -149,9 +149,9 @@ design note). The build writes these pages, which `PAGES` in
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
 | `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
-| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold. A board with no row says so |
+| `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. After the last row comes a line for each repository in the sections beside the board, which opens with its section's name, and the header says why each section lists them (#621). A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold, or say that they hold only the repositories beside the board. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
-| `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `description`), and each row (#176) |
+| `/days/<board day>/board.json` | The same board as JSON, in the page's figures: its format, its board day, the names of the fields its owners wrote (`full_name`, `language`, `description`), each row (#176), and `climbing` and `launches`, the sections beside the board, each a list in its own order, empty when the section lists nothing: a repository's `full_name`, `language`, `stars`, and `description`, with `gained_2_days` and `new_forks` in the first and `hours_old` and `forks` in the second (#621). Every figure is text, as in a row: `hours_old` is a count such as `42`, or `Under an hour` for a launch that rounds to none |
 | `/latest.md` | The newest board day's `board.md`, at an address that does not change (#176) |
 | `/latest.json` | The newest board day's `board.json`, at an address that does not change (#176) |
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. `/llms.txt` names the newest month's (#320) |
@@ -268,20 +268,20 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #340 and #392, the root
-  is 237,000 bytes, the heaviest board day 241,542 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
-  Baseline 183,069, Languages 85,562, Search 261,938, How it works 93,879,
-  For agents 77,780, the README card builder 77,831, the heaviest month's
-  page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 61,662 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,378,305.
+  `--noindex`, on `site-data/`, with #621 and #626, the root
+  is 236,975 bytes, the heaviest board day 241,517 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
+  Baseline 183,089, Languages 85,582, Search 261,958, How it works 94,011,
+  For agents 78,289, the README card builder 77,851, the heaviest month's
+  page, October 2026's, 99,648
+  (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,381 bytes, 53,619
+  350. The heaviest page is the continuation page, at 496,401 bytes, 53,599
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #340 and #392, it came to 67,335 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,665 under the budget, and the real root
-  came to 69,319 bytes.
+  2026, with #621 and #626, it came to 67,321 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,679 under the budget, and the real root
+  came to 69,297 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -617,8 +617,11 @@ list in place before the board. A browser without popovers shows the
 sections in place before the filter and offers no buttons.
 
 Each list starts with its heading and count, then a sentence in the second
-ink at 14 px on why a repository is there, with the figures from
-`sitebuild/sections.py`. The repositories follow, each
+ink at 14 px on why a repository is there. It gives no figure of the rule
+that chose them: every deploy writes every board day's page again, so once
+a rule changed, an earlier one would state a figure its repositories were
+not chosen by (#626). The link at the foot leads to the figures in use now.
+The repositories follow, each
 under a rule: the name linked to GitHub and marked so, at 500, its language and
 its description under it as a month's page writes them, cut to two lines, as a
 card cuts a row's to three, and a line of its figures in words at 13 px, each
@@ -631,7 +634,9 @@ neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
-nothing beside its rows (P18). The agent copy does not carry them.
+nothing beside its rows (P18). The agent copy carries them with the same
+sentence and the same figures, after the board's last row (#621). Both take
+the names and the sentences from `sitebuild/sections.py`.
 
 **The filter.** A board carries no link to repository discovery across
 all board days. #515 put one just below the filter, and the owner took it
@@ -1423,10 +1428,10 @@ AndrewGodlewsky/RisingRepos#417). Whoever hears of a change to any of the
 three redraws it on the diagram (AndrewGodlewsky/RisingRepos#434). The answer
 on the sections beside a board takes every figure of their rules from
 `sitebuild/sections.py`, which is written by hand from the same two files of
-RisingRepos's and is not the formula's either, and from which each section's
-sentence on a board's page takes its figures too: whoever hears of a change to
+RisingRepos's and is not the formula's either: whoever hears of a change to
 those rules changes them there, and redraws the answer where the change is
-more than a figure (#619). The
+more than a figure (#619). It says that its figures are the rules in use now,
+since a board day's page states none and links here (#626). The
 page names the formula under its title, and when the newest board was ranked
 by another, it says so first. It carries no notice of an old board, which
 would hide its text. Under the diagram, six questions are answered in plain
@@ -1860,7 +1865,7 @@ site-data/
   contract/daily.schema.json              with them in the same commit
   contract/taxonomy.schema.json           optional schema shipped with summaries/taxonomy.json
   contract/summaries.schema.json          optional schema shipped with monthly summary shards
-  established/repositories.json           optional list of every established repository
+  established/repositories.json           optional list of the established repositories whose README was read
   established/summaries/<YYYY-MM>.json    optional summaries of established repositories
   contract/established-repositories.schema.json  their two schemas, which the site
   contract/established-summaries.schema.json     wrote first, for RisingRepos to publish
@@ -1987,8 +1992,9 @@ against the schema shipped with it before it writes a page:
   read no item's `rank`, and keep the file's order, which the contract gives as
   each item's place.
 - `established/` holds the established repositories (#612,
-  AndrewGodlewsky/RisingRepos#503): every repository with at least the list's
-  `least_stars`, 10,000 when it began, whether or not it was ever on a board.
+  AndrewGodlewsky/RisingRepos#503): each repository with at least the list's
+  `least_stars`, 10,000 when it began, whose README RisingRepos has read, or
+  found missing or empty, whether or not it was ever on a board (#633).
   The folder is optional, and a data folder without it builds as before. Once
   it is there, `repositories.json` must be too. It gives each repository's
   `github_id`, `full_name`, `language`, `stars`, `description`, `license`,
@@ -2007,14 +2013,17 @@ against the schema shipped with it before it writes a page:
   `contract/established-summaries.schema.json`, and against these rules,
   before any page is written. Only the discovery catalogue reads the folder, so
   a build with it writes every other file as a build without it (#647).
-- A publish writes its own copy of the contract's four schemas, `index`,
-  `daily`, `taxonomy`, and `summaries`, and leaves any other file in
-  `contract/` alone. So a field the site takes first stays in `site-data/`'s
-  copy of `summaries.schema.json` only until the next publish, unless
-  RisingRepos has added it too: the publish of 14 December 2026 wrote over
-  `readme_language` (#487). The tests hold such a field in their own copy
-  (below). The two established
-  schemas are the site's, and stay until RisingRepos publishes its own.
+- A publish writes its own copy of the contract's six schemas, `index`,
+  `daily`, `taxonomy`, `summaries`, `established-repositories`, and
+  `established-summaries`, and leaves any other file in `contract/` alone. So
+  a field the site takes first stays in `site-data/`'s copy of
+  `summaries.schema.json` only until the next publish, unless RisingRepos has
+  added it too: the publish of 14 December 2026 wrote over `readme_language`
+  (#487). The tests hold such a field in their own copy (below). The site
+  wrote the two established schemas first (#612), and RisingRepos publishes
+  them now: the publish of 24 December 2026 wrote its own copy over the site's
+  of `established-summaries.schema.json`. So a change to either lasts here
+  only once RisingRepos has it too (#633).
 - The fields that RisingRepos added for the site's redesign
   (AndrewGodlewsky/RisingRepos#192) are read since the redesign
   (AndrewGodlewsky/RisingRepos#199): `star_bands`
@@ -2194,7 +2203,9 @@ the agents' tests, and the owner's tests, the cheapest first, and stops at the
 first that fails. The two sets of tests run side by side, four commands at a
 time on GitHub's runner: the owner's tests as one, since they share one
 made-up site and one Chrome, and each file of the agents' tests as its own,
-the slowest first (#289). `--jobs 1`, or `SITEWORK_JOBS=1`, runs each step
+the slowest first (#289). The build of every published board has a limit of 60
+seconds, so the file that makes it runs before any of these start, with the
+runner to itself (#482). `--jobs 1`, or `SITEWORK_JOBS=1`, runs each step
 after the one before, as a machine short of memory may need. The owner's
 tests, and the agents' tests of an opened row, drive the Chrome that the
 runner's image already holds, so the job downloads no browser.
@@ -2430,7 +2441,7 @@ sitebuild/          the generator: python -m sitebuild <folder> [--noindex] [--d
   agent_copy.py     each board again as text and JSON for visiting agents
   repo_list.py      repos.tsv, the list of every repository that has been on a board, for the query service
   agent_register.py what a reader sees, set against what a visiting agent gets instead
-  sections.py       the rules of the two sections beside a board, which a board's page and How it works word
+  sections.py       the two sections beside a board, and their rules, which How it works words
   templates/        Jinja2 templates, the stylesheet, and the parts of the page's one script, with autoescaping on for every one
   fonts/            Rising Sans and Rising Mono, which the build puts inside each page; subset.py cuts them from IBM Plex's files in source/
   static/           files served as they are, under /static/: the fonts' licence

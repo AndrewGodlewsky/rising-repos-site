@@ -603,8 +603,8 @@ def history_file(
     of the opened row took those out. A row whose
     repository was on a board older than the first of `days` gives `before`, the line under its table that says how
     many, the first, and its best rank on any board, with its day where the table does not list it, from
-    `before_words`, since the table lists those board days alone (#221, #576). From a file that carries them (RisingRepos#193
-    to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
+    `before_words`, since the table lists those board days alone (#221, #576). From a file that carries them
+    (RisingRepos#193 to #197), `stars` is its star count on each of the 31 days to the board day, oldest first, null where there is
     none, `month` the words of its candles, from `month_words`, and `best` its biggest day, from `biggest_day`
     (#419); and the file names, once, in `spans`, each of those 31 days as the hover over a candle reads it (#487).
     A row's facts open with its move since the board day before, from `move_words`, where that can be told (#309).
