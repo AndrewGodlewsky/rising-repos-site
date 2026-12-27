@@ -1,10 +1,17 @@
-{# How it works and For agents prose #}
-{% if template in ("how-it-works.html", "for-agents.html") %}
+{# How it works, For agents and Tester sign-in prose #}
+{% if template in ("how-it-works.html", "for-agents.html", "testers.html") %}
 .prose { max-width: 680px; padding-bottom: 16px; }
 .prose h2 { margin-top: 40px; font-size: 20px; font-weight: 500; line-height: 1.3; }
 .prose h2 + p, .prose p + p { margin-top: 12px; }
 .prose p { color: var(--text-2); font-size: 16px; line-height: 1.7; }
 .prose > p:first-child { color: var(--text); font-size: 18px; }
+{% endif %}
+{# The way on to the sign-in, the one thing to press on its page, in the README card builder's green (#661). #}
+{% if template == "testers.html" %}
+.prose h2:first-child { margin-top: 0; }
+.prose .go { display: inline-block; margin-top: 12px; padding: 0 16px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 500; line-height: 44px; text-decoration: none; }
+.prose .go:hover { text-decoration: underline; }
+@media (forced-colors: active) { .prose .go { border: 1px solid LinkText; } }
 {% endif %}
 {# How it works's flow diagram (#214), which no other page carries, so these rules are in its page alone. One spine runs
    down the left of a single column of boxes, its centre 31.75 px in from the column's edge, where every mark, arrowhead,
