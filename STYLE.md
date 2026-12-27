@@ -54,6 +54,7 @@ a page that already does the nearest job, and build from it.
 | A choice among many | The filter's list of languages. Chrome draws a `<select>` at `line-height: normal` whatever the rule's `font` sets, so a test of a menu's computed style does not hold its line height to the rule's value (#340) | `.toolbar select` |
 | A choice among a few that has no room of its own | The Age menu: the last segment of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387) | `.age`, `#age` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
+| A few topics that each lead on | A result's topics on Search: buttons 32 px tall at least with an oval edge, each giving the topic's own name with its whole path as the title. A long name wraps inside its button, and a topic that would lead nowhere is plain words in the same line (#725) | `.search-topics`, `.search-topic` |
 | Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
 | A table of figures | Baseline's table | `.numbers` |

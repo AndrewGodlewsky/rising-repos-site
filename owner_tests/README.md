@@ -757,3 +757,13 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
+
+### A shared Related view (`test_the_topic_map.py`)
+
+81. On a phone the address of Related shows another reader the same
+    repositories.
+    [`test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories`](test_the_topic_map.py)
+
+    It takes two names from the board and stands in for the query service.
+    It does not claim the topics, an address that names no repository, or
+    a service that fails, which the agents' tests hold (#725).

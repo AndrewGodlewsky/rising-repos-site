@@ -281,9 +281,14 @@ class TrailPage(BuildTest):
             "file-conversion/csv-and-parquet",
         ]
         write_json(path, shard)
+        cls.prepare(shared.data / "summaries")
         shared.build_pages("--no-share-images")
         cls.site = cls.enterClassContext(served(shared.out))
         cls.browser = cls.enterClassContext(chrome())
+
+    @classmethod
+    def prepare(cls, summaries):
+        """Change the summaries further before the one build that a class shares."""
 
 
 class SearchSuggestions(TrailPage):
@@ -862,7 +867,7 @@ class TheSearchTrail(TrailPage):
 class RelatedRepositories(TrailPage):
     """Related takes one result as its starting point, even if the catalogue has since renamed it (#602)."""
 
-    def open(self, width=1440):
+    def open(self, width=1440, address="?q=tables&lang=Rust&since=7&order=stars&page=2"):
         self.asked = []
         self.pending = []
         self.searches = []
@@ -889,6 +894,9 @@ class RelatedRepositories(TrailPage):
             self.searches.append(route.request.url)
             items = [{"repository": f"example/r{i}", "github_id": i + 1, "board_count": 2} for i in range(20)]
             items[12].update(repository="old/name", github_id=42)
+            if "q=" not in route.request.url:
+                # A topic by itself finds fewer, so that the controls of the search left behind differ in number (#725).
+                del items[1:]
             route.fulfill(json={"page": 2, "page_size": 20, "total": 60, "results": items})
 
         def related(route):
@@ -897,8 +905,8 @@ class RelatedRepositories(TrailPage):
                 route.fulfill(json={"github_id": 81, "repository": "example/a", "topics": [LAYOUT], "results": []})
             elif self.answer is None:
                 self.pending.append(route)
-            elif self.answer == 503:
-                route.fulfill(status=503)
+            elif isinstance(self.answer, int):
+                route.fulfill(status=self.answer, json={"error": "No answer"})
             else:
                 route.fulfill(json=self.answer)
 
@@ -909,11 +917,12 @@ class RelatedRepositories(TrailPage):
         page.route("**/api/related/**", related)
         past = {"history": [{"day": "2026-11-08", "rank": 23}, {"day": "2026-11-09", "rank": 31}]}
         page.route("**/api/profile/*", lambda route: route.fulfill(json=past))
-        page.goto(f"{self.site}/search/?q=tables&lang=Rust&since=7&order=stars&page=2")
-        expect(page.locator(".search-name")).to_have_count(20)
-        self.button = page.get_by_role("button", name="Related", exact=True).nth(12)
-        self.assertEqual(page.get_by_role("button", name="Related", exact=True).count(), 20)
+        page.goto(f"{self.site}/search/{address}")
         self.panel = page.get_by_role("region", name="Related repositories")
+        if "related=" not in address:
+            expect(page.locator(".search-name")).to_have_count(20)
+            self.button = page.get_by_role("button", name="Related", exact=True).nth(12)
+            self.assertEqual(page.get_by_role("button", name="Related", exact=True).count(), 20)
         return page
 
     def test_one_request_by_id_finds_neighbours_across_a_rename_and_keeps_ties_in_service_order(self):
@@ -922,13 +931,15 @@ class RelatedRepositories(TrailPage):
         source = {"repository": "new/name", "github_id": 42}
         self.answer["results"].insert(0, {"shared_topics": [TABLE], "profile": source})
         self.button.press("Enter")
-        expect(self.panel.locator(".search-name")).to_have_text(["example/z", "example/a"])
+        expect(self.panel.locator(".search-item .search-name")).to_have_text(["example/z", "example/a"])
         self.assertEqual(self.asked, [f"{self.site}/api/related/42"])
         expect(self.panel).to_contain_text("new/name")
         expect(self.panel).to_contain_text("most shared topics first")
         expect(self.panel).to_contain_text("board rank")
         for item, topic in zip(self.panel.get_by_role("listitem").all(), (TABLE, LAYOUT), strict=True):
-            expect(item).to_contain_text(topic)
+            shared = item.get_by_role("group", name="Shared topics").get_by_role("button")
+            expect(shared).to_have_text([topic.split(" > ")[1]])
+            expect(shared).to_have_accessible_description(topic)
         expect(page.get_by_role("combobox", name="Order")).to_be_hidden()
 
     def test_related_results_link_to_github_the_last_board_day_and_the_full_board_history(self):
@@ -1045,3 +1056,245 @@ class RelatedRepositories(TrailPage):
         expect(child).to_be_focused()
         expect(past.get_by_role("link").first).to_be_visible()
         self.assertEqual(self.asked, [f"{self.site}/api/related/{key}" for key in (42, 81)])
+
+    def test_the_address_of_related_names_the_repository_alone_and_opens_the_same_view_in_a_new_tab(self):
+        page = self.open()
+        self.button.press("Enter")
+        expect(self.panel.locator(".search-item .search-name")).to_have_text(["example/z", "example/a"])
+        self.assertEqual(page.url, f"{self.site}/search/?related=42")
+        page = self.open(address="?related=42")
+        expect(self.panel.locator(".search-item .search-name")).to_have_text(["example/z", "example/a"])
+        self.assertEqual((self.asked, self.searches), ([f"{self.site}/api/related/42"], []))
+        expect(page.get_by_role("region", name="Topic map")).to_be_hidden()
+        trail = page.get_by_role("navigation", name="Search trail")
+        expect(trail.get_by_role("listitem")).to_have_text(["Related to new/name"])
+        expect(trail.get_by_role("button", name="Back", exact=True)).to_be_disabled()
+        child = self.panel.get_by_role("button", name="Related", exact=True).nth(1)
+        child.press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        self.assertEqual(page.url, f"{self.site}/search/?related=81")
+        page.go_back()
+        expect(child).to_be_focused()
+        self.assertEqual(page.url, f"{self.site}/search/?related=42")
+
+    def test_related_in_an_address_comes_before_a_search_beside_it_which_waits_in_the_form(self):
+        page = self.open(address="?q=tables&topic=document-ocr/table-extraction&lang=Rust&page=2&related=42")
+        expect(self.panel).to_contain_text("new/name")
+        self.assertEqual(self.searches, [])
+        box = page.get_by_role("searchbox")
+        self.assertEqual((box.input_value(), page.locator("#archive-lang").input_value()), ("tables", "Rust"))
+        with page.expect_request("**/api/discover*"):
+            box.press("Enter")
+        expect(page.locator(".search-results:visible .search-name")).to_have_count(20)
+        query = {"q": ["tables"], "lang": ["Rust"], "topic": ["document-ocr/table-extraction"]}
+        self.assertEqual(parse_qs(urlsplit(page.url).query), query)
+
+    def test_an_address_that_gives_related_no_whole_number_opens_the_search_beside_it(self):
+        for value in ("0", "-42", "4.2", "4e1", "new/name", "%3Cb%3E", "", "9007199254740993"):
+            with self.subTest(value=value):
+                page = self.open(address=f"?q=tables&related={value}")
+                expect(page.locator(".search-name")).to_have_count(20)
+                expect(self.panel).to_be_hidden()
+                self.assertEqual((self.asked, len(self.searches)), ([], 1))
+                page.close()
+
+    def test_a_shared_address_tells_a_number_the_archive_lacks_from_a_service_that_gives_no_answer(self):
+        page = self.open(address="?related=7")
+        for answer, message in (
+            (404, "no repository with the number"),
+            (503, "unavailable right now"),
+            (42, "new/name"),
+        ):
+            if answer != 42:
+                self.answer = answer
+            else:
+                self.answer = {"github_id": 7, "repository": "new/name", "topics": [], "results": []}
+            page.reload()
+            expect(self.panel).to_contain_text(message)
+            expect(self.panel.get_by_role("listitem")).to_have_count(0)
+        self.assertEqual(self.searches, [])
+
+    def test_a_shared_topic_opens_that_topic_alone_with_the_filters_and_back_returns_the_keyboard_to_it(self):
+        page = self.open(address="?q=tables&topic=file-conversion/csv-and-parquet&lang=Rust")
+        self.button.press("Enter")
+        tag = self.panel.get_by_role("listitem").nth(1).get_by_role("button", name="Layout Parsing")
+        with page.expect_request("**/api/discover*"):
+            tag.press("Enter")
+        expect(self.panel).to_be_hidden()
+        expect(page.get_by_role("heading", name="Topic map")).to_be_focused()
+        query = {"lang": ["Rust"], "topic": ["document-ocr/layout-parsing"]}
+        self.assertEqual(parse_qs(urlsplit(page.url).query), query)
+        self.assertEqual(parse_qs(urlsplit(self.searches[-1]).query)["topic"], [LAYOUT])
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(tag).to_be_focused()
+
+    def test_the_source_links_to_github_and_opens_its_own_topics_also_after_back_from_a_neighbour(self):
+        page = self.open()
+        self.button.press("Enter")
+        link = self.panel.get_by_role("link", name="new/name")
+        topics = self.panel.get_by_role("group", name="Topics", exact=True).get_by_role("button")
+        for step in ("first", "after Back"):
+            with self.subTest(step=step):
+                expect(link).to_have_attribute("href", "https://github.com/new/name")
+                expect(topics).to_have_text(["Table Extraction", "Layout Parsing"])
+            if step == "first":
+                self.panel.get_by_role("button", name="Related", exact=True).nth(1).press("Enter")
+                expect(self.panel).to_contain_text("No other repository")
+                page.get_by_role("button", name="Back", exact=True).press("Enter")
+        topics.first.press("Enter")
+        expect(self.panel).to_be_hidden()
+        self.assertEqual(parse_qs(urlsplit(page.url).query)["topic"], ["document-ocr/table-extraction"])
+        page.get_by_role("button", name="Back", exact=True).press("Enter")
+        expect(topics.first).to_be_focused()
+
+    def test_forward_to_related_and_a_refresh_there_keep_the_words_and_filters_of_the_search(self):
+        page = self.open()
+        for _ in range(2):
+            self.button.press("Enter")
+            expect(self.panel).to_contain_text("new/name")
+            page.go_back()
+            expect(self.button).to_be_focused()
+        page.get_by_role("searchbox").fill("cameras")
+        page.locator("#archive-lang").select_option("")
+        for step in (page.go_forward, page.reload):
+            step()
+            expect(self.panel).to_contain_text("new/name")
+            self.assertEqual(page.get_by_role("searchbox").input_value(), "tables")
+            self.assertEqual(page.locator("#archive-lang").input_value(), "Rust")
+
+    def test_a_filter_changed_on_related_names_the_next_step(self):
+        page = self.open()
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        page.locator("#archive-since").select_option("90")
+        page.get_by_role("searchbox").press("Enter")
+        current = page.locator("#trail-steps [aria-current]")
+        expect(current).to_have_text("Last 90 board days")
+
+    def test_back_from_the_top_of_related_asks_for_nothing(self):
+        page = self.open()
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        page.get_by_role("link", name="Back to the top").click()
+        page.wait_for_function("location.hash === '#top'")
+        page.go_back()
+        page.wait_for_function("location.hash === ''")
+        expect(self.panel.get_by_role("listitem")).to_have_count(2)
+        self.assertEqual((len(self.asked), len(self.searches)), (1, 1))
+
+    def test_a_shared_related_address_shows_no_topic_map_before_related(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/**", lambda route: None)
+        # The parts are looked at once the parser has both and before the page's script reaches them (#725).
+        page.add_init_script(
+            "new MutationObserver((_, watch) => { const related = document.getElementById('related');"
+            " if (!related) return; watch.disconnect(); window.first = [document.readyState,"
+            " ...['related', 'topic-map'].map(id => document.getElementById(id).getClientRects().length)] })"
+            ".observe(document, {childList: true, subtree: true})"
+        )
+        for address, shown in (("?related=42", ["loading", 1, 0]), ("?q=tables", ["loading", 0, 1])):
+            with self.subTest(address=address):
+                page.goto(f"{self.site}/search/{address}")
+                self.assertEqual(page.evaluate("first"), shown)
+
+
+GRAPHS = "Graph & Network > Knowledge Graphs"
+RAG = "RAG Systems > Knowledge Graphs"
+LONG = "Frontend Frameworks > Islands, Hydration, Streaming & Server Rendering"
+
+
+class TopicsOnAResult(TrailPage):
+    """A result leads on to the topics its repository is in (#725)."""
+
+    @classmethod
+    def prepare(cls, summaries):
+        path = summaries / "taxonomy.json"
+        taxonomy = read_json(path)
+        long = next(group for group in taxonomy["groups"] if group["id"] == "frontend-frameworks/islands-and-hydration")
+        long.update(path=LONG, name=LONG.partition(" > ")[2])
+        write_json(path, taxonomy)
+        path = summaries / "months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][1]["groups"] = [
+            "graph-and-network/knowledge-graphs",
+            "rag-systems/knowledge-graphs",
+            long["id"],
+        ]
+        write_json(path, shard)
+
+    def open(self, topics, query="?q=tables&lang=Rust", **options):
+        self.asked = []
+        given = [{"topic": topic, "url": "https://example.com/"} for topic in topics]
+
+        def answer(route):
+            self.asked.append(parse_qs(urlsplit(route.request.url).query))
+            results = [{"repository": "example/one"}, {"repository": "example/two", "topics": given}]
+            graph = {"nodes": [{"topic": GRAPHS, "count": 1}]}
+            route.fulfill(json={"total": 2, "page_size": 20, "results": results, "graph": graph})
+
+        page = self.browser.new_page(**{"viewport": {"width": 1440, "height": 850}, **options})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.route("**/api/discover*", answer)
+        page.goto(f"{self.site}/search/{query}")
+        expect(page.locator(".search-name")).to_have_count(2)
+        self.tags = page.get_by_role("listitem").get_by_role("group", name="Topics")
+        return page
+
+    def test_a_result_gives_at_most_three_topics_by_name_with_the_path_and_two_of_one_name_by_path(self):
+        for topics, words in (
+            ([TABLE, LAYOUT, CSV, GRAPHS], ["Table Extraction", "Layout Parsing", "CSV & Parquet"]),
+            ([GRAPHS, RAG, TABLE], [GRAPHS, RAG, "Table Extraction"]),
+        ):
+            with self.subTest(topics=topics):
+                self.open(topics)
+                self.assertEqual(self.tags.count(), 1)
+                expect(self.tags.get_by_role("button")).to_have_text(words)
+                for button, topic in zip(self.tags.get_by_role("button").all(), topics, strict=False):
+                    expect(button).to_have_attribute("title", topic)
+
+    def test_a_results_topic_narrows_or_recentres_as_the_map_does_and_back_returns_the_keyboard_to_it(self):
+        for mode, words, topics in (("Narrow", ["tables"], [CSV, TABLE]), ("Re-centre", None, [TABLE])):
+            with self.subTest(mode=mode):
+                page = self.open([TABLE], "?q=tables&lang=Rust&topic=file-conversion/csv-and-parquet")
+                before = page.url
+                steps = page.evaluate("history.length")
+                page.get_by_role("button", name=mode, exact=True).press("Enter")
+                tag = self.tags.get_by_role("button", name="Table Extraction")
+                tag.press("Enter")
+                expect(page.locator("#trail-chosen")).to_contain_text(TABLE)
+                expect(page.locator(".search-name")).to_have_count(2)
+                self.assertEqual(len(self.asked), 2)
+                last = self.asked[-1]
+                self.assertEqual((last.get("q"), last["topic"], last["lang"]), (words, topics, ["Rust"]))
+                self.assertIn("topic=document-ocr%2Ftable-extraction", page.url)
+                self.assertEqual(page.evaluate("history.length"), steps + 1)
+                page.get_by_role("button", name="Back", exact=True).press("Enter")
+                expect(tag).to_be_focused()
+                self.assertEqual(page.url, before)
+
+    def test_a_topic_the_search_has_or_the_page_does_not_know_is_words_and_no_button(self):
+        self.open([TABLE, "Old > <b>Gone</b>", CSV], "?topic=document-ocr/table-extraction")
+        expect(self.tags).to_have_text("Table Extraction<b>Gone</b>CSV & Parquet")
+        expect(self.tags.get_by_role("button")).to_have_text(["CSV & Parquet"])
+
+    def test_long_topics_wrap_on_a_phone_in_buttons_32_px_tall_or_more_with_a_visible_ring(self):
+        for width, scheme, forced in ((320, "light", "none"), (390, "dark", "none"), (320, "dark", "active")):
+            with self.subTest(width=width, scheme=scheme, forced=forced):
+                view = {"width": width, "height": 844}
+                page = self.open([LONG, GRAPHS, RAG], viewport=view, color_scheme=scheme, forced_colors=forced)
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                buttons = self.tags.get_by_role("button")
+                expect(buttons).to_have_count(3)
+                for button in buttons.all():
+                    page.keyboard.press("Tab")
+                    button.focus()
+                    box, ring, inside = button.evaluate(
+                        "e => [e.getBoundingClientRect().toJSON(), getComputedStyle(e).outlineWidth,"
+                        " e.scrollWidth <= e.clientWidth]"
+                    )
+                    self.assertGreaterEqual(box["height"], 32)
+                    self.assertLessEqual(box["right"], width - 16)
+                    self.assertEqual((ring, inside), ("2px", True))
