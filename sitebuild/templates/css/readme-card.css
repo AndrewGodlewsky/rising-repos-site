@@ -30,6 +30,16 @@
 .builder fieldset label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .embed { margin-top: 24px; }
 .actions { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 10px 16px; margin-top: 16px; }
+{# The words a copy is answered with keep their room before they come, by the longest of them unseen, so that they move
+   nothing (#718). They stand on the pressed button's own line where all three columns fit, and else under the buttons. #}
+#copy-status { grid-column: 1 / -1; }
+#copy-status:empty::before { content: "Chooser link copied."; visibility: hidden; }
+@media (min-width: 768px) {
+  .actions { grid-template-columns: max-content auto minmax(10em, 1fr); }
+  .actions button { grid-column: 1; }
+  .actions p { grid-column: 2; }
+  #copy-status { grid-area: var(--line, 1) / 3; }
+}
 .builder textarea, .manual { display: block; width: 100%; margin-top: 8px; font: 400 13px/1.6 var(--mono); overflow-wrap: anywhere; resize: vertical; }
 .about-card { border-top: 1px solid var(--line); padding: 24px 0 36px; }
 .about-card h2 { font-size: 20px; font-weight: 500; }

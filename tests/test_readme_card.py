@@ -342,6 +342,44 @@ class ArrivingByALink(BuildTest):
                 expect(field).to_be_focused()
                 self.assertEqual(page.evaluate(SELECTED), page.evaluate("window.copied"))
 
+    def test_a_copy_that_works_moves_nothing_on_the_page(self):
+        """The room for the words is kept before they come, as #718 asks, at each width that lays them out anew."""
+        places = """() => [...document.querySelectorAll('main *')].filter(e => !e.closest('[role=status], [aria-live]'))
+          .map(e => e.getBoundingClientRect()).map(r => [r.x + scrollX, r.y + scrollY, r.width, r.height])"""
+        for address, buttons in (
+            (f"/?open={NAME}", ("Copy Markdown",)),
+            (f"/readme-card/?repo={NAME}", ("Copy Markdown", "Copy Image URL", "Copy Chooser Link")),
+        ):
+            for width in (320, 390, 768, 1440):
+                page = self.open(address, width)
+                for name in buttons:
+                    with self.subTest(address=address, width=width, button=name):
+                        # Each button is tried from the page as it arrives, before any words have come.
+                        page.reload()
+                        copy = page.get_by_role("button", name=name)
+                        copy.scroll_into_view_if_needed()
+                        expect(page.locator(".readme-preview img, #choices img").first).to_be_visible()
+                        before = page.evaluate(places)
+                        copy.click()
+                        expect(
+                            page.get_by_text(re.compile(r"^(Markdown|Image URL|Chooser link) copied\.$"))
+                        ).to_be_visible()
+                        self.assertEqual(page.evaluate(places), before)
+
+    def test_on_a_wide_card_builder_the_words_stand_on_the_pressed_buttons_own_line(self):
+        for width in (768, 1440):
+            page = self.open(f"/readme-card/?repo={NAME}", width)
+            for name in ("Copy Chooser Link", "Copy Markdown", "Copy Image URL"):
+                with self.subTest(width=width, button=name):
+                    copy = page.get_by_role("button", name=name)
+                    copy.click()
+                    words = page.get_by_text(name.removeprefix("Copy ").capitalize().replace("url", "URL") + " copied.")
+                    expect(words).to_be_visible()
+                    button, said = copy.bounding_box(), words.bounding_box()
+                    self.assertGreater(said["x"], button["x"] + button["width"])
+                    self.assertGreaterEqual(said["y"], button["y"])
+                    self.assertLessEqual(said["y"] + said["height"], button["y"] + button["height"])
+
     def test_an_opened_rows_full_chooser_link_keeps_hide_rank_and_opens_with_the_cards_drawn(self):
         page = self.open(f"/?open={NAME}")
         box = page.locator(".readme-preview")

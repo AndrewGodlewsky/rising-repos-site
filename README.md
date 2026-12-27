@@ -467,6 +467,9 @@ changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
+The words that say what was copied have their room before they come, so that
+they move nothing. From 768 px up they stand on the pressed button's own
+line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
 
 **The theme.** The site follows the browser's own setting, light or dark. The
@@ -908,7 +911,10 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser
+  refuses it. "Markdown copied." has its room before it comes, so that it
+  moves nothing. It stands beside the button from 360 to 767 px, and
+  elsewhere, where it does not fit there, on a line under it (#718).
+  A failed preview offers a retry and keeps the full chooser
   available. Its link to the full chooser keeps Show rank's setting (#500).
   Both places use the latest name for the GitHub ID. A phone places the preview
   just after the summary. The pictures load only for opened rows, one design
