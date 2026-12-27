@@ -12,6 +12,7 @@ import io
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -121,10 +122,14 @@ def worktree(path: str, branch: str) -> str:
     return f"worktree {path}\nHEAD {HEAD}\nbranch refs/heads/{branch}\n"
 
 
-def orca(path: str, *states: str, session: str = "session-1") -> dict:
-    """What `orca worktree ps --json` prints for one worktree, with an agent in each of `states`."""
+def orca(path: str, *states: str, session: str = "session-1", quiet: float | None = None, **more) -> dict:
+    """What `orca worktree ps --json` prints for one worktree, with an agent in each of `states`. With `quiet`, Orca
+    calls it inactive, and nothing has happened in it for that many hours. `more` is what else it says of it."""
     agents = [{"state": state, "agentType": "claude", "orcaSessionId": session} for state in states]
     row = {"path": path, "branch": "refs/heads/whatever", "repo": "the-site", "agents": agents}
+    if quiet is not None:
+        row |= {"status": "inactive", "lastActivityAt": (time.time() - quiet * 3600) * 1000}
+    row |= more
     return {"id": "x", "ok": True, "result": {"worktrees": [row], "totalCount": 1, "truncated": False}}
 
 
@@ -307,6 +312,55 @@ class IsARunStillAtWork(PickupTest):
         self.assertEqual((code, list(printed)), (3, ["why"]))
         self.assertIn("Claimed-Run", printed["why"])
         self.assertEqual((self.common / pickup.RUNS).read_text(encoding="utf-8"), "/work/Claimed-Run\n")
+
+    def test_a_run_whose_workspace_has_been_quiet_for_a_day_with_its_agent_done_is_let_go_of(self):
+        # A run that died after its plan held the schedule for three days, since Orca listed its workspace with one
+        # agent done even once the owner had closed it (#482).
+        self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
+        for hours, agents, code in ((25, ["done"], 0), (23, ["done"], 3), (25, ["done", "waiting"], 3)):
+            with self.subTest(hours=hours, agents=agents):
+                (self.common / pickup.RUNS).write_text("/work/Claimed-Run\n", encoding="utf-8")
+                self.answers["orca worktree ps --json"] = orca("/work/Claimed-Run", *agents, quiet=hours)
+                self.assertEqual(self.run_command()[0], code)
+                held = (self.common / pickup.RUNS).read_text(encoding="utf-8")
+                self.assertEqual(held, "/work/Claimed-Run\n" if code else "")
+
+    def test_a_quiet_workspace_orca_does_not_call_dead_by_every_sign_it_gives_is_still_at_work(self):
+        # Orca's moment for a workspace lagged an agent's own by 36 hours and more in three of 120 workspaces, so
+        # an agent that moved a minute ago could have been let go, and two runs put to one issue (#482).
+        self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
+        now = time.time() * 1000
+        moved = {"state": "done", "agentType": "claude", "orcaSessionId": "session-1"}
+        for more in (
+            {"agents": [{**moved, "updatedAt": now - 60_000, "stateStartedAt": 1}]},
+            {"agents": [{**moved, "stateStartedAt": now - 60_000}]},
+            {"status": "active"},
+            {"lastActivityAt": None},
+            {"lastActivityAt": 0},
+        ):
+            with self.subTest(more=more):
+                (self.common / pickup.RUNS).write_text("/work/Claimed-Run\n", encoding="utf-8")
+                self.answers["orca worktree ps --json"] = orca("/work/Claimed-Run", "done", quiet=49, **more)
+                self.assertEqual(self.run_command()[0], 3)
+
+    def test_a_claim_says_when_the_run_leaves_no_record_for_the_digest(self):
+        # Five runs learnt it at their look back, when their times and tokens were gone (#413).
+        self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
+        record = self.common / "record.jsonl"
+        record.write_text("{}\n", encoding="utf-8")
+        for given, told in ((str(record), False), (str(self.common / "none.jsonl"), True)):
+            with self.subTest(given=given):
+                (self.common / pickup.RUNS).unlink(missing_ok=True)
+                os.environ["SITEWORK_RECORDS"] = given
+                progress = io.StringIO()
+                with contextlib.redirect_stderr(progress):
+                    self.assertEqual(self.run_command("--claim")[0], 0)
+                self.assertEqual("leaves no record" in progress.getvalue(), told)
+
+    def test_a_refusal_for_a_run_at_work_says_how_a_dead_one_is_let_go_of(self):
+        self.answers["orca worktree ps --json"] = orca("/work/Earlier-Run", "working")
+        _, printed = self.run_command()
+        self.assertIn(f"take its line out of the file `{pickup.RUNS}`", printed["why"])
 
     def test_a_run_whose_workspace_holds_no_agent_holds_nothing_up_and_is_forgotten(self):
         self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
@@ -752,6 +806,7 @@ class WhatItPrints(PickupTest):
                 "labels": ["site-idea", "approved"],
                 "plan": {"exists": False, "verdict": None},
                 "pull_request": None,
+                "others": [],
                 "review": None,
                 "merged": False,
                 "standing": 0,
@@ -779,6 +834,7 @@ class WhatItPrints(PickupTest):
                 "labels": ["site-idea", "approved", "in-progress"],
                 "plan": {"exists": True, "verdict": "go"},
                 "pull_request": {"number": 41, "state": "MERGED"},
+                "others": [],
                 "review": {"verdict": "pass", "commit": "2" * 40},
                 "merged": True,
                 "standing": 1,
@@ -787,6 +843,27 @@ class WhatItPrints(PickupTest):
                 "keeper": {"rounds": 0, "verdict": None, "waiting": False, "grants": {}, "commits": [], "next": None},
             },
         )
+
+    def test_a_mend_the_owner_directed_after_the_feature_is_not_named_as_the_feature_s_pull_request(self):
+        # #577 mended an owner's test on a branch of its own that cites #441, and pick up named it in the place of
+        # the feature's own #573 (#578).
+        self.only(29)
+        self.label(29, "site-idea", "approved", "in-progress")
+        self.answers[COMMENTS % 29] = [said("Site workflow: picked up\n\nBranch: agent/29-baseline-chart")]
+        self.answers["gh pr list"] = [
+            merged(41, "agent/29-baseline-chart", "20:00:00"),
+            merged(43, "agent/29-sentence-46", "21:00:00"),
+        ]
+        facts = self.run_command()[1]["facts"]
+        self.assertEqual(facts["pull_request"], {"number": 41, "state": "MERGED"})
+        self.assertEqual((facts["others"], facts["standing"]), ([43], 2))
+        self.answers["gh pr list"] = [merged(43, "agent/29-sentence-46", "21:00:00")]
+        facts = self.run_command()[1]["facts"]
+        self.assertEqual((facts["pull_request"], facts["others"]), (None, [43]))
+        # With no comment to name a branch, none is known to be the feature's, and the newest is given.
+        self.answers[COMMENTS % 29] = []
+        facts = self.run_command()[1]["facts"]
+        self.assertEqual((facts["pull_request"]["number"], facts["others"]), (43, []))
 
     def test_the_facts_say_how_far_the_talk_with_the_keeper_came(self):
         self.only(29)

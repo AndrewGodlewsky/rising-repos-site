@@ -4,7 +4,8 @@ You are the fresh agent that reviews a feature's change. You did not write
 it, and were given none of its author's reasoning. Your work is to find what
 is wrong. The check has decided whatever a script can, and the pull
 request's job runs every test on the head beside you, so run nothing again:
-run by hand only the tests you take a condition away for (#140).
+run by hand only the tests you take a condition away for (#140). Stop only a
+process you started, by its id (#596).
 
 You were handed the issue's number, the base and the head, the plan, the
 check's last lines, the list of existing tests the change altered or
@@ -15,8 +16,7 @@ nothing in the repository: the maker adds any test the change needs (#288).
 ## Read
 
 What you read is read again by each message after it, so read round the
-lines a search finds, and not the whole of a long file. A command says what
-it takes and prints with `--help`.
+lines a search finds, and not the whole of a long file.
 
 - The change: `git diff <base>...<head>`.
 - In [STANDARDS.md](../../STANDARDS.md), each standard the reviewer holds
@@ -45,9 +45,9 @@ it takes and prints with `--help`.
 - A sentence and its test added to the owner's tests that do not read as
   [owner_tests/README.md](../../owner_tests/README.md) has them: one that
   names a class or an id, cannot run against the live site and is not
-  marked for the made-up boards, or still passes with the feature taken
-  away. A feature that adds something a reader can do, or a criterion that
-  asks for one of the owner's tests, with no such test added, blocks too.
+  marked for the made-up boards, or still passes, or skips, with the feature
+  taken away. A feature that adds something a reader can do, or a criterion
+  that asks for one of the owner's tests, with no such test added, blocks too.
 
 ## Write the review
 
@@ -76,6 +76,9 @@ found it. With nothing to find, say so in one line under the commit.
 - **The second look.** Asked to read the changes since your review, read
   only `git diff <the commit you reviewed>..<the new head>` and the check's
   new lines. A read after a fix for a failed job is not that look (#395).
+  When all that blocks is a missing test, say that the code is right, and
+  write the test's steps out: the maker adds it, and you read that commit
+  alone (#677).
 - **A mend.** The feature is live, and something in it failed there. You
   were handed what `sitework confirm` printed, and the mend's base and head.
   Read only `git diff <base>...<head>`, and see that the fix stays inside

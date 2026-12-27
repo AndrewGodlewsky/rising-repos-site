@@ -59,7 +59,7 @@ PAGES = {
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
 - `BASELINE` draws each repository on the newest board by its usual pace against its recent pace, and lists them.
 - `README_CARD` lets a reader preview a repository's card and copy the Markdown for its README (#333).
-- `LANGUAGES` draws how many repositories of each of the main languages were on each board of the last 30 days,
+- `LANGUAGES` draws how many repositories of each language were on each board of the last 30 days,
   with each one's count on the newest board and its change from the board a week before (#310).
 - `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
   and the five languages with the most repositories that month (#320). History links each one.

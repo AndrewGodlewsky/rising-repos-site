@@ -73,6 +73,9 @@ class Shell:
             "git branch --list",
             "git branch --show-current",
             "git merge-base",
+            "git for-each-ref",
+            "git worktree list",
+            "git rev-list",
         )
         return [line for line in self.ran if not line.startswith(reads)]
 
@@ -128,6 +131,7 @@ class IssueTest(unittest.TestCase):
             ON_GITHUB: "",
             LOCAL: "",
             "git fetch origin main": "",
+            "git for-each-ref": "",
             SCHEMA: {"properties": {"rows": {"items": {"properties": {name: {} for name in ROW}}}}},
             INDEX: {"schema_version": 1, "board_days": [{"board_day": day, "row_count": 1} for day in DAYS]},
             BOARD % DAYS[0]: {"board_day": DAYS[0], "rows": [{"description": "A tool."}]},
@@ -485,6 +489,37 @@ class TheKeeperRuling(IssueTest):
         self.assertIn(filed, printed)
 
 
+class TheOtherCheckouts(IssueTest):
+    def test_a_close_names_each_checkout_left_on_a_branch_main_holds_and_leaves_it_as_it_is(self):
+        # The workspaces of the runs on #383, #443, #445, and #462 stood on their branches for days (#482).
+        merged = {"9-over": "a" * 40, "8-over": "b" * 40, "6-gone": "c" * 40, "5-new": "d" * 40}
+        self.answers["git for-each-ref"] = "\n".join(
+            f"refs/heads/agent/{name} {commit}" for name, commit in merged.items()
+        )
+        # A run that has only begun is on a branch that is where main was, and is not over.
+        self.answers["git rev-list --first-parent origin/main"] = "d" * 40
+        self.answers["git worktree list --porcelain"] = "\n".join(
+            f"worktree /work/{name}\nHEAD {40:040x}\nbranch refs/heads/agent/{name}\n"
+            for name in ("6-gone", "9-over", "8-over", "7-at-work", "5-new")
+        )
+        self.answers["git -C /work/9-over status --porcelain"] = " M README.md"
+        self.answers["git -C /work/8-over status --porcelain"] = ""
+        self.answers["git -C /work/6-gone status --porcelain"] = shell.Failed("cannot change to '/work/6-gone'")
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0)
+        told = [line for line in printed.splitlines() if line.startswith("The checkout at")]
+        self.assertEqual(len(told), 3)
+        for line, name, how in zip(
+            told,
+            ("6-gone", "9-over", "8-over"),
+            ("could not be read", "in no commit", "nothing uncommitted"),
+            strict=True,
+        ):
+            self.assertIn(name, line)
+            self.assertIn(how, line)
+        self.assertEqual([line for line in self.shell.ran if "remove" in line and "worktree" in line], [])
+
+
 class TheLocalBranch(IssueTest):
     """A finished run leaves no branch behind, so `close` deletes the feature's branch in this repository as well
     as on GitHub, and throws no work away to do it. Here the repository has the branch, origin/main holds its
@@ -499,8 +534,8 @@ class TheLocalBranch(IssueTest):
         self.answers[DELETE] = f"Deleted branch {BRANCH} (was 0000028)."
 
     def git(self) -> list[str]:
-        """The git commands that were run, in the order they ran."""
-        return [line for line in self.shell.ran if line.startswith("git")]
+        """The git commands that were run, in the order they ran, but for the reading of the other checkouts."""
+        return [line for line in self.shell.ran if line.startswith("git") and not line.startswith("git for-each-ref")]
 
     def assertLeft(self, printed: str, *parts: str) -> None:
         """Expect exactly one printed line to name the branch, with each of `parts` in it."""

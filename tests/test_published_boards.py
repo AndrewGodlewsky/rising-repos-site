@@ -74,6 +74,7 @@ from sitebuild import (
 from sitebuild.agent_copy import BOARD_JSON, REPO_EXAMPLE, SEARCH_EXAMPLE, SOURCE_INDEX, WINDOWS_EXAMPLE
 from sitebuild.contract import boards as published_boards
 from sitebuild.contract import summaries as published_summaries
+from sitebuild.repo_list import FIELDS
 
 DISCOVERY_LINKS = {
     SEARCH: {
@@ -210,10 +211,12 @@ class Row(NamedTuple):
 
 def owner_wrote(element: Element) -> bool:
     """Whether what `element` holds is a repository owner's words and not the site's: a row's description; its name,
-    where it is a link and where the row's disclosure repeats it; and the languages the language filter lists."""
+    where it is a link and where the row's disclosure repeats it; the line of language and description under a name
+    that is not a board's row, on a month's page and beside a board; and the languages the language filter lists."""
     return (
         (element.tag == "td" and element.classes() in (["de"], ["lang"]))
         or (element.tag == "a" and element.attrs["href"].startswith(GITHUB))
+        or (element.tag == "p" and "what" in element.classes())
         or element.tag == "summary"
         or (element.tag == "select" and element.attrs.get("id") == "language")
     )
@@ -323,8 +326,8 @@ class EveryPublishedBoard(unittest.TestCase):
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
         among them (#320); the position of a board's sections where it has any; its filters where it has rows;
-        the Baseline page's readout where the newest board has rows to place; How it works's examples (#214);
-        and the not-found page's message (#411)."""
+        the Baseline page's readout where the newest board has rows to place; Languages' sorts and filter (#652);
+        How it works's examples (#214); and the not-found page's message (#411)."""
         parts = ["theme.js"]
         if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
@@ -336,6 +339,8 @@ class EveryPublishedBoard(unittest.TestCase):
                 parts.append("filters.js")
         if path == BASELINE and self.boards[0]["rows"]:
             parts.append("baseline.js")
+        if path == LANGUAGES:
+            parts.append("languages.js")
         if path == HOW_IT_WORKS:
             parts.append("how-it-works.js")
         if path == SEARCH:
@@ -541,7 +546,8 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(rows)
                 for row in rows:
-                    link = row.all("td")[1].all("a")[0]
+                    # The one link among a row's figures, whichever column its table gives the best rank (#636).
+                    (link,) = [link for cell in row.all("td") for link in cell.all("a")]
                     address = urlsplit(link.attrs["href"])
                     day = address.path.removeprefix("/days/").removesuffix("/")
                     (opened,) = parse_qs(address.query).get("open", [None])
@@ -868,26 +874,39 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertEqual(table.attrs.get("data-w"), str(min(WINDOW, so_far)))
 
     def test_each_row_is_counted_on_the_boards_its_opened_row_lists_in_its_facts_and_for_the_most_often_order(self):
-        """An opened row's facts count the boards its table lists, and give the best rank among them. The board's
-        "Most often" order, in the row's data-o, counts those among the last `WINDOW` board days, worked out apart."""
+        """An opened row's facts count the boards its table lists. The board's "Most often" order, in the row's
+        data-o, counts those among the last `WINDOW` board days, worked out apart."""
         for path, board in self.with_rows():
             with self.subTest(path):
                 days = len(self.histories[board["board_day"]]["days"])
                 faults = []
                 for row in self.rows(path, board):
                     on, facts = row.opened["on"], told(row.opened)
-                    said = (
-                        facts.get(f"On the last {days} boards"),
-                        facts.get("Best board rank"),
-                        row.line.attrs.get("data-o"),
-                    )
-                    counted = (
-                        f"{len(on)} of {days}",
-                        str(min(seen[1] for seen in on)),
-                        str(sum(seen[0] >= days - WINDOW for seen in on)),
-                    )
+                    said = (facts.get(f"On the last {days} boards"), row.line.attrs.get("data-o"))
+                    counted = (f"{len(on)} of {days}", str(sum(seen[0] >= days - WINDOW for seen in on)))
                     if said != counted:
                         faults.append((row.name, said, counted))
+                self.assertEqual(faults, [])
+
+    def test_each_opened_rows_best_board_rank_and_its_day_are_those_of_the_list_the_readme_card_is_drawn_from(self):
+        """#576: the query service draws a repository's README card from `/repos.tsv`, its best rank and the first
+        board day that gave it, so every board day's opened row, whose card stands beside the fact, gives the two. A
+        row's line of the list is the one that holds its board day and its rank there."""
+        best = {}
+        for line in (self.out / "repos.tsv").read_text(encoding="utf-8").splitlines()[2:]:
+            seen = [listed.split(":") for listed in line.split("\t")[FIELDS.index("history")].split(",")]
+            rank, day = min((int(rank), day) for day, rank in seen)
+            best.update({(day_on, int(rank_on)): (rank, day) for day_on, rank_on in seen})
+        for board in self.boards:
+            if not board["rows"]:
+                continue
+            with self.subTest(board["board_day"]):
+                faults = []
+                for row, entry in zip(board["rows"], self.histories[board["board_day"]]["rows"], strict=True):
+                    said = [fact for fact in entry["facts"] if fact[0] == "Best board rank"]
+                    rank, day = best[board["board_day"], row["rank"]]
+                    if said != [["Best board rank", str(rank), "", f"on {day_name(day)}"]]:
+                        faults.append((row["full_name"], said, rank, day))
                 self.assertEqual(faults, [])
 
     def test_each_opened_rows_line_of_earlier_boards_counts_with_its_table_the_earlier_boards_its_agent_copy_gives(
@@ -895,8 +914,9 @@ class EveryPublishedBoard(unittest.TestCase):
     ):
         """#221: a row has the line exactly when it was on a board older than the boards its table covers. Its count,
         added to the boards its table lists other than this one, is the agent copy's count of earlier boards, its
-        first board day is the agent copy's first, and its best rank the better of the agent copy's best and the
-        row's rank on this board. The agent copy is read as the build wrote it, beside the board day's page."""
+        first board day is the agent copy's first, and its best rank the row's own "Best board rank", with the
+        day under that where no row of the table is of that day (#576). The agent copy is read as the build wrote it,
+        beside the board day's page."""
         for board in self.boards:
             if not board["rows"]:
                 continue
@@ -918,7 +938,9 @@ class EveryPublishedBoard(unittest.TestCase):
                             f"{day_name(found['first'])}."
                         )
                     if expected:
-                        expected += f" Its best rank on any board: {min(found['best'], row['rank'])}."
+                        (rank, on) = next((best[1], best[3]) for best in entry["facts"] if best[0] == "Best board rank")
+                        listed = on.removeprefix("on ") in [name for _, name in history["dates"]]
+                        expected += f" Its best rank on any board: {rank}{'' if listed else f', {on}'}."
                     if entry.get("before") != expected:
                         faults.append((row["full_name"], entry.get("before"), expected))
                 self.assertEqual(faults, [])

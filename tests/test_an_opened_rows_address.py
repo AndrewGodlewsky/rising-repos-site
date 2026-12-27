@@ -113,6 +113,13 @@ class TheAddressOfAnOpenedRow(BuildTest):
         self.assertEqual(shared.evaluate(BOARD_DAY), FIRST)
         self.assertEqual(shared.evaluate(OPENED), [self.rows[0]["full_name"]])
 
+    def test_an_old_link_to_a_row_on_the_root_opens_the_row_and_leaves_the_board_days_own_address(self):
+        """The query is right as it came, and only the path is not (#554)."""
+        query = f"?open={self.rows[0]['full_name'].replace('/', '%2F')}"
+        page = self.open(f"/{query}")
+        self.at(page, f"/days/{FIRST}/{query}")
+        self.assertEqual(page.evaluate(OPENED), [self.rows[0]["full_name"]])
+
     def test_closing_the_row_on_the_root_gives_back_the_roots_address_with_the_view_kept(self):
         page = self.open()
         page.click('#kinds button[data-kind="new"]')
