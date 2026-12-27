@@ -101,7 +101,9 @@
 
 {#- A repository that is not a board's row, by its name, with its language and its description in a line under it. A
     month's page lists its repositories so, in its table (#320, #376), and a board day's two sections beside its board
-    list theirs the same way (#619). -#}
-{% macro named(kept) %}
-{{ github_link(kept.full_name) }}{% if kept.language or kept.description %}<p class="what" dir="auto">{{ kept.language or "" }}{{ " · " if kept.language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
+    list theirs the same way (#619). A list whose heading names its one language passes `show_language=False`, so that
+    the line does not say it again under each name, and a repository with no description then has no line (#720). -#}
+{% macro named(kept, show_language=True) %}
+{% set language = kept.language if show_language else None %}
+{{ github_link(kept.full_name) }}{% if language or kept.description %}<p class="what" dir="auto">{{ language or "" }}{{ " · " if language and kept.description }}{{ kept.description or "" }}</p>{% endif %}
 {%- endmacro %}

@@ -48,10 +48,10 @@
   "eval": {
     "phone": {
       "performance": {
-        "limit": 90,
+        "limit": 95,
         "bound": "at least",
         "tier": "keeper",
-        "reason": "Before AndrewGodlewsky/RisingRepos#199 four evals of the first page had medians of 99 to 100, and the limit was 95. Since then each page holds the site's type, and the first paint on a slow phone comes later, which the owner accepted (AndrewGodlewsky/RisingRepos#199, carried out as AndrewGodlewsky/RisingRepos#210). The score fell with it: the six evals that followed a deploy from 22 to 24 November 2026 had medians of 96 and 97 when the runner was not busy, and the page scores 97 at its best. That left one or two points of room where there had been four or five, and a busy runner took more than that: on 24 November two evals measured 93 and 91 on pages that scored 96 or 97 minutes before or after. The owner lowered the limit to 90 on 24 November 2026. It is the starting target this limit was first set above, and where Lighthouse draws the line for a good score. A lighter first paint would win the room back, and the limit would then go up again.",
+        "reason": "It catches a page that got slower to load on a mid-range phone, before a reader would call it slow. Over 137 evals of the live site from 10 to 27 December 2026, each after a deploy or started by hand, every median was 100. A busy runner slows single loads, the lowest of which scored 68, and the median of five sets them aside. The limit was 95 until AndrewGodlewsky/RisingRepos#199 put the site's type in each page and the medians fell to 96 and 97, which left a busy runner too little room: on 24 November 2026 it took three to six points off a median, and the limit went down to 90. Since boards began to load their later rows from a second file (docs/adr/0011), the first paint is lighter and the room is back, so the limit went up again (#272). The same three to six points off today's 100 would give 94 to 97, so a very busy runner could still fail it once. Lighthouse calls 90 or more good, so 95 is an alarm for this page and not a published line.",
         "rulings": [
           {
             "date": "2026-11-24",
@@ -60,6 +60,14 @@
             "to": 90,
             "by": "owner",
             "why": "On 24 November two evals measured 93 and 91 on pages that scored 96 or 97 minutes before or after, so a busy runner took more than the room the limit left."
+          },
+          {
+            "date": "2026-12-27",
+            "issue": "#272",
+            "from": 90,
+            "to": 95,
+            "by": "owner",
+            "why": "The first paint is lighter, and every median of 137 evals from 10 to 27 December 2026 was 100, so a fall from 100 to 91 would have passed unseen."
           }
         ]
       },
@@ -71,11 +79,20 @@
         "rulings": []
       },
       "largest_contentful_paint": {
-        "limit": 2.5,
+        "limit": 2.0,
         "bound": "at most",
         "tier": "keeper",
-        "reason": "Before AndrewGodlewsky/RisingRepos#199 the four evals' medians were 1.33 to 1.45 seconds, and the limit was 2.0. Since then each page holds the site's type, and the root's first paint on a slow phone comes later: the three evals of 22 November 2026 had medians of 2.05, 2.05, and 2.11 seconds, on boards of 264 and 252 rows, and single runs reached 2.20. The owner accepted the later paint and a higher limit (AndrewGodlewsky/RisingRepos#199, carried out as AndrewGodlewsky/RisingRepos#210). The limit is Google's good threshold of 2.5 seconds, and is set at that line and not past it: the earlier method, the highest median with two fifths more, gives 3.0. It leaves 0.39 seconds over the highest median for runner noise and for a larger board, which brings more bytes over the slow connection. A lighter first paint, such as less of the type in the first bytes, could win the time back, and the limit would then come down.",
-        "rulings": []
+        "reason": "It stands in for how soon a reader on a slow phone sees the page's largest text. Over 137 evals of the live site from 10 to 27 December 2026, each after a deploy or started by hand, the medians were 1.19 to 1.39 seconds, so the limit leaves 0.61 seconds over the highest for runner noise and for what a feature adds. A few single loads went past 2 seconds, up to 2.29, and the median of five sets them aside. The limit was 2.0 until AndrewGodlewsky/RisingRepos#199 put the site's type in each page and the medians came to 2.05 to 2.11 seconds. The owner accepted the later paint, and the limit went up to 2.5 (carried out as AndrewGodlewsky/RisingRepos#210). Since boards began to load their later rows from a second file (docs/adr/0011), the first paint is lighter, and the limit came down again (#272). It is inside Google's good threshold of 2.5 seconds, and no source gives 2.0.",
+        "rulings": [
+          {
+            "date": "2026-12-27",
+            "issue": "#272",
+            "from": 2.5,
+            "to": 2.0,
+            "by": "owner",
+            "why": "The first paint is lighter, and the medians of 137 evals from 10 to 27 December 2026 were 1.19 to 1.39 seconds, so the paint could have come a full second later and still passed."
+          }
+        ]
       },
       "cumulative_layout_shift": {
         "limit": 0.01,
@@ -124,10 +141,10 @@
         "rulings": []
       },
       "largest_contentful_paint": {
-        "limit": 0.9,
+        "limit": 0.7,
         "bound": "at most",
         "tier": "keeper",
-        "reason": "Before AndrewGodlewsky/RisingRepos#199 the four evals' medians were 0.42 to 0.43 seconds, and the limit was 0.6. Since then each page holds the site's type, and the four evals of 22 and 23 November 2026 had medians of 0.58, 0.59, 0.60, and 0.62 seconds, with single runs reaching 0.66: the paint sat at the old limit, and one eval failed on it by two hundredths of a second with nothing changed in the page. The owner raised the limit on 23 November 2026. It is the highest of those medians with two fifths more, to a tenth of a second, which is how the old limit was set. It is well under Google's good threshold of 2.5 seconds.",
+        "reason": "It brings a slower first paint on a desktop to light, well inside Google's good threshold of 2.5 seconds. Over 137 evals of the live site from 10 to 27 December 2026, each after a deploy or started by hand, the medians were 0.34 to 0.48 seconds, and no single load passed 0.59. The limit is the highest of those medians with two fifths more, to a tenth of a second, which is how the limits before it were set: 0.6 from medians of 0.42 to 0.43, and 0.9 from medians of up to 0.62, once AndrewGodlewsky/RisingRepos#199 had put the site's type in each page. Since boards began to load their later rows from a second file (docs/adr/0011), the first paint is lighter, and the limit came down (#272).",
         "rulings": [
           {
             "date": "2026-11-23",
@@ -136,6 +153,14 @@
             "to": 0.9,
             "by": "owner",
             "why": "The four evals of 22 and 23 November 2026 had medians of 0.58 to 0.62 seconds, and one eval failed on the old limit by two hundredths of a second with nothing changed in the page."
+          },
+          {
+            "date": "2026-12-27",
+            "issue": "#272",
+            "from": 0.9,
+            "to": 0.7,
+            "by": "owner",
+            "why": "The highest median of 137 evals from 10 to 27 December 2026 was 0.48 seconds, and two fifths more than that, to a tenth of a second, is 0.7."
           }
         ]
       },

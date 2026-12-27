@@ -723,6 +723,22 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 Sentence 69 came with #636, and reads a live site as it reads the made-up one.
 It is skipped when none of a month's repositories is new.
 
+### The Owner menu (`test_the_owner_menu.py`)
+
+71. Choosing Organisations or People in the newest board's Owner menu shows
+    only the repositories whose opened rows say that owner.
+    `test_choosing_an_owner_shows_only_the_repositories_whose_opened_rows_say_that_owner`
+
+    A line under the filter says the choice in words, with as many
+    repositories as are left, and its Show any owner button gives back every
+    one. It does not claim the menu's place or its width, an owner kept in
+    the address or carried to another board day, or an owner chosen with the
+    other filters, which the agents' tests hold. The made-up boards are from
+    before a file said who owns a repository, so it is skipped on them.
+
+Sentence 71 came with #637, and reads only a live site, or one built from
+`site-data/`.
+
 ### Sorting the languages (`test_sorting_the_languages.py`)
 
 72. On Languages, pressing "Newest board" over the counts sorts the
@@ -756,3 +772,15 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
+
+### A rank on Baseline (`test_a_rank_on_baseline.py`)
+
+75. On Baseline, a repository's rank leads to the board day shown, with that
+    repository's row opened.
+    `test_on_baseline_a_repositorys_rank_leads_to_the_board_day_shown_with_that_repositorys_row_opened`
+
+    It follows the first rank and the last. It does not claim how the rank
+    is written, which the agents' tests hold, or anything of the page with
+    scripts off, where no row opens.
+
+Sentence 75 came with #598, and reads a live site as it reads the made-up one.
