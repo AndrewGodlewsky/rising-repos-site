@@ -66,6 +66,7 @@ LINE = """() => {
 reader hears it as it changes. Nothing when it is not drawn."""
 
 LAID = """() => {
+  for (const count of document.querySelectorAll("#count-all, #count-new")) count.textContent = "353";
   const filter = document.querySelector(".toolbar");
   const box = (element) => element.getBoundingClientRect();
   const drawn = [...filter.querySelectorAll(":scope > .segments, :scope > .lang-menu, :scope > select")]
@@ -80,9 +81,23 @@ LAID = """() => {
     over: document.documentElement.scrollWidth - innerWidth,
   };
 }"""
-"""Where the filter's controls lie: the middle of each, the height of All and New's group, the tops of that group and
-of List and Cards, how far short of the filter's right edge List and Cards end, how tall the filter is, and how far the
-page reaches past the window."""
+"""Where the filter's controls lie, with All and New counting as many as on a published board of three figures, since
+their counts take room beside the menu: the middle of each, the height of All and New's group, the tops of that group
+and of List and Cards, how far short of the filter's right edge List and Cards end, how tall the filter is, and how far
+the page reaches past the window."""
+
+SPARE = """() => {
+  const menu = document.getElementById("owner");
+  const style = getComputedStyle(menu);
+  const words = document.createElement("span");
+  words.style.cssText = "position: absolute; white-space: nowrap; font: " + style.font;
+  words.textContent = menu.options[menu.selectedIndex].text;
+  document.body.append(words);
+  const wide = words.getBoundingClientRect().width;
+  words.remove();
+  return menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - wide;
+}"""
+"""How much wider the closed Owner menu is inside than the words of the option chosen, in pixels."""
 
 LOOK = """() => {
   const look = (element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element).color];
@@ -364,11 +379,13 @@ class InABrowser(Browsing):
         seen = page.evaluate(SEEN)
         self.assertEqual((seen["owner"], seen["search"], seen["shown"]), ("", "", EVERY))
 
-    def test_the_filter_keeps_one_line_from_1024_px_whichever_owner_is_chosen(self):
+    def test_from_1024_px_the_menu_shows_the_chosen_owner_whole_and_the_filter_keeps_one_line(self):
         for width in (1024, 1280, 1440):
             for query in ("", "?owner=org", "?owner=person"):
                 with self.subTest(query, width=width):
-                    laid = self.open(query=query, width=width).evaluate(LAID)
+                    page = self.open(query=query, width=width)
+                    self.assertGreaterEqual(page.evaluate(SPARE), 0)
+                    laid = page.evaluate(LAID)
                     self.assertEqual(len(laid["middles"]), 5, laid)
                     self.assertEqual(len(set(laid["middles"])), 1, laid)
                     self.assertEqual((laid["group"], laid["short"], laid["over"]), (38, 0, 0), laid)
