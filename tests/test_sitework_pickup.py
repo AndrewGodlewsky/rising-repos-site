@@ -860,6 +860,10 @@ class WhatItPrints(PickupTest):
         self.answers["gh pr list"] = [merged(43, "agent/29-sentence-46", "21:00:00")]
         facts = self.run_command()[1]["facts"]
         self.assertEqual((facts["pull_request"], facts["others"]), (None, [43]))
+        # With no comment to name a branch, none is known to be the feature's, and the newest is given.
+        self.answers[COMMENTS % 29] = []
+        facts = self.run_command()[1]["facts"]
+        self.assertEqual((facts["pull_request"]["number"], facts["others"]), (43, []))
 
     def test_the_facts_say_how_far_the_talk_with_the_keeper_came(self):
         self.only(29)

@@ -382,6 +382,15 @@ class Confirm(ConfirmTest):
         self.assertEqual(report["live"], {"result": "failed", "tries": 3, "tests": 37})
         self.assertIn("(repo='three')", printed)
 
+    def test_tries_whose_errors_differ_only_after_the_first_line_are_not_yet_a_fault_that_stays(self):
+        # What a page held can differ from one try to the next while a cache still gives the old one (#550).
+        first = str(failing("test_row")).replace("found nothing", "count '5'\nActual value: 1")
+        tries = [shell.Failed(first.replace("value: 1", f"value: {held}")) for held in (1, 2, 3)]
+        self.answers[OWNERS_TESTS] = InTurn(tries[0], "", *tries[1:], "")
+        code, report, _ = self.run_command("27")
+        self.assertEqual(code, 0)
+        self.assertEqual(report["live"], {"result": "passed", "tries": 4})
+
     def test_a_different_test_or_an_error_breaks_the_run_of_repeated_failures(self):
         first = failing("test_row")
         second = shell.Failed(str(first).replace("nothing", "a different row"))
@@ -436,10 +445,14 @@ class Confirm(ConfirmTest):
         # Its name and its exception are the same each time, and what went wrong is not (#482).
         now = str(failing("test_row")).replace("test_it.py", "owner_tests/test_it.py")
         # Playwright gives what a page held on the second line of its error, after what was expected of it.
-        now = now.replace("found nothing", "Locator expected to have count '5'\nActual value: 0")
+        now = now.replace(
+            "found nothing", "Locator expected to have count '5'\nActual value: 0\nCall log:\n  - of 'History'"
+        )
         for was in (
             now.replace("count '5'", "count '6'"),
             now.replace("value: 0", "value: 9"),
+            # Only the log names what was looked for, so another heading that was missing read as this one.
+            now.replace("'History'", "'Root'"),
             now.replace("self.fail()", "self.assertFalse(rows)"),
         ):
             with self.subTest(was=was):
@@ -451,9 +464,9 @@ class Confirm(ConfirmTest):
 
     def test_what_playwright_logged_of_its_call_does_not_tell_two_failures_apart(self):
         now = str(failing("test_row")).replace(
-            "found nothing", "count '5'\nActual value: 9\nCall log:\n  - waited 9 ms"
+            "found nothing", "count '5'\nActual value: 9\nCall log:\n  - waiting for locator('i')\n    9 × resolved"
         )
-        was = shell.Failed(now.replace("9 ms", "8 ms"))
+        was = shell.Failed(now.replace("9 ×", "8 ×"))
         self.answers[OWNERS_TESTS] = InTurn(shell.Failed(now), was, shell.Failed(now))
         _, report, _ = self.run_command("27")
         self.assertIn("failed before", report["live"])

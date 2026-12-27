@@ -24,7 +24,6 @@ Progress goes to the error stream, so that what is printed is the one JSON objec
 
 import argparse
 import contextlib
-import itertools
 import json
 import re
 import sys
@@ -82,7 +81,7 @@ NEWEST_RUNS = 20
 FAILED = re.compile(r"^(?:FAIL|ERROR): (.+)$", re.MULTILINE)
 """The line in which the tests' runner names a test that failed, or one that raised an error."""
 CLOSES = re.compile(r"\s*(?:Call log|Aria snapshot):|-{70}$")
-"""The line after which a failure's report says no more of what was found."""
+"""The line after which a failure's report says no more of what was found, but for what a call log was looking for."""
 FRAME = re.compile(r'  File "[^"]*owner_tests[\\/][^"]*", line \d+, in ')
 """A traceback's line that names a place in the owner's tests. The line after it is that place as it is written."""
 NAMED = re.compile(r"\((owner_tests\.\w+)\.(\w+)\.(\w+)\)")
@@ -182,7 +181,9 @@ class Failure(NamedTuple):
     whole: str = ""
     """All of the error that says what was found: from that line as far as Playwright's log of its call, its picture of
     the page's outline, or the runner's rule. Playwright gives what a page held on the second line, so 9 found before a
-    change and 0 after it have the same first line (#482)."""
+    change and 0 after it have the same first line. It names what it looked for only in the first line of its log, so
+    that line is kept too: a heading that was missing before the change does not excuse another that is missing after
+    it. The rest of the log counts tries and waits, which differ from one run to the next (#482)."""
     at: tuple[str, ...] = ()
     """The lines of the owner's tests the error came through, as they are written and without their numbers, which
     move from one commit to another."""
@@ -197,11 +198,13 @@ def failures(printed: str) -> dict[str, Failure]:
         lines = report[frames[-1] + 1 :] if frames else report
         said = [line for line in lines if line.strip() and not line[0].isspace() and set(line) != {"-"}]
         at = tuple(line.strip() for frame, line in zip(report, report[1:], strict=False) if FRAME.match(frame))
-        whole = (
-            list(itertools.takewhile(lambda line: not CLOSES.match(line), lines[lines.index(said[0]) :]))
-            if said
-            else []
-        )
+        whole = []
+        rest = iter(lines[lines.index(said[0]) :] if said else [])
+        for line in rest:
+            if CLOSES.match(line):
+                whole += [next(rest, "").strip()] if line.strip() == "Call log:" else []
+                break
+            whole.append(line)
         found[header[1].strip()] = Failure(said[0] if said else "", "\n".join(whole).strip(), at)
     return found
 

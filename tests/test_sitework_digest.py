@@ -681,7 +681,7 @@ class TheChecks(RecordTest):
             said("a", shell_call("1", check), at="2026-11-02T10:00:00.000Z"),
             result("1", at="2026-11-02T10:04:12.000Z", printed=tests),
             said("b", shell_call("2", check)),
-            result("2", printed="the lint: passed in 0.4 s"),
+            result("2", printed="the new tests: passed in 9.1 s\nthe criteria: passed in 0.4 s"),
         )
         self.assertEqual(
             self.section(text, "Checks that failed"),
@@ -744,6 +744,15 @@ class TheChecks(RecordTest):
             ("new-tests", "fails before: a test", False),
             ("check --issue 7", "the criteria: passed in 4.0 s", True),
             ("check --issue 7", "the end of what a step printed", False),
+            # Cut off by `head`, a step that passed says nothing of the steps after it.
+            ("check --issue 7", "the lint: passed in 0.4 s", False),
+            ("check --issue 7", "the new tests: passed in 9.1 s", False),
+            ("check \\\n  --issue 7", "the new tests: passed in 9.1 s", False),
+            ("check", "the new tests: passed in 9.1 s", True),
+            ("check --suite", "the agents' tests: passed in 9.1 s\nthe owner's tests: passed in 9.2 s", True),
+            ("check --suite", "the owner's tests: passed in 9.2 s", False),
+            ("submit 7", "the criteria: passed in 0.4 s", False),
+            ("submit 7", "the pull request: passed: #9 is open, and holds the push\n9", True),
         )
         for check, printed, passed in cases:
             command = f"uv run --locked python -m sitework {check}"
