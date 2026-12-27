@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
      on the floor, too long to find such a place on one line: it is then tried on two lines, and then on three, its
      lines set towards its dot. Where no place is clear it is set where the build would set it, beside its first dot.
      How many ranks are named and how many dots are the top stay the build's: they are read from its marks and from
-     the accent's path. Each rank is copied from the table, as the readout's is. The stylesheet hides the marks until
+     the accent's path. Each rank is copied from the table, as the readout's is, without its sign (#598). The stylesheet hides the marks until
      they are placed, so that none is drawn in one place and then another, and a resize places them again. #}
   var marks = [].slice.call(plot.querySelectorAll(".rk")), card = plot.closest(".card");
   var named = marks.reduce(function (n, mark) { return n + mark.textContent.split(",").length; }, 0);
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     while (marks.length > groups.length) marks.pop().remove();
     groups.forEach(function (g, n) {
       var mark = marks[n];
-      var text = g.map(function (dot) { return rows[dot.i].children[0].textContent; }).join(", ");
+      var text = g.map(function (dot) { return rows[dot.i].children[0].textContent.slice(1); }).join(", ");
       var words = text.split(" "), w, h, across = g.slice().sort(function (a, b) { return b.x - a.x; });
       mark.textContent = text;
       mark.style.transform = "none";
@@ -180,12 +180,13 @@ document.addEventListener("DOMContentLoaded", function () {
     show(i);
   }
 
-  {# Goes to dot `i`'s line in the table, as a click on it always has. #}
+  {# Goes to dot `i`'s line in the table, as a click on it always has, and to the repository's name there, which
+     comes after the rank's link (#598). #}
   function go(i) {
     var row = rows[i];
     row.scrollIntoView({ block: "center" });
     row.classList.add("flash");
-    row.querySelector("a").focus({ preventScroll: true });
+    row.querySelector("th a").focus({ preventScroll: true });
     setTimeout(function () { row.classList.remove("flash"); }, 1600);
   }
 

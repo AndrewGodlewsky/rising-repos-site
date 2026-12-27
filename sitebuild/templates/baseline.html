@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% from "board_parts.html" import github_link %}
 {# The Baseline page: the newest board's repositories, each placed by its usual pace (its baseline under formula 2)
    against its recent pace, kept off the board's own page. The table under the chart gives every dot in words, and is what the
    chart's readout points to. The chart is the newest board's only: an earlier board's rows keep their own figures in
@@ -6,7 +7,8 @@
    (sitebuild/formulas.py, #428): what a dot's place across is, the caption, the note, and, where that formula has a
    floor, what the chart says of the dots on it. The readout names the place across by the word the build writes on
    it, as the table's column names it. A guide's label ends at its line's end where `flip` says, and otherwise starts
-   just past it (`charts.pace_chart`). #}
+   just past it (`charts.pace_chart`). A name in the table opens GitHub in a new tab and is marked so, as a month's names
+   are, and a rank opens its repository's row on the board day the page shows (#598). #}
 {% block title %}Rising Repos: GitHub repositories against their baseline{% endblock %}
 {% block description %}{{ formula.BASELINE_DESCRIPTION }}{% endblock %}
 {% block strip %}
@@ -65,8 +67,7 @@
 <tbody>
 {% for row in board.rows %}
 {% set grew = formula.growth(row) %}
-{% set owner, _, name = row.full_name.partition("/") %}
-<tr id="b-{{ loop.index }}"><td class="num">{{ row.rank }}</td><th scope="row"><a href="https://github.com/{{ row.full_name }}" referrerpolicy="strict-origin"><span>{{ owner }}/</span>{{ name }}</a></th><td class="n num">{{ formula.usual_pace(row)|baseline_figure }}</td><td class="n num">{{ (row.recent_stars / row.recent_days)|baseline_figure }}</td><td class="n num">{{ grew.multiple or "—" }}</td></tr>
+<tr id="b-{{ loop.index }}"><td class="num"><a href="{{ board.board_day|day_address }}?open={{ row.full_name|urlencode }}">#{{ row.rank }}</a></td><th scope="row">{{ github_link(row.full_name) }}</th><td class="n num">{{ formula.usual_pace(row)|baseline_figure }}</td><td class="n num">{{ (row.recent_stars / row.recent_days)|baseline_figure }}</td><td class="n num">{{ grew.multiple or "—" }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

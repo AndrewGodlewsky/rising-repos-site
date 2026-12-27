@@ -234,8 +234,7 @@ made-up one.
     `test_a_rows_name_opens_its_repository_on_github_in_a_new_tab_and_the_board_stays_with_scripts_on_or_off`
 
     It does not claim anything of the mark drawn after the name, which the
-    agents' tests hold, or of Baseline's table, whose names still open GitHub
-    in the same tab. GitHub answers with a stand-in, so the test asks nothing
+    agents' tests hold. GitHub answers with a stand-in, so the test asks nothing
     of it.
 
 Sentence 38 came with #30, and reads a live site as it reads the made-up one.
@@ -782,6 +781,18 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
     It reads the chosen words, the address and that the page answers. It
     stands in for the query service, whatever the search finds (#722).
+
+### A rank on Baseline (`test_a_rank_on_baseline.py`)
+
+75. On Baseline, a repository's rank leads to the board day shown, with that
+    repository's row opened.
+    `test_on_baseline_a_repositorys_rank_leads_to_the_board_day_shown_with_that_repositorys_row_opened`
+
+    It follows the first rank and the last. It does not claim how the rank
+    is written, which the agents' tests hold, or anything of the page with
+    scripts off, where no row opens.
+
+Sentence 75 came with #598, and reads a live site as it reads the made-up one.
 
 ### The README card's Markdown (`test_the_readme_cards_markdown.py`)
 
