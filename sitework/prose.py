@@ -8,7 +8,9 @@ A line the change added breaks the wrap when it is longer than 80 characters and
 that the change did not add. Only the lines the change added are read, so that a file's older lines never fail
 a change that did not write them. A paragraph is a run of lines between blank lines, outside a fenced block of
 code. A table's row, a heading, and a line that holds a word longer than 80 characters, as a long link or a
-path does, are never read for the wrap: none of them can be wrapped to fit.
+path does, are never read for the wrap: none of them can be wrapped to fit. Nor is a line the change only rewrote,
+when the line it took the place of was too long already and at least as long: taking one word out of a line that was
+90 characters long failed the check for a fault older than the branch (#571).
 
 With no head named, the change is this checkout as it stands, what is not yet committed with it, as `layout` reads
 it: a check run before the first commit had read only what was committed, and said all was well of lines that
@@ -16,6 +18,7 @@ were not (#362). With a head named, the all-clear says which commit it read.
 """
 
 import argparse
+import difflib
 import re
 
 from sitework import guard, shell
@@ -67,6 +70,30 @@ def added_lines(base: str, head: str | None, path: str) -> set[int]:
     return added
 
 
+def rewritten(base: str, head: str | None, path: str) -> set[int]:
+    """The number of each line of the file that took the place of a line which was over the wrap already and no
+    shorter. A line no wrap held, as a table's row, was at no fault, and excuses nothing. The two stand in one part
+    of the diff and share at least half of their words, so that a new line is not let through because some other
+    long line was taken out beside it, and each old line answers for one new one."""
+    printed = shell.git("diff", "--unified=0", "--no-renames", base, *([head] if head else []), "--", path)
+    found, old, number = set(), [], 0
+    for line in printed.splitlines():
+        if begun := HUNK.match(line):
+            old, number = [], int(begun[1])
+        elif line.startswith("-") and len(line[1:].rstrip("\r")) > WIDTH and wraps(line[1:].rstrip("\r")):
+            old.append(line[1:].rstrip("\r"))
+        elif line.startswith("+") and number:
+            new = line[1:].rstrip("\r")
+            for was in old:
+                alike = difflib.SequenceMatcher(None, was.split(), new.split(), autojunk=False).ratio()
+                if len(was) >= len(new) and alike >= 0.5:
+                    found.add(number)
+                    old.remove(was)
+                    break
+            number += 1
+    return found
+
+
 def paragraphs(text: str) -> list[list[tuple[int, str]]]:
     """Each paragraph of a Markdown file, as its lines with their numbers. A fenced block's lines, and the fences
     themselves, are in none."""
@@ -93,18 +120,17 @@ def wraps(line: str) -> bool:
     return not words.startswith(("|", "#")) and all(len(word) <= WIDTH for word in words.split())
 
 
-def faults(text: str, added: set[int]) -> list[tuple[int, str]]:
+def faults(text: str, added: set[int], older: set[int] = frozenset()) -> list[tuple[int, str]]:
     """Each line among `added` that breaks its paragraph's wrap or writes a size without its space, by its number,
-    with what is wrong with it."""
+    with what is wrong with it. A line among `older` is not read for the wrap (`rewritten`)."""
     found = []
     for paragraph in paragraphs(text):
         held = [(number, line) for number, line in paragraph if wraps(line)]
-        older = [len(line) for number, line in held if number not in added]
-        width = max([*older, WIDTH])
+        width = max([*(len(line) for number, line in held if number not in added), WIDTH])
         for number, line in paragraph:
             if number not in added:
                 continue
-            if (number, line) in held and len(line) > width:
+            if (number, line) in held and len(line) > width and number not in older:
                 found.append((number, f"{len(line)} characters, where its paragraph is wrapped at {width}"))
             for size in JOINED.findall(CODE.sub("", line)):
                 found.append((number, f"writes {size}, where the design note writes {size[:-2]} px"))
@@ -135,7 +161,8 @@ def main(command: str, arguments: list[str]) -> int:
             added = (
                 set(range(1, len(text.splitlines()) + 1)) if how == UNTRACKED else added_lines(base, options.head, path)
             )
-            named += [f"{path}:{number}: {what}" for number, what in faults(text, added)]
+            older = set() if how == UNTRACKED else rewritten(base, options.head, path)
+            named += [f"{path}:{number}: {what}" for number, what in faults(text, added, older)]
     read = f"as committed at {options.head}" if options.head else "committed or not"
     print(
         "\n".join(named)

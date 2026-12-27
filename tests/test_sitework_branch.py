@@ -105,6 +105,7 @@ class Submit(BranchTest):
     def setUp(self):
         super().setUp()
         self.answers["git branch --show-current"] = BRANCH
+        self.answers["git rev-list --count HEAD..origin/main"] = "0"
         self.answers["gh pr list --state open"] = []
         self.answers[COMMENTS] = [comment("Site workflow: plan\n\n## Verdict\n\nGo", PLAN)]
         self.answers["gh pr create"] = "https://github.com/the-owner/the-site/pull/41"
@@ -135,6 +136,40 @@ class Submit(BranchTest):
         code, lines = self.run_command("submit", "27")
         self.assertEqual((code, lines[-1]), (0, "41"))
         self.assertEqual(self.changes(), [f"git push --set-upstream origin {BRANCH}"])
+
+    def test_a_branch_main_has_passed_is_not_checked_and_not_pushed(self):
+        # The run on #501 waited five minutes for a check of a branch it had to merge main into again (#567).
+        self.answers["git rev-list --count HEAD..origin/main"] = "3"
+        code, lines = self.run_command("submit", "27", "--title", "Stop clipping the table on phones")
+        self.assertEqual((code, self.changes()), (1, []))
+        self.checked.assert_not_called()
+        self.assertIn("main has 3 commits this branch does not hold", lines[-1])
+
+    def test_a_branch_main_passed_while_the_check_ran_is_not_pushed(self):
+        def moved(*arguments) -> int:
+            self.answers["git rev-list --count HEAD..origin/main"] = "1"
+            return 0
+
+        self.checked.side_effect = moved
+        code, lines = self.run_command("submit", "27", "--title", "Stop clipping the table on phones")
+        self.assertEqual((code, self.changes()), (1, []))
+        self.assertIn("failed after the check", lines[-1])
+
+    def test_run_again_with_a_file_for_the_body_it_writes_the_open_pull_request_s_body_again(self):
+        # The pull request of #602 gave the first build's figures after the mend had changed them (#567).
+        # The newer of the two is of another branch that cites the issue, as a mend the owner directs is.
+        self.answers["gh pr list --state open"] = [
+            {"number": 41, "headRefName": BRANCH, "isCrossRepository": False, "state": "OPEN"},
+            {"number": 43, "headRefName": "agent/27-a-mend", "isCrossRepository": False, "state": "OPEN"},
+        ]
+        self.answers["gh pr edit"] = ""
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "body.md").write_text("Search grew by 1,168 bytes.\n", encoding="utf-8")
+        code, lines = self.run_command("submit", "27", "--body-file", str(folder / "body.md"))
+        self.assertEqual((code, lines[-1]), (0, "41"))
+        self.assertIn(
+            f"gh pr edit 41 --body Refs #27\n\nThe plan: {PLAN}\n\nSearch grew by 1,168 bytes.\n", self.shell.ran
+        )
 
     def test_a_checkout_on_a_branch_that_is_not_the_issue_s_is_neither_checked_nor_pushed(self):
         self.answers["git branch --show-current"] = "main"

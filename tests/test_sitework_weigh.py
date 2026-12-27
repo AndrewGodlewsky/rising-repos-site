@@ -144,6 +144,14 @@ class TheWeights(unittest.TestCase):
             report,
         )
 
+    def test_each_figure_that_readme_s_paragraphs_on_size_do_not_give_is_named(self):
+        # A feature that found a figure there out of date paid to find that out (#567).
+        readme = (
+            "- **Its size.** The root 1,234, no more.\n- **The root on the wire.** 567.\n\n### Next\n\nBaseline 89."
+        )
+        lines = weigh.not_in_readme({"The root": 1234, "gzipped": 567, "Baseline": 89, "Search": 234}, readme)
+        self.assertEqual(lines[2:], ["- Baseline: 89", "- Search: 234"])
+
     def test_the_report_names_the_zlib_that_packed_its_figures(self):
         """#120: a figure from a zlib other than the workflow's 1.3.1 reads about 2% low."""
         report = self.report({"index.html": "r"}, {"index.html": "r"})
