@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import BuildTest, read_json, write_json
+from repository_mark import MARKED, UNDER
 
 from sitebuild import DAYS, SITE
 from sitework.layout import chrome, published, served
@@ -416,23 +417,6 @@ class TheNewOfAMonth(MonthTest):
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
 
-MARKED = (
-    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
-)
-"""Run on a name's link: the part of it that the stylesheet draws the mark after, which follows the name's last
-letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
-
-UNDER = """(link) => {
-  const lines = [...link.getClientRects()].filter((box) => box.width > 0);
-  const text = document.createRange();
-  text.selectNodeContents(link);
-  const letters = [...text.getClientRects()].filter((box) => box.width > 0);
-  return lines.at(-1).top - letters.at(-1).top;
-}"""
-"""Run on a name's link: how far the link's last line lies below the line of its last letters, in pixels. The link's
-own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters alone, so a
-mark that begins a line of its own leaves the first a line below the second."""
-
 WRAPPING = [
     "antigravity-cn-community/Antigravity-Chinese-Localization",
     "Agenta-AI/awesome-ai-agent-platforms",
@@ -601,6 +585,48 @@ class TheMonthInProgressInABrowser(MonthTest):
         self.assertEqual(months.nth(0).locator("h2").inner_text(), "November 2026")
         tops = [months.nth(at).locator("thead").bounding_box()["y"] for at in (0, 1)]
         self.assertEqual(tops[0], tops[1])
+
+
+LINES = """line => {
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    return new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size;
+}"""
+"""How many lines a paragraph's text takes in the browser: the count of the heights its pieces of text start at."""
+
+
+class TheLongestMonthInProgressInABrowser(MonthTest):
+    """History in the Chrome the machine already has, with September in progress and alone: its name is the longest
+    of the twelve, so its line under the name is the longest a month in progress has (#439)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome. Its one board day is 15 September, so that September
+        is the newest month and is not over."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        board = {**read_json(shared.board_file(NEWEST)), "board_day": "2026-09-15"}
+        board.update(daily_job_started_at="2026-09-16T00:28:44Z", published_at="2026-09-16T00:41:07Z")
+        write_json(shared.board_file("2026-09-15"), board)
+        index = read_json(shared.index)
+        entry = {"board_day": "2026-09-15", "row_count": len(board["rows"])}
+        write_json(shared.index, {**index, "board_days": [entry]})
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    history = TheMonthInProgressInABrowser.history
+
+    def test_at_1440_px_the_line_under_september_in_progress_stays_on_one_line(self):
+        """September's line, the longest a month in progress has, fits its column on one line at 1440 px, as
+        November's does (#439)."""
+        line = self.history().locator("section.month").nth(0).locator("p.month-page")
+        self.assertEqual(
+            line.inner_text(), "On the most boards in September 2026 · comes with its last board, on 30 September"
+        )
+        self.assertEqual(line.evaluate(LINES), 1)
 
 
 class TheMarkAtEveryWidth(MonthTest):

@@ -2,9 +2,10 @@
 
 A plan is the workflow's comment on the issue, in Markdown. Its section "Criteria" is a numbered list, and its
 section "How each is proven" is a table with a row for each criterion: the criterion's number, and its proof. A
-proof is one test or more, each named in backticks as `tests/test_x.py::Class::test_name`, or the words
-"looked at:" and what will be looked at, for what no test can show. A criterion with no test that ran and passed
-is what this command catches (docs/workflow-plan.md, section 6).
+criterion may have several rows, and each has to be proven by itself (#334). A proof is one test or more,
+each named in backticks as `tests/test_x.py::Class::test_name`, or the words "looked at:" and what will be looked
+at, for what no test can show. A criterion with no test that ran and passed is what this command catches
+(docs/workflow-plan.md, section 6).
 
 A row that begins "stays the same:" is the proof of a criterion that keeps something as it was. Its tests are
 judged here as any others are. `new-tests` reads the mark, and lets such a test pass on the commit before (#52).
@@ -72,7 +73,14 @@ def judged(proof: str | None, passed: dict[str, bool]) -> tuple[bool, str]:
         return False, "no row of the table says how it is proven"
     tests = TEST.findall(proof)
     for test in tests:
-        if test not in altered.tests_at("HEAD", test.split("::")[0]):
+        path, _, method = test.split("::")
+        held = altered.tests_at("HEAD", path)
+        if test not in held:
+            # A test of that name under another class of the file is named, since the plan of #270 named the wrong
+            # class and these words alone sent the maker to look for a missing test (#334).
+            elsewhere = [other for other in held if other.split("::")[2] == method]
+            if elsewhere:
+                return False, f"{test} is not at HEAD; the file has it as {', '.join(elsewhere)}"
             return False, f"{test} is not at HEAD"
         if test not in passed:
             passed[test] = newtests.passes(test)
@@ -108,11 +116,17 @@ def main(command: str, arguments: list[str]) -> int:
         print(f'the plan has no numbered criterion under "## {CRITERIA}"')
         return 1
     rows = [row for line in section(plan, PROOFS) if (row := ROW.match(line.strip()))]
-    proofs = {int(row[1]): row[2] for row in rows}
+    # A later row of a criterion took the place of an earlier one unsaid, and the earlier one's tests were never run
+    # (#495). Each row is judged by itself, so that one which proves nothing cannot hide behind one that does (#334).
+    proofs: dict[int, list[str]] = {}
+    for row in rows:
+        proofs.setdefault(int(row[1]), []).append(row[2])
     passed: dict[str, bool] = {}
     every = True
     for number in criteria:
-        proven, words = judged(proofs.get(number), passed)
+        ended = [judged(proof, passed) for proof in proofs.get(number, [None])]
+        proven = all(holds for holds, _ in ended)
+        words = "; ".join(said for holds, said in ended if holds == proven)
         every = every and proven
         newtests.say(f"{number}: {words}" if proven else f"{number}: not proven: {words}")
     return 0 if every else 1
