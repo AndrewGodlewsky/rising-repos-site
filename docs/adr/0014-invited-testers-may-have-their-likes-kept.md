@@ -15,11 +15,13 @@ pull request that brought sign-in (#661), which changed B8 of
 
 An agent changed the draft on the same day, after reading Cloudflare's pages
 again: the notice's words, and in rules 5, 6, and 8 the order of a removal,
-what an extension keeps, and how a board meets a request that fails. The
-notice's wording and those three changes need the owner's approval before
-anyone is invited. So do two things that building it added to rule 3: a tester
-chooses the label as a nickname on joining, and the database holds a random
-word, the revision, beside each tester.
+what an extension keeps, and how a board meets a request that fails. The owner
+approved the notice's wording and those three changes later that day, and that
+an invitation carries the notice. Building it added three things the owner has not
+ruled on, and does before anyone is invited: in rule 3, that a tester chooses
+the label as a nickname on joining, and that the database holds a random word,
+the revision, beside each tester; and in rule 8, that a board asks again when a
+tester comes back to its tab.
 
 For a signed-in tester alone, it narrows
 [0004](0004-a-page-holds-everything-it-needs.md) on what the browser stores
@@ -32,8 +34,10 @@ requests made as a page loads.
 1. **Who sees what.** A tester sees only their own likes. The owner sees each
    tester's likes under a private label. No other tester or visitor sees any,
    and no total is published.
-2. **What testers are told.** The notice below comes before the sign-in link,
-   and signing in is how a tester agrees to it.
+2. **What testers are told.** The invitation carries the words of the notice
+   below, and is sent before the owner adds the address to the list, so that a
+   person is told before Cloudflare has their address. The notice comes again
+   before the sign-in link, and signing in is how a tester agrees to it.
 3. **Address and identifier.** The invitation list is the policy of Cloudflare
    Access, which only the owner edits. The feedback database holds no email
    address. It holds a random tester ID, the label, and the ID that Access
@@ -71,7 +75,8 @@ requests made as a page loads.
    Signing out, or a session that ended, removes the mark and clears the likes
    from the page.
 8. **When a board asks for likes.** Only where the mark is: one request once
-   the page has loaded, and then one for each tick. A visit without the mark
+   the page has loaded, one for each tick, and one when the tester comes back to
+   the tab, so that a sign-in that ended is noticed. A visit without the mark
    sends `/pilot/` nothing. The mark gives no access. When Access answers that
    the session has ended, or the service that this person is no tester, the
    mark is removed, and the board is the public one. After any other failure
@@ -196,10 +201,6 @@ read against what it finds.
   then sign a person out of those applications too.
 - **How long an extension lasts.** The owner sets its end before any tester is
   asked to agree to one.
-- **When a person is first told.** Their address reaches Cloudflare when the
-  owner adds it to the list, before they see the notice. Whether the
-  invitation carries the same words first is the owner's to decide, before
-  anyone is invited.
 
 ## Considered options
 

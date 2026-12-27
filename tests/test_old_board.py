@@ -405,7 +405,7 @@ class TheNotice(BuildTest):
                 '"/summaries/" + bucket + ".json"',
                 "path",
                 '"/api/repo/" + row.name + "?format=json"',
-                '"/pilot/api/likes" + path',
+                '"/pilot/api/likes" + query',
             ],
         )
         self.assertIn('var path = "/api/badge/" + repo + "?style=" + style + "&rank=" + rank;', script_of(page))

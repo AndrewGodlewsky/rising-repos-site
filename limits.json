@@ -16,10 +16,10 @@
     ]
   },
   "root_gzipped_bytes": {
-    "limit": 155000,
+    "limit": 100000,
     "bound": "at most",
     "tier": "keeper",
-    "reason": "The most bytes the root of a 713-row board may take gzipped at level 6, which is how it travels. It stands in for how soon the root reaches a reader on a slow connection. 713 rows is the longest board formula 2 made over the whole snapshot archive, 475 rows on 12 August 2026, with half as many again for longer boards to come (AndrewGodlewsky/RisingRepos#122). AndrewGodlewsky/RisingRepos#199 gave it a budget of its own, 150,000, above the site eval's transfer limit, which the real root meets. The zlib-ng of Python 3.14 on Windows packs about 2% tighter than the zlib 1.3.1 of the workflow's Python, so a size measured there reads low.",
+    "reason": "The most bytes the root of a 713-row board may take gzipped at level 6, which is how it travels. It stands in for how soon the root reaches a reader on a slow connection. 713 rows is the longest board formula 2 made over the whole snapshot archive, 475 rows on 12 August 2026, with half as many again for longer boards to come (AndrewGodlewsky/RisingRepos#122). AndrewGodlewsky/RisingRepos#199 gave it a budget of its own, 150,000, while the root held every row of its board. It now holds the first 50 (docs/adr/0011), and on 26 December 2026 the 713-row root came to 67,359 bytes, packed on Windows, so it could have more than doubled and still passed. The budget is now the site eval's transfer limit, so that a root too heavy for the live site fails before the merge and not after it (#272). The eval also counts the icons and the manifest, about 4,800 bytes, so a root within that of the budget passes here and fails there. The zlib-ng of Python 3.14 on Windows packs about 2% tighter than the zlib 1.3.1 of the workflow's Python, so a size measured there reads low.",
     "rulings": [
       {
         "date": "2026-11-27",
@@ -28,6 +28,14 @@
         "to": 155000,
         "by": "owner",
         "why": "So that the two-day gain #90 sets under each row fits: with it, the 713-row root came to 150,368 bytes with zlib 1.3.1."
+      },
+      {
+        "date": "2026-12-27",
+        "issue": "#272",
+        "from": 155000,
+        "to": 100000,
+        "by": "owner",
+        "why": "The root now holds 50 rows however long its board is, and the 713-row root came to 67,359 bytes, so the old budget would have let it more than double before a merge was refused."
       }
     ]
   },

@@ -5,10 +5,13 @@
    each repository on the board. Only then does each row get its heart: a checkbox, so that a keyboard and a screen
    reader have it as one. A row whose likes are not known has none, and never an empty one.
 
-   A press is saved at once, one after another, since each save names the revision of the likes it was made at, and
-   the pilot refuses one made at a revision that is gone. So a request that arrives twice, or late, never undoes a
-   later choice. A save that fails puts back the last choice the pilot confirmed, and the line above the rows offers
-   it again. A likes answer is held in this page's memory alone, and is dropped when the tester signs out. #}
+   A press is saved at once, and the presses made meanwhile go together in the next save. Each save names the revision
+   of the likes it was made at and the one it makes, and the pilot refuses one made at a revision that is gone. So a
+   request that arrives twice, or late, never undoes a later choice, and a tester who leaves the page can have what is
+   still waiting sent after the save on its way. After a save that fails the likes are read again, the hearts show what
+   the pilot holds, and the line above the rows offers the change again. The likes are held in this page's memory
+   alone. They are dropped when the tester signs out, and asked for again when the tester comes back to the tab, since
+   the sign-in may have ended (#664). #}
 (function () {
   var root = document.documentElement;
   function marked() {
@@ -50,8 +53,9 @@
     var body = table.tBodies[0];
     var day = table.getAttribute("data-history").split("/")[2];
     {# `state` is what the pilot last confirmed, or null while it is not known. `wanted` holds each choice not yet
-       confirmed, by its repository's ID, and `failed` the ones a save failed for. #}
-    var state = null, wanted = new Map(), failed = new Map(), saving = false, visit = 0;
+       confirmed, by its repository's ID, and `failed` the ones a save failed for. `sending` is the save on its way:
+       its choices and the revision it makes. #}
+    var state = null, wanted = new Map(), failed = new Map(), sending = null, visit = 0;
 
     {# Where to come back to after signing in: this board with its filters, kept for this tab alone, so that no search
        and no filter goes to whoever runs the sign-in. #}
@@ -60,9 +64,9 @@
       try { sessionStorage.setItem("pilot-return", location.pathname + location.search); } catch (error) {}
     });
 
-    function ask(path, method, sent) {
+    function ask(query, sent) {
       var options = {
-        method: method,
+        method: sent ? "POST" : "GET",
         headers: { "X-Requested-With": "XMLHttpRequest" },
         credentials: "same-origin",
         cache: "no-store",
@@ -75,12 +79,12 @@
         options.keepalive = true;
         options.body = JSON.stringify(sent);
       }
-      return fetch("/pilot/api/likes" + path, options).then(function (answer) {
+      return fetch("/pilot/api/likes" + query, options).then(function (answer) {
         {# A sign-in that ended is answered 401, or sent on to sign in again, and a person who is no tester 403. #}
         if (answer.type === "opaqueredirect" || answer.status === 401 || answer.status === 403) return null;
         if (answer.status !== 200 && answer.status !== 409) throw new Error(answer.status);
         return answer.json().then(function (likes) {
-          return { applied: answer.status === 200, revision: likes.revision, liked: new Set(likes.liked), ids: likes.repositories };
+          return { revision: likes.revision, liked: new Set(likes.liked), ids: likes.repositories || state.ids };
         });
       });
     }
@@ -99,7 +103,7 @@
     function clear(words) {
       visit++;
       state = null;
-      saving = false;
+      sending = null;
       wanted.clear();
       failed.clear();
       table.querySelectorAll(".lk").forEach(function (cell) { cell.remove(); });
@@ -155,7 +159,7 @@
       var now = ++visit;
       root.setAttribute("data-likes", "");
       tell("Loading your likes…", false);
-      ask("?day=" + day, "GET").then(function (answer) {
+      ask("?day=" + day).then(function (answer) {
         if (now !== visit) return;
         if (!answer) return ended();
         state = answer;
@@ -166,38 +170,49 @@
       });
     }
 
+    function post(from, choices) {
+      var to = crypto.randomUUID();
+      return { to: to, choices: choices, answer: ask("", { day: day, from: from, to: to, choices: choices }) };
+    }
+    function isSo(each) { return state.liked.has(each[0]) === each[1]; }
     function save() {
-      if (saving || !state) return;
-      var next = wanted.entries().next();
-      if (next.done) return;
-      var id = next.value[0], choice = next.value[1], now = visit, tries = 0;
-      saving = true;
+      if (sending || !state || !wanted.size) return;
+      var now = visit, tries = 0, unread = false, choices = Array.from(wanted).slice(0, 50);
       function send() {
-        return ask("/" + id, choice ? "PUT" : "DELETE", { revision: state.revision, day: day }).then(function (answer) {
+        sending = post([state.revision], choices);
+        return sending.answer.then(function (answer) {
           if (now !== visit) return;
           if (!answer) return ended();
-          answer.ids = state.ids;
           state = answer;
-          {# Another tab or device made a choice since. Its likes are taken, and this press is saved at them. #}
-          if (state.liked.has(id) !== choice) {
+          {# Another tab or device made a choice since. Its likes are taken, and these presses are saved at them. #}
+          if (!choices.every(isSo)) {
             if (++tries < 4) return send();
             throw new Error("moved on");
           }
-          if (wanted.get(id) === choice) wanted.delete(id);
         });
       }
       send().catch(function () {
         if (now !== visit) return;
-        failed.set(id, wanted.get(id));
-        wanted.delete(id);
+        {# The save may have reached the pilot with its answer lost, so what the pilot holds is read again. #}
+        return ask("?day=" + day).then(function (answer) {
+          if (now !== visit) return;
+          if (!answer) return ended();
+          state = answer;
+        }, function () { unread = true; });
       }).then(function () {
         if (now !== visit) return;
-        saving = false;
+        sending = null;
+        choices.forEach(function (each) {
+          if (wanted.get(each[0]) !== each[1]) return;
+          wanted.delete(each[0]);
+          if (!isSo(each)) failed.set(each[0], each[1]);
+        });
         show();
         if (failed.size) {
-          tell(failed.size === 1 ? "Your last change was not saved." : failed.size + " changes were not saved.", true);
+          tell((failed.size === 1 ? "Your last change " : failed.size + " changes ") +
+            (unread ? "may not have been saved." : failed.size === 1 ? "was not saved." : "were not saved."), true);
         } else {
-          tell(total(), false);
+          tell(wanted.size ? "Saving…" : total(), false);
         }
         save();
       });
@@ -209,6 +224,7 @@
       var id = Number(box.dataset.id);
       failed.delete(id);
       wanted.set(id, box.checked);
+      tell("Saving…", false);
       show();
       save();
     });
@@ -225,6 +241,31 @@
       if (!event.persisted) return;
       clear();
       if (marked()) load();
+    });
+    {# A tester who leaves the page, or puts the browser away, may leave presses waiting for the save on its way. They
+       go in one more save, made at the revision there is or at the one that save makes, whichever the pilot is at. #}
+    function flush() {
+      if (!state || !wanted.size) return;
+      var waiting = Array.from(wanted).filter(function (each) {
+        return !sending || !sending.choices.some(function (sent) { return sent[0] === each[0] && sent[1] === each[1]; });
+      });
+      if (!waiting.length) return;
+      post(sending ? [state.revision, sending.to] : [state.revision], Array.from(wanted).slice(0, 50)).answer.catch(function () {});
+    }
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return flush();
+      if (!state) return;
+      if (!marked()) return clear();
+      if (sending || wanted.size) return;
+      var now = visit;
+      ask("?day=" + day).then(function (answer) {
+        if (now !== visit || sending || wanted.size) return;
+        if (!answer) return ended();
+        state = answer;
+        show();
+        if (!failed.size) tell(total(), false);
+      }, function () {});
     });
     if (marked()) load();
   });

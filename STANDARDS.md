@@ -170,9 +170,11 @@ control, and for the look with scripts off. A check could hold the controls.
 **P4. A page stays within its limit, and the root of a 713-row board within
 its gzipped budget, as `limits.json` gives them.** They are `page_bytes` and
 `root_gzipped_bytes` there, which the keeper moves and the owner can always
-move (#261). The owner raised both on 27 November 2026, from
-500,000 and 150,000, to make room for the features then waiting, which use
-much of it (#184): README.md, "The pages", gives the last measurements.
+move (#261). The owner raised the page's on 27 November 2026, from 500,000, to
+make room for the features then waiting, which use much of it (#184), and
+lowered the root's on 27 December 2026, from 155,000 to 100,000, since the
+root now holds 50 rows however long its board is (#272): README.md, "The
+pages", gives the last measurements.
 Markup added to a board's row is multiplied by every row, so it is measured
 before and after. A gzipped size measured on Windows reads about 2% low. No
 page carries a note written for whoever reads the stylesheet or the script,

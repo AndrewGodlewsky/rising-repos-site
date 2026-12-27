@@ -24,8 +24,9 @@ class Pilot:
     def __init__(self, repositories: list):
         self.ids = {name: github_id for github_id, name in repositories}
         self.liked: set[int] = set()
-        self.revision = 0
+        self.revision = "the first"
         self.status = 200
+        self.loses_answers = False
         self.asked: list[str] = []
 
     def answer(self, route) -> None:
@@ -34,14 +35,18 @@ class Pilot:
         if self.status != 200:
             return route.fulfill(status=self.status, body="")
         status = 200
-        if request.method != "GET":
-            if request.post_data_json["revision"] == str(self.revision):
-                github_id = int(request.url.rpartition("/")[2])
-                (self.liked.add if request.method == "PUT" else self.liked.discard)(github_id)
-                self.revision += 1
+        if request.method == "POST":
+            save = request.post_data_json
+            if self.revision in save["from"]:
+                for github_id, wanted in save["choices"]:
+                    (self.liked.add if wanted else self.liked.discard)(github_id)
+                self.revision = save["to"]
             else:
                 status = 409
-        told = {"revision": str(self.revision), "liked": sorted(self.liked)}
+            if self.loses_answers:
+                self.loses_answers = False
+                return route.abort()
+        told = {"revision": self.revision, "liked": sorted(self.liked)}
         if request.method == "GET":
             told["repositories"] = self.ids
         route.fulfill(status=status, json=told)
@@ -105,7 +110,7 @@ class TheHearts(BuildTest):
             expect(heart).not_to_be_checked()
             self.pilot.status = 503
             heart.click()
-            expect(page.get_by_text("Your last change was not saved.")).to_be_visible()
+            expect(page.get_by_text("Your last change may not have been saved.")).to_be_visible()
             expect(heart).not_to_be_checked()
             self.pilot.status = 200
             page.get_by_role("button", name="Try again").click()
@@ -126,7 +131,7 @@ class TheHearts(BuildTest):
             page = self.opened(browser, address)
             expect(self.hearts(page).first).to_be_visible()
             self.pilot.liked.add(second)
-            self.pilot.revision += 1
+            self.pilot.revision = "another tab's"
             self.hearts(page).first.click()
             expect(page.get_by_text("2 likes.")).to_be_visible()
             expect(self.hearts(page).nth(1)).to_be_checked()
@@ -144,6 +149,58 @@ class TheHearts(BuildTest):
                 expect(page.get_by_role("link", name="Sign in again")).to_be_visible()
                 expect(self.hearts(page)).to_have_count(0)
                 self.assertIsNone(page.evaluate("localStorage.getItem('pilot')"))
+
+    def test_a_save_whose_answer_is_lost_shows_what_the_pilot_holds(self):
+        self.pilot.loses_answers = True
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            self.hearts(page).first.click()
+            expect(page.get_by_text("1 like.", exact=True)).to_be_visible()
+            expect(self.hearts(page).first).to_be_checked()
+            self.assertEqual(len(self.pilot.liked), 1)
+
+    def test_presses_still_waiting_when_the_tester_leaves_are_sent_after_the_save_on_its_way(self):
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            expect(self.hearts(page).first).to_be_visible()
+            held, sent = [], []
+
+            def hold(route):
+                sent.append(route.request.post_data_json)
+                held.append(route)
+
+            page.route("**/pilot/api/likes", hold)
+            for at in range(3):
+                self.hearts(page).nth(at).click()
+            expect(page.get_by_text("Saving…")).to_be_visible()
+            page.evaluate("dispatchEvent(new PageTransitionEvent('pagehide'))")
+            page.wait_for_timeout(200)
+            self.assertEqual([len(save["choices"]) for save in sent], [1, 3])
+            self.assertEqual(sent[1]["from"], [sent[0]["from"][0], sent[0]["to"]])
+            for route in held:
+                route.abort()
+
+    def test_a_tester_who_comes_back_to_a_tab_whose_sign_in_ended_finds_no_likes_there(self):
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            expect(self.hearts(page).first).to_be_visible()
+            self.pilot.status = 401
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(self.hearts(page)).to_have_count(0)
+            expect(page.get_by_text("You are signed out of the pilot.")).to_be_visible()
+
+    def test_another_person_who_signs_in_replaces_the_likes_in_an_open_tab(self):
+        first, second = (github_id for github_id, _ in self.file["repositories"][:2])
+        self.pilot.liked.add(first)
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            expect(self.hearts(page).first).to_be_checked()
+            self.pilot.liked = {second}
+            other = page.context.new_page()
+            other.goto(f"{address}/testers/")
+            other.evaluate("localStorage.removeItem('pilot'); localStorage.setItem('pilot', '1')")
+            expect(self.hearts(page).first).not_to_be_checked()
+            expect(self.hearts(page).nth(1)).to_be_checked()
 
     def test_signing_out_in_one_tab_clears_the_likes_from_another(self):
         with served(self.out) as address, chrome() as browser:

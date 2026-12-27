@@ -49,7 +49,7 @@ LIMITS = {
         "accessibility": {"limit": 90, "reason": "made up"},
         "largest_contentful_paint": {"limit": 2.5, "reason": "made up"},
         "cumulative_layout_shift": {"limit": 0.1, "reason": "made up"},
-        "transfer_size": {"limit": 100_000, "reason": "made up"},
+        "transfer_size": {"limit": 90_000, "reason": "made up"},
         "requests": {"limit": 2, "reason": "made up"},
     }
     for profile in PROFILES
@@ -309,20 +309,20 @@ class TheLimits(EvalTest):
         self.assertEqual(
             self.row(outcome, "Total transfer size"),
             "| Total transfer size | 74,512 bytes | 74,512 bytes to 74,512 bytes | 74,512 bytes "
-            "| at most 100,000 bytes | pass |",
+            "| at most 90,000 bytes | pass |",
         )
         self.assertEqual(self.row(outcome, "Requests", "desktop"), "| Requests | 1 | 1 to 1 | 1 | at most 2 | pass |")
         self.assertIn(f"The accepted numbers were measured on 2026-11-12, at `{COMMIT}`.", outcome.summary)
 
     def test_a_number_over_its_limit_fails_the_eval_and_the_summary_names_it(self):
-        self.plan(phone=[report(lcp_ms=3100.0)], desktop=[report(transfer=100_001)])
+        self.plan(phone=[report(lcp_ms=3100.0)], desktop=[report(transfer=90_001)])
         outcome = self.evaluate()
         self.assertFalse(outcome.passed)
         self.assertEqual(
             outcome.problems,
             [
                 "Phone, `/`: Largest Contentful Paint 3.10 s is over its limit of 2.50 s",
-                "Desktop, `/`: Total transfer size 100,001 bytes is over its limit of 100,000 bytes",
+                "Desktop, `/`: Total transfer size 90,001 bytes is over its limit of 90,000 bytes",
             ],
         )
         self.assertEqual(
@@ -340,7 +340,7 @@ class TheLimits(EvalTest):
 
     def test_a_number_at_its_limit_passes(self):
         self.plan(
-            phone=[report(performance=0.9, accessibility=0.9, lcp_ms=2500.0, cls=0.1, transfer=100_000, requests=2)]
+            phone=[report(performance=0.9, accessibility=0.9, lcp_ms=2500.0, cls=0.1, transfer=90_000, requests=2)]
         )
         outcome = self.evaluate()
         self.assertTrue(outcome.passed, outcome.problems)
