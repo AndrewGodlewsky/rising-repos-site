@@ -1354,7 +1354,8 @@ At the foot of every page, the colophon says what the site is and that it is
 not affiliated with GitHub.
 
 **A tester's likes.** A few invited testers can like repositories on a board
-(#660 to #666, [0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md)).
+(#660 to #666,
+[0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md)).
 The foot of a board with rows has "Tester sign-in, by invitation", which leads
 to `/testers/`, and from there to the pilot: a service of its own at
 `/pilot/`, in a private repository, behind Cloudflare Access, which emails the
