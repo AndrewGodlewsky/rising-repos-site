@@ -228,9 +228,9 @@ read against what it finds.
 `tests/test_testers_likes.py::TheHearts::test_a_tester_asks_once_and_a_press_saves_one_like_and_opens_no_row`,
 `tests/test_testers_likes.py::TheHearts::test_a_sign_in_that_ended_takes_the_likes_and_the_mark_away`, and
 `tests/test_testers_likes.py::TheHearts::test_with_no_last_day_set_no_page_has_any_part_of_the_pilot`.
-The pilot's own tests, in its repository, hold who may read and change a like, and
-what leaving, removal and the last day delete. What Cloudflare Access does is
-tested by hand, with invented people, before anyone is invited (#666).
+The pilot's own tests, in its repository, hold who may read and change a like,
+and what leaving, removal and the last day delete. What Cloudflare Access does
+is tested by hand, with invented people, before anyone is invited (#666).
 
 ## Reopen when
 
