@@ -839,3 +839,12 @@ Sentence 82 came with #502, and reads a live site as it reads the made-up one.
     screen, or the keyboard, which the agents' tests hold.
 
 Sentence 76 came with #721, and reads a live site as it reads the made-up one.
+
+### The results of a search on a phone (`test_the_topic_map.py`)
+
+79. On a phone a search shows its results before the topic map.
+    [`test_on_a_phone_a_search_shows_its_results_before_the_topic_map`](test_the_topic_map.py)
+
+    It searches from the search box, and reads the order that is drawn and
+    the order the keyboard follows. It stands in for the query service with
+    one result (#723).
