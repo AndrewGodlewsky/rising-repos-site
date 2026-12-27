@@ -270,10 +270,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #742, the root
+  `--noindex`, on `site-data/`, with #725, the root
   is 240,604 bytes, the heaviest board day 244,543 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 118,608,
-  Baseline 210,472, Languages 156,006, Search 268,206, How it works 94,011,
+  Baseline 210,472, Languages 156,006, Search 271,212, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
   (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
@@ -323,7 +323,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #742, it came to 67,685 bytes with the zlib-ng that
+  2026, with #725, it came to 67,685 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 87,315 under the budget, and the real root
   came to 70,011 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
@@ -1684,14 +1684,28 @@ repository and its best rank. The board count opens its full history on
 demand, newest first, from the profile under its GitHub ID. Only days on
 which the name differed need an entry in the page's table of earlier names.
 
+Under those words stand up to three of the repository's topics, each a
+button 32 px tall at least, in `--text-2` on `--surface`, with an oval edge
+(#725). A button gives the topic's own name, and its title the whole path.
+When two topics of one repository share a name, as Knowledge Graphs does
+under two subjects, both show their paths. A topic adds to the search or
+starts a new one, as Narrow and Re-centre say for the map. One the search
+already has cannot narrow it, so it is plain words, and so is one that the
+page has no id for. A middle dot parts two that stand side by side as words.
+
 Related sits opposite the board count, in the pager's button style (#602).
-It opens a step in the trail, keeping the search address. The repository's
-current name and the order take the map's place. Each result lists the
-topics the two share under its description. The name, board day and board
-history work as in the search. Back to that search uncovers the same list,
-including any board histories left open. It restores the words and filters
-as the reader left them, even an unsent draft. The keyboard and the page
-return to the chosen button even after a jump to the top.
+It opens a step in the trail. Its address is `/search/?related=` and the
+repository's GitHub ID, and nothing of the search that led there, so that
+the view can be shared (#725). The order takes the map's place, over the
+repository's current name, which opens it on GitHub, and its topics. Each
+result lists the topics the two share under its description. These topics
+are buttons too. Each opens that topic by itself and keeps the filters,
+since neither the switch nor the topics chosen before are on show here. The
+name, board day and board history work as in the search. Back to that search
+uncovers the same list, including any board histories left open. It restores
+the words and filters as the reader left them, even an unsent draft. The
+keyboard and the page return to the chosen button even after a jump to the
+top.
 
 The tab keeps the search and one list of neighbours in reserve (#602).
 Choosing Related on a neighbour keeps that list with its histories open.
@@ -1706,6 +1720,17 @@ newest board day, then board rank. Each result pairs `shared_topics` with a
 `profile`. An empty `topics` means the repository has no assigned topics.
 Otherwise an empty `results` means no other repository shares one. Both
 guides for visiting agents describe the same read.
+
+An address with `related` opens that view from the first frame and runs no
+search (#725). It comes before anything beside it: words, filters and topics
+there only wait in the form for the next search. Only a whole number above
+zero counts. With any other value the page reads the rest of the address as
+if `related` were not there. The page opens at its top, as a shared search
+does, and leaves the keyboard alone. The view holds a screen's height, and
+what it says of itself stands over the name, so the answer moves nothing
+already drawn. A number that the
+archive does not have and a service that gives no answer are each told in
+words, one pointing to the search box and the other to a reload.
 
 Each result gives the last board day and the rank there. The day is in the site's short form, "28 Nov 2026", as the day bar and
 an opened row write a day, inside a `<time>` that holds the day itself, and

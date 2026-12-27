@@ -129,3 +129,30 @@ class SuggestionsOnSearch(Scenario):
         expect(box).to_have_value("self-hosted photo album")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(box).to_have_value("tables")
+
+
+class ASharedRelatedView(Scenario):
+    def test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories(self):
+        """81. On a phone the address of Related shows another reader the same repositories."""
+        from owner_tests.scenario import names
+
+        page = self.reader(width=PHONE)
+        self.visit(page, "/")
+        choices = names(page)
+        self.given(choices[1:], "two repositories on the newest board")
+        source, neighbour = ({"repository": name, "github_id": place} for place, name in enumerate(choices[:2], 1))
+        matches = {"results": [source], "total": 1, "page_size": 20}
+        related = {**source, "topics": ["A > B"], "results": [{"shared_topics": ["A > B"], "profile": neighbour}]}
+        other = self.reader(width=PHONE)
+        for reader in (page, other):
+            reader.route("**/api/discover*", lambda route: route.fulfill(json=matches))
+            reader.route("**/api/related/1", lambda route: route.fulfill(json=related))
+        self.visit(page, "/search/")
+        box = page.get_by_role("searchbox")
+        box.fill(choices[0])
+        box.press("Enter")
+        page.get_by_role("button", name="Related", exact=True).press("Enter")
+        expect(page.get_by_role("link", name=choices[1], exact=True)).to_be_visible()
+        self.visit(other, page.url.removeprefix(self.site.address))
+        for name in choices[:2]:
+            expect(other.get_by_role("link", name=name, exact=True)).to_be_visible()

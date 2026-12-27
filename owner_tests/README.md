@@ -794,6 +794,16 @@ Sentence 73 came with #652, and reads only a live site, or one built from
 
 Sentence 75 came with #598, and reads a live site as it reads the made-up one.
 
+### A shared Related view (`test_the_topic_map.py`)
+
+81. On a phone the address of Related shows another reader the same
+    repositories.
+    [`test_on_a_phone_the_address_of_related_shows_another_reader_the_same_repositories`](test_the_topic_map.py)
+
+    It takes two names from the board and stands in for the query service.
+    It does not claim the topics, an address that names no repository, or
+    a service that fails, which the agents' tests hold (#725).
+
 ### The README card's Markdown (`test_the_readme_cards_markdown.py`)
 
 82. With scripts off, the README card page gives Markdown that shows the dark
