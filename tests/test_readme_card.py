@@ -7,7 +7,25 @@ from playwright.sync_api import expect
 
 from sitework.layout import chrome, published, served
 
-IMAGE = '<svg xmlns="http://www.w3.org/2000/svg" width="272" height="96"><title>Best rank #142</title></svg>'
+TITLE = "Best rank #142 on Rising Repos, 5 Sep 2026"
+"""A card's title as the service writes it, which the line above the chooser's cards says."""
+
+IMAGE = f'<svg xmlns="http://www.w3.org/2000/svg" width="272" height="96"><title>{TITLE}</title></svg>'
+DARK_IMAGE = IMAGE.replace("<title>", '<rect width="272" height="96" fill="#0d1b2a"/><title>')
+"""What the tests answer `&theme=dark` with: a card a test can tell from the light one, with the same title."""
+
+LIVE = "https://risingrepos.com"
+
+
+def snippet(name: str, style: str, rank: str) -> str:
+    """The Markdown an owner copies, in the form GitHub documents for an image that follows its reader's theme: the
+    dark card for a dark theme, the light card as the image every other reader sees, and one link round both (#502)."""
+    light = f"{LIVE}/api/badge/{name}?style={style}&rank={rank}"
+    return (
+        f'<a href="{LIVE}/api/go/{name}"><picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{light}&theme=dark">'
+        f'<img alt="Ranked on Rising Repos" src="{light}"></picture></a>'
+    )
 
 
 class TheReadmeCard(BuildTest):
@@ -46,10 +64,7 @@ class TheReadmeCard(BuildTest):
                     url = "https://risingrepos.com" + path
                     page.get_by_role("button", name="Copy Markdown").click()
                     self.assertIn(site + path, asked)
-                    self.assertEqual(
-                        page.evaluate("window.copied"),
-                        f"[![Ranked on Rising Repos]({url})](https://risingrepos.com/api/go/{name})",
-                    )
+                    self.assertEqual(page.evaluate("window.copied"), snippet(name, style.lower(), rank))
             page.get_by_role("button", name="Copy Image URL").click()
             self.assertEqual(page.evaluate("window.copied"), url)
             page.get_by_role("button", name="Copy Chooser Link").click()
@@ -124,10 +139,7 @@ class TheReadmeCard(BuildTest):
                     path = f"/api/badge/{name}?style={style}&rank={rank}"
                     self.assertEqual(asked[-1], site + path)
                     copy.click()
-                    self.assertEqual(
-                        page.evaluate("window.copied"),
-                        f"[![Ranked on Rising Repos](https://risingrepos.com{path})](https://risingrepos.com/api/go/{name})",
-                    )
+                    self.assertEqual(page.evaluate("window.copied"), snippet(name, style, rank))
                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 if rank == "show":
                     box.get_by_label("Next design").click()
@@ -202,12 +214,17 @@ SELECTED = """() => {
 }"""
 """What is selected in the field the keyboard is in, which the browser's own Copy would take."""
 
+
+def drawn(address: str) -> str:
+    """The card the service draws for `address`: the dark one for the exact words `theme=dark` (#502)."""
+    return DARK_IMAGE if "theme=dark" in address.partition("?")[2].split("&") else IMAGE
+
+
 FIRST_LINE = "Any repository that has appeared on a board can show its rank."
 
 
-class ArrivingByALink(BuildTest):
-    """A link to the chooser that names a repository, from an opened row or shared in an issue, opens with its cards
-    drawn, and one that names none requests nothing, as the owner had it on #500."""
+class ChooserTest(BuildTest):
+    """The built chooser, open in a browser, with the tests standing in for the service that draws the cards."""
 
     @classmethod
     def setUpClass(cls):
@@ -249,7 +266,7 @@ class ArrivingByALink(BuildTest):
             elif UNLISTED in route.request.url:
                 route.fulfill(status=404, body="Not found")
             else:
-                route.fulfill(content_type="image/svg+xml", body=IMAGE)
+                route.fulfill(content_type="image/svg+xml", body=drawn(route.request.url))
 
         page.route("**/api/**", answer)
         page.add_init_script(
@@ -257,6 +274,11 @@ class ArrivingByALink(BuildTest):
         )
         page.goto(self.site + address)
         return page
+
+
+class ArrivingByALink(ChooserTest):
+    """A link to the chooser that names a repository, from an opened row or shared in an issue, opens with its cards
+    drawn, and one that names none requests nothing, as the owner had it on #500."""
 
     def assertDrawn(self, page, rank: str):
         """The three cards are drawn and the Markdown is the first design's, each with `rank`, from one request each."""
@@ -270,8 +292,7 @@ class ArrivingByALink(BuildTest):
         )
         self.assertEqual(
             page.get_by_label("Paste this Markdown into your README").input_value(),
-            f"[![Ranked on Rising Repos](https://risingrepos.com/api/badge/{NAME}?style=summit&rank={rank})]"
-            f"(https://risingrepos.com/api/go/{NAME})",
+            snippet(NAME, "summit", rank),
         )
 
     def test_a_link_naming_a_listed_repository_opens_with_its_three_cards_and_markdown_drawn(self):
@@ -281,7 +302,7 @@ class ArrivingByALink(BuildTest):
                     page = self.open(f"/readme-card/?repo={NAME}", width, scheme)
                     self.assertDrawn(page, "show")
                     expect(page.get_by_label("Show best rank")).to_be_checked()
-                    expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. Best rank #142")
+                    expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. {TITLE}")
                     self.assertTrue(page.locator("#choices img").first.evaluate("i => i.checkVisibility()"))
 
     def test_a_link_with_rank_hide_opens_with_hide_rank_chosen_and_each_card_drawn_without_it(self):
@@ -446,3 +467,148 @@ class ArrivingByALink(BuildTest):
                 page.wait_for_load_state("networkidle")
                 page.wait_for_timeout(200)
                 self.assertEqual(page.errors, [])
+
+
+class PreviewingATheme(ChooserTest):
+    """The chooser shows how the cards look in each of GitHub's themes (#502)."""
+
+    GROUNDS = {"light": "rgb(255, 255, 255)", "dark": "rgb(13, 17, 23)"}
+    """GitHub's own page colour in each theme, as Chrome computed it on github.com on 26 December 2026."""
+
+    def shown(self, page) -> set[tuple[str, str]]:
+        """Each preview's card, as `light` or `dark`, with the colour it lies on."""
+        return {
+            ("dark" if "0d1b2a" in source else "light", ground)
+            for source, ground in page.locator(".drawing").evaluate_all(
+                "all => all.map(d => [d.firstElementChild.src, getComputedStyle(d).backgroundColor])"
+            )
+        }
+
+    def addresses(self, rank: str, theme: str) -> list[str]:
+        """The address of each design's card, as the service reads it."""
+        ending = "&theme=dark" if theme == "dark" else ""
+        return [f"/api/badge/{NAME}?style={style}&rank={rank}{ending}" for style in ("summit", "switchback", "plain")]
+
+    def places(self, page) -> list[dict]:
+        """Where the choice of theme and the Markdown stand."""
+        return [page.locator(part).bounding_box() for part in (".preview-on", ".embed")]
+
+    def waiting(self, page, count: int) -> list:
+        """The `count` requests that wait for an answer, once each has reached the route."""
+        for _ in range(200):
+            if len(page.held) == count:
+                break
+            page.wait_for_timeout(50)
+        self.assertEqual(len(page.held), count)
+        return list(page.held)
+
+    def answer(self, page, routes: list):
+        """Answer the requests `routes`, each with its card."""
+        for route in routes:
+            route.fulfill(content_type="image/svg+xml", body=drawn(route.request.url))
+            page.held.remove(route)
+
+    def test_choosing_dark_theme_draws_each_dark_card_on_githubs_dark_page_and_light_brings_the_light_back(self):
+        page = self.open(f"/readme-card/?repo={NAME}", scheme="dark")
+        status = page.locator("#card-status")
+        choice = page.get_by_role("group", name="Preview on GitHub's")
+        expect(status).to_contain_text("Best rank #142")
+        expect(choice.get_by_label("Light theme")).to_be_checked()
+        self.assertEqual(self.shown(page), {("light", self.GROUNDS["light"])})
+        for pressed, rank, theme in (
+            ("Dark theme", "show", "dark"),
+            ("Hide rank", "hide", "dark"),
+            ("Light theme", "hide", "light"),
+        ):
+            with self.subTest(pressed=pressed):
+                page.asked.clear()
+                page.get_by_label(pressed).check()
+                expect(status).to_contain_text("Best rank #142")
+                self.assertEqual(page.asked, self.addresses(rank, theme))
+                self.assertEqual(self.shown(page), {(theme, self.GROUNDS[theme])})
+
+    def test_copy_image_url_gives_the_light_card_and_the_markdown_stays_the_same_while_dark_is_previewed(self):
+        page = self.open(f"/readme-card/?repo={NAME}")
+        page.get_by_label("Dark theme").check()
+        expect(page.locator("#choices")).to_have_attribute("data-theme", "dark")
+        page.get_by_label("Plain", exact=True).check()
+        page.get_by_role("button", name="Copy Image URL").click()
+        expect(page.get_by_text("Image URL copied.")).to_be_visible()
+        self.assertEqual(page.evaluate("window.copied"), f"{LIVE}/api/badge/{NAME}?style=plain&rank=show")
+        page.get_by_role("button", name="Copy Markdown").click()
+        expect(page.get_by_text("Markdown copied.")).to_be_visible()
+        self.assertEqual(page.evaluate("window.copied"), snippet(NAME, "plain", "show"))
+
+    def test_a_change_of_theme_keeps_the_focus_and_the_cards_until_the_new_ones_are_ready(self):
+        page = self.open(f"/readme-card/?repo={NAME}", width=390, hold=True)
+        status = page.locator("#card-status")
+        self.answer(page, self.waiting(page, 3))
+        expect(status).to_contain_text("Best rank #142")
+        dark = page.get_by_label("Dark theme")
+        page.get_by_label("Light theme").focus()
+        before = self.places(page)
+        page.keyboard.press("ArrowRight")
+        expect(status).to_have_text(f"Loading cards for {NAME}\u2026")
+        # Two frames, so that a focus the page dropped is gone from the control.
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        expect(dark).to_be_focused()
+        self.assertEqual(self.shown(page), {("light", self.GROUNDS["light"])})
+        self.assertEqual(self.places(page), before)
+        self.answer(page, self.waiting(page, 3))
+        expect(status).to_contain_text("Best rank #142")
+        expect(dark).to_be_focused()
+        self.assertEqual(self.shown(page), {("dark", self.GROUNDS["dark"])})
+        self.assertEqual(self.places(page), before)
+
+    def test_a_late_reply_for_a_theme_no_longer_chosen_is_never_drawn(self):
+        page = self.open(f"/readme-card/?repo={NAME}", hold=True)
+        status = page.locator("#card-status")
+        self.answer(page, self.waiting(page, 3))
+        expect(status).to_contain_text("Best rank #142")
+        page.get_by_label("Dark theme").check()
+        late = self.waiting(page, 3)
+        page.get_by_label("Light theme").check()
+        self.answer(page, self.waiting(page, 6)[3:])
+        expect(status).to_contain_text("Best rank #142")
+        self.answer(page, late)
+        # Time for the late cards to be drawn, were they to be.
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(200)
+        expect(page.get_by_label("Light theme")).to_be_checked()
+        self.assertEqual(self.shown(page), {("light", self.GROUNDS["light"])})
+
+    def test_a_theme_that_cannot_be_loaded_leaves_the_cards_the_focus_and_the_choice_they_are_drawn_for(self):
+        page = self.open(f"/readme-card/?repo={NAME}", width=390)
+        status = page.locator("#card-status")
+        expect(status).to_contain_text("Best rank #142")
+        page.route(re.compile("theme=dark"), lambda route: route.fulfill(status=503, body="Busy"))
+        dark = page.get_by_label("Dark theme")
+        page.get_by_label("Light theme").focus()
+        page.keyboard.press("ArrowRight")
+        expect(status).to_have_text("The dark cards could not be loaded. Try again.")
+        expect(dark).to_be_focused()
+        expect(page.get_by_label("Light theme")).to_be_checked()
+        self.assertEqual(self.shown(page), {("light", self.GROUNDS["light"])})
+        self.assertEqual(page.locator("#snippet").input_value(), snippet(NAME, "summit", "show"))
+        page.unroute(re.compile("theme=dark"))
+        page.keyboard.press("Space")
+        expect(status).to_contain_text("Best rank #142")
+        self.assertEqual(self.shown(page), {("dark", self.GROUNDS["dark"])})
+
+    def test_coming_back_to_the_page_shows_as_chosen_the_theme_its_cards_are_drawn_for(self):
+        """A browser that comes back restores a form's choices after the page has drawn its cards."""
+        page = self.open(f"/readme-card/?repo={NAME}")
+        page.get_by_label("Dark theme").check()
+        expect(page.locator("#choices")).to_have_attribute("data-theme", "dark")
+        page.goto(f"{self.site}/404.html")
+        page.go_back()
+        expect(page.locator("#card-status")).to_contain_text("Best rank #142")
+        chosen = page.locator("[name=theme]:checked").get_attribute("value")
+        self.assertEqual(self.shown(page), {(chosen, self.GROUNDS[chosen])})
+
+    def test_with_scripts_off_the_page_gives_the_same_markdown_to_edit_by_hand(self):
+        page = self.browser.new_page(java_script_enabled=False)
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.goto(f"{self.site}/readme-card/")
+        expect(page.locator(".manual code")).to_have_text(snippet("owner/repository", "summit", "show"))
