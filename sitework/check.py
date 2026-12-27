@@ -185,9 +185,11 @@ DIFF = ("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD")
 is left out, since it has no tests to run."""
 
 
-PAGES = ("test_build", "test_owner_text", "test_published_boards", "test_old_board")
+PAGES = ("test_build", "test_data", "test_owner_text", "test_published_boards", "test_old_board")
 """The files of the agents' tests that build every page and read it, which a change to any template runs too. A
-template reaches every page that includes it, and a test of one of those pages need not name it (#311)."""
+template reaches every page that includes it, and a test of one of those pages need not name it (#311). `test_data`
+is among them for its comparison of every page with and without the fields an earlier board day's file lacks, which
+only the pull request's job ran when Search began to read two of them (#640)."""
 
 
 CHROME = re.compile(r"^from sitework\.layout import (?:\([^)]*|[^\n(]*)\bchrome\b", re.MULTILINE)
