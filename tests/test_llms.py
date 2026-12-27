@@ -47,6 +47,9 @@ class TheLlmsTxt(BuildTest):
             # Whether a result was on a board or is established, and how to ask for either or both (#612, #616).
             for field in ("source", "on_board", "scope=established", "view=tracks", "kind=", "detail=full", "caveats"):
                 self.assertIn(field, guide)
+            # What a project plugs into, what it needs, and what stage it is at (#659).
+            for field in ("ai_addon=", "ai_clients=", "requirements=none", "data_locality=", "maturity="):
+                self.assertIn(field, guide)
 
     def text(self) -> str:
         self.build_pages()
