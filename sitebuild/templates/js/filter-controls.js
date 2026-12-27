@@ -14,9 +14,6 @@
   {# The name chosen in the Language menu, which the stylesheet draws over the menu's own words, since those give the
      count too (#457). #}
   var languageName = document.querySelector(".lang-name");
-  {# The Age menu (#387), which a board whose rows do not say when they were created does not offer. Each row's age is
-     a character of the table's data-a, in the rows' built order, and each option's data-a holds the ages it shows. #}
-  var age = document.getElementById("age");
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
@@ -26,7 +23,21 @@
   {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
      some case, and nothing on a board where every row gives a language (#457). #}
   var noLanguage = (language.querySelector("option[data-none]") || {}).value;
-  var ages = table.getAttribute("data-a") || "";
+  {# The Age menu (#387) and the Owner menu (#637), each where the board offers it: a board whose rows do not say when
+     they were created has no Age menu, and one whose rows do not say who owns them no Owner menu. Each row's age is a
+     character of the table's data-a, and its owner one of data-owned, in the rows' built order, and an option's data-a
+     holds the characters it shows. The two are alike in all else, so what is done to one is done to both, by its
+     `name`, which is its id, its word in the address, and its mark on the root. #}
+  var narrowing = [["age", "data-a"], ["owner", "data-owned"]].map(function (pair) {
+    return {
+      name: pair[0],
+      menu: document.getElementById(pair[0]),
+      note: document.getElementById(pair[0] + "-note"),
+      marks: table.getAttribute(pair[1]) || ""
+    };
+  }).filter(function (by) { return by.menu; });
+  {# The characters the option chosen in a menu shows, and nothing when the menu narrows nothing. #}
+  function keptBy(by) { return by.menu.options[by.menu.selectedIndex].getAttribute("data-a") || ""; }
   {# The star bands, from their buttons: where each stops (data-below, none for the top band), and its word in the
      address (data-word, "30k-plus"), which the build makes from the band's limits. #}
   var bandButtonsByNumber = [].slice.call(bands.querySelectorAll("button[data-below]"));
@@ -64,7 +75,7 @@
       name: name,
       band: String(bandOf(stars)),
       language: written,
-      age: ages.charAt(i),
+      marks: narrowing.map(function (by) { return by.marks.charAt(i); }),
       text: (name + " " +
         (description.classList.contains("none") ? "" : description.textContent) + " " +
         (description.getAttribute("data-d") || "")).toLowerCase(),
@@ -124,13 +135,13 @@
   function apply() {
     var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var count = 0, all = 0, fresh = 0;
-    var kept = age && age.value ? age.options[age.selectedIndex].getAttribute("data-a") : "";
+    var kept = narrowing.map(keptBy);
     {# Each band says how many rows choosing it would leave, so count before applying the chosen band (#634). #}
     var bandCounts = bandButtons.map(function () { return 0; });
     rows.forEach(function (row) {
       {# The rows that give no language have no data-l (#457). #}
       var matches = (language.value === "" || row.language === (language.value === noLanguage ? "" : language.value)) &&
-        (!kept || (row.age !== "" && kept.indexOf(row.age) >= 0)) &&
+        kept.every(function (marks, i) { return !marks || (row.marks[i] !== "" && marks.indexOf(row.marks[i]) >= 0); }) &&
         words.every(function (word) { return row.text.indexOf(word) >= 0; });
       var wanted = kind === "" || row.fresh;
       if (matches && wanted && bandButtonsByNumber.length) {
@@ -148,7 +159,7 @@
        views never flash 0 matches before more-rows.json resolves (AndrewGodlewsky/RisingRepos#387). #}
     var countAll = document.getElementById("count-all");
     var countNew = document.getElementById("count-new");
-    var unfiltered = !kind && band === "" && !language.value && !kept && !words.length;
+    var unfiltered = !kind && band === "" && !language.value && !kept.some(Boolean) && !words.length;
     var tailPending = !tailLoaded && !!tailPromise;
     bandToggle.textContent = selectedBand().textContent + (band === "" ? "" : " stars");
     bandClear.hidden = band === "";
@@ -217,17 +228,18 @@
       if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
     }
     languageName.textContent = wordsOf(language);
-    {# The root's mark of the age chosen, from which the stylesheet draws the line that names it (#418). #}
-    if (age) {
-      if (age.value) root.setAttribute("data-age", age.value); else root.removeAttribute("data-age");
-    }
+    {# The root's mark of the age chosen, and of the owner, from which the stylesheet draws the line that names it
+       (#418, #637). #}
+    narrowing.forEach(function (by) {
+      if (by.menu.value) root.setAttribute("data-" + by.name, by.menu.value); else root.removeAttribute("data-" + by.name);
+    });
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
     var carried = String(view());
     steps.forEach(function (a) { a.href = a.pathname + (carried && "?" + carried); });
   }
-  {# The words of the option a menu has chosen, without the count after them: "Under 3 months old", "Python". #}
+  {# The words of the option a menu has chosen, without the count after them: "Python". #}
   function wordsOf(menu) {
     return menu.options[menu.selectedIndex].text.replace(/ \(\d+\)$/, "");
   }
@@ -246,13 +258,16 @@
     return named.charAt(0).toLowerCase() + named.slice(1);
   }
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
-     an age (#387), a band's label, a language (#33). A search is named "the search" and not by its words, which come
-     from the address and so are not written into the page (P22): they stay in view in the search field. #}
+     an age (#387), an owner (#637), a band's label, a language (#33). A search is named "the search" and not by its
+     words, which come from the address and so are not written into the page (P22): they stay in view in the search
+     field. #}
   function nothing(searched) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age by its words in the menu, as "under 3 months old". #}
-    if (age && age.value) chosen.push(lowered(wordsOf(age)));
+    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by a person". #}
+    narrowing.forEach(function (by) {
+      if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
+    });
     if (band !== "") chosen.push(bandButtonsByNumber[band].textContent + " stars");
     {# A language by its name, and the rows that give none by the menu's words, as "no language named" (#457). #}
     if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
@@ -271,9 +286,9 @@
     press(layoutButtons, "data-layout", cards ? "cards" : "");
   }
   {# The view is kept in the address's query, so that it can be shared, bookmarked, and walked with Back and
-     Forward: show=new, age=90d, band=1k-3k, lang=Rust, sort=gained, and q=the search, each left out at its default. The
-     server sends the same page whatever the query says, and a value the page does not know is ignored, as is a
-     band the board holds back. The links to other board days carry the view without the search: its words come
+     Forward: show=new, age=90d, owner=org, band=1k-3k, lang=Rust, sort=gained, and q=the search, each left out at its
+     default. The server sends the same page whatever the query says, and a value the page does not know is ignored, as
+     is a band the board holds back. The links to other board days carry the view without the search: its words come
      from the address or the reader's typing, and stay in the search field alone (P22; the owner's answer on #148,
      26 November 2026). The rest is built from words the build wrote, never from the address, so a value the
      board does not hold is carried by no link. #}
@@ -285,11 +300,11 @@
     var wanted = (query.get("lang") || "").toLowerCase();
     language.value = "";
     [].forEach.call(language.options, function (option) { if (option.value && option.value.toLowerCase() === wanted) language.value = option.value; });
-    if (age) {
-      var chosenAge = query.get("age");
-      age.value = "";
-      [].forEach.call(age.options, function (option) { if (option.value && option.value === chosenAge) age.value = option.value; });
-    }
+    narrowing.forEach(function (by) {
+      var asked = query.get(by.name);
+      by.menu.value = "";
+      [].forEach.call(by.menu.options, function (option) { if (option.value && option.value === asked) by.menu.value = option.value; });
+    });
     {# An order the menu offers: a board whose rows show no multiple offers no "Biggest multiple first" (#445). #}
     var asked = query.get("sort");
     sort.value = [].some.call(sort.options, function (option) { return option.value === asked; }) ? asked : "rank";
@@ -303,7 +318,7 @@
   function view() {
     var query = new URLSearchParams();
     if (kind) query.set("show", kind);
-    if (age && age.value) query.set("age", age.value);
+    narrowing.forEach(function (by) { if (by.menu.value) query.set(by.name, by.menu.value); });
     if (band !== "") query.set("band", bandWords[band]);
     if (language.value) query.set("lang", language.value);
     if (sort.value !== "rank") query.set("sort", sort.value);
@@ -391,15 +406,17 @@
     local.addEventListener("click", function () { box.focus(); });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  if (age) age.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  {# Show any age, in the line that names the age chosen (#418): the board again at any age, with the rest of the view
-     kept, as a new entry in the history, as a change of the menu is. The button hides with its line, so the keyboard
-     goes to the menu it reset. #}
-  if (age) document.querySelector("#age-note button").addEventListener("click", function () {
-    age.value = "";
-    apply();
-    write(true);
-    age.focus();
+  {# Show any age, in the line that names the age chosen (#418), and Show any owner in the owner's (#637): the board
+     again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is. The button
+     hides with its line, so the keyboard goes to the menu it reset. #}
+  narrowing.forEach(function (by) {
+    by.menu.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+    by.note.querySelector("button").addEventListener("click", function () {
+      by.menu.value = "";
+      apply();
+      write(true);
+      by.menu.focus();
+    });
   });
   {# A press of the switch keeps the choice in this browser, or clears it for the list, as a press back to the
      browser's own theme does, so that a browser keeps nothing for a reader on the first view. It replaces the address's
@@ -509,7 +526,7 @@
     return cell;
   }
   function needsTail() {
-    return !!(kind || band !== "" || language.value || (age && age.value) || sort.value !== "rank" || q.value.trim());
+    return !!(kind || band !== "" || language.value || narrowing.some(keptBy) || sort.value !== "rank" || q.value.trim());
   }
   var disarmMore = null;
   function ensureMore() {
@@ -556,7 +573,7 @@
   function armMore() {
     if (tailLoaded) return;
     function kick() { ensureMore(); }
-    var controls = [q, bar, language, age, sort, kinds, bands].filter(Boolean);
+    var controls = [q, bar, language, sort, kinds, bands].filter(Boolean);
     window.addEventListener("scroll", kick, { passive: true });
     document.addEventListener("pointerdown", kick, { passive: true });
     document.addEventListener("touchstart", kick, { passive: true });
@@ -607,7 +624,7 @@
      than to the search, which would open a phone's keyboard (#33). #}
   if (none) none.lastElementChild.addEventListener("click", function () {
     kind = band = language.value = "";
-    if (age) age.value = "";
+    narrowing.forEach(function (by) { by.menu.value = ""; });
     say("");
     press(kindButtons, "data-kind", kind);
     press(bandButtons, "data-band", band);
