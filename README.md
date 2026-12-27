@@ -271,12 +271,12 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #721, the root
-  is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
+  is 239,590 bytes, the heaviest board day 244,104 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 129,064,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 78,341, the README card builder 77,851, the heaviest month's
+  For agents 79,173, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
-  (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
+  (#320), and the not-found page 69,496. The root's script is 62,419 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -322,9 +322,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #721, it came to 67,359 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,641 under the budget, and the real root
-  came to 69,333 bytes.
+  2026, with #721, it came to 67,531 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,469 under the budget, and the real root
+  came to 69,907 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -646,8 +646,8 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387); the star bands,
-from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387) and the owner
+(#637); the star bands, from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most forks gained
 on a board whose rows give them, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the
@@ -710,8 +710,8 @@ earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
 before the same date five years before. Each age gives its count of the whole
 board, which the build writes. The owner asked on #387 that it take no room
-the filter does not have, so it is the last segment of All and New's group, a
-chevron 30 px wide and no words, which takes the pressed look of the filter's
+the filter does not have, so it is a segment at the end of All and New's
+group, a chevron 30 px wide and no words, which takes the pressed look of the filter's
 buttons once an age is chosen, and the open list names each age. Its name,
 "Age", is for a screen reader and the pointer's tip. The build writes each
 row's age once, on the table, as one character a row in the rows' order
@@ -730,18 +730,40 @@ is drawn with the page and pushes down no row, and again with each change of
 the view. The line is in the second ink, its age in the accent at 500, as the
 pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
-reader hears of the filter already gives the count. The filter says
-how many rows it shows, to a screen reader. When none match, a line names what
-is chosen ("No repository on this board matches the search among New, 1k–3k
-stars, and Rust.", or "the filters:" when nothing is searched; the rows with
-no language are "no language named"), and under it one
+reader hears of the filter already gives the count.
+
+After the Age menu, and last in that group, the Owner menu narrows the board
+to the repositories an organisation owns, or to those a person does, by the
+file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
+A row whose file does not say is shown under Any owner alone, and a board on
+which no row says, as every board before 18 December 2026, offers no menu.
+From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
+is chosen, and the filter keeps to one line. Below that the filter has no room
+for them, so the menu is 36 px wide, a small person and a chevron, and All,
+New, List and Cards take 8 px at each side in place of 10. So those four
+still share a phone's line at 360 px. From 768 px to 1,023 px the controls
+also lie 6 px apart in place of 16, so that the filter lies as it did before
+the menu: on one line from about 870 px, and below that with List and Cards
+alone on a second.
+
+In all else the Owner menu is built as the Age menu is: the build writes each
+row's owner once, on the table (`data-owned`), the menu takes the pressed
+look once an owner is chosen, and a line under the filter says the choice,
+"Only repositories owned by an organisation: 129 of 353.", with a button,
+"Show any owner". The open list gives no counts, since the line does. With an
+age and an owner both chosen each has its line.
+
+The filter says how many rows it shows, to a screen reader. When none match, a
+line names what is chosen ("No repository on this board matches the search
+among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
+searched; the rows with no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
-button hides with its line. Its
-state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
+button hides with its line. Its state is in the address
+(`?show=new&age=90d&owner=org&band=1k-3k&lang=Rust&sort=gained&q=…`),
 so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and

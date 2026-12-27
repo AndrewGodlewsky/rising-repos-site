@@ -724,6 +724,22 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 Sentence 69 came with #636, and reads a live site as it reads the made-up one.
 It is skipped when none of a month's repositories is new.
 
+### The Owner menu (`test_the_owner_menu.py`)
+
+71. Choosing Organisations or People in the newest board's Owner menu shows
+    only the repositories whose opened rows say that owner.
+    `test_choosing_an_owner_shows_only_the_repositories_whose_opened_rows_say_that_owner`
+
+    A line under the filter says the choice in words, with as many
+    repositories as are left, and its Show any owner button gives back every
+    one. It does not claim the menu's place or its width, an owner kept in
+    the address or carried to another board day, or an owner chosen with the
+    other filters, which the agents' tests hold. The made-up boards are from
+    before a file said who owns a repository, so it is skipped on them.
+
+Sentence 71 came with #637, and reads only a live site, or one built from
+`site-data/`.
+
 ### Sorting the languages (`test_sorting_the_languages.py`)
 
 72. On Languages, pressing "Newest board" over the counts sorts the
