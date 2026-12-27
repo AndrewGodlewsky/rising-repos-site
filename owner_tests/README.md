@@ -739,3 +739,37 @@ It is skipped when none of a month's repositories is new.
 
 Sentence 71 came with #637, and reads only a live site, or one built from
 `site-data/`.
+
+### Sorting the languages (`test_sorting_the_languages.py`)
+
+72. On Languages, pressing "Newest board" over the counts sorts the
+    languages from the largest count on the newest board to the smallest,
+    and pressing it again from the smallest to the largest.
+    `test_sorted_by_the_newest_board_the_languages_go_from_the_largest_count_to_the_smallest`
+
+    It does not claim the other headings, the third press, the arrow, the
+    line that says the order, or the keyboard, which the agents' tests hold.
+
+Sentence 72 came with #652, and reads a live site as it reads the made-up one.
+
+73. Languages shows ten languages, "Show all" shows as many as it says, and
+    the last of them, past the tenth, can be found by its name while only the
+    ten show.
+    `test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name`
+
+    It does not claim a language's place, a name no language has, or the page
+    with scripts off, which the agents' tests hold. The made-up boards name
+    ten languages or fewer, so it is skipped on them, and reads only a site
+    built from real board days: a live one, or the build of `site-data/`
+    served with `SITE`.
+
+Sentence 73 came with #652, and reads only a live site, or one built from
+`site-data/`.
+
+### A surprise on the topic map (`test_the_topic_map.py`)
+
+74. On a phone the keyboard can ask for a surprise and return to the start.
+    [`test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start`](test_the_topic_map.py)
+
+    A pair opens a search that Back undoes. With no pair, as on the
+    made-up boards, the reader stays at the start and hears why (#605).

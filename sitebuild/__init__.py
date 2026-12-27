@@ -561,8 +561,10 @@ def _pages(
         BASELINE,
         {"board": boards[0], "formula": formula_of(boards[0]), "chart": pace_chart(boards[0]["rows"])},
     )
-    # How many repositories of each of the main languages were on each board of the last 30 days (#310).
-    yield LANGUAGES, LANGUAGES, {"counted": languages.languages(boards), "days": languages.DAYS}
+    # How many repositories of each language were on each board of the last 30 days (#310), and how many of the
+    # languages show until a reader asks for the rest (#652).
+    counted = languages.languages(boards)
+    yield LANGUAGES, LANGUAGES, {"counted": counted, "days": languages.DAYS, "most": languages.SHOWN}
     yield (
         SEARCH,
         SEARCH,
@@ -571,6 +573,7 @@ def _pages(
             "archive_size": len(history.first),
             "subjects": repo_list.starting_subjects(history.first, summaries),
             "topic_ids": repo_list.topic_ids(history.first, summaries, group_paths),
+            "topic_pairs": repo_list.topic_pairs(history.by_id, summaries, group_paths),
             "archive_bands": list(dict.fromkeys(band.label for board in boards for band in bands_of(board))),
             "licences": {
                 code: licence_label(code)
