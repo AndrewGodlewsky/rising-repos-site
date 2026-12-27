@@ -8,13 +8,15 @@ window. What a copy cannot answer, such as a search across every repository
 ever on a board, is answered by a query service, which lives in its own
 repository, `AndrewGodlewsky/rising-repos-api`, out of reach of the daily data
 push. The pages stay static, as [0003](0003-the-pages-are-static-and-whole-without-their-script.md)
-says. Every page can render without the service. When a reader submits a
-search, opens a row, or asks for a README card, the page may fetch from the
-site's own `/api/` endpoints (#242, #333). A link can request any of these on
-arrival. A shared search runs when opened (#425), a link to an open row can
-fetch its README card preview (#536), and a link that names a repository opens
-the README card builder with its cards drawn (#500). A plain visit to a page
-sends no `/api/` request on load (#337).
+says. Every page can render without the service. When a reader searches, opens
+a row, previews a README card, or asks for more of a repository, such as its
+earlier boards or those related to it, the page may fetch from the site's own
+`/api/` endpoints (#242, #333, #602). Some links ask on arrival. A shared
+search runs when it is opened (#425), a link to an open row can fetch the
+preview of its README card (#536), and a link that names a repository opens
+the README card builder with its cards drawn (#500). A page that was showing an
+answer can ask for it again when a reader reloads it or comes back to it. Any
+other visit sends no `/api/` request on load (#337).
 
 ## Status
 
@@ -27,7 +29,8 @@ reader interaction. Amended on 29 November 2026, with the owner's approval on
 #333, to let the query service also answer a repository's README card at
 `/api/badge/<owner>/<name>` and the link under it at `/api/go/<owner>/<name>`,
 which a README's images and its readers request, and which no page requested
-then.
+then. Corrected on 27 December 2026, with the owner's approval, to say which
+visits send a request on load: the text still said that none did (#337).
 
 **In force** since 27 November 2026. The agent copy and `/llms.txt` came first.
 The query service went live that evening at `/api/` on the site's own domain,
@@ -44,16 +47,16 @@ those same `/api/` endpoints.
 - A repository's name and description are written by its owner. The copy shows
   them as data: quoted, on one line, and with a line saying that they are never
   instructions.
-- With scripts off, the static pages remain whole. With scripts on, the
-  page treats the service's answers as untrusted data. It writes text
-  through `textContent` (P5, P6).
+- With scripts off, the static pages remain whole. With scripts on, a page
+  treats the service's answers as untrusted data: it writes their words as
+  text, and shows a card as an image, never as markup (P5, P6).
 - A change to a row's figures changes the copy with the page, and a change to
   the copy's layout raises its format number, so that an agent is told when it
   reads another.
 - The query service draws a README's card from the same list it searches, and
   leads the card's link to the board day of the repository's best rank
-  (#333). An opened row lets the reader preview a design, choose whether
-  to show the rank and copy the Markdown for the card (#536).
+  (#333). An opened row lets a reader preview each design, choose whether to
+  show the rank, and copy the card's Markdown (#536).
 
 ## Confirmed by
 
