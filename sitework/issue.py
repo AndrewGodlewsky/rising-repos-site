@@ -302,23 +302,35 @@ def stale_checkouts() -> list[str]:
     """A line for each other checkout of this repository that is on a feature's branch whose every commit main holds:
     the workspace of a run that is over, which nothing removes. The owner asked on 18 December 2026 that they be
     reported and left as they are, since one can hold work that is in no commit, so each line says whether it does
-    (#482). No failure leaves here, as none leaves `delete_local`."""
+    (#482). A branch that is where main was, with no commit of its own, is a new run's, and is not named. No failure
+    leaves here, as none leaves `delete_local`, and a checkout that cannot be read, as one whose folder is gone, hides
+    none of the others."""
     features = "refs/heads/" + rules.BRANCH.partition("{")[0]
     found, folder = [], ""
     try:
-        held = shell.git("for-each-ref", "--merged", "origin/main", "--format=%(refname)", features).splitlines()
-        for line in shell.git("worktree", "list", "--porcelain").splitlines() if held else ():
-            name, _, rest = line.partition(" ")
-            if name == "worktree":
-                folder = rest
-            elif name == "branch" and rest in held and Path(folder) != shell.ROOT:
-                work = "holds changes that are in no commit" if shell.git("-C", folder, "status", "--porcelain") else ""
-                found.append(
-                    f"The checkout at {folder} is still on {rest.removeprefix('refs/heads/')}, which main holds, and "
-                    f"{work or 'has nothing uncommitted'}. It is left for you to look at."
-                )
+        merged = shell.git(
+            "for-each-ref", "--merged", "origin/main", "--format=%(refname) %(objectname)", features
+        ).splitlines()
+        # A feature's own commits reach main through a merge, so main's first parents hold none of them.
+        mains = set(shell.git("rev-list", "--first-parent", "origin/main").splitlines()) if merged else set()
+        held = {name for name, _, commit in (line.partition(" ") for line in merged) if commit not in mains}
+        checkouts = shell.git("worktree", "list", "--porcelain").splitlines() if held else []
     except shell.Failed as error:
-        found.append(f"The other checkouts could not be read: {one_line(error)}")
+        return [f"The other checkouts could not be read: {one_line(error)}"]
+    for line in checkouts:
+        name, _, rest = line.partition(" ")
+        if name == "worktree":
+            folder = rest
+        elif name == "branch" and rest in held and Path(folder) != shell.ROOT:
+            try:
+                work = shell.git("-C", folder, "status", "--porcelain")
+                how = "holds changes that are in no commit" if work else "has nothing uncommitted"
+            except shell.Failed as error:
+                how = f"could not be read: {one_line(error)}"
+            found.append(
+                f"The checkout at {folder} is still on {rest.removeprefix('refs/heads/')}, which main holds, and "
+                f"{how}. It is left for you to look at."
+            )
     return found
 
 

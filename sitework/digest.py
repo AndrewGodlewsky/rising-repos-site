@@ -90,8 +90,26 @@ AFTER_CHECK = re.compile(
 )
 """What a command holds after the first check it names, of all that `check_names` knows. It knew the runs of tests
 alone, so a `confirm` whose exit the command wrote to a file read as passed, whatever it found (#413)."""
-ENDED_AS = re.compile(r"^(OK|FAILED)(?: \([^)\n]*\))?\s*$", re.MULTILINE)
-"""The last line unittest prints of a run of tests, which says how the run ended."""
+ENDS = {
+    "unittest": (r"^OK(?: \([^)\n]*\))?\s*\Z", r"^FAILED \([^)\n]*\)\s*$"),
+    "sitework check": (
+        r"^(?:[A-Za-z' ,]+: passed in [\d.]+ s|the pull request: passed: [^\n]*\n\d+)\s*\Z",
+        STEP.pattern,
+    ),
+    "sitework confirm": (r'^  "failed": \[\]\s*$', r'^  "failed": \[\s*$'),
+    "sitework ship": (r"^[0-9a-f]{40}\s*\Z", r"^Nothing was merged\.$"),
+    "sitework criteria": (None, r"(?:^|: )not proven: "),
+    "sitework new-tests": (
+        None,
+        r"^(?:passes before, so it|in no row of the plan)|proves nothing: |^fails before, though",
+    ),
+    "ruff check": (r"^All checks passed!\s*$", r"^Found \d+ errors?"),
+    "ruff format": (r"^\d+ files? already formatted\s*\Z", r"would be reformatted"),
+}
+"""What the output of each check holds when it passed, and when it failed, by how `check_names` begins its name. A
+check that a pipe follows ends as the pipe does, so its end is read from what came through. `criteria` and
+`new-tests` say of each criterion and test how it is, and a pipe may have cut off the one that failed, so nothing
+they print shows that they passed, and neither does anything of `guard` (#413)."""
 GOES_ON = re.compile(r"[;\n]\s*\S|\|\||(?<![&|<>])&(?![&>])")
 """How a command goes on past its check so that it ends as a later part does and not as the check did: a `;`, a
 line's end, an `||`, or an `&` that leaves it running. An `&&` is none of these, since it stops at a check that
@@ -135,8 +153,8 @@ class Call:
     ended: datetime | None = None
     left: bool = False
     """Whether the command was left to run in the background, so that the record holds nothing of what it printed."""
-    unsaid: bool = False
-    """Whether a run of tests was piped in the foreground, and what came through the pipe does not say how it ended."""
+    said_passed: bool = False
+    """Whether what the command printed says that each check it runs passed."""
     background: str = ""
     """What the record calls a command that was left to run in the background. Its result line comes at once and
     says only that it started, so its end is the notice that names it."""
@@ -156,12 +174,12 @@ class Call:
         """Whether the record holds that the command ended and not how its check did. A maker's
         `sitework check > file; echo "exit $?" >> file` ends well whatever the check found, and so does a check in
         the background that is piped into `tail`. A pipe in the foreground is passed over, since the record holds
-        what it printed, where the step a check stopped at is read (#56, #413), and how a run of tests ended, unless
-        the pipe let through neither of the two words that say so."""
+        what it printed, where the step a check stopped at is read (#56, #413), and how any check ended, unless
+        the pipe let through nothing that says so (`ENDS`)."""
         after = AFTER_CHECK.search(CONTINUED.sub(r"\1\2 ", self.command))
         if self.failed is not False or not after:
             return False
-        return bool(GOES_ON.search(after[1])) or (self.left and "|" in after[1]) or self.unsaid
+        return bool(GOES_ON.search(after[1])) or ("|" in after[1] and not self.said_passed)
 
 
 @dataclass
@@ -350,11 +368,10 @@ def read_run(records: list[Path]) -> Run:
                         # A command that ends in a pipe exits as the pipe's last command does. A check
                         # run as `... sitework check | tail -30` exits 0 when it failed, so a check that
                         # printed the step it stopped at failed, whatever its call exited with (#56). So did a
-                        # run of tests whose last line says so, as `unittest discover ... | tail -30` shows it.
-                        tests = any(name.startswith("unittest") for name in check_names(call.command))
-                        said = set(ENDED_AS.findall(printed(block))) if tests else set()
-                        call.unsaid = tests and not call.left and not said and "|" in call.command
-                        call.failed = bool(block.get("is_error")) or bool(stopped) or "FAILED" in said
+                        # any check whose output says so, as `unittest discover ... | tail -30` shows it.
+                        ends = [ends_as(name, printed(block)) for name in check_names(call.command)]
+                        call.said_passed = bool(ends) and not call.left and all(end is False for end in ends)
+                        call.failed = bool(block.get("is_error")) or bool(stopped) or True in ends
             elif notice := ended_notice(line):
                 named, status = ENDED.search(notice), STATUS.search(notice)
                 for call in calls.values():
@@ -437,6 +454,14 @@ def check_names(command: str) -> list[str]:
         names.append(" ".join(name))
     names += [f"ruff {name}" for name in RUFF.findall(command)]
     return list(dict.fromkeys(names))
+
+
+def ends_as(name: str, output: str) -> bool | None:
+    """Whether the check of this name failed, by what it printed, or None when the output does not say."""
+    passed, failed = next((words for start, words in ENDS.items() if name.startswith(start)), (None, None))
+    if failed and re.search(failed, output, re.MULTILINE):
+        return True
+    return False if passed and re.search(passed, output, re.MULTILINE) else None
 
 
 def failed_checks(calls: list[Call]) -> list[str]:

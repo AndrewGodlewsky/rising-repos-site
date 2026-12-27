@@ -72,14 +72,15 @@ def added_lines(base: str, head: str | None, path: str) -> set[int]:
 
 def rewritten(base: str, head: str | None, path: str) -> set[int]:
     """The number of each line of the file that took the place of a line which was over the wrap already and no
-    shorter. The two stand in one part of the diff and share at least half of their words, so that a new line is not
-    let through because some other long line was taken out beside it, and each old line answers for one new one."""
+    shorter. A line no wrap held, as a table's row, was at no fault, and excuses nothing. The two stand in one part
+    of the diff and share at least half of their words, so that a new line is not let through because some other
+    long line was taken out beside it, and each old line answers for one new one."""
     printed = shell.git("diff", "--unified=0", "--no-renames", base, *([head] if head else []), "--", path)
     found, old, number = set(), [], 0
     for line in printed.splitlines():
         if begun := HUNK.match(line):
             old, number = [], int(begun[1])
-        elif line.startswith("-") and len(line) - 1 > WIDTH:
+        elif line.startswith("-") and len(line[1:].rstrip("\r")) > WIDTH and wraps(line[1:].rstrip("\r")):
             old.append(line[1:].rstrip("\r"))
         elif line.startswith("+") and number:
             new = line[1:].rstrip("\r")

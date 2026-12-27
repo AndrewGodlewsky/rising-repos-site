@@ -732,6 +732,32 @@ class TheChecks(RecordTest):
                 text = self.digest(stage("build"), said("a", shell_call("1", command)), result("1", printed=printed))
                 self.assertEqual(self.rows(text, "The whole suite")[0][2], outcome)
 
+    def test_a_piped_check_passes_after_it_failed_only_where_what_came_through_says_so(self):
+        # A pipe exits as its last command does, so each of these read "passed on try 2" whatever it found (#413).
+        cases = (
+            ("confirm 7", '  },\n  "failed": []\n}', True),
+            ("confirm 7", '  "failed": [\n    "live"\n  ]\n}', False),
+            ("confirm 7", "The deploy has not finished.", False),
+            ("ship 7", "a" * 40, True),
+            ("ship 7", "Nothing was merged.", False),
+            ("criteria --issue 7", "3: proven by a test", False),
+            ("new-tests", "fails before: a test", False),
+            ("check --issue 7", "the criteria: passed in 4.0 s", True),
+            ("check --issue 7", "the end of what a step printed", False),
+        )
+        for check, printed, passed in cases:
+            command = f"uv run --locked python -m sitework {check}"
+            with self.subTest(check=check, printed=printed):
+                text = self.digest(
+                    stage("build"),
+                    said("a", shell_call("1", command)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", f"{command} 2>&1 | tail -5")),
+                    result("2", printed=printed),
+                )
+                (line,) = self.section(text, "Checks that failed").strip().splitlines()
+                self.assertEqual("passed on try 2" in line, passed, line)
+
     def test_a_step_is_read_only_from_what_the_check_itself_printed(self):
         printed = "a line of the test: failed after 3 s"
         text = self.digest(

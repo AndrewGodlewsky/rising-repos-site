@@ -75,6 +75,7 @@ class Shell:
             "git merge-base",
             "git for-each-ref",
             "git worktree list",
+            "git rev-list",
         )
         return [line for line in self.ran if not line.startswith(reads)]
 
@@ -491,19 +492,31 @@ class TheKeeperRuling(IssueTest):
 class TheOtherCheckouts(IssueTest):
     def test_a_close_names_each_checkout_left_on_a_branch_main_holds_and_leaves_it_as_it_is(self):
         # The workspaces of the runs on #383, #443, #445, and #462 stood on their branches for days (#482).
-        self.answers["git for-each-ref"] = "refs/heads/agent/9-over\nrefs/heads/agent/8-over"
+        merged = {"9-over": "a" * 40, "8-over": "b" * 40, "6-gone": "c" * 40, "5-new": "d" * 40}
+        self.answers["git for-each-ref"] = "\n".join(
+            f"refs/heads/agent/{name} {commit}" for name, commit in merged.items()
+        )
+        # A run that has only begun is on a branch that is where main was, and is not over.
+        self.answers["git rev-list --first-parent origin/main"] = "d" * 40
         self.answers["git worktree list --porcelain"] = "\n".join(
             f"worktree /work/{name}\nHEAD {40:040x}\nbranch refs/heads/agent/{name}\n"
-            for name in ("9-over", "8-over", "7-at-work")
+            for name in ("6-gone", "9-over", "8-over", "7-at-work", "5-new")
         )
         self.answers["git -C /work/9-over status --porcelain"] = " M README.md"
         self.answers["git -C /work/8-over status --porcelain"] = ""
+        self.answers["git -C /work/6-gone status --porcelain"] = shell.Failed("cannot change to '/work/6-gone'")
         code, printed = self.run_command("close", "27")
         self.assertEqual(code, 0)
         told = [line for line in printed.splitlines() if line.startswith("The checkout at")]
-        self.assertEqual(["9-over" in told[0], "8-over" in told[1], len(told)], [True, True, 2])
-        self.assertIn("changes that are in no commit", told[0])
-        self.assertIn("nothing uncommitted", told[1])
+        self.assertEqual(len(told), 3)
+        for line, name, how in zip(
+            told,
+            ("6-gone", "9-over", "8-over"),
+            ("could not be read", "in no commit", "nothing uncommitted"),
+            strict=True,
+        ):
+            self.assertIn(name, line)
+            self.assertIn(how, line)
         self.assertEqual([line for line in self.shell.ran if "remove" in line and "worktree" in line], [])
 
 

@@ -85,6 +85,13 @@ class TheProse(RepositoryTest):
             with self.subTest(after=after):
                 self.assertEqual(self.prose(f"Before.\n\n{words}\n", f"Before.\n\n{after}\n")[0], named)
 
+    def test_a_long_line_taken_out_excuses_one_new_line_and_none_when_no_wrap_held_it(self):
+        long, row = " ".join(["words"] * 15), "| " + " ".join(["words"] * 15) + " |"
+        for before, after, named in ((long, f"{long[:-6]}\n{long[:-6]}", 1), (row, long, 1)):
+            with self.subTest(before=before):
+                lines = self.prose(f"Before.\n\n{before}\n", f"Before.\n\n{after}\n")[1]
+                self.assertEqual(len([line for line in lines if "characters" in line]), named)
+
     def test_12px_in_an_added_line_of_prose_is_named_and_12px_in_inline_code_and_12_px_are_not(self):
         after = "Before.\n\nA gap of 12px here.\n\nCSS writes `gap: 12px` and the note 12 px.\n"
         named = [f"{DOC}:3: writes 12px, where the design note writes 12 px"]
