@@ -1,5 +1,5 @@
 {# An address that names a repository opens with its cards drawn, and with Hide rank chosen when it says so. Else
-   only Preview cards and a later change of rank request pictures, and a visit naming none requests nothing
+   only Preview cards and a later change of rank or of theme request pictures, and a visit naming none requests nothing
    (#333, #500). Treat the replies as images, never as markup on this page (P5, P6). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("builder");
@@ -38,36 +38,52 @@ document.addEventListener("DOMContentLoaded", function () {
     ++revision;
     repo = "";
     choices.hidden = true;
+    status.style.minHeight = "";
     status.textContent = initial;
   }
 
-  async function preview(arriving) {
-    reset();
+  {# `kept` is a change of theme, whose choice is among the cards: they stay, with the focus on it, until the new
+     ones are ready, and the colour behind them changes with them. When the new ones cannot be had they stay for good,
+     and the choice goes back to the theme they are drawn for (#502). #}
+  async function preview(arriving, kept) {
+    ++revision;
     repo = nameOf(input.value);
     if (!repo) {
+      reset();
       status.textContent = "Enter owner/repository or the repository's full https://github.com/ address.";
       input.focus();
       return;
     }
     var current = revision;
+    {# The line above the cards says less while a theme loads, and on a phone takes fewer lines. It keeps the height it
+       has, so that the choice just pressed does not move (P11, #502). #}
+    status.style.minHeight = kept ? status.getBoundingClientRect().height + "px" : "";
     status.textContent = "Loading cards for " + repo + "\u2026";
     {# An arrival keeps the cards' room from the first frame, so that nothing below moves when they come (P11).
        Until the service has answered, nothing in it can be chosen or copied, so that no Markdown is offered for a
        repository no board lists (#500). #}
-    choices.hidden = !arriving;
-    choices.inert = true;
+    choices.hidden = !arriving && !kept;
+    choices.inert = !kept;
+    var theme = form.elements.theme.value;
     try {
       var pictures = await Promise.all(designs.map(function (design) {
-        return cardPicture(links(design.value).path);
+        return cardPicture(links(design.value)[theme === "dark" ? "dark" : "path"]);
       }));
       {# An earlier response must never label a later repository's Markdown (#333). #}
       if (current !== revision) return;
+      choices.dataset.theme = theme;
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
       choices.hidden = choices.inert = false;
+      status.style.minHeight = "";
       status.textContent = "Cards for " + repo + ". " + pictures[0].title;
     } catch (error) {
       if (current !== revision) return;
+      if (kept) {
+        form.elements.theme.value = choices.dataset.theme;
+        status.textContent = "The " + theme + " cards could not be loaded. Try again.";
+        return;
+      }
       choices.hidden = true;
       status.textContent = error.message === "404"
         ? "No board lists that repository. Check its current GitHub name."
@@ -87,9 +103,15 @@ document.addEventListener("DOMContentLoaded", function () {
   if (query.get("repo")) preview(true);
   form.addEventListener("change", function (event) {
     if (event.target.name === "rank" && repo) preview();
+    if (event.target.name === "theme") preview(false, true);
     if (event.target.name === "design") selectDesign();
   });
-  form.querySelectorAll("[data-copy]").forEach(function (button) {
+  form.querySelectorAll("[data-copy]").forEach(function (button, i) {
+    {# A wide screen gives the words on the pressed button's own line (#718). #}
+    function say(words) {
+      copied.style.setProperty("--line", i + 1);
+      copied.textContent = words;
+    }
     button.addEventListener("click", async function () {
       var kind = button.dataset.copy;
       var value = links()[kind];
@@ -98,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
       try {
         await navigator.clipboard.writeText(value);
         if (current !== revision || value !== links()[kind]) return;
-        copied.textContent = { markdown: "Markdown copied.", image: "Image URL copied.", chooser: "Chooser link copied." }[kind];
+        say({ markdown: "Markdown copied.", image: "Image URL copied.", chooser: "Chooser link copied." }[kind]);
       } catch (error) {
         if (current !== revision || value !== links()[kind]) return;
         var field = kind === "markdown" ? snippet : manual;
@@ -106,7 +128,7 @@ document.addEventListener("DOMContentLoaded", function () {
         field.hidden = false;
         field.focus();
         field.select();
-        copied.textContent = "Copy the selected text using your browser's Copy command.";
+        say("Copy the selected text using your browser's Copy command.");
       }
     });
   });

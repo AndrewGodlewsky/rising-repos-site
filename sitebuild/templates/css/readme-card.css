@@ -23,13 +23,27 @@
 .builder .progress, .actions p { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
 .builder .progress:not(:empty) { margin-top: 10px; }
 #choices { margin-top: 24px; }
+.preview-on + fieldset { margin-top: 20px; }
 .designs { gap: 16px; }
 .designs label { flex: 1 1 302px; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }
-.designs .drawing { justify-content: center; margin: 14px 0 6px; min-height: 96px; }
+{# The previews lie on GitHub's own page colours, which are none of this page's and so no token (#502). The card's
+   border and the selected edge, 1px each, stay in view round them. #}
+.designs .drawing { justify-content: center; margin: 14px -13px -13px; padding: 16px 13px; min-height: 128px; border-radius: 0 0 10px 10px; background: #fff; }
+#choices[data-theme=dark] .drawing { background: #0d1117; }
 .drawing img { display: block; max-width: 100%; height: auto; }
 .builder fieldset label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .embed { margin-top: 24px; }
 .actions { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 10px 16px; margin-top: 16px; }
+{# The words a copy is answered with keep their room before they come, by the longest of them unseen, so that they move
+   nothing (#718). They stand on the pressed button's own line where all three columns fit, and else under the buttons. #}
+#copy-status { grid-column: 1 / -1; }
+#copy-status:empty::before { content: "Chooser link copied."; visibility: hidden; }
+@media (min-width: 768px) {
+  .actions { grid-template-columns: max-content auto minmax(10em, 1fr); }
+  .actions button { grid-column: 1; }
+  .actions p { grid-column: 2; }
+  #copy-status { grid-area: var(--line, 1) / 3; }
+}
 .builder textarea, .manual { display: block; width: 100%; margin-top: 8px; font: 400 13px/1.6 var(--mono); overflow-wrap: anywhere; resize: vertical; }
 .about-card { border-top: 1px solid var(--line); padding: 24px 0 36px; }
 .about-card h2 { font-size: 20px; font-weight: 500; }

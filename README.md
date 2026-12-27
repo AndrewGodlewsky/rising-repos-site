@@ -271,19 +271,20 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
   `--noindex`, on `site-data/`, with #721, the root
-  is 239,649 bytes, the heaviest board day 244,163 bytes, the heaviest
+  is 239,972 bytes, the heaviest board day 244,486 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 129,064,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 79,173, the README card builder 77,851, the heaviest month's
+  For agents 79,173, the README card builder 79,886, the heaviest month's
   page, November 2026's, 114,376
-  (#320), and the not-found page 69,496. The root's script is 62,419 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
+  (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,383,160
+  since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,401 bytes, 53,599
+  350. The heaviest page is the continuation page, at 496,389 bytes, 53,611
   under the limit. `sitework weigh` builds that board and weighs its pages as
   the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
@@ -322,9 +323,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #721, it came to 67,551 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,449 under the budget, and the real root
-  came to 69,922 bytes.
+  2026, with #721, it came to 67,673 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,327 under the budget, and the real root
+  came to 70,038 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -444,11 +445,27 @@ For example, this Markdown shows Switchback without the rank. Its link still
 opens the repository's row on the board day it first reached its best rank.
 
 ```markdown
-[![Ranked on Rising Repos](https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide)](https://risingrepos.com/api/go/magnitudedev/magnitude)
+<a href="https://risingrepos.com/api/go/magnitudedev/magnitude"><picture><source media="(prefers-color-scheme: dark)" srcset="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide&theme=dark"><img alt="Ranked on Rising Repos" src="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide"></picture></a>
 ```
 
-The image takes `style=summit`, `style=switchback` or `style=plain` and
-`rank=show` or `rank=hide`. Existing addresses give Summit with the rank.
+It is the `<picture>` form
+[GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github)
+for an image that follows its reader's theme (#502). On GitHub a reader in the
+dark theme sees the dark card, and every other reader the light one, which is
+the `<img>`. A site that shows the README elsewhere has no say in it: the
+browser goes by the reader's own setting, also on a white page. The snippet
+stays on one line, so that it also works in a line of words or in a table. On
+26 December 2026 a README on GitHub kept the link round both cards and asked
+for the dark address in the dark theme alone. GitHub's `/markdown` API draws
+the same text with the image outside the picture in its default mode, and as
+a README does with `mode=gfm`, so look at a README to check a change to the
+form.
+
+The image takes `style=summit`, `style=switchback` or `style=plain`,
+`rank=show` or `rank=hide`, and `theme=dark` for the dark card
+(AndrewGodlewsky/rising-repos-api#39). Existing addresses give Summit with
+the rank, and an address with no theme gives the light card, so a snippet
+already in a README keeps working.
 The owner pastes the Markdown once. A new best changes both the picture
 and where the link leads, and a tie keeps the first board day.
 
@@ -461,14 +478,28 @@ Hide rank chosen. A name no board lists is said to be so at once, and a
 value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
-rank visibility asks the service again, and typing a name takes the cards
-away until the next press. The page shows the replies as images at data
+rank visibility or theme asks the service again, and typing a name takes the
+cards away until the next press. After Back, a page that the browser kept
+whole stands as the reader left it. One that it loads afresh opens with the
+rank its address has and on Light theme, as its cards are drawn, and with the
+design last chosen (#736). The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
+The words that say what was copied have their room before they come, so that
+they move nothing. From 768 px up they stand on the pressed button's own
+line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
+
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
+which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
+or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+stay until the new ones are ready, and the line above them keeps its height,
+so that nothing moves. When the new ones cannot be had, the old ones stay, and
+the choice goes back to the theme they are drawn for. The Markdown is the same
+for both themes, and the image address is the light card's (#502).
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
@@ -570,7 +601,17 @@ each says something different about the rows:
 - **Repositories that could not be ranked.** When a day the ranking needs is
   partial or missing, the file says how many repositories it kept from the
   ranking, and the note starts with that count: "2,183 repositories could not
-  be ranked." A missing day's starts "No repository could be ranked."
+  be ranked." When several partial days each kept some, one note gives each
+  day with its count, starting "Some repositories could not be ranked.", so
+  that the same words do not push the rows down once for each day (#719). It
+  adds up no total, since a repository missed on two days is in both counts,
+  and it says nothing of the others those snapshots missed, since formula 3
+  ranks a repository that lacks one of the three days before the board day.
+  For the same reason a note for a single day says that the ranking needs
+  "their stars" on it, and not each repository's (#735). A missing day keeps a
+  note of its own. On a board that lists no row it starts "No repository could
+  be ranked." On a board with rows it starts with the count, as a partial
+  day's does.
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),
@@ -939,11 +980,13 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. A failed preview offers a retry and keeps the full chooser
-  available. Its link to the full chooser keeps Show rank's setting (#500).
-  Both places use the latest name for the GitHub ID. A phone places the preview
-  just after the summary. The pictures load only for opened rows, one design
-  at a time, using the same image policy as the chooser.
+  refuses it. "Markdown copied." comes on a line under the button that is kept
+  for it, so that it moves nothing (#718). A failed preview offers a retry and
+  keeps the full chooser available. Its link to the full chooser keeps Show
+  rank's setting (#500). Both places use the latest name for the GitHub ID. A
+  phone places the preview just after the summary. The pictures load only for
+  opened rows, one design at a time, using the same image policy as the
+  chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
@@ -961,12 +1004,14 @@ and under the rest on a phone:
   which had no stars that day, it gives the repository's stars instead, as
   "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
-  supplies it, the licence, whether an organisation or one person owns the
-  repository and how many people committed to its default branch where the
-  board supplies them, with "Not counted" for a count GitHub did not give
-  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
-  any earlier name. The count is short, as "14 people", so that it fits its half
-  of a line, and a note under the topic's facts says what it covers
+  supplies it, the licence, the stage a model read in its README where the
+  summary gives one, marked "(read by AI)" since it can be wrong, whether an
+  organisation or one person owns the repository and how many people
+  committed to its default branch where the board supplies them, with "Not
+  counted" for a count GitHub did not give
+  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
+  and any earlier name. The count is short, as "14 people", so that it fits
+  its half of a line, and a note under the topic's facts says what it covers
   (AndrewGodlewsky/RisingRepos#432).
 
 The topics share the 15 px headings and small icons of the left column.
@@ -2105,8 +2150,11 @@ against the schema shipped with it before it writes a page:
   `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
   `audience`. `contract/summaries.schema.json` describes each, and holds all
   but the product names of `integrates_with` and `built_on` to a closed list
-  of words. They are generated from the owner's README and not trusted. Only
-  the discovery catalogue reads them, as it does `kind`.
+  of words. They are generated from the owner's README and not trusted. The
+  discovery catalogue gives them all. An opened row gives `maturity` too, as
+  the stage in its README, in the words of `STAGES` in
+  `sitebuild/formatting.py`. It is in `history.json`, so no page carries it. A
+  value that has no words there yet is left out, and the build goes on.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
