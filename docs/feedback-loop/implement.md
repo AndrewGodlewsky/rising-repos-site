@@ -53,13 +53,14 @@ of a long file. A command says what it takes and what it prints with
    what may not be committed on this branch. When that is a change to a
    page, write the change to a file outside the repository's folder with
    `git diff --cached --binary --output=<file>`, take it out with
-   `git reset --hard`, and report the file: the run gives you the page
-   branch's worktree, where `git apply --index <file>` puts it back, and you
-   go on from here. On exit 0, commit. The subject is one plain sentence in
-   the imperative, with no type prefix. The body says why, and its last line
-   cites the group, lead first: `Refs #<lead>, #<member>, ...`.
-   `sitework loop land` reads the first number of that line as the group's
-   lead, and merges only when that lead's review passed.
+   `git -C <folder> reset --hard`, where the folder is the worktree you were
+   given, and report the file: the run gives you the page branch's worktree,
+   where `git apply --index <file>` puts it back, and you go on from here.
+   On exit 0, commit. The subject is one plain sentence in the imperative,
+   with no type prefix. The body says why, and its last line cites the
+   group, lead first: `Refs #<lead>, #<member>, ...`. `sitework loop land`
+   reads the first number of that line as the group's lead, and merges only
+   when that lead's review passed.
 4. `sitework check --loop <lead>`. It reads the change from what is
    committed, and names each step as it runs it: the lint, the format, white
    space, the prose, the guarded paths as the loop's landing reads them, the
@@ -93,6 +94,13 @@ that pattern on the lead (#299). Make the change shorter first: replace a
 rule, or delete one the change makes untrue. When `sitework loop place` is
 what refused it, the run's other branch cut the same line: find room in
 another. Only a change that cannot be made shorter is reported, as above.
+
+When `sitework loop place` says instead that two change the same lines, look
+at which two it names. For the run's two branches, word your change so that
+it leaves the other's lines alone, and report it when it cannot. For a
+branch and `main`, no wording of yours ends it: take your change out to a
+file, as step 3 of "Do" says, and report both. The run merges `origin/main`
+into that branch, and you put your change back and go on.
 
 The keeper's own brief and scripts are not refused. The check lets them
 through, and names them on a line that begins `the keeper's own files,

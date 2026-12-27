@@ -305,7 +305,7 @@ class TheStart(unittest.TestCase):
         hold.assert_not_called()
 
     def test_end_files_one_loop_feedback_issue_only_when_given_a_file(self):
-        given = {"gh issue create": "https://github.com/the-owner/the-site/issues/280"}
+        given = {"gh issue create": "https://github.com/the-owner/the-site/issues/280", LOOPS_OWN: []}
         code, _, stand_in, hold = run(["end"], given)
         self.assertEqual((code, stand_in.ran), (0, []))
         hold.ended.assert_called_once()
@@ -316,6 +316,25 @@ class TheStart(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(stand_in.given("gh issue create", "--label"), [rules.LOOP_FEEDBACK])
         self.assertIn("issues/280", printed)
+
+    def test_an_end_run_again_after_orca_failed_files_no_second_issue(self):
+        title = "What the feedback loop's run loop/2026-11-28 would change about itself"
+        filed = {"title": title, "url": "https://github.com/the-owner/the-site/issues/280"}
+        given = {
+            LOOPS_OWN: [filed],
+            "orca automations list --json": AUTOMATIONS,
+            "orca automations run": {"ok": True},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            words, file = Path(folder) / "loop.md", Path(folder) / "verdicts.json"
+            words.write_text("The grades of effort read too high.\n", encoding="utf-8")
+            file.write_text(json.dumps(deferring()), encoding="utf-8")
+            code, printed, stand_in, _ = run(
+                ["end", "--run", "loop/2026-11-28", "--feedback", str(words), "--verdicts", str(file)], given
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("issues/280", printed)
+        self.assertIn("orca automations run the-loop --json", stand_in.ran)
 
     def test_a_run_that_deferred_an_issue_starts_the_loop_s_automation_again_when_it_ends(self):
         # The next run takes what this one deferred at once, and not a week later (the owner, 28 November 2026).
@@ -693,12 +712,20 @@ class TheRecord(unittest.TestCase):
 
     def test_a_question_is_not_asked_again_while_the_issue_waits_for_the_owner(self):
         # A later run gives an unanswered question the same verdict, and posts nothing new on it (the review of the
-        # first pull request, 28 November 2026). The label is on the issue and not in the gathered file, as when the
-        # record that put it on is run again from the same file (#303).
-        given = recording()
+        # first pull request, 28 November 2026). The label and the question, here in other words, are on the issue
+        # and not in the gathered file, as when a record is run again from the file it began from (#303).
+        asked = comment(loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes."))
+        given = recording(said={233: [asked]})
         given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
         _, _, stand_in = record(given)
         self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+
+    def test_a_record_cut_off_after_it_put_needs_owner_on_asks_its_question_when_it_is_run_again(self):
+        # The label goes on before the question is posted, so it alone does not say that the owner was asked.
+        given = recording()
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        _, _, stand_in = record(given)
+        self.assertEqual(len([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")]), 1)
 
     def test_verdicts_recorded_again_under_another_run_s_name_ask_no_question_twice(self):
         # The run of 28 November 2026 was given a new name after its first record, and asked #64's question twice
@@ -989,14 +1016,16 @@ class TheLanding(unittest.TestCase):
             with self.subTest(state=state):
                 given = landing() | refused | {"gh pr view 270 --json state": {"state": state}}
                 self.assertEqual(land(given)[0], code)
-        with self.assertRaises(shell.Failed):
-            land(landing() | refused | {"gh pr view 270 --json state": shell.Failed("gh pr view: exit 4", 4)})
+        for unread in (shell.Failed("gh pr view: exit 4", 4), OSError("gh is gone"), "no JSON"):
+            with self.subTest(unread=unread), self.assertRaises(shell.Failed):
+                land(landing() | refused | {"gh pr view 270 --json state": unread})
 
     def test_a_command_that_fails_after_the_merge_never_reads_as_nothing_merged(self):
-        given = landing() | {"gh pr view 270 --json mergeCommit": shell.Failed("gh pr view: exit 1")}
-        code, printed, _, _ = land(given)
-        self.assertEqual(code, 2)
-        self.assertIn("It is merged", printed)
+        for unread in (shell.Failed("gh pr view: exit 1"), OSError("gh is gone"), "no JSON"):
+            with self.subTest(unread=unread):
+                code, printed, _, _ = land(landing() | {"gh pr view 270 --json mergeCommit": unread})
+                self.assertEqual(code, 2)
+                self.assertIn("It is merged", printed)
 
     def test_land_merges_nothing_when_main_moved(self):
         code, printed, stand_in, _ = land(landing(main_now="2" * 40))
@@ -1184,6 +1213,9 @@ class ThePlace(RepositoryTest):
     def setUp(self):
         super().setUp()
         self.enterContext(mock.patch.object(shell, "ROOT", self.root))
+        github = self.enterContext(tempfile.TemporaryDirectory())
+        shell.git("init", "--quiet", "--bare", github)
+        shell.git("remote", "add", "origin", github)
         self.on_main({"sitebuild/page.html": "a page\n", "sitework/pickup.py": "a script\n"})
 
     def place(self, *arguments: str) -> tuple[int, str]:
@@ -1232,10 +1264,37 @@ class ThePlace(RepositoryTest):
         with mock.patch.object(loop, "allowed_on", return_value=[rules.LOOP_SHORTER]):
             self.assertEqual(self.both_branches(run, cut_the_same)[0], 0)
 
-    def test_two_branches_that_reword_one_line_of_a_document_are_told_so_before_either_lands(self):
-        self.on_main({DOCUMENT: "a rule\n"})
-        code, printed = self.both_branches("the run's rule\n", "the page's rule\n")
-        self.assertEqual((code, printed.split(":")[0]), (1, DOCUMENT))
+    def test_the_run_s_other_branch_is_read_from_github_when_it_is_only_there(self):
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+        shell.git("switch", "--quiet", "--create", RUN)
+        self.commit({DOCUMENT: "".join(["a rule of the run's\n", *lines[:10], *lines[11:]])})
+        shell.git("push", "--quiet", "origin", RUN)
+        shell.git("switch", "--quiet", "--create", f"{RUN}-page", "origin/main")
+        shell.git("branch", "--quiet", "-D", RUN)
+        self.commit({DOCUMENT: "".join([*lines[:10], *lines[11:], "a rule of the page's\n"])})
+        with mock.patch.object(loop, "allowed_on", return_value=[]):
+            self.assertEqual(self.place()[0], 1)
+
+    def test_two_that_reword_one_line_of_a_document_are_named_whether_branches_or_main(self):
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+
+        def reworded(at: int, words: str) -> str:
+            return "".join([*lines[:at], f"{words}\n", *lines[at + 1 :]])
+
+        code, printed = self.both_branches(reworded(3, "the run's"), reworded(3, "the page's"))
+        self.assertEqual((code, printed.strip()), (1, f"{DOCUMENT}: {RUN} and {RUN}-page change the same lines"))
+        # Main then rewords what the run's branch does, which the page branch has no part in.
+        both = self.both_branches(reworded(3, "the run's"), reworded(15, "the page's"))
+        self.assertEqual(both[0], 0)
+        shell.git("stash", "--quiet")
+        shell.git("switch", "--quiet", "--detach", "origin/main")
+        self.on_main({DOCUMENT: reworded(3, "main's")})
+        shell.git("switch", "--quiet", f"{RUN}-page")
+        shell.git("stash", "pop", "--quiet", "--index")
+        code, printed = self.place("--staged")
+        self.assertEqual((code, printed.strip()), (1, f"{DOCUMENT}: {RUN} and main change the same lines"))
 
 
 class AChangeOfDataAlone(RepositoryTest):

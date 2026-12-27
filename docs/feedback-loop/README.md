@@ -45,9 +45,11 @@ why each part is so. Read it only when a step here leaves a choice open.
   start it again, and stops (below, "When the run stops short"): no line of
   this document is that asking (#478). Otherwise wait a minute and run it
   again, and stop when the same command was cut short three times in a row.
-- Exit 5 from any `sitework` command says that a git or GitHub command
-  failed, and nothing of what the step asks (#476). Run the step again, and
-  stop at the third such end in a row. After `sitework loop land`, first ask
+- Exit 5 from any `sitework` command says that a git, GitHub, or Orca
+  command failed, and nothing of what the step asks (#476). Run the step
+  again, and stop at the third such end in a row. When its line says that
+  the rate limit is spent, wait first until the time it gives (#326). After
+  `sitework loop land`, first ask
   `gh pr view <pull> --json state,mergeCommit`: once the state is `MERGED`,
   go on with `sitework loop follow <merge>` and do not land it again.
 - Post every comment through `sitework loop record`, `sitework loop post`,
@@ -191,8 +193,11 @@ they share files.
    whose `sitework check --loop` passed. Push it. When it reports a change
    that belongs on the page branch instead, make that branch if there is
    none, as step 1 says, and have the same agent carry the change there and
-   go on. When it reports a new test that needs a row in the plan, add the
-   row, post the plan again, and have it check again.
+   go on. When it reports that one of the run's branches and `main` change
+   the same lines of a document, merge `origin/main` into that branch,
+   settle those lines, push it, and have the agent go on. When it reports a
+   new test that needs a row in the plan, add the row, post the plan again,
+   and have it check again.
 4. When that check named the keeper's own files as waiting for its grant,
    ask the keeper on the lead before the next group starts, as a feature run
    asks it (the owner, 28 November 2026, on #261). The request is one file:

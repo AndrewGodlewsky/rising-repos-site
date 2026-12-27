@@ -49,6 +49,12 @@ OF_A_RUN = re.compile(rf"({rules.LOOP_BRANCH.format(date='[0-9-]{10}')}(?:-[0-9]
 after it."""
 
 
+def loop_feedback() -> list[dict]:
+    """Every issue a run filed about the loop itself, open or not, with its title and its address."""
+    asked = ("--label", rules.LOOP_FEEDBACK, "--state", "all", "--limit", "1000", "--json", "title,url")
+    return shell.gh_json("issue", "list", *asked)
+
+
 def names_used(day: date, owner: str) -> set[str]:
     """The name of every run that left a trace of its own under this day: a branch on GitHub, a pull request, open
     or not, a comment of the loop's, or its `loop feedback` issue. A run deletes its branches when it ends, so the
@@ -65,8 +71,7 @@ def names_used(day: date, owner: str) -> set[str]:
     for comment in shell.gh_json("api", asked, "--paginate"):
         if comment["user"]["login"] == owner and rules.loop_kind_of(comment["body"]):
             found.append(issue.value(comment["body"], "Run") or "")
-    told = ("issue", "list", "--label", rules.LOOP_FEEDBACK, "--state", "all", "--limit", "1000", "--json", "title")
-    found += [word for one in shell.gh_json(*told) for word in one["title"].split()]
+    found += [word for one in loop_feedback() for word in one["title"].split()]
     return {run[1] for name in found if (run := OF_A_RUN.fullmatch(name))}
 
 
@@ -379,6 +384,7 @@ def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
     owner = issue.owner()
     seen = {one["number"]: one.get("seen_again", 0) for one in gathered["open"]}
     marked = {one["number"]: one.get("labels", []) for one in gathered["open"]}
+    held = {one["number"]: len(issue.of_loop_kind(one.get("comments", []), "question")) for one in gathered["open"]}
     done = []
     group = {}
     for verdict in verdicts["issues"]:
@@ -412,10 +418,13 @@ def record(verdicts: dict, gathered: dict, run: str) -> list[str]:
                 done.append(comment_on(number, "grouped", run, text))
         # The question is asked once, and asked again only by being left open: a run posts no new one while the
         # issue waits for the owner (the review of the first pull request, 28 November 2026). The label is read as
-        # it is now, since the gathered file is from before a record that put it on, and the questions on the issue
-        # are read under every run's name, so that no saved verdicts ask twice (#303).
+        # it is now, and the questions on the issue are read under every run's name, so that no saved verdicts ask
+        # twice (#303). The label alone does not say that the owner was asked: it goes on before the question, so a
+        # record cut off between the two left it on with nothing asked. It counts when the gathered file had it, or
+        # when a question was put since.
         if given == "ask the owner" and not has(said, "question", run):
-            if rules.NEEDS_OWNER in issue.labels(issue.read(number)):
+            put = len(issue.of_loop_kind(said, "question")) > held.get(number, 0)
+            if (waiting or put) and rules.NEEDS_OWNER in issue.labels(issue.read(number)):
                 done.append(f"#{number}: waits for the owner already, so nothing new was asked")
             elif asked_before(said, verdict["question"]):
                 done.append(f"#{number}: this question was asked before, so it was not asked again")
@@ -567,13 +576,31 @@ def joined(one: str, other: str) -> tuple[str, list[str]]:
     return commit, [path for path in printed[1:] if fnmatchcase(path, rules.LOOP_SHORTER)]
 
 
-def documents_once_both_land(first: str, second: str) -> tuple[int, list[str]]:
-    """How many lines the second of a run's branches adds to the workflow's documents once the first has landed,
-    and each document the two cannot be joined in. A line both branches take out is taken out once. Each branch
-    alone would count it, and the second would be refused after the first had landed (#476)."""
-    landed, clashes = joined("origin/main", first)
-    whole, more = joined(landed, second)
-    return guard.grown(landed, whole), sorted({*clashes, *more})
+def documents_once_both_land(run: str, first: str, second: str) -> tuple[int, list[str]]:
+    """How many lines the run's page branch, at `second`, adds to the workflow's documents once the run's own, at
+    `first`, has landed, and a line for each two that cannot be joined in one. A line both branches take out is
+    taken out once. Each branch alone would count it, and the second would be refused after the first had landed
+    (#476). Main can be what a branch clashes with, and is then named, since the other branch cannot mend that."""
+    landed, own = joined("origin/main", first)
+    _, page = joined("origin/main", second)
+    whole, both = joined(landed, second)
+    told = [(own, run, "main"), (page, run + PAGE, "main")]
+    if not own and not page:
+        told.append((both, run, run + PAGE))
+    clashes = [f"{', '.join(paths)}: {one} and {other} change the same lines" for paths, one, other in told if paths]
+    return guard.grown(landed, whole), clashes
+
+
+def tip(branch: str) -> str:
+    """The commit a branch of the run's ends at: the one in this repository, or GitHub's when it is only there, as
+    after its worktree and its branch here were removed. Nothing when neither has it."""
+    here = shell.git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}", check=False)
+    if here:
+        return here
+    there = shell.git("ls-remote", "origin", f"refs/heads/{branch}").split("\t")[0]
+    if there:
+        shell.git("fetch", "--quiet", "origin", f"refs/heads/{branch}")
+    return there
 
 
 def place(lead: int, staged: bool) -> int:
@@ -601,15 +628,11 @@ def place(lead: int, staged: bool) -> int:
     if branch == named[1] and pages:
         faults.append(f"{', '.join(pages)}: a change to a page goes on {named[1]}{PAGE}, and not on {branch}")
     pair = (named[1], named[1] + PAGE)
-    tips = [
-        end if name == branch else shell.git("rev-parse", "--verify", "--quiet", f"refs/heads/{name}", check=False)
-        for name in pair
-    ]
-    if branch in pair and all(tips):
-        more, clashes = documents_once_both_land(*tips)
-        if clashes:
-            faults.append(f"{', '.join(clashes)}: {pair[0]} and {pair[1]} change the same lines in different ways")
-        elif more > 0:
+    tips = [end if name == branch else tip(name) for name in pair] if branch in pair else []
+    if tips and all(tips):
+        more, clashes = documents_once_both_land(named[1], *tips)
+        faults += clashes
+        if not clashes and more > 0:
             # The landing reads the allowances of the branch that lands second, so they are read here as well.
             allowed = allowed_on(tips[1], lead if branch == pair[1] else None)
             if not any(fnmatchcase(rules.LOOP_SHORTER, pattern) for pattern in allowed):
@@ -739,9 +762,9 @@ def merges(pull: int, head: str, subject: str, words: str) -> bool:
         print(f"fails: {error}")
         try:
             state = shell.gh_json("pr", "view", str(pull), "--json", "state")["state"]
-        except shell.Failed:
+        except shell.Failed, OSError, ValueError:
             print(f"GitHub did not say whether #{pull} merged.")
-            raise
+            raise error from None
         print(f"GitHub says that #{pull} is {state.lower()}.")
         return state == "MERGED"
     return True
@@ -832,7 +855,9 @@ def land(pull: int, revert: str | None = None) -> int:
             print("It is merged, and GitHub has not named the merge commit, so its deploy was not followed.")
             return 2
         report = confirm.follow(merge)
-    except shell.Failed as error:
+    # An answer that is no JSON, or a file that cannot be read, would otherwise reach `main`, which says of either
+    # that nothing was done.
+    except (shell.Failed, OSError, ValueError) as error:
         print(f"fails: {error}")
         print("It is merged, and its deploy was not followed to the end.")
         return 2
@@ -963,10 +988,14 @@ def end(run: str | None, words: Path | None, verdicts: Path | None = None) -> in
     """End the run: let go of the schedule, and, when the run has something to change about the loop itself, file
     it as the one `loop feedback` issue for the owner (the owner, 28 November 2026). When the run's verdicts
     deferred an issue, start the next run, which takes it up at once and may not defer it again (the owner, the
-    same day). The schedule is let go of first, so that the next run's start does not find this one at work."""
+    same day). The schedule is let go of first, so that the next run's start does not find this one at work. An end
+    run again, as when Orca failed after the issue was filed, files no second one."""
     pickup.ended()
-    if words is not None:
-        title = f"What the feedback loop's run {run} would change about itself"
+    title = f"What the feedback loop's run {run} would change about itself"
+    filed = [one["url"] for one in loop_feedback() if one["title"] == title] if words is not None else []
+    if filed:
+        print(f"This run's issue was filed before: {filed[0]}")
+    elif words is not None:
         print(
             shell.gh(
                 "issue",
