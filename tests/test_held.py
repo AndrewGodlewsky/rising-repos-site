@@ -135,8 +135,8 @@ class UnrankedRepositories(Notes):
         (note,) = self.notes(page, "unranked")
         self.assertEqual(
             note.text(),
-            "Some repositories could not be ranked. This board leaves out those a snapshot missed on a day the ranking "
-            "needs: 1,475 on 7 November, 1 on 6 November, and 653 on 5 November.",
+            "Some repositories could not be ranked. The ranking needs their stars on days whose snapshots missed them: "
+            "1,475 on 7 November, 1 on 6 November, and 653 on 5 November.",
         )
         self.assertEqual([strong.text() for strong in note.all("strong")], ["Some repositories could not be ranked."])
 
@@ -154,7 +154,7 @@ class UnrankedRepositories(Notes):
         (held,) = self.notes(page, "held")
         self.assertNotIn("ranked", held.text())
         several, missing = self.notes(page, "unranked")
-        self.assertIn("needs: 40 on 7 November and 38 on 5 November.", several.text())
+        self.assertIn("missed them: 40 on 7 November and 38 on 5 November.", several.text())
         self.assertTrue(missing.text().startswith("No repository could be ranked."), missing.text())
         self.assertIn("none of the 169 repositories", missing.text())
 

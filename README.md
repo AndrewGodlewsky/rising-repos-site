@@ -573,7 +573,9 @@ each says something different about the rows:
   be ranked." When several partial days each kept some, one note gives each
   day with its count, starting "Some repositories could not be ranked.", so
   that the same words do not push the rows down once for each day (#719). It
-  adds up no total, since a repository missed on two days is in both counts.
+  adds up no total, since a repository missed on two days is in both counts,
+  and it says nothing of the others those snapshots missed, since formula 3
+  ranks a repository that lacks one of the three days before the board day.
   A missing day keeps a note of its own, which starts "No repository could be
   ranked."
 - **The partial days the ranking drew on** are plain facts, in About this
