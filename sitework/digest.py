@@ -83,11 +83,19 @@ RUFF = re.compile(r"\bruff\s+(check|format)\b")
 WRITTEN = re.compile(r"<<-?\s*([\"']?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
 """A file's text given to a command in the shell, from the word that opens it to the same word on a line of its
 own. It is what a command writes, and not what it runs."""
-AFTER_TESTS = re.compile(r"-m\s+(?:unittest|sitework\s+(?:check|submit))\b(.*)", re.DOTALL)
-"""What a command holds after the first run of tests it names."""
+AFTER_CHECK = re.compile(
+    r"(?:-m\s+(?:unittest|sitework\s+(?:check|submit|guard|new-tests|criteria|ship|confirm))|\bruff\s+(?:check|format))"
+    r"\b(.*)",
+    re.DOTALL,
+)
+"""What a command holds after the first check it names, of all that `check_names` knows. It knew the runs of tests
+alone, so a `confirm` whose exit the command wrote to a file read as passed, whatever it found (#413)."""
+ENDED_AS = re.compile(r"^(OK|FAILED)(?: \([^)\n]*\))?\s*$", re.MULTILINE)
+"""The last line unittest prints of a run of tests, which says how the run ended."""
 GOES_ON = re.compile(r"[;\n]\s*\S|\|\||(?<![&|<>])&(?![&>])")
-"""How a command goes on past its tests so that it ends as a later part does and not as they did: a `;`, a line's end,
-an `||`, or an `&` that leaves them running. An `&&` is none of these, since it stops at tests that failed."""
+"""How a command goes on past its check so that it ends as a later part does and not as the check did: a `;`, a
+line's end, an `||`, or an `&` that leaves it running. An `&&` is none of these, since it stops at a check that
+failed."""
 CONTINUED = re.compile(r"^([^#\n]*)(?<!\\)((?:\\\\)*)\\\r?\n", re.MULTILINE)
 """A line that a backslash carries on to the next. One that holds a `#` is left as it is: in a comment a backslash
 carries nothing on, and what stands on the next line is a command."""
@@ -127,6 +135,8 @@ class Call:
     ended: datetime | None = None
     left: bool = False
     """Whether the command was left to run in the background, so that the record holds nothing of what it printed."""
+    unsaid: bool = False
+    """Whether a run of tests was piped in the foreground, and what came through the pipe does not say how it ended."""
     background: str = ""
     """What the record calls a command that was left to run in the background. Its result line comes at once and
     says only that it started, so its end is the notice that names it."""
@@ -143,14 +153,15 @@ class Call:
 
     @property
     def untold(self) -> bool:
-        """Whether the record holds that the command ended and not how its tests did. A maker's
+        """Whether the record holds that the command ended and not how its check did. A maker's
         `sitework check > file; echo "exit $?" >> file` ends well whatever the check found, and so does a check in
         the background that is piped into `tail`. A pipe in the foreground is passed over, since the record holds
-        what it printed, where the step a check stopped at is read (#56, #413)."""
-        after = AFTER_TESTS.search(CONTINUED.sub(r"\1\2 ", self.command))
+        what it printed, where the step a check stopped at is read (#56, #413), and how a run of tests ended, unless
+        the pipe let through neither of the two words that say so."""
+        after = AFTER_CHECK.search(CONTINUED.sub(r"\1\2 ", self.command))
         if self.failed is not False or not after:
             return False
-        return bool(GOES_ON.search(after[1])) or (self.left and "|" in after[1])
+        return bool(GOES_ON.search(after[1])) or (self.left and "|" in after[1]) or self.unsaid
 
 
 @dataclass
@@ -338,8 +349,12 @@ def read_run(records: list[Path]) -> Run:
                         call.step = stopped[1] if stopped else ""
                         # A command that ends in a pipe exits as the pipe's last command does. A check
                         # run as `... sitework check | tail -30` exits 0 when it failed, so a check that
-                        # printed the step it stopped at failed, whatever its call exited with (#56).
-                        call.failed = bool(block.get("is_error")) or bool(stopped)
+                        # printed the step it stopped at failed, whatever its call exited with (#56). So did a
+                        # run of tests whose last line says so, as `unittest discover ... | tail -30` shows it.
+                        tests = any(name.startswith("unittest") for name in check_names(call.command))
+                        said = set(ENDED_AS.findall(printed(block))) if tests else set()
+                        call.unsaid = tests and not call.left and not said and "|" in call.command
+                        call.failed = bool(block.get("is_error")) or bool(stopped) or "FAILED" in said
             elif notice := ended_notice(line):
                 named, status = ENDED.search(notice), STATUS.search(notice)
                 for call in calls.values():
