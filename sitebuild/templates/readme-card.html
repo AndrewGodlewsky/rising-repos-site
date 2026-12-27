@@ -36,6 +36,14 @@
 </div>
 <p class="progress" role="status" id="card-status">Any repository that has appeared on a board can show its rank.</p>
 <div id="choices" hidden>
+<fieldset class="preview-on">
+<legend>Preview on GitHub's</legend>
+<div class="rank-choice">
+{# `autocomplete` keeps a browser that comes back here from restoring a choice the cards are not drawn for. #}
+<label><input type="radio" name="theme" value="light" autocomplete="off" checked>Light theme</label>
+<label><input type="radio" name="theme" value="dark" autocomplete="off">Dark theme</label>
+</div>
+</fieldset>
 <fieldset>
 <legend>Choose a design</legend>
 <div class="designs">
@@ -63,12 +71,14 @@
 </div>
 </div>
 </form>
-<noscript><p>Turn on scripts to preview cards. You can also copy this Markdown and replace both instances of <code>owner/repository</code> with your repository's name.</p>
-<p class="manual"><code>[![Ranked on Rising Repos]({{ site }}/api/badge/owner/repository?style=summit&amp;rank=show)]({{ site }}/api/go/owner/repository)</code></p>
-<p>For another design, replace <code>summit</code> with <code>switchback</code> or <code>plain</code>. To leave the number off, change <code>show</code> to <code>hide</code>.</p></noscript>
+<noscript><p>Turn on scripts to preview cards. You can also copy this Markdown and replace every <code>owner/repository</code> with your repository's name.</p>
+{% set card = site ~ "/api/badge/owner/repository?style=summit&rank=show" %}
+<p class="manual"><code>{{ '<a href="' ~ site ~ '/api/go/owner/repository"><picture><source media="(prefers-color-scheme: dark)" srcset="' ~ card ~ '&theme=dark"><img alt="Ranked on Rising Repos" src="' ~ card ~ '"></picture></a>' }}</code></p>
+<p>For another design, replace each <code>summit</code> with <code>switchback</code> or <code>plain</code>. To leave the number off, change each <code>show</code> to <code>hide</code>.</p></noscript>
 <div class="about-card">
 <h2>What the card shows</h2>
 <p>Summit and Switchback include the day your repository first reached its best rank. Plain leaves out the date. All three link to that board day, even if you hide the rank on the card.</p>
+<p>On GitHub, this Markdown shows the dark card to readers who use the dark theme, and the light one to the rest.</p>
 <p>Paste the Markdown once. When your project reaches a new best rank, the card and its link change automatically. GitHub may take a little while to show the change.</p>
 </div>
 <footer class="foot">
