@@ -31,12 +31,12 @@ The query service also reads the discovery catalogue from
 original format, the build splits the catalogue into content-hashed parts
 (`/catalogue/part-01-<hash>.tsv`, and on) of at most 8 MiB each, well under
 Cloudflare Pages' 25 MiB per-file limit, which the service has read since
-AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 3` and the
-ordered `parts` paths, and each part is a whole format 3 catalogue (#612,
-AndrewGodlewsky/rising-repos-api#25): its first line is
-`# rising-repos catalogue, format 3`, its second names its 25 columns in the
+AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 4` and the
+ordered `parts` paths, and each part is a whole format 4 catalogue (#659,
+AndrewGodlewsky/rising-repos-api#40): its first line is
+`# rising-repos catalogue, format 4`, its second names its 37 columns in the
 order of the table below separated by single tabs, and each line after that is
-one repository with 25 fields ending in a line feed. A tab or a line break
+one repository with 37 fields ending in a line feed. A tab or a line break
 inside a field is made a space, and a missing fact stays blank. The service
 refuses the whole refresh for one bad part, repeated id, or unreadable line,
 and keeps the catalogue it already holds.
@@ -49,6 +49,7 @@ and keeps the catalogue it already holds.
 | `source` | `board` for a repository that has been on a board, or `established` for one listed only for its stars |
 | `archived` | `1` or `0`, from the established list, or blank for a repository the list does not hold |
 | `readme_language`, `kind`, `platforms`, `alternatives_to`, `search_phrases`, `how` | From the summary: the README's language, the repository's kind, its platforms, alternatives and search phrases, each list a JSON array, and a generated account of how it works |
+| `ai_addon`, `ai_clients`, `llm_providers`, `integrates_with`, `built_on`, `requirements`, `data_locality`, `commercial_model`, `paper_implementation`, `maturity`, `modalities`, `audience` | From the summary, under the summary's own field names, what the repository plugs into, needs, and says of its own stage. Each list is a JSON array, and `modalities` is a JSON object of two arrays, `inputs` and `outputs`. An empty list stays `[]`, which for `requirements` says that the README names none, and a field the summary leaves out is blank |
 
 Each repository is listed once, by its GitHub id. One that has been on a
 board keeps the figures, band and history of the last board that listed it,
@@ -157,7 +158,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. The JSON's `new` holds the list of the month's new repositories, and `first_time` counts them all (#636). `/llms.txt` names the newest month's (#320) |
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
-| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 3, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647) |
+| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 4, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647, #659) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
@@ -2042,6 +2043,14 @@ against the schema shipped with it before it writes a page:
   characters. The site took them before RisingRepos published them. Only the
   discovery catalogue reads them, so every other file of a build is the same
   with them or without them (#612, #647).
+- Twelve more optional fields of a summary say what a repository plugs into
+  and needs (#659): `ai_addon`, `ai_clients`, `llm_providers`,
+  `integrates_with`, `built_on`, `requirements`, `data_locality`,
+  `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
+  `audience`. `contract/summaries.schema.json` describes each, and holds all
+  but the product names of `integrates_with` and `built_on` to a closed list
+  of words. They are generated from the owner's README and not trusted. Only
+  the discovery catalogue reads them, as it does `kind`.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
@@ -2133,10 +2142,10 @@ row's activity on GitHub with each day's level
 (AndrewGodlewsky/RisingRepos#405), and the two sections beside a board
 (AndrewGodlewsky/RisingRepos#505), which its newest board day lists one item
 in each of and its older one none (#619). Its summaries schema also takes
-`readme_language` and the four fields of #613 and #614, and it carries the two
-established schemas, ahead of RisingRepos (#612). Both its
-board days were ranked by formula 3. Its newest board is held and its
-older one empty, so the tests render both. Its newest board's five rows hold
+`readme_language`, the four fields of #613 and #614, and the twelve of #659, and
+it carries the two established schemas (#612). Both its board days were ranked
+by formula 3. Its newest board is held and its older one empty, so the tests
+render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
 repository with no count before its recent days, one read over three days,
 and two whose count had stood higher before them (#428). A test of how a
