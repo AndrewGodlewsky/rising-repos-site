@@ -21,6 +21,8 @@ A row of a board is one line with the marks below.
 {{ mark }}
 {% endfor %}
 
+{{ beside_note }}
+
 {{ owner_line }}
 
 {{ access_note }} The index is {{ source_index }}. Replace index.json with days/{{ newest_day }}/daily.json for that day's rows.
