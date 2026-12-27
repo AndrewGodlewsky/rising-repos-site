@@ -283,6 +283,12 @@ class TheTestsOfAChange(unittest.TestCase):
         pages = {"test_build", "test_owner_text", "test_published_boards", "test_old_board"}
         self.assertLessEqual(pages, set(agents))
 
+    def test_a_change_to_the_search_page_alone_runs_the_comparison_with_older_board_day_files(self):
+        # Search began to read two fields older files lack, and only the pull request's job found that the list of
+        # the pages which change without them had left it out (#640).
+        agents, _ = check.touched_tests(["sitebuild/templates/search.html"])
+        self.assertIn("test_data", agents)
+
     def test_a_change_to_a_module_under_sitebuild_runs_the_tests_that_import_it(self):
         self.write("test_dotted", "from sitebuild.history import History\n")
         self.write("test_listed", "from sitebuild import (\n    board_day_page,\n    history,\n)\n")
