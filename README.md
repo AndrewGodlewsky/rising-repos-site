@@ -931,7 +931,8 @@ and under the rest on a phone:
   which had no stars that day, it gives the repository's stars instead, as
   "+2,760 since created" (#672).
 - **Repository** gives the language, the README language where the summary
-  supplies it, the licence, whether an organisation or one person owns the
+  supplies it, the licence, the stage its README says it is at where the
+  summary gives one, whether an organisation or one person owns the
   repository and how many people committed to its default branch where the
   board supplies them, with "Not counted" for a count GitHub did not give
   (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push, and
@@ -2049,8 +2050,11 @@ against the schema shipped with it before it writes a page:
   `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
   `audience`. `contract/summaries.schema.json` describes each, and holds all
   but the product names of `integrates_with` and `built_on` to a closed list
-  of words. They are generated from the owner's README and not trusted. Only
-  the discovery catalogue reads them, as it does `kind`.
+  of words. They are generated from the owner's README and not trusted. The
+  discovery catalogue gives them all. An opened row gives `maturity` too, as
+  the stage in its README, in the words of `STAGES` in
+  `sitebuild/formatting.py`. It is in `history.json`, so no page carries it. A
+  value that has no words there yet is left out, and the build goes on.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as

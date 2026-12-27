@@ -7,6 +7,7 @@ from types import ModuleType
 from typing import NamedTuple
 
 from sitebuild.formatting import (
+    STAGES,
     STARS_VIEWBOX,
     WEEKDAYS,
     day_name,
@@ -312,6 +313,7 @@ def facts(
     bands: list[Band],
     formula: ModuleType,
     readme_language: str | None = None,
+    maturity: str | None = None,
 ) -> list:
     """An opened row's facts, each [term, value], or [term, value, 'loss'] for a gain that is a loss, which the
     stylesheet sets in the red: every one worded here, from the file, as the board words the same figures. The best
@@ -322,7 +324,9 @@ def facts(
     board gives a licence, creation, or last push for any row, `bands` are the board's star bands, and `formula` is
     the module of the formula that ranked the board, whose own facts follow the row's multiple (#428).
     `readme_language` is the language its README is written in, where its summary gives it, which follows its language
-    (#487). The row's owner and contributors follow its star band, from a file that carries them
+    (#487). `maturity` is the stage its README gives it, where its summary says one, which follows its licence in the
+    words of `STAGES` (#659). A stage RisingRepos adds before it has words there is left out, so that a publish does
+    not wait on them. The row's owner and contributors follow its star band, from a file that carries them
     (AndrewGodlewsky/RisingRepos#426)."""
     told = []
     if "score" in row:
@@ -339,6 +343,8 @@ def facts(
         told.append(["README language", readme_language])
     if about:
         told.append(["Licence", licence_label(row.get("license"))])
+    if maturity in STAGES:
+        told.append(["Stage in its README", STAGES[maturity]])
     if bands:
         told.append(["Star band", band_name(bands, row["stars"])])
     # Whether an organisation owns the repository, and how many people contributed to it (RisingRepos#426): both null
@@ -584,13 +590,15 @@ def history_file(
     number: int,
     *,
     summaries: Mapping[int, dict] | None = None,
+    described: Mapping[int, dict] | None = None,
 ) -> dict:
     """What a board's opened rows show beyond their line, as the file `days/<board day>/history.json`, which the
     board's script fetches from the site's own address on row hover, touch, focus, or opening. Every word and figure
     the row shows is written here, as the board writes the same ones, and the script places it: it keeps numbers only
     where it draws a line. When `summaries` holds an entry for a repository, its row carries a compact `br` pair
     `[bucket, github_id]` resolving to `/summaries/<bucket>.json` instead of inlining summary prose
-    (AndrewGodlewsky/RisingRepos#387).
+    (AndrewGodlewsky/RisingRepos#387). Of the fields in `described`, which the buckets leave out, a row's facts give
+    `maturity` alone (#659).
 
     `days` are the last `HISTORY_WINDOW` board days, oldest first, ending with this one, for the addresses of their
     boards, and `dates` name each as [its short name, its long name]. `rows`, in the board's order, give in `on` one
@@ -658,6 +666,7 @@ def history_file(
             bands,
             formula,
             summary.get("readme_language"),
+            (described or {}).get(row["github_id"], {}).get("maturity"),
         )
         listed = history.by_id[number + 1].get(row["github_id"]) if before else None
         move = before and move_words(mark, row["rank"], listed, before, ranked)

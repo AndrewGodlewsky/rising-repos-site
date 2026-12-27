@@ -446,6 +446,17 @@ def drawn_line(counts: tuple[int | None, ...]) -> dict | None:
     }
 
 
+STAGES = {
+    "announced": "Not released yet",
+    "experimental": "Experimental",
+    "beta": "Beta",
+    "stable": "Stable",
+    "unmaintained": "Unmaintained",
+    "moved": "Moved elsewhere",
+}
+"""The stage a repository's README says it is at, as an opened row's facts word each `maturity` of a summary (#659)."""
+
+
 def licence_label(value: str | None) -> str:
     """A repository's licence as an opened row's facts show it (#239): GitHub's SPDX id as given, plain prose for
     GitHub's `NOASSERTION` sentinel (a licence file GitHub could not identify), and 'None given' when absent."""
