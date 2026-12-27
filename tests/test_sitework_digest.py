@@ -1102,12 +1102,12 @@ class ARunAmongOthers(ThisRunsRecords):
     def at(minute: int) -> str:
         return f"2026-11-02T{10 + minute // 60}:{minute % 60:02}:00.000Z"
 
-    def turn(self, name: str, minute: int, tokens: int, command: str = "", printed: str = "") -> list[dict]:
+    def turn(self, name: str, minute: int, tokens: int, command: str = "", printed="", failed=False) -> list[dict]:
         """A message of the session's that runs a command, and the command's result."""
         used = (tokens, 0, 0, 0)
         return [
             said(name, shell_call(name, command or "git status"), at=self.at(minute), tokens=used),
-            result(name, at=self.at(minute), printed=printed),
+            result(name, at=self.at(minute), printed=printed, failed=failed),
         ]
 
     def starts(self, agent: str, minute: int) -> list[dict]:
@@ -1126,7 +1126,7 @@ class ARunAmongOthers(ThisRunsRecords):
     def looks_back(self, issue: int, minute: int, tokens: int) -> list[dict]:
         """The run's last stage begins, and its digest is made."""
         command = f'python -m sitework stage "look back"; python -m sitework digest --issue {issue} --this-run'
-        return self.turn(f"look back {issue}", minute, tokens, command)
+        return self.turn(f"look back at {minute}", minute, tokens, command)
 
     def first_begins(self) -> list[dict]:
         return [
@@ -1200,7 +1200,8 @@ class ARunAmongOthers(ThisRunsRecords):
 
     def test_what_a_session_did_after_the_run_is_not_counted_in_a_digest_made_later(self):
         # Counted to the end of its session's record, the run on #477 was 315 million tokens, and it took 104 (#334).
-        later = [*self.turn("after", 90, 80000), *self.looks_back(7, 95, 90000)]
+        agent = [*self.starts("7c", 91), self.ends("7c", 92)]
+        later = [*self.turn("after", 90, 80000), *agent, *self.looks_back(7, 95, 90000)]
         self.session(*self.first_run(), *later)
         self.assertEqual(self.counted(7)[1]["Total"], "770")
 
@@ -1246,14 +1247,55 @@ class ARunAmongOthers(ThisRunsRecords):
                 self.assertIn(f"Where the run on #{issue} begins and ends could not be told", text)
                 self.assertIn(f"| #{issue} | - | - | - | - | - | - |", text)
 
-    def test_an_agent_that_nothing_says_who_started_is_left_out_only_where_there_is_another_run(self):
-        self.agent("stray", said("s", at=self.at(35), tokens=(7, 0, 0, 0)))
-        self.session(*self.first_run())
-        words, _, agents = self.counted(7)
-        self.assertEqual(("stray" in agents, "left out" in words), (True, False))
-        self.session(*self.first_run(), *self.second_run())
-        words, _, agents = self.counted(7)
-        self.assertEqual(("stray" in agents, "left out" in words), (False, True))
+    def test_a_run_carried_on_after_its_look_back_is_counted_to_its_later_one(self):
+        # A run whose stop is answered in the session that made it can go on with no new claim.
+        self.agent("maker-8", said("m8", at=self.at(22), tokens=(3000, 0, 0, 0)), started_by="start 8a")
+        carried = [
+            *self.turn("build-again", 20, 500, "python -m sitework stage build"),
+            *self.starts("8a", 21),
+            self.ends("8a", 23),
+        ]
+        ended = [*self.starts("8b", 41), self.ends("8b", 42), *self.turn("after", 90, 80000)]
+        again = self.looks_back(7, 40, 600)
+        for more, total, words in (
+            (again, "4,870", "to the digest made at its end."),
+            ([*again, *ended], "4,870", "to the end of its look back, at 2026-11-02 10:42 UTC."),
+            (self.turn("after", 90, 80000), "84,270", "The record does not show where the run ended"),
+        ):
+            with self.subTest(words=words):
+                self.session(*self.first_run(), *carried, *more)
+                counted, tokens, agents = self.counted(7)
+                self.assertEqual((tokens["Total"], agents[-1]), (total, "maker-8"))
+                self.assertIn(words, counted)
+
+    def test_an_agent_that_nothing_says_who_started_is_left_out_and_told_where_it_could_be_of_another_run(self):
+        talk, run = self.turn("talk", 0, 70000), self.first_run()
+        claim = "python -m sitework pickup --claim"
+        again, other = (self.turn(f"claim-{n}", 50, 500, claim, f'"issue": {n}') for n in (7, 8))
+        for name, minute, lines, counted in (
+            ("in the only run", 5, [*talk, *run], True),
+            ("before its claim", 0, [*talk, *run], False),
+            ("after its look back", 60, [*run, *self.turn("after", 90, 80000)], False),
+            ("in one of two runs", 5, [*run, *other], False),
+            ("in one of two runs on the issue", 55, [*run, *again, *self.looks_back(7, 60, 600)], False),
+        ):
+            with self.subTest(name):
+                self.agent("stray", said("s", at=self.at(minute), tokens=(700000, 0, 0, 0)))
+                self.session(*lines)
+                words, _, agents = self.counted(7)
+                self.assertEqual(("stray" in agents, "which run started them: 1." in words), (counted, not counted))
+
+    def test_a_claim_that_failed_is_not_where_a_branch_made_much_later_begins(self):
+        failed = self.turn("claim-7", 1, 10, "python -m sitework pickup --claim", "gh: no network", failed=True)
+        branch = self.turn("build-7", 30, 20, "python -m sitework branch 7 && python -m sitework stage build")
+        self.session(*failed, *self.turn("talk", 10, 70000), *branch, *self.looks_back(7, 40, 40))
+        words, tokens, _ = self.counted(7)
+        self.assertEqual(tokens["Total"], "60")
+        self.assertIn("at 2026-11-02 10:30 UTC,", words)
+
+    def test_a_claim_that_says_nothing_before_the_runs_own_does_not_hide_where_the_run_begins(self):
+        self.session(*self.turn("unsaid", 0, 5, "python -m sitework pickup --claim > claim.json"), *self.first_run())
+        self.assertEqual(self.counted(7)[1]["Total"], "770")
 
     def test_a_run_whose_record_holds_no_claim_begins_at_its_first_stage(self):
         self.session(

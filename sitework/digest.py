@@ -364,16 +364,16 @@ class Part(NamedTuple):
     words: str
     """From where to where it is, as the digest says it."""
     alone: bool
-    """Whether the record holds the run of no other issue."""
+    """Whether the record holds no other run, of this issue or of another."""
 
 
 def points(lines: list[dict]) -> list[tuple[int, int | None, bool]]:
     """Each place in a session's record where one run ends or another begins: the line, the issue taken up there, and
     whether the record says which. A run claims once, so whatever a claim answered, the run before it is over: on 18
     December 2026 a session claimed again only after hours of mending the site. A claim whose answer went to a file is
-    told by the branch that is made next, and one that was refused took nothing."""
+    told by the branch that is made next. One that was refused, or that failed, took nothing."""
     answers = {
-        block.get("tool_use_id"): printed(block)
+        block.get("tool_use_id"): (printed(block), bool(block.get("is_error")))
         for line in lines
         if line.get("type") == "user" and isinstance(line["message"].get("content"), list)
         for block in line["message"]["content"]
@@ -384,10 +384,10 @@ def points(lines: list[dict]) -> list[tuple[int, int | None, bool]]:
         for block in tool_calls(line) if line.get("type") == "assistant" else ():
             command = CONTINUED.sub(r"\1\2 ", shell_command(block.get("input", {})))
             if CLAIM.search(command):
-                answer = answers.get(block["id"], "")
+                answer, failed = answers.get(block["id"], ("", False))
                 took = {int(number) for number in TOOK.findall(answer)}
                 refused = not took and '"why"' in answer
-                found.append((at, *took, True) if len(took) == 1 else (at, None, refused))
+                found.append((at, *took, True) if len(took) == 1 else (at, None, refused or failed))
                 if refused:
                     continue  # the branch that the same command names was never made
             for number in map(int, BRANCH.findall(command)):
@@ -401,9 +401,11 @@ def points(lines: list[dict]) -> list[tuple[int, int | None, bool]]:
 def looked_back(lines: list[dict], first: int, last: int, issue: int) -> int | None:
     """The line in which the run's look back ended, or None when these lines do not show it. The look back is the
     last stage of a run, and what it files is a run's last act: the run's own record. A fresh agent files it, so the
-    look back ends as the agent does, or as the `sitework feedback` ends that files the record from the session."""
+    look back ends as the agent does, or as the `sitework feedback` ends that files the record from the session. A run
+    that marks another stage after that is carried on, as one whose stop was answered can be, and it ends with a later
+    look back."""
     waited: set[str] = set()
-    looks = False
+    looks, end = False, None
     for at in range(first, last):
         line = lines[at]
         if line.get("type") == "assistant":
@@ -411,20 +413,21 @@ def looked_back(lines: list[dict], first: int, last: int, issue: int) -> int | N
                 command = CONTINUED.sub(r"\1\2 ", shell_command(block.get("input", {})))
                 if begun := stage_begun(block):
                     looks = begun == LOOK_BACK
+                    end = end if looks else None
                 filed = (own := FILED.search(command)) and int(own[1]) == issue
                 if filed or (looks and block["name"] in STARTS_AGENT):
                     waited.add(block["id"])
         elif notice := ended_notice(line):
             call, status = STARTED_BY.search(notice), STATUS.search(notice)
             if call and call[1] in waited and status and status[1] == "completed":
-                return at
+                end = end or at
         elif line.get("type") == "user" and isinstance(line["message"].get("content"), list):
             for block in line["message"]["content"]:
                 if isinstance(block, dict) and block.get("tool_use_id") in waited and not block.get("is_error"):
                     # The result of an agent left to run says only that it started. Its end is a notice.
                     if not LEFT_TO_RUN.match(printed(block)):
-                        return at
-    return None
+                        end = end or at
+    return end
 
 
 def part_of(lines: list[dict], issue: int) -> Part | None:
@@ -477,7 +480,8 @@ def part_of(lines: list[dict], issue: int) -> Part | None:
             )
     if len(own) > 1:
         ends += f" #{issue} was taken up {len(own)} times in this record, and this counts the last alone."
-    return Part(whole(first), last, f"{begins} {ends}", all(number in (issue, None) for _, number, _ in found))
+    alone = len(own) < 2 and all(number in (issue, None) for _, number, _ in found)
+    return Part(whole(first), last, f"{begins} {ends}", alone)
 
 
 def read_run(records: list[Path], issue: int | None = None) -> Run:
@@ -508,11 +512,14 @@ def read_run(records: list[Path], issue: int | None = None) -> Run:
         if part and not read:
             others = calls_in(lines[: part.first] + lines[part.last :])
             lines = lines[part.first : part.last]
+            during = [when(line["timestamp"]) for line in lines if isinstance(line.get("timestamp"), str)]
         elif part and (starter := started_by(record)) not in calls:
             if starter in others:
                 others |= calls_in(lines)
                 continue
-            if not part.alone:
+            # Nothing says who started this one. It is the run's only when the record holds no other run and it
+            # began while this one was at work.
+            if not (part.alone and (began_at := started(record)) and min(during) <= when(began_at) <= max(during)):
                 unplaced += 1
                 continue
         number = len(read)
