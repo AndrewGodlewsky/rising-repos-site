@@ -180,13 +180,18 @@ December 2026: Orca went on listing it, with its one agent done (#482)."""
 
 def died(worktree: dict) -> bool:
     """Whether a workspace, as Orca lists it, holds a run that died: Orca calls it inactive, each of its agents is
-    done, and nothing has happened in it for `QUIET_FOR`. Without each of the three to go by it did not."""
+    done, and nothing has happened in it for `QUIET_FOR`. Without each of the three to go by it did not.
+
+    When something last happened is the newest of what Orca says of the workspace and of its agents. The workspace's
+    own moment lags: three of the 120 listed on 26 December 2026 had an agent that moved 36 to 49 hours after it."""
     last = worktree.get("lastActivityAt")
+    if not last:
+        return False
+    moved = [agent.get(moment) or 0 for agent in worktree["agents"] for moment in ("stateStartedAt", "updatedAt")]
     return (
         worktree.get("status") == "inactive"
         and all(agent["state"] == "done" for agent in worktree["agents"])
-        and last is not None
-        and time.time() - last / 1000 > QUIET_FOR
+        and time.time() - max(last, *moved) / 1000 > QUIET_FOR
     )
 
 
@@ -443,14 +448,16 @@ def facts(taken: Taken, pulls: list[dict]) -> dict:
     run does next. A run talking to the keeper may mend once for each way the keeper names, bounded by the
     rounds, so the number of merges alone does not say when a run is done (#261).
 
-    `pull_request` is the newest on the branch the issue's newest `picked up` comment names. A mend the owner directs
-    after the feature is on a branch that cites the issue as well, and was named as the feature's own (#578). Such
-    pull requests are listed under `others`. They count among `standing` all the same, since a revert that left one
-    on main would not put the site back."""
+    `pull_request` is the newest on the branch the issue's newest `picked up` comment names, and None when that
+    branch has none. With no such comment, no branch is known to be the feature's, and it is the newest of all. A mend
+    the owner directs after the feature is on a branch that cites the issue as well, and was named as the feature's
+    own (#578). Such pull requests are listed under `others`. They count among `standing` all the same, since a
+    revert that left one on main would not put the site back."""
     plans, reviews = issue.of_kind(taken.said, "plan"), issue.of_kind(taken.said, "review")
     ours = issue.feature(pulls, taken.issue["number"])
-    on_its_branch = [pull for pull in ours if pull["headRefName"] == branch(taken)] or ours
-    newest = on_its_branch[-1] if ours else None
+    claimed = bool(issue.of_kind(taken.said, "picked up"))
+    on_its_branch = [pull for pull in ours if not claimed or pull["headRefName"] == branch(taken)]
+    newest = on_its_branch[-1] if on_its_branch else None
     standing = issue.standing_among(pulls, taken.issue["number"])
     put_back = [pull for pull in issue.revert(pulls, taken.issue["number"]) if pull["state"] == "MERGED"]
     return {

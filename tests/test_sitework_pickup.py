@@ -122,13 +122,14 @@ def worktree(path: str, branch: str) -> str:
     return f"worktree {path}\nHEAD {HEAD}\nbranch refs/heads/{branch}\n"
 
 
-def orca(path: str, *states: str, session: str = "session-1", quiet: float | None = None) -> dict:
+def orca(path: str, *states: str, session: str = "session-1", quiet: float | None = None, **more) -> dict:
     """What `orca worktree ps --json` prints for one worktree, with an agent in each of `states`. With `quiet`, Orca
-    calls it inactive, and nothing has happened in it for that many hours."""
+    calls it inactive, and nothing has happened in it for that many hours. `more` is what else it says of it."""
     agents = [{"state": state, "agentType": "claude", "orcaSessionId": session} for state in states]
     row = {"path": path, "branch": "refs/heads/whatever", "repo": "the-site", "agents": agents}
     if quiet is not None:
         row |= {"status": "inactive", "lastActivityAt": (time.time() - quiet * 3600) * 1000}
+    row |= more
     return {"id": "x", "ok": True, "result": {"worktrees": [row], "totalCount": 1, "truncated": False}}
 
 
@@ -323,6 +324,38 @@ class IsARunStillAtWork(PickupTest):
                 self.assertEqual(self.run_command()[0], code)
                 held = (self.common / pickup.RUNS).read_text(encoding="utf-8")
                 self.assertEqual(held, "/work/Claimed-Run\n" if code else "")
+
+    def test_a_quiet_workspace_orca_does_not_call_dead_by_every_sign_it_gives_is_still_at_work(self):
+        # Orca's moment for a workspace lagged an agent's own by 36 hours and more in three of 120 workspaces, so
+        # an agent that moved a minute ago could have been let go, and two runs put to one issue (#482).
+        self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
+        now = time.time() * 1000
+        moved = {"state": "done", "agentType": "claude", "orcaSessionId": "session-1"}
+        for more in (
+            {"agents": [{**moved, "updatedAt": now - 60_000, "stateStartedAt": 1}]},
+            {"agents": [{**moved, "stateStartedAt": now - 60_000}]},
+            {"status": "active"},
+            {"lastActivityAt": None},
+            {"lastActivityAt": 0},
+        ):
+            with self.subTest(more=more):
+                (self.common / pickup.RUNS).write_text("/work/Claimed-Run\n", encoding="utf-8")
+                self.answers["orca worktree ps --json"] = orca("/work/Claimed-Run", "done", quiet=49, **more)
+                self.assertEqual(self.run_command()[0], 3)
+
+    def test_a_claim_says_when_the_run_leaves_no_record_for_the_digest(self):
+        # Five runs learnt it at their look back, when their times and tokens were gone (#413).
+        self.answers["git worktree list --porcelain"] = worktree("/work/site", "main")
+        record = self.common / "record.jsonl"
+        record.write_text("{}\n", encoding="utf-8")
+        for given, told in ((str(record), False), (str(self.common / "none.jsonl"), True)):
+            with self.subTest(given=given):
+                (self.common / pickup.RUNS).unlink(missing_ok=True)
+                os.environ["SITEWORK_RECORDS"] = given
+                progress = io.StringIO()
+                with contextlib.redirect_stderr(progress):
+                    self.assertEqual(self.run_command("--claim")[0], 0)
+                self.assertEqual("leaves no record" in progress.getvalue(), told)
 
     def test_a_refusal_for_a_run_at_work_says_how_a_dead_one_is_let_go_of(self):
         self.answers["orca worktree ps --json"] = orca("/work/Earlier-Run", "working")
@@ -824,6 +857,9 @@ class WhatItPrints(PickupTest):
         facts = self.run_command()[1]["facts"]
         self.assertEqual(facts["pull_request"], {"number": 41, "state": "MERGED"})
         self.assertEqual((facts["others"], facts["standing"]), ([43], 2))
+        self.answers["gh pr list"] = [merged(43, "agent/29-sentence-46", "21:00:00")]
+        facts = self.run_command()[1]["facts"]
+        self.assertEqual((facts["pull_request"], facts["others"]), (None, [43]))
 
     def test_the_facts_say_how_far_the_talk_with_the_keeper_came(self):
         self.only(29)
