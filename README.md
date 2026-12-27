@@ -1658,6 +1658,13 @@ pressed, and when that button is disabled on the page it led to, as Next is on
 the last, it goes to the status line that gives the count, which is out of the
 Tab order (#425).
 
+An address can name a page past the last, as a shared one does once fewer
+repositories match. The status line then says which page was asked for and
+how many matches and pages there are. In place of Previous and Next stand Go
+to page 1 and, when there is more than one page, Go to last page with its
+number, in the same style. Either keeps the search, and Back returns to the
+address that led there (#724).
+
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
 days it covers and says that a repository's language is the one GitHub named

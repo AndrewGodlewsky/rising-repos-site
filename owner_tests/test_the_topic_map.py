@@ -113,6 +113,24 @@ class ExamplesOnSearch(Scenario):
         expect(example).to_be_visible()
 
 
+class PastTheLastPageOfSearch(Scenario):
+    def test_on_a_phone_a_link_past_the_last_page_of_a_search_says_so_and_leads_to_the_last_page(self):
+        """78. On a phone a link past the last page of a search says so and leads to the last page."""
+        page = self.reader(width=PHONE)
+
+        def answer(route):
+            last = "page=3&" in route.request.url
+            results = [{"repository": "example/last"}] if last else []
+            route.fulfill(json={"results": results, "total": 41, "page": 3 if last else 99, "page_size": 20})
+
+        page.route("**/api/discover*", answer)
+        self.visit(page, "/search/?q=tables&page=99")
+        expect(page.get_by_text("Page 99 is past the end of these 41 matches (3 pages).", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Go to last page (3)", exact=True).press("Enter")
+        expect(page.get_by_text("example/last", exact=True)).to_be_visible()
+        expect(page).to_have_url(f"{self.site.address}/search/?q=tables&page=3")
+
+
 class SuggestionsOnSearch(Scenario):
     def test_on_a_phone_the_keyboard_can_choose_a_task_and_go_back_to_the_previous_search(self):
         """68. On a phone the keyboard can choose a task and go back to the previous search."""
