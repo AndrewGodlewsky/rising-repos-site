@@ -551,7 +551,9 @@ document.addEventListener("DOMContentLoaded", function () {
     return saved.place;
   }
 
-  function showRelated(place) {
+  {# The keyboard goes to the heading after a press on Related, and not when an address has just been opened,
+     where the reader has pressed nothing (#725). #}
+  function showRelated(place, opened) {
     var request = ++token;
     search.hidden = true;
     related.hidden = false;
@@ -568,8 +570,10 @@ document.addEventListener("DOMContentLoaded", function () {
       restore(place);
       return;
     }
-    relatedHeading.focus();
-    relatedHeading.scrollIntoView();
+    if (!opened) {
+      relatedHeading.focus();
+      relatedHeading.scrollIntoView();
+    }
     fetch("/api/related/" + relatedId).then(function (response) {
       if (!response.ok) throw response;
       return response.json();
@@ -966,32 +970,34 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   {# An address that names a repository opens Related and runs no search, whatever stands beside it. The words,
-     filters and topics beside it only wait in the form, as those of the search that led to Related do (#725). #}
-  function resume() {
+     filters and topics beside it only wait in the form, as those of the search that led to Related do (#725).
+     Each return saves the trail as it now stands. Its later steps may be others than when the entry was made,
+     and a refresh reads them from the entry. #}
+  function resume(opened) {
     relatedId = relatedIn(location.search);
     from = history.state?.from;
     var place = places.get(position) || history.state?.place;
+    if (place) places.set(position, place);
     if (relatedId) {
       fromAddress(from);
       shown = location.search;
-      if (!trail.length) {
-        trail.push(UNNAMED);
-        save();
-      }
-      showRelated(place);
+      if (!trail.length) trail.push(UNNAMED);
+      save();
+      showRelated(place, opened);
     } else if (heldStep === currentStep() + offset) {
       ++token;
       shown = location.search;
       related.hidden = true;
       search.hidden = false;
       drawTrail();
+      save();
       restore(departure(place));
     } else {
       run(fromAddress(), false);
     }
   }
 
-  resume();
+  resume(true);
   document.documentElement.removeAttribute("data-related");
   function leave() {
     remember();

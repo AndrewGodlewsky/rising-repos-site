@@ -991,17 +991,21 @@ class RelatedRepositories(TrailPage):
         page.go_forward()
         expect(self.panel).to_contain_text("new/name")
 
-    def test_a_late_related_reply_cannot_replace_the_search_after_back(self):
+    def test_a_late_related_reply_cannot_change_the_related_view_opened_after_it(self):
         page = self.open()
         answer, self.answer = self.answer, None
         with page.expect_request("**/api/related/*"):
             self.button.press("Enter")
         page.go_back()
         expect(self.button).to_be_focused()
-        with page.expect_request_finished(lambda request: "/api/related/" in request.url):
+        self.answer = {"github_id": 1, "repository": "example/r0", "topics": [LAYOUT], "results": []}
+        page.get_by_role("button", name="Related", exact=True).first.press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        before = self.panel.inner_text()
+        with page.expect_request_finished(lambda request: request.url.endswith("/42")):
             self.pending[0].fulfill(json=answer)
-        expect(self.panel).to_be_hidden()
-        expect(self.button).to_be_focused()
+        page.evaluate("new Promise(done => setTimeout(done, 50))")
+        self.assertEqual(self.panel.inner_text(), before)
 
     def test_after_back_to_the_top_trail_back_from_related_restores_the_button_and_position_on_a_phone(self):
         page = self.open(width=390)
@@ -1199,6 +1203,69 @@ class RelatedRepositories(TrailPage):
                 page.goto(f"{self.site}/search/{address}")
                 self.assertEqual(page.evaluate("first"), shown)
 
+    def test_the_answer_to_a_shared_related_address_moves_nothing_already_drawn(self):
+        watch = (
+            "window.moved = []; new PerformanceObserver(list => moved.push("
+            "...list.getEntries().filter(e => e.startTime > window.answered).map(e => e.value)))"
+            ".observe({type: 'layout-shift', buffered: true})"
+        )
+        for width, height in ((390, 844), (1440, 900)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.add_init_script(watch)
+                held = []
+                page.route("**/api/related/42", lambda route, *, held=held: held.append(route))
+                with page.expect_request("**/api/related/42"):
+                    page.goto(f"{self.site}/search/?related=42")
+                drawn = (
+                    "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))"
+                )
+                page.evaluate(drawn)
+                page.evaluate("window.answered = performance.now()")
+                near = [{"shared_topics": [TABLE], "profile": {"repository": f"example/n{i}"}} for i in range(10)]
+                held[0].fulfill(
+                    json={"github_id": 42, "repository": "new/name", "topics": [TABLE, LAYOUT, CSV], "results": near}
+                )
+                expect(page.locator(".search-item")).to_have_count(10)
+                page.evaluate(drawn)
+                self.assertEqual(page.evaluate("moved"), [])
+
+    def test_a_shared_related_address_opens_at_the_top_and_leaves_the_keyboard_alone(self):
+        page = self.open(width=390, address="?related=42")
+        expect(self.panel.get_by_role("listitem")).to_have_count(2)
+        self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [0, "BODY"])
+
+    def test_after_back_to_related_and_a_refresh_forward_names_the_step_it_leads_to(self):
+        page = self.open()
+        self.button.press("Enter")
+        self.panel.get_by_role("button", name="Related", exact=True).nth(1).press("Enter")
+        expect(self.panel).to_contain_text("No other repository")
+        page.go_back()
+        self.panel.get_by_role("listitem").first.get_by_role("button", name="Table Extraction").press("Enter")
+        expect(self.panel).to_be_hidden()
+        page.go_back()
+        expect(self.panel).to_contain_text("new/name")
+        page.reload()
+        expect(self.panel).to_contain_text("new/name")
+        forward = page.get_by_role("button", name="Forward", exact=True)
+        expect(forward).to_have_attribute("title", "Forward to Table Extraction")
+        forward.press("Enter")
+        expect(page.locator("#trail-steps [aria-current]")).to_have_text("Table Extraction")
+
+    def test_after_back_from_related_and_a_refresh_forward_still_leads_to_related(self):
+        page = self.open()
+        self.button.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+        page.go_back()
+        expect(self.button).to_be_focused()
+        page.reload()
+        forward = page.get_by_role("button", name="Forward", exact=True)
+        expect(forward).to_have_attribute("title", "Forward to Related to old/name")
+        forward.press("Enter")
+        expect(self.panel).to_contain_text("new/name")
+
 
 GRAPHS = "Graph & Network > Knowledge Graphs"
 RAG = "RAG Systems > Knowledge Graphs"
@@ -1279,6 +1346,13 @@ class TopicsOnAResult(TrailPage):
         self.open([TABLE, "Old > <b>Gone</b>", CSV], "?topic=document-ocr/table-extraction")
         expect(self.tags).to_have_text("Table Extraction<b>Gone</b>CSV & Parquet")
         expect(self.tags.get_by_role("button")).to_have_text(["CSV & Parquet"])
+
+    def test_two_topics_that_are_words_side_by_side_are_parted_by_a_dot(self):
+        self.open([TABLE, LAYOUT, CSV], "?topic=document-ocr/table-extraction&topic=document-ocr/layout-parsing")
+        marks = self.tags.locator(":scope > *").evaluate_all(
+            "all => all.map(e => getComputedStyle(e, '::before').content)"
+        )
+        self.assertEqual(marks, ["none", '"·"', "none"])
 
     def test_long_topics_wrap_on_a_phone_in_buttons_32_px_tall_or_more_with_a_visible_ring(self):
         for width, scheme, forced in ((320, "light", "none"), (390, "dark", "none"), (320, "dark", "active")):
