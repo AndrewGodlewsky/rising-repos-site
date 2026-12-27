@@ -7,11 +7,14 @@ test makes a worktree of this repository or builds its pages.
 """
 
 import contextlib
+import http.server
 import io
 import struct
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -71,15 +74,23 @@ class TheChoice(FolderTest):
         in_order = [
             ("The root", "index.html"),
             ("A board day", "days/2026-11-03/index.html"),
+            ("A board day's continuation", "days/2026-11-03/more/index.html"),
             ("History", "days/index.html"),
+            ("A month", "months/2026-11/index.html"),
             ("Baseline", "baseline/index.html"),
+            ("Languages", "languages/index.html"),
             ("Search", "search/index.html"),
             ("How it works", "how-it-works/index.html"),
+            ("The README card builder", "readme-card/index.html"),
             ("For agents", "for-agents/index.html"),
             ("The not-found page", "404.html"),
         ]
         chosen = self.chosen({}, {path: "new" for _, path in reversed(in_order)})
         self.assertEqual([(kind, path) for kind, path, _, _ in chosen], in_order)
+
+    def test_the_pages_of_every_month_are_one_kind_and_the_newest_stands_for_them(self):
+        months = {f"months/2026-{month}/index.html": "new" for month in ("09", "11", "10")}
+        self.assertEqual(self.chosen({}, months), [("A month", "months/2026-11/index.html", 2, True)])
 
     def test_a_page_of_a_kind_the_site_does_not_have_yet_is_chosen_once_for_its_folder(self):
         head = {"repos/a/index.html": "new", "repos/b/index.html": "new", "about.html": "new"}
@@ -303,6 +314,30 @@ ROW = (
 )
 
 
+class TheServer(unittest.TestCase):
+    def test_an_address_that_holds_no_page_is_answered_with_the_built_not_found_page_as_the_site_answers_it(self):
+        # Five of the owner's tests read that page, and failed on every build served from here (#482).
+        folder = write(Path(self.enterContext(tempfile.TemporaryDirectory())), {"404.html": "Not here"})
+        with layout.served(folder) as site, self.assertRaises(urllib.error.HTTPError) as answered:
+            urllib.request.urlopen(f"{site}/no-page/")
+        with answered.exception as answer:
+            self.assertEqual((answer.code, answer.read()), (404, b"Not here"))
+
+    def test_a_browser_that_hangs_up_leaves_no_traceback_and_any_other_error_does(self):
+        # `confirm` printed the traceback of one among the lines of a failure (#482).
+        with http.server.HTTPServer(("127.0.0.1", 0), layout.Quiet) as address:
+            free = address.server_address
+        for error, told in ((ConnectionAbortedError("hung up"), False), (ValueError("a fault"), True)):
+            with self.subTest(error=error), layout.Server(free, layout.Quiet) as server:
+                printed = io.StringIO()
+                with contextlib.redirect_stderr(printed):
+                    try:
+                        raise error
+                    except ConnectionError, ValueError:
+                        server.handle_error(None, free)
+                self.assertEqual("Traceback" in printed.getvalue(), told)
+
+
 class TheBrowser(FolderTest):
     """The part that needs Chrome, on a page that fits a phone at the base and is too wide for one at the head."""
 
@@ -404,6 +439,24 @@ class TheBrowser(FolderTest):
         names, opened = self.seen_when_taken(ROW, "document.querySelector('td.wy details').open", opens=True)
         self.assertEqual(names, ["root-390.png", "root-1440.png", "root-open-390.png", "root-open-1440.png"])
         self.assertEqual(opened, [False, False, True, True])
+
+    def test_with_press_a_picture_is_taken_with_the_button_of_that_name_in_the_first_row_pressed(self):
+        # An activity calendar is closed until "Show calendar" is pressed, so no picture showed one (#585).
+        button = "<button onclick=\"this.textContent='Hide calendar'\">Show calendar</button>"
+        row = ROW.replace("<p>What the row holds</p>", button)
+        names, says = self.seen_when_taken(
+            row, "document.querySelector('td.wy button').textContent", press="Show calendar"
+        )
+        self.assertEqual(names[2:], ["root-press-Show-calendar-390.png", "root-press-Show-calendar-1440.png"])
+        self.assertEqual(says, ["Show calendar"] * 2 + ["Hide calendar"] * 2)
+
+    def test_a_button_no_row_has_by_its_whole_name_fails_and_the_buttons_there_are_named(self):
+        # No picture and no word of it read as a picture that showed nothing new (#585).
+        row = ROW.replace("<p>What the row holds</p>", "<button>Show calendar</button>")
+        with self.assertRaises(shell.Failed) as refused:
+            self.seen_when_taken(row, "1", press="Show")
+        self.assertIn('whose whole name is "Show"', str(refused.exception))
+        self.assertIn("The buttons there: Show calendar.", str(refused.exception))
 
     def test_with_hover_a_picture_is_taken_with_the_pointer_over_the_first_element_the_selector_finds(self):
         names, over = self.seen_when_taken("", "document.querySelector('h1').matches(':hover')", hover="h1")

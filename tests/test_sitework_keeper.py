@@ -184,6 +184,11 @@ class TheAnswer(KeeperTest):
     def test_a_grant_that_lowers_a_floor_is_refused(self):
         self.assertRefused(keeper.answer, "Keeper: grant\nGrant: eval.phone.accessibility 95", [asked(1)], KNOWN)
 
+    def test_a_grant_that_raises_a_floor_is_posted_as_the_keepers_comment(self):
+        raised = KNOWN["eval.phone.accessibility"]["limit"] + 1
+        keeper.answer(27, f"Keeper: grant\nGrant: eval.phone.accessibility {raised}\n\nWhy.", [asked(1)], KNOWN)
+        self.assertTrue(self.shell.stdin[POSTED].startswith("Site workflow: keeper\n\nKeeper: grant\n"))
+
     def test_a_grant_whose_value_is_not_a_plain_number_is_refused(self):
         for value in ("1,100", "1_100", "1100 bytes"):
             with self.subTest(value=value):

@@ -73,7 +73,9 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 .trail-switch button:disabled { color: var(--text-3); cursor: default; }
 .trail-actions { margin-top: 12px; }
 .trail-note, .trail-selection { margin-top: 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-.trail-selection { padding-top: 12px; border-top: 1px solid var(--line); }
+{# The margin below keeps room on a phone for the words that the matches add to the topics' own (#605). #}
+.trail-selection { padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-bottom: 48px; }
+.trail-selection:has([hidden]) { margin: 0; padding: 0; border: 0; }
 .trail-selection p { flex: 1 1 160px; }
 .trail-field { position: relative; margin: 12px auto 0; max-width: 548px; }
 .trail-centre { padding: 0; border: 0; background: transparent; color: var(--text); font: 400 14px/1.4 var(--sans); overflow-wrap: anywhere; text-align: left; }
