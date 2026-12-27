@@ -715,7 +715,7 @@ It is skipped when none of a month's repositories is new.
 ### A surprise on the topic map (`test_the_topic_map.py`)
 
 70. On a phone the keyboard can ask for a surprise and return to the start.
-    `test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start`
+    [`test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start`](test_the_topic_map.py)
 
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
