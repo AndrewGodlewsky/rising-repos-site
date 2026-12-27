@@ -163,6 +163,20 @@ class TheCriteria(RepositoryTest):
         code, lines = self.criteria({**PROVEN, 1: f"`{FOUR}` and `{FIVE}`"})
         self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
 
+    def test_a_row_that_proves_nothing_does_not_hide_behind_another_row_of_its_criterion(self):
+        # The plan of #495 had two rows for one criterion, and the later took the earlier one's place unsaid. Read as
+        # one text, each of these pairs passed on the row that is proven, or on what the two spell together:
+        # a "looked at:" with nothing after it took the next row's words for what was looked at (#334).
+        unproven = 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
+        pairs = ((f"`{FOUR}`", "to be written"), (f"`{FOUR}`", f"`{SUMS}::test_four`"), ("looked at:", "to be written"))
+        for first, second in (*pairs, *((second, first) for first, second in pairs)):
+            with self.subTest(first=first, second=second):
+                rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {first} |\n| 1 | {second} |")
+                (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+                code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith(f"1: not proven: {unproven}"), lines[0])
+
     def test_a_test_that_proves_two_criteria_is_run_once(self):
         with mock.patch.object(newtests, "passes", return_value=True) as passes:
             code, _ = self.criteria({1: f"`{FOUR}`", 2: f"`{FOUR}`", 3: LOOKED_AT})
@@ -193,6 +207,13 @@ class TheCriteria(RepositoryTest):
                 ],
             ),
         )
+
+    def test_a_plan_that_names_a_test_under_the_wrong_class_is_told_the_class_it_is_in(self):
+        # The plan of #270 named a test under a class of its file that does not hold it, and the words said only
+        # that the test was not at HEAD, so the maker looked for a missing test (#334).
+        misplaced = f"{SUMS}::Idle::test_two_and_two_make_four"
+        code, lines = self.criteria({**PROVEN, 1: f"`{misplaced}`"})
+        self.assertEqual((code, lines[0]), (1, f"1: not proven: {misplaced} is not at HEAD; the file has it as {FOUR}"))
 
     def test_a_row_that_names_no_test_and_nothing_that_was_looked_at_is_not_proven(self):
         # The row of #35 put words between "looked at" and its colon, and the refusal did not say the form it reads.

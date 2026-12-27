@@ -11,10 +11,15 @@ check (#52). So a plan marks such a criterion's proof with "stays the same:", an
 pass on the commit before. The mark cuts both ways, so that it says something exact: a test that is marked and
 fails before is not a test of what stayed the same. Whether a marked test holds anything is the reviewer's to
 show, by taking away the lines of the change that keep the thing as it was.
+
+The feedback loop often mends a finding with a test of code that is right already, so its groups' plans have such
+rows as well (#478). Its implementer has to say what such a test showed with its condition out of the code, in a
+line of the commit that begins "Taken out for", or the test is refused.
 """
 
 import argparse
 import contextlib
+import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
@@ -86,11 +91,19 @@ def before(base: str, head: str, files: dict[str, str]) -> Iterator[Path]:
         yield checkout
 
 
+TAKEN_OUT = re.compile(r"^Taken out for `([^`\s]+)`: \S", re.MULTILINE)
+"""The line of a commit of the feedback loop's that says what a test of what stays the same showed: what was taken out
+of the code, and how the test then failed (#478)."""
+
+
 def kept_the_same(options: argparse.Namespace) -> set[str]:
     """The tests the feature's plan marks as holding what stays the same, or none when no plan was given or the
-    issue has none. `criteria` reads a plan, and reads this module, so it is brought in here and not above."""
-    from sitework import criteria
+    issue has none. With `--loop` they are those of the plan of each group on the branch. `criteria` and `loop` read
+    a plan, and `criteria` reads this module, so they are brought in here and not above."""
+    from sitework import criteria, loop
 
+    if options.loop is not None:
+        return set().union(*map(criteria.kept_the_same, loop.plans_on(options.head, options.loop)))
     if options.plan:
         plan = options.plan.read_text(encoding="utf-8")
     else:
@@ -115,6 +128,14 @@ def main(command: str, arguments: list[str]) -> int:
         help='the feature\'s issue: a test its plan names in a row that begins "stays the same:" has to pass before',
     )
     plan.add_argument("--plan", metavar="FILE", type=Path, help="a file that holds the plan, in the place of --issue")
+    plan.add_argument(
+        "--loop",
+        metavar="LEAD",
+        type=int,
+        help="the lead of a feedback loop's group: the plan of each group on the branch is read as --issue's is, and "
+        'a test that holds what stays the same also needs a line in a commit, "Taken out for `<the test>`: ", that '
+        "says how it failed with its condition out of the code",
+    )
     options = parser.parse_args(arguments)
     kept = kept_the_same(options)
     base = guard.base_of(options)
@@ -124,11 +145,18 @@ def main(command: str, arguments: list[str]) -> int:
     if not new:
         print("the change adds no test")
         return 0
+    # A feature's reviewer shows what such a test holds. The loop's commits say it, so that a script can ask.
+    shown = kept
+    if options.loop is not None:
+        shown = set(TAKEN_OUT.findall(shell.git("log", "--format=%B", f"{base}..{head}")))
     proved_nothing = False
     with before(base, head, files) as checkout:
         for test in new:
             passed = passes(test, checkout)
-            if test in kept and passed:
+            if test in kept and passed and test not in shown:
+                proved_nothing = True
+                print(f"passes before, and no commit says how it failed with its condition taken out: {test}")
+            elif test in kept and passed:
                 print(f"passes before, as the plan says of what stays the same: {test}")
             elif test in kept:
                 proved_nothing = True

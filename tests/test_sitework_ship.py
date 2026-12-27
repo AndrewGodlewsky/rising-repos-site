@@ -330,6 +330,14 @@ class TheLimits(ShipTest):
         self.thread(asked(2), granted("Grant: eval.phone.accessibility 95", 3))
         self.assertNotMerged(fails="limits.json")
 
+    def test_a_grant_that_raises_a_floor_is_merged(self):
+        raised = LIMITS["eval"]["phone"]["accessibility"]["limit"] + 1
+        self.head("eval.phone.accessibility", limit=raised)
+        self.thread(asked(2), granted(f"Grant: eval.phone.accessibility {raised}", 3))
+        code, printed = self.run_command("27")
+        self.assertEqual(code, 0, printed)
+        self.assertIn("holds: each number limits.json moves is the keeper's grant: eval.phone.accessibility\n", printed)
+
     def test_a_branch_that_changes_a_numbers_tier_merges_nothing_without_the_owner(self):
         self.head("page_bytes", tier="floor", limit=1100)
         self.thread(asked(2), granted("Grant: page_bytes 1100", 3))

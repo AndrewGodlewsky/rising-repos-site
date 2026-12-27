@@ -13,7 +13,7 @@ from unittest import mock
 
 from test_sitework_guard import RepositoryTest, said
 
-from sitework import newtests, shell
+from sitework import issue, newtests, shell
 
 PRODUCT = "def double(number):\n    return number * 2\n"
 TRIPLE = "\n\ndef triple(number):\n    return number * 3\n"
@@ -115,6 +115,40 @@ class TheNewTests(RepositoryTest):
         self.assertEqual(code, 1)
         self.assertIn(
             f"fails before, though the plan says it holds what stays the same: {SUMS}::Doubling::test_it_triples",
+            lines,
+        )
+
+    def on_the_loops_branch(self, taken_out: str) -> tuple[int, list[str]]:
+        """Run the command for the group of #232 on a branch that holds the group of #189, whose plan marks a test the
+        code passed before, and whose commit's body holds `taken_out`."""
+        self.commit({"product.py": PRODUCT + TRIPLE, SUMS: TESTS + TRIPLES + DOUBLES_NOUGHT})
+        shell.git("commit", "--quiet", "--amend", "--message", f"Hold nought\n\n{taken_out}\n\nRefs #189, #134")
+        plans = {189: PLAN.format(first="", second=MARK), 232: "Another group's plan."}
+        said_on = {
+            number: [{"body": f"Feedback loop: plan\n\nRun: loop/2026-11-28\n\n{plan}"}]
+            for number, plan in plans.items()
+        }
+        with (
+            mock.patch.object(issue, "owner", return_value="the-owner"),
+            mock.patch.object(issue, "comments", side_effect=lambda number, owner: said_on[number]),
+        ):
+            return self.new_tests("--loop", "232")
+
+    def test_the_plan_of_each_group_on_the_loop_s_branch_says_which_tests_hold_what_stays_the_same(self):
+        # A finding a review left standing is mended with a test of code that is right already, and the check of
+        # every later group read that test too, and refused it (#478).
+        code, lines = self.on_the_loops_branch(
+            f"Taken out for `{SUMS}::Doubling::test_it_doubles_nought`: the product, and it gave 2 and not 0."
+        )
+        self.assertEqual(code, 0, lines)
+
+    def test_a_test_of_the_loop_s_that_passes_before_is_refused_until_a_commit_says_how_it_failed(self):
+        # Such a test is never seen to fail by a script, so the loop's commit has to say what showed that it can.
+        code, lines = self.on_the_loops_branch("It holds nought.")
+        self.assertEqual(code, 1)
+        self.assertIn(
+            "passes before, and no commit says how it failed with its condition taken out: "
+            f"{SUMS}::Doubling::test_it_doubles_nought",
             lines,
         )
 
