@@ -170,7 +170,8 @@ def lacked_days(board: dict) -> list[dict]:
     AndrewGodlewsky/RisingRepos#13), with its `kind`, told once here for the notes in the band and for the message
     under a board with no row:
 
-    - "missing": no snapshot was kept that day, so no repository could be ranked;
+    - "missing": no snapshot was kept that day, which kept `repositories` from the ranking. A board with rows
+      ranked the others without it (#735);
     - "unranked": its snapshot was partial and missed `repositories` that the ranking could otherwise have ranked;
     - "partial": its snapshot was partial but missed none of those.
 

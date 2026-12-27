@@ -600,8 +600,11 @@ each says something different about the rows:
   adds up no total, since a repository missed on two days is in both counts,
   and it says nothing of the others those snapshots missed, since formula 3
   ranks a repository that lacks one of the three days before the board day.
-  A missing day keeps a note of its own, which starts "No repository could be
-  ranked."
+  For the same reason a note for a single day says that the ranking needs
+  "their stars" on it, and not each repository's (#735). A missing day keeps a
+  note of its own. On a board that lists no row it starts "No repository could
+  be ranked." On a board with rows it starts with the count, as a partial
+  day's does.
 - **The partial days the ranking drew on** are plain facts, in About this
   board: a recent day that the file does not name as one the ranking lacked
   ([AndrewGodlewsky/RisingRepos#137](https://github.com/AndrewGodlewsky/RisingRepos/issues/137)),
