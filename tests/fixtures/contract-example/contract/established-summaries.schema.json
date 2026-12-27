@@ -116,6 +116,129 @@
               "maxLength": 100,
               "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
             }
+          },
+          "ai_addon": {
+            "description": "Untrusted: model-generated from the owner's README. What the repository is, when its main purpose is something an AI user adds to, or runs as, their own AI set-up, such as an MCP server, an agent skill, or a skill hub. Left out when it is not one. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["mcp-server", "agent-skill", "skill-hub", "workflow", "agent-config", "assistant-addon", "assistant", "other"]
+          },
+          "ai_clients": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 10 AI assistants and editors the README says the repository works with, each once, with `other` for one this list does not name. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["claude-code", "claude-desktop", "claude-app", "codex", "cursor", "gemini-cli", "github-copilot", "windsurf", "chatgpt", "opencode", "cline", "roo-code", "zed", "vscode", "jetbrains", "aider", "continue", "goose", "amp", "kiro", "open-webui", "antigravity", "pi", "droid", "any-mcp-client", "any-skill-client", "other"]
+            }
+          },
+          "llm_providers": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 5 model providers or back ends the README says the repository can use, each once, with `openai-compatible` for any OpenAI-shaped endpoint, `local` for another back end on the reader's machine, and `other` for one this list does not name. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["openai", "anthropic", "google", "mistral", "deepseek", "xai", "groq", "aws-bedrock", "azure-openai", "google-vertex", "openrouter", "huggingface", "ollama", "llama-cpp", "vllm", "mlx", "local", "openai-compatible", "other"]
+            }
+          },
+          "integrates_with": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 5 products a user connects the repository to or runs it inside, each once, as one line of plain text of 1 to 60 characters with no control character. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "built_on": {
+            "description": "Untrusted: model-generated from the owner's README. Up to 3 core engines or upstream projects the repository wraps, forks, or puts an interface on, each once, as one line of plain text of 1 to 60 characters with no control character. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "requirements": {
+            "description": "Untrusted: model-generated from the owner's README. What the README says the repository's main use requires, each once. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["api-key", "paid-service", "gpu", "account"]
+            }
+          },
+          "data_locality": {
+            "description": "Untrusted: model-generated from the owner's README. Whether the README says the repository runs fully locally, `local-only`, can run locally or with remote back ends, `local-optional`, or depends on a remote service, `cloud-required`. Left out when the README does not say. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["local-only", "local-optional", "cloud-required"]
+          },
+          "commercial_model": {
+            "description": "Untrusted: model-generated from the owner's README. `open-core` when the README advertises a paid edition, tier, or hosted cloud beside the open repository, `paid` when normal use needs a paid licence or subscription, and `closed-source-free` when the repository holds only documents, issues, or binaries of a free closed product. Left out for an ordinary open repository. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["open-core", "paid", "closed-source-free"]
+          },
+          "paper_implementation": {
+            "description": "Untrusted: model-generated from the owner's README. `official` when the README presents the repository as its authors' code for a cited paper, and `reproduction` when it presents it as someone else's reimplementation of a named paper. Left out otherwise. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["official", "reproduction"]
+          },
+          "maturity": {
+            "description": "Untrusted: model-generated from the owner's README. The stage the README gives the repository: `announced` when its code or weights are not yet released, and `moved` when it names a new home. Left out when the README does not say. Shown beside a repository, and never a reason to leave one off. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "string",
+            "enum": ["announced", "experimental", "beta", "stable", "unmaintained", "moved"]
+          },
+          "modalities": {
+            "description": "Untrusted: model-generated from the owner's README. The media an AI repository takes in, `inputs`, and produces, `outputs`, each once in its list. Both are empty for a repository that is not AI, or whose AI is the same whatever the medium, such as a router. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["inputs", "outputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["text", "code", "image", "audio", "video", "3d", "documents", "embeddings"]
+                }
+              },
+              "outputs": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["text", "code", "image", "audio", "video", "3d", "documents", "embeddings"]
+                }
+              }
+            }
+          },
+          "audience": {
+            "description": "Untrusted: model-generated from the owner's README. 1 or 2 of the readers the repository is mainly made for, each once. `administrators` takes in DevOps, SREs, self-hosters, and homelab users. Optional, so that a file from before RisingRepos published it is still read.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["developers", "end-users", "researchers", "administrators"]
+            }
           }
         }
       }
