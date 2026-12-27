@@ -101,7 +101,7 @@ ENDS = {
     "sitework criteria": (None, r"(?:^|: )not proven: "),
     "sitework new-tests": (
         None,
-        r"^(?:passes before, so it|in no row of the plan)|proves nothing: |^fails before, though",
+        r"^(?:passes before, (?:so it|and no commit)|in no row of the plan)|proves nothing: |^fails before, though",
     ),
     "ruff check": (r"^All checks passed!\s*$", r"^Found \d+ errors?"),
     "ruff format": (r"^\d+ files? already formatted\s*\Z", r"would be reformatted"),
