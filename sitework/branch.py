@@ -135,7 +135,8 @@ def submit(number: int, title: str | None, body: Path | None) -> int:
         print(failure)
         return 1
     said("the push", f"passed: {on} is on GitHub")
-    opened = issue.feature(issue.pulls("open"), number)
+    # Another branch may cite the issue too, as a mend the owner directs does, and its pull request is not this one.
+    opened = [pull for pull in issue.feature(issue.pulls("open"), number) if pull["headRefName"] == on]
     if opened:
         open_one = str(opened[-1]["number"])
         if body:

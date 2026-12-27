@@ -157,8 +157,10 @@ class Submit(BranchTest):
 
     def test_run_again_with_a_file_for_the_body_it_writes_the_open_pull_request_s_body_again(self):
         # The pull request of #602 gave the first build's figures after the mend had changed them (#567).
+        # The newer of the two is of another branch that cites the issue, as a mend the owner directs is.
         self.answers["gh pr list --state open"] = [
-            {"number": 41, "headRefName": BRANCH, "isCrossRepository": False, "state": "OPEN"}
+            {"number": 41, "headRefName": BRANCH, "isCrossRepository": False, "state": "OPEN"},
+            {"number": 43, "headRefName": "agent/27-a-mend", "isCrossRepository": False, "state": "OPEN"},
         ]
         self.answers["gh pr edit"] = ""
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
