@@ -98,6 +98,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var hint = document.getElementById("trail-hint");
   var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
+  var clearTopics = document.getElementById("trail-clear");
+  var surprise = document.getElementById("trail-surprise");
+  var since = document.getElementById("archive-since");
+  var noPair = document.getElementById("surprise-note");
+  var anyDay = document.getElementById("surprise-any");
   var back = document.getElementById("trail-back");
   var forward = document.getElementById("trail-forward");
   var reset = document.getElementById("trail-reset");
@@ -348,8 +353,47 @@ document.addEventListener("DOMContentLoaded", function () {
     q.focus();
     q.scrollIntoView();
   });
-  document.getElementById("trail-clear").addEventListener("click", function () {
+  clearTopics.addEventListener("click", function () {
     run(1, true, undefined, []);
+  });
+
+  {# Pick locally before changing the form. An empty window leaves even an unsent search alone, and only
+     a second, explicit choice widens the window. On a phone the first search adds the filters above the map,
+     so bring what the choice found into view (#605). #}
+  function surpriseMe(windowSize) {
+    var pairs = JSON.parse(surprise.dataset.pairs);
+    var candidates = pairs[windowSize];
+    if (!candidates.length) {
+      anyDay.hidden = !pairs[""].length;
+      noPair.textContent = anyDay.hidden
+        ? "No pair on any board day. Try a search instead." : "No pair in this board window.";
+      noPair.parentElement.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    indexTopics();
+    if (candidates.length > 1 && topics.length === 2) {
+      candidates = candidates.filter(function (pair) {
+        return pair.some(function (id) { return !topics.includes(paths.get(id)); });
+      });
+    }
+    var pair = candidates[Math.floor(Math.random() * candidates.length)];
+    form.reset();
+    since.value = windowSize;
+    order.selectedIndex = 0;
+    run(1, true, undefined, pair.map(function (id) { return paths.get(id); }));
+    chosen.parentElement.scrollIntoView({ block: "nearest" });
+  }
+
+  function clearSurpriseNote() {
+    noPair.textContent = "";
+    anyDay.hidden = true;
+  }
+
+  since.addEventListener("change", clearSurpriseNote);
+  surprise.addEventListener("click", function () { surpriseMe(since.value); });
+  anyDay.addEventListener("click", function () {
+    surprise.focus({ preventScroll: true });
+    surpriseMe("");
   });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -631,6 +675,7 @@ document.addEventListener("DOMContentLoaded", function () {
      the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
   function run(page, updateUrl, pressed, selection) {
     dismiss();
+    clearSurpriseNote();
     var params = currentParams(page);
     if (selection) topics = selection;
     if (topics.length || params.has("q")) indexTopics();
@@ -660,7 +705,7 @@ document.addEventListener("DOMContentLoaded", function () {
     search.hidden = false;
     shown = location.search;
     drawTrail();
-    chosen.parentElement.hidden = !topics.length;
+    clearTopics.hidden = !topics.length;
     chosen.textContent = topics.join(" · ");
     action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
@@ -699,6 +744,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         showCounts(data.facets);
         render(data, page);
+        if (data.results.length && topics.length === 2
+            && topics.every(function (topic) { return topic.includes(" > "); })) {
+          chosen.append(". Each match has both topics.");
+        }
         if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
           status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
         }

@@ -2,10 +2,14 @@
 
 The board's Language filter shows one board's rows of a language, and could not say whether a language was having a
 moment. This page counts each board's rows by the language its file gives, as GitHub named it on that board day, and
-draws each of the main languages as a line across the days, with its count and its share on the newest board and the
-change in its share from the board a week before. Every figure is a count of the boards' own rows, as a month's page
+draws each language as a line across the days, with its count and its share on the newest board and the change in its
+share from the board a week before. Every figure is a count of the boards' own rows, as a month's page
 counts its languages (#320), or a share worked out from two such counts, and the order is by the count, then by name:
-the site makes no rank (B1). A language is owner-written, and the template shows it as text (P5).
+the site ranks no repository (B1). A language is owner-written, and the template shows it as text (P5).
+
+Until #652 the page listed the ten languages with the most repositories and no other. Now it holds a row for every
+language on the boards of its days, and one past the tenth gives its place in that count, "11th", which languages with
+as many repositories share.
 
 A count's change in a week read a larger or a smaller board as every language rising or falling: on 19 December 2026
 every language counted more than a week before, on a board of 265 rows against 120, though five of the ten had a
@@ -37,7 +41,8 @@ from sitebuild.paths import BOARD, address
 DAYS = 30
 """How many days the page covers, the newest board day's included."""
 SHOWN = 10
-"""How many languages the page lists, those with the most repositories on the boards of its days."""
+"""How many languages the page shows until a reader asks for the rest, those with the most repositories on the boards
+of its days. It holds a row for every one (#652)."""
 WEEK = 7
 """How many days before the newest board the board that a change is measured from is."""
 
@@ -49,7 +54,8 @@ class Line(NamedTuple):
     share it is measured from (#442), its drawing as two paths, its runs of boards on days one after another and its
     boards alone between two gaps, with the newest board's point, the drawing in words, for a screen reader (P13),
     and, when the newest board lists the language, the address of that board filtered to it, and its leader there:
-    the rank and the name of the language's first row, with the address that opens that row (#375)."""
+    the rank and the name of the language's first row, with the address that opens that row (#375). A language past
+    the first `SHOWN` has its place by its repositories on the boards of the page's days, "11th" (#652)."""
 
     language: str
     newest: int
@@ -65,12 +71,13 @@ class Line(NamedTuple):
     board: str | None
     leader: tuple[int, str] | None
     opens: str | None
+    place: str | None
 
 
 class Languages(NamedTuple):
-    """The page: its first day and the newest board day, the languages it lists, how many of the newest board's rows
-    had no language, the board day a change is measured from, why no change is told, when none is, and, when one is,
-    the first language listed worked through as an example of a change in share (#442)."""
+    """The page: its first day and the newest board day, every language of its boards, how many of the newest board's
+    rows had no language, the board day a change is measured from, why no change is told, when none is, and, when one
+    is, the first language listed worked through as an example of a change in share (#442)."""
 
     first: str
     newest: str
@@ -145,6 +152,12 @@ def percent(part: Fraction) -> str:
     return fixed(part, 1) + "%"
 
 
+def ordinal(number: int) -> str:
+    """A place in words' short form: 11 as '11th', 21 as '21st', and 112 as '112th'."""
+    last = "th" if number % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{last}"
+
+
 def in_month(day: str) -> str:
     """'2026-11-23' as '23 November', as the page names a day of its own 30."""
     return long_date(day).rsplit(" ", 1)[0]
@@ -180,21 +193,21 @@ def languages(boards: list[dict]) -> Languages:
         counts[board["board_day"]] = dict(on_board(board).named)
         for language, count in counts[board["board_day"]].items():
             totals[language] = totals.get(language, 0) + count
-    shown = sorted(totals, key=lambda language: (-totals[language], language.casefold(), language))[:SHOWN]
+    listed = sorted(totals, key=lambda language: (-totals[language], language.casefold(), language))
     whole = [board["board_day"] for board in reversed(within) if comparable(board)]
     week = _day(newest["board_day"], WEEK)
     measured = next((board for board in within if board["board_day"] == week), None)
     untold = _untold(newest, measured, week)
     lines = []
-    for language in shown:
+    for number, language in enumerate(listed):
         series = [(day, counts[day].get(language, 0)) for day in whole]
         top = max((count for _, count in series), default=0)
         highest = max(series, key=lambda point: point[1], default=None)
         lowest = min(series, key=lambda point: point[1], default=None)
         runs: list[str] = []
-        for number, (day, count) in enumerate(series):
+        for nth, (day, count) in enumerate(series):
             at = (date.fromisoformat(day) - date.fromisoformat(first)).days
-            if number and series[number - 1][0] == _day(day, 1):
+            if nth and series[nth - 1][0] == _day(day, 1):
                 runs[-1] += f"L{_point(at, count, top)}"
             else:
                 runs.append(f"M{_point(at, count, top)}")
@@ -234,6 +247,7 @@ def languages(boards: list[dict]) -> Languages:
                 leading and filtered(language),
                 leading and (leading["rank"], leading["full_name"]),
                 leading and filtered(language, leading["full_name"]),
+                ordinal(1 + sum(total > totals[language] for total in totals.values())) if number >= SHOWN else None,
             )
         )
     return Languages(

@@ -56,7 +56,7 @@ PARTS = {
     board_day_page(OLDER): ("theme.js", "old-board.js"),
     DAYS: ("theme.js", "old-board.js"),
     BASELINE: ("theme.js", "old-board.js", "baseline.js"),
-    LANGUAGES: ("theme.js", "old-board.js"),
+    LANGUAGES: ("theme.js", "old-board.js", "languages.js"),
     HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
@@ -65,8 +65,8 @@ PARTS = {
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
 where the page carries it; the position of a section where there is one; a board's filters where it has rows; and
-the Baseline page's readout; How it works's examples (#214); and the not-found page's message for a board day's
-address that holds no page (#411)."""
+the Baseline page's readout; Languages' sorts and filter (#652); How it works's examples (#214); and the not-found
+page's message for a board day's address that holds no page (#411)."""
 
 NOTICE, TITLE, TEXT = "old-board", "old-board-title", "old-board-text"
 """The ids of the notice and of its two parts: the bold sentence, and the rest."""
