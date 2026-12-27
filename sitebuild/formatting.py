@@ -170,7 +170,8 @@ def lacked_days(board: dict) -> list[dict]:
     AndrewGodlewsky/RisingRepos#13), with its `kind`, told once here for the notes in the band and for the message
     under a board with no row:
 
-    - "missing": no snapshot was kept that day, so no repository could be ranked;
+    - "missing": no snapshot was kept that day, which kept `repositories` from the ranking. A board with rows
+      ranked the others without it (#735);
     - "unranked": its snapshot was partial and missed `repositories` that the ranking could otherwise have ranked;
     - "partial": its snapshot was partial but missed none of those.
 
@@ -184,6 +185,13 @@ def lacked_days(board: dict) -> list[dict]:
         }
         for day in board.get("unranked", [])
     ]
+
+
+def missed_by_day(days: list[dict]) -> str:
+    """How many repositories each of several days kept from the ranking, for the one note that names them all (#719):
+    '174 on 28 July, 179 on 27 July, and 177 on 26 July'. `days` are as `lacked_days` gives them. The counts are never
+    added up, since a repository that two days' snapshots missed is in the count of each."""
+    return listed([f"{day['repositories']:,} on {month_day(day['day'])}" for day in days])
 
 
 def why_none(board: dict, held: dict | None, lacked: list[dict]) -> str | None:
@@ -444,6 +452,18 @@ def drawn_line(counts: tuple[int | None, ...]) -> dict | None:
         "days": f"in {span}",
         "said": f"From {first:,} to {last:,} stars over {span}",
     }
+
+
+STAGES = {
+    "announced": "Not fully released",
+    "experimental": "Experimental",
+    "beta": "Beta",
+    "stable": "Stable",
+    "unmaintained": "Unmaintained",
+    "moved": "Moved elsewhere",
+}
+"""The stage a model read in a repository's README, as an opened row's facts word each `maturity` of a summary
+(#659)."""
 
 
 def licence_label(value: str | None) -> str:
