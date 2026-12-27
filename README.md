@@ -773,7 +773,14 @@ stay in the search field alone: the search box starts empty on the next day
 language follows a reader back only to the first day with no row of it. The
 controls are marked `js-only`, which the stylesheet shows only once the script
 has marked the root element, in the `<head>`, so they are in place from the
-first frame and move nothing, and without the script the page shows the whole board and no control.
+first frame that holds the whole filter and move nothing, and without the script
+the page shows the whole board and no control. A browser can draw the page while
+the filter is still arriving. On a phone the search box, last in the markup, is
+drawn over the other controls, so it pushed down those already drawn: the site
+eval now and then measured a layout shift of 0.007 to 0.015 there, against its
+limit of 0.010. At 320 px List and Cards can take a line over the star bands, and
+moved them in the same way. So the stylesheet draws none of the controls until
+all of them are in, which `#shown`, the element after them, tells it (#717).
 
 **New.** A repository is New when its name, in any case, was on none of the
 boards before this one, back to the first; a renamed or moved repository is
