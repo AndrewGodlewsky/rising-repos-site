@@ -166,7 +166,7 @@ button.search-topic:hover { border-color: var(--line-strong); background: var(--
    them, and it came back up when a search began (P11, #750). #}
 .search-status { color: var(--text-2); font-size: 14px; }
 @media (min-width: 768px) {
-  .search-tools { flex-wrap: nowrap; align-items: start; }
+  .search-tools { flex-wrap: nowrap; align-items: start; gap: 24px; }
   .search-status { flex: 1; padding: calc((38px - 1lh) / 2) 0; }
   .search-order { flex: none; }
 }

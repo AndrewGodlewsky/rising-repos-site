@@ -1024,6 +1024,26 @@ class SearchOnAPhone(TrailPage):
                 expect(choice).to_be_focused()
                 expect(choice).to_be_in_viewport()
 
+    def test_back_on_a_turned_screen_brings_the_control_out_from_under_the_trail(self):
+        page = self.open("?q=tables", width=744, height=1133)
+        name = page.get_by_role("link", name="example/tool-5", exact=True)
+        trail = page.get_by_role("navigation", name="Search trail")
+        expect(name).to_be_visible()
+        # A small tablet: from this place down the page the name is in sight, and on the turned screen under the trail.
+        self.turn(page, 1133, 744)
+        place = page.evaluate("scrollY") + name.bounding_box()["y"] - 80
+        self.turn(page, 744, 1133)
+        page.evaluate("place => scrollTo(0, place)", place)
+        name.evaluate("name => name.focus({preventScroll: true})")
+        page.evaluate("document.querySelector('#archive-order').value = 'stars'")
+        page.evaluate("document.querySelector('#archive-search').requestSubmit()")
+        expect(page).to_have_url(f"{self.site}/search/?q=tables&order=stars")
+        self.turn(page, 1133, 744)
+        page.go_back()
+        expect(name).to_be_focused()
+        above = trail.bounding_box()
+        self.assertGreaterEqual(name.bounding_box()["y"], above["y"] + above["height"])
+
     def test_forward_to_a_place_the_reader_had_scrolled_to_stays_there_with_the_keyboard_left_above_it(self):
         page = self.open("?q=tables")
         box = page.get_by_role("searchbox")
@@ -1787,6 +1807,23 @@ class RelatedRepositories(TrailPage):
                 page.reload()
                 expect(control).to_be_focused()
                 self.assertEqual(page.evaluate("scrollY"), 700)
+
+    def test_a_refresh_after_only_scrolling_returns_to_the_place_and_leaves_the_keyboard_alone(self):
+        for address, width in itertools.product(("?q=tables", "?related=42"), (390, 1440)):
+            with self.subTest(address=address, width=width):
+                page = self.open(address=address, width=width)
+                self.answer["results"] *= 5
+                page.reload()
+                results = page.get_by_role("button", name="Related", exact=True)
+                expect(results.nth(9)).to_be_visible()
+                page.evaluate("scrollTo(0, 700)")
+                for _ in range(60):
+                    if page.evaluate("history.state?.place?.y") == 700:
+                        break
+                    page.wait_for_timeout(50)
+                page.reload()
+                expect(results.nth(9)).to_be_visible()
+                self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [700, "BODY"])
 
     def test_the_place_that_back_to_related_returned_to_is_kept_through_a_refresh_and_a_second_one(self):
         page = self.open()

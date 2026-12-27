@@ -304,9 +304,10 @@ document.addEventListener("DOMContentLoaded", function () {
     return control.id || control.title || control.textContent;
   }
 
+  {# The trail lies over what scrolls under it, so a control is in sight once its middle is clear of that (#723). #}
   function inSight(control) {
-    var box = control.getBoundingClientRect();
-    return box.bottom > 0 && box.top < innerHeight;
+    var box = control.getBoundingClientRect(), middle = (box.top + box.bottom) / 2;
+    return middle > steps.parentElement.getBoundingClientRect().bottom && middle < innerHeight;
   }
 
   function remember() {
@@ -345,6 +346,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  {# A refresh of a page that the reader had only scrolled leaves the keyboard alone, as the first visit did. After
+     Back it goes to a heading, since the control pressed may be gone (#725). #}
+  var opening = true;
   function restore(place) {
     if (!place) return;
     var rows = relatedId ? neighbours : results;
@@ -358,7 +362,7 @@ document.addEventListener("DOMContentLoaded", function () {
       : result?.querySelectorAll(controls)[place.focus];
     {# A control that is disabled or not drawn takes no focus. #}
     target?.focus({ preventScroll: true });
-    if (!target || document.activeElement !== target) {
+    if ((!opening || place.focus !== undefined) && (!target || document.activeElement !== target)) {
       (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
     }
     window.scrollTo(0, place.y);
@@ -1167,6 +1171,7 @@ document.addEventListener("DOMContentLoaded", function () {
      jump and restore it on the return, without replacing the reader's draft or making another request (#601). #}
   document.querySelector(".foot .top").addEventListener("click", leave);
   window.addEventListener("popstate", function (event) {
+    opening = false;
     dismiss();
     if (!event.state) {
       appendStep(null);
