@@ -1508,11 +1508,14 @@ makes no request. If a wider window would help, Try any board day
 offers to search the whole archive. The reason goes when the window
 changes or a search runs.
 
-Three text links below the form open live searches for self-hosted photo
+Three text links under Results open live searches for self-hosted photo
 albums, PDF extraction in Python and
-Windows performance (#525). They use the ordinary body links and work
-without scripts. Both agent guides take the same searches from
-`agent_copy.TASK_SEARCHES`. Following a result opens its profile.
+Windows performance (#525). They use the ordinary body links. A click runs
+the search on the page, as the same task under the box does. It brings the
+status line into view on a phone, and Back returns to the link (#722). With
+scripts off, or in a new tab, a link opens the query service's own plain
+page, where following a result opens its profile. Both agent guides take
+the same searches from `agent_copy.TASK_SEARCHES`.
 
 Clicking the empty box or pressing Down in it offers those three tasks
 by name (#604). Typing adds a text search and looks for the words in
