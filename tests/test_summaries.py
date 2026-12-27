@@ -33,7 +33,8 @@ keeps in its data-d (#487)."""
 
 
 def unsummarised(html: str) -> str:
-    """Without summaries a board shows its own descriptions and Search has no subjects, topic ids or pairs (#487, #601, #605)."""
+    """Without summaries a board shows its own descriptions, and Search has no subjects, topic ids or pairs of topics
+    (#487, #601, #605)."""
     subject = r"^<li data-topic=[^>]+><span>[^<]+</span> <span class=num>[\d,]+</span></li>\n"
     html = re.sub(subject, "", html, flags=re.M)
     html = re.sub(r"(<ul id=archive-topics) data-ids='[^']+'", r"\1", html)
@@ -73,7 +74,7 @@ class TheSummaryContract(BuildTest):
     def test_a_site_without_summaries_builds_unchanged_and_omits_summary_from_history(self):
         """P18: a site with summaries writes bucketed /summaries/<hex>.json files and slim `br` references in
         history.json; removing summaries/ and its schemas builds the same HTML pages but for the line under a
-        summarised row's name and what Search draws from their topics (#487, #601, #605), with no `br` key or buckets."""
+        summarised row's name and what Search takes from topics (#487, #601, #605), with no `br` key or buckets."""
         headlines = {summary["headline"] for summary in summaries(self.data).values()}
         with_pages = {path: page.html for path, page in self.build_pages("--no-share-images").items()}
         with_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
