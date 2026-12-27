@@ -151,6 +151,30 @@ class TheFocus(CalendarTest):
                 self.assertEqual(on_empty, on_board)
                 self.assertEqual(on_board[:3], [True, "solid", "2px"])
 
+    def test_in_forced_colours_the_day_the_keyboard_reaches_alone_has_a_ring_outside_its_cell(self):
+        """#752: there each day has an edge, which is an outline, and it took the place of the ring, so the day
+        reached looked as it did at rest. The three days are a board, an empty one, and the newest."""
+        ringed = """() => [...document.querySelectorAll('.cal a')].filter((day) => {
+          const style = getComputedStyle(day);
+          return style.outlineStyle === 'solid' && style.outlineWidth === '2px' && style.outlineOffset === '2px';
+        }).map((day) => day.getAttribute('href'))"""
+        days = [f"/days/{day}/" for day in (BOARD, EMPTY, "2026-11-09")]
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme), served(self.out) as site, chrome() as browser:
+                context = browser.new_context(viewport={"width": DESKTOP, "height": 900})
+                page = context.new_page()
+                page.emulate_media(color_scheme=scheme, forced_colors="active")
+                page.clock.set_fixed_time(published(self.out))
+                page.goto(f"{site}/{DAYS.removesuffix('index.html')}", wait_until="load")
+                at_rest = page.evaluate(ringed)
+                page.locator(f'.cal a[href="{days[0]}"]').focus()
+                reached = [page.evaluate(ringed)]
+                for _ in days[1:]:
+                    page.keyboard.press("Tab")
+                    reached.append(page.evaluate(ringed))
+                context.close()
+                self.assertEqual((at_rest, reached), ([], [[day] for day in days]))
+
 
 class TheHover(CalendarTest):
     """#149: the rule that takes an empty board's solid edge away weighed as a class more than `.cal a:hover`, so
