@@ -8,11 +8,15 @@ all.
 
 import re
 import shutil
+import sys
 import unittest
 from datetime import date
+from unittest import mock
 
-from helpers import BuildTest, build, read_json, shipped, write_json
+from helpers import ROOT, BuildTest, read_json, shipped, write_json
 
+import sitebuild
+import sitebuild.__main__
 from sitebuild import (
     BASELINE,
     BOARD,
@@ -603,8 +607,17 @@ class TheBuild(BuildTest):
         self.assertEqual((self.out / "keep.txt").read_text(encoding="utf-8"), "kept")
 
     def test_without_the_data_option_it_builds_from_the_repositorys_site_data(self):
-        result = build(self.out)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        """The command runs as it does without the option, and builds the newest of the boards it reads alone: every
+        board is built by tests/test_published_boards.py, and a second such build beside the other tests passed its
+        60 seconds on GitHub's runner (#482)."""
+        read = sitebuild.read_boards
+        with (
+            mock.patch.object(sitebuild, "read_boards", lambda data: read(data)[:1]),
+            mock.patch.object(sys, "argv", ["sitebuild", str(self.out)]),
+        ):
+            self.assertEqual(sitebuild.__main__.main(), 0)
+        newest = read_json(ROOT / "site-data" / "boards" / "index.json")["board_days"][0]["board_day"]
+        self.assertTrue((self.out / board_day_page(newest)).is_file())
         self.assertTrue((self.out / BOARD).is_file())
 
 

@@ -284,9 +284,10 @@ The page that lists every board day, as month calendars.
 _Avoid_: archive, calendar
 
 **Languages**:
-The page that draws how many repositories of each of the main languages were
-on each board of the last 30 days, with each one's count on the newest board
-and its change from the board a week before (#310).
+The page that draws how many repositories of each language were on each
+board of the last 30 days, with each one's count on the newest board and its
+change from the board a week before (#310). It shows ten until a reader asks
+for them all (#652).
 _Avoid_: trends, language chart
 
 **How it works**:

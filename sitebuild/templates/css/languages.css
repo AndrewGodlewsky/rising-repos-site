@@ -1,6 +1,7 @@
 {# Languages (/languages/, #310): scoped to languages.html, so that no other page carries its bytes. It uses Baseline's
    table, with each language's line in a column of its own. A language's name is at least 6em wide, so that
-   "TypeScript" keeps one line on a phone, and a longer one breaks anywhere, as Baseline's names do, to fit. The table
+   "TypeScript" keeps one line on a phone. Its words are kept whole up to 7em, which holds "SystemVerilog", and a word
+   longer than that breaks to fit, so that no name makes the page wider than its screen (#652). The table
    keeps a measure, so that a line is a small drawing beside its figures and not a band across a wide screen. The line is in the second ink and the newest
    board's point in the ink: a count of a language is no repository's gain, so it takes no hue (P8). Its SVG
    stretches to its cell, and its stroke keeps its width, as Baseline's chart does. A gap in a line is a day with no
@@ -27,7 +28,18 @@
    the pointer, which a finger's tap brings as well. Under each count on the newest board stands the language's
    share of that board, on a line of its own, in 12 px on a 14 px line in the third ink, as a quiet figure. The
    count and the share then stand no taller than the line beside them, so a phone's row stays within the 75 px
-   that #410 set (#442). #}
+   that #410 set (#442).
+   The table holds every language of the boards (#652). With scripts on it draws the first ten of its rows, in the
+   order they stand in, until languages.js gives it `all`, so that the page is as tall from its first frame as it
+   stays, and with scripts off it draws them all. Over it, the heading has the filter and "Show all" beside it, and on
+   a phone under it. A heading that sorts takes a quiet link's underline, which says that it can be pressed before
+   anyone tries it (B4), and its button takes a press anywhere in the heading's cell. The heading sorted by is in the
+   ink, with an arrow, up from the smallest and down from the largest, drawn past the words so that no column widens
+   for it, and smaller on a phone, so that it clears the next heading: the type holds the up arrow alone, so the other
+   is that one turned. A share that rose is in the ink at 500,
+   and not in the accent, which is for what a repository gained (P8). A language past the tenth has its place beside
+   its name in the quiet figures. In forced colours "Show all" is outlined once pressed, as Search's switch is, since
+   its tint is gone there. #}
 {% if template == "languages.html" %}
 .langs { --leader-size: 13px; --leader-leading: 1.45; max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -38,29 +50,49 @@
 .langs .line path.last { stroke: var(--text); stroke-width: 5px; }
 .langs .share { display: block; color: var(--text-3); font-size: 12px; line-height: 14px; }
 .langs tbody th { min-width: 6em; font-weight: 500; }
+.langs tbody th > a, .langs tbody th > bdi { display: inline-block; max-width: 7em; overflow-wrap: break-word; }
 .langs tbody tr { position: relative; }
 .langs tbody th > a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .langs .folded a, .langs td.leader a { position: relative; z-index: 2; }
 .langs tbody tr:has(> th > a):hover { background: var(--accent-soft); }
 .langs .leader { min-width: 19em; padding-left: 16px; overflow-wrap: anywhere; }
+:root[data-js] .langs:not(.all) tbody tr:nth-child(n+{{ most + 1 }}) { display: none; }
+.langs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 880px; padding-bottom: 12px; }
+.langs-bar h2 { flex: 1 1 100%; padding-bottom: 0; }
+.langs-bar input { flex: 1 1 0; min-width: 0; }
+.langs-shown { padding-bottom: 8px; color: var(--text-2); font-size: 13px; }
+#languages-all button:disabled { background: transparent; color: var(--text-3); cursor: default; }
+.langs thead th { position: relative; }
+.langs thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; white-space: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; }
+.langs thead button::before { content: ""; position: absolute; inset: 0; }
+.langs thead button:hover, .langs [aria-sort] button { color: var(--text); text-decoration-color: currentColor; }
+.langs [aria-sort] button::after { content: "↑"; content: "↑" / ""; position: absolute; margin-left: 1px; }
+.langs [aria-sort=descending] button::after { transform: rotate(180deg); }
+.langs .rose { color: var(--text); font-weight: 500; }
+.langs tbody th span.place { color: var(--text-3); font: 400 12px/1 var(--mono); white-space: nowrap; }
 .langs .folded { display: none; margin-top: 2px; color: var(--text-2); font-size: var(--leader-size); font-weight: 400; line-height: var(--leader-leading); }
 @media (max-width: 767.98px) {
   .langs .leader { display: none; }
   .figures { container-type: inline-size; }
+  .langs [aria-sort] button::after { margin-left: 0; font-size: 11px; }
   .langs tbody th { min-width: 7em; }
   .langs tbody th, .langs tbody td { padding-bottom: calc(2px + var(--leader-size) * var(--leader-leading) + 8px); }
   .langs .folded { display: block; position: absolute; left: -4px; bottom: 4px; width: calc(100cqi + 8px); margin: 0; padding: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .langs .folded span:not(.end)::after { content: none; }
+  .langs .folded span:not(.end)::after, .langs .place:not(.end)::after, .langs .place > .sr:not(.end)::after { content: none; }
 }
 {# A heading keeps one line where there is room for it, and on a phone takes two. Below 1100 px the longest,
    "Share in a week, points", takes two as well, so that the line is not squeezed to 81 px at 768 (#442). #}
 @media (min-width: 768px) {
   .langs thead th { white-space: nowrap; }
+  .langs-bar h2 { flex: 1 1 auto; }
+  .langs-bar input { flex: none; width: 200px; }
 }
 @media (min-width: 768px) and (max-width: 1099.98px) {
   .langs thead th.change { min-width: 7.5em; white-space: normal; }
 }
 @media (forced-colors: active) {
   .langs .line path, .langs .line path.alone, .langs .line path.last { stroke: CanvasText; }
+  #languages-all button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  #languages-all button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
 }
 {% endif %}

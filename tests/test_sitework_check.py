@@ -201,12 +201,14 @@ class TheCheck(unittest.TestCase):
         self.assertEqual(written.getvalue().decode("cp1252").splitlines()[-1], "a row reads 1 \\u2192 2")
 
     def test_the_loop_s_check_runs_the_loop_s_guard_and_no_criteria(self):
-        steps = dict(check.steps(None, False, [".github/workflows/deploy.yml"], touched=[], loop=True))
+        steps = dict(check.steps(None, False, [".github/workflows/deploy.yml"], touched=[], loop=189))
         self.assertEqual(
             tuple(steps["the guarded paths"]), (*GUARD, "--loop", "--allow", ".github/workflows/deploy.yml")
         )
         self.assertNotIn("the criteria", steps)
-        self.assertEqual(tuple(steps["the new tests"])[-1], "new-tests")
+        # The plan of each group says which tests hold what the code does already (#478).
+        self.assertEqual(tuple(steps["the new tests"]), (*NEW, "--loop", "189"))
+        self.assertEqual(tuple(steps["the branch"]), (*PYTHON, "sitework", "loop", "place", "189"))
 
     def test_the_loop_s_check_lets_through_what_the_owner_allowed_for_any_group_on_the_branch(self):
         # Each group's check guards the whole branch, as the landing does, so it reads the same allowances: a later
@@ -283,6 +285,12 @@ class TheTestsOfAChange(unittest.TestCase):
         agents, _ = check.touched_tests(["sitebuild/templates/days.html"])
         pages = {"test_build", "test_owner_text", "test_published_boards", "test_old_board"}
         self.assertLessEqual(pages, set(agents))
+
+    def test_a_change_to_the_search_page_alone_runs_the_comparison_with_older_board_day_files(self):
+        # Search began to read two fields older files lack, and only the pull request's job found that the list of
+        # the pages which change without them had left it out (#640).
+        agents, _ = check.touched_tests(["sitebuild/templates/search.html"])
+        self.assertIn("test_data", agents)
 
     def test_a_change_to_a_module_under_sitebuild_runs_the_tests_that_import_it(self):
         self.write("test_dotted", "from sitebuild.history import History\n")

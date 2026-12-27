@@ -85,10 +85,25 @@ def result(call_id: str, at: str = "2026-11-02T10:00:01.000Z", failed: bool = Fa
     return line
 
 
+def left_running(call_id: str, background: str, at: str) -> dict:
+    """The line that holds the result of a command left to run in the background, as a fresh agent's record keeps it:
+    the words that name the command, and no `toolUseResult` (#413)."""
+    words = f"Command running in background with ID: {background}. Output is being written to: a file."
+    line = result(call_id, at=at, printed=words)
+    del line["toolUseResult"]
+    return line
+
+
 def ended(background: str, at: str, status: str = "completed") -> dict:
     """The notice the record keeps when a command that ran in the background ends."""
     notice = f"<task-notification><task-id>{background}</task-id><status>{status}</status></task-notification>"
     return {"type": "queue-operation", "operation": "enqueue", "timestamp": at, "content": notice}
+
+
+def ended_in_an_agent(background: str, at: str, status: str = "completed") -> dict:
+    """The same notice as a fresh agent's record keeps it: a line put before the agent's next message (#413)."""
+    notice = f"<task-notification><task-id>{background}</task-id><status>{status}</status></task-notification>"
+    return {"type": "attachment", "timestamp": at, "attachment": {"type": "queued_command", "prompt": notice}}
 
 
 class RecordTest(unittest.TestCase):
@@ -492,6 +507,77 @@ class TheSuite(RecordTest):
         )
         self.assertEqual(self.rows(text, "The whole suite"), [["pick up", "4m 40s", "failed"]])
 
+    def test_a_suite_run_in_the_background_shows_its_time_and_outcome_in_the_digests_table(self):
+        first = self.record("first", stage("build"))
+        maker = self.record(
+            "maker",
+            stage("build"),
+            said("a", shell_call("1", SUITE), at="2026-11-02T10:00:00.000Z"),
+            result("1", at="2026-11-02T10:00:01.000Z", background="task9"),
+            ended_in_an_agent("task9", at="2026-11-02T10:06:15.000Z"),
+            said("b", shell_call("2", SUITE), at="2026-11-02T10:10:00.000Z"),
+            left_running("2", "task10", at="2026-11-02T10:10:01.000Z"),
+            ended_in_an_agent("task10", at="2026-11-02T10:13:20.000Z", status="failed"),
+        )
+        text = digest.digest([first, maker])
+        self.assertEqual(
+            self.rows(text, "The whole suite"), [["build", "6m 15s", "passed"], ["build", "3m 20s", "failed"]]
+        )
+
+    def test_a_check_whose_exit_the_command_wrote_to_a_file_is_not_said_to_have_passed(self):
+        # Each check of the run on #501 ran in the background as this one does, and ended well whatever it found (#413).
+        kept = 'uv run --locked python -m sitework check --issue 7 > check.txt 2>&1; echo "exit $?" >> check.txt'
+        text = self.digest(
+            stage("build"),
+            said("a", shell_call("1", kept), at="2026-11-02T10:00:00.000Z"),
+            left_running("1", "task9", at="2026-11-02T10:00:01.000Z"),
+            ended_in_an_agent("task9", at="2026-11-02T10:04:43.000Z"),
+        )
+        self.assertEqual(
+            self.rows(text, "The whole suite"), [["build", "4m 43s", "ended, and the record does not say how"]]
+        )
+
+    def in_the_background(self, command: str) -> list[str]:
+        """The time and the result the whole suite's table gives `command`, left to run for 5 minutes in the background,
+        where it ended well."""
+        text = self.digest(
+            said("a", shell_call("1", command), at="2026-11-02T10:00:00.000Z"),
+            left_running("1", "task9", at="2026-11-02T10:00:01.000Z"),
+            ended_in_an_agent("task9", at="2026-11-02T10:05:00.000Z"),
+        )
+        return self.rows(text, "The whole suite")[0][1:]
+
+    def test_a_background_check_that_is_piped_or_whose_failure_is_passed_over_is_not_said_to_have_passed(self):
+        """Each of these ends as its last part does, whatever the check found, and what it printed is not in the
+        record (#413)."""
+        for check in ("uv run --locked python -m sitework check --issue 7", SUITE):
+            for after in (
+                " 2>&1 | tail -30",
+                " 2>&1 | tee check.txt",
+                " 2>&1 | tail -30; echo done",
+                " || true",
+                " > check.txt 2>&1 || echo failed >> check.txt",
+                " > check.txt 2>&1 &",
+                " > check.txt 2>&1 # to a file \\\necho done",
+            ):
+                with self.subTest(command=check + after):
+                    self.assertEqual(
+                        self.in_the_background(check + after), ["5m 00s", "ended, and the record does not say how"]
+                    )
+
+    def test_a_background_check_that_its_command_ends_as_is_said_to_have_passed(self):
+        check = "uv run --locked python -m sitework check"
+        for command in (f"{check} \\\n  --issue 7 > check.txt 2>&1", f"git status; {check} &> check.txt && echo done"):
+            with self.subTest(command=command):
+                self.assertEqual(self.in_the_background(command), ["5m 00s", "passed"])
+
+    def test_a_call_that_asks_a_check_for_its_help_is_not_a_run_of_the_suite(self):
+        # The digest of the run on #501 listed such a call as a pass within a second (#413).
+        text = self.digest(
+            said("a", shell_call("1", "uv run --locked python -m sitework submit --help 2>&1 | head -20")), result("1")
+        )
+        self.assertEqual(self.section(text, "The whole suite"), "It did not run.")
+
     def test_a_run_whose_result_the_record_does_not_hold_is_said_to_have_none(self):
         text = self.digest(
             said("a", shell_call("1", SUITE)),
@@ -507,7 +593,7 @@ class TheSuite(RecordTest):
             said("b", shell_call("2", SUITE + " -k test_the_root")),
             result("2"),
             said("c", shell_call("3", f"cd tests/.. && {SUITE} -v 2>&1 | tail -3"), at="2026-11-02T10:00:00.000Z"),
-            result("3", at="2026-11-02T10:04:00.000Z"),
+            result("3", at="2026-11-02T10:04:00.000Z", printed="Ran 900 tests in 239.1s\n\nOK"),
         )
         self.assertEqual(self.rows(text, "The whole suite"), [["pick up", "4m 00s", "passed"]])
 
@@ -595,13 +681,91 @@ class TheChecks(RecordTest):
             said("a", shell_call("1", check), at="2026-11-02T10:00:00.000Z"),
             result("1", at="2026-11-02T10:04:12.000Z", printed=tests),
             said("b", shell_call("2", check)),
-            result("2", printed="the lint: passed in 0.4 s"),
+            result("2", printed="the new tests: passed in 9.1 s\nthe criteria: passed in 0.4 s"),
         )
         self.assertEqual(
             self.section(text, "Checks that failed"),
             "- `sitework check`, in build: failed at the agents' tests, and passed on try 2.",
         )
         self.assertEqual(self.rows(text, "The whole suite")[0], ["build", "4m 12s", "failed at the agents' tests"])
+
+    def test_a_check_that_failed_is_not_said_to_pass_on_a_run_whose_end_the_record_does_not_hold(self):
+        check = "uv run --locked python -m sitework check"
+        for untold in (f'{check} > check.txt 2>&1; echo "exit $?" >> check.txt', f"{check} > check.txt 2>&1 || true"):
+            with self.subTest(command=untold):
+                text = self.digest(
+                    said("a", shell_call("1", check)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", untold)),
+                    result("2"),
+                )
+                self.assertEqual(
+                    self.section(text, "Checks that failed"),
+                    "- `sitework check`, in pick up: failed 1 time, and did not pass in the record.",
+                )
+
+    def test_no_check_whose_exit_the_command_wrote_to_a_file_is_said_to_pass_after_it_failed(self):
+        # Only the runs of tests were read so, and a Confirm "passed on try 2" whatever it had found (#413).
+        for check in ("sitework confirm 7", "sitework criteria --issue 7", "sitework new-tests", "sitework guard"):
+            command = f"uv run --locked python -m {check}"
+            with self.subTest(check=check):
+                text = self.digest(
+                    stage("build"),
+                    said("a", shell_call("1", command)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", f'{command} > f.txt 2>&1; echo "exit $?" >> f.txt')),
+                    result("2", background="task9"),
+                    ended("task9", at="2026-11-02T10:05:00.000Z"),
+                )
+                (line,) = self.section(text, "Checks that failed").strip().splitlines()
+                self.assertIn("did not pass in the record", line)
+
+    def test_a_piped_run_of_tests_is_read_from_the_last_line_the_tests_printed(self):
+        # The pipe exits as `tail` does, so a run that printed how many of its tests failed read as passed (#413).
+        command = "uv run --locked python -m unittest discover -s tests 2>&1 | tail -30"
+        for printed, outcome in (
+            ("Ran 9 tests in 1.2s\n\nFAILED (failures=2)", "failed"),
+            ("Ran 9 tests in 1.2s\n\nOK (skipped=1)", "passed"),
+            ("....", "ended, and the record does not say how"),
+        ):
+            with self.subTest(printed=printed):
+                text = self.digest(stage("build"), said("a", shell_call("1", command)), result("1", printed=printed))
+                self.assertEqual(self.rows(text, "The whole suite")[0][2], outcome)
+
+    def test_a_piped_check_passes_after_it_failed_only_where_what_came_through_says_so(self):
+        # A pipe exits as its last command does, so each of these read "passed on try 2" whatever it found (#413).
+        cases = (
+            ("confirm 7", '  },\n  "failed": []\n}', True),
+            ("confirm 7", '  "failed": [\n    "live"\n  ]\n}', False),
+            ("confirm 7", "The deploy has not finished.", False),
+            ("ship 7", "a" * 40, True),
+            ("ship 7", "Nothing was merged.", False),
+            ("criteria --issue 7", "3: proven by a test", False),
+            ("new-tests", "fails before: a test", False),
+            ("check --issue 7", "the criteria: passed in 4.0 s", True),
+            ("check --issue 7", "the end of what a step printed", False),
+            # Cut off by `head`, a step that passed says nothing of the steps after it.
+            ("check --issue 7", "the lint: passed in 0.4 s", False),
+            ("check --issue 7", "the new tests: passed in 9.1 s", False),
+            ("check \\\n  --issue 7", "the new tests: passed in 9.1 s", False),
+            ("check", "the new tests: passed in 9.1 s", True),
+            ("check --suite", "the agents' tests: passed in 9.1 s\nthe owner's tests: passed in 9.2 s", True),
+            ("check --suite", "the owner's tests: passed in 9.2 s", False),
+            ("submit 7", "the criteria: passed in 0.4 s", False),
+            ("submit 7", "the pull request: passed: #9 is open, and holds the push\n9", True),
+        )
+        for check, printed, passed in cases:
+            command = f"uv run --locked python -m sitework {check}"
+            with self.subTest(check=check, printed=printed):
+                text = self.digest(
+                    stage("build"),
+                    said("a", shell_call("1", command)),
+                    result("1", failed=True),
+                    said("b", shell_call("2", f"{command} 2>&1 | tail -5")),
+                    result("2", printed=printed),
+                )
+                (line,) = self.section(text, "Checks that failed").strip().splitlines()
+                self.assertEqual("passed on try 2" in line, passed, line)
 
     def test_a_step_is_read_only_from_what_the_check_itself_printed(self):
         printed = "a line of the test: failed after 3 s"

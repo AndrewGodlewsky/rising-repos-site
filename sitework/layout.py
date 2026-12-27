@@ -24,10 +24,24 @@ import re
 import sys
 import tempfile
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from sitebuild import BASELINE, BOARD, BOARD_DAY, DAYS, FOR_AGENTS, HOW_IT_WORKS, NOT_FOUND, SEARCH
+from sitebuild import (
+    BASELINE,
+    BOARD,
+    BOARD_DAY,
+    BOARD_DAY_MORE,
+    DAYS,
+    FOR_AGENTS,
+    HOW_IT_WORKS,
+    LANGUAGES,
+    MONTH,
+    NOT_FOUND,
+    README_CARD,
+    SEARCH,
+)
 from sitework import shell
 
 STYLESHEET = "sitebuild/templates/site.css"
@@ -37,17 +51,23 @@ SCREENS = {390: 844, 1440: 900}
 
 KINDS = {
     BOARD: "The root",
+    BOARD_DAY: "A board day",
+    BOARD_DAY_MORE: "A board day's continuation",
     DAYS: "History",
+    MONTH: "A month",
     BASELINE: "Baseline",
+    LANGUAGES: "Languages",
     SEARCH: "Search",
     HOW_IT_WORKS: "How it works",
+    README_CARD: "The README card builder",
     FOR_AGENTS: "For agents",
     NOT_FOUND: "The not-found page",
 }
-BOARD_DAYS = "A board day"
-BOARD_DAY_PAGE = re.compile(re.escape(BOARD_DAY).replace(re.escape("{board_day}"), "[^/]+"))
-ORDER = ["The root", BOARD_DAYS, "History", "Baseline", "Search", "How it works", "For agents", "The not-found page"]
-"""The kinds of page the site has, in the order a reader comes to them."""
+"""The kinds of page the site has, by the file each is built to, in the order a reader comes to them. A page the site
+gains is named here, or the reports call it by its folder and give it last (#365)."""
+ORDER = list(KINDS.values())
+KIND_PATTERNS = [(re.compile(re.sub(r"\\{\w+\\}", "[^/]+", re.escape(path))), kind) for path, kind in KINDS.items()]
+"""Each kind with what its files' paths match, since one template makes the page of every board day."""
 
 NO_PAGE = "No page differs between the base and the head."
 
@@ -84,10 +104,9 @@ def own_markup(page: Path) -> str:
 def kind_of(path: str) -> str:
     """Which kind of page a file of the built site is. A page of a kind the site does not have yet is named by its
     folder, so that a feature which adds many pages from one template has one of them looked at."""
-    if path in KINDS:
-        return KINDS[path]
-    if BOARD_DAY_PAGE.fullmatch(path):
-        return BOARD_DAYS
+    for pattern, kind in KIND_PATTERNS:
+        if pattern.fullmatch(path):
+            return kind
     folder, _, rest = path.partition("/")
     return f"A page under /{folder}/" if rest else f"The page /{path}"
 
@@ -289,11 +308,34 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *arguments):
         """Say nothing: the report is what this command prints."""
 
+    def send_error(self, code, message=None, explain=None):
+        """The built 404.html, with the status 404, at an address that holds no page, as the site's host answers. A
+        test of the owner's that reads that page failed on every build served from here, for that alone (#482)."""
+        page = Path(self.directory) / NOT_FOUND
+        if code != 404 or not page.is_file():
+            super().send_error(code, message, explain)
+            return
+        held = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(held)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(held)
+
+
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """Say nothing of a browser that hung up before its answer was written, as each does when a test closes its
+        page. Its traceback stood among a failure's own lines in what `confirm` printed (#482)."""
+        if not isinstance(sys.exception(), ConnectionError):
+            super().handle_error(request, client_address)
+
 
 @contextlib.contextmanager
 def served(site: Path):
     """Serve a built site from this machine alone, on a port that is free, and give its address."""
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(site))) as server:
+    with Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(site))) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             yield f"http://127.0.0.1:{server.server_address[1]}"
@@ -453,23 +495,31 @@ OPENS = "td.wy summary"
 
 @dataclass(frozen=True)
 class View:
-    """One view of a page that a picture is taken of: the page at its own address, or with a query, a row opened,
-    the pointer over an element, or forced colours."""
+    """One view of a page that a picture is taken of: the page at its own address, or with a query, a row opened, a
+    button of that row pressed, the pointer over an element, or forced colours."""
 
     name: str
     """What the view adds to the name of each of its files, or nothing for the page as it opens."""
     query: str = ""
     opens: bool = False
+    press: str = ""
+    """The whole name of a button in the opened row, which is pressed once the row is open."""
     hover: str = ""
     """A selector, whose first element the pointer is put over."""
     forced_colours: bool = False
 
 
-def views(queries: list[str], opens: bool, hover: str, forced_colours: bool) -> list[View]:
+def views(queries: list[str], opens: bool, press: str, hover: str, forced_colours: bool) -> list[View]:
     """Each view a picture is taken of: the page as it opens, then a view for each query and each flag given."""
-    named = [View(""), *(View(re.sub(r"[^A-Za-z0-9_.]+", "-", query).strip("-"), query=query) for query in queries)]
+
+    def part(words: str) -> str:
+        return re.sub(r"[^A-Za-z0-9_.]+", "-", words).strip("-")
+
+    named = [View(""), *(View(part(query), query=query) for query in queries)]
     if opens:
         named.append(View("open", opens=True))
+    if press:
+        named.append(View(f"press-{part(press)}", opens=True, press=press))
     if hover:
         named.append(View("hover", hover=hover))
     if forced_colours:
@@ -487,6 +537,11 @@ def shown(page, view: View) -> bool:
             return False
         mark.click()
         page.wait_for_selector("td.wy details[open]:not([aria-busy])")
+    if view.press:
+        button = page.locator("td.wy details[open]").first.get_by_role("button", name=view.press, exact=True).first
+        if not button.count():
+            return False
+        button.click()
     if view.hover:
         over = page.locator(view.hover).first
         if not over.count():
@@ -503,6 +558,7 @@ def take_pictures(
     out: Path,
     queries: list[str] | None = None,
     opens: bool = False,
+    press: str = "",
     hover: str = "",
     forced_colours: bool = False,
 ) -> list[Path]:
@@ -511,16 +567,17 @@ def take_pictures(
     is a second view of every chosen page, opened at the page's address with `?` and the query, and its files are
     named for the query too, as `root-view-cards-390.png`. The pull request's job names no query, so its pictures
     are what they were, and a run takes a view's pictures itself (#229). The flags are views a query cannot reach:
-    `opens` opens the first row of each board, `hover` puts the pointer over the first element a selector finds,
-    and `forced_colours` lays the page out as a reader's forced colours do, each named for its view, as
-    `root-open-390.png` (#401)."""
+    `opens` opens the first row of each board, `press` opens it and presses the button in it of that name, for a
+    part that is closed until then (#585), and fails when no page has one, `hover` puts the pointer over the first
+    element a selector finds, and `forced_colours` lays the page out as a reader's forced colours do, each named for
+    its view, as `root-open-390.png` (#401)."""
     out.mkdir(parents=True, exist_ok=True)
     clock = published(head)
-    written = []
+    written, pressed, buttons = [], False, []
     with served(head) as site, chrome() as browser:
         for chosen_page in chosen:
             name = chosen_page.path.removesuffix("index.html").removesuffix(".html").strip("/").replace("/", "-")
-            for view in views(queries or [], opens, hover, forced_colours):
+            for view in views(queries or [], opens, press, hover, forced_colours):
                 at = site + address(chosen_page.path) + (f"?{view.query}" if view.query else "")
                 for width in SCREENS:
                     page = opened(browser, at, width, clock)
@@ -528,7 +585,16 @@ def take_pictures(
                         named = [name or "root", view.name, str(width)]
                         written.append(out / ("-".join(part for part in named if part) + ".png"))
                         page.screenshot(path=written[-1], full_page=True)
+                        pressed = pressed or bool(view.press)
+                    elif view.press and (row := page.locator("td.wy details[open]")).count():
+                        buttons += re.findall(r'button "([^"]+)"', row.first.aria_snapshot())
                     page.close()
+    if press and not pressed:
+        raise shell.Failed(
+            f'no first row of these pages has a button whose whole name is "{press}", so no picture was taken with it '
+            f"pressed. The {count(len(written), 'other picture is', 'other pictures are')} in {out}. The buttons "
+            f"there: {', '.join(dict.fromkeys(buttons)) or 'none'}."
+        )
     return written
 
 
@@ -541,29 +607,41 @@ def read_stylesheet(code: Path) -> str:
     return "\n".join([main_css, *(path.read_text(encoding="utf-8") for path in sorted(partials.glob("*.css")))])
 
 
-def build(which: str, commit: str | None, out: Path, data: Path | None = None) -> str:
+def make(code: Path, out: Path, data: Path | None = None, images: bool = False) -> None:
+    """Build the pages by the code of the checkout `code` into `out`, without the share images where that code can
+    leave them out, unless `images` asks for the whole site. The data is this checkout's, whichever code it is, or the
+    folder `data` names."""
+    cli = code / "sitebuild" / "__main__.py"
+    can = cli.is_file() and "--no-share-images" in cli.read_text(encoding="utf-8")
+    options = ["--no-share-images"] if can and not images else []
+    shell.run(
+        sys.executable,
+        "-m",
+        "sitebuild",
+        str(out),
+        "--data",
+        str(data or shell.ROOT / "site-data"),
+        *options,
+        cwd=code,
+    )
+
+
+def build(
+    which: str, commit: str | None, out: Path, data: Path | None = None, took: dict[str, float] | None = None
+) -> str:
     """Build the pages of `commit` into `out`, from a temporary worktree of it, or of this checkout as it stands
     when no commit is named. Either way the data is this checkout's, or the folder `data` names, so that two builds
-    differ only by their code. `weigh` names a folder of the boards the size tests make up (#120). It gives the
-    stylesheet the pages were built with."""
+    differ only by their code. `weigh` names a folder of the boards the size tests make up (#120), and gives `took`,
+    to which the seconds the build alone took are added under `which` (#482). It gives the stylesheet the pages were
+    built with."""
     with shell.worktree(commit) if commit else contextlib.nullcontext(shell.ROOT) as code:
-        cli = code / "sitebuild" / "__main__.py"
-        options = (
-            ["--no-share-images"] if cli.is_file() and "--no-share-images" in cli.read_text(encoding="utf-8") else []
-        )
+        began = time.monotonic()
         try:
-            shell.run(
-                sys.executable,
-                "-m",
-                "sitebuild",
-                str(out),
-                "--data",
-                str(data or shell.ROOT / "site-data"),
-                *options,
-                cwd=code,
-            )
+            make(code, out, data)
         except shell.Failed as error:
             raise shell.Failed(f"the build of the {which} failed.\n{error}") from error
+        if took is not None:
+            took[which] = time.monotonic() - began
         return read_stylesheet(code)
 
 
@@ -584,6 +662,13 @@ def main(command: str, arguments: list[str]) -> int:
             help="a second view of each page, opened with ?QUERY, such as view=cards; it may be given more than once",
         )
         parser.add_argument("--open", action="store_true", help="a view of each board with its first row opened")
+        parser.add_argument(
+            "--press",
+            default="",
+            metavar="NAME",
+            help="a view of each board with its first row opened and the button in it pressed whose whole name, as a "
+            "screen reader says it, is NAME. It exits 1 when no board has one",
+        )
         parser.add_argument(
             "--hover",
             default="",
@@ -616,6 +701,7 @@ def main(command: str, arguments: list[str]) -> int:
                             options.out,
                             options.query,
                             options.open,
+                            options.press,
                             options.hover,
                             options.forced_colours,
                         )

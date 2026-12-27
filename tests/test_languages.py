@@ -122,9 +122,12 @@ def board(rows: int, **languages: int) -> list[str | None]:
 
 
 def named(cell) -> str:
-    """The language a row's header names: its text, without the leader that a phone shows under it (#375)."""
+    """The language a row's header names: its text, without the leader that a phone shows under it (#375) and the
+    place of a language past the tenth beside it (#652)."""
     parts = [
-        child if isinstance(child, str) else child.text() for child in cell.children if getattr(child, "tag", "") != "p"
+        child if isinstance(child, str) else child.text()
+        for child in cell.children
+        if isinstance(child, str) or not (child.tag == "p" or "place" in child.classes())
     ]
     return " ".join("".join(parts).split())
 
@@ -152,16 +155,17 @@ class TheLanguages(LanguagesTest):
         self.assertIn("as GitHub named each repository's language on its board day", self.note(page))
         self.assertEqual([language for language, _ in self.shown(page)], ["Rust"])
 
-    def test_it_lists_the_ten_languages_with_the_most_repositories_most_first_with_the_newest_count(self):
+    def test_it_lists_every_language_of_the_30_days_most_first_with_the_newest_count(self):
         """Over the boards of the 30 days, twelve languages: A has 6, B 5, C to J 4 each, and K and L 1 each. C to J
-        tie, and go by name; K and L are the eleventh and the twelfth, and are not listed. B has 0 on the newest board
-        and is still listed, with its 0, as is the held board's G, which the held board counts."""
+        tie, and go by name; K and L are the eleventh and the twelfth, and are listed too (#652). B has 0 on the newest
+        board and is still listed, with its 0, as is the held board's G, which the held board counts."""
         newest = ["A", "A", "C", "D", "E", "F", "H", "I", "J", "K", "L"]
         older = ["A", "A", "A", "B", "B", "B", "B", "B", "C", "C", "C", "D", "D", "D", "E", "E", "E", "F", "F", "F"]
         held = {**HELD, "rows": ["A", "G", "G", "G", "G", "H", "H", "H", "I", "I", "I", "J", "J", "J"]}
         self.write_boards({NEWEST: newest, before(1): older, before(2): held})
+        page = self.languages()
         self.assertEqual(
-            self.shown(self.languages()),
+            self.shown(page),
             [
                 ("A", "2"),
                 ("B", "0"),
@@ -173,7 +177,21 @@ class TheLanguages(LanguagesTest):
                 ("H", "1"),
                 ("I", "1"),
                 ("J", "1"),
+                ("K", "1"),
+                ("L", "1"),
             ],
+        )
+        self.assertEqual(page.one("main").all("h2")[0].text(), "The 12 languages on these boards")
+
+    def test_a_language_past_the_tenth_gives_its_place_and_those_level_share_one(self):
+        """#652: A to J have 5 to 14 repositories, L and K 3 each, and M 1, so L and K are both the 11th, and M, with
+        twelve languages over it, the 13th."""
+        many = [language for count, language in enumerate("JIHGFEDCBA", 5) for _ in range(count)]
+        self.write_boards({NEWEST: [*many, "L", "L", "L", "K", "K", "K", "M"]})
+        cells = [line["Language"] for line in self.lines(self.languages())]
+        self.assertEqual(
+            [[place.text() for place in cell.all("span") if "place" in place.classes()] for cell in cells],
+            [[]] * 10 + [[f"{place} by repositories on these boards"] for place in ("11th", "11th", "13th")],
         )
 
     def test_a_repository_with_no_language_is_no_line_and_the_page_says_how_many_the_newest_had(self):
@@ -243,7 +261,7 @@ class TheLinks(LanguagesTest):
         self.assertEqual([named(java["Language"]), counted(java["Newest board"])], ["Java", "0"])
         self.assertEqual([a for cell in java.values() for a in cell.all("a")], [])
         leader = java["Leading on the newest board"]
-        self.assertEqual((seen(leader), leader.heard()), ("—", "None on the newest board"))
+        self.assertEqual((seen(leader), leader.heard()), ("—", "No repository on the newest board"))
 
     def test_the_note_says_each_language_opens_the_board_filtered_to_it_only_when_one_does(self):
         said = "Each language opens the newest board filtered to it."
@@ -533,14 +551,14 @@ class TheBoardsOfNovember(LanguagesTest):
 
     def test_built_to_29_november_each_language_is_led_by_the_repository_the_issue_names(self):
         """The leaders #375 names, from the board of 29 November 2026 as `NOVEMBER` holds it, its rows named, built with
-        the boards of the 30 days that end on it, so that the ten languages are the page's of that day."""
+        the boards of the 30 days that end on it, so that the ten languages are the page's first of that day."""
         self.write_boards(NOVEMBER["languages"])
         board = read_json(self.board_file("2026-11-29"))
         rows = [{**row, "full_name": name} for row, name in zip(board["rows"], NOVEMBER["names"], strict=True)]
         self.write_board({**board, "rows": rows})
         page = self.languages()
         self.assertEqual(
-            {named(line["Language"]): line["Leading on the newest board"].text() for line in self.lines(page)},
+            {named(line["Language"]): line["Leading on the newest board"].text() for line in self.lines(page)[:10]},
             {
                 "Python": "#4 xuliang2024/minitv",
                 "TypeScript": "#24 vuejs/vue",
@@ -579,6 +597,18 @@ class InABrowser(LanguagesTest):
             row["full_name"] = f"{LONG_OWNER}/a-repository-of-a-long-name-{row['rank']}"
         write_json(shared.board_file(NEWEST), newest)
         cls.rows = newest["rows"]
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
+    @classmethod
+    def serve(cls, boards: dict[str, list[str | None] | dict]) -> None:
+        """One build of `boards`, served once and opened in one Chrome by every test of the class."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.write_boards(boards)
         shared.build_pages()
         cls.built = shared.out
         cls.site = cls.enterClassContext(served(cls.built))
@@ -688,6 +718,11 @@ LEADERS = """() => {
         range.selectNodeContents(element);
         return range.getBoundingClientRect();
     };
+    const words = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects();
+    };
     const table = document.querySelector("table.langs");
     return {
         wide: document.documentElement.scrollWidth,
@@ -702,7 +737,7 @@ LEADERS = """() => {
             return {
                 language: name.textContent,
                 height: box(row).height,
-                lines_of_name: name.getClientRects().length,
+                lines_of_name: new Set([...words(name)].map(line => Math.round(line.top))).size,
                 above: Math.max(box(name).bottom, ...shown.map(td => contents(td).bottom)),
                 leader: leader.getClientRects().length ? {
                     top: box(leader).top + parseFloat(style.paddingTop),
@@ -848,9 +883,10 @@ class TheWholeRow(InABrowser):
     the whole row of a language the newest board lists is the link of its name, under the leader's link (#430)."""
 
     def scroll_to(self, page, language: str):
-        """The row of `language`, scrolled into the screen, so that a point of it can be tapped."""
+        """The row of `language`, scrolled to the middle of the screen, so that a point of it can be tapped: at the
+        screen's foot, the browser gives nothing at a point on the row's last half pixel."""
         row = self.row_of(page, language)
-        row.scroll_into_view_if_needed()
+        row.evaluate("row => row.scrollIntoView({block: 'center', behavior: 'instant'})")
         return row
 
     def test_a_tap_anywhere_in_a_languages_row_but_its_leader_opens_the_board_filtered_to_it(self):
@@ -888,7 +924,9 @@ class TheWholeRow(InABrowser):
     def test_tab_meets_each_listed_languages_name_and_then_its_leader_and_no_count(self):
         """The count on the newest board is no link of its own, since its row leads where it led."""
         leaders = {row["language"]: row for row in reversed(self.rows)}
-        focused = "() => document.activeElement.closest('table.langs') ? document.activeElement.textContent : null"
+        focused = (
+            "() => document.activeElement.closest('table.langs tbody') ? document.activeElement.textContent : null"
+        )
         for width in (390, 1440):
             with self.subTest(width=width):
                 page = self.open(width=width)
@@ -934,3 +972,248 @@ class TheWholeRow(InABrowser):
                             row.evaluate("row => getComputedStyle(row).backgroundColor"),
                             "rgba(0, 0, 0, 0)" if language == "Java" else tint.strip(),
                         )
+
+
+def orders(page) -> dict[str, tuple[str | None, str | None]]:
+    """The words of the two orders each heading of Languages' table offers, up and then down, by the heading's own."""
+    headings = page.one("main").all("table")[0].all("thead")[0].all("th")
+    return {th.text(): (th.attrs.get("data-ascending"), th.attrs.get("data-descending")) for th in headings}
+
+
+class TheControls(LanguagesTest):
+    """What the page offers to sort, filter, and show its languages by (#652)."""
+
+    def test_a_change_that_is_not_told_offers_no_sort(self):
+        """With no board a week before the newest, every language's change is a dash, and there is nothing to sort."""
+        self.write_boards({NEWEST: ["Go", "Go", "Rust"], before(1): ["Rust"]})
+        offered = orders(self.languages())
+        self.assertEqual(offered[CHANGE], (None, None))
+        self.assertEqual(
+            [heading for heading, words in offered.items() if None not in words],
+            ["Language", "Highest", "Newest board"],
+        )
+
+    def test_ten_languages_or_fewer_offer_no_filter_and_no_show_all(self):
+        for count, offered in ((10, []), (11, ["languages-find", "languages-all"])):
+            with self.subTest(languages=count):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.write_boards({NEWEST: list("ABCDEFGHIJK"[:count])})
+                ids = [element.attrs.get("id") for element in self.languages().one("main").all()]
+                self.assertEqual([name for name in ids if name in ("languages-find", "languages-all")], offered)
+
+
+MANY = {
+    "Python": (9, 6, 12),
+    "TypeScript": (7, 8, 8),
+    "Rust": (6, 4, 9),
+    "Go": (5, 6, 6),
+    "C++": (4, 4, 7),
+    "JavaScript": (3, 5, 5),
+    "Kotlin": (2, 2, 8),
+    "Swift": (2, 1, 7),
+    "C": (1, 3, 5),
+    "HTML": (1, 1, 6),
+    "C#": (4, 1, 2),
+    "Java": (3, 0, 4),
+    "Zig": (6, 0, 0),
+    "Shell": (0, 2, 1),
+}
+"""Fourteen languages, each with its repositories on the newest board, on the board 7 days before it, and on the one
+14 days before it, the most over the three first. C# and Java have 7 each. Zig, the thirteenth, is on the newest board
+alone, with 6, and its share rose the most; Shell, the last, is not on the newest board."""
+
+SHOWN_ROWS = """() => [...document.querySelectorAll("table.langs tbody tr")].filter(row => row.getClientRects().length)
+    .map(row => row.querySelector("th").firstChild.textContent)"""
+"""The language of each row a reader sees, in the order seen."""
+
+SORTS = """() => Object.fromEntries([...document.querySelectorAll("table.langs thead th")]
+    .map(th => [th.textContent, th.getAttribute("aria-sort")]).filter(([, way]) => way))"""
+"""Each heading that says which way the table is sorted by it, and the way."""
+
+
+class EveryLanguage(InABrowser):
+    """A page of more than ten languages (#652), opened once in one Chrome."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.serve(
+            {
+                day: [language for language, counts in MANY.items() for _ in range(counts[at])]
+                for at, day in enumerate((NEWEST, before(7), before(14)))
+            }
+        )
+
+    def shows(self, page) -> list[str]:
+        """The languages of the rows a reader sees, in the order seen."""
+        return page.evaluate(SHOWN_ROWS)
+
+    def sort(self, page, heading: str) -> None:
+        """Press the heading whose words are `heading`."""
+        page.locator("table.langs thead").get_by_role("button", name=heading, exact=True).click()
+
+    def said(self, page) -> str:
+        """The line over the table, which a screen reader hears when it changes."""
+        line = page.locator("#languages-shown")
+        self.assertEqual(line.get_attribute("aria-live"), "polite")
+        return line.inner_text()
+
+    def test_with_scripts_off_every_language_shows_and_no_control_does(self):
+        page = self.browser.new_page(java_script_enabled=False)
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.goto(self.site + "/languages/")
+        main = page.get_by_role("main")
+        self.assertEqual(main.get_by_role("rowheader").count(), len(MANY))
+        self.assertTrue(main.get_by_role("row").last.is_visible())
+        for role in ("button", "searchbox"):
+            self.assertEqual(main.get_by_role(role).count(), 0, role)
+        self.assertEqual(self.said(page), "Showing 14, most repositories first")
+
+    def test_show_all_shows_every_language_and_pressed_again_the_first_ten(self):
+        page = self.open()
+        button = page.get_by_role("button", name="Show all 14", exact=True)
+        for pressed, shown in (("false", list(MANY)[:10]), ("true", list(MANY)), ("false", list(MANY)[:10])):
+            with self.subTest(pressed=pressed):
+                self.assertEqual((button.get_attribute("aria-pressed"), self.shows(page)), (pressed, shown))
+                button.click()
+
+    def test_a_heading_pressed_sorts_every_language_by_it_then_the_other_way_then_as_it_was(self):
+        """The first ten of every language are shown, and not the first ten sorted: Zig, the thirteenth, is the third
+        by its count on the newest board. Languages level in a column keep the order the page was built in."""
+        most = {language: max(counts) for language, counts in MANY.items()}
+        newest = {language: counts[0] for language, counts in MANY.items()}
+        rows = [sum(counts[at] for counts in MANY.values()) for at in (0, 1)]
+        share = {language: counts[0] / rows[0] - counts[1] / rows[1] for language, counts in MANY.items()}
+        for heading, value in (("Highest", most), ("Newest board", newest), (CHANGE, share)):
+            with self.subTest(heading):
+                page = self.open()
+                for expected in (
+                    sorted(MANY, key=lambda language: -value[language]),
+                    sorted(MANY, key=lambda language: value[language]),
+                    list(MANY),
+                ):
+                    self.sort(page, heading)
+                    self.assertEqual(self.shows(page), expected[:10])
+        with self.subTest("Language"):
+            page = self.open()
+            names = sorted(MANY, key=str.lower)
+            for expected in (names, names[::-1], list(MANY)):
+                self.sort(page, "Language")
+                self.assertEqual(self.shows(page), expected[:10])
+
+    def test_a_screen_reader_hears_how_many_languages_show_and_in_what_order(self):
+        page = self.open()
+        heard = [(self.said(page), page.evaluate(SORTS))]
+        for heading in ("Newest board", "Newest board", "Language"):
+            self.sort(page, heading)
+            heard.append((self.said(page), page.evaluate(SORTS)))
+        page.get_by_role("button", name="Show all 14").click()
+        heard.append((self.said(page), page.evaluate(SORTS)))
+        self.assertEqual(
+            heard,
+            [
+                ("Showing 10 of 14, most repositories first", {}),
+                ("Showing 10 of 14, by newest board, largest first", {"Newest board": "descending"}),
+                ("Showing 10 of 14, by newest board, smallest first", {"Newest board": "ascending"}),
+                ("Showing 10 of 14, by name, A to Z", {"Language": "ascending"}),
+                ("Showing 14, by name, A to Z", {"Language": "ascending"}),
+            ],
+        )
+
+    def test_the_keyboard_sorts_by_a_heading_and_stays_on_it_with_a_ring(self):
+        page = self.open()
+        focused = "() => document.activeElement.textContent"
+        page.locator("#languages-all button").focus()
+        met = []
+        for _ in range(4):
+            page.keyboard.press("Tab")
+            met.append(page.evaluate(focused))
+        self.assertEqual(met, ["Language", "Highest", "Newest board", CHANGE])
+        page.keyboard.press("Enter")
+        self.assertEqual((page.evaluate(focused), page.evaluate(SORTS)), (CHANGE, {CHANGE: "descending"}))
+        self.assertEqual(
+            page.evaluate("(s => [s.outlineStyle, s.outlineWidth])(getComputedStyle(document.activeElement))"),
+            ["solid", "2px"],
+        )
+
+    def test_part_of_a_name_shows_every_language_that_holds_it_past_the_tenth_too(self):
+        page = self.open()
+        find = page.get_by_role("searchbox", name="Filter languages by name")
+        for words, shown, said in (
+            ("JAVA", ["JavaScript", "Java"], "Showing 2 of 14, most repositories first"),
+            (" shell ", ["Shell"], "Showing 1 of 14, most repositories first"),
+            ("cobol", [], "No language on these boards has a name like that."),
+            ("", list(MANY)[:10], "Showing 10 of 14, most repositories first"),
+        ):
+            with self.subTest(words=words):
+                find.fill(words)
+                self.assertEqual((self.shows(page), self.said(page)), (shown, said))
+                self.assertEqual(page.locator("#languages-all button").is_disabled(), bool(words))
+
+    def test_a_share_that_rose_is_in_the_ink_at_the_heavier_weight_and_no_other_is(self):
+        page = self.open()
+        page.get_by_role("button", name="Show all 14").click()
+        drawn = page.evaluate(
+            """() => {
+                const probe = document.body.appendChild(document.createElement("i"));
+                probe.style.color = "var(--text)";
+                const ink = getComputedStyle(probe).color;
+                return [...document.querySelectorAll("table.langs tbody tr")].map(row => {
+                    const cell = getComputedStyle(row.cells[4]);
+                    return [row.cells[4].firstChild.data, cell.color === ink && cell.fontWeight === "500"];
+                });
+            }"""
+        )
+        self.assertEqual({rose for _, rose in drawn}, {True, False})
+        for change, rose in drawn:
+            with self.subTest(change):
+                self.assertEqual(rose, change.startswith("+"))
+
+    def test_with_every_language_shown_the_page_fits_its_screen_and_no_heading_has_moved(self):
+        """A heading's button is as large as the words it takes the place of, so the page lies as it did before the
+        script made it, and the arrow of the heading sorted by takes no room."""
+        places = """() => [...document.querySelectorAll("table.langs thead th")].map(th => {
+            const words = document.createRange();
+            words.selectNodeContents((th.querySelector("button") || th).firstChild);
+            const [cell, held] = [th.getBoundingClientRect(), words.getBoundingClientRect()];
+            return [cell.left, cell.width, cell.height, held.left, held.right, held.top].map(Math.round);
+        })"""
+        plain = "() => document.querySelectorAll('table.langs thead button').forEach(b => b.replaceWith(b.textContent))"
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                page.get_by_role("button", name="Show all 14").click()
+                self.sort(page, "Highest")
+                self.sort(page, "Highest")
+                sorted_by = page.evaluate(places)
+                wide = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                self.assertLessEqual(wide[0], wide[1])
+                page.evaluate(plain)
+                self.assertEqual(page.evaluate(places), sorted_by)
+
+
+class TheNames(InABrowser):
+    """The names of languages longer than any of the ten the page used to show (#652)."""
+
+    LONGEST = "W" * 37
+    """One word wider than the column can be."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.serve({NEWEST: ["SystemVerilog", cls.LONGEST]})
+
+    def test_a_languages_words_are_kept_whole_and_one_too_wide_for_its_column_breaks_within_the_screen(self):
+        """At 390 px and at 1440 px "SystemVerilog" was broken into "SystemVeri" and "log"."""
+        lines = """() => Object.fromEntries([...document.querySelectorAll("table.langs tbody th")].map(th => {
+            const words = document.createRange();
+            words.selectNodeContents(th.firstChild);
+            return [th.firstChild.textContent, new Set([...words.getClientRects()].map(line => line.top)).size];
+        }))"""
+        for width in (360, 390, 768, 1440):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                found = page.evaluate(lines)
+                self.assertEqual(found["SystemVerilog"], 1)
+                self.assertGreater(found[self.LONGEST], 1)
+                wide = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                self.assertLessEqual(wide[0], wide[1])

@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,9 @@ from datetime import date
 from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
+
+from helpers import EXAMPLE
+from test_sitework_guard import RepositoryTest
 
 from sitework import confirm, issue, keeper, loop, pickup, rules, shell, ship
 
@@ -104,9 +108,14 @@ def comments_of(number: int) -> str:
     return f"gh api repos/{{owner}}/{{repo}}/issues/{number}/comments"
 
 
+EVERY_COMMENT = "gh api repos/{owner}/{repo}/issues/comments?since="
+LOOPS_OWN = f"gh issue list --label {rules.LOOP_FEEDBACK} --state all"
+"""How a start reads the comments on every issue since a day, and the issues runs filed about the loop itself."""
+
+
 def answers(opened=(), closed=(), said=None, pulls=(), taken=()) -> dict:
     """What GitHub and git answer for a start: the open and the closed feedback issues, each one's comments, the
-    open pull requests, and the loop branches already on GitHub."""
+    open pull requests, and the loop branches already on GitHub. No earlier run of the day left another trace."""
     given = {
         "git fetch origin": "",
         "git rev-parse origin/main": MAIN,
@@ -114,15 +123,13 @@ def answers(opened=(), closed=(), said=None, pulls=(), taken=()) -> dict:
         f"gh issue list --label {rules.FEEDBACK} --state open": list(opened),
         f"gh issue list --label {rules.FEEDBACK} --state closed": list(closed),
         "gh pr list --state open": list(pulls),
-        "git ls-remote origin refs/heads/loop/": "",
+        "git ls-remote origin refs/heads/loop/": "\n".join(f"{'1' * 40}\trefs/heads/{branch}" for branch in taken),
+        "gh pr list --state all": [],
+        EVERY_COMMENT: [],
+        LOOPS_OWN: [],
     }
     for number, bodies in (said or {}).items():
         given[comments_of(number)] = bodies
-    for branch in taken:
-        given[f"git ls-remote origin refs/heads/{branch}"] = f"{'1' * 40}\trefs/heads/{branch}"
-        # A command is answered by the longest start it begins with, so the name after a taken one is answered
-        # as free in words of its own.
-        given.setdefault(f"git ls-remote origin refs/heads/{branch}-2", "")
     for issue_ in [*opened, *closed]:
         given.setdefault(comments_of(issue_["number"]), [])
     return given
@@ -254,7 +261,24 @@ class TheStart(unittest.TestCase):
     def test_a_second_run_on_one_day_gets_a_branch_of_its_own(self):
         stand_in = Shell(answers(taken=["loop/2026-11-28"]))
         with mock.patch.object(shell, "run", stand_in):
-            self.assertEqual(loop.run_branch(TODAY), "loop/2026-11-28-2")
+            self.assertEqual(loop.run_branch(TODAY, "the-owner"), "loop/2026-11-28-2")
+
+    def test_a_run_never_takes_the_name_of_an_earlier_run_whose_branches_are_gone(self):
+        # Under that name `record` finds the earlier run's comments, takes them for its own, and posts none (#478).
+        page = {"number": 270, "headRefName": "loop/2026-11-28-2-page", "isCrossRepository": False}
+        traces = {
+            "a pull request": {"gh pr list --state all": [page]},
+            "a comment": {EVERY_COMMENT: [comment("Feedback loop: graded\n\nRun: loop/2026-11-28-2\n\nVerdict: fix")]},
+            "a loop feedback issue": {
+                LOOPS_OWN: [{"title": "What the feedback loop's run loop/2026-11-28-2 would change about itself"}]
+            },
+        }
+        for trace, given in traces.items():
+            with (
+                self.subTest(trace=trace),
+                mock.patch.object(shell, "run", Shell(answers(taken=["loop/2026-11-28"]) | given)),
+            ):
+                self.assertEqual(loop.run_branch(TODAY, "the-owner"), "loop/2026-11-28-3")
 
     def test_every_open_pull_request_of_the_loop_s_is_work_for_the_next_run(self):
         # A fix to a page goes in a pull request of its own, so a run that ended early may leave two.
@@ -281,7 +305,7 @@ class TheStart(unittest.TestCase):
         hold.assert_not_called()
 
     def test_end_files_one_loop_feedback_issue_only_when_given_a_file(self):
-        given = {"gh issue create": "https://github.com/the-owner/the-site/issues/280"}
+        given = {"gh issue create": "https://github.com/the-owner/the-site/issues/280", LOOPS_OWN: []}
         code, _, stand_in, hold = run(["end"], given)
         self.assertEqual((code, stand_in.ran), (0, []))
         hold.ended.assert_called_once()
@@ -292,6 +316,25 @@ class TheStart(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(stand_in.given("gh issue create", "--label"), [rules.LOOP_FEEDBACK])
         self.assertIn("issues/280", printed)
+
+    def test_an_end_run_again_after_orca_failed_files_no_second_issue(self):
+        title = "What the feedback loop's run loop/2026-11-28 would change about itself"
+        filed = {"title": title, "url": "https://github.com/the-owner/the-site/issues/280"}
+        given = {
+            LOOPS_OWN: [filed],
+            "orca automations list --json": AUTOMATIONS,
+            "orca automations run": {"ok": True},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            words, file = Path(folder) / "loop.md", Path(folder) / "verdicts.json"
+            words.write_text("The grades of effort read too high.\n", encoding="utf-8")
+            file.write_text(json.dumps(deferring()), encoding="utf-8")
+            code, printed, stand_in, _ = run(
+                ["end", "--run", "loop/2026-11-28", "--feedback", str(words), "--verdicts", str(file)], given
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("issues/280", printed)
+        self.assertIn("orca automations run the-loop --json", stand_in.ran)
 
     def test_a_run_that_deferred_an_issue_starts_the_loop_s_automation_again_when_it_ends(self):
         # The next run takes what this one deferred at once, and not a week later (the owner, 28 November 2026).
@@ -523,6 +566,25 @@ class TheVerdicts(unittest.TestCase):
         self.assertIn("#64", printed)
         self.assertEqual(stand_in.ran, [])
 
+    def test_sound_verdicts_are_counted_for_the_run_by_verdict_and_by_group(self):
+        # The run repeats these in public, and an agent's summary had one of them wrong (#269).
+        with tempfile.TemporaryDirectory() as folder:
+            file, gathered = Path(folder) / "verdicts.json", Path(folder) / "gathered.json"
+            file.write_text(json.dumps(sound()), encoding="utf-8")
+            gathered.write_text(json.dumps(GATHERED), encoding="utf-8")
+            code, printed, _, _ = run(["verdicts", "--file", str(file), "--gathered", str(gathered)], {})
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            printed.splitlines()[1:],
+            [
+                "fix: 2 (groups: 1)",
+                "defer: 0 (groups: 0)",
+                "close: already fixed: 1",
+                "close: not worth it: 0",
+                "ask the owner: 1",
+            ],
+        )
+
 
 def mark(number: int, verdict: str) -> dict:
     return {"number": number, "verdict": verdict, "why": "The owner's reason."}
@@ -575,7 +637,11 @@ def recording(said=None, states=None) -> dict:
         given[comments_of(number)] = (said or {}).get(number, [])
         given[f"gh api repos/{{owner}}/{{repo}}/issues/{number} --jq .id"] = f"990{number}"
         given[f"gh api repos/{{owner}}/{{repo}}/issues/{number}/sub_issues"] = []
-        given[f"gh issue view {number}"] = {"number": number, "state": (states or {}).get(number, "OPEN")}
+        given[f"gh issue view {number}"] = {
+            "number": number,
+            "state": (states or {}).get(number, "OPEN"),
+            "labels": [],
+        }
     return given
 
 
@@ -646,11 +712,55 @@ class TheRecord(unittest.TestCase):
 
     def test_a_question_is_not_asked_again_while_the_issue_waits_for_the_owner(self):
         # A later run gives an unanswered question the same verdict, and posts nothing new on it (the review of the
-        # first pull request, 28 November 2026).
-        waiting = [one | {"labels": [rules.NEEDS_OWNER]} if one["number"] == 233 else one for one in GATHERED["open"]]
-        with mock.patch.dict(GATHERED, {"open": waiting}):
-            _, _, stand_in = record(recording())
+        # first pull request, 28 November 2026). The label and the question, here in other words, are on the issue
+        # and not in the gathered file, as when a record is run again from the file it began from (#303).
+        asked = comment(loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes."))
+        given = recording(said={233: [asked]})
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        _, _, stand_in = record(given)
         self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+
+    def test_a_record_cut_off_after_it_put_needs_owner_on_asks_its_question_when_it_is_run_again(self):
+        # The label goes on before the question is posted, so it alone does not say that the owner was asked.
+        given = recording()
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        _, _, stand_in = record(given)
+        self.assertEqual(len([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")]), 1)
+
+    def questions(self, gathered: dict, *asked: str) -> int:
+        """How many questions a record posts on #233, which has `needs-owner` and these older questions on it now,
+        when the gathered file holds `gathered` of it."""
+        older = [comment(loop.body("question", "loop/2026-11-27", f"Question: {one}\nChoice: Yes.")) for one in asked]
+        given = recording(said={233: older})
+        given["gh issue view 233"] = {"number": 233, "state": "OPEN", "labels": [{"name": rules.NEEDS_OWNER}]}
+        held = [one | gathered if one["number"] == 233 else one for one in GATHERED["open"]]
+        with mock.patch.dict(GATHERED, {"open": held}):
+            _, _, stand_in = record(given)
+        return len([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")])
+
+    def test_an_earlier_run_s_question_still_waiting_when_a_run_gathers_it_is_not_asked_again_in_other_words(self):
+        older = {"body": loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes.")}
+        self.assertEqual(self.questions({"labels": [rules.NEEDS_OWNER], "comments": [older]}, "May it wait?"), 0)
+
+    def test_a_question_answered_before_a_run_began_does_not_hide_that_its_own_was_cut_off(self):
+        # The older question is in the gathered file and the label is not, so the label is this run's own.
+        older = {"body": loop.body("question", "loop/2026-11-27", "Question: May it wait?\nChoice: Yes.")}
+        self.assertEqual(self.questions({"labels": [], "comments": [older]}, "May it wait?"), 1)
+
+    def test_a_label_gathered_with_no_question_behind_it_has_the_question_posted(self):
+        # The run that put it on was cut off and never taken up again, or the owner put it on by hand.
+        self.assertEqual(self.questions({"labels": [rules.NEEDS_OWNER], "comments": []}), 1)
+
+    def test_verdicts_recorded_again_under_another_run_s_name_ask_no_question_twice(self):
+        # The run of 28 November 2026 was given a new name after its first record, and asked #64's question twice
+        # (#303). The owner may have taken the label off by then, with an answer.
+        asked = "Question: May the deploy wait\nfor the upload?\nChoice: Yes, with a retry."
+        _, _, stand_in = record(recording(said={233: [comment(loop.body("question", "loop/2026-11-27", asked))]}))
+        self.assertEqual([body for body in posted(stand_in, 233) if body.startswith("Feedback loop: question")], [])
+        self.assertNotIn("gh issue edit 233", " ".join(stand_in.ran))
+        other = "Question: May the deploy be left out?\nChoice: No."
+        _, _, stand_in = record(recording(said={233: [comment(loop.body("question", "loop/2026-11-27", other))]}))
+        self.assertEqual(len([body for body in posted(stand_in, 233) if "question" in body.splitlines()[0]]), 1)
 
     def test_an_answered_question_takes_needs_owner_off_the_issue(self):
         # The owner's answer let the loop decide, so the issue waits on them no longer, and a later run may ask it
@@ -703,6 +813,23 @@ class TheRecord(unittest.TestCase):
             )
         self.assertEqual((code, posted(stand_in, 189)), (0, []))
 
+    def test_a_plan_given_again_with_other_words_is_edited_in_place(self):
+        # The implementer may find that a test holds what the code does already, which the plan has no row for (#478).
+        said = [comment("Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan.")]
+        with tempfile.TemporaryDirectory() as folder:
+            words = Path(folder) / "plan.md"
+            words.write_text("The plan, with a row more.\n", encoding="utf-8")
+            code, _, stand_in, _ = run(
+                ["post", "189", "--kind", "plan", "--run", RUN, "--file", str(words)],
+                {"gh repo view --json owner": OWNER, comments_of(189): said, "gh api --method PATCH": ""},
+            )
+        self.assertEqual((code, posted(stand_in, 189)), (0, []))
+        edit = f"gh api --method PATCH repos/{{owner}}/{{repo}}/issues/comments/{said[0]['id']}"
+        self.assertEqual(
+            json.loads(stand_in.read(edit))["body"],
+            "Feedback loop: plan\n\nRun: loop/2026-11-28\n\nThe plan, with a row more.\n",
+        )
+
     def test_a_question_posted_by_hand_waits_for_the_owner(self):
         # A group whose change meets a path that asks the owner, or whose one mend failed, asks on its lead, and the
         # next run waits for the answer as it does for a question Assess asked.
@@ -736,11 +863,18 @@ class TheRecord(unittest.TestCase):
             words = Path(folder) / "review.md"
             words.write_text(f"Verdict: pass\nCommit: {MAIN}\n\nRead it all.\n", encoding="utf-8")
             code, _, stand_in, _ = run(
-                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)], {"gh issue comment": POSTED}
+                ["post", "189", "--kind", "review", "--run", RUN, "--file", str(words)],
+                {
+                    "gh issue comment": POSTED,
+                    "git ls-remote origin refs/heads/loop/*": f"{'1' * 40}\trefs/heads/loop/2026-11-28\n"
+                    f"{MAIN}\trefs/heads/loop/2026-11-28-page",
+                },
             )
         self.assertEqual(code, 0)
         self.assertTrue(
-            posted(stand_in, 189)[0].startswith("Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict:")
+            posted(stand_in, 189)[0].startswith(
+                "Feedback loop: review\n\nRun: loop/2026-11-28\n\nHead of: loop/2026-11-28-page\nVerdict: pass\n"
+            )
         )
 
 
@@ -762,13 +896,32 @@ PULL = {
 }
 
 
+OPENED = """\
+import os, sys
+opened = set()
+sys.addaudithook(lambda event, given: event == "open" and isinstance(given[0], str) and opened.add(given[0]))
+from sitebuild.__main__ import main
+code = main()
+top = os.getcwd() + os.sep
+for path in map(os.path.abspath, sorted(opened)):
+    if path.startswith(top):
+        print(path.removeprefix(top))
+sys.exit(code)
+"""
+"""A program that builds the pages as `python -m sitebuild` does, and prints each file of the repository it opened."""
+
+
 def commits(*bodies: tuple[str, str]) -> str:
     """The commits of a branch as `leads` reads them: each one's name and its message, oldest first."""
     return "".join(f"{name}\0{message}\x01" for name, message in bodies)
 
 
-def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner") -> dict:
-    return comment(f"Feedback loop: review\n\nRun: loop/2026-11-28\n\nVerdict: {verdict}\nCommit: {commit}", login)
+def review(verdict: str = "pass", commit: str = HEAD, login: str = "the-owner", of: str = "") -> dict:
+    """A review of the loop's, and with `of` one of the commit that branch's head was when it was posted."""
+    where = f"Head of: {of}\n" if of else ""
+    return comment(
+        f"Feedback loop: review\n\nRun: loop/2026-11-28\n\n{where}Verdict: {verdict}\nCommit: {commit}", login
+    )
 
 
 def landing(pull=None, reviews=None, log=None, main_now=MAIN) -> dict:
@@ -860,6 +1013,44 @@ class TheLanding(unittest.TestCase):
             code, _, stand_in, _ = land(landing(reviews=[review(commit="9" * 40)]))
         self.assertEqual((code, self.merged(stand_in)), (1, []))
 
+    def test_a_review_of_the_run_s_other_branch_is_not_read_for_this_pull_request(self):
+        # A group with a commit on both branches has a review of each on its one lead, and #329's page branch had to
+        # be reviewed last each time (#476).
+        ours, page = {"of": "loop/2026-11-28"}, {"of": "loop/2026-11-28-page", "commit": "9" * 40}
+        cases = {
+            "the newest is of the page branch": ([review(**ours), review("changes needed", **page)], 0),
+            "changes were asked of this one since it passed": (
+                [review(**ours), review("changes needed", **ours), review(**page)],
+                1,
+            ),
+            "changes were asked of a branch no one named": ([review(**ours), review("changes needed")], 1),
+            "only the page branch was reviewed": ([review(**page)], 1),
+        }
+        for case, (reviews, code) in cases.items():
+            with (
+                self.subTest(case=case),
+                mock.patch.object(ship, "patch_id", side_effect=lambda commit: f"the change of {commit}"),
+            ):
+                self.assertEqual(land(landing(reviews=reviews))[0], code)
+
+    def test_a_merge_command_that_failed_is_judged_by_what_github_says_of_the_pull_request(self):
+        # gh exits 2 for a command that was cancelled, as `land` does for a merge whose follow failed (#476).
+        refused = {"gh pr merge": shell.Failed("gh pr merge: exit 2", 2)}
+        for state, code in (("MERGED", 0), ("OPEN", 1)):
+            with self.subTest(state=state):
+                given = landing() | refused | {"gh pr view 270 --json state": {"state": state}}
+                self.assertEqual(land(given)[0], code)
+        for unread in (shell.Failed("gh pr view: exit 4", 4), OSError("gh is gone"), "no JSON"):
+            with self.subTest(unread=unread), self.assertRaises(shell.Failed):
+                land(landing() | refused | {"gh pr view 270 --json state": unread})
+
+    def test_a_command_that_fails_after_the_merge_never_reads_as_nothing_merged(self):
+        for unread in (shell.Failed("gh pr view: exit 1"), OSError("gh is gone"), "no JSON"):
+            with self.subTest(unread=unread):
+                code, printed, _, _ = land(landing() | {"gh pr view 270 --json mergeCommit": unread})
+                self.assertEqual(code, 2)
+                self.assertIn("It is merged", printed)
+
     def test_land_merges_nothing_when_main_moved(self):
         code, printed, stand_in, _ = land(landing(main_now="2" * 40))
         self.assertEqual((code, self.merged(stand_in)), (1, []))
@@ -910,6 +1101,45 @@ class TheLanding(unittest.TestCase):
         with mock.patch.object(confirm, "follow", return_value={"merge": MERGED, "failed": []}):
             passed = run(["follow", MERGED], {})
         self.assertEqual((failed[0], passed[0]), (2, 0))
+
+    def test_only_a_merge_known_to_change_no_page_keeps_how_the_live_check_ended_before(self):
+        # #470 changed nothing the build reads, and its follow took every try of the owner's tests twice (#476).
+        report = {"merge": MERGED, "live": {"result": "failed"}, "failed": ["live"]}
+        printed = f"holds: #270 is open\n{json.dumps(report, indent=2)}\nA line of the progress.\n"
+        cases = {
+            "sitework/pickup.py": report,
+            "sitebuild/__init__.py": None,
+            "limits.json": None,
+            "a-new-folder/notes.md": None,
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "landed.txt"
+            file.write_text(printed, encoding="utf-8")
+            for path, kept in cases.items():
+                changed = f"M\0docs/workflow/README.md\0M\0{path}\0"
+                given = {"git fetch origin": "", f"git diff --name-status --no-renames -z {MERGED}^1 {MERGED}": changed}
+                with self.subTest(path=path), mock.patch.object(confirm, "follow", return_value=report) as follow:
+                    self.assertEqual(run(["follow", MERGED, "--earlier", str(file)], given)[0], 2)
+                    follow.assert_called_once_with(MERGED, kept)
+
+    def test_the_build_opens_nothing_that_is_said_to_alter_no_page(self):
+        # The loop leaves a live check out on the word of this list, so the list is held to a build.
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            shutil.copytree(EXAMPLE, data)
+            done = subprocess.run(
+                [sys.executable, "-c", OPENED, str(Path(folder) / "dist"), "--data", str(data)],
+                cwd=shell.ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env={**os.environ, "PYTHONUTF8": "1"},
+            )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        opened = {Path(line).as_posix() for line in done.stdout.splitlines()}
+        self.assertIn("sitebuild/templates/board.html", opened)
+        named = [path for path in opened if any(fnmatchcase(path, pattern) for pattern in loop.NOT_BUILT)]
+        self.assertEqual(named, [])
 
     def test_a_merge_whose_live_check_failed_exits_2(self):
         code, printed, _, _ = land(landing(), followed={"merge": MERGED, "failed": ["live"]})
@@ -994,6 +1224,119 @@ class TheAllowance(unittest.TestCase):
         # A branch that merged main and kept its own side of the keeper's files would still hold them as the keeper
         # read them, and so undo main's change unread (the review of #265, 29 November 2026).
         self.assertEqual(self.on_branch("", moved="sitework/keeper.py\n"), [])
+
+
+DOCUMENT = "docs/workflow/README.md"
+"""One of the workflow's documents, which the loop leaves no longer, taken together, than main's."""
+
+
+class ThePlace(RepositoryTest):
+    """An implementer asks whether a change is on the right branch before it is committed, and the loop's check asks
+    again of what was (#478)."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch.object(shell, "ROOT", self.root))
+        github = self.enterContext(tempfile.TemporaryDirectory())
+        shell.git("init", "--quiet", "--bare", github)
+        shell.git("remote", "add", "origin", github)
+        self.on_main({"sitebuild/page.html": "a page\n", "sitework/pickup.py": "a script\n"})
+
+    def place(self, *arguments: str) -> tuple[int, str]:
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            code = loop.main("loop", ["place", "189", *arguments])
+        return code, printed.getvalue()
+
+    def test_a_change_to_a_page_goes_on_the_run_s_page_branch_and_not_on_its_own(self):
+        for branch, code in ((RUN, 1), (f"{RUN}-page", 0)):
+            with self.subTest(branch=branch):
+                shell.git("switch", "--quiet", "--create", branch, "origin/main")
+                (self.root / "sitebuild" / "page.html").write_text("another page\n", encoding="utf-8")
+                shell.git("add", "--all")
+                self.assertEqual(self.place("--staged")[0], code)
+                shell.git("commit", "--quiet", "--message", "Change a page")
+                self.assertEqual(self.place()[0], code)
+
+    def test_a_change_not_yet_staged_is_not_said_to_be_on_the_right_branch(self):
+        shell.git("switch", "--quiet", "--create", RUN)
+        (self.root / "sitebuild" / "page.html").write_text("another page\n", encoding="utf-8")
+        self.assertEqual(self.place("--staged")[0], 1)
+
+    def both_branches(self, run: str, page: str) -> tuple[int, str]:
+        """What is said of `page` as the workflow's document on the run's page branch, once `run` is committed as it
+        on the run's own."""
+        for branch, text in ((RUN, run), (f"{RUN}-page", page)):
+            shell.git("switch", "--quiet", "--force-create", branch, "origin/main")
+            (self.root / DOCUMENT).write_text(text, encoding="utf-8", newline="\n")
+            shell.git("add", "--all")
+            if branch == RUN:
+                shell.git("commit", "--quiet", "--message", "Change the document")
+        return self.place("--staged")
+
+    def test_a_line_both_branches_cut_makes_room_in_the_workflow_s_documents_once(self):
+        # #326 and #455 cut the same sentence, and the page branch was over once the run's had landed (#476).
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+        run = "".join(["a rule of the run's\n", *lines[:10], *lines[11:]])
+        cut_the_same = "".join([*lines[:10], *lines[11:], "a rule of the page's\n"])
+        cut_another = "".join([*lines[:15], *lines[16:], "a rule of the page's\n"])
+        with mock.patch.object(loop, "allowed_on", return_value=[]):
+            code, printed = self.both_branches(run, cut_the_same)
+            self.assertEqual((code, printed.split(":")[0]), (1, rules.LOOP_SHORTER))
+            self.assertEqual(self.both_branches(run, cut_another)[0], 0)
+        with mock.patch.object(loop, "allowed_on", return_value=[rules.LOOP_SHORTER]):
+            self.assertEqual(self.both_branches(run, cut_the_same)[0], 0)
+
+    def test_the_run_s_other_branch_is_read_from_github_when_it_is_only_there(self):
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+        shell.git("switch", "--quiet", "--create", RUN)
+        self.commit({DOCUMENT: "".join(["a rule of the run's\n", *lines[:10], *lines[11:]])})
+        shell.git("push", "--quiet", "origin", RUN)
+        shell.git("switch", "--quiet", "--create", f"{RUN}-page", "origin/main")
+        shell.git("branch", "--quiet", "-D", RUN)
+        self.commit({DOCUMENT: "".join([*lines[:10], *lines[11:], "a rule of the page's\n"])})
+        with mock.patch.object(loop, "allowed_on", return_value=[]):
+            self.assertEqual(self.place()[0], 1)
+
+    def test_two_that_reword_one_line_of_a_document_are_named_whether_branches_or_main(self):
+        lines = [f"line {number}\n" for number in range(20)]
+        self.on_main({DOCUMENT: "".join(lines)})
+
+        def reworded(at: int, words: str) -> str:
+            return "".join([*lines[:at], f"{words}\n", *lines[at + 1 :]])
+
+        code, printed = self.both_branches(reworded(3, "the run's"), reworded(3, "the page's"))
+        self.assertEqual((code, printed.strip()), (1, f"{DOCUMENT}: {RUN} and {RUN}-page change the same lines"))
+        # Main then rewords what the run's branch does, which the page branch has no part in.
+        both = self.both_branches(reworded(3, "the run's"), reworded(15, "the page's"))
+        self.assertEqual(both[0], 0)
+        shell.git("stash", "--quiet")
+        shell.git("switch", "--quiet", "--detach", "origin/main")
+        self.on_main({DOCUMENT: reworded(3, "main's")})
+        shell.git("switch", "--quiet", f"{RUN}-page")
+        shell.git("stash", "pop", "--quiet", "--index")
+        code, printed = self.place("--staged")
+        self.assertEqual((code, printed.strip()), (1, f"{DOCUMENT}: {RUN} and main change the same lines"))
+
+
+class AChangeOfDataAlone(RepositoryTest):
+    """Main takes a board day while a reviewed branch waits to land, and the branch is brought up to it (#476)."""
+
+    def test_a_review_holds_after_main_s_new_data_and_not_after_a_change_of_the_branch_s_own_to_the_data(self):
+        self.enterContext(mock.patch.object(shell, "ROOT", self.root))
+        self.on_main({"sitework/pickup.py": "a script\n", "site-data/index.json": "one day\n"})
+        shell.git("switch", "--quiet", "--create", RUN)
+        read = self.commit({"sitework/pickup.py": "a better script\n"})
+        shell.git("switch", "--quiet", "--detach", "origin/main")
+        self.on_main({"site-data/index.json": "one day\ntwo days\n"})
+        shell.git("switch", "--quiet", RUN)
+        shell.git("merge", "--quiet", "--no-edit", "origin/main")
+        said = [review(commit=read, of=RUN)]
+        self.assertTrue(ship.reviewed(said, shell.git("rev-parse", "HEAD"), of=loop.reviews_of(RUN))[0])
+        more = self.commit({"site-data/index.json": "one day\ntwo days\nthree days\n"})
+        self.assertFalse(ship.reviewed(said, more, of=loop.reviews_of(RUN))[0])
 
 
 MERGED_AT = "2026-11-28T15:04:05Z"

@@ -205,6 +205,12 @@ NAME = "octocat/Hello-World"
 UNLISTED = "octocat/not-listed"
 """A repository's name that no board lists, which the service answers with 404."""
 
+SELECTED = """() => {
+  const field = document.activeElement;
+  return field.value.slice(field.selectionStart, field.selectionEnd);
+}"""
+"""What is selected in the field the keyboard is in, which the browser's own Copy would take."""
+
 
 def drawn(address: str) -> str:
     """The card the service draws for `address`: the dark one for the exact words `theme=dark` (#502)."""
@@ -312,6 +318,47 @@ class ArrivingByALink(ChooserTest):
         expect(page.locator("#choices")).to_be_visible()
         copy.click()
         self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={NAME}")
+
+    def refuse(self, page):
+        """Have the clipboard refuse what it is given from here on, as a browser does without the reader's leave."""
+        page.evaluate("() => { navigator.clipboard.writeText = async () => { throw new Error('refused') } }")
+
+    def test_a_copy_refused_in_an_opened_row_after_one_that_worked_selects_the_markdown_and_says_to_copy_it(self):
+        page = self.open(f"/?open={NAME}")
+        box = page.locator(".readme-preview")
+        copy = box.get_by_role("button", name="Copy Markdown")
+        copy.click()
+        expect(box.locator(".readme-status")).to_have_text("Markdown copied.")
+        self.refuse(page)
+        copy.click()
+        expect(box.locator(".readme-status")).to_have_text("Copy the selected Markdown below.")
+        field = box.get_by_label("README Markdown")
+        expect(field).to_be_visible()
+        expect(field).to_be_focused()
+        self.assertEqual(page.evaluate(SELECTED), page.evaluate("window.copied"))
+
+    def test_a_copy_refused_on_the_card_builder_after_one_that_worked_selects_its_text_and_says_to_copy_it(self):
+        page = self.open(f"/readme-card/?repo={NAME}")
+        self.assertDrawn(page, "show")
+        for button, said, label in (
+            ("Copy Markdown", "Markdown copied.", "Paste this Markdown into your README"),
+            ("Copy Image URL", "Image URL copied.", "Link to copy"),
+            ("Copy Chooser Link", "Chooser link copied.", "Link to copy"),
+        ):
+            with self.subTest(button=button):
+                page.evaluate("() => { navigator.clipboard.writeText = async value => { window.copied = value } }")
+                copy = page.get_by_role("button", name=button)
+                copy.click()
+                expect(page.locator("#copy-status")).to_have_text(said)
+                self.refuse(page)
+                copy.click()
+                expect(page.locator("#copy-status")).to_have_text(
+                    "Copy the selected text using your browser's Copy command."
+                )
+                field = page.get_by_label(label)
+                expect(field).to_be_visible()
+                expect(field).to_be_focused()
+                self.assertEqual(page.evaluate(SELECTED), page.evaluate("window.copied"))
 
     def test_an_opened_rows_full_chooser_link_keeps_hide_rank_and_opens_with_the_cards_drawn(self):
         page = self.open(f"/?open={NAME}")

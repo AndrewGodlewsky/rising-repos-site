@@ -185,9 +185,11 @@ DIFF = ("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD")
 is left out, since it has no tests to run."""
 
 
-PAGES = ("test_build", "test_owner_text", "test_published_boards", "test_old_board")
+PAGES = ("test_build", "test_data", "test_owner_text", "test_published_boards", "test_old_board")
 """The files of the agents' tests that build every page and read it, which a change to any template runs too. A
-template reaches every page that includes it, and a test of one of those pages need not name it (#311)."""
+template reaches every page that includes it, and a test of one of those pages need not name it (#311). `test_data`
+is among them for its comparison of every page with and without the fields an earlier board day's file lacks, which
+only the pull request's job ran when Search began to read two of them (#640)."""
 
 
 CHROME = re.compile(r"^from sitework\.layout import (?:\([^)]*|[^\n(]*)\bchrome\b", re.MULTILINE)
@@ -256,7 +258,7 @@ def steps(
     allowed: list[str],
     rest: list[str] | None = None,
     touched: list[str] | None = None,
-    loop: bool = False,
+    loop: int | None = None,
 ) -> list[tuple[str, list[str]]]:
     """Each step's name and its command, in the order they run. The lint reads the code in a moment, the steps
     that read the change need only git, and the tests take minutes, so a fault is met by the cheapest step that
@@ -276,9 +278,11 @@ def steps(
     seven. The owner chose on 26 November 2026 to run it once, on GitHub, which also spares the machine the
     browser that its low memory had stopped twice that night.
 
-    With `loop`, the change is the feedback loop's, which has no feature's issue: the guard holds it to what the
-    loop may change alone and what the owner allowed for its group, and there is no plan's criteria to check
-    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Constraints").
+    `loop` is the lead of a group of the feedback loop's, whose change has no feature's issue: the guard holds it to
+    what the loop may change alone and what the owner allowed for its group, and there is no plan's criteria to check
+    (docs/superpowers/specs/2026-11-28-feedback-loop-design.md, "Constraints"). The branch it is on is held to being
+    the one for it, and the new tests are read with the plan of each group on the branch, since a group's fix can be
+    a test of what the code does already (#478).
 
     The prose comes after the white space, among the steps that read the change: a line of a document that
     breaks its paragraph's wrap, or a size written as `12px`, had been left for a review to find, and the review
@@ -309,11 +313,21 @@ def steps(
         ("the prose", [*python, "sitework", "prose"]),
         (
             "the guarded paths",
-            [*python, "sitework", "guard", *(["--loop"] if loop else []), *(["--allow", *allowed] if allowed else [])],
+            [
+                *python,
+                "sitework",
+                "guard",
+                *(["--loop"] if loop is not None else []),
+                *(["--allow", *allowed] if allowed else []),
+            ],
         ),
     ]
     of_issue = [] if number is None else ["--issue", str(number)]
-    proofs = [("the new tests", [*python, "sitework", "new-tests", *of_issue])]
+    of_group = []
+    if loop is not None:
+        of_group = ["--loop", str(loop)]
+        change.append(("the branch", [*python, "sitework", "loop", "place", str(loop)]))
+    proofs = [("the new tests", [*python, "sitework", "new-tests", *of_issue, *of_group])]
     if number is not None:
         proofs.append(("the criteria", [*python, "sitework", "criteria", *of_issue]))
     return [*code, *change, *tests, *proofs]
@@ -343,7 +357,8 @@ def main(command: str, arguments: list[str]) -> int:
         metavar="LEAD",
         type=int,
         help="the lead of a feedback loop's group: the guard holds the change to what the loop may change alone "
-        "and to what the owner allowed for the group, and there are no criteria",
+        "and to what the owner allowed for the group, the new tests are read with the plan of each group on the "
+        "branch, and there are no criteria",
     )
     parser.add_argument(
         "--jobs",
@@ -384,7 +399,7 @@ def main(command: str, arguments: list[str]) -> int:
         allowed = [*allowed, *(path for path in rules.KEEPER_OWN if path not in allowed)]
     workers = jobs(options.jobs)
     batch: list[tuple[str, list[str]]] = []
-    for name, step in steps(options.issue, options.suite, allowed, rest, touched, loop=options.loop is not None):
+    for name, step in steps(options.issue, options.suite, allowed, rest, touched, loop=options.loop):
         # The steps of tests that come one after another are gathered, and run side by side once a step of
         # another kind comes, or none does (#289).
         if workers > 1 and name in TESTS:

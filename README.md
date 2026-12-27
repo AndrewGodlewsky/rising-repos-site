@@ -143,7 +143,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
-| `/languages/` | Languages: how many repositories of each of the ten languages with the most on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
+| `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
@@ -239,7 +239,8 @@ What every page holds to, each checked by a test in `tests/`:
   day's page, the root among them, History, Baseline, and Languages; the
   position of a section where there is one; a board's filters and opened
   rows on a board with rows, the chart's readout
-  on Baseline, and each of Search and the README card builder's own controls.
+  on Baseline, the sorts and the filter of Languages (#652), and each of
+  Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
@@ -268,14 +269,14 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #502, the root
-  is 237,165 bytes, the heaviest board day 241,707 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #605, the root
+  is 237,174 bytes, the heaviest board day 241,716 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 85,765, Search 261,958, How it works 94,011,
-  For agents 78,341, the README card builder 79,094, the heaviest month's
+  Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
+  For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
-  (#320), and the not-found page 69,496. The root's script is 61,809 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
+  (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
+  and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
   escaping lengthens. Each star history draws the longest line a row can
@@ -320,9 +321,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #502, it came to 67,400 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,600 under the budget, and the real root
-  came to 69,373 bytes.
+  2026, with #605, it came to 67,359 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,641 under the budget, and the real root
+  came to 69,333 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -933,8 +934,12 @@ and under the rest on a phone:
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
 - **Board history** pairs the best rank with the number of appearances in
-  the window. The move since the board day before and the first board that
-  listed the repository follow underneath.
+  the window. The best rank is the best on any board, and under it stands
+  the first board day that gave it, as "on 20 Aug 2026", at 12 px in
+  `--text-3`. They are the rank and the day the README card gives, so an
+  earlier board day's page also shows a best reached on a later board, and
+  the day says when it came (#576). The move since the board day before and
+  the first board that listed the repository follow underneath.
 - **Growth** gives the multiple, the pace for size and forks gained under
   formula 3, the star band and the gains over 7 and 30 days where the board
   supplies them. A gain the board gives no count for reads "Not known". For
@@ -1090,11 +1095,15 @@ its biggest counted day, since one of those days could have been bigger.
 
 A repository that was also on boards older than those gets one line under the
 table, which says how many, the first that listed it, and its best rank on any
-board up to this one, and that every board day is in History, with a link to
-it (#221): "And 14 boards before 28 Oct, the first on 7 Aug 2026. Its best
-rank on any board: 1. Every board day is in History." They are counted by the
-repository's GitHub id from the same walk of the older boards as the agent
-copy's earlier boards, so the two agree. Each part says what it is in a
+board, the number its Best board rank gives, and that every board day is in
+History, with a link to it (#221): "And 8 boards before 19 Nov, the first on
+17 Aug 2026. Its best rank on any board: 2, on 20 Aug 2026. Every board day is
+in History." The day of the best rank is left out where it is one of the board
+days the table covers. The boards are counted by the repository's GitHub id
+from the same walk of the older boards as the agent copy's earlier boards, so
+the count and the first day agree with it. The best rank is over every board,
+later ones too, and the agent copy's over the boards before its own, so those
+two can differ (#576). Each part says what it is in a
 caption, for a screen reader. The build words every figure and word of it in
 `history.json`, as it words the row's line, so the two never disagree, and the
 script places them and writes no figure of its own but a candle's gain and the
@@ -1499,6 +1508,23 @@ choice asks `/api/discover` once, with one `topic` per choice and
 nothing. A reply without the counts still gives its results. Both guides
 for visiting agents describe the same choices.
 
+Surprise me sits beside Narrow and Re-centre, in the pager's button
+style (#605). It replaces the words and topics, keeps the board window
+and resets the other filters and the order. The chosen topics appear
+above the map with their full paths, and the page brings them into view
+when a phone's screen ends before them. When there are matches, the words
+after the topics say that each has both. The address and Back work as for
+two topics chosen by hand.
+
+For each window the build takes a repeatable sample of up to twelve
+distinct pairs. Each pair comes from one repository's summary and
+spans two subjects. The repository must appear in the window, counting
+only board days with rows. Search picks at random, skipping the current
+pair when it has another. With no pair it leaves the search alone and
+makes no request. If a wider window would help, Try any board day
+offers to search the whole archive. The reason goes when the window
+changes or a search runs.
+
 Three text links below the form open live searches for self-hosted photo
 albums, PDF extraction in Python and
 Windows performance (#525). They use the ordinary body links and work
@@ -1614,6 +1640,13 @@ a shared address. Only a name held to owner/name is put into the address, and
 a board that does not list the name opens no row
 and loads at its top (#308).
 
+The number of a result's best rank leads to the first board day at that
+rank, which the query service gives as `first_best_day`, and opens the
+repository's row there under the name that board listed. It is underlined as
+the last board day's link is, and a screen reader hears the day after the
+number, as on a month's page. Without such a day the number is plain text
+(#599).
+
 Each search a reader runs, and each press of Previous or Next, puts its
 address in the browser's history, so that Back returns to the search or the
 page before it, and from the first one to the page the reader came from. On
@@ -1641,17 +1674,19 @@ Tab order (#425).
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
 days it covers and says that a repository's language is the one GitHub named
-for it on that board day, then Baseline's table, 880 px at most, of the ten
-languages with the most repositories on the boards of those days, the most
-first. A row gives the language, at 500; its line; its highest count; its
-count on the newest board, and under it the language's share of every row of
-that board, those with no language GitHub named among them, as "23.8%", in
-12 px on a 14 px line in `--text-3`, so that the two stand no taller than the
-line; the change in that share from the board 7 days before, under "Share in
-a week, points", to one place, "+1.3", "−4.9", or "0.0", which a screen reader
-hears with "points", the share it is measured from, and that board's day; and
-its leader, under "Leading on the newest board": the row
-of that language the newest board ranks highest, as "#6 owner/name" (#375).
+for it on that board day, then Baseline's table, 880 px at most, of every
+language on the boards of those days, the most repositories first. Until #652
+it held ten of them, and left out C# and Java, which shared the eleventh place
+on 26 December 2026. A row gives the language, at 500; its line; its highest
+count; its count on the newest board, and under it the language's share of
+every row of that board, those with no language GitHub named among them, as
+"23.8%", in 12 px on a 14 px line in `--text-3`, so that the two stand no
+taller than the line; the change in that share from the board 7 days before,
+under "Share in a week, points", to one place, "+1.3", "−4.9", or "0.0", which
+a screen reader hears with "points", the share it is measured from, and that
+board's day, and which is in the ink at 500 when it rose, and not in the accent
+(P8); and its leader, under "Leading on the newest board": the row of that
+language the newest board ranks highest, as "#6 owner/name" (#375).
 Where the newest board lists the language, its name is a link to `/?lang=` and
 the language percent-encoded, which the board's filter reads, and the leader a
 link that adds `&open=` and its name, so that the board opens on its row. The
@@ -1664,38 +1699,38 @@ takes `--accent-soft`, as a board's row does, and its name takes the accent of
 a link under the pointer. A language the newest board does not list links
 nowhere, since the
 filter does not offer it, and its leader is a dash, which a screen reader hears
-as "None on the newest board". The leader is a column 19 em wide at the least,
-16 px from the change in share, which wraps a long name. Below 768 px a sixth
-column does not fit a 390 px phone, so the column is hidden, and the leader is
-a second line under the language's name, "Leading:" and its link, in 13 px in
-`--text-2`, with its owner in `--text-3` as Baseline's names have it on a
-phone, and the language's column is 7 em wide at the least, so that the table
-still fits a 360 px screen. That line runs the table's width under the
+as "No repository on the newest board". The leader is a column 19 em wide at
+the least, 16 px from the change in share, which wraps a long name. Below 768
+px a sixth column does not fit a 390 px phone, so the column is hidden, and the
+leader is a second line under the language's name, "Leading:" and its link, in
+13 px in `--text-2`, with its owner in `--text-3` as Baseline's names have it
+on a phone, and the language's column is 7 em wide at the least, so that the
+table still fits a 360 px screen. That line runs the table's width under the
 row's line and figures, 8 px above the row's foot, on one line that a name too
-long for it ends in an ellipsis, and the row's cells keep 2 px, the line of
-13 px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
+long for it ends in an ellipsis, and the row's cells keep 2 px, the line of 13
+px at 1.45, and 8 px under them for it, so that a row is about 74 px tall
 (#410). The line keeps 4 px inside its edges, which hide what passes them, for
 its link's focus ring (P14). In the language's column alone it took three or
-four lines and broke names inside a word. It is still the language's cell's,
-so a screen reader hears the one of the two that shows. The line is
-an SVG the build draws, 36 px tall, stretched to its column as Baseline's chart
-is, with a stroke that keeps its width: 1.5 px
-in `--text-2`, and the newest board's count a dot in `--text`, so that a
-count of a language takes no hue (P8). Each language's line has its own scale,
-from 0 at its foot to its highest count at its top, which its row gives, so
-that a language of 15 shows its moves as plainly as one of 90. A day with no
-board, and a board that held a star band back or listed no repository, are a
-gap in the line, a board alone between two gaps a dot, and no change is told
-across one, so that a hold never reads as a fall (B3). Each line is an image
-named in words: the language, its count on the newest board, and its highest
-and lowest counts with the first board day of each (P13). Under the table,
-notes in the quiet aside's type say that each language opens the newest
-board filtered to it, when one does, what the scale and a gap are, what a
-share counts, the first language listed worked through as an example of a
-change in share, its counts and shares on both boards, or why no change is
-told, and how many of the newest board's repositories had no language GitHub
-named, which are left out of the list. When the newest board holds a band
-back, the note says that its counts leave out that band's repositories.
+four lines and broke names inside a word. It is still the language's cell's, so
+a screen reader hears the one of the two that shows. The line is an SVG the
+build draws, 36 px tall, stretched to its column as Baseline's chart is, with a
+stroke that keeps its width: 1.5 px in `--text-2`, and the newest board's count
+a dot in `--text`, so that a count of a language takes no hue (P8). Each
+language's line has its own scale, from 0 at its foot to its highest count at
+its top, which its row gives, so that a language of 15 shows its moves as
+plainly as one of 90. A day with no board, and a board that held a star band
+back or listed no repository, are a gap in the line, a board alone between two
+gaps a dot, and no change is told across one, so that a hold never reads as a
+fall (B3). Each line is an image named in words: the language, its count on the
+newest board, and its highest and lowest counts with the first board day of
+each (P13). Under the table, notes in the quiet aside's type say that each
+language opens the newest board filtered to it, when one does, what the scale
+and a gap are, what a share counts, the first language listed worked through as
+an example of a change in share, its counts and shares on both boards, or why
+no change is told, and how many of the newest board's repositories had no
+language GitHub named, which are left out of the list. When the newest board
+holds a band back, the note says that its counts leave out that band's
+repositories.
 
 A count's change in a week read a larger or a smaller board as every language
 rising or falling: on 19 December 2026 the board had 265 rows against 120 a
@@ -1706,6 +1741,32 @@ rounded once, half up. A held or empty newest board gives no share, since the
 share of every row of it is not known, and no example, so that a hold never
 reads as a fall (B3). The lines and the highest counts are still counts of
 repositories. In forced colours the line and its dots take the text's colour.
+
+With scripts off the table shows every language and the page has no control
+(P3). With scripts on it shows the first ten of its rows, which the stylesheet
+cuts by their place, so that the page is as tall in its first frame as it
+stays (P11). Beside its heading, and under it on a phone, are a search box
+that keeps the languages whose name holds what is typed, and "Show all" with
+their number, one of the filter's buttons, pressed while all of them show.
+The filter looks through every language, so "Show all" is disabled while it
+holds words. A page of ten languages or fewer has neither. The headings
+Language, Highest, Newest board, and Share in a week sort every language, and
+so change which are the first ten: each is a quiet link's underline, which the
+script makes a button of the same size. A press sorts from the largest, or a
+name from A, a second press turns the order round, and a third brings back the
+order the page was built in. The heading sorted by is in the ink with an arrow
+past its words, which takes no room, and says which way in `aria-sort`. A
+column that tells no change offers no sort. A line in 13 px in `--text-2` over
+the table says how many languages show and in what order, "Showing 10 of 64,
+by newest board, largest first", and a screen reader hears it change. A
+language's words are kept whole up to 7 em, which holds "SystemVerilog", and a
+longer word breaks, so that no name widens the page past its screen. A
+language past the tenth gives its place beside its name, "11th", in 12 px
+Rising Mono in `--text-3`, by its repositories on these boards, and those
+level share a place: it is a count's order, as a month's list is, and no rank
+of a repository (B1). In forced colours "Show all" is outlined once pressed.
+What a reader chooses here is kept nowhere (B8).
+
 Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
 the line is not squeezed to 81 px at 768.

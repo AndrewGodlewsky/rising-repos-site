@@ -2,9 +2,10 @@
    search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
    A search without words or topics sends no request, and drops the answer to a search still on its way (#306,
    #600). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
-   and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
-   form and the results set to match the address (#425). #}
+   place (C17). A result's board day leads to that day's board with the repository's row opened (#308), and its best
+   rank to the first board day at that rank (#599). Each search and each press of Previous or Next is a step of the
+   browser's history, which Back and Forward return to, with the form and the results set to match the address
+   (#425). #}
 {# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
 document.documentElement.toggleAttribute("data-search", !!location.search);
 document.addEventListener("DOMContentLoaded", function () {
@@ -57,8 +58,12 @@ document.addEventListener("DOMContentLoaded", function () {
     document.documentElement.toggleAttribute("data-search", guide.hidden || any);
   }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
-  var ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
+  {# A board day as the query service names it: the text of a day the calendar has, so that it can be worded and
+     put into an address. A browser may read 30 February as 2 March, so the day is written back and compared. #}
+  function isDay(value) {
+    var read = new Date(value);
+    return !isNaN(read) && read.toISOString().slice(0, 10) === value;
+  }
   {# The months as the site's short date writes them, which the build writes into the page from the one list every
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
@@ -93,6 +98,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var hint = document.getElementById("trail-hint");
   var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
+  var clearTopics = document.getElementById("trail-clear");
+  var surprise = document.getElementById("trail-surprise");
+  var since = document.getElementById("archive-since");
+  var noPair = document.getElementById("surprise-note");
+  var anyDay = document.getElementById("surprise-any");
   var back = document.getElementById("trail-back");
   var forward = document.getElementById("trail-forward");
   var reset = document.getElementById("trail-reset");
@@ -343,8 +353,47 @@ document.addEventListener("DOMContentLoaded", function () {
     q.focus();
     q.scrollIntoView();
   });
-  document.getElementById("trail-clear").addEventListener("click", function () {
+  clearTopics.addEventListener("click", function () {
     run(1, true, undefined, []);
+  });
+
+  {# Pick locally before changing the form. An empty window leaves even an unsent search alone, and only
+     a second, explicit choice widens the window. On a phone the first search adds the filters above the map,
+     so bring what the choice found into view (#605). #}
+  function surpriseMe(windowSize) {
+    var pairs = JSON.parse(surprise.dataset.pairs);
+    var candidates = pairs[windowSize];
+    if (!candidates.length) {
+      anyDay.hidden = !pairs[""].length;
+      noPair.textContent = anyDay.hidden
+        ? "No pair on any board day. Try a search instead." : "No pair in this board window.";
+      noPair.parentElement.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    indexTopics();
+    if (candidates.length > 1 && topics.length === 2) {
+      candidates = candidates.filter(function (pair) {
+        return pair.some(function (id) { return !topics.includes(paths.get(id)); });
+      });
+    }
+    var pair = candidates[Math.floor(Math.random() * candidates.length)];
+    form.reset();
+    since.value = windowSize;
+    order.selectedIndex = 0;
+    run(1, true, undefined, pair.map(function (id) { return paths.get(id); }));
+    chosen.parentElement.scrollIntoView({ block: "nearest" });
+  }
+
+  function clearSurpriseNote() {
+    noPair.textContent = "";
+    anyDay.hidden = true;
+  }
+
+  since.addEventListener("change", clearSurpriseNote);
+  surprise.addEventListener("click", function () { surpriseMe(since.value); });
+  anyDay.addEventListener("click", function () {
+    surprise.focus({ preventScroll: true });
+    surpriseMe("");
   });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -389,7 +438,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return link;
   }
 
-  {# Profiles follow a repository's identity through moves. Each day opens the name that board used (#533). #}
+  {# A repository keeps its identity through moves, so each day opens the name that board used (#533). An id is
+     looked up only among those the page holds (P22). #}
+  function nameOn(day, repo, fullName) {
+    var earlier = Object.hasOwn(names, repo.github_id) ? names[repo.github_id] : [];
+    return Object.fromEntries(earlier)[day] || fullName;
+  }
+
   function historyFor(repo, fullName) {
     var box = make("details", "search-history");
     var list = make("p");
@@ -406,11 +461,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!response.ok) throw new Error(response.status);
         return response.json();
       }).then(function (profile) {
-        var earlier = Object.fromEntries(names[repo.github_id] || []);
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
-          if (!ISO_DAY.test(entry.day) || !Number.isInteger(entry.rank)) return;
-          var link = boardLink(entry.day, earlier[entry.day] || fullName);
+          if (!isDay(entry.day) || !Number.isInteger(entry.rank)) return;
+          var link = boardLink(entry.day, nameOn(entry.day, repo, fullName));
           link.appendChild(document.createTextNode(" · #" + entry.rank));
           list.appendChild(link);
         });
@@ -564,7 +618,7 @@ document.addEventListener("DOMContentLoaded", function () {
       {# The board day the repository was last on, as "28 Nov 2026" in a <time> that holds the day itself, linked to
          that board day with the repository's row opened by ?open=, as a shared address opens it. Only a name held
          to owner/name is put into the address; a board that does not list it opens no row (P5, P22, #308). #}
-      if (typeof repo.last_board_day === "string" && ISO_DAY.test(repo.last_board_day)) {
+      if (isDay(repo.last_board_day)) {
         var day = repo.last_board_day;
         var seen = make("span", "search-seen", "Last on ");
         seen.appendChild(boardLink(day, fullName));
@@ -573,7 +627,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         meta.appendChild(seen);
       }
-      if (Number.isInteger(repo.best_rank)) meta.appendChild(make("strong", "", "Best rank #" + repo.best_rank));
+      {# The number leads to the first board day at that rank, and a screen reader hears the day after it, as on a
+         month's page (#599). The day and the name are held to their forms before they reach the address (P5). #}
+      if (Number.isInteger(repo.best_rank)) {
+        var best = make("strong", "", "Best rank ");
+        var peak = "#" + repo.best_rank;
+        if (isDay(repo.first_best_day)) {
+          var first = boardLink(repo.first_best_day, nameOn(repo.first_best_day, repo, fullName));
+          var said = make("span", "sr", " on ");
+          said.append(...first.childNodes);
+          first.append(peak, said);
+          best.append(first);
+        } else {
+          best.append(peak);
+        }
+        meta.appendChild(best);
+      }
       top.appendChild(meta);
       li.appendChild(top);
       var descText = repo.generated_headline || repo.owner_description || "";
@@ -606,6 +675,7 @@ document.addEventListener("DOMContentLoaded", function () {
      the forward steps, just as the browser does. A late reply can restore neither results nor focus (#601). #}
   function run(page, updateUrl, pressed, selection) {
     dismiss();
+    clearSurpriseNote();
     var params = currentParams(page);
     if (selection) topics = selection;
     if (topics.length || params.has("q")) indexTopics();
@@ -635,7 +705,7 @@ document.addEventListener("DOMContentLoaded", function () {
     search.hidden = false;
     shown = location.search;
     drawTrail();
-    chosen.parentElement.hidden = !topics.length;
+    clearTopics.hidden = !topics.length;
     chosen.textContent = topics.join(" · ");
     action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
@@ -674,6 +744,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         showCounts(data.facets);
         render(data, page);
+        if (data.results.length && topics.length === 2
+            && topics.every(function (topic) { return topic.includes(" > "); })) {
+          chosen.append(". Each match has both topics.");
+        }
         if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
           status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
         }

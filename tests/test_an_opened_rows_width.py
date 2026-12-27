@@ -163,6 +163,12 @@ class TheOpenedRowsWidth(BuildTest):
                     self.assertAlmostEqual(part["left"], inside[0], delta=0.5)
                     self.assertAlmostEqual(part["right"], right, delta=0.5)
 
+    def test_below_768_px_an_opened_row_has_14_px_of_room_above_and_below_its_contents(self):
+        for width in PHONES:
+            with self.subTest(width=width):
+                room = self.opened(width)["room"]
+                self.assertEqual((room[0], room[2]), ("14px", "14px"))
+
     def test_from_768_px_up_an_opened_row_starts_under_the_description_with_the_room_inside_it_had(self):
         for width in WIDE:
             with self.subTest(width=width):
