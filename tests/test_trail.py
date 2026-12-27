@@ -167,8 +167,10 @@ class SurpriseOnSearch(BuildTest):
     def test_on_a_phone_the_first_surprise_brings_its_topics_or_the_reason_for_none_into_view(self):
         # The first search adds the filters above the map, and the button may sit at the foot of the screen (#605).
         # With a topic to narrow by, everything above the chosen topics stays as they gain a line with the matches.
+        # A page of matches would push down whatever stands below them (#723).
         nodes = [{"topic": "Git Tools > Git Hooks", "count": 1}]
-        reply = {"results": [{"repository": "example/tool"}], "page_size": 20, "total": 1, "graph": {"nodes": nodes}}
+        found = [{"repository": f"example/tool-{i}"} for i in range(20)]
+        reply = {"results": found, "page_size": 20, "total": 20, "graph": {"nodes": nodes}}
         for since, shown in (("", "Each match has both topics."), ("7", "No pair in this board window.")):
             with self.subTest(since=since):
                 page = self.open(self.site, "")
