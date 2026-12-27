@@ -408,7 +408,8 @@ class OpenedRowSummaries(BuildTest):
                 "pairs => pairs.map(p => [p.querySelector('dt').textContent, p.querySelector('dd').textContent])"
             )
             entry = next(r for r in history["rows"] if r.get("br") and r["br"][1] == str(SPOON))
-            self.assertCountEqual(shown, [fact[:2] for fact in entry["facts"]])
+            # The best board rank's day, its fourth part, is read after it (#576).
+            self.assertCountEqual(shown, [[fact[0], " ".join([fact[1], *fact[3:]])] for fact in entry["facts"]])
             plain = self.open_row_named(page, "rising-repos-example/text-beyond-ascii")
             self.assertEqual(plain.locator(".op .dm").count(), 0)
             page.close()

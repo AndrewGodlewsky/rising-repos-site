@@ -162,6 +162,8 @@
         pair.appendChild(make("dt", "", term));
         var value = pair.appendChild(make("dd", fact[2], fact[1]));
         if (term === "Best board rank") value.classList.add("best-rank");
+        {# The day of its best rank, which the file words, on a line of its own under it (#576). #}
+        if (fact[3]) value.append(" ", make("span", "", fact[3]));
         if (term === "Multiple" || term === "Pace for size") value.classList.add("num");
         if (fact[1] === "Not known") value.classList.add("unknown");
       });
