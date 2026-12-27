@@ -1,7 +1,6 @@
 {% extends "page.html" %}
 {% from "nav.html" import board_days %}
 {% from "board_parts.html" import beside_section, board_head, board_notes, board_row %}
-{% set sections = [("climbing", "Climbing steadily", climbing), ("launches", "Just launched", launches)] %}
 {% macro board_search(id) %}
 <div class="js-only board-query" role="search">
 <label class="sr" for="{{ id }}">Search by name or description</label>
@@ -31,10 +30,10 @@
 </nav>
 {% if beside %}
 <div class="section-links">
-{% for id, title, items in sections if items %}
-{% set label %}{{ title }} <span class="num">{{ items|length }}<span class="sr"> listed</span></span>{% endset %}
-<button class="js-only" type="button" popovertarget="{{ id }}">{{ label }}</button>
-<a href="#{{ id }}">{{ label }}</a>
+{% for section, items in sections %}
+{% set label %}{{ section.title }} <span class="num">{{ items|length }}<span class="sr"> listed</span></span>{% endset %}
+<button class="js-only" type="button" popovertarget="{{ section.key }}">{{ label }}</button>
+<a href="#{{ section.key }}">{{ label }}</a>
 {% endfor %}
 </div>
 {% endif %}
@@ -59,18 +58,13 @@
    row carries its forks for it to sort by and show (#458). Formula 2's rows give none, and its menu is as it was. #}
 {% set forks = board.rows and "recent_forks" in board.rows[0] %}
 {# The sections open over the board so that even the first row stays in place. Their repositories have no rank
-   or score on the board (#619). How it works draws on the same rules in sitebuild/sections.py. #}
+   or score on the board (#619). The sentence on why each is listed, from sitebuild/sections.py, gives no figure of
+   the rules that chose them: every deploy writes every board day's page again, and an earlier one would state today's
+   figure beside what another chose (#626). How it works, which each list links to, gives the figures. #}
 {% if beside %}
 <div class="beside">
-{% for id, title, items in sections if items %}
-{% if id == "climbing" %}
-{% set why %}Established repositories gaining {{ climbing_rule.gained|thousands }} stars or more over {{ climbing_rule.days }} days, steadily, which the board leaves off because it measures each one against its own usual pace.{% endset %}
-{% call(item) beside_section(id, title, why, items, how_address) %}<span class="n g">{{ item.gained|signed_count }}</span> stars in {{ climbing_rule.days }} days · <span class="n">{{ item.new_forks|signed_count }}</span> {{ "fork" if item.new_forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars{% endcall %}
-{% else %}
-{% set why %}Repositories at most {{ launch_rule.hours }} hours old that already have {{ launch_rule.stars|thousands }} stars or more, too new for the board, which needs three days of counts to judge one.{% endset %}
-{# How many hours old each was when it was read, in words below an hour. #}
-{% call(item) beside_section(id, title, why, items, how_address) %}{% set hours = item|hours_old %}{% if hours %}<span class="n">{{ hours|thousands }}</span> {{ "hour" if hours == 1 else "hours" }} old{% else %}Under an hour old{% endif %} · <span class="n">{{ item.forks|thousands }}</span> {{ "fork" if item.forks == 1 else "forks" }} · <span class="n">{{ item.stars|thousands }}</span> stars{% endcall %}
-{% endif %}
+{% for section, items in sections %}
+{{ beside_section(section, items, how_address) -}}
 {% endfor %}
 </div>
 {% endif %}

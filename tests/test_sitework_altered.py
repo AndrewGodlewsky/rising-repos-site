@@ -31,6 +31,26 @@ class Halving(unittest.TestCase):
 
 NOTHING = "no existing test was altered or removed"
 
+HELPED = """\
+import unittest
+
+
+def twice(number):
+    return 2 * number
+
+
+class Doubling(unittest.TestCase):
+    def assert_doubled(self, number, expected):
+        self.assertEqual(twice(number), expected)
+
+    def test_it_doubles_a_number(self):
+        self.assert_doubled(2, 4)
+
+    def test_it_doubles_nought(self):
+        self.assert_doubled(0, 0)
+"""
+"""Agents' tests on main that share a helper method, which calls a function at the top of the file."""
+
 
 class TheAlteredTests(RepositoryTest):
     def setUp(self):
@@ -96,6 +116,16 @@ class TheAlteredTests(RepositoryTest):
             {"owner_tests/test_reader.py": BEFORE.replace("4 / 2, 2", "4 / 2, 2.0"), "tests/helpers.py": "VALUE = 3\n"}
         )
         self.assertEqual(self.altered(), (0, [NOTHING]))
+
+    def test_a_helper_several_tests_call_that_the_change_altered_or_removed_is_listed(self):
+        # A helper the tests share can loosen each of them while none of their own methods changes (#392).
+        self.base = self.on_main({SUMS: HELPED})
+        loosened = self.commit(
+            {SUMS: HELPED.replace("self.assertEqual(twice(number), expected)", "self.assertTrue(1)")}
+        )
+        removed = self.commit({SUMS: HELPED.replace("def twice(number):\n    return 2 * number\n\n\n", "")})
+        self.assertEqual(self.altered("--head", loosened), (0, [f"altered: {SUMS}::Doubling::assert_doubled"]))
+        self.assertEqual(self.altered("--head", removed), (0, [f"removed: {SUMS}::twice"]))
 
     def test_it_reads_the_change_between_the_two_commits_it_is_given(self):
         first = self.commit({SUMS: BEFORE.replace("2 * 0, 0", "2 * 0, 0.0")})
