@@ -6,8 +6,9 @@
    the month's boards a repository was on, then by its best rank there, then by its name, the second one by the best
    rank its files give, and neither is a rank the site makes (B1), so no row carries a place number. The page is
    whole with scripts off, and it uses Baseline's table (#147), with a repository's language and description in a line
-   under its name, so that on a phone the name keeps the width of three short columns of figures. A name opens GitHub
-   in a new tab and is marked so, as a board's names are, and a best rank opens its row on its board day (#376). #}
+   under its name, so that on a phone the name keeps the width of three short columns of figures. In a language's own
+   section the heading says the language, so the line leaves it out (#720). A name opens GitHub in a new tab and is
+   marked so, as a board's names are, and a best rank opens its row on its board day (#376). #}
 {% block title %}Rising Repos: rising GitHub repositories of {{ month.month|month_name }}{% endblock %}
 {% block description %}{{ description }}{% endblock %}
 {% block strip %}
@@ -18,12 +19,12 @@
 </div>
 </nav>
 {% endblock %}
-{% macro standings(kept_all, labelled) %}
+{% macro standings(kept_all, labelled, show_language=True) %}
 <table class="numbers standings" aria-labelledby="{{ labelled }}">
 <thead><tr><th scope="col">Repository</th><th scope="col" class="n">Boards</th><th scope="col" class="n">Best rank</th><th scope="col" class="n">Stars</th></tr></thead>
 <tbody>
 {% for kept in kept_all %}
-<tr><th scope="row">{{ named(kept) }}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
+<tr><th scope="row">{{ named(kept, show_language) }}</th><td class="n num">{{ kept.boards }}</td><td class="n num"><a href="{{ kept.opens }}">#{{ kept.best }}<span class="sr"> on {{ kept.best_day|long_date }}</span></a></td><td class="n num">{{ kept.stars|thousands }}</td></tr>
 {% endfor %}
 </tbody>
 </table>
@@ -69,7 +70,7 @@
 {% for language, count, kept in month.languages %}
 <section class="figures" aria-labelledby="language-{{ loop.index }}">
 <h2 id="language-{{ loop.index }}">{{ language }}: {{ count|repositories|lower }}</h2>
-{{ standings(kept, "language-" ~ loop.index) }}
+{{ standings(kept, "language-" ~ loop.index, show_language=False) }}
 </section>
 {% endfor %}
 {% else %}
