@@ -18,9 +18,9 @@ COPIED = {
     "contract/daily.schema.json": "c2ec6b08f5fce882eaa6131948852915022050938a618aebf1ba03fdd8439c55",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
-    "contract/summaries.schema.json": "4b10c2ac4935acb1caf59b6a2a554cf1a9a03bed0ed75282cce40b9d485d588a",
+    "contract/summaries.schema.json": "15af8d0c71b62f692ad0af6a20b8fe3fb06e4675b2f568d26e71184e81d6d8df",
     "contract/established-repositories.schema.json": "b748623fe67c89fd708b03bd471f548c66d412e538e285f209369aef469dd971",
-    "contract/established-summaries.schema.json": "74bf241a10a16fab213128537cbd96e38ec7259eae216b52cb7e858ff868e773",
+    "contract/established-summaries.schema.json": "137af872db627b3595cb7e752263adaf68d5c438d7ecb805595d73ed51266dd0",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
     "boards/days/2026-11-09/daily.json": "4a369d479e691d0b1a720d5cd6ef6a0dd16fb085e12d8babaf6d3ac87aaa299d",
     "boards/days/2026-11-08/daily.json": "ead49d03abc3e41f0311f73029aa5d7b1fea788a9519bdee88f3075e34f9b88f",
@@ -45,9 +45,11 @@ whose branch's commit d79a8b154611462f8b99b7d0afc3a49a66d0b070 the daily schema 
 from, and which RisingRepos's main holds unchanged at 2bcd790a4311b21d42ce45208be002b93ad6e0de, the two sections beside
 a board, Climbing steadily and Just launched, which 2026-11-09 lists one item in each of and 2026-11-08 none (#619). The
 site takes a field before RisingRepos publishes it, so the summaries schema also gives `readme_language` (#487) and the
-optional `kind`, `platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the two established schemas are
-the site's own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). A change to the contract reaches this copy by a
-pull request here that changes these too."""
+optional `kind`, `platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the schema of the established
+list is the site's own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). Both summaries schemas, a board's and the
+established repositories', are as RisingRepos published them on 24 December 2026, with the twelve optional fields from
+`ai_addon` to `audience` (#659). A change to the contract reaches this copy by a pull request here that changes these
+too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)
