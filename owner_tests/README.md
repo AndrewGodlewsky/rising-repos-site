@@ -773,6 +773,15 @@ Sentence 73 came with #652, and reads only a live site, or one built from
     A pair opens a search that Back undoes. With no pair, as on the
     made-up boards, the reader stays at the start and hears why (#605).
 
+### The examples on Search (`test_the_topic_map.py`)
+
+77. On a phone a reader can run an example search and go back to the
+    examples.
+    [`test_on_a_phone_a_reader_can_run_an_example_search_and_go_back_to_the_examples`](test_the_topic_map.py)
+
+    It reads the chosen words, the address and that the page answers. It
+    stands in for the query service, whatever the search finds (#722).
+
 ### A rank on Baseline (`test_a_rank_on_baseline.py`)
 
 75. On Baseline, a repository's rank leads to the board day shown, with that
