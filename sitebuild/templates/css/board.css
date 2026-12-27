@@ -33,6 +33,11 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% if filtering %}
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; }
 .toolbar h2 { margin-right: auto; font-size: 20px; font-weight: 500; }
+{# A browser can draw the filter while it is still arriving. A phone draws the search box, which comes last in the
+   markup, over the other controls, and List and Cards over the star bands, so each pushed down what was already drawn
+   (#717). So no control is drawn until #shown, which comes after them all, is in, and then all are drawn at once. The
+   rows come later still, so nothing under the filter waits or moves, and no control works before then anyway. #}
+.toolbar:not(:has(> #shown)) > .js-only { display: none; }
 {# The star bands open over the board so that the filter and the rows stay in place (#634). #}
 #bands { position: relative; flex: 1 1 100%; flex-wrap: nowrap; gap: 0; }
 #band-toggle { position: relative; flex: 1; min-width: 0; padding: 0 20px 0 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
