@@ -269,12 +269,12 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #605, the root
-  is 237,000 bytes, the heaviest board day 241,542 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 420,878 bytes, History 118,330,
-  Baseline 183,069, Languages 85,562, Search 261,938, How it works 93,879,
-  For agents 77,780, the README card builder 77,831, the heaviest month's
-  page, October 2026's, 99,628
-  (#320), and the not-found page 69,476. The root's script is 61,595 bytes,
+  is 237,044 bytes, the heaviest board day 241,586 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
+  Baseline 183,089, Languages 85,582, Search 267,403, How it works 93,899,
+  For agents 77,800, the README card builder 77,851, the heaviest month's
+  page, October 2026's, 99,648
+  (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -320,9 +320,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #605, it came to 67,335 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,665 under the budget, and the real root
-  came to 69,319 bytes.
+  2026, with #605, it came to 67,347 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,653 under the budget, and the real root
+  came to 69,328 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
