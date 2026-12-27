@@ -1685,6 +1685,16 @@ The query service counts each choice before paging and returns the
 count for clearing a filter under the empty key. Within a group it
 counted, a choice left out means zero.
 
+A browser can draw the page while it is still arriving, and none of Search's
+own parts moves when the rest comes (P11, #750). The trail, the search box's
+row, the filters and the head of the map are each drawn once their own last
+part is in, and wait for nothing after it. The line of the trail holds a
+step's height, since the script writes the first step only when the whole page
+is in. Order stays at the right of the status line's first row from 768 px up,
+however long the words are. A shared address that names a topic keeps a line
+for the chosen topics, so that the map and the results stay in place when the
+script names them there.
+
 A shared search makes room for the menus before the first frame. Each
 request clears the old counts. While it runs, each new menu with no
 selection is disabled. If a group is missing, Unavailable takes the

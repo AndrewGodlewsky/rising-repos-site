@@ -1,5 +1,8 @@
 {# Archive search page (/search/, #242): scoped exclusively to search.html so board pages carry zero extra bytes. #}
 {% if template == "search.html" %}
+{# A browser can draw a row while it is still arriving, and each part that came then moved those before it. So each of
+   these rows is drawn once its own last part is in, and waits for nothing after it (P11, #750). #}
+.trail-nav:not(:has(#trail-reset)), .search-form:not(:has(.search-go)), .trail-filters:not(:has(.search-page)), .trail-heading:has(#topic-map):not(:has(#trail-list)), .search-order:not(:has(select)) { visibility: hidden; }
 .search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 {# The menus take a board's menus' look from board.css (#307). Below 768 px the search box has its own line, the
    two menus share the next in equal halves, and the button has the line under them. A name too long for its half
@@ -46,7 +49,8 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 .trail-nav { display: flex; align-items: center; flex-wrap: wrap; position: sticky; top: var(--bar); z-index: 2; gap: 4px 8px; margin-top: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
 .trail-nav .search-page { padding: 0 10px; white-space: nowrap; }
 #trail-back { min-width: 0; flex: 1; text-overflow: ellipsis; overflow: hidden; }
-#trail-steps { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; order: 1; padding: 4px; overflow-x: auto; }
+{# The script writes the first step when the whole page is in, so the line holds a step's height until then (P11, #750). #}
+#trail-steps { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; order: 1; min-height: calc(20px + 1.4 * 14px); padding: 4px; overflow-x: auto; }
 #trail-steps li { display: flex; align-items: center; gap: 8px; flex: none; }
 #trail-steps li + li::before { content: "›"; color: var(--text-3); }
 #trail-steps button { max-width: min(240px, 62vw); padding: 6px 2px; border: 0; background: transparent; color: var(--text-2); font: 400 14px/1.4 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -75,7 +79,10 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 .trail-note, .trail-selection { margin-top: 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
 {# The margin below keeps room on a phone for the words that the matches add to the topics' own (#605). #}
 .trail-selection { padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-bottom: 48px; }
-.trail-selection:has([hidden]) { margin: 0; padding: 0; border: 0; }
+:root:not([data-chosen]) .trail-selection:has([hidden]) { margin: 0; padding: 0; border: 0; }
+{# The script names the topics of a shared address when the whole page is in. Until then their first line and Clear
+   topics have their room, in the map or on a phone under the Results heading, where the script puts them (P11, #750). #}
+:root[data-chosen] .trail-selection { min-height: 49px; }
 .trail-selection p { flex: 1 1 160px; }
 .trail-field { position: relative; margin: 12px auto 0; max-width: 548px; }
 .trail-centre { padding: 0; border: 0; background: transparent; color: var(--text); font: 400 14px/1.4 var(--sans); overflow-wrap: anywhere; text-align: left; }
@@ -115,6 +122,7 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
   :root[data-search] .trail-results { order: -1; }
   :root[data-waiting] :is(.trail-split:not(#related) .trail-map, .trail-results .trail-jump) { visibility: hidden; }
   .search-status { flex: 1 1 100%; min-height: 2lh; }
+  :root[data-chosen] .trail-results .trail-heading { padding-bottom: 57px; }
 }
 @media (min-width: 960px) {
   .trail-split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
@@ -146,7 +154,14 @@ button.search-topic:hover { border-color: var(--line-strong); background: var(--
 .search-history summary { color: var(--accent); cursor: pointer; width: fit-content; padding: 5px 0; }
 .search-history p { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .search-history a { padding: 5px 0; }
+{# Order stays at the right of the first line, whatever the status says. The words were long enough to push it under
+   them, and it came back up when a search began (P11, #750). #}
 .search-status { color: var(--text-2); font-size: 14px; }
+@media (min-width: 768px) {
+  .search-tools { flex-wrap: nowrap; align-items: start; }
+  .search-status { flex: 1; padding: calc((38px - 1lh) / 2) 0; }
+  .search-order { flex: none; }
+}
 {# The status line takes the keyboard when the pager's button pressed is disabled on the page it led to, and shows
    the ring every control shows, in place of the browser's own (P14, #425). #}
 .search-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

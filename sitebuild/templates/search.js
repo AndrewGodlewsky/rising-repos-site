@@ -24,6 +24,7 @@ function relatedIn(address) {
     || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
   {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
   root.toggleAttribute("data-waiting", searches);
+  root.toggleAttribute("data-chosen", !!asked.get("topic"));
   root.toggleAttribute("data-list", history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
 })(document.documentElement, new URLSearchParams(location.search));
 document.addEventListener("DOMContentLoaded", function () {
@@ -855,6 +856,7 @@ document.addEventListener("DOMContentLoaded", function () {
     drawTrail();
     clearTopics.hidden = !topics.length;
     chosen.textContent = topics.join(" · ");
+    root.removeAttribute("data-chosen");
     action(!!place?.pivot);
     guide.hidden = !!params.get("q") || !!topics.length;
     if (!guide.hidden) {
