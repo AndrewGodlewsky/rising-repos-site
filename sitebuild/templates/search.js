@@ -2,9 +2,10 @@
    search address with query parameters, and renders every owner-written field through textContent alone (P5, P6).
    A search without words or topics sends no request, and drops the answer to a search still on its way (#306,
    #600). The status line's first words are the template's, read once here, so that they are written in one
-   place (C17). A result's board day leads to that day's board with the repository's row opened (#308). Each search
-   and each press of Previous or Next is a step of the browser's history, which Back and Forward return to, with the
-   form and the results set to match the address (#425). #}
+   place (C17). A result's board day leads to that day's board with the repository's row opened (#308), and its best
+   rank to the first board day at that rank (#599). Each search and each press of Previous or Next is a step of the
+   browser's history, which Back and Forward return to, with the form and the results set to match the address
+   (#425). #}
 {# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). #}
 document.documentElement.toggleAttribute("data-search", !!location.search);
 document.addEventListener("DOMContentLoaded", function () {
@@ -57,8 +58,12 @@ document.addEventListener("DOMContentLoaded", function () {
     document.documentElement.toggleAttribute("data-search", guide.hidden || any);
   }
   var REPO_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-  {# A board day as the query service names it, whose month is one of the twelve, so that it can be worded. #}
-  var ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
+  {# A board day as the query service names it: the text of a day the calendar has, so that it can be worded and
+     put into an address. A browser may read 30 February as 2 March, so the day is written back and compared. #}
+  function isDay(value) {
+    var read = new Date(value);
+    return !isNaN(read) && read.toISOString().slice(0, 10) === value;
+  }
   {# The months as the site's short date writes them, which the build writes into the page from the one list every
      date on the site is worded from (C17, #308). #}
   var MONTHS = (results.getAttribute("data-months") || "").split(" ");
@@ -433,7 +438,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return link;
   }
 
-  {# Profiles follow a repository's identity through moves. Each day opens the name that board used (#533). #}
+  {# A repository keeps its identity through moves, so each day opens the name that board used (#533). An id is
+     looked up only among those the page holds (P22). #}
+  function nameOn(day, repo, fullName) {
+    var earlier = Object.hasOwn(names, repo.github_id) ? names[repo.github_id] : [];
+    return Object.fromEntries(earlier)[day] || fullName;
+  }
+
   function historyFor(repo, fullName) {
     var box = make("details", "search-history");
     var list = make("p");
@@ -450,11 +461,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!response.ok) throw new Error(response.status);
         return response.json();
       }).then(function (profile) {
-        var earlier = Object.fromEntries(names[repo.github_id] || []);
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
-          if (!ISO_DAY.test(entry.day) || !Number.isInteger(entry.rank)) return;
-          var link = boardLink(entry.day, earlier[entry.day] || fullName);
+          if (!isDay(entry.day) || !Number.isInteger(entry.rank)) return;
+          var link = boardLink(entry.day, nameOn(entry.day, repo, fullName));
           link.appendChild(document.createTextNode(" · #" + entry.rank));
           list.appendChild(link);
         });
@@ -608,7 +618,7 @@ document.addEventListener("DOMContentLoaded", function () {
       {# The board day the repository was last on, as "28 Nov 2026" in a <time> that holds the day itself, linked to
          that board day with the repository's row opened by ?open=, as a shared address opens it. Only a name held
          to owner/name is put into the address; a board that does not list it opens no row (P5, P22, #308). #}
-      if (typeof repo.last_board_day === "string" && ISO_DAY.test(repo.last_board_day)) {
+      if (isDay(repo.last_board_day)) {
         var day = repo.last_board_day;
         var seen = make("span", "search-seen", "Last on ");
         seen.appendChild(boardLink(day, fullName));
@@ -617,7 +627,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         meta.appendChild(seen);
       }
-      if (Number.isInteger(repo.best_rank)) meta.appendChild(make("strong", "", "Best rank #" + repo.best_rank));
+      {# The number leads to the first board day at that rank, and a screen reader hears the day after it, as on a
+         month's page (#599). The day and the name are held to their forms before they reach the address (P5). #}
+      if (Number.isInteger(repo.best_rank)) {
+        var best = make("strong", "", "Best rank ");
+        var peak = "#" + repo.best_rank;
+        if (isDay(repo.first_best_day)) {
+          var first = boardLink(repo.first_best_day, nameOn(repo.first_best_day, repo, fullName));
+          var said = make("span", "sr", " on ");
+          said.append(...first.childNodes);
+          first.append(peak, said);
+          best.append(first);
+        } else {
+          best.append(peak);
+        }
+        meta.appendChild(best);
+      }
       top.appendChild(meta);
       li.appendChild(top);
       var descText = repo.generated_headline || repo.owner_description || "";
