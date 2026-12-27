@@ -21,6 +21,9 @@ keeping the icon inside each page. The original reasons are in three places.
   keeps the layout from shifting (`limits.json`, since
   RisingRepos#199 put the type inside the page).
 
+[0014](0014-invited-testers-may-have-their-likes-kept.md) narrows this for
+invited testers who sign in, and is not yet in force.
+
 ## Consequences
 
 - The type costs bytes on every page, and a page has little room left
