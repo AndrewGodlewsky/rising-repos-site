@@ -743,7 +743,9 @@ New, List and Cards take 8 px at each side in place of 10. So those four
 still share a phone's line at 360 px. From 768 px to 1,023 px the controls
 also lie 6 px apart in place of 16, so that the filter lies as it did before
 the menu: on one line from about 870 px, and below that with List and Cards
-alone on a second. In all else it is built as the Age menu is: the build writes each
+alone on a second.
+
+In all else the Owner menu is built as the Age menu is: the build writes each
 row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an organisation: 129 of 353.", with a button,
