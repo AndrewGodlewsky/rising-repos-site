@@ -54,8 +54,8 @@ of a fault the branch brought in, such as one a review asks for, takes a
    removes makes such a line where STANDARDS.md names it under "Held by":
    look before you prototype (#367).
 7. Check that every figure it would show is in the data the site receives.
-8. Grade the idea ("The grade") and post it:
-   `sitework comment <issue> graded --file <file>` (#296).
+8. Grade the idea ("The grade") and post it, edited when it changes:
+   `sitework comment <issue> graded --file <file>` (#296, #392).
 9. Write the plan and post it: `sitework comment <issue> plan --file <file>`,
    which edits it when it changes. Its Budget and Files read `to be measured`
    until the branch is measured (#370). Any verdict but Go ends your work here.
