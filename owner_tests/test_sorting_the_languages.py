@@ -39,8 +39,8 @@ class SortingTheLanguages(Scenario):
 
     def test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name(self):
         """Sentence 73. Languages shows ten languages, and "Show all", which gives their number, shows as many as it
-        says. The last of them, found by its name in the filter, shows among the languages whose names hold it, and
-        no other shows."""
+        says. With the ten shown again, the last of them all, found by its name in the filter, shows among the
+        languages whose names hold it, and no other shows."""
         if self.site.boards is not None:
             self.skipTest("the made-up boards name ten languages or fewer, so Languages shows them all at once")
         page = self.reader()
@@ -54,6 +54,9 @@ class SortingTheLanguages(Scenario):
         # without the place that stands beside it.
         words = self.languages(page).last.get_by_role("rowheader").inner_text().strip().splitlines()[0]
         name = re.sub(r"\s+\d+(st|nd|rd|th)\b.*$", "", words)
+        # Pressed again, "Show all" leaves the ten, so that the filter has to look past the rows that show.
+        more.click()
+        expect(self.languages(page)).to_have_count(10)
         page.get_by_role("searchbox", name="Filter languages by name").fill(name)
         expect(self.languages(page).last.get_by_role("rowheader")).to_contain_text(name)
         found = self.languages(page).get_by_role("rowheader").all_inner_texts()

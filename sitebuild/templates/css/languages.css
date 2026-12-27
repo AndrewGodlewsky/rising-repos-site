@@ -1,6 +1,7 @@
 {# Languages (/languages/, #310): scoped to languages.html, so that no other page carries its bytes. It uses Baseline's
    table, with each language's line in a column of its own. A language's name is at least 6em wide, so that
-   "TypeScript" keeps one line on a phone, and a longer one breaks anywhere, as Baseline's names do, to fit. The table
+   "TypeScript" keeps one line on a phone. Its words are kept whole up to 7em, which holds "SystemVerilog", and a word
+   longer than that breaks to fit, so that no name makes the page wider than its screen (#652). The table
    keeps a measure, so that a line is a small drawing beside its figures and not a band across a wide screen. The line is in the second ink and the newest
    board's point in the ink: a count of a language is no repository's gain, so it takes no hue (P8). Its SVG
    stretches to its cell, and its stroke keeps its width, as Baseline's chart does. A gap in a line is a day with no
@@ -49,6 +50,7 @@
 .langs .line path.last { stroke: var(--text); stroke-width: 5px; }
 .langs .share { display: block; color: var(--text-3); font-size: 12px; line-height: 14px; }
 .langs tbody th { min-width: 6em; font-weight: 500; }
+.langs tbody th > a, .langs tbody th > bdi { display: inline-block; max-width: 7em; overflow-wrap: break-word; }
 .langs tbody tr { position: relative; }
 .langs tbody th > a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .langs .folded a, .langs td.leader a { position: relative; z-index: 2; }

@@ -602,6 +602,18 @@ class InABrowser(LanguagesTest):
         cls.site = cls.enterClassContext(served(cls.built))
         cls.browser = cls.enterClassContext(chrome())
 
+    @classmethod
+    def serve(cls, boards: dict[str, list[str | None] | dict]) -> None:
+        """One build of `boards`, served once and opened in one Chrome by every test of the class."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        shared.write_boards(boards)
+        shared.build_pages()
+        cls.built = shared.out
+        cls.site = cls.enterClassContext(served(cls.built))
+        cls.browser = cls.enterClassContext(chrome())
+
     def open(self, address: str = "/languages/", width: int = 1440, height: int = 900):
         """The page at `address`, on a screen `width` by `height` pixels, once its type is in."""
         page = self.browser.new_page(viewport={"width": width, "height": height})
@@ -706,6 +718,11 @@ LEADERS = """() => {
         range.selectNodeContents(element);
         return range.getBoundingClientRect();
     };
+    const words = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects();
+    };
     const table = document.querySelector("table.langs");
     return {
         wide: document.documentElement.scrollWidth,
@@ -720,7 +737,7 @@ LEADERS = """() => {
             return {
                 language: name.textContent,
                 height: box(row).height,
-                lines_of_name: name.getClientRects().length,
+                lines_of_name: new Set([...words(name)].map(line => Math.round(line.top))).size,
                 above: Math.max(box(name).bottom, ...shown.map(td => contents(td).bottom)),
                 leader: leader.getClientRects().length ? {
                     top: box(leader).top + parseFloat(style.paddingTop),
@@ -1019,19 +1036,12 @@ class EveryLanguage(InABrowser):
 
     @classmethod
     def setUpClass(cls):
-        shared = cls()
-        shared.setUp()
-        cls.addClassCleanup(shared.doCleanups)
-        shared.write_boards(
+        cls.serve(
             {
                 day: [language for language, counts in MANY.items() for _ in range(counts[at])]
                 for at, day in enumerate((NEWEST, before(7), before(14)))
             }
         )
-        shared.build_pages()
-        cls.built = shared.out
-        cls.site = cls.enterClassContext(served(cls.built))
-        cls.browser = cls.enterClassContext(chrome())
 
     def shows(self, page) -> list[str]:
         """The languages of the rows a reader sees, in the order seen."""
@@ -1180,3 +1190,30 @@ class EveryLanguage(InABrowser):
                 self.assertLessEqual(wide[0], wide[1])
                 page.evaluate(plain)
                 self.assertEqual(page.evaluate(places), sorted_by)
+
+
+class TheNames(InABrowser):
+    """The names of languages longer than any of the ten the page used to show (#652)."""
+
+    LONGEST = "W" * 37
+    """One word wider than the column can be."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.serve({NEWEST: ["SystemVerilog", cls.LONGEST]})
+
+    def test_a_languages_words_are_kept_whole_and_one_too_wide_for_its_column_breaks_within_the_screen(self):
+        """At 390 px and at 1440 px "SystemVerilog" was broken into "SystemVeri" and "log"."""
+        lines = """() => Object.fromEntries([...document.querySelectorAll("table.langs tbody th")].map(th => {
+            const words = document.createRange();
+            words.selectNodeContents(th.firstChild);
+            return [th.firstChild.textContent, new Set([...words.getClientRects()].map(line => line.top)).size];
+        }))"""
+        for width in (360, 390, 768, 1440):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                found = page.evaluate(lines)
+                self.assertEqual(found["SystemVerilog"], 1)
+                self.assertGreater(found[self.LONGEST], 1)
+                wide = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                self.assertLessEqual(wide[0], wide[1])

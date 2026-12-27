@@ -711,7 +711,8 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 Sentence 72 came with #652, and reads a live site as it reads the made-up one.
 
 73. Languages shows ten languages, "Show all" shows as many as it says, and
-    the last of them, past the tenth, can be found by its name.
+    the last of them, past the tenth, can be found by its name while only the
+    ten show.
     `test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name`
 
     It does not claim a language's place, a name no language has, or the page

@@ -1683,6 +1683,8 @@ past its words, which takes no room, and says which way in `aria-sort`. A
 column that tells no change offers no sort. A line in 13 px in `--text-2` over
 the table says how many languages show and in what order, "Showing 10 of 64,
 by newest board, largest first", and a screen reader hears it change. A
+language's words are kept whole up to 7 em, which holds "SystemVerilog", and a
+longer word breaks, so that no name widens the page past its screen. A
 language past the tenth gives its place beside its name, "11th", in 12 px
 Rising Mono in `--text-3`, by its repositories on these boards, and those
 level share a place: it is a count's order, as a month's list is, and no rank
