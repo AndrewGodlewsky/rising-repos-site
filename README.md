@@ -477,20 +477,22 @@ Hide rank chosen. A name no board lists is said to be so at once, and a
 value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
-rank visibility or of theme asks the service again, and typing a name takes
-the cards away until the next press. The page shows the replies as images at
-data addresses, so the policy for images stays the same. "Preview on GitHub's"
-offers Light theme, which it opens on, and Dark theme, and draws the cards for
-the one chosen on GitHub's own page colour, `#ffffff` or `#0d1117`. Those two
-are GitHub's and no tokens of this site. The old cards stay until the new ones
-are ready, with the room of the line above them. When the new ones cannot be
-had, the old ones stay, and so does the choice they were drawn for. The
-Markdown is the same for both themes (#502). Selecting a design changes the
-Markdown without another request. The owner can also copy the light card's
-address or the link to the chooser, which keeps a hidden rank. The three copy
-buttons sit one above the next. Each has a short explanation beside it, or
-below it on a phone, which stays in view after a copy (#333). With scripts off
-the page gives the Markdown to edit by hand.
+rank visibility or theme asks the service again, and typing a name takes the
+cards away until the next press. The page shows the replies as images at data
+addresses, so the policy for images stays the same. Selecting a design
+changes the Markdown without another request. The owner can also copy the
+image address or the link to the chooser, which keeps a hidden rank. The
+three copy buttons sit one above the next. Each has a short explanation
+beside it, or below it on a phone, which stays in view after a copy (#333).
+With scripts off the page gives the Markdown to edit by hand.
+
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
+which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
+or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+stay until the new ones are ready, and the line above them keeps its height,
+so that nothing moves. When the new ones cannot be had, the old ones stay, and
+the choice goes back to the theme they are drawn for. The Markdown is the same
+for both themes, and the image address is the light card's (#502).
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
