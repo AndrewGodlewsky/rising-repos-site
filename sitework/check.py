@@ -42,7 +42,6 @@ SLOWEST = (
     "test_filters_together",
     "test_baseline_chart",
     "test_sitework_guard",
-    "test_published_boards",
     "test_build",
     "test_the_opened_drawing",
     "test_star_bands_on_a_phone",
@@ -56,6 +55,12 @@ time on the owner's machine on 29 November 2026, from 112 s down. They start fir
 start is a short one and no worker is left running a long file alone at the end. A file not named starts after
 them, in the order of its name. A list that has aged only spreads the time less evenly: every file still runs
 (#289)."""
+
+ALONE = ("test_published_boards",)
+"""The files of the agents' tests that run before any other command of tests starts. This one builds every page of
+every published board within the 60 seconds `helpers.build` allows. On GitHub's runner that build takes about 16
+seconds by itself, and beside the browsers of three other commands it passed the 60 and failed jobs whose change had
+nothing to do with it (#482). The limit is left as it is, and now times the build and not what runs beside it."""
 
 TESTS = (
     "the agents' tests",
@@ -100,9 +105,10 @@ def the_files() -> list[str]:
 
 
 def together(batch: list[tuple[str, list[str]]], workers: int) -> bool:
-    """Run the steps of tests side by side, `workers` commands at a time, and say how each step ended once every
-    command that started has ended. Each step is said to have passed or failed in the order the steps were given,
-    with how long it took from the start, so that what is printed does not turn on which command ended first.
+    """Run the steps of tests side by side, `workers` commands at a time, once the files of `ALONE` have run one
+    after the other, and say how each step ended once every command that started has ended. Each step is said to
+    have passed or failed in the order the steps were given, with how long it took from the start, so that what is
+    printed does not turn on which command ended first.
 
     Once a command fails, no other starts: as one step after another stops at the first that fails, the check
     stops spending time once it has its answer. Those already running end by themselves, and a step with a
@@ -129,8 +135,13 @@ def together(batch: list[tuple[str, list[str]]], workers: int) -> bool:
         with held:
             ended[name] = max(ended.get(name, 0.0), time.monotonic() - began)
 
+    commands = units(batch)
+    for name, command in commands:
+        if command[-1] in ALONE:
+            one(name, command)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        for future in [pool.submit(one, name, command) for name, command in units(batch)]:
+        beside = [unit for unit in commands if unit[1][-1] not in ALONE]
+        for future in [pool.submit(one, name, command) for name, command in beside]:
             future.result()
     for name, _ in batch:
         took = ended.get(name, 0.0)
