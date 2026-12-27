@@ -26,7 +26,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lang && !Array.from(language.options).some(function (option) { return option.value === lang; })) {
       language.add(new Option(lang, lang));
     }
-    return { name: link.textContent, params: params };
+    var task = { name: link.textContent, params: params };
+    {# Run the example here. The browser keeps a click with a held key, as for a new tab, and a middle click never
+       sends this event. On a phone the links lie well below the form, and the first search adds the filters above
+       the map, so bring the status line into view to show that the search ran (#605, #722). #}
+    link.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      runTask(task);
+      status.scrollIntoView({ block: "nearest" });
+    });
+    return task;
   });
   var filters = document.getElementById("archive-filters");
   var menus = Array.from(form.querySelectorAll("select"), function (menu) {
@@ -795,6 +805,13 @@ document.addEventListener("DOMContentLoaded", function () {
     suggestions.appendChild(item);
   }
 
+  function runTask(task) {
+    q.value = task.params.get("q");
+    setFilters(task.params);
+    order.value = "";
+    run(1, true, undefined, []);
+  }
+
   function suggest() {
     dismiss();
     var words = q.value.trim();
@@ -802,12 +819,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (words) offer("Text search", words, function () { form.requestSubmit(); });
     for (let task of tasks) {
       if (!task.name.toLowerCase().includes(match)) continue;
-      offer("Task", task.name, function () {
-        q.value = task.params.get("q");
-        setFilters(task.params);
-        order.value = "";
-        run(1, true, undefined, []);
-      });
+      offer("Task", task.name, function () { runTask(task); });
     }
     if (words) {
       indexTopics();
