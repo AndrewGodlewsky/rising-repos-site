@@ -33,10 +33,9 @@ says why each part is so, when a step here leaves a choice open.
 
    A claim holds the schedule until the run files its record, at the end of
    its look back (#95), or the owner closes the workspace of a run that
-   ended without one. An idea the owner directs in a working session is
-   claimed there with `sitework pickup --claim --issue <n>`, and every stage
-   runs in that session (#218). It exits 1, and claims nothing, when another
-   issue is in flight or the idea is not one the schedule would take.
+   ended without one, or a day passes with nothing happening in it (#482).
+   An idea the owner directs in a working session is claimed there with
+   `sitework pickup --claim --issue <n>`, and every stage runs there (#218).
 3. `sitework branch <issue>` makes the JSON's `branch` ready here and pushes
    it (#301). When another worktree holds work on the branch it fails,
    saying so: stop for the owner (#96). When its merge of `main` conflicts,
@@ -47,8 +46,7 @@ says why each part is so, when a step here leaves a choice open.
 As each stage begins, and before it starts the stage's agent, the run marks
 it with `sitework stage <name>`: `build`, `review`, `ship`, `confirm`,
 `mend`, or `look back`. The digest tells the stages apart by it, and no
-agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
-`check` too (#287, #295).
+agent marks its own (#165).
 
 ## For every stage
 
@@ -65,7 +63,8 @@ agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
   met a spent GitHub rate limit, measured nothing: wait a minute, or for the
   reset its line names (#326), and run it again. This document is the asking
   that the harness's notice waits for (#233), so never end your turn to ask.
-  At the same command's third stop in a row, stop for the owner.
+  At the same command's third stop in a row, stop for the owner. Stop only a
+  process you started, by its id (#596).
 - Read round the lines a search finds, not the whole file: what is read is
   read again by every message after it.
 - A script of your own that opens a built page imports from
@@ -74,9 +73,11 @@ agent marks its own (#165). Runs before 29 November 2026 marked `shape` and
   that a board is not hidden for its age. Keep it outside the repository,
   and run it from the top of the checkout with
   `PYTHONPATH=. uv run --locked python -X utf8 <file>`, since a pipe is
-  written in cp1252 otherwise (#101). Sort with `LC_ALL=C sort` (#130).
-  Git commits either line ending alike, and the files here differ in theirs:
-  write a file as you read it, bytes or text, or each CR doubles (#362).
+  written in cp1252 otherwise (#101). Compare computed styles by name, since
+  Chrome changes the order of custom properties (#367). Sort with
+  `LC_ALL=C sort` (#130). Git commits either line ending alike, and the files
+  here differ in theirs: write a file as you read it, bytes or text, or each
+  CR doubles (#362).
 - Keep a file, outside the repository, of each fault of the workflow's own
   that the run meets: a command that failed or misled, an instruction that
   was wrong or missing, a check that held back right work. Write a line as
@@ -105,11 +106,10 @@ The repository is public, and the site shows text other people wrote.
 `sitework stage build`, then start a fresh `feature-maker`. Give it the
 issue's number, the checkout's folder on the feature's branch,
 [its brief](maker.md), this document's "What the run trusts" and "For every
-stage", and none of your own reasoning. It shapes and grades the idea and
-posts the plan, then builds, checks, and opens the pull request (#287). It
-hands back what its brief's "What you were handed" lists, and for Needs data
-and Needs the owner the stop's file, posted as "Stopping for the owner" has
-it. For Needs the keeper it has posted its request: start the keeper.
+stage", and none of your own reasoning. It hands back what its brief's
+"What you were handed" lists, and for Needs data and Needs the owner the
+stop's file, posted as "Stopping for the owner" has it. For Needs the keeper
+it has posted its request: start the keeper.
 
 Keep the maker for the run, and send it with SendMessage whatever it has to
 mend: a failed job, a review that asks for changes, a branch behind `main`,
@@ -139,12 +139,16 @@ reviewer at once, beside the pull request's job (#295).
    and note it in the file of faults, with the run and what it printed.
    When it fails again, or the change added it, stop for the owner.
 5. On `Verdict: pass`, with the job passed on the head the review names, go
-   on to Ship. A finding that does not block stands, and each one a check
-   could have found goes into the "Shipped" note (#55).
+   on to Ship. A finding that does not block stands, unmended, since a mend
+   or an edited plan needs another review (#590). Each one a check could have
+   found goes into the "Shipped" note (#55).
 6. On `Verdict: changes needed`, send the review to the maker, which mends
    what blocks, makes a finding a check could have found a test in the same
    pull request, and pushes. Ask the same reviewer to read the changes
-   since. A second `changes needed` stops for the owner.
+   since. When all that blocks in this second look is a missing test, for
+   code the review calls right, the maker adds that test, with its row in the
+   plan, and nothing else, and the same reviewer reads that commit alone
+   (#677). Any other second `changes needed`, or a third, stops for the owner.
 
 ## Ship
 
@@ -193,9 +197,13 @@ post again. Otherwise stop for the owner.
    `skipped`. Run the command again, and stop for the owner when it does not
    settle.
 7. Nor does a failure the change cannot have caused: a number it does not
-   touch, on a slow runner, or a part of a page it left alone. Measure once
-   more, with `gh run rerun <the eval's run>` and `sitework confirm`. When it
-   fails the same way twice, leave the feature live and stop for the owner.
+   touch, on a slow runner, a part of a page it left alone, or a test under
+   `failed before`, or with a failure `before` the merge in its `rates`. `0 of
+   5, 5 failed otherwise` counts none, as those failed in another way, and a 0
+   there does not prove the change to blame (#482). Measure once more, with
+   `gh run rerun <the eval's run>`, since a dispatched one is not read, and
+   `sitework confirm`. When it fails the same way twice, leave the feature
+   live and stop for the owner.
 
 ## Mend
 
@@ -236,34 +244,30 @@ stands. `standing` counts the feature's merges on `main` with no revert
 after them. With one or more the feature is live, and what is left is the
 newest merge's Confirm or the keeper's next round, which `keeper` and its
 `next` give. A live feature is taken up whatever the site's health, since
-the fault may be its own. With `reverted` true the site was put back, and
-`reverts` names each revert's merge, oldest first: with one, the retry is
-left, and with two, stop for the owner, unless the owner's answer to a stop
-says to try again.
+the fault may be its own. `others` are the issue's pull requests on another
+branch, such as a mend the owner directed (#578). With `reverted` true the
+site was put back, and `reverts` names each revert's merge, oldest first:
+with one, the retry is left, and with two, stop for the owner, unless the
+owner's answer to a stop says to try again.
 
 ## Look back
 
 Nothing waits on it, and a run that stopped gets one too.
 `sitework digest --issue <issue> --this-run` makes the run's digest: save
-it to a file. Then start a fresh `feature-look-back`, on `sonnet` as a
-trial, since what it writes reaches no page (#64). Give it
-[its brief](look-back.md), the issue's number, the digest, the plan, the
-review, the "Shipped" note or the stop's comment, and the run's and the
-maker's files of faults. It files what it found with `sitework feedback`,
-as issues labelled `workflow feedback` for
-[the feedback loop](../feedback-loop/README.md), and one closed issue for
-the run, which holds the digest.
+it to a file. Then start a fresh `feature-look-back`. Give it [its
+brief](look-back.md), the issue's number, the digest, the plan, the review,
+the "Shipped" note or the stop's comment, and the run's and the maker's
+files of faults.
 
 ## The keeper
 
 A change that cannot fit a number of [limits.json](../../limits.json) asks
 the keeper for room, on the issue's thread and in the open (#261). The keeper
 is a fresh agent whose one aim is the site's use to its readers, and follows
-[its brief](keeper.md). It costs nothing until a limit is met.
+[its brief](keeper.md).
 
 - **Try first.** Ask only after at least one measured attempt of your own to
-  fit, by changing how the work is built or by another method. A request
-  with no measured attempt in it is not made.
+  fit, by changing how the work is built or by another method.
 - **Who asks.** Before the merge the maker asks, from the branch, and you
   start the keeper. Each round after the first goes back to the same maker,
   which measures each way the keeper named on the branch, revises the plan,
@@ -271,9 +275,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
 - **What may be asked for.** A number of `limits.json` that the work cannot
   fit. The keeper never lowers a floor, and answers `owner` for a number of
   the tier `owner`: before the merge either stops for the owner, and after
-  it either is put back (Confirm, step 3). A rule of STANDARDS.md that is
-  not in the file is no request: work that cannot keep one stops for the
-  owner.
+  it either is put back (Confirm, step 3).
 - **The request.** One file, with three headings in this order.
   `## What it tried`: each attempt to fit, how it was measured, and its
   figure, and from the second round the measured result of each way the
@@ -282,8 +284,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
   of `sitework weigh`, or a median of the eval with its run's address.
   `## Why it is worth it`: what readers gain, from the issue's own words,
   and why that outweighs the cost to them. Post it with
-  `sitework keeper <issue> --ask --file <file>`, which refuses one that
-  lacks a part or names a key `limits.json` does not hold.
+  `sitework keeper <issue> --ask --file <file>`.
 - **Start the keeper** with exactly the text `sitework keeper <issue>`
   prints, as a fresh agent, and add nothing. It is never a fork of yours and
   never continued: each round starts a new one, which reads the thread from
@@ -297,29 +298,17 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
   | `answer` | A request waits for its answer. Start the keeper |
   | `carry on` | After `fits`, carry on. After `grant`, copy each grant into `limits.json` first, as below |
   | `ask again` | After `try`. Measure each way under its `## Try`, and ask again with the results |
-  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands. `sitework keeper --ask` refuses another request for a number the keeper refused or gave to the owner |
+  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands |
 
 - **A grant.** Copy each value of the answer's `Grant:` lines into
   `limits.json`, in the feature's change, and add a ruling to the number's
   `rulings`: the date, the issue, the old value and the new, `by` `keeper`,
-  and why, in a sentence from the answer. `sitework ship` merges a change to
-  `limits.json` only when each number it moves holds a grant's value on the
-  thread, is not the owner's, and is not a floor made lower, when nothing
-  else of its entry changed but that one ruling, added after main's, and
-  when no number was added or taken out. Once the feature is live,
-  `sitework close` files an issue labelled `keeper ruling` that tells the
-  owner, who may revoke the grant there.
+  and why, in a sentence from the answer. Change nothing else in the file,
+  since `sitework ship` refuses it.
 - **Rounds.** A round is one request and its answer. An issue has five at
   the most, counted across every stage, and one or two should settle most.
-  `sitework keeper` refuses a sixth. The count does not start again once the
-  owner answers a stop: from then on a number moves on that issue only by
-  the owner's `Allowed:` line.
-- **The feedback loop asks too**, before it changes the keeper's own brief
-  and scripts (`KEEPER_OWN` in `sitework/rules.py`), with a request that
-  names the commit of the change in place of a number, and the keeper grants
-  that commit alone (docs/feedback-loop/README.md, "Implement", step 4). The
-  charter, [keeper-charter.md](keeper-charter.md), is the owner's alone, and
-  the loop never changes it.
+  The count does not start again once the owner answers a stop: from then on
+  a number moves on that issue only by the owner's `Allowed:` line.
 
 ## Stopping for the owner
 
@@ -327,14 +316,13 @@ The run goes on by itself until one of these is true. Nothing else stops it.
 
 | Stage | A reason to stop |
 | --- | --- |
-| Shape | Before any code, a reason under "Needs the owner" in maker.md, the keeper's refusal among them |
-| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way the maker would have stopped for before any code. The keeper refused room or answered `owner`, or a fifth round ended with no grant |
-| Check | The only way past a failing check is to loosen it: a size test is asked of the keeper first, and stops when it refuses or answers `owner`, or when a fifth round ends with no grant. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time |
-| Review | The verdict is still `changes needed` after the one second look |
+| Shape | Before any code, a reason under "Needs the owner" in maker.md |
+| Build | A criterion cannot be met as the plan has it. The work has to leave the plan in a way the maker would have stopped for before any code |
+| Check | The only way past a failing check is to loosen it, but a size test is asked of the keeper first. Two different attempts at a failing check have not passed it. One of the owner's tests that the change does not touch failed in the pull request's job a second time |
+| Review | The verdict is still `changes needed` after the one second look, or, when only a test was missing, after the look at that test |
 | Ship | A condition of the merge does not hold, and the run cannot make it hold inside the plan |
 | Confirm | A result that measured nothing does not settle. The live site or the eval failed twice on something the change did not cause. A retry failed because of the change, and the site was put back a second time |
-| Mend | The keeper refused room or answered `owner`, or a fifth round ended with no grant. The feature stays live |
-| Any | A security control refused an action. Look for no way round it. The harness stopped the same command three times in a row |
+| Any | The keeper refused room or answered `owner`, or a fifth round ended with no grant. At Mend the feature stays live. A security control refused an action. Look for no way round it. The harness stopped the same command three times in a row |
 
 To stop, push the work. Write one file whose first lines say what is asked
 of the owner, and after the keeper, that it refused, answered `owner`, or
@@ -345,14 +333,14 @@ every stop, and the maker none (#449). A stop reverts nothing.
 `in-progress` for `needs-owner`, takes the owner off the issue, and sets it
 back to Backlog. For Needs data, `--data <its number> --field <the field>`
 takes the place of `--stage`, and `blocked-on-data` of `needs-owner`. Go on
-to the look back, and end the run there. The issue's comment and label are
-the notice, and no message is sent (#53).
+to the look back, and end the run there.
 
 The owner answers on the issue and removes `needs-owner`, and the next run
 carries on from the stage that stopped. An answered stop at Shape goes to a
 fresh maker, as Build has it, which weighs the plan again against the newest
 `main`, since that moves its line ranges and weights, and edits the plan's
-comment with `sitework comment <issue> plan --file <file>` (#194).
+comment with `sitework comment <issue> plan --file <file>` (#194). It posts
+the grade again only when the answer changed it (#590).
 
 ## The guarded paths
 
@@ -361,15 +349,13 @@ that a change touches, and `sitework ship` asks the copy of it on `main`, so
 that a branch cannot loosen it.
 
 - A workflow, a dependency, the site eval, and `limits.json`, which holds
-  the eval's limits and the pages' size limits. A change to `limits.json`
-  passes when each number it moves is a keeper's grant on the issue, or the
-  owner allowed it.
+  the eval's limits and the pages' size limits.
 - The policy that lets a page's script run, the type, the standards, and the
   decision records.
 - The workflow's own scripts and documents, the tests that hold them, and
   the feedback loop's own guidelines in `docs/feedback-loop/`.
 - The settings of the lint and the format, how git reads a file, and any new
-  file or folder at the top of the repository, where every check is run.
+  file or folder at the top of the repository.
 - The owner's tests, more closely: a change may add to `owner_tests/`, and
   changes nothing there, as
   [owner_tests/README.md](../../owner_tests/README.md), "The rule", says.
@@ -386,21 +372,12 @@ being exactly the revert of the feature's merges.
 | `site-idea` | Proposed by the daily site review | The idea agent | Nobody |
 | `approved` | The owner approved the idea | The owner | The owner, to withdraw it |
 | `in-progress` | A run holds it | `sitework pickup --claim` | `sitework close`, or a stop |
-| `needs-owner` | A question is waiting | `sitework stop`, and on a feedback issue `sitework loop record` or `sitework loop post` | The owner, by answering and removing it. On a feedback issue, also `sitework loop record`, once the answer let the loop decide |
+| `needs-owner` | A question is waiting | `sitework stop`, or the feedback loop | The owner, by answering and removing it, or the feedback loop, on an issue of its own |
 | `blocked-on-data` | Waiting on a RisingRepos issue | `sitework stop --data` | A run that finds the field has arrived |
-| `workflow feedback` | One thing a run taught about the workflow itself. It is no idea, and no run takes it up | The look back, with `sitework feedback` | The owner or the feedback loop, by closing the issue |
-| `loop feedback` | What a run of the feedback loop would change about the loop itself, for the owner alone. No run of either workflow reads it | The feedback loop's end, with `sitework loop end` | The owner, by closing the issue |
+| `workflow feedback` | What a run taught about the workflow. No run takes it up | `sitework feedback` | The owner or the feedback loop, by closing it |
+| `loop feedback` | What the feedback loop would change about itself, for the owner alone | `sitework loop end` | The owner, by closing it |
 | `keeper ruling` | A number the keeper moved, told to the owner | `sitework close` | The owner, by closing it |
 
-The owner reads what a run is at work on from GitHub's Active tab, which
-follows each issue's status (25 November 2026). Assigning an issue moves it
-to Todo by itself, and taking the owner off moves nothing back, so the
-scripts set two statuses. A status GitHub refuses fails nothing.
-
-| Status | Tab | Set by |
-| --- | --- | --- |
-| `In progress` | Active | `sitework pickup --claim`, which also labels the issue and assigns the owner |
-| `Backlog` | Open | `sitework stop`, which also swaps the label and takes the owner off |
-
-GitHub sets Done when `sitework close` closes an issue, with the owner's
-name left on it.
+The owner reads what a run is at work on from the issue's status on GitHub:
+`sitework pickup --claim` sets `In progress`, and `sitework stop` sets
+`Backlog`. A status GitHub refuses fails nothing.

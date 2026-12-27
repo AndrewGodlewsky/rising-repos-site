@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from test_sitework_criteria import FORKS, READS, READS_FORKS, SITE
 from test_sitework_guard import RepositoryTest, said
 
 from sitework import issue, newtests, shell
@@ -117,6 +118,36 @@ class TheNewTests(RepositoryTest):
             f"fails before, though the plan says it holds what stays the same: {SUMS}::Doubling::test_it_triples",
             lines,
         )
+
+    def test_a_new_test_that_no_row_of_the_plan_names_is_told_and_fails_the_check(self):
+        # A test outside the plan reached the review of #477, which nothing had compared with the plan (#482).
+        self.commit({"product.py": PRODUCT + TRIPLE, SUMS: TESTS + TRIPLES + TRIPLES_NOUGHT})
+        plan = Path(self.enterContext(tempfile.TemporaryDirectory())) / "plan.md"
+        plan.write_text(PLAN.format(first="", second=MARK), encoding="utf-8")
+        code, lines = self.new_tests("--plan", str(plan))
+        self.assertEqual(code, 1)
+        outside = [line for line in lines if line.startswith("in no row of the plan")]
+        self.assertEqual(
+            outside,
+            [f"in no row of the plan, which has to say what it proves: {SUMS}::Doubling::test_it_triples_nought"],
+        )
+
+    def test_a_new_owner_s_test_the_made_up_boards_skip_is_run_on_the_published_boards_as_the_code_before_builds_them(
+        self,
+    ):
+        # Skipped, it would be said to fail before whatever it holds, which proves nothing of it (#585).
+        built = SITE["sitebuild/__main__.py"]
+        self.on_main(SITE)
+        self.commit({"sitebuild/__main__.py": built.replace(".read_text()", '.read_text() + " rank 1"'), FORKS: READS})
+        passes = f"passes before, so it proves nothing: {READS_FORKS % 'forks'}"
+        others = [
+            f"fails before: {READS_FORKS % 'the_rank'}",
+            f"is skipped before, on the published boards too, so it proves nothing: {READS_FORKS % 'stars'}",
+        ]
+        self.assertEqual(self.new_tests(), (1, [passes, *others]))
+        # The one that is skipped fails the command by itself.
+        self.commit({FORKS: READS.replace("def test_a_reader_sees_forks", "def reader_sees_forks")})
+        self.assertEqual(self.new_tests(), (1, others))
 
     def on_the_loops_branch(self, taken_out: str) -> tuple[int, list[str]]:
         """Run the command for the group of #232 on a branch that holds the group of #189, whose plan marks a test the

@@ -362,6 +362,21 @@ class TheActivityCalendar(BuildTest):
         self.assertTrue(page.evaluate(f"() => document.activeElement.dispatchEvent({left})"))
         self.assertEqual(page.evaluate(on)[0], 3)
 
+    def test_in_forced_colours_the_day_the_keyboard_is_on_is_ringed_in_the_systems_highlight(self):
+        """The boxes keep their own colours there, since a shade is the figure, so the ring has to be given the
+        system's (#495, #585)."""
+        page, figure, words = self.opened(BUSY, said=SAID)
+        page.emulate_media(forced_colors="active")
+        figure.get_by_role("button", name=words["views"][-1]).focus()
+        page.keyboard.press("Tab")
+        expect(figure.locator(".act-days .act").last).to_be_focused()
+        ring, highlight = page.evaluate("""() => {
+          const probe = document.body.appendChild(document.createElement("p"));
+          probe.style.color = "Highlight";
+          return [getComputedStyle(document.activeElement).outlineColor, getComputedStyle(probe).color];
+        }""")
+        self.assertEqual(ring, highlight)
+
     def test_in_count_a_boxs_count_is_centred_and_its_date_stands_apart_in_its_corner_on_a_phone_and_a_desktop(self):
         """#495: the date takes a corner and the count keeps the middle, and neither covers the other, also at 390 px,
         where the seven boxes of a week share the width, and with the widest count a box writes. The first day's month
