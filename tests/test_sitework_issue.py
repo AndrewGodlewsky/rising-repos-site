@@ -200,6 +200,19 @@ class Comment(IssueTest):
             self.shell.stdin["gh issue comment 27 --body-file -"], "Site workflow: graded\n\nWhat the comment says.\n"
         )
 
+    def test_a_graded_comment_that_is_already_there_is_edited_in_place_and_never_posted_a_second_time(self):
+        self.answers["gh api repos/{owner}/{repo}/issues/27/comments"] = [
+            said("Site workflow: graded\n\nNine of fourteen figures break.", number=1)
+        ]
+        self.answers["gh api --method PATCH"] = {"id": 7001}
+        code, _ = self.run_command("comment", "27", "graded")
+        self.assertEqual(code, 0)
+        edit = "gh api --method PATCH repos/{owner}/{repo}/issues/comments/7001 --input -"
+        self.assertEqual(self.shell.changes(), [edit])
+        self.assertEqual(
+            json.loads(self.shell.stdin[edit]), {"body": "Site workflow: graded\n\nWhat the comment says.\n"}
+        )
+
     def test_a_sorted_joined_or_released_comment_cannot_be_posted_by_hand(self):
         # Each of these goes with a change of labels that only `sort` and `release` make, so a comment of one
         # posted alone would say an idea is in a group, or out of one, when its labels say otherwise.
@@ -348,6 +361,20 @@ class Close(IssueTest):
     def test_a_close_asks_origin_to_delete_nothing_when_the_branch_is_already_gone(self):
         self.run_command("close", "27")
         self.assertEqual([line for line in self.shell.ran if line.startswith("git push")], [])
+
+    def test_a_close_prints_that_it_closed_the_issue_removed_in_progress_and_deleted_the_branch_on_github(self):
+        self.answers["git ls-remote origin refs/heads/agent/27-stop-clipping"] = (
+            f"{40:040x}\trefs/heads/agent/27-stop-clipping"
+        )
+        self.answers["git push origin --delete"] = ""
+        code, printed = self.run_command("close", "27")
+        self.assertEqual(code, 0)
+        for line in ("closed #27", "removed in-progress from #27", "deleted the feature's branch on GitHub"):
+            self.assertIn(line, printed)
+
+    def test_a_close_prints_that_github_no_longer_had_the_branch_when_it_is_already_gone(self):
+        _, printed = self.run_command("close", "27")
+        self.assertIn("GitHub no longer had the feature's branch", printed)
 
     def test_a_close_refuses_an_issue_whose_pull_request_has_not_merged_and_changes_nothing(self):
         self.answers["gh pr list --state merged"] = [pull(38, "agent/2-other")]
