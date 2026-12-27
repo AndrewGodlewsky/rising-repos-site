@@ -826,3 +826,16 @@ Sentence 75 came with #598, and reads a live site as it reads the made-up one.
     nothing.
 
 Sentence 82 came with #502, and reads a live site as it reads the made-up one.
+
+### The new of each board day on History (`test_the_new_on_history.py`)
+
+76. On a phone, pressing New on History shows how many of each board day's
+    repositories were new, shades the days by that count, in the steps the
+    legend then gives, and Back brings the total back.
+    `test_on_a_phone_new_on_history_shows_and_shades_each_days_count_of_new_and_back_brings_the_total_back`
+
+    It does not claim the shades themselves, the dash of a day whose new
+    repositories cannot be told, the total under each count on a wider
+    screen, or the keyboard, which the agents' tests hold.
+
+Sentence 76 came with #721, and reads a live site as it reads the made-up one.

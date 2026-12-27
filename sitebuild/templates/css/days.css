@@ -5,16 +5,32 @@
    is an outline, so it gives way to the focus ring, and to the newest board's ring, which always wins (#91). The
    newest board's ring has a ring of the page's colour inside it, and the held board's dot one round it, so that each
    is drawn against the page's colour and meets 3:1 on the darkest shade, where the shade alone gave the ring 2.14:1
-   and the dot 2.38:1 in the light theme (#389). #}
+   and the dot 2.38:1 in the light theme (#389).
+   Total and New choose which count is the large figure of each day and gives it its shade (#721). The page holds
+   both, and the root's mark, `data-show`, says which is drawn, so that the first frame is the one the address asks
+   for. A press moves nothing on the page: the words of the two lie in one place, the wider of them holding its room,
+   and the two figures of a cell change places at the sizes they had. A day with no count of new has a dash and no
+   shade. It has one line fewer under Total, and so a shorter cell, which the total under its dash keeps to by lying
+   6 px into the cell's foot. The note on what New counts shows from the start on a phone, which has no note under
+   Total, and so says what New does before a press. The buttons keep one width whichever is pressed, since the one
+   pressed is bolder, and take their look from the mark as well, as a board's layout does. #}
 {% if template == "days.html" %}
-.ramp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; color: var(--text-2); font-size: 13px; }
+.ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; }
+#counts button { min-width: 56px; }
+:root[data-show=new] #counts [data-kind=new] { background: var(--new-soft); color: var(--new); font-weight: 500; }
+:root[data-show=new] #counts [data-kind=""]:not(:hover) { background: transparent; color: var(--text-2); font-weight: 400; }
+.ramp-legend { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; color: var(--text-2); font-size: 13px; }
 .ramp-legend .ramp-title { color: var(--text); }
 .ramp-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.ramp-legend .swap { display: inline-grid; }
+.swap > span { grid-area: 1 / 1; }
+.swap .when-new, :root[data-show=new] .swap .when-total { visibility: hidden; }
+:root[data-show=new] .swap .when-new { visibility: visible; }
 .ramp-legend i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
 .ramp-legend i.newest-key { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--bg); }
 .ramp-legend i.held-key { position: relative; }
 .ramp-legend i.held-key::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--new); box-shadow: 0 0 0 2px var(--bg); }
-.ramp-note { max-width: 640px; margin-top: 8px; color: var(--text-3); font-size: 13px; }
+.ramp-note, .new-note { max-width: 640px; margin-top: 8px; color: var(--text-3); font-size: 13px; }
 {# The way to Languages, which draws the boards' languages across the last 30 days (#310). #}
 .see-also { max-width: 640px; margin-top: 8px; color: var(--text-2); font-size: 14px; }
 .years { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-3); font-size: 13px; }
@@ -49,5 +65,11 @@
 {# The new counts, and the note that names them, show where a cell has room for them; a screen reader hears each
    count in its cell at any width. #}
 .fresh-note { display: none; }
-.cal .fresh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cal .fresh, :root[data-show=new] .cal :is(.count, .word) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-show=new] .cal :is(.fresh, .untold) { position: static; order: 1; width: auto; height: auto; margin-top: auto; overflow: visible; clip-path: none; color: var(--text); font: 500 14px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+:root[data-show=new] .cal .untold { display: block !important; color: var(--text-3); }
+:root[data-show=new] .cal .new-0 { background: none; }
+{% for step in (1, 2, 3, 4) %}
+:root[data-show=new] .cal .new-{{ step }} { background: var(--shade-{{ step }}); }
+{% endfor %}
 {% endif %}
