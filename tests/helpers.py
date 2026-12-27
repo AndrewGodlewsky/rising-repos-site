@@ -80,16 +80,14 @@ def step_named(job: dict, name: str) -> dict:
 
 
 def build(out: Path, *options: str) -> subprocess.CompletedProcess:
-    """Run `python -m sitebuild <out> <options>` from the repository, as deploy.yml's build job does. Its time only
-    stops a build that hangs, and is the one the owner's tests give it: a build of `site-data/` takes 14 seconds alone
-    on GitHub's machine, and once took over 60 beside the other tests (#576)."""
+    """Run `python -m sitebuild <out> <options>` from the repository, as deploy.yml's build job does."""
     return subprocess.run(
         [sys.executable, "-m", "sitebuild", str(out), *options],
         cwd=ROOT,
         capture_output=True,
         text=True,
         encoding="utf-8",
-        timeout=120,
+        timeout=60,
     )
 
 
