@@ -270,8 +270,8 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #637, the root
-  is 239,590 bytes, the heaviest board day 244,104 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #717, the root
+  is 239,649 bytes, the heaviest board day 244,163 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
   For agents 79,173, the README card builder 77,851, the heaviest month's
@@ -322,9 +322,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #637, it came to 67,531 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,469 under the budget, and the real root
-  came to 69,907 bytes.
+  2026, with #717, it came to 67,551 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,449 under the budget, and the real root
+  came to 69,922 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
