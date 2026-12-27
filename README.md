@@ -911,14 +911,13 @@ and under the rest on a phone:
   the repository's best rank. Previous and Next cycle through Summit,
   Switchback and Plain. Show rank stays set independently. Copy Markdown
   copies the linked card shown, with a selectable field if the clipboard
-  refuses it. "Markdown copied." has its room before it comes, so that it
-  moves nothing. It stands beside the button from 360 to 767 px, and
-  elsewhere, where it does not fit there, on a line under it (#718).
-  A failed preview offers a retry and keeps the full chooser
-  available. Its link to the full chooser keeps Show rank's setting (#500).
-  Both places use the latest name for the GitHub ID. A phone places the preview
-  just after the summary. The pictures load only for opened rows, one design
-  at a time, using the same image policy as the chooser.
+  refuses it. "Markdown copied." comes on a line under the button that is kept
+  for it, so that it moves nothing (#718). A failed preview offers a retry and
+  keeps the full chooser available. Its link to the full chooser keeps Show
+  rank's setting (#500). Both places use the latest name for the GitHub ID. A
+  phone places the preview just after the summary. The pictures load only for
+  opened rows, one design at a time, using the same image policy as the
+  chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.

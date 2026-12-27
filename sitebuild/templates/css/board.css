@@ -402,17 +402,11 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .readme-design button:hover { background: var(--raised); }
 .readme-actions label { display: flex; align-items: center; gap: 5px; min-height: 36px; cursor: pointer; }
 .readme-actions input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
-.readme-actions button { order: 1; padding: 6px 9px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-{# The words a copy is answered with keep their room before they come, by the same words unseen, so that they move nothing
-   at any size of text (#718). They stand beside the button where they fit. On the narrowest phones and in the column
-   beside the facts they do not, and stand under it, in a line drawn up to the button and the rule. #}
-.readme-status { flex: 1 1 7em; text-align: right; }
+.readme-actions button { flex: 1 0 auto; padding: 6px 9px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+{# The words a copy is answered with keep their line under the button before they come, by the same words unseen, so
+   that they move nothing at any size of text (#718). The line is drawn up to the button and to the rule below. #}
+.readme-status { flex: 1 0 100%; margin: -2px 0 -6px; }
 .readme-status:empty::before { content: "Markdown copied."; visibility: hidden; }
-@media (max-width: 359px), (min-width: 768px) {
-  .readme-status { flex: 1 0 100%; margin: -2px 0 -6px; text-align: left; }
-  .readme-actions button { flex: 1 0 auto; order: 0; }
-  .readme-preview textarea { margin-top: 6px; }
-}
 .readme-preview textarea { box-sizing: border-box; width: 100%; height: 84px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: 12px/1.4 var(--mono); }
 @media (max-width: 767px) {
   .op .lt, .op .side { display: contents; }
