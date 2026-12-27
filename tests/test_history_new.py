@@ -144,7 +144,8 @@ class HistoryTest(BuildTest):
 class TheCountOfNew(HistoryTest):
     def test_new_puts_each_days_count_of_new_in_the_large_figure_and_shades_it_by_that_count(self):
         """At a phone's width the count of new stands alone, and at a desktop's the whole board's is under it, in the
-        sizes Total gives the two. Every board here is under 200 repositories, so Total shades them all alike."""
+        sizes Total gives the two. Every board here is under 200 repositories, so Total shades them all alike. A
+        screen reader hears both counts under New, each with the word that says what it counts."""
         for width in (PHONE, DESKTOP):
             for scheme in ("light", "dark"):
                 with self.subTest(width=width, scheme=scheme), self.reader(width, color_scheme=scheme) as page:
@@ -152,6 +153,7 @@ class TheCountOfNew(HistoryTest):
                     total = page.evaluate(CELLS)
                     self.button(page, "New").click()
                     new = page.evaluate(CELLS)
+                    heard = {day: page.locator(f'.cal a[href="/days/{day}/"]').aria_snapshot() for day in NEW}
                     self.button(page, "Total").click()
                     self.assertEqual(page.evaluate(CELLS), total)
                     wide = width == DESKTOP
@@ -161,6 +163,7 @@ class TheCountOfNew(HistoryTest):
                         self.assertEqual(new[day]["figures"], [f"{count}", f"{whole} total"][: 1 + wide])
                         self.assertEqual(new[day]["sizes"], total[day]["sizes"])
                         self.assertEqual((total[day]["shade"], new[day]["shade"]), (1, step))
+                        self.assertIn(f': {whole} repositories {count} new"', heard[day])
 
     def test_a_day_with_no_count_of_new_has_a_dash_and_no_shade_and_a_screen_reader_hears_why(self):
         """An empty board says that it has 0 repositories, and nothing after that (#91)."""
