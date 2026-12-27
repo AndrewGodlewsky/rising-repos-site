@@ -1472,7 +1472,7 @@ opens GitHub in a new tab, titled "Opens on GitHub", with the mark after it,
 as a month's names do. A rank reads "#1", as a month's best rank does, and
 opens its repository's row on the board day the page shows, by `?open=`
 (#598). The chart's readout gives it with the sign too, as it copies the
-table, and the chart's marks without. Below 360 px the columns stand 6 px
+table, and the chart's marks without. Up to 390 px wide the columns stand 6 px
 apart, not 8 px, with the figures at 13 px, so that the mark takes no room
 from the name. `pace_chart` in
 `sitebuild/charts.py` places the dots from the file's own numbers: the usual
