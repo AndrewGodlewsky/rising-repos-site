@@ -48,10 +48,33 @@ false. An established result has no board day, rank or board link, and its
   such as `docker` or `linux`, and `alternative_to=` one product, such as
   `notion` (#613). Without `kind=`, curated lists, tutorials and plugins
   rank a little lower, and none is hidden.
+- Five more filters read what a summary says a project plugs into, needs,
+  and says of its own stage (#659). Each takes one value.
+  - `ai_addon=` keeps one kind of AI add-on: `mcp-server`, `agent-skill`,
+    `skill-hub`, `workflow`, `agent-config`, `assistant-addon`, `assistant`
+    or `other`.
+  - `ai_clients=` keeps the projects that work with one AI assistant or
+    editor, such as `claude-code` or `cursor`. `any-mcp-client` is a value of
+    its own, and `cursor` does not add it. The OpenAPI description lists them
+    all.
+  - `requirements=` keeps the projects whose main use requires an `api-key`,
+    a `paid-service`, a `gpu` or an `account`. `requirements=none` keeps those
+    whose README names none of the four.
+  - `data_locality=` is `local-only`, `local-optional` or `cloud-required`.
+  - `maturity=` is `announced`, `experimental`, `beta`, `stable`,
+    `unmaintained` or `moved`.
+- A result gives the same five fields when its summary does, so a project's
+  maturity is shown and hides nothing. A README that names no requirement
+  gives `requirements` as `[]`, and one that names no client gives no
+  `ai_clients` at all. A project whose summary does not say matches no value
+  of that filter, `none` included. The words are generated from the README,
+  so check them there before relying on them.
 - [`detail=full`](https://risingrepos.com/api/discover?q=self-hosted+photo+library&detail=full)
   gives ten results a page, each with what it does, how it works, its
   search phrases, licence and last push, so a comparison needs no profile
-  for each (#616).
+  for each (#616). Where its summary names any, a result also gives
+  `llm_providers`, `integrates_with`, `built_on`, `commercial_model`,
+  `paper_implementation`, `modalities` and `audience` (#659).
 
 Every result carries `caveats`, worked out from the catalogue alone. They
 give how recently it was pushed, as `active`, `quiet` or `stale` with the
@@ -79,7 +102,8 @@ The six read-only tools are `search_repositories`,
 `get_trending_repositories`, `get_repository`, `get_ranking_history`,
 `find_similar_repositories` and `compare_repositories`. Similarity counts
 shared topics. `search_repositories` takes the same `scope`, `kind`,
-`platform`, `alternative_to`, `detail` and `view` as discovery. Compare two
+`platform`, `alternative_to`, `ai_addon`, `ai_clients`, `requirements`,
+`data_locality`, `maturity`, `detail` and `view` as discovery. Compare two
 to five distinct repositories and check their dates. The [service README](https://github.com/AndrewGodlewsky/rising-repos-api#connecting-an-mcp-client)
 has a configuration example.
 

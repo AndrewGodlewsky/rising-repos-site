@@ -31,12 +31,12 @@ The query service also reads the discovery catalogue from
 original format, the build splits the catalogue into content-hashed parts
 (`/catalogue/part-01-<hash>.tsv`, and on) of at most 8 MiB each, well under
 Cloudflare Pages' 25 MiB per-file limit, which the service has read since
-AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 3` and the
-ordered `parts` paths, and each part is a whole format 3 catalogue (#612,
-AndrewGodlewsky/rising-repos-api#25): its first line is
-`# rising-repos catalogue, format 3`, its second names its 25 columns in the
+AndrewGodlewsky/rising-repos-api#34. The manifest names `format: 4` and the
+ordered `parts` paths, and each part is a whole format 4 catalogue (#659,
+AndrewGodlewsky/rising-repos-api#40): its first line is
+`# rising-repos catalogue, format 4`, its second names its 37 columns in the
 order of the table below separated by single tabs, and each line after that is
-one repository with 25 fields ending in a line feed. A tab or a line break
+one repository with 37 fields ending in a line feed. A tab or a line break
 inside a field is made a space, and a missing fact stays blank. The service
 refuses the whole refresh for one bad part, repeated id, or unreadable line,
 and keeps the catalogue it already holds.
@@ -49,6 +49,7 @@ and keeps the catalogue it already holds.
 | `source` | `board` for a repository that has been on a board, or `established` for one listed only for its stars |
 | `archived` | `1` or `0`, from the established list, or blank for a repository the list does not hold |
 | `readme_language`, `kind`, `platforms`, `alternatives_to`, `search_phrases`, `how` | From the summary: the README's language, the repository's kind, its platforms, alternatives and search phrases, each list a JSON array, and a generated account of how it works |
+| `ai_addon`, `ai_clients`, `llm_providers`, `integrates_with`, `built_on`, `requirements`, `data_locality`, `commercial_model`, `paper_implementation`, `maturity`, `modalities`, `audience` | From the summary, under the summary's own field names, what the repository plugs into, needs, and says of its own stage. Each list is a JSON array, and `modalities` is a JSON object of two arrays, `inputs` and `outputs`. An empty list stays `[]`, which for `requirements` says that the README names none, and a field the summary leaves out is blank |
 
 Each repository is listed once, by its GitHub id. One that has been on a
 board keeps the figures, band and history of the last board that listed it,
@@ -157,7 +158,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/months/<yyyy-mm>/month.md` and `month.json` | A month's page again for visiting agents, as text and as JSON: its opening, what each mark means, the owner line, then the same lists, one line a repository with its language, its count of boards, its best rank and that board day, its stars, and its description on one line. The JSON's `new` holds the list of the month's new repositories, and `first_time` counts them all (#636). `/llms.txt` names the newest month's (#320) |
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
-| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 3, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647) |
+| `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 4, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647, #659) |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
@@ -269,13 +270,13 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #742, the root
-  is 237,290 bytes, the heaviest board day 241,832 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #717, the root
+  is 239,649 bytes, the heaviest board day 244,163 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 78,341, the README card builder 77,851, the heaviest month's
+  For agents 79,173, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
-  (#320), and the not-found page 69,496. The root's script is 61,686 bytes,
+  (#320), and the not-found page 69,496. The root's script is 62,419 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -321,9 +322,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #742, it came to 67,399 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,601 under the budget, and the real root
-  came to 69,374 bytes.
+  2026, with #717, it came to 67,551 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,449 under the budget, and the real root
+  came to 69,922 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -650,8 +651,8 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387); the star bands,
-from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387) and the owner
+(#637); the star bands, from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most forks gained
 on a board whose rows give them, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the
@@ -714,8 +715,8 @@ earlier board's ages never change: Any age; Under 3 months old, 90 days or
 less; Under a year old, 365 days or less; and 5 years old or more, made on or
 before the same date five years before. Each age gives its count of the whole
 board, which the build writes. The owner asked on #387 that it take no room
-the filter does not have, so it is the last segment of All and New's group, a
-chevron 30 px wide and no words, which takes the pressed look of the filter's
+the filter does not have, so it is a segment at the end of All and New's
+group, a chevron 30 px wide and no words, which takes the pressed look of the filter's
 buttons once an age is chosen, and the open list names each age. Its name,
 "Age", is for a screen reader and the pointer's tip. The build writes each
 row's age once, on the table, as one character a row in the rows' order
@@ -734,18 +735,40 @@ is drawn with the page and pushes down no row, and again with each change of
 the view. The line is in the second ink, its age in the accent at 500, as the
 pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
-reader hears of the filter already gives the count. The filter says
-how many rows it shows, to a screen reader. When none match, a line names what
-is chosen ("No repository on this board matches the search among New, 1k–3k
-stars, and Rust.", or "the filters:" when nothing is searched; the rows with
-no language are "no language named"), and under it one
+reader hears of the filter already gives the count.
+
+After the Age menu, and last in that group, the Owner menu narrows the board
+to the repositories an organisation owns, or to those a person does, by the
+file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
+A row whose file does not say is shown under Any owner alone, and a board on
+which no row says, as every board before 18 December 2026, offers no menu.
+From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
+is chosen, and the filter keeps to one line. Below that the filter has no room
+for them, so the menu is 36 px wide, a small person and a chevron, and All,
+New, List and Cards take 8 px at each side in place of 10. So those four
+still share a phone's line at 360 px. From 768 px to 1,023 px the controls
+also lie 6 px apart in place of 16, so that the filter lies as it did before
+the menu: on one line from about 870 px, and below that with List and Cards
+alone on a second.
+
+In all else the Owner menu is built as the Age menu is: the build writes each
+row's owner once, on the table (`data-owned`), the menu takes the pressed
+look once an owner is chosen, and a line under the filter says the choice,
+"Only repositories owned by an organisation: 129 of 353.", with a button,
+"Show any owner". The open list gives no counts, since the line does. With an
+age and an owner both chosen each has its line.
+
+The filter says how many rows it shows, to a screen reader. When none match, a
+line names what is chosen ("No repository on this board matches the search
+among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
+searched; the rows with no language are "no language named"), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
 they come from the address, which only chooses among what the page holds, and
 they stay in view in the search field. The keyboard then goes to All, since the
-button hides with its line. Its
-state is in the address (`?show=new&age=90d&band=1k-3k&lang=Rust&sort=gained&q=…`),
+button hides with its line. Its state is in the address
+(`?show=new&age=90d&owner=org&band=1k-3k&lang=Rust&sort=gained&q=…`),
 so a filtered board can be linked to, and so is the board's layout, as
 `view=cards` (see "The cards"). The board's links to the board day
 before and after, Latest, and the earlier board's note carry the filters and
@@ -760,9 +783,10 @@ the page shows the whole board and no control. A browser can draw the page while
 the filter is still arriving. On a phone the search box, last in the markup, is
 drawn over the other controls, so it pushed down those already drawn: the site
 eval now and then measured a layout shift of 0.007 to 0.015 there, against its
-limit of 0.010. At 320 px List and Cards can take a line over the star bands, and
-moved them in the same way. So the stylesheet draws none of the controls until
-all of them are in, which `#shown`, the element after them, tells it (#717).
+limit of 0.010. At 320 px List and Cards can take a line over the star bands,
+and moved them in the same way. So the stylesheet draws none of the controls
+until all of them are in, which `#shown`, the element after them, tells it
+(#717).
 
 **New.** A repository is New when its name, in any case, was on none of the
 boards before this one, back to the first; a renamed or moved repository is
@@ -2054,6 +2078,14 @@ against the schema shipped with it before it writes a page:
   characters. The site took them before RisingRepos published them. Only the
   discovery catalogue reads them, so every other file of a build is the same
   with them or without them (#612, #647).
+- Twelve more optional fields of a summary say what a repository plugs into
+  and needs (#659): `ai_addon`, `ai_clients`, `llm_providers`,
+  `integrates_with`, `built_on`, `requirements`, `data_locality`,
+  `commercial_model`, `paper_implementation`, `maturity`, `modalities`, and
+  `audience`. `contract/summaries.schema.json` describes each, and holds all
+  but the product names of `integrates_with` and `built_on` to a closed list
+  of words. They are generated from the owner's README and not trusted. Only
+  the discovery catalogue reads them, as it does `kind`.
 - `climbing` and `launches` (AndrewGodlewsky/RisingRepos#505), the two
   sections a board day's file lists beside its rows, Climbing steadily and Just
   launched, are optional to the pages the same way: a file without them, as
@@ -2145,10 +2177,10 @@ row's activity on GitHub with each day's level
 (AndrewGodlewsky/RisingRepos#405), and the two sections beside a board
 (AndrewGodlewsky/RisingRepos#505), which its newest board day lists one item
 in each of and its older one none (#619). Its summaries schema also takes
-`readme_language` and the four fields of #613 and #614, and it carries the two
-established schemas, ahead of RisingRepos (#612). Both its
-board days were ranked by formula 3. Its newest board is held and its
-older one empty, so the tests render both. Its newest board's five rows hold
+`readme_language`, the four fields of #613 and #614, and the twelve of #659, and
+it carries the two established schemas (#612). Both its board days were ranked
+by formula 3. Its newest board is held and its older one empty, so the tests
+render both. Its newest board's five rows hold
 each kind of row formula 3 gives the page to word: a long history, a
 repository with no count before its recent days, one read over three days,
 and two whose count had stood higher before them (#428). A test of how a
