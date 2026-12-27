@@ -535,6 +535,7 @@ def _pages(
                 "opening": months.opening(month),
                 "description": months.description(month),
                 "leading": month.standings[: months.LEADING],
+                "new": month.new[: months.LEADING],
             },
         )
     # Breaks out, How it works' worked example, has 4,200 stars, and its readout names the newest board's band for
