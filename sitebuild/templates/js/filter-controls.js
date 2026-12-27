@@ -385,7 +385,9 @@
   document.querySelectorAll(".board-query").forEach(function (field) {
     var box = field.querySelector("input");
     var local = field.querySelector("[aria-pressed]");
-    if (local.dataset.day === new Date().toISOString().slice(0, 10)) local.textContent = "Today";
+    {# Today is the reader's own date, not the date in UTC (#670). A time with no zone is read as the reader's, and
+       noon is on every date, where a clock put forward at midnight leaves midnight out. #}
+    if (new Date(local.dataset.day + "T12:00").toDateString() === new Date().toDateString()) local.textContent = "Today";
     local.addEventListener("click", function () { box.focus(); });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });

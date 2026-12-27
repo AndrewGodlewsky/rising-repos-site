@@ -502,6 +502,17 @@ and a 390 px phone has 358 px for them, so there, as already at 360 px and
 below, they take two lines. Baseline's name is `BASELINE_NAME` in
 `sitebuild/__init__.py`, so that renaming the page is one change.
 
+**The scrollbar.** Every page has its scrollbar from the first frame
+(`overflow-y: scroll` in `chrome.css`). A browser draws a board while the board
+is still arriving, and until its first rows are in the page is too short to
+scroll. A scrollbar that takes room from the page, as Chrome's does on Windows,
+came only with the rows, and moved the whole page 7.5 px to the left. When the
+day bar's search was renamed "Today" in the same frame, the site eval counted
+that as a layout shift of 0.014 against its limit of 0.010, mostly on its slower
+runners (#581). A page too short to scroll shows the scrollbar's empty track, so
+nothing moves sideways between one page and the next either. A phone's scrollbar
+lies over the page and takes no room.
+
 **The day bar.** Under the site's bar, a bar that stays at the top of the
 screen while the page scrolls: the board day before, with an arrow before it;
 the board's date, which is the page's `<h1>`; and the board day after, with an
@@ -644,7 +655,9 @@ from 768 px up is in the day bar (#213). The page holds a box in each place,
 the stylesheet draws one of them by the width, and the script keeps the two
 holding the same words, so that a window made wider or narrower keeps the
 search in view. The switch inside the right edge of the field marks the
-local search as Today when the root shows the current UTC day and This board otherwise. All days
+local search as Today when the root's board day is the date where the
+reader is, by the browser's clock and time zone, and as This board on any
+other date (#670). All days
 opens Search with the same words, leaving the filters and sort order on
 the board for Back (#532). In the order by most often, each row says after its name the
 count it is sorted by, "on 8 of 14 boards": the build writes both numbers,
