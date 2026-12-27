@@ -71,7 +71,9 @@ has asks the keeper once it has tried to fit.
 
 - **Test first.** For each criterion, write its test among the agents' tests
   in `tests/`, see it fail, and then write the code, as AGENTS.md, "A new
-  test earns its place", has it. Every test still has to pass.
+  test earns its place", has it. Where a test of another file, also one the
+  change edits, fails for the same fault, that one holds it, and no new one
+  is added (#392). Every test still has to pass.
 - **The owner's tests.** When the feature adds something a reader can do, or
   a criterion asks for one, add its sentence and its test to `owner_tests/`,
   as [owner_tests/README.md](../../owner_tests/README.md), "Adding a
@@ -82,12 +84,11 @@ has asks the keeper once it has tried to fit.
   day of the month twice (#585). One that fails means a reader lost
   something: mend the code.
 - **Browser tests** set `page.set_default_timeout(10_000)` where a file opens
-  its pages, as `tests/test_card_view.py` does, so that a red run does not
-  outlast the shell (#210). A class builds the site and opens one Chrome in
-  `setUpClass`, not one per test. Try each criterion a browser reads in a
-  browser as soon as the change is built (#192). An opened row scrolls into
-  view, so a test of positions in it takes them all in one `evaluate`, and
-  passes ten times running before Check (#559).
+  its pages, so that a red run does not outlast the shell (#210). A class
+  builds the site and opens one Chrome in `setUpClass`, not one per test.
+  Try each criterion a browser reads in one as soon as the change is built
+  (#192). An opened row scrolls into view, so a test of positions in it takes
+  them all in one `evaluate`, and passes ten times running before Check (#559).
 - **A new kind of built file** is named in what the build writes, in
   `tests/test_build.py` and `tests/test_published_boards.py` (#182).
 - **A new page** is named there too, and in each of these (#365):
@@ -102,8 +103,11 @@ has asks the keeper once it has tried to fit.
     wrote: as text, and in no attribute such as `aria-label` (P5).
 - **The docs, in the same change**: README.md on the part that changed, the
   design note when the look changes, and STYLE.md for a value or a kind of
-  part it lacks. The figures of the pages' weight change as README.md's "Its
-  size" says, with nothing added about the feature (#121, #329).
+  part it lacks. README.md's figures of the pages' weight are yours to
+  replace, all from one run of `sitework weigh`, with its date and issue and
+  nothing else about the feature (#121, #329): before you submit, after a
+  mend that changes one, and after a merge of `main` that conflicts there,
+  where you take main's lines first (#567).
 - **Commits** as AGENTS.md has them, with `Refs #<issue>`, each read before
   it is pushed, and `ruff check .` run with `ruff format .` before it (#593).
 - **Measure** once the change is committed: `sitework weigh --base
@@ -119,23 +123,22 @@ has asks the keeper once it has tried to fit.
 
 ## Check
 
-`sitework check --issue <issue>` runs, the cheapest first, the lint, the
-format, white space, the prose, the guarded paths, the tests of the files
-the change touches, that each new test fails on the commit before, and each
-criterion's proof. It reads what is committed. The pull request's job runs
-every test.
+`sitework check --issue <issue>` reads what is committed, and runs its
+cheapest checks first. The pull request's job runs every test.
 
 1. Run it until it passes. Mend the code, never the check. A size test in
    `tests/test_page_weight.py` that fails is a limit met: once the change was
    made to fit at least once, and measured, ask the keeper.
 2. `sitework submit <issue> --title "<the change, as one sentence>"` checks
    once more, pushes, opens the pull request with `Refs #<issue>` and the
-   plan's address, and prints its number (#301). Run again, it opens no
-   second one. `sitework pictures` takes a view the pull request's pictures
-   miss, as its `--help` says, into `--out <folder>`, made by `git worktree
-   add --orphan -b prototype/<issue> <folder>`: commit and push it, and give
-   the links, by the commit's whole name, in a file to `--body-file` (#229,
-   #401).
+   plan's address, and prints its number (#301). It pushes nothing while
+   `main` is ahead: merge `origin/main`, and run it again. Run again, it
+   opens no second one, and writes the body anew only when given a
+   `--body-file`, which then holds all it should say (#567). `sitework
+   pictures` takes a view the pull request's pictures miss, as its `--help`
+   says, into `--out <folder>`, made by `git worktree add --orphan -b
+   prototype/<issue> <folder>`: commit and push it, and give the links, by
+   the commit's whole name, in that file (#229, #401).
 3. Hand back.
 
 ## A mend, and a retry
@@ -145,8 +148,9 @@ tier is `keeper`. A retry: the site was put back, and you are the fresh
 run's maker (#297). Either way, work on the feature's branch with
 `origin/main` merged into it, and stay in the plan. For a retry, first bring
 the change back with `git revert -m 1 --no-edit <the commit the run gave
-you>`, and read the issue's `reverted` comment. Write a test that fails for
-the fault where a test can show it, then the fix, and go on from Check:
+you>`, and read the issue's `reverted` comment. Write a test, with its row
+in the plan, that fails for the fault, where a test can show it, then the
+fix, and go on from Check:
 `sitework submit <issue> --title "<what was wrong>"` opens a new pull
 request from the branch.
 
@@ -228,8 +232,8 @@ figure you did not measure (#571). For the rows of "How each is proven":
   board it builds itself (#109).
 - A test that is only renamed, or whose class is, is read as new, and is
   held by a `stays the same:` row whose criterion says what it keeps (#222,
-  #367). One whose body follows the rename, so that it fails before, takes a
-  plain row (#392).
+  #367). One row names every test of a renamed class. One whose body follows
+  the rename, so that it fails before, takes a plain row (#392).
 - The run never applies `approved` and never files an idea, also for an
   idea the owner directs (#218). What is worth doing outside the idea goes
   under Out of scope.

@@ -33,10 +33,9 @@ says why each part is so, when a step here leaves a choice open.
 
    A claim holds the schedule until the run files its record, at the end of
    its look back (#95), or the owner closes the workspace of a run that
-   ended without one. An idea the owner directs in a working session is
-   claimed there with `sitework pickup --claim --issue <n>`, and every stage
-   runs in that session (#218). It exits 1, and claims nothing, when another
-   issue is in flight or the idea is not one the schedule would take.
+   ended without one, or a day passes with nothing happening in it (#482).
+   An idea the owner directs in a working session is claimed there with
+   `sitework pickup --claim --issue <n>`, and every stage runs there (#218).
 3. `sitework branch <issue>` makes the JSON's `branch` ready here and pushes
    it (#301). When another worktree holds work on the branch it fails,
    saying so: stop for the owner (#96). When its merge of `main` conflicts,
@@ -198,9 +197,13 @@ post again. Otherwise stop for the owner.
    `skipped`. Run the command again, and stop for the owner when it does not
    settle.
 7. Nor does a failure the change cannot have caused: a number it does not
-   touch, on a slow runner, or a part of a page it left alone. Measure once
-   more, with `gh run rerun <the eval's run>` and `sitework confirm`. When it
-   fails the same way twice, leave the feature live and stop for the owner.
+   touch, on a slow runner, a part of a page it left alone, or a test under
+   `failed before`, or with a failure `before` the merge in its `rates`. `0 of
+   5, 5 failed otherwise` counts none, as those failed in another way, and a 0
+   there does not prove the change to blame (#482). Measure once more, with
+   `gh run rerun <the eval's run>`, since a dispatched one is not read, and
+   `sitework confirm`. When it fails the same way twice, leave the feature
+   live and stop for the owner.
 
 ## Mend
 
@@ -241,10 +244,11 @@ stands. `standing` counts the feature's merges on `main` with no revert
 after them. With one or more the feature is live, and what is left is the
 newest merge's Confirm or the keeper's next round, which `keeper` and its
 `next` give. A live feature is taken up whatever the site's health, since
-the fault may be its own. With `reverted` true the site was put back, and
-`reverts` names each revert's merge, oldest first: with one, the retry is
-left, and with two, stop for the owner, unless the owner's answer to a stop
-says to try again.
+the fault may be its own. `others` are the issue's pull requests on another
+branch, such as a mend the owner directed (#578). With `reverted` true the
+site was put back, and `reverts` names each revert's merge, oldest first:
+with one, the retry is left, and with two, stop for the owner, unless the
+owner's answer to a stop says to try again.
 
 ## Look back
 
@@ -253,10 +257,7 @@ Nothing waits on it, and a run that stopped gets one too.
 it to a file. Then start a fresh `feature-look-back`. Give it [its
 brief](look-back.md), the issue's number, the digest, the plan, the review,
 the "Shipped" note or the stop's comment, and the run's and the maker's
-files of faults. It files what it found with `sitework feedback`,
-as issues labelled `workflow feedback` for
-[the feedback loop](../feedback-loop/README.md), and one closed issue for
-the run, which holds the digest.
+files of faults.
 
 ## The keeper
 
@@ -274,9 +275,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
 - **What may be asked for.** A number of `limits.json` that the work cannot
   fit. The keeper never lowers a floor, and answers `owner` for a number of
   the tier `owner`: before the merge either stops for the owner, and after
-  it either is put back (Confirm, step 3). A rule of STANDARDS.md that is
-  not in the file is no request: work that cannot keep one stops for the
-  owner.
+  it either is put back (Confirm, step 3).
 - **The request.** One file, with three headings in this order.
   `## What it tried`: each attempt to fit, how it was measured, and its
   figure, and from the second round the measured result of each way the
@@ -285,8 +284,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
   of `sitework weigh`, or a median of the eval with its run's address.
   `## Why it is worth it`: what readers gain, from the issue's own words,
   and why that outweighs the cost to them. Post it with
-  `sitework keeper <issue> --ask --file <file>`, which refuses one that
-  lacks a part or names a key `limits.json` does not hold.
+  `sitework keeper <issue> --ask --file <file>`.
 - **Start the keeper** with exactly the text `sitework keeper <issue>`
   prints, as a fresh agent, and add nothing. It is never a fork of yours and
   never continued: each round starts a new one, which reads the thread from
@@ -300,7 +298,7 @@ is a fresh agent whose one aim is the site's use to its readers, and follows
   | `answer` | A request waits for its answer. Start the keeper |
   | `carry on` | After `fits`, carry on. After `grant`, copy each grant into `limits.json` first, as below |
   | `ask again` | After `try`. Measure each way under its `## Try`, and ask again with the results |
-  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands. `sitework keeper --ask` refuses another request for a number the keeper refused or gave to the owner |
+  | `stop` | After `refuse` or `owner`, or a fifth round with no way through. After `refuse`, a reshaped change that fits with nothing moved carries on. Otherwise stop for the owner where the run stands |
 
 - **A grant.** Copy each value of the answer's `Grant:` lines into
   `limits.json`, in the feature's change, and add a ruling to the number's
@@ -351,9 +349,7 @@ that a change touches, and `sitework ship` asks the copy of it on `main`, so
 that a branch cannot loosen it.
 
 - A workflow, a dependency, the site eval, and `limits.json`, which holds
-  the eval's limits and the pages' size limits. A change to `limits.json`
-  passes when each number it moves is a keeper's grant on the issue, or the
-  owner allowed it.
+  the eval's limits and the pages' size limits.
 - The policy that lets a page's script run, the type, the standards, and the
   decision records.
 - The workflow's own scripts and documents, the tests that hold them, and
