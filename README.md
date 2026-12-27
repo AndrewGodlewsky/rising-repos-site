@@ -269,10 +269,10 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
   `--noindex`, on `site-data/`, with #636, the root
-  is 237,044 bytes, the heaviest board day 241,586 bytes, the heaviest
+  is 236,975 bytes, the heaviest board day 241,517 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
-  Baseline 183,272, Languages 85,765, Search 261,958, How it works 93,899,
-  For agents 77,852, the README card builder 77,851, the heaviest month's
+  Baseline 183,272, Languages 85,765, Search 261,958, How it works 94,011,
+  For agents 78,341, the README card builder 77,851, the heaviest month's
   page, November 2026's, 114,659
   (#320), and the not-found page 69,496. The root's script is 61,619 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,371,345.
