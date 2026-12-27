@@ -131,6 +131,10 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The pager's two buttons as `render` last drew them, which `keep` gives the keyboard back to (#425). #}
   var pressable = {};
   var firstStatus = status.textContent;
+  {# Cloudflare lets one address send only so many requests in 10 seconds, and then refuses it for 10 more
+     (RUNBOOK.md). Others may share the address, so the words do not say that this reader sent them all (#727). #}
+  var TOO_MANY = "Too many requests came from your connection at once. Wait ten seconds, then ";
+  var UNCOUNTED = "The topics of this search could not be counted.";
   var TYPE_A_WORD = "Type a word or choose a subject. A language or a board window cannot run a search on its own.";
 
   function make(tag, className, text) {
@@ -152,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
   var choices = document.getElementById("archive-topics");
   var heading = document.getElementById("topic-map");
   var hint = document.getElementById("trail-hint");
-  var empty = document.getElementById("trail-empty");
   var chosen = document.getElementById("trail-chosen");
   var clearTopics = document.getElementById("trail-clear");
   var surprise = document.getElementById("trail-surprise");
@@ -348,8 +351,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return !control.closest(".search-item") && control.getClientRects().length && keyOf(control) === place.focus;
       })
       : result?.querySelectorAll(controls)[place.focus];
-    if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
-    else (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
+    {# A control that is disabled or not drawn takes no focus. #}
+    target?.focus({ preventScroll: true });
+    if (!target || document.activeElement !== target) {
+      (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
+    }
     window.scrollTo(0, place.y);
   }
 
@@ -410,8 +416,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   {# Position the buttons and their lines from the same points. In the text layout the very same buttons show
-     their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600). #}
-  function showMap(nodes, matches) {
+     their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600).
+     `none` says why there is nothing to choose. It takes the hint's line, and the drawing keeps its height around
+     the centre, so that the answer to a shared search moves nothing (P11, #727). #}
+  function showMap(nodes, matches, none) {
     choices.inert = false;
     root.removeAttribute("data-waiting");
     clear(choices);
@@ -420,10 +428,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var name = topics.length ? label(topics[topics.length - 1]) : initial ? firstCentre : "Search";
     centre.firstElementChild.textContent = name;
     centre.lastElementChild.textContent = initial ? archiveSize : matches.toLocaleString("en-US");
-    field.classList.toggle("no-choices", !nodes.length);
-    narrow.parentElement.hidden = draw.parentElement.hidden = hint.hidden = !nodes.length;
-    empty.hidden = !!nodes.length;
-    empty.textContent = initial ? "Search by name or task to find topics." : "No connected topics for this search.";
+    map.classList.toggle("no-choices", !nodes.length);
+    if (!nodes.length) hint.textContent = none;
     nodes.forEach(function (node, i) {
       var angle = (i * 2 * Math.PI / nodes.length) - (nodes.length === 2 ? 0 : Math.PI / 2);
       var x = 50 + 34 * Math.cos(angle), y = 50 + 36 * Math.sin(angle);
@@ -674,12 +680,43 @@ document.addEventListener("DOMContentLoaded", function () {
       if (request !== token) return;
       explanation.textContent = error.status === 404
         ? "The archive has no repository with the number in this address. Search for it by name above."
+        : error.status === 429 ? TOO_MANY + "reload the page."
         : "Related repositories are unavailable right now. Reload the page to try again.";
       restore(place);
     });
   }
 
-  function render(data, page) {
+  function turn(name, to, pressed) {
+    var button = make("button", "search-page", name);
+    button.type = "button";
+    button.addEventListener("click", function () { run(to, true, pressed); });
+    pager.appendChild(button);
+    pager.hidden = false;
+    return button;
+  }
+
+  {# The service answers a search it does not take with 400, or 414 when the whole address is too long, and gives no
+     reason. It takes 100 characters, each counted once however it is written, and a page up to 1,000,000. Say which
+     of these the search broke, so that the reader knows what to change. Any other status is a failure, which the
+     reader cannot mend (#727). #}
+  function explain(answered, words, page) {
+    var length = Array.from(words).length;
+    if (answered === 429) {
+      status.textContent = TOO_MANY + "search again.";
+    } else if (answered !== 400 && answered !== 414) {
+      status.textContent = "The search service could not be reached right now. Every board day is still in History.";
+    } else if (length > 100) {
+      status.textContent = "A search takes up to 100 characters, and this one has " + length.toLocaleString("en-US")
+        + ". Shorten it and search again.";
+    } else if (page > 1000000) {
+      status.textContent = "Page " + page + " is further than any search goes.";
+      turn("Go to page 1", 1, "prev");
+    } else {
+      status.textContent = "The search service does not take this search. Try fewer words, topics or filters.";
+    }
+  }
+
+  function render(data, page, params) {
     clear(results);
     clear(pager);
     pager.hidden = true;
@@ -687,13 +724,6 @@ document.addEventListener("DOMContentLoaded", function () {
     var matches = typeof data.total === "number" ? data.total : items.length;
     var totalPages = Math.ceil(matches / data.page_size);
     var shownPage = typeof data.page === "number" ? data.page : page;
-    function turn(name, to, pressed) {
-      var button = make("button", "search-page", name);
-      button.type = "button";
-      button.addEventListener("click", function () { run(to, true, pressed); });
-      pager.appendChild(button);
-      return button;
-    }
     if (!items.length) {
       {# Fewer repositories may match by the day a shared address is opened, so that its page is past the last. The
          menus and the map still count those that match, so say how many there are and lead to them (#724). #}
@@ -703,10 +733,15 @@ document.addEventListener("DOMContentLoaded", function () {
           + " (" + totalPages + (totalPages === 1 ? " page)." : " pages).");
         turn("Go to page 1", 1, "prev");
         if (totalPages > 1) turn("Go to last page (" + totalPages + ")", totalPages, "next");
-        pager.hidden = false;
-        return;
+      } else if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
+        status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
+      } else if (matches > 0 || data.total !== 0 && shownPage > 1) {
+        {# With no total, or with matches that this page leaves out, an empty page is not an empty archive (#727). #}
+        status.textContent = "The search service listed nothing on page " + shownPage + ".";
+        if (shownPage > 1) turn("Go to page 1", 1, "prev");
+      } else {
+        status.textContent = "No repository in the archive matches that search.";
       }
-      status.textContent = "No repository in the archive matches that search.";
       return;
     }
     status.textContent = matches === 1
@@ -723,7 +758,6 @@ document.addEventListener("DOMContentLoaded", function () {
       var next = turn("Next", shownPage + 1, "next");
       next.disabled = shownPage >= totalPages;
       pressable = { prev: prev, next: next };
-      pager.hidden = false;
     }
   }
 
@@ -864,7 +898,7 @@ document.addEventListener("DOMContentLoaded", function () {
       clear(results);
       clear(pager);
       pager.hidden = true;
-      showMap(starting);
+      showMap(starting, 0, "Search by name or task to find topics.");
       showCounts();
       if (selected && phone.matches) land();
       status.textContent = hasFilter() ? TYPE_A_WORD : firstStatus;
@@ -888,7 +922,7 @@ document.addEventListener("DOMContentLoaded", function () {
     results.inert = true;
     fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
       .then(function (response) {
-        if (!response.ok) throw new Error(response.status);
+        if (!response.ok) throw response;
         return response.json();
       })
       .then(function (data) {
@@ -896,30 +930,28 @@ document.addEventListener("DOMContentLoaded", function () {
         results.inert = false;
         if (!data || !Array.isArray(data.results) || !(data.page_size > 0)) throw new Error("Invalid search results");
         showCounts(data.facets);
-        render(data, page);
+        render(data, page, params);
         if (data.results.length && topics.length === 2
             && topics.every(function (topic) { return topic.includes(" > "); })) {
           chosen.append(". Each match has both topics.");
         }
-        if (["age", "band"].some(function (key) { return params.has(key) && !data.facets?.[key]; })) {
-          status.textContent = "Age or star band is unavailable. Clear that filter or try again after the archive refreshes.";
-        }
-        var nodes = Array.isArray(data.graph?.nodes) ? data.graph.nodes : [];
-        var next = nodes.filter(function (node) {
+        var nodes = data.graph?.nodes;
+        var next = (Array.isArray(nodes) ? nodes : []).filter(function (node) {
           return ids.has(node?.topic) && !topics.includes(node.topic)
             && Number.isSafeInteger(node.count) && node.count > 0;
         }).slice(0, 6);
-        showMap(next, data.total ?? data.results.length);
+        showMap(next, data.total ?? data.results.length,
+          Array.isArray(nodes) ? "No connected topics for this search." : UNCOUNTED);
         restore(place);
         if (pressed !== undefined) keep(pressed);
-      }).catch(function () {
+      }).catch(function (error) {
         if (id !== token) return;
         clear(results);
         clear(pager);
         pager.hidden = true;
         showCounts();
-        showMap([], "");
-        status.textContent = "The search service could not be reached right now. Every board day is still in History.";
+        showMap([], "", UNCOUNTED);
+        explain(error.status, params.get("q") || "", page);
         restore(place);
         if (pressed !== undefined) keep(pressed);
       });

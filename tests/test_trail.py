@@ -794,7 +794,7 @@ class TheTopicMap(TrailPage):
             )
         expect(page.locator(".search-name")).to_have_text("example/text")
         expect(page.get_by_text("Old topic")).to_have_count(0)
-        expect(page.get_by_text("No connected topics", exact=False)).to_be_visible()
+        expect(page.get_by_text("The topics of this search could not be counted.")).to_be_visible()
 
     def test_the_map_sits_beside_or_above_results_with_the_same_counts_and_visible_keyboard_focus(self):
         for width, scheme, forced in ((1440, "light", "none"), (390, "dark", "none"), (390, "dark", "active")):
@@ -1042,17 +1042,20 @@ class SearchOnAPhone(TrailPage):
         expect(page.get_by_role("heading", name="Topic map", exact=True)).to_be_in_viewport()
 
     def test_nothing_drawn_moves_when_the_answer_to_a_shared_search_comes(self):
-        # What the browser saw move, less what was not on the screen before, such as the foot of a page that closes up.
+        # What the browser saw move, less what was not on the screen before, such as the foot of a page that closes up,
+        # and less the words in the middle of the map, which are others once the answer is in.
         watch = """window.moved = [];
           new PerformanceObserver(list => moved.push(...list.getEntries().flatMap(entry => entry.sources)
               .filter(({previousRect: old, currentRect: now}) => old.height && (old.x !== now.x || old.y !== now.y))
+              .filter(({node}) => !node?.parentElement?.closest(".trail-centre"))
               .map(({node}) => node?.id || node?.className || String(node?.nodeName))))
             .observe({type: "layout-shift", buffered: true});"""
         settled = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))"
-        # A tall screen has the results and what follows them in sight, where a move can be seen.
-        for query in ("?q=tables", "?q=nothing", "?q=down"):
-            with self.subTest(query=query):
-                page = self.open(query, height=1600, hold=True, script=watch)
+        # A tall screen has the results and what follows them in sight, where a move can be seen. A wide one draws the
+        # map from the start, and an answer with no topics closed it up (#727).
+        for query, width in itertools.product(("?q=tables", "?q=nothing", "?q=down"), (390, 768, 1440)):
+            with self.subTest(query=query, width=width):
+                page = self.open(query, width=width, height=1600, hold=True, script=watch)
                 expect(page.locator("#archive-status")).to_contain_text("Searching")
                 page.evaluate(f"document.fonts.ready.then(() => {settled})")
                 page.evaluate("moved.length = 0")
@@ -1264,13 +1267,63 @@ class TheSearchTrail(TrailPage):
         expect(status).to_have_text("Page 3 is past the end of these 40 matches (2 pages).")
         expect(status).to_be_focused()
 
-    def test_an_answer_that_lists_nothing_on_a_page_within_the_matches_is_not_said_to_be_past_the_end(self):
-        page = self.open("", total=43)
-        reply = {"total": 43, "page": 3, "page_size": 20, "results": []}
-        page.route("**/api/discover*", lambda route: route.fulfill(json=reply))
-        page.goto(f"{self.site}/search/?q=tables&page=3")
-        expect(page.locator("#archive-status")).to_have_text("No repository in the archive matches that search.")
-        expect(page.locator("#archive-pager")).to_be_hidden()
+    def answered(self, query, status=200, **reply):
+        """The page of a shared search that the service answers in these words, or with this status."""
+        page = self.open("")
+        reply = {"page_size": 20, "results": [], **reply}
+        page.route("**/api/discover*", lambda route: route.fulfill(status=status, json=reply))
+        page.goto(f"{self.site}/search/{query}")
+        return page
+
+    def test_an_answer_that_lists_nothing_says_that_no_repository_matches_only_when_none_does(self):
+        # A page can be empty within the matches, or come without their number (#724, #727).
+        nothing = "The search service listed nothing on page 3."
+        for reply, said in (({"total": 43}, nothing), ({}, nothing), ({"total": 0}, "No repository in the archive")):
+            with self.subTest(reply=reply):
+                page = self.answered("?q=tables&page=3", page=3, **reply)
+                expect(page.locator("#archive-status")).to_contain_text(said)
+
+    def test_a_page_past_the_end_says_so_when_the_star_band_in_its_address_was_not_counted(self):
+        page = self.answered("?q=tables&band=30k%2B&page=99", total=43, page=99, facets={"lang": {"": 43}})
+        expect(page.locator("#archive-status")).to_have_text("Page 99 is past the end of these 43 matches (3 pages).")
+
+    def test_the_map_says_that_no_topic_connects_only_when_the_service_counted_the_topics(self):
+        unknown = "The topics of this search could not be counted."
+        for status, reply, said in (
+            (200, {"total": 0, "graph": {"nodes": []}}, "No connected topics for this search."),
+            (200, {"total": 0}, unknown),
+            (503, {}, unknown),
+            (400, {}, unknown),
+        ):
+            with self.subTest(status=status, reply=reply):
+                page = self.answered("?q=tables", status, **reply)
+                expect(page.get_by_role("region", name="Topic map").get_by_text(said)).to_be_visible()
+
+    def test_a_search_the_service_refuses_says_what_to_change_and_one_it_fails_to_answer_does_not(self):
+        # Each emoji is one character to the service and two to the script.
+        long, fits = "%F0%9F%93%B7" * 101, "%F0%9F%93%B7" * 100
+        for query, status, said in (
+            (f"?q={long}", 400, "takes up to 100 characters, and this one has 101. Shorten it and search again."),
+            (f"?q={long}", 503, "could not be reached right now"),
+            (f"?q={fits}", 400, "does not take this search. Try fewer words, topics or filters."),
+            (f"?q={fits}", 414, "does not take this search. Try fewer words, topics or filters."),
+            ("?q=tables&page=10000000", 400, "Page 10000000 is further than any search goes."),
+            ("?q=tables&page=10000000", 404, "could not be reached right now"),
+            ("?q=tables", 429, "Too many requests came from your connection at once. Wait ten seconds, then search"),
+        ):
+            with self.subTest(query=query[-24:], status=status):
+                page = self.answered(query, status)
+                expect(page.locator("#archive-status")).to_contain_text(said)
+
+    def test_from_a_page_the_service_refuses_a_reader_can_go_to_page_1_of_the_same_search(self):
+        page = self.answered("?q=tables&page=10000000", 400)
+        page.unroute("**/api/discover*")
+        page.route(
+            "**/api/discover*", lambda route: route.fulfill(json={"results": [{"repository": "a/b"}], "page_size": 20})
+        )
+        page.get_by_role("button", name="Go to page 1", exact=True).press("Enter")
+        expect(page.locator(".search-name")).to_have_text("a/b")
+        self.assertEqual(page.url, f"{self.site}/search/?q=tables")
 
     def test_the_trail_stays_in_reach_on_a_phone_and_only_a_submitted_search_adds_a_step(self):
         page = self.open("", width=390)

@@ -63,7 +63,11 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 }
 {# The same six buttons make the map and the list. Their numbers sit over the ends of the lines, which are only a
    guide to the eye. A narrow screen gives the two parts of Search a link to each other (#600). #}
-.trail-split { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
+.trail-split { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 24px; margin-top: 24px; }
+{# An answer can be longer or shorter than the page that waited for it. The parts of Search fill the screen, so that the
+   foot starts below it and is out of sight when it moves (P11, #727). #}
+main { display: flex; flex-direction: column; min-height: 100vh; }
+main > .trail-split { flex: 1 0 auto; }
 .trail-map { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .trail-heading, .trail-actions, .trail-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .trail-heading h2 { font-size: 20px; font-weight: 500; line-height: 1.4; }
@@ -75,6 +79,9 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 .trail-switch button:hover { color: var(--text); }
 .trail-switch button[aria-pressed=true] { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
 .trail-switch button:disabled { color: var(--text-3); cursor: default; }
+{# Neither switch does anything without a topic to choose. Each keeps its room beside the map, so that what shares its
+   line stays where it is when a shared search finds none (P11, #727). #}
+.no-choices .trail-switch { visibility: hidden; }
 .trail-actions { margin-top: 12px; }
 .trail-note, .trail-selection { margin-top: 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
 {# The margin below keeps room on a phone for the words that the matches add to the topics' own (#605). #}
@@ -101,10 +108,10 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 :root[data-js] #archive-topics li[data-topic] { visibility: hidden; }
 :root:not([data-js]) .trail-map:not(:has(li)) { display: none; }
 :root:not([data-js]) .trail-split:not(:has(li)) { display: block; }
-:root[data-js]:not([data-list]) .trail-field:not(.no-choices) { height: clamp(344px, 40vw, 406px); margin-bottom: 26px; }
-:root:not([data-list]) .trail-field:not(.no-choices) svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--text-3); }
+:root[data-js]:not([data-list]) .trail-field { height: clamp(344px, 40vw, 406px); margin-bottom: 26px; }
+:root:not([data-list]) .trail-field svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--text-3); }
 .trail-field path { vector-effect: non-scaling-stroke; stroke-width: 1.25; }
-:root:not([data-list]) .trail-field:not(.no-choices) .trail-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30%; max-width: 128px; aspect-ratio: 1; padding: 8px; border-radius: 50%; border: 1px solid var(--text-3); background: var(--raised); line-height: 1.3; }
+:root:not([data-list]) .trail-field .trail-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30%; max-width: 128px; aspect-ratio: 1; padding: 8px; border-radius: 50%; border: 1px solid var(--text-3); background: var(--raised); line-height: 1.3; }
 :root:not([data-list]) .trail-field .trail-centre .num { margin: 4px 0 0; }
 :root[data-js]:not([data-list]) .trail-field li { position: absolute; width: 31%; transform: translate(-50%, -23px); }
 :root:not([data-list]) .trail-field #archive-topics button { flex-direction: column-reverse; justify-content: start; gap: 4px; padding: 0; border: 0; text-align: center; font-size: 13px; line-height: 1.25; }
@@ -123,6 +130,7 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
   :root[data-waiting] :is(.trail-split:not(#related) .trail-map, .trail-results .trail-jump) { visibility: hidden; }
   .search-status { flex: 1 1 100%; min-height: 2lh; }
   :root[data-chosen] .trail-results .trail-heading { padding-bottom: 57px; }
+  .no-choices .trail-switch { display: none; }
 }
 @media (min-width: 960px) {
   .trail-split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
@@ -170,7 +178,7 @@ button.search-topic:hover { border-color: var(--line-strong); background: var(--
 #related-source { color: var(--text); font-weight: 500; }
 {# A shared address for Related draws that view alone from the first frame, before the script can reach it. The
    view holds a screen's height, so that the answer cannot push a foot already drawn (P11, #725). #}
-#related { min-height: 100vh; align-content: start; }
+#related { min-height: 100vh; }
 :root[data-related] .trail-split:not(#related) { display: none; }
 :root[data-related] #related { display: grid !important; }
 .search-item { padding: 18px 0; border-top: 1px solid var(--line); }

@@ -1605,6 +1605,13 @@ the map's narrow circle the names meet, and Map is one press away (#723).
 Start over returns to the layout the width starts with. With scripts off, the
 starting subjects and counts are a plain list.
 
+When a search leaves no topic to choose, the hint's line says why: that none
+connects, or, when the service gave no answer or left the counts out, that
+they could not be counted (#727). From 768 px up the drawing keeps its place
+around the centre, and the switches their room. The parts of Search fill the
+screen, so the foot starts below it. So the answer to a shared search moves
+nothing in sight, whether it finds much or nothing (P11).
+
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.
 When there is a previous step, the map's centre goes back to it. Each
@@ -1822,6 +1829,16 @@ how many matches and pages there are. In place of Previous and Next stand Go
 to page 1 and, when there is more than one page, Go to last page with its
 number, in the same style. Either keeps the search, and Back returns to the
 address that led there (#724).
+
+The service refuses some searches, with 400 or 414 and no reason, and the
+status line says what to change (#727). A search takes up to 100 characters,
+and the line gives the number this one has. It takes a page up to 1,000,000,
+and past that the reader can go to page 1. For anything else the line asks for
+fewer words, topics or filters. A visitor who sends more requests than the
+site allows is answered 429, and is asked to wait ten seconds. Any other
+status, or no answer, is told as a service that could not be reached. "No
+repository in the archive matches that search" is said only when the service
+counted none, or listed none on page 1 without a count.
 
 **Languages.** At `/languages/` (#310), under a day bar that leads back to the
 newest board, as History's does: a title block, whose opening line names the 30
