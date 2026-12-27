@@ -4291,42 +4291,6 @@
       ]
     },
     {
-      "github_id": 121637551,
-      "board_day": "2026-09-08",
-      "headline": "Curated social science literature and textbook link collection",
-      "what_it_is": "A curated list that collects links and reading resources for humanities and social science research. It gathers academic papers, textbooks, journals, financial reports, blogs, and survey data in one place. It helps researchers and students find sources across economics, sociology, politics, philosophy, and related fields. The README says the library does not provide the materials themselves and all content is moved or linked.",
-      "how": "It is organised as separate folders for topics such as sociology literature, family surveys, textbooks, journals, blogs, learning methods, and data sites. Each folder collects links, articles, and resource entrances for that topic. Users browse the folders to find the relevant sources for research or study.",
-      "groups": [
-        "curated-lists/social-science-resources"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:52:26Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "find social science academic papers",
-        "find sociology literature and blogs",
-        "find textbooks from Hong Kong Singapore",
-        "navigate global academic journals databases",
-        "find China family survey data"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "researchers",
-        "end-users"
-      ]
-    },
-    {
       "github_id": 121898717,
       "board_day": "2026-09-14",
       "headline": "Self-hosted Bitwarden-compatible password vault server in Rust",
@@ -5639,41 +5603,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 175501425,
-      "board_day": "2026-09-12",
-      "headline": "Stremio addon returning stream results from scraped entries",
-      "what_it_is": "This repository contains the Torrentio Stremio addon. It queries scraped entries and returns Stremio stream results. It helps Stremio users access stream results through the addon.",
-      "how": "The README does not explain how it works.",
-      "groups": [
-        "downloaders/stremio-addons"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:21:29Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "get stream results in Stremio",
-        "query scraped entries for Stremio",
-        "return Stremio streams from scraped entries"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Stremio"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -7208,48 +7137,6 @@
       ]
     },
     {
-      "github_id": 245775800,
-      "board_day": "2026-09-08",
-      "headline": "Userscript automating learning platform course video playback and navigation",
-      "what_it_is": "This repository contains a browser userscript for automating course playback on a learning platform. It automatically plays course videos and moves to the next section when a video ends. It also handles learning objective pages and chapter quiz pages to keep the course flow moving. A separate DeepSeek console version uses a local service to call the DeepSeek API and assist with chapter practice questions. You run the main script from the browser console or through Tampermonkey on the course playback page.",
-      "how": "The script runs inside the course page and finds the real video element inside the embedded frame. It starts playback, retries if playback is interrupted, and falls back to muted playback when normal playback fails. When the video ends, it locates the next section in the course tree and opens it, while also switching from learning objective pages to the video tab and skipping quiz steps with a limited number of attempts.",
-      "groups": [
-        "browser-extensions/userscripts",
-        "education/course-completers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:33:35Z",
-      "readme_language": "Chinese",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "browser"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "automate online course video playback",
-        "auto advance course sections userscript",
-        "skip chapter quiz in course video",
-        "tampermonkey learning platform playback automation"
-      ],
-      "ai_clients": [],
-      "llm_providers": [
-        "deepseek"
-      ],
-      "integrates_with": [
-        "Tampermonkey"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "maturity": "stable",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 247192924,
       "board_day": "2026-09-08",
       "headline": "Curated collection of Android Studio plugins for development tasks",
@@ -7368,48 +7255,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 254869409,
-      "board_day": "2026-09-14",
-      "headline": "Phishing tool capturing webcam photos and GPS location via link",
-      "what_it_is": "CamPhish is a phishing tool that captures photos from a target phone front camera or PC webcam. It hosts a fake website and sends the target a link to open. If the target allows camera permission, the tool saves camera shots from the target device. It also captures GPS location. It requires PHP and wget and runs on Linux, macOS and Windows through WSL.",
-      "how": "It runs a local PHP web server hosting deceptive webpage templates and exposes it publicly through a tunnel service to create a shareable link. When the target opens the link and grants camera permission, the site captures images from the device camera and sends them back to the operator. A similar flow captures GPS location when permission is granted.",
-      "groups": [
-        "pentesting/phishing-tools"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T23:39:15Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "linux",
-        "macos",
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "capture webcam photos through phishing link",
-        "track GPS location via fake website",
-        "host fake website using ngrok tunnel",
-        "capture front camera photos remotely"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "ngrok",
-        "Cloudflare Tunnel",
-        "Google Maps"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "researchers"
       ]
     },
     {
@@ -7744,77 +7589,6 @@
       "audience": [
         "developers",
         "administrators"
-      ]
-    },
-    {
-      "github_id": 274682587,
-      "board_day": "2026-09-03",
-      "headline": "Archived crack tool for Internet Download Manager software",
-      "what_it_is": "This is an archived repository for a crack tool for Internet Download Manager. The tool was originally released by Ali.Dbg and is reproduced here for archiving. Later versions do not include the Internet Download Manager source files. Users are directed to download the software from the official website.",
-      "how": "The README does not explain how it works.",
-      "groups": [
-        "none_fit"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:10:50Z",
-      "readme_language": "Chinese",
-      "kind": "other",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "crack internet download manager",
-        "activate internet download manager free",
-        "internet download manager patch tool"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 274779918,
-      "board_day": "2026-09-01",
-      "headline": "IPTV app downloads and stream lists for Brazilian channels movies series",
-      "what_it_is": "A repository that shares applications for watching IPTV on Android phones and TV boxes. It provides download links for Android, Windows, and TV Box devices. It is intended for accessing channels, movies, and series through stream lists. The README states that stream links were obtained from the internet and that the project does not operate servers or retransmit signals.",
-      "how": "The README does not explain how it works.",
-      "groups": [
-        "media-servers/live-tv-and-dvr",
-        "media-servers/aggregator-clients"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T00:17:33Z",
-      "readme_language": "Portuguese",
-      "kind": "curated-list",
-      "platforms": [
-        "android",
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "watch Brazilian TV channels on Android",
-        "download IPTV app for TV box",
-        "stream movies series through IPTV lists",
-        "install IPTV player on Windows"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -8192,46 +7966,6 @@
         "outputs": [
           "text"
         ]
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 286200146,
-      "board_day": "2026-09-14",
-      "headline": "WinRAR license key generator for Windows, Linux and macOS",
-      "what_it_is": "This repository is a command-line tool that generates WinRAR license files. WinRAR is a paid file archiver for Windows, and a valid license normally requires payment to RARLAB. This tool creates the rarreg.key file that WinRAR accepts as a license. You can run it locally or through GitHub Actions workflows.",
-      "how": "You provide a username and a license name to the tool. It computes the registration data for those values and writes it to a license file in the encoding you choose. You then import that file into WinRAR, or place it in the WinRAR application data folder, to activate the license.",
-      "groups": [
-        "none_fit"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T21:26:20Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "generate WinRAR license file",
-        "create rarreg key for WinRAR",
-        "activate WinRAR without paying",
-        "make WinRAR license key"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "WinRAR"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
       },
       "audience": [
         "end-users"
@@ -9655,40 +9389,6 @@
       ]
     },
     {
-      "github_id": 343659681,
-      "board_day": "2026-09-15",
-      "headline": "Free IPTV live stream playlists updated automatically for TV devices",
-      "what_it_is": "A curated collection of free IPTV live stream playlists for domestic and international TV channels. It provides TXT and M3U files with channel logos and EPG programme data for use in compatible players. The lists are updated automatically every six hours and support IPv4 and IPv6 access. You can use them on TV boxes, phones and computers without paying or seeing ads.",
-      "how": "A server program automatically scans and verifies public stream sources for freshness and stability. Verified channels are organised into separate IPv4 and IPv6 playlists in TXT and M3U formats with logos and EPG data. You copy a playlist URL into a compatible player on a TV box, phone or computer to watch the channels. Forks can stay current through a GitHub Actions workflow that syncs upstream every six hours.",
-      "groups": [
-        "media-servers/live-tv-and-dvr"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:58:42Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "free live tv stream playlist",
-        "m3u channel list with epg",
-        "ipv6 live television playlist",
-        "watch live television channels online"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 344191198,
       "board_day": "2026-09-16",
       "headline": "10-week 20-lesson data science curriculum for beginners",
@@ -9997,48 +9697,6 @@
       },
       "audience": [
         "end-users"
-      ]
-    },
-    {
-      "github_id": 363593219,
-      "board_day": "2026-09-22",
-      "headline": "Android and iOS lockscreen cracking and hacking toolkit",
-      "what_it_is": "A command-line hacking toolkit for Android and iOS devices. It is used to bypass or brute-force lock screens, access phone data, and run Metasploit payloads. It also includes IP logging and webcam spying features. It runs on Linux or a rooted Android emulator and requires ADB, a USB cable, and related tools such as msfconsole.",
-      "how": "It runs as a script on Linux or a rooted Android emulator and connects to a phone through ADB over USB. It uses ADB commands to copy data, reset permissions, reboot, and remove the lock screen on rooted devices. It also uses Metasploit tools to create and inject payloads and Scrcpy to control the Android screen.",
-      "groups": [
-        "pentesting/mobile-lock-bypass",
-        "pentesting/android-remote-access"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:06:02Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "linux",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "bypass android lockscreen brute pin",
-        "create metasploit android payload",
-        "copy android data via adb",
-        "control android phone with scrcpy"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "Metasploit",
-        "Scrcpy",
-        "ADB"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "researchers"
       ]
     },
     {
@@ -10744,40 +10402,6 @@
       "audience": [
         "developers",
         "researchers"
-      ]
-    },
-    {
-      "github_id": 394102612,
-      "board_day": "2026-09-21",
-      "headline": "Curated wiki index of free online resources and sites",
-      "what_it_is": "A curated wiki that collects links to free online resources. It helps users find free sites and services in one place. The site and GitHub repository do not host any files themselves. Anyone can suggest changes or corrections to the wiki after reading the contribution guide.",
-      "how": "It organises external site links into wiki pages published on its website, with markers for third party indexes, section links and community recommendations. Approved community suggestions are applied to the site and to Markdown and JSON backups. The wiki links out to other sites rather than hosting files itself.",
-      "groups": [
-        "curated-lists/media-resources"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T23:24:38Z",
-      "readme_language": "English",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "free online resources index",
-        "free media sites collection",
-        "free software download directory",
-        "free stuff links wiki"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -11843,19 +11467,6 @@
       ]
     },
     {
-      "github_id": 443737988,
-      "board_day": "2026-09-06",
-      "headline": "Windows virus generator with USB autorun configuration tool",
-      "what_it_is": "This is a command-line tool that generates a virus for Windows computers. The README says the generated virus can destroy Windows computers. You can configure it to auto run from a USB drive. You run it with Python after installing its requirements.",
-      "how": "Running the builder script starts the generation process on your machine. It creates the virus and a batch file for copying it to removable storage. The README says the USB copy is configured to auto run when the drive is inserted.",
-      "groups": [
-        "pentesting/exploit-dev"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T08:51:31Z",
-      "readme_language": null
-    },
-    {
       "github_id": 443987542,
       "board_day": "2026-09-10",
       "headline": "SQL interface for querying and managing cloud resources",
@@ -12679,45 +12290,6 @@
       "audience": [
         "researchers",
         "developers"
-      ]
-    },
-    {
-      "github_id": 481727926,
-      "board_day": "2026-09-03",
-      "headline": "Cracked Typora app files for Windows and Linux",
-      "what_it_is": "This repository distributes crack files for Typora. It lets users replace the Typora app.asar file to use the software without a licence. You download a file matching your Typora version and operating system from GitHub releases. The README lists support for Windows and Linux versions.",
-      "how": "You download the app.asar file or folder matching your Typora version and platform from GitHub releases and extract it. If you downloaded a folder, you use the typoraCracker script to generate app.asar. You then copy the generated or downloaded app.asar into the Typora resources folder and replace the original file.",
-      "groups": [
-        "reverse-eng/license-bypass"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:46:30Z",
-      "readme_language": "English",
-      "kind": "other",
-      "platforms": [
-        "windows",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "crack Typora app.asar file",
-        "replace Typora app.asar file",
-        "download cracked Typora files",
-        "bypass Typora licence check"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Typora"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -14625,52 +14197,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 581884183,
-      "board_day": "2026-09-01",
-      "headline": "Python menu tool for remote Android control and security testing",
-      "what_it_is": "PhoneSploit Pro is a Python command-line tool for controlling Android devices over USB or Wi-Fi. It provides a numbered menu for device control, file and app management, data extraction, screen mirroring, and network scanning. It also guides a Metasploit payload workflow for security testing. It requires Python 3.10 or newer plus ADB, Metasploit-Framework, scrcpy, and Nmap.",
-      "how": "It connects to a selected Android device through ADB over USB or Wi-Fi and presents features as a numbered menu. Choosing a feature runs the matching ADB command or launches a supporting tool such as scrcpy for mirroring or Nmap for network scanning. For Metasploit testing, it builds an APK payload, installs it through ADB, and starts a handler. Screenshots, recordings, and exported files are then pulled back to the computer.",
-      "groups": [
-        "pentesting/android-remote-access",
-        "pentesting/android-security-audit"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T21:08:12Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "linux",
-        "macos",
-        "windows",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "control android device via adb",
-        "mirror android screen to computer",
-        "extract sms contacts from android",
-        "scan local network for android devices",
-        "install apk on android remotely"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "ADB",
-        "scrcpy",
-        "Metasploit-Framework"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "researchers"
       ]
     },
     {
@@ -17651,43 +17177,6 @@
       },
       "audience": [
         "developers",
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 680668856,
-      "board_day": "2026-09-23",
-      "headline": "Chinese localization release library for Degrees of Lewdity game",
-      "what_it_is": "This repository is a release library for the Simplified Chinese localization of the Degrees of Lewdity game. It provides downloadable localization and image packs and a game build with a mod loader. It helps Chinese-speaking players play the game in Chinese on a computer, phone, or in a browser. The repository itself does not contain game content and is only a release address. Players under 18 are told not to download it.",
-      "how": "Players download the game body with the mod loader, the Chinese localization pack, and the image pack from the releases page or download page. They open the mod manager in the game, add the localization and image packs as sideloaded mods, and reload the page. An online version hosted on GitHub Pages loads the localization and image packs automatically.",
-      "groups": [
-        "localization/language-packs"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:23:48Z",
-      "readme_language": "Chinese",
-      "kind": "other",
-      "platforms": [
-        "android",
-        "browser"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "download Chinese version text adventure game",
-        "install Chinese localization mod pack",
-        "play browser game in Chinese",
-        "download Android apk text adventure"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
         "end-users"
       ]
     },
@@ -21157,40 +20646,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 773272832,
-      "board_day": "2026-09-14",
-      "headline": "China IPTV live stream playlists by region and operator",
-      "what_it_is": "This repository is a curated collection of IPTV live stream addresses for Chinese broadband operators. It helps people watch live television on computers, phones, and television boxes without a cable television installation. The sources are organised by province and operator for both unicast and multicast playback. It also links to tools for parsing captures, converting formats, and sorting channel lists.",
-      "how": "The repository stores each source as a text playlist file grouped by region and operator, with separate unicast and multicast entries. Users copy a playlist address into a compatible player such as VLC to watch the channels. For multicast sources, the README says the playback device must be on the same network segment as the optical modem.",
-      "groups": [
-        "video-tools/iptv-playlists"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T00:09:59Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "watch China IPTV live television",
-        "find IPTV playlist by province operator",
-        "convert m3u playlist to txt format",
-        "sort IPTV channel playlist files"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -25129,52 +24584,6 @@
       ]
     },
     {
-      "github_id": 880240067,
-      "board_day": "2026-09-05",
-      "headline": "AI tool to restore pixelated mosaic scenes in adult videos",
-      "what_it_is": "A desktop and command-line application that restores pixelated mosaic scenes in adult videos. It helps users watch restored video in real time or export it to a new file. It needs a GPU with at least 4 to 6GB of VRAM for effective use. It can run on a CPU but performance will be extremely slow.",
-      "how": "It uses a trained video model based on BasicVSR++ to remove mosaic pixelation from video frames. The app processes frames as you watch them or during export, depending on the mode you choose. Exported results are written to a new video file for later playback in another player.",
-      "groups": [
-        "video-ai/video-upscalers",
-        "video-ai/video-inpainting"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:56:49Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "remove mosaic from adult videos",
-        "restore pixelated video scenes",
-        "uncensor mosaic video content",
-        "watch restored videos in real time"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [
-        "gpu"
-      ],
-      "modalities": {
-        "inputs": [
-          "video"
-        ],
-        "outputs": [
-          "video"
-        ]
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 880955411,
       "board_day": "2026-09-04",
       "headline": "Job worth calculator comparing salary PPP work-life balance",
@@ -25443,52 +24852,6 @@
       "built_on": [],
       "requirements": [],
       "maturity": "unmaintained",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 889529925,
-      "board_day": "2026-09-24",
-      "headline": "Automatic DLC unlocker installer for Steam Epic Ubisoft games",
-      "what_it_is": "A Windows desktop program that automatically installs DLC unlockers for installed games. It finds Steam, Epic and Ubisoft games on your computer and gathers their DLC information. You select games and DLCs to unlock through a graphical interface. It then generates the needed configurations and installs or removes the unlocker DLLs. It requires Windows 10 or later 64-bit and may need .NET Desktop Runtime 8.0.7.",
-      "how": "It scans local Steam, Epic and Ubisoft directories to locate games and their DLL folders. It downloads SteamCMD when needed and queries Steam and Epic stores to collect DLC details, which it caches locally. It then writes configuration files and places embedded unlocker DLLs, including CreamAPI and Koaloader, into the selected game folders, with optional proxy mode to avoid modifying the original Steam API DLL.",
-      "groups": [
-        "game-ecosystem/game-cheats"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:05:35Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows",
-        "single-binary"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "install DLC unlockers for Steam games",
-        "generate CreamAPI config for games",
-        "unlock Epic Games DLC automatically",
-        "install SmokeAPI Koaloader DLLs automatically",
-        "remove DLC unlocker DLLs from games"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Steam",
-        "Epic Games",
-        "Ubisoft"
-      ],
-      "built_on": [
-        "CreamAPI",
-        "SmokeAPI",
-        "Koaloader"
-      ],
-      "requirements": [],
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -27449,106 +26812,6 @@
       ]
     },
     {
-      "github_id": 925990815,
-      "board_day": "2026-09-01",
-      "headline": "Windows script to activate and reset Internet Download Manager trial",
-      "what_it_is": "An open-source script for Windows that activates Internet Download Manager and resets its trial. It provides options to activate, freeze the trial for the lifetime, or reset the activation and trial period. It is meant to keep activation and trial status working after IDM updates. It requires Windows and an internet connection when applying activation or freezing the trial.",
-      "how": "The script works through the Windows registry, where Internet Download Manager stores trial and activation data. It triggers a few downloads in IDM to generate the relevant registry keys, then identifies and locks those keys. Locking them prevents IDM from editing or viewing the data, so it cannot show a fake serial warning or expire the trial.",
-      "groups": [
-        "windows-ecosystem/software-activation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T09:13:28Z",
-      "readme_language": null
-    },
-    {
-      "github_id": 927639265,
-      "board_day": "2026-09-12",
-      "headline": "Windows activation and evaluation extension tool manipulating trusted store",
-      "what_it_is": "A command-line tool that provides activation and evaluation extension methods for Windows. It helps users activate Windows editions and addons without modifying the boot process or Windows system executables. It also resets evaluation periods and rearm counters for extended evaluation use. It runs locally on Windows and requires no internet connection.",
-      "how": "It manipulates the physical store file that Windows uses to hold activation data such as expiry timers and hardware identifiers. By inserting custom activation data into that store, it can add licensing information for products managed by the Windows Software Protection Platform. The store is also called the trusted store, which gives the tool its name. All changes are made locally without internet access.",
-      "groups": [
-        "windows-ecosystem/windows-activation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T00:07:07Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "activate windows offline without internet",
-        "reset windows evaluation period rearm",
-        "offline kms activation windows server",
-        "activate windows addons esu licenses"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "local-only",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
-        "administrators"
-      ]
-    },
-    {
-      "github_id": 927689692,
-      "board_day": "2026-09-30",
-      "headline": "Self-hosted music downloader with built-in player and library",
-      "what_it_is": "Downtify is a self-hosted music downloader with a built-in player. It turns a Spotify, YouTube Music, Deezer or SoundCloud link into a tagged music library without a Spotify account, API key or Premium subscription. It helps you build and play your own library in a browser, on a phone or in a media server. It runs in a single Docker container.",
-      "how": "It reads track and album details from public sources without using Spotify audio. It then selects the best matching audio from YouTube Music, with YouTube as fallback, and downloads it. It converts the file to the chosen format and adds cover art, artist and lyric metadata before saving it to your library.",
-      "groups": [
-        "downloaders/music-fetchers",
-        "media-servers/music-servers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:53:51Z",
-      "readme_language": "English",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "download music from spotify link",
-        "self hosted music library player",
-        "download youtube music playlist offline",
-        "build personal music streaming server"
-      ],
-      "ai_clients": [
-        "claude-app",
-        "chatgpt"
-      ],
-      "llm_providers": [],
-      "integrates_with": [
-        "Jellyfin",
-        "Navidrome",
-        "Plex"
-      ],
-      "built_on": [
-        "yt-dlp",
-        "ffmpeg",
-        "mutagen"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "administrators",
-        "end-users"
-      ]
-    },
-    {
       "github_id": 928909775,
       "board_day": "2026-09-20",
       "headline": "Spectral film simulation from datasheet data for photo rendering",
@@ -28530,48 +27793,6 @@
       "built_on": [],
       "requirements": [],
       "data_locality": "local-only",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 946608095,
-      "board_day": "2026-09-07",
-      "headline": "Android app for faking Chaoxing attendance sign-ins remotely",
-      "what_it_is": "This is an Android app for faking attendance sign-ins on the Chaoxing learning platform. It lets one device sign in for multiple accounts and complete location, photo, QR code, gesture, and face check-ins without being present. It requires Android 8.0 or later and a Chaoxing account login. The README presents it for learning and exchange only and says not to use it for commercial purposes.",
-      "how": "The app logs in with account credentials and can add extra accounts by scanning or opening links. It submits check-ins through the Chaoxing service using a chosen location, a photo from the gallery, or a QR code scanned by a device on site. It also handles click, gesture, and captcha checks and can fetch a face photo for face recognition check-in.",
-      "groups": [
-        "mobile-apps/attendance-automation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:51:36Z",
-      "readme_language": "Chinese",
-      "kind": "mobile-app",
-      "platforms": [
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "fake Chaoxing attendance sign in",
-        "spoof GPS location for check in",
-        "sign in multiple accounts one device",
-        "automate QR code attendance check in",
-        "complete photo and face check in remotely"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Chaoxing"
-      ],
-      "built_on": [],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -30709,51 +29930,6 @@
       ]
     },
     {
-      "github_id": 979798266,
-      "board_day": "2026-09-27",
-      "headline": "ESP32 RF jammer and WiFi security testing platform with multiple radios",
-      "what_it_is": "Project Starbeam is an ESP32-based signal intelligence platform for authorized security testing and RF research. It combines WiFi, Bluetooth, and multiple RF radio modules on a custom PCB to scan, analyse, and test wireless signals. It helps users audit their own networks, study wireless protocols, and run controlled tests such as deauthentication and PMKID capture. It requires assembling the custom PCB with ESP32 and radio components and uploading firmware with Arduino IDE.",
-      "how": "An ESP32 microcontroller drives the display, buttons, and several NRF24 and CC1101 radio modules over SPI and I2C. Firmware scans WiFi and Bluetooth, visualises spectrum and signal strength, and can inject crafted 802.11 frames for testing functions. A built-in web server provides dashboards and JSON status endpoints for remote control over its own access point.",
-      "groups": [
-        "pentesting/wireless-jammers",
-        "pentesting/wireless-audit",
-        "radio-and-sdr/wi-fi-analysis"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T01:07:56Z",
-      "readme_language": "English",
-      "kind": "other",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux",
-        "browser"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "scan WiFi and Bluetooth networks with ESP32",
-        "scan 2.4 GHz RF spectrum",
-        "capture PMKID from WPA handshake",
-        "test WiFi deauthentication on owned network"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "HackRF One",
-        "Raspberry Pi"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 980915285,
       "board_day": "2026-09-09",
       "headline": "Unofficial Google Photos desktop client for bulk photo uploads",
@@ -31625,50 +30801,6 @@
       ]
     },
     {
-      "github_id": 989986510,
-      "board_day": "2026-09-25",
-      "headline": "Userscript to bypass VIP video membership restrictions free",
-      "what_it_is": "A browser userscript that helps users watch VIP video content without a membership. It works on major domestic video websites and removes membership limits for free viewing. You install it through a userscript manager such as Tampermonkey in a desktop or mobile browser. It provides manual and automatic parsing options inside the video page.",
-      "how": "It adds a VIP button to supported video pages and lets you pick a parsing source. It identifies the current title and episode, searches a resource library or third-party parsing interfaces, and plays the matched stream inside the page. You can switch episodes, change sources, or enable automatic playback on page load.",
-      "groups": [
-        "browser-extensions/userscripts",
-        "video-tools/stream-extractors"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:01:21Z",
-      "readme_language": "Chinese",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "browser",
-        "android",
-        "ios"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "watch VIP videos without membership",
-        "bypass video site membership limits",
-        "free VIP video parsing script",
-        "play locked videos in browser"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Tampermonkey",
-        "Violentmonkey",
-        "Greasemonkey"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 991482082,
       "board_day": "2026-09-03",
       "headline": "Elastic KV cache library for shared GPU LLM serving",
@@ -31710,49 +30842,6 @@
       "audience": [
         "developers",
         "administrators"
-      ]
-    },
-    {
-      "github_id": 991794551,
-      "board_day": "2026-09-13",
-      "headline": "Automated builder publishing patched Android APKs and root modules",
-      "what_it_is": "NullForge is an automated builder that creates and publishes Android APKs and Magisk or KernelSU modules. It rebuilds them whenever new patches are released so users do not need to build them manually. It provides downloads through a website and a build archive. It also directs patch requests and build issues to its issue tracker and community channels.",
-      "how": "It uses automated CI workflows and build scripts to watch for new patch releases. When a release appears, the workflows build the corresponding APKs and modules and publish them for download. The download website then lists the builds by app, version, and build type for users to install or track for updates.",
-      "groups": [
-        "mobile-apps/apk-patching",
-        "ci-and-cd/release-automation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T01:32:52Z",
-      "readme_language": "English",
-      "kind": "other",
-      "platforms": [
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "build patched android apks automatically",
-        "publish magisk modules on patch release",
-        "automate revanced patch builds",
-        "download patched apk builds"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "GitHub",
-        "Magisk",
-        "KernelSU",
-        "Obtainium"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
-        "developers"
       ]
     },
     {
@@ -32090,46 +31179,6 @@
       "audience": [
         "researchers",
         "developers"
-      ]
-    },
-    {
-      "github_id": 996756466,
-      "board_day": "2026-09-09",
-      "headline": "MoonTV LunaTV video source configs with Cloudflare Workers proxy",
-      "what_it_is": "A repository that provides video source configuration files for MoonTV and LunaTV streaming apps. It offers ready-made subscription links in several versions for different content selections. It also includes a Cloudflare Workers script that proxies API requests and converts configurations between formats. Users can copy a subscription link directly or deploy the script to run their own proxy service.",
-      "how": "The worker receives a request and forwards it to the requested upstream API, returning the response to the client. For configuration requests, it loads a selected source list, optionally adds a proxy prefix to API fields, and returns the result as JSON or Base58 encoded text. Caching and timeout handling keep repeated requests fast and limit hanging calls.",
-      "groups": [
-        "media-servers/media-source-plugins"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T23:42:06Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "configure streaming video source lists",
-        "proxy video API through Cloudflare Workers",
-        "encode JSON subscription as Base58",
-        "edit streaming app JSON config visually"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "MoonTV",
-        "LunaTV",
-        "Cloudflare Workers"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
-        "administrators"
       ]
     },
     {
@@ -32749,43 +31798,6 @@
       },
       "audience": [
         "developers",
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 1007594203,
-      "board_day": "2026-09-13",
-      "headline": "Collection of music sources for LX Music and IKUN Music players",
-      "what_it_is": "This repository is a curated collection of music sources for LX Music and IKUN Music. It helps users find and import sources for playing and downloading music from platforms such as NetEase Cloud Music and QQ Music. It also lists third-party paid source services and online parsing services. The README states the collection is for personal learning and non-commercial use only.",
-      "how": "The repository organises sources into folders and sections by player, rating, and service type. Users browse the rated source packages and import a chosen source link into LX Music or IKUN Music. Paid sources are imported with a card key from third-party shops, while online parsing services are used separately in a browser.",
-      "groups": [
-        "downloaders/music-fetchers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T23:51:50Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "find LX Music music sources",
-        "import IKUN Music source scripts",
-        "download songs from NetEase Cloud Music",
-        "parse QQ Music songs online"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "LX Music",
-        "IKUN Music"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
         "end-users"
       ]
     },
@@ -34941,54 +33953,6 @@
       ]
     },
     {
-      "github_id": 1036732253,
-      "board_day": "2026-09-07",
-      "headline": "Self-hosted multi-source film and TV search and streaming player",
-      "what_it_is": "MoonTV is a self-hosted web application for searching and playing films and television from multiple external sources. It solves the problem of finding content across different resource sites in one interface. It helps you browse details, play videos online, and keep favorites and viewing progress in sync across devices. It ships as an empty shell with no built-in playback or live sources, so you must supply your own source configuration. It is deployed only with Docker and requires an administrator username and password plus a storage backend such as Kvrocks, Redis, or Upstash.",
-      "how": "You configure external resource sites through a JSON configuration file using the Apple CMS V10 API format. The app queries those sites in parallel for aggregated search results and detail pages, then plays HLS streams in the browser with HLS.js and ArtPlayer. Favorites and playback records are stored in the configured Kvrocks, Redis, or Upstash backend so progress syncs across devices.",
-      "groups": [
-        "media-servers/aggregator-clients",
-        "media-servers/video-platforms"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:52:02Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "search films across multiple sources",
-        "self-hosted movie streaming player",
-        "sync playback progress across devices",
-        "play HLS streams in browser"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Kvrocks",
-        "Redis",
-        "Upstash",
-        "Selene",
-        "OrionTV"
-      ],
-      "built_on": [
-        "ArtPlayer",
-        "HLS.js"
-      ],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "administrators",
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1036865607,
       "board_day": "2026-09-30",
       "headline": "GitHub CLI extension compiling Markdown AI workflows into GitHub Actions",
@@ -36893,50 +35857,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 1068442938,
-      "board_day": "2026-09-20",
-      "headline": "Custom Android keystore implementation for key attestation spoofing",
-      "what_it_is": "A system module that replaces the Android keystore service with a custom implementation. It fully implements the AOSP AIDL interface for keymint. It aims to make spoofed attestation harder for detectors to identify as inconsistent with AOSP. It requires Android 13 or above.",
-      "how": "It runs two background daemons on the device, one for keymint and one for an injector. The keymint daemon implements the AOSP AIDL interface based on the official AOSP implementation. It uses a configured keybox attestation chain to sign generated keys, with EC attestation used when no RSA entry is present.",
-      "groups": [
-        "cryptography/android-key-attestation",
-        "operating-systems/android-attestation-spoofing"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:45:21Z",
-      "readme_language": "English",
-      "kind": "other",
-      "platforms": [
-        "android"
-      ],
-      "alternatives_to": [
-        "TrickyStore",
-        "TEESimulator"
-      ],
-      "search_phrases": [
-        "spoof Android keystore attestation",
-        "implement Android keymint AIDL interface",
-        "custom Android keybox attestation module",
-        "replace Android hardware keystore service"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Android"
-      ],
-      "built_on": [
-        "AOSP"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -44886,19 +43806,6 @@
       ]
     },
     {
-      "github_id": 1147245654,
-      "board_day": "2026-09-09",
-      "headline": "Run Steam games on Google Colab and stream to Moonlight client",
-      "what_it_is": "A script and Colab notebook that runs Steam on a Google Colab virtual machine for cloud gaming. It lets you play Steam and browser games remotely without a local gaming PC. You stream the session to a Moonlight client over a Tailscale connection. It requires Tailscale and Moonlight, and Google Drive mounting is optional.",
-      "how": "The script prepares the Colab Ubuntu virtual machine and launches Steam on its GPU. A Sunshine streaming server exposes the desktop, which you reach through Moonlight using the machine's Tailscale address. A backup step saves installed games and compiled shaders to Google Drive so the next session can restore them instead of reinstalling.",
-      "groups": [
-        "game-ecosystem/game-streaming"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T08:38:30Z",
-      "readme_language": null
-    },
-    {
       "github_id": 1147294830,
       "board_day": "2026-09-24",
       "headline": "Agent skills for YouTube transcripts search channels playlists",
@@ -47482,47 +46389,6 @@
         "FFmpeg"
       ],
       "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 1160474707,
-      "board_day": "2026-09-09",
-      "headline": "Windows desktop converter decrypting encrypted Chinese music to MP3 FLAC WAV",
-      "what_it_is": "A Windows desktop app that batch decrypts encrypted music files in formats such as KGG, NCM, KWM and MFLAC. It converts the decrypted audio to MP3, FLAC or WAV, or keeps the original format. It helps users use downloaded music files in standard audio formats on their own computer. It runs on 64-bit Windows 10 and 11.",
-      "how": "It decrypts each file locally using format-specific keys and algorithms, including a local database for some KGG files. It then transcodes the audio with an embedded FFmpeg engine and writes the result to the chosen output folder. Most formats work offline, while newer QQ Music files fetch a key from a compatible endpoint during the batch.",
-      "groups": [
-        "audio-tools/audio-decryption"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T01:22:53Z",
-      "readme_language": "Chinese",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows",
-        "single-binary"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "decrypt KGG music files to MP3",
-        "convert NCM audio files to FLAC",
-        "batch decrypt QQ Music audio files",
-        "convert encrypted music files to WAV"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "FFmpeg"
-      ],
-      "requirements": [],
-      "data_locality": "local-optional",
-      "maturity": "stable",
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -52339,61 +51205,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 1181530136,
-      "board_day": "2026-09-24",
-      "headline": "Self-hosted JAV private video library manager with multi-client playback",
-      "what_it_is": "SakuraMedia is a self-hosted private video library system with a Docker backend and native clients for Windows, macOS, Linux, Android and iOS. It helps you organise videos on local disks and cloud storage, scrape metadata from multiple sources, and follow new releases. It provides timeline playback, bookmarks and clip saving across devices. It requires a Docker host for the backend and the clients cannot run alone. It does not provide video resources itself.",
-      "how": "The backend connects to local storage, qBittorrent and cloud storage through unified storage connections. It scrapes and merges metadata from multiple sources, downloads selected items automatically, and indexes thumbnails for timeline browsing and image search. Clients connect to the backend for playback, while STRM export lets external media servers play the same library.",
-      "groups": [
-        "media-servers/streaming-hubs",
-        "media-servers/library-managers",
-        "media-servers/media-clients"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:27:54Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "macos",
-        "android",
-        "ios"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "self hosted private video library",
-        "scrape video metadata from multiple sources",
-        "export strm files to jellyfin",
-        "search video frames by image",
-        "manage local and cloud video collection"
-      ],
-      "ai_clients": [
-        "claude-code",
-        "codex"
-      ],
-      "llm_providers": [
-        "openai-compatible"
-      ],
-      "integrates_with": [
-        "Emby",
-        "Jellyfin",
-        "Infuse",
-        "Kodi",
-        "qBittorrent"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
-        "administrators"
       ]
     },
     {
@@ -58534,61 +57345,6 @@
       },
       "audience": [
         "researchers",
-        "developers"
-      ]
-    },
-    {
-      "github_id": 1206531299,
-      "board_day": "2026-09-06",
-      "headline": "Z-Library CLI for searching and downloading books and articles",
-      "what_it_is": "A command-line tool for searching and downloading books and articles from Z-Library. It provides a terminal interface and a web interface for browsing, downloading, and sending books to e-readers. You need a Z-Library account to log in and use the main features. It also provides an MCP server and agent plugins so AI assistants can use the same search and download functions.",
-      "how": "It connects to a reachable Z-Library domain after you log in and saves the session locally. The terminal and web interfaces query the service for books and articles, show results with covers and metadata, and download selected files to a chosen folder. The same backend serves the OPDS catalog, Kindle and WeRead delivery, and the MCP server for AI agents.",
-      "groups": [
-        "downloaders/novel-downloaders",
-        "downloaders/article-downloaders"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:09:13Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "macos",
-        "linux",
-        "windows",
-        "docker",
-        "single-binary"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "search books by title author ISBN",
-        "download ebooks from online library",
-        "send ebooks to Kindle reader",
-        "browse ebook catalog on e-reader",
-        "edit ebook metadata and covers"
-      ],
-      "ai_addon": "mcp-server",
-      "ai_clients": [
-        "claude-code",
-        "codex",
-        "other"
-      ],
-      "llm_providers": [],
-      "integrates_with": [
-        "Z-Library",
-        "Kindle",
-        "WeRead"
-      ],
-      "built_on": [],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
         "developers"
       ]
     },
@@ -68172,41 +66928,6 @@
       ]
     },
     {
-      "github_id": 1260652867,
-      "board_day": "2026-09-01",
-      "headline": "Curated guide to free online streaming and download resources",
-      "what_it_is": "This is a curated list of free resources for watching films and television series online. It collects streaming sites, video apps, cloud drive search tools, magnet and BT sites, subtitle sites, TVBox interfaces, IPTV sources, and open source projects. It helps you find a suitable entry point for binge watching without ads. Each entry includes a short description, a recommendation rating, and an availability status. The project does not host video files and only provides an index with experience notes and risk warnings.",
-      "how": "Resources are stored as structured data and presented in the README grouped by category such as online streaming, apps, cloud search, magnet BT, subtitles, TVBox, live streams, and open source projects. GitHub Actions checks each listed homepage daily and updates its accessible, restricted, or unavailable status and check date. You browse the tables, compare the rating and status, and follow the link to the external resource.",
-      "groups": [
-        "curated-lists/media-resources",
-        "curated-lists/iptv-sources"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:24:14Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "find free online movie streaming sites",
-        "search cloud drive video resources",
-        "find IPTV live stream sources",
-        "find TVBox configuration addresses"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1260962852,
       "board_day": "2026-09-30",
       "headline": "Free 3D modeler for architecture and engineering on Linux",
@@ -68366,55 +67087,6 @@
       "audience": [
         "developers",
         "researchers"
-      ]
-    },
-    {
-      "github_id": 1262434101,
-      "board_day": "2026-09-01",
-      "headline": "Automated ChatGPT account registration via Outlook email and SMS",
-      "what_it_is": "A Python automation tool that registers OpenAI and ChatGPT accounts without using a browser. It uses Outlook email accounts from a pool to receive one-time codes and can use SMS receiving services when phone verification is required. It provides a web interface for batch importing accounts, running registrations, and copying resulting credentials. It requires Python dependencies and Node.js 18 or later for reliable email code delivery.",
-      "how": "It walks OpenAI's registration protocol directly instead of driving a browser, using a spoofed TLS fingerprint for requests. It generates the Sentinel token with a Python proof-of-work or by running OpenAI's JavaScript in QuickJS under Node.js. It retrieves email codes via Outlook IMAP or a self-hosted Cloudflare temp email service, validates them, creates the account, and exchanges the callback code for session and refresh tokens, renting an SMS number automatically if phone verification appears.",
-      "groups": [
-        "automation/account-registration"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T01:03:13Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "linux",
-        "windows",
-        "browser"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "register ChatGPT account automatically",
-        "receive SMS verification code online",
-        "get Outlook email OTP via IMAP",
-        "batch register OpenAI accounts"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Outlook",
-        "Cloudflare",
-        "HeroSMS",
-        "SmsBower"
-      ],
-      "built_on": [],
-      "requirements": [
-        "api-key",
-        "paid-service",
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "administrators"
       ]
     },
     {
@@ -71083,19 +69755,6 @@
         "developers",
         "researchers"
       ]
-    },
-    {
-      "github_id": 1278830624,
-      "board_day": "2026-09-07",
-      "headline": "iOS network location spoofing via proxy MITM modules",
-      "what_it_is": "A proxy module set for iOS that spoofs Apple network location results from WiFi and base stations. It lets you pick a virtual location on a web page or via a shortcut instead of entering coordinates manually. It only changes network location and does not affect GPS hardware location. It requires Surge, Quantumult X, Loon, Stash, or Shadowrocket with MITM enabled and its certificate trusted for Apple location domains. It does not work on iOS 27 beta 6 and later, where Apple rejects non-Apple certificates for those domains.",
-      "how": "The selection page or shortcut sends the chosen coordinates to the device, where a proxy script stores them in persistent storage. On the next Apple network location request, another script intercepts the response, parses its protobuf data, and replaces the coordinates with the stored ones. A Cloudflare Worker parses shared map links and converts GCJ-02 coordinates to WGS84 before storage.",
-      "groups": [
-        "apple-ecosystem/location-spoofing"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T08:50:02Z",
-      "readme_language": null
     },
     {
       "github_id": 1279187498,
@@ -76488,50 +75147,6 @@
       ]
     },
     {
-      "github_id": 1308253188,
-      "board_day": "2026-09-23",
-      "headline": "Windows Steam Lua library manager using OpenSteamTool kernel",
-      "what_it_is": "A Windows desktop application for managing Steam games added through Lua manifests. It displays owned and added games with covers and Chinese names and lets you search, preview and add games by AppId, name or Steam link. It also manages DLC, manifests, achievements, trainers, family sharing and cloud save redirection. It requires Windows 10 1809 or later or Windows 11 and the .NET 8 Runtime.",
-      "how": "It uses a WPF interface with Fluent Design and works with an OpenSteamTool kernel that it can install, update, enable or remove. It reads Lua manifests and related files from configured locations to list added games and their DLC and manifest status. For cloud saves it builds on CloudRedirect to move saves to a chosen local or cloud storage location. It can also deploy a Goldberg emulator to remove SteamStub from supported games.",
-      "groups": [
-        "game-ecosystem/game-launchers",
-        "game-ecosystem/game-cheats",
-        "game-ecosystem/save-and-replay"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:14:57Z",
-      "readme_language": "Chinese",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "manage Steam Lua game library",
-        "add Steam games by AppId",
-        "manage Steam DLC manifests",
-        "redirect Steam cloud saves locally",
-        "remove SteamStub Goldberg emulator"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Steam"
-      ],
-      "built_on": [
-        "OpenSteamTool",
-        "CloudRedirect"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1308686491,
       "board_day": "2026-09-20",
       "headline": "Agent-driven AI visual creation platform for comics and short dramas",
@@ -79204,47 +77819,6 @@
       ]
     },
     {
-      "github_id": 1322211634,
-      "board_day": "2026-09-08",
-      "headline": "Open-source YouTube enhancement tweak for iOS with downloads and ad blocking",
-      "what_it_is": "YTKACE is an open-source tweak and sideloaded IPA that enhances the YouTube app on iOS. It adds ad blocking, downloads, playback controls, gestures, captions, and interface customisation. It helps users watch and manage YouTube content with more control without Premium. It supports iOS 15 and newer for tweak packages on arm64 devices.",
-      "how": "It works by installing hooks into the YouTube app on iOS, either as a tweak package on jailbroken devices or as an injected IPA on sideloaded devices. The hooks add or modify player, feed, download, and settings behaviour inside YouTube. Settings are exposed through a YTKACE tab and the YouTube settings page.",
-      "groups": [
-        "apple-ecosystem/ipa-tweaking",
-        "video-tools/youtube-clients"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:52:53Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "ios"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "block YouTube ads on iOS",
-        "download YouTube videos on iPhone",
-        "enhance YouTube playback and gestures",
-        "customize YouTube iOS interface and tabs"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "YouTube",
-        "SponsorBlock",
-        "Return YouTube Dislike"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1322250666,
       "board_day": "2026-09-25",
       "headline": "Tool porting PS5 executables to Linux and Windows natively",
@@ -80484,43 +79058,6 @@
       ]
     },
     {
-      "github_id": 1327419025,
-      "board_day": "2026-09-18",
-      "headline": "Music search playback and download tool for desktop Android and web",
-      "what_it_is": "HotDownloader is a music download application for desktop, Android, and Docker web deployment. It searches multiple music sources and lets you play songs online and download them in bulk. It also handles playlists, albums, artists, lyrics, covers, and audio tags. You run it as a desktop app, mobile app, or self-hosted web service.",
-      "how": "A shared Rust core handles searching, playback, and downloads behind a Vue 3 interface. The same core runs in the Tauri desktop and Android apps or as an independent web service. It manages concurrent download tasks with resume, retry, and automatic quality fallback, then writes lyrics, covers, and tags into the audio files.",
-      "groups": [
-        "downloaders/music-fetchers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T01:04:02Z",
-      "readme_language": "Chinese",
-      "kind": "desktop-app",
-      "platforms": [
-        "docker",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "download music from multiple sources",
-        "search songs playlists albums online",
-        "batch download music with lyrics",
-        "download music on Android desktop"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1327452849,
       "board_day": "2026-09-17",
       "headline": "Static reverse engineering toolkit for PE ELF Mach-O WebAssembly binaries",
@@ -81209,19 +79746,6 @@
       "audience": [
         "end-users"
       ]
-    },
-    {
-      "github_id": 1329938608,
-      "board_day": "2026-09-21",
-      "headline": "Pure frontend IELTS reading and listening practice system",
-      "what_it_is": "IELTS Atlas is a pure frontend practice system for IELTS reading and listening. It helps learners browse a question bank, complete single and set practices, and review results. It also provides practice records, statistics, error analysis, vocabulary help, and data backup. Data is stored in browser local storage by default. It runs directly from local files or static hosting with no backend service and works best in Chrome or Edge.",
-      "how": "It loads question indexes from generated local assets and shows them in a searchable bank. Opening a practice launches it in a new window, and the practice page sends answers and scores back to the main window via postMessage. The main window standardises results and saves them to IndexedDB, with localStorage, sessionStorage, and memory as fallbacks.",
-      "groups": [
-        "education/exam-preparation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T07:44:51Z",
-      "readme_language": null
     },
     {
       "github_id": 1330144990,
@@ -83269,19 +81793,6 @@
         "end-users",
         "developers"
       ]
-    },
-    {
-      "github_id": 1335673673,
-      "board_day": "2026-09-13",
-      "headline": "Desktop account switcher for WorkBuddy and CodeBuddy clients",
-      "what_it_is": "It is a Tauri desktop app for managing multiple WorkBuddy and CodeBuddy accounts. It lets you switch the signed-in account across WorkBuddy, CodeBuddy IDE, CodeBuddy CLI, and editor plugins with one click. It also copies sessions between accounts and tracks linked copies across accounts. It monitors credit expiry and token usage for each account. It runs on macOS, Windows, and Linux, and also offers a browser version via npm.",
-      "how": "It stores accounts in a shared library and writes the selected account's login state to the chosen client. Switching updates that client, optionally closing and reopening it when needed. Session copying creates a new session id under the target account while leaving the source unchanged. Linked sessions then track copies so new content can be synced incrementally.",
-      "groups": [
-        "ai-coding/account-managers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T08:20:35Z",
-      "readme_language": null
     },
     {
       "github_id": 1335721568,
@@ -85406,57 +83917,6 @@
       ]
     },
     {
-      "github_id": 1341603085,
-      "board_day": "2026-09-03",
-      "headline": "Directory of free AI coding API relay sites and credits",
-      "what_it_is": "A curated directory that lists third-party relay and public welfare sites offering free credits for AI coding tools. It helps developers use Claude Code, Codex and similar tools without paying official providers directly. Each entry shows registration links, free quota, daily check-in rewards, supported models and client configuration. The repository also provides scripts to refresh site status and configure Claude Code locally. It is mainly documentation and data, not a service itself.",
-      "how": "The repository stores site information in structured data files and uses scripts to fetch public site interfaces every six hours. It compares snapshots to update availability, quota and model information and to generate the README and documentation pages. Users browse the generated tables, register through listed links, create an API key, and apply the provided environment or config settings in their coding client.",
-      "groups": [
-        "curated-lists/llm-api-providers",
-        "ai-coding/pricing-comparisons"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:28:18Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "free Claude Code API credits",
-        "free Codex API relay sites",
-        "daily check-in AI coding credits",
-        "configure Claude Code relay base URL"
-      ],
-      "ai_clients": [
-        "claude-code",
-        "codex",
-        "cursor",
-        "gemini-cli",
-        "cline"
-      ],
-      "llm_providers": [
-        "anthropic",
-        "openai"
-      ],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [
-        "api-key",
-        "account"
-      ],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 1341774522,
       "board_day": "2026-09-18",
       "headline": "Python framework combining ab initio engines and ML potentials for molecular dynamics",
@@ -86299,53 +84759,6 @@
       "integrates_with": [],
       "built_on": [],
       "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 1344298447,
-      "board_day": "2026-09-18",
-      "headline": "Automated tool harvesting Google AI Pro redeem links from Jio",
-      "what_it_is": "A command-line tool that automatically hunts Google AI Pro redeem links from Jio selfcare. It rents virtual Indian Jio numbers from SMS providers and logs in with the OTP sent to each number. It then checks the Jio subscription API for a redeem link and sends a Telegram notification when one is found. It requires Python 3.9 or later, an SMS provider account with an API key, and payment per rented number.",
-      "how": "Each worker rents a number from the selected SMS provider and waits for the OTP from Jio selfcare. After validating the OTP and logging in, it queries the subscription service for a redeem link and records any link found. Failed numbers are cancelled for a refund, while successful logins are marked complete, and workers run in parallel under a live terminal dashboard.",
-      "groups": [
-        "automation/subscription-activation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T20:43:05Z",
-      "readme_language": "Indonesian",
-      "kind": "cli",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "harvest Google AI Pro redeem links",
-        "automate Jio OTP login hunting",
-        "rent virtual numbers for promo links",
-        "farm Gemini Pro subscription links"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "GrizzlySMS",
-        "5SIM",
-        "Telegram"
-      ],
-      "built_on": [],
-      "requirements": [
-        "api-key",
-        "paid-service",
-        "account"
-      ],
-      "data_locality": "cloud-required",
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -88240,21 +86653,6 @@
       ]
     },
     {
-      "github_id": 1347829965,
-      "board_day": "2026-09-03",
-      "headline": "Cloudflare Workers proxy subscription manager for VLESS Trojan xhttp",
-      "what_it_is": "It is a single-file Cloudflare Worker and Pages application for managing proxy subscriptions. It generates VLESS, Trojan, and xhttp subscription links from a UUID-protected path for use in multiple proxy clients. It provides a graphical panel to configure preferred nodes, protocols, and client formats. Deployment requires Cloudflare Workers or Pages, a UUID environment variable, and a KV namespace for storing configuration.",
-      "how": "It merges built-in and custom preferred IP and domain sources, then combines them with direct and proxy fallback addresses to build the node list. When a request arrives at the UUID path, it checks the UUID, loads configuration from KV storage, and returns a subscription formatted for the detected client. Changes saved in the panel are stored in KV and take effect for subsequent requests.",
-      "groups": [
-        "vpn-and-tunnels/proxy-panels",
-        "vpn-and-tunnels/proxy-aggregators",
-        "vpn-and-tunnels/vpn-config-generators"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T09:11:44Z",
-      "readme_language": null
-    },
-    {
       "github_id": 1347982389,
       "board_day": "2026-09-09",
       "headline": "Hands-on course building LLM inference engine from scratch",
@@ -88536,51 +86934,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 1348084390,
-      "board_day": "2026-09-14",
-      "headline": "Self-hosted iOS device farm for scheduled TikTok automation",
-      "what_it_is": "A standalone self-hosted application for operating physical iOS devices and running scheduled TikTok workflows. It provides guided device registration, live video and remote input, and a dashboard with scheduling and execution history. It helps you run recurring mobile tasks from one local system with PostgreSQL storage. It requires Node 22 or later, PostgreSQL, Xcode, a signed WebDriverAgent, and Appium's XCUITest driver.",
-      "how": "It runs separate processes for Appium, WebDriverAgent supervision, a background worker, and a web dashboard and API. The worker loads versioned plugin tasks from PostgreSQL and executes them on registered devices using device primitives and human-like input timing. Plugins supply tasks, panels, and routes without changes to core scheduling code.",
-      "groups": [
-        "automation/mobile-automation",
-        "mobile-apps/mobile-testing"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:36:55Z",
-      "readme_language": "English",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "automate TikTok workflows on iPhone",
-        "schedule tasks on physical iOS devices",
-        "manage iOS device farm remotely",
-        "run WebDriverAgent device automation"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "PostgreSQL",
-        "TikTok"
-      ],
-      "built_on": [
-        "Appium",
-        "WebDriverAgent"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "administrators"
       ]
     },
     {
@@ -90748,47 +89101,6 @@
       "requirements": [
         "gpu"
       ],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 1351903372,
-      "board_day": "2026-09-04",
-      "headline": "Batch downloader for Chinese school textbooks as PDFs",
-      "what_it_is": "A tool for downloading electronic textbooks from the People's Education Press platform for primary and secondary schools. It fetches textbook pages in bulk and combines them into PDF files. It offers a web interface and a command-line interface for selecting textbooks by school stage, subject and grade. It runs from a Windows executable or from Python source and needs Playwright with Chromium for downloading.",
-      "how": "It uses a built-in catalogue of textbook metadata and Playwright-driven Chromium to browse the publisher site, handle its access checks and decryption, and download page images. It then merges the images into PDF files with Pillow and saves them in organised folders. The web and command-line interfaces filter the catalogue and start the same download process.",
-      "groups": [
-        "downloaders/textbook-downloaders"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:27:56Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "windows",
-        "macos",
-        "single-binary"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "download school textbooks as PDF",
-        "batch download electronic textbooks by grade",
-        "convert textbook pages to PDF",
-        "download Chinese primary school textbooks"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "Playwright"
-      ],
-      "requirements": [],
-      "data_locality": "cloud-required",
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -95031,55 +93343,6 @@
       ]
     },
     {
-      "github_id": 1358948316,
-      "board_day": "2026-09-20",
-      "headline": "Desktop app installing prompts and reverse skills into AI assistants",
-      "what_it_is": "This is an Electron desktop application for Windows that installs custom prompts and skills into nine AI assistant targets. It helps users inject their own prompt text from the memory folder into assistants such as Codex, Cursor, Claude and OpenCode. It also deploys the bundled Seep reverse engineering workbench with its skills and offline toolchain. The user must provide the prompt text because the package does not distribute built-in prompts.",
-      "how": "The Electron main process calls PowerShell scripts for each target to install or remove the prompt and bundled skills, backing up original memory first and restoring it on uninstall. For the Seep workbench, its setup script unpacks offline dependencies, installs Python dependencies, and writes skills, prompts and MCP configuration into the agent directory. It then generates assistant configurations and runs a self-check to verify the toolchain.",
-      "groups": [
-        "ai-safety/prompt-injection",
-        "reverse-eng/ai-agent-skills"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:40:11Z",
-      "readme_language": "Chinese",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "inject custom prompts into AI assistants",
-        "install skills into coding assistants",
-        "deploy offline reverse engineering toolchain",
-        "restore original assistant memory backup"
-      ],
-      "ai_addon": "assistant-addon",
-      "ai_clients": [
-        "codex",
-        "other",
-        "cursor",
-        "opencode",
-        "claude-app"
-      ],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [
-        "Radare2",
-        "JADX",
-        "Apktool"
-      ],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 1358978740,
       "board_day": "2026-09-23",
       "headline": "Auditable news claim verification harness with replayable evidence traces",
@@ -95309,47 +93572,6 @@
       },
       "audience": [
         "end-users"
-      ]
-    },
-    {
-      "github_id": 1359580787,
-      "board_day": "2026-09-11",
-      "headline": "Educational reconstruction of Stuxnet worm targeting Siemens industrial systems",
-      "what_it_is": "This repository is an educational reconstruction of the Stuxnet worm built from decompiled binary samples. It is intended for malware analysis training, defensive research, and academic study of attacks on industrial control systems. It preserves the original logic and attack methods in readable source code for static analysis and debugging in an isolated virtual environment. It targets Windows systems running Siemens Step 7 and related PLC software.",
-      "how": "The code follows the original worm flow in stages. It first checks for Siemens engineering software and target PLCs, then intercepts PLC write calls and injects modified logic into PLC blocks. That logic alters frequency converter output to damage connected equipment. Rootkit drivers hide files and registry entries while network and removable media methods spread the code.",
-      "groups": [
-        "reverse-eng/malware-analysis",
-        "threat-defence/malware-samples"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T22:22:10Z",
-      "readme_language": "English",
-      "kind": "other",
-      "platforms": [
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "industrial control malware analysis training",
-        "PLC attack code reverse engineering study",
-        "ICS worm reconstruction defensive research",
-        "malware detection signature development study"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Siemens Step 7",
-        "Siemens SIMATIC WinCC"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "researchers",
-        "developers"
       ]
     },
     {
@@ -95777,55 +93999,6 @@
       "requirements": [
         "account"
       ],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
-      "github_id": 1360063226,
-      "board_day": "2026-09-10",
-      "headline": "OpenAI-compatible proxy for National Anti-Fraud AI assistant",
-      "what_it_is": "A reverse proxy service that converts the National Anti-Fraud AI assistant into a standard OpenAI compatible API. It lets other AI clients and development frameworks call that assistant through chat completion endpoints. It supports streaming and non-streaming responses and token refresh for long-lived sessions. It requires Python 3.9 or later and an access token obtained from the official app.",
-      "how": "It accepts requests in OpenAI chat format and parses the message structure into the form expected by the National Anti-Fraud AI backend. It forwards the request using the supplied access token and converts the backend response back into OpenAI format. For streaming requests it sends incremental updates as they arrive and ends with the standard stop signal. It also refreshes expired tokens with a refresh token to maintain the session.",
-      "groups": [
-        "llm-serving/api-format-adapters",
-        "llm-serving/model-gateways"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:21:53Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "convert AI assistant to OpenAI API",
-        "OpenAI compatible streaming chat proxy",
-        "connect AI assistant to LobeChat",
-        "use AI assistant in Codex CLI"
-      ],
-      "ai_clients": [
-        "other",
-        "codex"
-      ],
-      "llm_providers": [
-        "other"
-      ],
-      "integrates_with": [],
-      "built_on": [
-        "国家反诈AI"
-      ],
-      "requirements": [
-        "api-key"
-      ],
-      "data_locality": "cloud-required",
       "modalities": {
         "inputs": [],
         "outputs": []
@@ -97333,19 +95506,6 @@
       ]
     },
     {
-      "github_id": 1361701013,
-      "board_day": "2026-09-13",
-      "headline": "Python package to bypass Cloudflare Turnstile via Peak API",
-      "what_it_is": "A small dependency-free Python package that bypasses Cloudflare Turnstile challenges programmatically. It finds the Turnstile sitekey on a page and returns a valid cf-turnstile-response token. It helps you submit requests without a browser or headless Chrome. It requires a Peak API key, with free solves available according to the README.",
-      "how": "It fetches the page HTML and extracts the sitekey from the markup using pattern matching. It then sends the sitekey and page URL to the Peak API, which solves the challenge and returns a signed token. You inject that token into your request as a browser would after completing the widget. An optional proxy can align the solve with your exit IP region.",
-      "groups": [
-        "web-scraping/captcha-solvers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-11T08:21:16Z",
-      "readme_language": null
-    },
-    {
       "github_id": 1361751924,
       "board_day": "2026-09-25",
       "headline": "Sony camera app applying film simulation colour recipes",
@@ -98143,46 +96303,6 @@
       ]
     },
     {
-      "github_id": 1363844653,
-      "board_day": "2026-09-13",
-      "headline": "Windows binary patcher activating Internet Download Manager without licence",
-      "what_it_is": "A Windows desktop tool that activates Internet Download Manager and removes its trial and registration restrictions. It patches the IDMan.exe binary and changes registry and hosts settings to keep the application in an activated state. It also provides trial freeze, custom identity registration, backup and restore, and cleanup modes. It runs on Windows with .NET Framework 4.x and requires administrator rights.",
-      "how": "It scans IDMan.exe for version-specific byte patterns and patches matched instruction sites to bypass licence checks, then removes the digital signature and recomputes the file checksum. It backs up the original binary before writing and aborts without changes if patterns do not match. It also edits registry keys, access controls, and the hosts file to block verification and update checks.",
-      "groups": [
-        "reverse-eng/license-bypass",
-        "reverse-eng/binary-formats"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:27:08Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "activate internet download manager trial",
-        "patch IDMan exe binary",
-        "freeze IDM trial period",
-        "remove IDM registration dialog",
-        "restore IDM original binary backup"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Internet Download Manager"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 1363904291,
       "board_day": "2026-09-23",
       "headline": "Free panel for managing services and configs with management bot",
@@ -98853,56 +96973,6 @@
       ]
     },
     {
-      "github_id": 1366072565,
-      "board_day": "2026-09-20",
-      "headline": "Web console managing CodeBuddy account pool OpenAI gateway",
-      "what_it_is": "A self-hosted web console for managing a Tencent CodeBuddy account pool behind an OpenAI compatible gateway. It replaces command line account setup and status checks with a visual dashboard for sign-in, health, keys, and usage. You add accounts by QR scan, distribute separate API keys to downstream clients, and point those clients to the gateway endpoints. It runs via Docker, a Windows installer, or a server install script.",
-      "how": "The panel does not replace the upstream gateway, which handles account scheduling, token refresh, and rate limiting. The panel adds accounts, triggers scheduled check-in and keepalive tasks, and stores their credentials for the upstream service. It then exposes OpenAI, Responses, and Anthropic compatible endpoints, applying per-key quotas and IP and model whitelists while logging each call for usage statistics.",
-      "groups": [
-        "llm-serving/account-pooling",
-        "llm-serving/model-gateways",
-        "llm-serving/token-governance"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:34:33Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "manage CodeBuddy account pool gateway",
-        "OpenAI compatible proxy key distribution",
-        "schedule CodeBuddy account check-in",
-        "track LLM gateway usage by key"
-      ],
-      "ai_clients": [
-        "claude-code"
-      ],
-      "llm_providers": [
-        "other"
-      ],
-      "integrates_with": [
-        "workbuddy2api"
-      ],
-      "built_on": [],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "administrators",
-        "developers"
-      ]
-    },
-    {
       "github_id": 1366280840,
       "board_day": "2026-09-20",
       "headline": "Open-source model application practical guide and tutorial book",
@@ -98939,50 +97009,6 @@
       },
       "audience": [
         "developers"
-      ]
-    },
-    {
-      "github_id": 1366774539,
-      "board_day": "2026-09-17",
-      "headline": "iOS Google Photos tweak spoofing Pixel for unlimited backups",
-      "what_it_is": "Gunshot is a tweak and injection library for the official iOS Google Photos app. It spoofs the device as a Google Pixel so photos and videos can be backed up in original quality without using Google account storage quota. It routes Google Photos backup triggers through its own upload queue and can import entire albums in bulk. It works on jailbroken and jailed iOS devices and requires signing into a Google account in Google Photos.",
-      "how": "It injects into Google Photos and intercepts its manual and automatic backup triggers. It detects the signed-in Google account and obtains OAuth tokens through Google Photos existing sign-in framework. It then exports full-size media from PhotoKit and uploads it through a Go core queue that presents the device as a Pixel model.",
-      "groups": [
-        "apple-ecosystem/ipa-tweaking",
-        "backup-and-sync/cloud-photo-uploads"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T22:37:23Z",
-      "readme_language": "English",
-      "kind": "plugin-or-extension",
-      "platforms": [
-        "ios"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "unlimited Google Photos backup on iOS",
-        "spoof Pixel for Google Photos storage",
-        "bulk import albums into Google Photos",
-        "original quality Google Photos upload tweak"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Google Photos"
-      ],
-      "built_on": [
-        "gotohp"
-      ],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -99023,62 +97049,6 @@
       "audience": [
         "end-users",
         "developers"
-      ]
-    },
-    {
-      "github_id": 1366969284,
-      "board_day": "2026-09-17",
-      "headline": "Self-hosted OpenAI-compatible gateway for Tencent CodeBuddy accounts",
-      "what_it_is": "A self-hosted gateway that turns Tencent CodeBuddy accounts into an OpenAI-compatible chat and search API. It pools multiple personal accounts so requests can rotate, cool down, or fail over without changing client code. It also provides a web panel for account, usage, configuration, and scheduled check-in management. It requires at least one registered CodeBuddy account and runs via Docker or a single binary on Windows, macOS, or Linux. The README states the project stopped maintenance in October 2026.",
-      "how": "Clients send OpenAI-style requests to the gateway, which selects an account from its pool using cost, balance, and session rules. It forwards the request to CodeBuddy over streaming connections, rewrites prompts and responses to match the expected format, and retries on another account after classified errors. Scheduled jobs refresh tokens and handle check-ins, while the embedded panel exposes status and configuration.",
-      "groups": [
-        "llm-serving/account-pooling",
-        "llm-serving/model-gateways"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T22:29:34Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "single-binary",
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "proxy CodeBuddy accounts as OpenAI API",
-        "rotate multiple LLM accounts automatically",
-        "self-hosted LLM gateway web panel",
-        "convert chat API to OpenAI compatible"
-      ],
-      "ai_clients": [
-        "claude-code",
-        "codex",
-        "other"
-      ],
-      "llm_providers": [
-        "other"
-      ],
-      "integrates_with": [
-        "Upstash Redis"
-      ],
-      "built_on": [
-        "CodeBuddy"
-      ],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "maturity": "unmaintained",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "administrators"
       ]
     },
     {
