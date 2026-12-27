@@ -78,6 +78,13 @@ class TheProse(RepositoryTest):
         )
         self.assertEqual(self.prose("Before.\n", after), (0, [NONE]))
 
+    def test_a_line_that_was_too_long_and_that_the_change_only_shortened_is_not_named(self):
+        # Taking one word out of a line another change had left at 90 characters failed the check (#571).
+        words = " ".join(["words"] * 15)
+        for after, named in ((f"{words[:-6]}", 0), (f"{words} more", 1), (" ".join(["other"] * 14), 1)):
+            with self.subTest(after=after):
+                self.assertEqual(self.prose(f"Before.\n\n{words}\n", f"Before.\n\n{after}\n")[0], named)
+
     def test_12px_in_an_added_line_of_prose_is_named_and_12px_in_inline_code_and_12_px_are_not(self):
         after = "Before.\n\nA gap of 12px here.\n\nCSS writes `gap: 12px` and the note 12 px.\n"
         named = [f"{DOC}:3: writes 12px, where the design note writes 12 px"]
