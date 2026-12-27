@@ -770,6 +770,11 @@ class SearchOnAPhone(TrailPage):
         names = ("Topic map", "Results")
         return sorted(names, key=lambda name: page.get_by_role("region", name=name, exact=True).bounding_box()["y"])
 
+    def turn(self, page, width, height):
+        """Change the screen's size, and wait for the frame in which the page answers it."""
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
     def pressed(self, page, name):
         expect(page.get_by_role("button", name=name, exact=True)).to_have_attribute("aria-pressed", "true")
 
@@ -799,11 +804,11 @@ class SearchOnAPhone(TrailPage):
         expect(page.get_by_role("link", name="Topic map", exact=True)).to_be_focused()
         choice = page.get_by_role("button", name="Table Extraction 4")
         choice.focus()
-        page.set_viewport_size({"width": 1440, "height": 900})
+        self.turn(page, 1440, 900)
         expect(choice).to_be_focused()
         page.locator(".search-go").press("Tab")
         expect(page.get_by_role("button", name="Map", exact=True)).to_be_focused()
-        page.set_viewport_size({"width": 390, "height": 844})
+        self.turn(page, 390, 844)
         page.get_by_role("button", name="Start over").press("Enter")
         self.assertEqual(self.drawn(page), ["Topic map", "Results"])
         page.locator(".search-go").press("Tab")
