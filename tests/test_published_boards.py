@@ -415,7 +415,7 @@ class EveryPublishedBoard(unittest.TestCase):
         self.assertFalse((self.out / "catalogue.tsv").exists())
         manifest = read_json(self.out / "catalogue" / "index.json")
         self.assertIs(type(manifest["format"]), int)
-        self.assertEqual(manifest["format"], 3)
+        self.assertEqual(manifest["format"], 4)
         parts = manifest["parts"]
         self.assertGreaterEqual(len(parts), 1)
         self.assertLessEqual(len(parts), 20)
@@ -432,7 +432,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 self.assertTrue(text.startswith(CATALOGUE_HEADER))
                 for line in text.split("\n")[2:-1]:
                     fields = line.split("\t")
-                    self.assertEqual(len(fields), 25)
+                    self.assertEqual(len(fields), 37)
                     self.assertNotIn(fields[7], seen_ids)
                     seen_ids.add(fields[7])
         self.assertTrue(seen_ids)
