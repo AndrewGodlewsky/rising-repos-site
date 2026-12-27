@@ -2195,7 +2195,9 @@ the agents' tests, and the owner's tests, the cheapest first, and stops at the
 first that fails. The two sets of tests run side by side, four commands at a
 time on GitHub's runner: the owner's tests as one, since they share one
 made-up site and one Chrome, and each file of the agents' tests as its own,
-the slowest first (#289). `--jobs 1`, or `SITEWORK_JOBS=1`, runs each step
+the slowest first (#289). The build of every published board has a limit of 60
+seconds, so the file that makes it runs before any of these start, with the
+runner to itself (#482). `--jobs 1`, or `SITEWORK_JOBS=1`, runs each step
 after the one before, as a machine short of memory may need. The owner's
 tests, and the agents' tests of an opened row, drive the Chrome that the
 runner's image already holds, so the job downloads no browser.

@@ -11,7 +11,7 @@ import shutil
 import unittest
 from datetime import date
 
-from helpers import BuildTest, build, read_json, shipped, write_json
+from helpers import BuildTest, read_json, shipped, write_json
 
 from sitebuild import (
     BASELINE,
@@ -601,11 +601,6 @@ class TheBuild(BuildTest):
         self.assertIn(str(self.out), result.stderr)
         self.assertEqual([path.name for path in self.out.iterdir()], ["keep.txt"])
         self.assertEqual((self.out / "keep.txt").read_text(encoding="utf-8"), "kept")
-
-    def test_without_the_data_option_it_builds_from_the_repositorys_site_data(self):
-        result = build(self.out)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.out / BOARD).is_file())
 
 
 class TheType(BuildTest):
