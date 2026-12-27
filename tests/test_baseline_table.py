@@ -3,8 +3,9 @@
 On a phone the table "Every repository in the chart" squeezed its name column to about 133px, and
 `overflow-wrap: anywhere` broke a name wherever its line ran out: "exteraSquad/extera|Gram". Now, below 768px, a
 name's owner and its slash stand on a line of their own, in a quieter ink and a smaller type, and the name begins on
-the line below, so that a name breaks at its slash and only a single word wider than the column is broken. The link,
-what a screen reader hears, and the desktop's table are as they were.
+the line below, so that a name breaks at its slash and only a single word wider than the column is broken. What a
+screen reader hears is as it was. The name opens GitHub in a new tab and is marked so, as a month's names are, and
+the rank beside it opens the repository's row on the board day the page shows (#598).
 
 Where a line of text breaks is something only a browser can show, so these open Baseline in the machine's Chrome,
 as `tests/test_baseline_chart.py` does, on a board of names the issue found broken.
@@ -13,7 +14,10 @@ as `tests/test_baseline_chart.py` does, on a board of names the issue found brok
 import re
 
 from helpers import read_json
+from repository_mark import MARKED, UNDER
 from test_baseline_chart import DESKTOP, PHONE, ChartTest
+
+from sitebuild.paths import day_address
 
 BROKEN = (
     "exteraSquad/exteraGram",
@@ -80,6 +84,7 @@ NAMES = """() => {
       ownerLine: chars[slash].line, nameLine: name.line,
       owner: style(owner.el), name: style(name.el),
       links: cell.querySelectorAll('a').length, href: link.getAttribute('href'), target: link.getAttribute('target'),
+      title: link.title,
       ownerIsLink: hit !== null && hit.closest('a') === link, innerText: link.innerText,
       height: cell.parentElement.getBoundingClientRect().height,
     };
@@ -160,17 +165,35 @@ class OnAPhone(TableTest):
 
 
 class TheNameCell(TableTest):
-    def test_the_whole_owner_and_name_is_one_link_to_the_repository_in_the_same_tab(self):
+    def test_the_whole_owner_and_name_is_one_marked_link_to_the_repository_in_a_new_tab(self):
         self.name_board(BROKEN + TOO_WIDE)
         with self.run_chart() as browser:
             for width in (PHONE, DESKTOP):
                 page = self.baseline(browser, width, touch=width == PHONE)
+                for link in page.locator(".numbers tbody th a").all():
+                    drawn = link.evaluate_handle(MARKED).evaluate("el => getComputedStyle(el, '::after').content")
+                    self.assertIn("\N{UPWARDS ARROW}", drawn, link.text_content())
                 for line in self.names(page):
                     with self.subTest(width=width, name=line["text"]):
                         self.assertEqual(line["links"], 1)
                         self.assertEqual(line["href"], f"https://github.com/{line['text']}")
-                        self.assertIsNone(line["target"])
+                        self.assertEqual((line["target"], line["title"]), ("_blank", "Opens on GitHub"))
                         self.assertTrue(line["ownerIsLink"], "the owner's line is not part of the link")
+
+    def test_the_mark_after_a_name_shares_a_line_with_the_names_last_letters_at_any_width(self):
+        """A line may break before the mark, so it would begin a line of its own where a name ends at the edge of its
+        column (#384). The names grow a letter at a time, so that one of them ends there on a phone's screen."""
+        self.name_board(tuple(f"o{n}/" + "a" * n for n in range(8, 40)) + BROKEN + TOO_WIDE)
+        with self.run_chart() as browser:
+            for width in (320, PHONE, 768, DESKTOP):
+                page = self.baseline(browser, width, touch=width < 768)
+                for link in page.locator(".numbers tbody th a").all():
+                    with self.subTest(width=width, name=link.text_content()):
+                        self.assertNotEqual(
+                            link.evaluate_handle(MARKED).evaluate("el => getComputedStyle(el, '::after').content"),
+                            "none",
+                        )
+                        self.assertAlmostEqual(link.evaluate(UNDER), 0, delta=6)
 
     def test_the_links_name_and_text_read_owner_slash_name_as_one_run(self):
         names = BROKEN + TOO_WIDE
@@ -185,6 +208,30 @@ class TheNameCell(TableTest):
                         link = table.get_by_role("rowheader").get_by_role("link", name=name, exact=True)
                         self.assertEqual(link.count(), 1)
                         self.assertEqual(read[name], name)
+
+
+class TheRankCell(TableTest):
+    def test_each_rank_leads_to_its_repositorys_row_on_the_board_day_shown_and_opens_it_past_row_50_too(self):
+        names = tuple(f"owner-{n}/name.{n}" for n in range(1, 61))
+        self.name_board(names)
+        day = read_json(self.board_file())["board_day"]
+        with self.run_chart() as browser:
+            for width in (PHONE, DESKTOP):
+                page = self.baseline(browser, width, touch=width == PHONE)
+                page.set_default_timeout(10_000)
+                ranks = page.locator(".numbers tbody td:first-child a")
+                self.assertEqual(
+                    ranks.evaluate_all("links => links.map(a => [a.textContent, a.getAttribute('href'), a.target])"),
+                    [[f"#{n}", f"{day_address(day)}?open={name}", ""] for n, name in enumerate(names, start=1)],
+                )
+                for name in (names[0], names[-1]):
+                    with self.subTest(width=width, name=name):
+                        back = page.url
+                        ranks.nth(names.index(name)).click()
+                        opened = page.locator("tr", has=page.locator("details[open]"))
+                        opened.wait_for()
+                        self.assertEqual(opened.locator("th a").first.text_content(), name)
+                        page.goto(back)
 
 
 class OnADesktop(TableTest):

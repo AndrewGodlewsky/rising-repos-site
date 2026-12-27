@@ -20,6 +20,10 @@ FILTERED = "/?lang="
 """Where a language on Languages leads, the newest board filtered to it, with the language after it, percent-encoded,
 and, from its leader, the leader's name after that, as `&open=` (#375)."""
 
+OPENED = "/days/2026-11-09/?open="
+"""Where a rank on Baseline leads, the board day it shows with the repository's row opened, with the repository's name
+after it, percent-encoded (#598)."""
+
 AN_ADDRESS = re.compile(r"/\?[A-Za-z0-9%._~/=&-]*")
 """An address of the site's own with a query of nothing but what an address leaves as it is, or a percent-encoded
 character: no quote, angle bracket, space, or '#' of a text can stand in it as written."""
@@ -59,15 +63,15 @@ def exact_text(element: Element) -> str:
 def tree(page: Page) -> list[tuple[str, dict]]:
     """Every element of the page, in order, as its tag and its attributes, but for the values of the attributes that
     carry what an owner wrote: a row's language, in its data-l and in the value of its option in the Language menu
-    (#457), where its name leads on GitHub, and where a language and its leader lead on Languages, which carry the
-    language and the leader's name in their query (#375), and Search's language and licence codes, whose exact
-    values are checked beside their labels (#603)."""
+    (#457), where its name leads on GitHub, where its rank leads on Baseline (#598), and where a language and its
+    leader lead on Languages, which carry the language and the leader's name in their query (#375), and Search's
+    language and licence codes, whose exact values are checked beside their labels (#603)."""
 
     def owners(element: Element, name: str, value: str | None) -> bool:
         if element.tag == "option" and name == "value":
             menu = element.parent.attrs.get("id")
             return menu == "language" or (menu in ("archive-lang", "archive-license") and value == exact_text(element))
-        return name == "data-l" or (name == "href" and value.startswith((GITHUB, FILTERED)))
+        return name == "data-l" or (name == "href" and value.startswith((GITHUB, FILTERED, OPENED)))
 
     return [
         (
@@ -258,11 +262,12 @@ class HostileText(BuildTest):
         no element; as the text of the row's one link, which leads to GitHub and nowhere else, and of the disclosure
         that names the row; as the value of its data-l; and as one language in the filter's list, its option's value
         and its words before its count (#457). On the Baseline
-        page, as the text of its row's link. In the board day's history, as the strings an opened row shows for its
-        language and its licence, which the script writes as text (`TheHistoryFile`). On Languages, as the text of a
-        language's link, which leads to the newest board with the language, and its leader's name, in its query and
-        nowhere else, each character that an address would read as more than a letter percent-encoded (#375).
-        Search holds each language and licence in one option, as its value and as its text (#603)."""
+        page, as the text of its name's link, and in the query of its rank's and nowhere else (#598). In the board
+        day's history, as the strings an opened row shows for its language and its licence, which the script writes as
+        text (`TheHistoryFile`). On Languages, as the text of a language's link, which leads to the newest board with
+        the language, and its leader's name, in its query and nowhere else, each character that an address would read
+        as more than a letter percent-encoded (#375). Search holds each language and licence in one option, as its
+        value and as its text (#603)."""
         day = board_day_page("2026-11-09")
         pages = self.built(list(HOSTILE.values()))
         history = read_json(self.out / day.replace("index.html", "history.json"))
@@ -296,8 +301,11 @@ class HostileText(BuildTest):
         for (tries, text), row in zip(HOSTILE.items(), pages[BASELINE].rows(), strict=True):
             with self.subTest(BASELINE, tries=tries):
                 name = f"{OWNER}/{text}"
-                (link,) = row.all("a")
+                (rank, link) = row.all("a")
                 self.assertEqual((link.attrs["href"], exact_text(link)), (GITHUB + name, name))
+                href = rank.attrs["href"]
+                self.assertTrue(href.startswith(OPENED) and AN_ADDRESS.fullmatch(href, OPENED.index("/?")), href)
+                self.assertEqual(parse_qs(urlsplit(href).query, keep_blank_values=True), {"open": [name]})
         listed = pages[LANGUAGES].one("main").all("table")[0].all("tbody")[0].all("tr")
         self.assertTrue(listed)
         for row in listed:
