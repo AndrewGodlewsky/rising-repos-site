@@ -339,6 +339,18 @@ class TheSearchPagesMenus(BuildTest):
                         self.assertEqual(look["height"], "38px", menu)
                         self.assertEqual(look, board, menu)
 
+    def test_a_menus_edge_fades_under_the_pointer_as_the_search_boxs_beside_it_does(self):
+        page = self.search_page(1440, 900)
+        box = page.evaluate(LOOK_OF, ["#archive-q", ["transitionProperty", "transitionDuration"]])
+        fades = dict(zip(box["transitionProperty"].split(", "), box["transitionDuration"].split(", "), strict=True))
+        self.assertIn("border-color", fades)
+        for menu in ("#archive-lang", "#archive-since"):
+            look = page.evaluate(LOOK_OF, [menu, ["transitionProperty", "transitionDuration"]])
+            menu_fades = dict(
+                zip(look["transitionProperty"].split(", "), look["transitionDuration"].split(", "), strict=True)
+            )
+            self.assertEqual(menu_fades.get("border-color"), fades["border-color"], menu)
+
     def test_on_a_phone_the_two_menus_share_one_row_and_the_search_button_is_full_width_under_them(self):
         for width, height in ((360, 780), (390, 844), (430, 932)):
             with self.subTest(width=width):
@@ -501,6 +513,33 @@ class ASearchWithNoWords(BuildTest):
         page.locator(".search-go").click()
         self.assertSaysToTypeAWord(page, asked=1)
 
+    def test_the_answer_to_a_search_whose_words_were_cleared_before_it_landed_lists_nothing(self):
+        """A search with no words, pressed while the answer to a search with words is still on its way, throws that
+        answer away when it lands, so the page lists nothing and keeps its first status line (#337)."""
+        page = self.open()
+        held = []
+
+        def hold(route):
+            held.append(route)
+
+        page.route("**/api/discover*", hold)
+        page.locator("#archive-q").fill("agent")
+        with page.expect_request("**/api/discover*"):
+            page.locator(".search-go").click()
+        page.wait_for_function(
+            "said => document.getElementById('archive-status')?.textContent === said", arg="Searching the archive…"
+        )
+        self.assertEqual(len(held), 1)
+        page.locator("#archive-q").fill("")
+        page.locator(".search-go").click()
+        # Release the same valid two-page answer as the other tests in this class (#337).
+        with page.expect_event("requestfinished", predicate=lambda request: "/api/discover?" in request.url):
+            held[0].fallback()
+        page.wait_for_timeout(250)
+        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertTrue(page.locator("#archive-pager").is_hidden())
+        self.assertEqual(page.locator("#archive-status").inner_text(), FIRST_STATUS)
+
     def test_the_lede_description_and_first_status_say_words_run_a_search_and_the_menus_narrow_it(self):
         page = self.open()
         self.assertEqual(
@@ -526,8 +565,11 @@ class ASearchWithNoWords(BuildTest):
 NEWEST = "2026-11-09"
 """The example's newest board day, which every result below was last on."""
 
-FOLLOWED = re.compile(rf"/days/{NEWEST}/(\?.*)?$")
-"""The address of the newest board day's own page, with or without a query."""
+EARLIER = "2026-11-08"
+"""The board day before it, which lists the same repositories."""
+
+FOLLOWED = re.compile(rf"/days/({NEWEST}|{EARLIER})/(\?.*)?$")
+"""The address of either board day's own page, with or without a query."""
 
 WHERE_IT_LANDED = """() => {
   const rows = [...document.querySelectorAll("table.chart > tbody > tr")];
@@ -548,12 +590,15 @@ class TheBoardDayLinkOfAResult(BuildTest):
     @classmethod
     def setUpClass(cls):
         """One build, served once and opened in one Chrome by every test (#213). The newest board has 40 rows, so
-        that its 30th is below the first screen of a desktop and of a phone."""
+        that its 30th is below the first screen of a desktop and of a phone. The board before it lists the same 40,
+        the 30th by the name it had then (#599)."""
         shared = cls()
         shared.setUp()
         cls.addClassCleanup(shared.doCleanups)
         cls.rows = typical_rows(40)
         shared.write_board({**read_json(shared.board_file()), "rows": cls.rows})
+        before = [*cls.rows[:29], {**cls.rows[29], "full_name": "before/renamed"}, *cls.rows[30:]]
+        shared.write_board({**read_json(shared.board_file(EARLIER)), "state": "rows", "rows": before})
         shared.build_pages()
         cls.built = shared.out
         cls.site = cls.enterClassContext(served(cls.built))
@@ -582,14 +627,19 @@ class TheBoardDayLinkOfAResult(BuildTest):
         """A repository as the query service answers a search with it, last on the board day `day` at rank 30."""
         return {"repository": name, "language": "Rust", "stars": 1234, "last_board_day": day, "last_rank": 30}
 
-    def follow(self, page) -> dict:
-        """Follow the first result's board-day link, and say where the board day's page landed once it loaded and
-        no row waits for its board day's `history.json`, which a row the address opens is drawn from first, and
-        under `errors` what the board day's script threw. The script's last step on load opens the row the address
-        names, so an error there shows nothing on the page."""
+    def best(self, row: dict, day: str | None = EARLIER) -> dict:
+        """The repository of `row` as the query service answers with it, at its best rank, 7, first on `day`."""
+        found = self.result(row["full_name"])
+        return {**found, "github_id": row["github_id"], "best_rank": 7, "first_best_day": day}
+
+    def follow(self, page, link: str = ".search-seen a") -> dict:
+        """Follow the first result's board-day link, or the one `link` selects, and say where the board day's page
+        landed once it loaded and no row waits for its board day's `history.json`, which a row the address opens is
+        drawn from first, and under `errors` what the board day's script threw. The script's last step on load opens
+        the row the address names, so an error there shows nothing on the page."""
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.locator(".search-seen a").first.click()
+        page.locator(link).first.click()
         page.wait_for_url(FOLLOWED, wait_until="load")
         page.wait_for_function("() => !document.querySelector('td.wy details[aria-busy]')")
         return {**page.evaluate(WHERE_IT_LANDED), "errors": errors}
@@ -627,12 +677,45 @@ class TheBoardDayLinkOfAResult(BuildTest):
         page = self.results(self.result(self.rows[29]["full_name"], day="2026-13-09"))
         self.assertEqual(page.locator(".search-seen").count(), 0)
 
+    def test_a_result_whose_board_day_is_no_day_of_its_month_shows_no_board_day_link(self):
+        for day in ("2026-11-99", "2026-02-30"):
+            with self.subTest(day=day):
+                page = self.results(self.result(self.rows[29]["full_name"], day=day))
+                self.assertEqual(page.locator(".search-seen").count(), 0)
+
     def test_following_a_link_to_a_board_that_does_not_list_the_repository_opens_no_row_and_stays_at_its_top(self):
         landed = self.follow(self.results(self.result("renamed-owner/renamed-repository")))
         self.assertEqual(landed["opened"], [])
         self.assertEqual(landed["shown"], 40)
         self.assertEqual(landed["scrollY"], 0)
         self.assertEqual(landed["errors"], [])
+
+    def test_a_best_rank_links_to_the_first_day_at_it_with_the_repositorys_row_named_by_open(self):
+        page = self.results(self.best(self.rows[4]))
+        link = page.locator(".search-meta strong a")
+        self.assertEqual(link.get_attribute("href"), f"/days/{EARLIER}/?open={self.rows[4]['full_name']}")
+
+    def test_following_the_best_rank_of_a_repository_renamed_since_opens_its_row_under_its_name_then(self):
+        landed = self.follow(self.results(self.best(self.rows[29])), ".search-meta strong a")
+        self.assertEqual(landed["opened"], [29])
+        self.assertTrue(landed["inView"])
+
+    def test_a_result_whose_id_is_no_number_is_listed_with_its_best_rank_linked(self):
+        page = self.results({**self.best(self.rows[4]), "github_id": "constructor"})
+        link = page.locator(".search-meta strong a")
+        self.assertEqual(link.get_attribute("href"), f"/days/{EARLIER}/?open={self.rows[4]['full_name']}")
+
+    def test_a_screen_reader_hears_a_best_rank_with_its_board_day(self):
+        page = self.results(self.best(self.rows[4]))
+        self.assertEqual(page.get_by_role("link", name="#7 on 8 Nov 2026", exact=True).count(), 1)
+
+    def test_a_best_rank_with_no_board_day_to_link_is_plain_text(self):
+        for day in (None, "2026-13-08", "2026-11-99", "2026-11-08/../../search", ["2026-11-08"]):
+            with self.subTest(day=day):
+                rank = self.results(self.best(self.rows[4], day)).locator(".search-meta strong")
+                self.assertEqual(rank.inner_html(), "Best rank #7")
+        never = {**self.best(self.rows[4], None), "best_rank": None}
+        self.assertEqual(self.results(never).locator(".search-meta strong").count(), 0)
 
 
 NAME_MARK = """(name) => {

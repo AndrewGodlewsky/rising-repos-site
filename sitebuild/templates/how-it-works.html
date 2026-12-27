@@ -58,8 +58,8 @@
 <dl class="trace-rows">
 <dt>For its size, a day</dt><dd>1 + 3,680 ÷ 1,000 = 4.68</dd>
 <dt>Usual pace, a day</dt><dd>(30 × 14 + 4.68 × 7) ÷ 21 = 21.56</dd>
-<dt>Score</dt><dd>520 ÷ 2 ÷ 21.56 = 12.06<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
-{% if breakout_band %}<dt>Star band</dt><dd>{{ breakout_band }}<span class="sr">, </span><span class="trace-rule">not held</span></dd>{% endif %}
+<dt>Score</dt><dd><span>520 ÷ 2 ÷ 21.56 = 12.06<span class="trace-comma">, </span></span><span class="trace-rule">3 or more</span></dd>
+{% if breakout_band %}<dt>Star band</dt><dd><span>{{ breakout_band }}<span class="trace-comma">, </span></span><span class="trace-rule">not held</span></dd>{% endif %}
 </dl>
 <p class="verdict"><span class="outcome made">On the board</span> <span>Placed by its pace for size: 260 ÷ 3,680 to the power 0.75 = 0.55.</span></p>
 </div>
@@ -69,7 +69,7 @@
 <dl class="trace-rows">
 <dt>For its size, a day</dt><dd>1 + 51,100 ÷ 1,000 = 52.1</dd>
 <dt>Usual pace, a day</dt><dd>(400 × 14 + 52.1 × 7) ÷ 21 = 284.03</dd>
-<dt>Score</dt><dd>900 ÷ 2 ÷ 284.03 = 1.58<span class="sr">, </span><span class="trace-rule">under 3</span></dd>
+<dt>Score</dt><dd><span>900 ÷ 2 ÷ 284.03 = 1.58<span class="trace-comma">, </span></span><span class="trace-rule">under 3</span></dd>
 </dl>
 <p class="verdict"><span class="outcome">Not rising</span> <span>It gains more stars than almost any repository, but near its usual pace.</span></p>
 </div>
@@ -77,8 +77,8 @@
 <p class="trace-name">One big day</p>
 <p class="trace-sum">1,800 stars. It gained 6 a day for 14 days, then 4 the day before the board day and 596 on it.</p>
 <dl class="trace-rows">
-<dt>New stars</dt><dd>4 + 596 = 600<span class="sr">, </span><span class="trace-rule">needs 20</span></dd>
-<dt>Each step</dt><dd>4 and 596<span class="sr">, </span><span class="trace-rule">4 is under a fifth of 600</span></dd>
+<dt>New stars</dt><dd><span>4 + 596 = 600<span class="trace-comma">, </span></span><span class="trace-rule">needs 20</span></dd>
+<dt>Each step</dt><dd><span>4 and 596<span class="trace-comma">, </span></span><span class="trace-rule">4 is under a fifth of 600</span></dd>
 </dl>
 <p class="verdict"><span class="outcome">Not rising</span> <span>One high day after an ordinary one is not a rise, however high the day.</span></p>
 </div>
@@ -86,9 +86,9 @@
 <p class="trace-name">Just found</p>
 <p class="trace-sum">First counted two days before the board day, at 300 stars. It gained 50, then 70, and 3 forks.</p>
 <dl class="trace-rows">
-<dt>Usual pace, a day</dt><dd>1 + 300 ÷ 1,000 = 1.3<span class="sr">, </span><span class="trace-rule">its size alone</span></dd>
-<dt>Score</dt><dd>120 ÷ 2 ÷ 1.3 = 46.15<span class="sr">, </span><span class="trace-rule">3 or more</span></dd>
-{% if found_band %}<dt>Star band</dt><dd>{{ found_band }}<span class="sr">, </span><span class="trace-rule">not held</span></dd>{% endif %}
+<dt>Usual pace, a day</dt><dd><span>1 + 300 ÷ 1,000 = 1.3<span class="trace-comma">, </span></span><span class="trace-rule">its size alone</span></dd>
+<dt>Score</dt><dd><span>120 ÷ 2 ÷ 1.3 = 46.15<span class="trace-comma">, </span></span><span class="trace-rule">3 or more</span></dd>
+{% if found_band %}<dt>Star band</dt><dd><span>{{ found_band }}<span class="trace-comma">, </span></span><span class="trace-rule">not held</span></dd>{% endif %}
 </dl>
 <p class="verdict"><span class="outcome made">On the board</span> <span>Placed by its pace for size: 60 ÷ 300 to the power 0.75 = 0.83.</span></p>
 </div>
@@ -180,11 +180,10 @@
 <h2 id="left-off">Why is a fast-growing repository not on the board?</h2>
 <p>Because it is growing at about its usual pace, however fast that is, and its score is under 3. Or one day brought nearly all of its gain; or it gained fewer than 20 new stars, or no fork; or it was not counted on enough of its last days; or it has fewer than 200 stars, or is archived, so it is not counted at all; or its star band is held back that day; or it is excluded, as a kind the site never lists, such as adult content, malware, or piracy. Each is a way off the board in the diagram. A large repository climbing fast and steadily, or one too new to be judged, can still be listed beside the board, as the next answer says.</p>
 {# The two sections beside each board (AndrewGodlewsky/RisingRepos#505, #619). Every figure of their rules here is
-   sitebuild/sections.py's, which holds them for this answer and for the sentence under each section's heading on a
-   board's page alike: whoever hears of a change to them changes it there, and redraws this answer where the change
-   is more than a figure. #}
+   sitebuild/sections.py's: whoever hears of a change to them changes it there, and redraws this answer where the
+   change is more than a figure. No board day's page states one, and each links here instead (#626). #}
 <h2 id="beside">What are Climbing steadily and Just launched?</h2>
-<p>Two sections beside a board, of repositories the board does not rank, each for a reason of its own. Neither changes the board: a repository on the board is in neither section, neither has a rank or a score of the board's, and a held star band or an exclusion keeps a repository off them as it keeps one off the board. A board day on which a section has nothing shows none, as every board day before the sections began does.</p>
+<p>Two sections beside a board, of repositories the board does not rank, each for a reason of its own. Neither changes the board: a repository on the board is in neither section, neither has a rank or a score of the board's, and a held star band or an exclusion keeps a repository off them as it keeps one off the board. A board day on which a section has nothing shows none, as every board day before the sections began does. The figures below are the rules in use now, and an earlier board day's sections can have been chosen by others.</p>
 {% set rule = climbing_rule %}
 <p>Climbing steadily lists established repositories that gain many stars day after day, which the board leaves off because they keep to their own usual pace. One is listed when it is at least {{ rule.age_days }} days old and had {{ rule.start_stars|thousands }} stars or more {{ rule.days }} days before the board day; gained at least {{ rule.gained|thousands }} new stars over those {{ rule.days }} days, counted above its highest count of the {{ rule.earlier_days }} days before them, and at least {{ rule.share_percent }}% of the stars it started with; took on each of the {{ rule.days }} days at least {{ rule.step }} of its net gain over them, its stars on the board day less its stars {{ rule.days }} days before; and gained at least {{ rule.forks }} forks. Once listed, it is not listed again for {{ rule.pause }} board days. The section is ordered by pace for size, highest first, as the board is.</p>
 <p>Just launched lists repositories at most {{ launch_rule.hours }} hours old when they were counted that already have {{ launch_rule.stars|thousands }} stars or more and {{ launch_rule.forks }} forks or more. The board needs a repository's counts on three days before it can judge it, so a launch would otherwise wait two days to be seen. Each is listed once, and never once it has been on a board. The section is ordered by stars, most first.</p>

@@ -14,6 +14,7 @@ from sitebuild import LANGUAGES, PAGES
 from sitebuild.agent_register import REGISTER
 
 COUNTERPART = re.compile(r"(agent copy|query service|llms\.txt): (\S.*)|none: (\S.*)")
+OWNER_WRITTEN = ("full_name", "language", "description")
 
 
 def controls(page) -> set[str]:
@@ -64,6 +65,31 @@ class TheRegister(BuildTest):
         self.assertEqual(offered, {"languages-find", "languages-all"})
         self.assertLessEqual(offered, set(REGISTER["filter"]))
 
+    def test_every_section_a_board_shows_beside_it_is_in_the_register_and_the_agent_copy_lists_its_repositories(self):
+        """#621: a section the page shows and the agent copy lacks fails here, whether the register does not name it or
+        names a list the board's JSON does not hold. Each repository is told in the page's order and figures."""
+        board = read_json(self.board_file())
+        for key in ("climbing", "launches"):
+            again = {**board[key][0], "github_id": 990_000_000, "full_name": f"someone/second-{key}", "stars": 1_234}
+            board[key].append(again)
+        self.write_board(board)
+        page = self.build_pages()["index.html"]
+        copy = json.loads((self.out / "latest.json").read_text(encoding="utf-8"))
+        shown = [section for section in page.all("section") if "popover" in section.attrs]
+        self.assertEqual(len(shown), 2)
+        for section in shown:
+            heading = section.all("h2")[0].children[0].strip()
+            with self.subTest(heading):
+                self.assertIn(heading, REGISTER["section"], "not in sitebuild/agent_register.py, for a visiting agent")
+                listed = copy.get(REGISTER["section"][heading].removeprefix("agent copy: "), [])
+                items = section.all("li")
+                self.assertEqual([item["full_name"] for item in listed], [item.all("a")[0].text() for item in items])
+                for item, said in zip(items, listed, strict=True):
+                    (figures,) = [p.text() for p in item.all("p") if "fig" in p.classes()]
+                    told = [value for name, value in said.items() if name not in OWNER_WRITTEN]
+                    for figure, value in zip(figures.split(" · "), told, strict=True):
+                        self.assertTrue(figure.startswith(value + " "), f"{value!r} is not {figure!r}")
+
     def test_each_agent_copy_field_the_register_names_is_in_the_agent_copy(self):
         self.build_pages()
         copy = json.loads((self.out / "latest.json").read_text(encoding="utf-8"))
@@ -79,6 +105,8 @@ class TheRegister(BuildTest):
             for name, counterpart in entries.items():
                 found = COUNTERPART.fullmatch(counterpart)
                 if found and found.group(1):
+                    if kind == "section":
+                        continue  # A list of the copy and not a field of its rows, which the test above holds.
                     with self.subTest(f"{kind} {name}"):
                         for named in found.group(2).split(", "):
                             self.assertIn(named, known[found.group(1)], counterpart)
@@ -92,7 +120,7 @@ class TheRegister(BuildTest):
         )
 
     def test_every_register_entry_names_a_counterpart_or_a_reason(self):
-        self.assertEqual(list(REGISTER), ["column", "filter", "page"])
+        self.assertEqual(list(REGISTER), ["column", "filter", "section", "page"])
         for kind, entries in REGISTER.items():
             for name, counterpart in entries.items():
                 with self.subTest(f"{kind} {name}"):

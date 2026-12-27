@@ -2,7 +2,11 @@
 [hidden] { display: none !important; }
 {# What needs the page's script, shown only where the script has marked the root element, in the head. #}
 :root:not([data-js]) .js-only { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 16px); }
+{# The scrollbar is there from the first frame. A board is drawn while it arrives, and is too short to scroll until
+   its first rows are in: a scrollbar that came only then took 15 px and moved the whole page 7.5 px to the left
+   (#581). Where a scrollbar lies over the page, as on a phone, this takes no room. `scrollbar-gutter` would keep the
+   room as well, but also in a browser that hides its scrollbars, as the tests' does. #}
+html { overflow-y: scroll; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 16px); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.6 var(--sans); }
 p, h1, h2, h3, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }

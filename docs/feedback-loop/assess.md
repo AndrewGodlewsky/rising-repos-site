@@ -142,14 +142,15 @@ names, and read round the lines a search finds, not whole files.
    An issue that carries the `needs-owner` label holds an earlier run's
    question, and the owner's answer, when there is one, is among its
    comments. With no answer yet, the verdict is `ask the owner` again, with
-   the same question: the loop posts nothing new while the label is on.
-   An answer of the owner's decides the question. A line of it that begins
-   `Allowed:` and names paths, with commas between them, opens those paths
-   to this issue's fix, so `needs_owner` is false for them and the issue
-   may be fixed. It never opens a path the loop never changes, which the
-   last sentences of step 4 name. An answer that says no makes the verdict
-   `close: not worth it`, or `defer` for an issue no run has deferred yet,
-   and the reason cites the answer.
+   the same question: the loop posts nothing new while the label is on and a
+   question of its own is there. An answer of the owner's decides the
+   question. A line of it that begins `Allowed:` and names paths, with
+   commas between them, opens those paths to this issue's fix, so
+   `needs_owner` is false for them and the issue may be fixed. It never
+   opens a path the loop never changes, which the last sentences of step 4
+   name. An answer that says no makes the verdict `close: not worth it`, or
+   `defer` for an issue no run has deferred yet, and the reason cites the
+   answer.
 
    Weigh, and say how you weighed: no grade decides alone. A fault of high
    `value` that recurs is worth a fix of high `effort`. A fault of low

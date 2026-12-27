@@ -19,6 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+COMMAND_FAILED = 5
+"""What `sitework` exits with when a git, gh, or Orca command it needed failed. It is no command's own result: gh
+exits 2 for a command that was cancelled and 4 for one that needs a login, where `loop land` means by 2 a merge whose
+follow failed, and `loop start` by 4 a run at work (#476)."""
+
+
 class Failed(Exception):
     """A command exited with something other than 0. Its message is the command and what it printed, and `code` is
     what it exited with."""

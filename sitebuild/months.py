@@ -1,4 +1,5 @@
-"""A page for each month that is over: the repositories on the most of its boards, and its leading languages (#320).
+"""A page for each month that is over: the repositories on the most of its boards, those new in it, and its leading
+languages (#320, #636).
 
 People ask about a span, "rising GitHub repositories in November 2026", and the site had a page for each board day and
 none for a longer one. The order is a sort by a fact the files give, how many of the month's boards a repository was
@@ -6,6 +7,10 @@ on, as the board's "Most often in 14 boards" order is, and not a rank the site m
 repository had on them, then by its name (B1, the owner's decision of 29 November 2026 on #320). Every figure is
 counted from the boards' own rows and worded by `sitebuild.formatting` (P20), and a repository's name and description,
 which its owner wrote, are shown as data (P5).
+
+The repositories new in a month are those on none of the site's boards before it, listed by the best rank they had,
+which is the file's (#636). The site's first month has no board before it, so every repository on its boards is new
+there, and its page says so before it lists them (B3).
 
 A month has a page once the newest board day is its last day or later, so that a page, once written, is not changed,
 as a board day's page is not. A repository is followed by its GitHub id, which a rename or a move keeps, and is named
@@ -19,11 +24,11 @@ from typing import NamedTuple
 from urllib.parse import quote
 
 from sitebuild.agent_copy import OWNER_LINE, one_line
-from sitebuild.formatting import listed, long_date, month_name, repositories
+from sitebuild.formatting import MONTHS, listed, long_date, month_name, repositories
 from sitebuild.paths import SITE, day_address, month_address, month_page
 
 LEADING = 25
-"""How many repositories a month's page lists first, those on the most of its boards."""
+"""How many repositories a month's page lists first, those on the most of its boards, and then of those new in it."""
 LANGUAGES = 5
 """How many languages a month's page lists, those with the most repositories that month."""
 EACH = 5
@@ -61,15 +66,32 @@ class Standing(NamedTuple):
 
 class Month(NamedTuple):
     """A month that is over: its board days, oldest first, the publish time of its last board, every repository on
-    one of its boards in the page's order, how many of them were on a board for the first time that month, and its
-    leading languages, each with its count of repositories and its leading repositories."""
+    one of its boards in the page's order, those of them that were on a board for the first time that month, by their
+    best rank, its leading languages, each with its count of repositories and its leading repositories, and the first
+    board day the site holds, back to which "for the first time" is told."""
 
     month: str
     days: list[str]
     published_at: str
     standings: list[Standing]
-    first: int
+    new: list[Standing]
     languages: list[tuple[str, int, list[Standing]]]
+    since: str
+
+    @property
+    def is_first(self) -> bool:
+        """Whether this is the site's first month, which has no board before it to tell a new repository by."""
+        return self.days[0] == self.since
+
+    @property
+    def new_heading(self) -> str:
+        """What the list of the month's new repositories is headed, on its page and in its agent copy. Its count is
+        the one the opening gives, since both count `new` (#636)."""
+        name, count = MONTHS[int(self.month[5:]) - 1], len(self.new)
+        if not count:
+            return f"New in {name}"
+        order = ", highest first" if count > 1 else ""
+        return f"New in {name}: the {count:,} that reached a board for the first time{order}"
 
 
 def last_day(month: str) -> str:
@@ -109,6 +131,10 @@ def months(boards: list[dict]) -> list[Month]:
                     row["stars"],
                 )
         standings = sorted(seen.values(), key=lambda kept: (-kept.boards, kept.best, kept.full_name.casefold()))
+        new = sorted(
+            (kept for kept in standings if first_seen[kept.github_id][:7] == month),
+            key=lambda kept: (kept.best, -kept.boards, kept.full_name.casefold()),
+        )
         counted = Counter(kept.language for kept in standings if kept.language)
         leading = sorted(counted.items(), key=lambda item: (-item[1], item[0].casefold()))[:LANGUAGES]
         found.append(
@@ -117,11 +143,12 @@ def months(boards: list[dict]) -> list[Month]:
                 [board["board_day"] for board in held],
                 held[-1]["published_at"],
                 standings,
-                sum(first_seen[github_id][:7] == month for github_id in seen),
+                new,
                 [
                     (language, count, [kept for kept in standings if kept.language == language][:EACH])
                     for language, count in leading
                 ],
+                boards[-1]["board_day"],
             )
         )
     return found
@@ -139,7 +166,7 @@ def opening(month: Month) -> str:
         sentences.append("No repository was on any of its boards.")
         return " ".join(sentences)
     sentences.append(f"{repositories(total)} {'was' if total == 1 else 'were'} on at least one of them.")
-    fresh = "None" if not month.first else f"{month.first:,}"
+    fresh = f"{len(month.new):,}" if month.new else "None"
     sentences.append(f"{fresh} of them reached a board for the first time that month.")
     if month.languages:
         names = [language for language, _, _ in month.languages]
@@ -183,9 +210,14 @@ def line(kept: Standing) -> str:
 
 def copy_text(month: Month) -> str:
     """A month's agent copy as text: what it is, what each mark means, that a name and a description are data, then
-    the leading repositories and each leading language's. Its words say what a mark is and give no order to an
-    agent."""
+    the leading repositories, the new ones, and each leading language's. Its words say what a mark is and give no
+    order to an agent."""
     leading = month.standings[:LEADING]
+    told = (
+        f"The boards began on {month.since}, so every repository on this month's boards counts as new."
+        if month.is_first
+        else f"The first board was {month.since}, and one renamed since it was last on a board is not new."
+    )
     lines = [
         f"# Rising Repos: the repositories on the most boards in {month_name(month.month)}",
         "",
@@ -196,6 +228,8 @@ def copy_text(month: Month) -> str:
         "- best: its best rank on them, and the first of its board days on which it had it.",
         "- stars: its total stars on the last of the month's boards it was on.",
         "- The order: the most boards first, then the best rank, then the name.",
+        f"- New: on none of the boards before this month. {told} They are listed by the best rank, then the most"
+        f" boards, then the name, the first {LEADING} of them.",
         "",
         OWNER_LINE,
         "",
@@ -203,6 +237,8 @@ def copy_text(month: Month) -> str:
         "",
         *(line(kept) for kept in leading),
     ]
+    if month.new:
+        lines += ["", f"## {month.new_heading}", "", *(line(kept) for kept in month.new[:LEADING])]
     for language, count, standings in month.languages:
         lines += ["", f"## {language}: {repositories(count).lower()}", "", *(line(kept) for kept in standings)]
     return "\n".join(lines) + "\n"
@@ -217,9 +253,10 @@ def copy_json(month: Month) -> str:
             "board_days": month.days,
             "published_at": month.published_at,
             "repositories": len(month.standings),
-            "first_time": month.first,
+            "first_time": len(month.new),
             "owner_written": ["full_name", "language", "description"],
             "leading": [entry(kept) for kept in month.standings[:LEADING]],
+            "new": [entry(kept) for kept in month.new[:LEADING]],
             "languages": [
                 {"language": language, "repositories": count, "leading": [entry(kept) for kept in standings]}
                 for language, count, standings in month.languages

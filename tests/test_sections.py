@@ -4,11 +4,14 @@ A board day's file lists them beside its rows, as repositories the board does no
 The example's board day of 2026-11-09 lists one item in each, and that of 2026-11-08 none.
 """
 
+import shutil
 import unittest
+from dataclasses import replace
+from unittest import mock
 
 from helpers import BuildTest, read_json
 
-from sitebuild import board_day_page
+from sitebuild import board_day_page, sections
 from sitebuild.formatting import hours_old
 
 
@@ -122,6 +125,28 @@ class TheSections(BuildTest):
         self.assertFalse([element for element in empty.all() if "beside" in element.classes()])
         self.assertFalse([button for button in empty.all("button") if "popovertarget" in button.attrs])
         self.assertNotIn("Just launched", empty.body_text())
+
+    def test_a_board_day_says_the_same_of_its_sections_after_a_rule_that_chose_them_changes(self):
+        """#626: every deploy writes every board day's page again, so a page that worded today's rules would state a
+        figure its repositories were not chosen by once a rule changed."""
+        page = board_day_page("2026-11-09")
+        before = self.sections(self.build_pages()[page])
+        shutil.rmtree(self.out)
+        climbing = replace(sections.CLIMBING, start_stars=20_000, days=3, gained=5_000, forks=40)
+        launched = replace(sections.LAUNCHED, hours=72, stars=900, forks=25)
+        with mock.patch.multiple(sections, CLIMBING=climbing, LAUNCHED=launched):
+            after = self.sections(self.build_pages()[page])
+        self.assertEqual(len(before), 2)
+        self.assertEqual(after, before)
+
+    def test_the_reason_a_section_gives_on_a_board_day_states_no_figure(self):
+        """#626: the reasons are fixed when sitebuild/sections.py is read, so a figure written into one there, by hand
+        or from the rules, is not one the test above can change."""
+        shown = self.sections(self.build_pages()[board_day_page("2026-11-09")])
+        self.assertEqual(len(shown), 2)
+        for heading, section in shown.items():
+            with self.subTest(heading):
+                self.assertNotRegex(section["why"], r"\d")
 
 
 class TheHoursOld(unittest.TestCase):
