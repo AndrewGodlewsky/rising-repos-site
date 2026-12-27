@@ -882,46 +882,6 @@
       ]
     },
     {
-      "github_id": 322213362,
-      "board_day": "2026-07-30",
-      "headline": "Web panel tool for covert device location webcam access",
-      "what_it_is": "Storm-Breaker is a web panel tool that collects information from a visitor's device after they open a shared link. It is designed to obtain device information without permission and to access location, webcam, and microphone on smartphones. It runs as a local web service or on a personal host and requires PHP, Python 3, Git, and Ngrok. The README lists Linux, macOS, and Android through Termux as tested platforms.",
-      "how": "It runs a local web panel and listener that you share through a tunnel or your own host and domain. Templates present a page to the visitor, and interaction with that page sends device information, location, and media access results back to the panel. Logs from those sessions can be viewed and downloaded from the panel.",
-      "groups": [
-        "pentesting/phishing-tools"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T00:25:53Z",
-      "readme_language": "English",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "linux",
-        "macos",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "obtain device information without permission",
-        "access smartphone location remotely",
-        "access webcam and microphone remotely",
-        "share localhost web panel link"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Ngrok"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "researchers"
-      ]
-    },
-    {
       "github_id": 332952543,
       "board_day": "2026-07-29",
       "headline": "Fast Python serialization and validation library for JSON MessagePack",
@@ -1091,41 +1051,6 @@
       "audience": [
         "developers",
         "administrators"
-      ]
-    },
-    {
-      "github_id": 370004230,
-      "board_day": "2026-07-30",
-      "headline": "Curated wiki index of free media and software sites",
-      "what_it_is": "This repository is a curated wiki index that links to external sites and resources. It organises links by topic such as movies, music, books, games, downloading and torrenting. It helps users find third-party sites for streaming, downloading and reading media. It also includes sections on adblocking, privacy, tools and educational material.",
-      "how": "The README organises the collection into separate wiki sections, each covering one category of sites or tools. Each section links out to external indexes and site lists rather than hosting the media itself. Users browse by category or use the linked search to find a specific type of resource.",
-      "groups": [
-        "curated-lists/media-resources"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T21:42:38Z",
-      "readme_language": "English",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "free movies tv streaming sites",
-        "torrent sites and trackers index",
-        "free books comics manga sites",
-        "download games and roms sites",
-        "free music streaming download sites"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -4202,62 +4127,6 @@
       ]
     },
     {
-      "github_id": 1032382011,
-      "board_day": "2026-07-29",
-      "headline": "Local-first invisible AI desktop copilot for interviews and coding",
-      "what_it_is": "OpenCluely V2 is a free open-source AI desktop copilot for coding interviews, live debugging, meetings, and everyday development work. It floats over other apps while staying hidden during screen sharing. It captures screen and audio, sends them to a chosen AI provider or processes them locally, and returns explanations and code. It runs on Windows 10/11 and macOS 13 or later and needs an AI provider key unless you use local Ollama.",
-      "how": "It uses Tauri and Rust for a small native overlay that captures the cursor monitor or a selected region and records microphone and speaker audio. Native OCR and local Whisper transcription extract text and speech, then the app sends the result to the selected provider with automatic failover. Answers appear in a chat and code sidebar, with options to type code into editors or save sessions locally.",
-      "groups": [
-        "ai-assistants/desktop-copilots",
-        "ai-assistants/interview-assistants"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T00:23:40Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows",
-        "macos"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "invisible AI copilot for coding interviews",
-        "capture screen and audio for AI answers",
-        "local Whisper transcription desktop assistant",
-        "auto type code solutions into editor"
-      ],
-      "ai_addon": "assistant",
-      "ai_clients": [],
-      "llm_providers": [
-        "google",
-        "groq",
-        "openrouter",
-        "openai",
-        "anthropic"
-      ],
-      "integrates_with": [],
-      "built_on": [
-        "whisper.cpp"
-      ],
-      "requirements": [],
-      "data_locality": "local-optional",
-      "modalities": {
-        "inputs": [
-          "text",
-          "code",
-          "image",
-          "audio"
-        ],
-        "outputs": [
-          "text",
-          "code"
-        ]
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 1033077293,
       "board_day": "2026-07-30",
       "headline": "Curated list of libraries and frameworks for LLM engineering",
@@ -6839,53 +6708,6 @@
       "audience": [
         "end-users",
         "administrators"
-      ]
-    },
-    {
-      "github_id": 1187853227,
-      "board_day": "2026-07-30",
-      "headline": "Bilibili live stream drop farming automation with GUI CLI WebUI",
-      "what_it_is": "This is a desktop and command-line tool for automating Bilibili live stream watch time tasks. It helps users earn live drops by keeping multiple rooms and sessions running in parallel. It also tracks task progress and sends completion notifications. It requires a Bilibili login cookie and room numbers to run.",
-      "how": "It connects to selected live rooms using your Bilibili cookie and keeps multiple sessions open per room. It periodically queries the task interface to update progress and estimate watch time. It can obtain cookies, room numbers and task IDs automatically through QR login, page parsing or a Chrome or Edge browser. It sends progress and completion alerts through configured notification services.",
-      "groups": [
-        "automation/live-stream-automation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-24T20:20:56Z",
-      "readme_language": "Chinese",
-      "kind": "desktop-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "farm bilibili live drops automatically",
-        "automate bilibili live watch time",
-        "run multiple bilibili live rooms in parallel",
-        "track bilibili live task progress"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Bilibili",
-        "Gotify",
-        "Server酱",
-        "WeCom"
-      ],
-      "built_on": [],
-      "requirements": [
-        "account"
-      ],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
       ]
     },
     {
@@ -9601,47 +9423,6 @@
       },
       "audience": [
         "researchers",
-        "developers"
-      ]
-    },
-    {
-      "github_id": 1296302822,
-      "board_day": "2026-07-29",
-      "headline": "Automated ChatGPT account registration and Codex OAuth tool",
-      "what_it_is": "This repository is a Python tool for automatically registering ChatGPT accounts in bulk. It handles email verification, profile creation, and optional Codex OAuth authorization. It provides a command-line interface and a local WebUI for managing tasks, accounts, and email pools. It supports several registration drivers including protocol, RoxyBrowser, CloakBrowser, Browser Use, and Skyvern. It requires Python 3.10 or later and configuration for email sources, proxies, and optional SMS services.",
-      "how": "It automates the sign-up flow by selecting a registration driver and completing the email, password, verification code, and profile steps in sequence. Browser drivers use fingerprint browsers and proxies to isolate each account and match regional settings. After registration it can complete phone verification and Codex authorization, then store accounts and credentials in a local SQLite database for management through the WebUI.",
-      "groups": [
-        "automation/account-registration"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-23T23:13:31Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "automate ChatGPT account registration",
-        "bulk create OpenAI accounts automatically",
-        "automate Codex OAuth authorization",
-        "manage temporary email verification codes"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "RoxyBrowser",
-        "CloakBrowser",
-        "Browser Use",
-        "Skyvern",
-        "Cloudflare"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
         "developers"
       ]
     },
