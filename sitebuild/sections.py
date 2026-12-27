@@ -1,11 +1,14 @@
-"""The rules by which RisingRepos lists a repository in the two sections beside a board, Climbing steadily and Just
-launched (AndrewGodlewsky/RisingRepos#505, #619).
+"""The two sections beside a board, Climbing steadily and Just launched, and the rules by which RisingRepos lists a
+repository in each (AndrewGodlewsky/RisingRepos#505, #619).
+
+`BESIDE` names the sections and says why each lists what it does, for a board's page and its agent copy alike (#621).
 
 A board day's file brings each section's items and none of these rules, so they are written here by hand from
 RisingRepos's src/risingrepos/scoring.py and src/risingrepos/boards.py, as How it works' checks are. They are not the
 formula's, so RisingRepos can change them with no new formula version, and no notice shows. This is the one place that
-holds them: the sentence on why under each section's heading on a board's page, and How it works' answer on the two
-sections, are both written from it (STANDARDS.md C17). Whoever hears of a change to them changes it here.
+holds them, and How it works' answer on the two sections is written from it (STANDARDS.md C17). A board day's page
+states none of them, since every deploy writes every board day's page again and these are only today's (#626). Whoever
+hears of a change to them changes it here.
 """
 
 from dataclasses import dataclass
@@ -60,3 +63,36 @@ CLIMBING = ClimbingSteadily(
     pause=7,
 )
 LAUNCHED = JustLaunched(hours=48, stars=500, forks=10)
+
+
+@dataclass(frozen=True)
+class Section:
+    """One section as a board day's page and its agent copy both give it (#621)."""
+
+    key: str
+    """Its field in a board day's file, which is its `id` on the page and its key in `board.json`."""
+    title: str
+    why: str
+    """Why a repository is in it, in one sentence with no figure of its rule (#626)."""
+
+
+BESIDE = (
+    Section(
+        "climbing",
+        "Climbing steadily",
+        "Established repositories gaining many stars day after day, which the board leaves off because it measures each"
+        " one against its own usual pace.",
+    ),
+    Section(
+        "launches",
+        "Just launched",
+        "Repositories newly created that already have many stars, too new for the board to judge.",
+    ),
+)
+"""The sections beside a board, in the order they are shown."""
+
+
+def beside(board: dict) -> list[tuple[Section, list[dict]]]:
+    """Each section `board`'s file lists a repository in, with its items in the file's order. A file from before the
+    sections lists nothing beside its rows (P18)."""
+    return [(section, board[section.key]) for section in BESIDE if board.get(section.key)]
