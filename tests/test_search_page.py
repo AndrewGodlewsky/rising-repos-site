@@ -513,6 +513,33 @@ class ASearchWithNoWords(BuildTest):
         page.locator(".search-go").click()
         self.assertSaysToTypeAWord(page, asked=1)
 
+    def test_the_answer_to_a_search_whose_words_were_cleared_before_it_landed_lists_nothing(self):
+        """A search with no words, pressed while the answer to a search with words is still on its way, throws that
+        answer away when it lands, so the page lists nothing and keeps its first status line (#337)."""
+        page = self.open()
+        held = []
+
+        def hold(route):
+            held.append(route)
+
+        page.route("**/api/discover*", hold)
+        page.locator("#archive-q").fill("agent")
+        with page.expect_request("**/api/discover*"):
+            page.locator(".search-go").click()
+        page.wait_for_function(
+            "said => document.getElementById('archive-status')?.textContent === said", arg="Searching the archive…"
+        )
+        self.assertEqual(len(held), 1)
+        page.locator("#archive-q").fill("")
+        page.locator(".search-go").click()
+        # Release the same valid two-page answer as the other tests in this class (#337).
+        with page.expect_event("requestfinished", predicate=lambda request: "/api/discover?" in request.url):
+            held[0].fallback()
+        page.wait_for_timeout(250)
+        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertTrue(page.locator("#archive-pager").is_hidden())
+        self.assertEqual(page.locator("#archive-status").inner_text(), FIRST_STATUS)
+
     def test_the_lede_description_and_first_status_say_words_run_a_search_and_the_menus_narrow_it(self):
         page = self.open()
         self.assertEqual(

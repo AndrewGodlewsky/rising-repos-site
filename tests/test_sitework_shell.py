@@ -99,9 +99,21 @@ class ASpentRateLimit(unittest.TestCase):
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
             code = entry.main(["sitework", "check", "--issue", "266"])
         lines = printed.getvalue().strip().splitlines()
-        self.assertEqual(code, 1)
+        self.assertEqual(code, shell.COMMAND_FAILED)
         self.assertEqual(len(lines), 1)
         self.assertIn("rate limit is spent", lines[0])
+
+    def test_a_command_that_git_or_gh_failed_never_exits_with_the_code_git_or_gh_gave(self):
+        # gh exits 4 when it needs a login, which `loop start` uses for a run at work and `pickup` for a site that is
+        # not healthy, and 2 when it was cancelled, which `loop land` uses for a merge (#476).
+        for code in (2, 4):
+            failing = mock.Mock(main=mock.Mock(side_effect=shell.Failed("gh pr view: refused", code)))
+            with (
+                self.subTest(code=code),
+                mock.patch.object(entry.importlib, "import_module", return_value=failing),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                self.assertEqual(entry.main(["sitework", "loop", "land", "270"]), 5)
 
 
 class ATemporaryWorktree(unittest.TestCase):
