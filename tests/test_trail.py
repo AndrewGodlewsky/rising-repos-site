@@ -305,6 +305,22 @@ class TrailPage(BuildTest):
 
 
 class SearchSuggestions(TrailPage):
+    # Three topics are all the menu offers, and these three hold "table" inside a word (#726).
+    PRINTABLE = ["3D Printing > Printable Furniture", "3D Printing > Printable Keys", "3D Printing > Printable Toys"]
+
+    @classmethod
+    def prepare(cls, summaries):
+        path = summaries / "taxonomy.json"
+        taxonomy = read_json(path)
+        printed = [group for group in taxonomy["groups"] if group["domain"] == "3d-printing"][:3]
+        for group, named in zip(printed, cls.PRINTABLE, strict=True):
+            group.update(path=named, name=named.partition(" > ")[2])
+        write_json(path, taxonomy)
+        path = summaries / "months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][1]["groups"] = [group["id"] for group in printed]
+        write_json(path, shard)
+
     def open(self, width=1440, query=""):
         page = self.browser.new_page(viewport={"width": width, "height": 820})
         self.addCleanup(page.close)
@@ -443,6 +459,14 @@ class SearchSuggestions(TrailPage):
             expect(self.box).to_have_value("tools")
         self.box.fill("spoon")
         expect(self.menu.get_by_role("option", name="Repository octocat/Spoon-Knife")).to_be_visible()
+
+    def test_a_topic_with_a_word_that_begins_with_what_is_typed_comes_before_those_that_hold_it_inside_a_word(self):
+        self.open()
+        topics = self.menu.get_by_role("option", name="Topic ").locator("span")
+        self.box.fill("Table")
+        expect(topics).to_have_text([TABLE, *self.PRINTABLE[:2]])
+        self.box.fill("rintable")
+        expect(topics).to_have_text(self.PRINTABLE)
 
     def test_typing_hover_arrows_and_escape_keep_the_draft_local_and_enter_can_still_submit_it(self):
         page = self.open()

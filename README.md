@@ -1639,11 +1639,13 @@ scripts off, or in a new tab, a link opens the query service's own plain
 page, where following a result opens its profile. Both agent guides take
 the same searches from `agent_copy.TASK_SEARCHES`.
 
-Clicking the empty box or pressing Down in it offers those three tasks
-by name (#604). Typing adds a text search and looks for the words in
-the tasks, subjects, topics and repository names. The list offers up
-to two subjects, three topics and three repositories. A topic gives
-its full path. The repository names come from the results at hand and
+Clicking the empty box or pressing Down in it offers those three tasks by name
+(#604). Typing adds a text search and looks for the words in the tasks,
+subjects, topics and repository names. The list offers up to two subjects,
+three topics and three repositories. A subject or topic with a word that
+begins with what was typed comes before one that only holds it inside a word,
+so "table" gives Table Extraction before Printable Furniture (#726). A topic
+gives its full path. The repository names come from the results at hand and
 the newest board's first 50 rows. Suggestions need no request.
 
 The menu opens under the box, with each kind of choice in the second

@@ -953,6 +953,15 @@ document.addEventListener("DOMContentLoaded", function () {
     run(1, true, undefined, []);
   }
 
+  {# "Table" begins a word of Table Extraction, and lies inside one of Printable Furniture. The menu has few places,
+     so the first kind takes them before the second. The second is still offered, as "base" is to find Databases (#726). #}
+  function startsAWord(path, words) {
+    for (var at = path.indexOf(words); at >= 0; at = path.indexOf(words, at + 1)) {
+      if (!at || !/[\p{L}\p{N}]/u.test(path[at - 1])) return true;
+    }
+    return false;
+  }
+
   function suggest() {
     dismiss();
     var words = q.value.trim();
@@ -965,8 +974,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (words) {
       indexTopics();
       var subjects = 0, groups = 0;
-      for (let [id, path] of paths) {
-        if (!path.toLowerCase().includes(match)) continue;
+      var first = [], inside = [];
+      for (var entry of paths) {
+        var text = entry[1].toLowerCase();
+        if (text.includes(match)) (startsAWord(text, match) ? first : inside).push(entry);
+      }
+      for (let [id, path] of first.concat(inside)) {
         var group = id.includes("/");
         if (group ? groups++ >= 3 : subjects++ >= 2) continue;
         offer(group ? "Topic" : "Subject", path, function () {
