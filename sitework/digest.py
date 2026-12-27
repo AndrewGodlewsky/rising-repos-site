@@ -7,7 +7,8 @@ used most, how long the whole suite took, which checks failed, and where the run
 page, and opens a record itself only where the page points at waste (docs/workflow-plan.md, section 18).
 
 A run finds its own records with `--this-run`, so that no agent has to know where they are kept: the session's
-record, and beside it the record of each fresh agent the session started.
+record, and beside it the record of each fresh agent the session started. A session can hold several runs, one after
+another, so with an issue the digest counts that issue's run alone, and says from where to where (#334).
 
 The digest goes into the issue that `sitework feedback` files for the run, which is public. So it names a file by
 its path in the repository, counts a file outside it without naming it, and takes nothing else from a record but
@@ -26,6 +27,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import NamedTuple
 
 from sitework import rules, shell
 from sitework.issue import REPOSITORY
@@ -74,6 +76,11 @@ SITEWORK_CHECK = re.compile(
 )
 """A call of one of the workflow's checks. One that only asks for its help checks nothing, and was listed as a run of
 the whole suite that passed in a second (#413)."""
+CLAIM = re.compile(SITEWORK + r"pickup\b(?=[^&|;\n]*\s--claim\b)(?![^&|;\n]*\s(?:--help|-h)\b)")
+BRANCH = re.compile(SITEWORK + r"branch\s+(\d+)\b")
+"""The two calls that say which issue a run is on: the claim, by what it printed, and the branch made after it."""
+TOOK = re.compile(r'"issue":\s*(\d+)')
+"""How a claim's answer names the issue it took. One that took none gives only its `why`."""
 STOP = re.compile(SITEWORK + r"stop\b([^&|;\n]*)")
 STEP = re.compile(r"^([A-Za-z' ]+): failed after [\d.]+ s\s*$", re.MULTILINE)
 """The line `sitework check` prints for the step it stopped at. A step's name is plain words, so a line that
@@ -206,10 +213,20 @@ class Run:
     """Each pair of a model and an effort that a record's messages ran at: what the digest calls the record, the
     model, the effort, and how many messages. A record that changed either part way has a pair for each, in the
     order it met them."""
+    span: str = ""
+    """What part of the records was counted, as a sentence of the digest."""
+    told: bool = True
+    """Whether the records show where the issue's run begins and ends. When they do not, everything is counted, and
+    the digest gives no figure as the run's own."""
     minutes: dict[str, list[float]] = field(default_factory=dict)
     """Each stage's clock time in the run's own record, from its mark to the next, and the part of it spent in
     calls of the run's own that took longer than `WAITED`, in minutes (#294)."""
 
+
+NOT_TOLD = (
+    "**Where the run on #{issue} begins and ends could not be told from the record.** This counts all the session did, "
+    "which can hold other runs, so the figures at the end give no tokens and no stop."
+)
 
 WAITED = 60
 """The seconds a call of the run's own takes before its time is counted as a wait: a pull request's job, a check
@@ -293,13 +310,23 @@ def this_run() -> list[Path]:
     return [session[0], *sorted(agents, key=lambda record: (started(record), record.name))]
 
 
-def stage_of_start(record: Path, calls: dict[str, Call]) -> str | None:
-    """The stage a fresh agent was started in: the stage of the call that started it. Claude Code keeps a file
-    beside an agent's record that names that call. Nothing else is read from the file, since what it says of the
-    agent's task is the words of the agent that started it, and the digest is public. None for a record with no
-    such file, or one started by a call that no record read so far holds."""
+def started_by(record: Path) -> str | None:
+    """The call that started a fresh agent. Claude Code keeps a file beside an agent's record that names that call.
+    Nothing else is read from the file, since what it says of the agent's task is the words of the agent that started
+    it, and the digest is public. None for a record with no such file."""
     beside = record.with_suffix(".meta.json")
-    start = calls.get(json.loads(beside.read_text(encoding="utf-8")).get("toolUseId")) if beside.is_file() else None
+    return json.loads(beside.read_text(encoding="utf-8")).get("toolUseId") if beside.is_file() else None
+
+
+def calls_in(lines: list[dict]) -> set[str]:
+    """The name of each tool call these lines of a record make."""
+    return {block["id"] for line in lines if line.get("type") == "assistant" for block in tool_calls(line)}
+
+
+def stage_of_start(record: Path, calls: dict[str, Call]) -> str | None:
+    """The stage a fresh agent was started in: the stage of the call that started it. None for one started by a call
+    that no record read so far holds."""
+    start = calls.get(started_by(record))
     return start.stage if start else None
 
 
@@ -317,11 +344,93 @@ def ended_notice(line: dict) -> str:
     return notice if isinstance(notice, str) else ""
 
 
-def read_run(records: list[Path]) -> Run:
+class Part(NamedTuple):
+    """The part of the session's record that one issue's run took."""
+
+    first: int
+    last: int
+    """The run's first line, and the line after its last."""
+    words: str
+    """From where to where it is, as the digest says it."""
+    alone: bool
+    """Whether the record holds the run of no other issue."""
+
+
+def points(lines: list[dict]) -> list[tuple[int, int | None, bool]]:
+    """Each place in a session's record where one run ends or another begins: the line, the issue taken up there, and
+    whether the record says which. A run claims once, so whatever a claim answered, the run before it is over: on 18
+    December 2026 a session claimed again only after hours of mending the site. A claim whose answer went to a file is
+    told by the branch that is made next, and one that was refused took nothing."""
+    answers = {
+        block.get("tool_use_id"): printed(block)
+        for line in lines
+        if line.get("type") == "user" and isinstance(line["message"].get("content"), list)
+        for block in line["message"]["content"]
+        if isinstance(block, dict) and block.get("type") == "tool_result"
+    }
+    found: list[tuple[int, int | None, bool]] = []
+    for at, line in enumerate(lines):
+        for block in tool_calls(line) if line.get("type") == "assistant" else ():
+            command = CONTINUED.sub(r"\1\2 ", shell_command(block.get("input", {})))
+            if CLAIM.search(command):
+                answer = answers.get(block["id"], "")
+                took = {int(number) for number in TOOK.findall(answer)}
+                refused = not took and '"why"' in answer
+                found.append((at, *took, True) if len(took) == 1 else (at, None, refused))
+                if refused:
+                    continue  # the branch that the same command names was never made
+            for number in map(int, BRANCH.findall(command)):
+                if found and not found[-1][2]:
+                    found[-1] = (found[-1][0], number, True)
+                elif not found or found[-1][1] != number:
+                    found.append((at, number, True))
+    return found
+
+
+def part_of(lines: list[dict], issue: int) -> Part | None:
+    """Where the newest run on the issue is in a session's record, or None when the record does not say. Without a
+    claim or a branch of any issue, the run is the only one, and begins at its first stage."""
+
+    def whole(at: int) -> int:
+        """The first line of the message that the line is a part of, so that no message is counted in two runs."""
+        same = lines[at]["message"].get("id")
+        return next(
+            place
+            for place, line in enumerate(lines)
+            if line.get("type") == "assistant" and line["message"].get("id") == same
+        )
+
+    def time(at: int) -> str:
+        return f"{when(lines[at]['timestamp']):%Y-%m-%d %H:%M} UTC"
+
+    found = points(lines)
+    if not found:
+        stages = (at for at, line in enumerate(lines) if line.get("type") == "assistant" and first_stage([line]))
+        first = next(stages, None)
+        if first is None:
+            return None
+        return Part(whole(first), len(lines), f"from its first stage at {time(first)} to the end of the record", True)
+    own = [place for place, (_, number, _) in enumerate(found) if number == issue]
+    if not own or not all(told for _, _, told in found[own[-1] :]):
+        return None
+    first, after = found[own[-1]][0], found[own[-1] + 1 :]
+    alone = all(number in (issue, None) for _, number, _ in found)
+    begins = f"from where #{issue} was taken up, at {time(first)},"
+    if not after:
+        return Part(whole(first), len(lines), f"{begins} to the end of the record", alone)
+    return Part(whole(first), whole(after[0][0]), f"{begins} to the next pick up, at {time(after[0][0])}", alone)
+
+
+def read_run(records: list[Path], issue: int | None = None) -> Run:
     """Read each record once. The first is the record of the agent that ran the feature. Each one after it is a
     fresh agent's. What it did before its first stage call belongs to that stage. When it made no such call, it
     belongs to the stage the agent was started in, so that the reviewer's tokens are the review's, or, when
-    nothing says which call started it, to a stage named by its file."""
+    nothing says which call started it, to a stage named by its file.
+
+    With an issue, only its own run is read: its part of the first record, and the fresh agents that part started, or
+    that those started. A session that worked eleven ideas filed up to 436 million tokens for the last of them, which
+    held the ten before it (#334). When the first record does not say where the run is, everything is read, and the
+    digest says that (`Run.told`)."""
     run = Run(records=len(records), roots=[plain(str(shell.ROOT))])
     counted: dict[str, tuple[str, list[int], int, str, str]] = {}
     calls: dict[str, Call] = {}
@@ -329,9 +438,26 @@ def read_run(records: list[Path]) -> Run:
     marks: list[tuple[str, datetime]] = []
     last_line = None
     """Where the run's own record moved from one stage to another, and its last line, for the minutes."""
-    for number, record in enumerate(records):
+    part, others, unplaced = None, set(), 0
+    read: list[Path] = []
+    for record in records:
         with record.open(encoding="utf-8") as text:
             lines = [json.loads(line) for line in text if line.strip()]
+        if not read and issue is not None:
+            part = part_of(lines, issue)
+            run.told = part is not None
+        if part and not read:
+            others = calls_in(lines[: part.first] + lines[part.last :])
+            lines = lines[part.first : part.last]
+        elif part and (starter := started_by(record)) not in calls:
+            if starter in others:
+                others |= calls_in(lines)
+                continue
+            if not part.alone:
+                unplaced += 1
+                continue
+        number = len(read)
+        read.append(record)
         stage = PICK_UP if number == 0 else first_stage(lines) or stage_of_start(record, calls) or record.stem
         began[number] = stage
         started_in = next((line["cwd"] for line in lines if isinstance(line.get("cwd"), str)), None)
@@ -382,6 +508,11 @@ def read_run(records: list[Path]) -> Run:
                     if named and status and call.background == named[1]:
                         call.background, call.ended = "", when(line["timestamp"])
                         call.failed = status[1] != "completed"
+    records, run.records = read, len(read)
+    if issue is not None:
+        run.span = f"It counts the run on #{issue} alone, {part.words}." if part else NOT_TOLD.format(issue=issue)
+    if unplaced:
+        run.span += f" {unplaced} records of fresh agents are left out, since nothing says which run started them."
     used = Counter()
     pairs = Counter()
     for stage, tokens, number, model, effort in counted.values():
@@ -609,6 +740,7 @@ def render(run: Run, issue: int | None = None, hours: float | None = None) -> st
         f"# Digest of the run on #{issue}" if issue else "# Digest of a run",
         "",
         f"Made from {records}: {run.messages:,} messages and {len(run.calls):,} tool calls{span}.",
+        *([run.span] if run.span else []),
         "",
         "## Tokens by stage",
         "",
@@ -711,16 +843,17 @@ def render(run: Run, issue: int | None = None, hours: float | None = None) -> st
     lines += [] if stops else ["None."]
     figures = [
         f"#{issue}" if issue else "-",
-        all_of("shape", "build"),
-        all_of("review"),
-        all_of("look back"),
-        f"{total[-1]:,}",
-        "yes" if stops else "no",
+        *(
+            [all_of("shape", "build"), all_of("review"), all_of("look back"), f"{total[-1]:,}"]
+            if run.told
+            else ["-"] * 4
+        ),
+        ("yes" if stops else "no") if run.told else "-",
         "-" if hours is None else f"{hours:.1f}",
     ]
     lines += ["", "## Figures", "", FIGURES_HEADING, FIGURES_RULE, "| " + " | ".join(figures) + " |", ""]
     lines += ["A figure in tokens is the sum of the four kinds. Every stage includes the pick up."]
-    if run.times:
+    if run.times and run.told:
         # The hours from approval to close hold the wait for a run to begin, which was 36 of #27's 37.3 (#56).
         lines += ["", f"The run itself took {lasted(run)}, from the first message of its records to the last."]
     return "\n".join(lines)
@@ -728,7 +861,7 @@ def render(run: Run, issue: int | None = None, hours: float | None = None) -> st
 
 def digest(records: list[Path], issue: int | None = None) -> str:
     """The digest of the run these records hold. With an issue, it asks GitHub for the hours the idea took."""
-    return render(read_run(records), issue, hours_to_close(issue) if issue else None)
+    return render(read_run(records, issue), issue, hours_to_close(issue) if issue else None)
 
 
 def begin_stage(command: str, arguments: list[str]) -> int:
@@ -773,11 +906,12 @@ def main(command: str, arguments: list[str]) -> int:
         "--issue",
         type=int,
         metavar="N",
-        help="the run's issue: its number goes in the figures, with its hours from approval to close",
+        help="the run's issue: only its own run is counted, where the records hold others too, and its number goes in "
+        "the figures, with its hours from approval to close",
     )
     options = parser.parse_args(arguments)
     try:
-        run = read_run(this_run() if options.this_run else options.records)
+        run = read_run(this_run() if options.this_run else options.records, options.issue)
     except NoRecord as error:
         print(f"digest: {error}.", file=sys.stderr)
         return 1
