@@ -73,16 +73,18 @@
 {% endmacro %}
 
 {#- With scripts off the day bar links to this same list. A browser without popovers shows the list in place,
-    in the file's order, with the figures its caller writes for each repository (#619). -#}
-{% macro beside_section(id, title, why, items, how_address) %}
+    in the file's order, with each repository's figures as `beside_figures` words them (#619, #621). A figure in
+    words, as "Under an hour", is set as its words are. -#}
+{% macro beside_section(section, items, how_address) %}
+{% set id, title = section.key, section.title %}
 <section id="{{ id }}" popover="auto" aria-labelledby="{{ id }}-title">
 <button class="js-only" type="button" popovertarget="{{ id }}" popovertargetaction="hide" aria-label="Close {{ title }}">×</button>
 <a class="back" href="#top" aria-label="Close {{ title }}">×</a>
 <h2 id="{{ id }}-title">{{ title }} <span class="num">{{ items|length }}</span></h2>
-<p class="why">{{ why }}</p>
+<p class="why">{{ section.why }}</p>
 <ol aria-labelledby="{{ id }}-title">
 {% for item in items %}
-<li>{{ named(item) }}<p class="fig">{{ caller(item) }}</p></li>
+<li>{{ named(item) }}<p class="fig">{% for field, figure, words in item|beside_figures(id) %}{{ " · " if not loop.first }}{% if figure[-1].isdigit() %}<span class="n{{ " g" if field == "gained_2_days" }}">{{ figure }}</span>{% else %}{{ figure }}{% endif %} {{ words }}{% endfor %}</p></li>
 {% endfor %}
 </ol>
 <p class="note"><a href="{{ how_address }}#beside">How these repositories are chosen</a></p>

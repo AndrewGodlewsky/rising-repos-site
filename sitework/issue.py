@@ -154,10 +154,11 @@ def holds(value, key: str) -> bool:
 
 def post(number: int, kind: str, text: str) -> str:
     """Post the workflow's comment of this kind on the issue, and say what was done. A plan is rewritten as the
-    owner's answers come in, so the plan comment that is already there is edited in place: an issue then holds
-    one plan, and a script that reads the plan reads the current one."""
+    owner's answers come in, and a grade is posted again to mend a slip in it, so the plan or graded comment that
+    is already there is edited in place: an issue then holds one of each, and a script that reads one reads the
+    current one (#392)."""
     body = f"{rules.first_line(kind)}\n\n{text.strip()}\n"
-    if kind == "plan":
+    if kind in ("plan", "graded"):
         there = of_kind(comments(number, owner()), kind)
         if there:
             path = f"{REPOSITORY}/issues/comments/{there[-1]['id']}"
@@ -297,6 +298,42 @@ def delete_local(branch: str) -> str | None:
     return None
 
 
+def stale_checkouts() -> list[str]:
+    """A line for each other checkout of this repository that is on a feature's branch whose every commit main holds:
+    the workspace of a run that is over, which nothing removes. The owner asked on 18 December 2026 that they be
+    reported and left as they are, since one can hold work that is in no commit, so each line says whether it does
+    (#482). A branch that is where main was, with no commit of its own, is a new run's, and is not named. No failure
+    leaves here, as none leaves `delete_local`, and a checkout that cannot be read, as one whose folder is gone, hides
+    none of the others."""
+    features = "refs/heads/" + rules.BRANCH.partition("{")[0]
+    found, folder = [], ""
+    try:
+        merged = shell.git(
+            "for-each-ref", "--merged", "origin/main", "--format=%(refname) %(objectname)", features
+        ).splitlines()
+        # A feature's own commits reach main through a merge, so main's first parents hold none of them.
+        mains = set(shell.git("rev-list", "--first-parent", "origin/main").splitlines()) if merged else set()
+        held = {name for name, _, commit in (line.partition(" ") for line in merged) if commit not in mains}
+        checkouts = shell.git("worktree", "list", "--porcelain").splitlines() if held else []
+    except shell.Failed as error:
+        return [f"The other checkouts could not be read: {one_line(error)}"]
+    for line in checkouts:
+        name, _, rest = line.partition(" ")
+        if name == "worktree":
+            folder = rest
+        elif name == "branch" and rest in held and Path(folder) != shell.ROOT:
+            try:
+                work = shell.git("-C", folder, "status", "--porcelain")
+                how = "holds changes that are in no commit" if work else "has nothing uncommitted"
+            except shell.Failed as error:
+                how = f"could not be read: {one_line(error)}"
+            found.append(
+                f"The checkout at {folder} is still on {rest.removeprefix('refs/heads/')}, which main holds, and "
+                f"{how}. It is left for you to look at."
+            )
+    return found
+
+
 def comment(options: argparse.Namespace, text: str) -> int:
     print(post(options.issue, options.kind, text))
     return 0
@@ -394,21 +431,31 @@ def close(options: argparse.Namespace, text: str) -> int:
     if told:
         print(told)
     print(post(options.issue, "shipped", text))
+    # Each step after the comment says it was done, so that a run reads the close from what it printed and does not
+    # check the issue and the branch by hand (#340). Only a local branch that is left names the branch.
     shell.gh("issue", "close", number)
+    print(f"closed #{number}")
     shell.gh("issue", "edit", number, "--remove-label", rules.IN_PROGRESS)
-    if shell.git("ls-remote", "origin", f"refs/heads/{pull['headRefName']}"):
-        shell.git("push", "origin", "--delete", pull["headRefName"])
-    left = delete_local(pull["headRefName"])
+    print(f"removed {rules.IN_PROGRESS} from #{number}")
+    branch = pull["headRefName"]
+    if shell.git("ls-remote", "origin", f"refs/heads/{branch}"):
+        shell.git("push", "origin", "--delete", branch)
+        print("deleted the feature's branch on GitHub")
+    else:
+        print("GitHub no longer had the feature's branch, so nothing was deleted there")
+    left = delete_local(branch)
     if left:
         print(left)
+    for line in stale_checkouts():
+        print(line)
     return 0
 
 
 def main(command: str, arguments: list[str]) -> int:
     what = {
         "comment": "Post one of the workflow's comments on an issue. The command writes the comment's first line, "
-        "`Site workflow: <kind>`, itself, so the file holds only what follows it. A plan that is already there is "
-        "edited in place.",
+        "`Site workflow: <kind>`, itself, so the file holds only what follows it. A plan or a grade that is already "
+        "there is edited in place.",
         "stop": "Stop an issue for the owner, or with --data for a field it waits on.",
         "close": "Post what shipped, close the issue, and remove its branch from origin and from this repository.",
     }

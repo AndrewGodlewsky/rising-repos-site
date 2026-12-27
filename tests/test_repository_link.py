@@ -18,6 +18,7 @@ import contextlib
 import unittest
 
 from helpers import BuildTest, read_json
+from repository_mark import MARKED, UNDER
 from test_months import MonthTest
 from test_progressive_board import make_rows
 
@@ -33,12 +34,6 @@ TITLE = "Opens on GitHub"
 
 TURNED = "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
 """A turn of 45 degrees clockwise, as a browser computes `rotate(45deg)`: the upwards arrow then points up and right."""
-
-MARKED = (
-    """(link) => getComputedStyle(link, "::after").content === "none" ? [...link.querySelectorAll("*")].at(-1) : link"""
-)
-"""Run on a repository's link: the part of it that the stylesheet draws the mark after, which follows the name's last
-letters: the link itself, or, where the link draws nothing after it, the innermost part that ends it (#384)."""
 
 MARK = f"""(link) => {{
   const after = getComputedStyle(({MARKED})(link), "::after");
@@ -57,17 +52,16 @@ MARK = f"""(link) => {{
 """Run on a row's link: what the stylesheet draws after the name and how, in what type, the link's own colour and
 type, and the link's text as a reader sees it."""
 
-UNDER = """(link) => {
+ACROSS = """(link) => {
   const lines = [...link.getClientRects()].filter((box) => box.width > 0);
   const text = document.createRange();
   text.selectNodeContents(link);
   const letters = [...text.getClientRects()].filter((box) => box.width > 0);
-  return lines.at(-1).top - letters.at(-1).top;
+  return lines.at(-1).right - letters.at(-1).right;
 }"""
-"""Run on a repository's link: how far the link's last line lies below the line of its last letters, in pixels. The
-link's own boxes hold the mark the stylesheet draws after the name, and a range over its text holds the letters
-alone, so a mark that begins a line of its own leaves the first a line below the second, and a mark on the line of
-the last letters leaves them level."""
+"""Run on a repository's link: how far the link's last line reaches past the right edge of its last letters, in
+pixels, read from the same boxes as `UNDER`. A mark drawn after the name ends the link's last line, which puts it
+above 0, and a mark drawn anywhere else on that line leaves the last letters to end it, at 0 (#398)."""
 
 EVERY_WIDTH = range(320, 1441, 2)
 """Every second pixel from a narrow phone's 320 px to a desktop's 1440 px: where a name's last line ends against the
@@ -158,14 +152,16 @@ class LinkTest(BuildTest):
 class TheMark(LinkTest):
     def test_every_rows_name_is_followed_by_the_mark_that_it_leaves_the_site_with_scripts_on_or_off(self):
         """The mark is drawn after the name, inside the link and in the link's colour, so it dims with the name once
-        the repository is visited, and it is no part of the link's text. Where on its line it falls is the next
-        test's."""
+        the repository is visited, and it is no part of the link's text. It ends the link's last line, past the name's
+        last letters (#398). Whether it shares that line with them is the next test's."""
         for width in (PHONE, DESKTOP):
             for scripts in (True, False):
                 with self.subTest(width=width, scripts=scripts), self.board(width, scripts) as page:
                     seen = [link.evaluate(MARK) for link in self.links(page).all()]
+                    past = self.links(page).evaluate_all(f"(links) => links.map({ACROSS})")
                     self.assertEqual(len(seen), len(self.names))
-                    for name, mark in zip(self.names, seen, strict=True):
+                    for name, mark, by in zip(self.names, seen, past, strict=True):
+                        self.assertGreater(by, 0, name)
                         self.assertEqual(drawn(mark["content"]), "\N{UPWARDS ARROW}", name)
                         self.assertEqual(mark["display"], "inline-block", name)
                         self.assertEqual(mark["transform"], TURNED, name)

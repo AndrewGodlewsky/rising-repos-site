@@ -113,9 +113,10 @@ it, and is left out of a run against a live site.
 
     It does not claim that two or more filters chosen together give the
     same rows again, or anything of a board on which no row matches. Each of
-    its four addresses holds one filter, or a language with an order. #41 is
-    to test the filters together, and #33 is the idea for a board that
-    matches nothing.
+    its four addresses holds one filter, or a language with an order.
+    `tests/test_filters_together.py` holds the filters, the search, and the
+    order used together since #41, and sentence 40 holds a board that matches
+    nothing since #33.
 17. An opened row shows its facts and the boards it was on, once the history
     arrives.
     `test_an_opened_row_shows_its_facts_and_the_boards_it_was_on_once_the_history_arrives`
@@ -134,8 +135,8 @@ it, and is left out of a run against a live site.
 
     It does not claim a tap on a phone or finding a repository by its name,
     which sentences 36 and 37 hold since #29, or that the chart's labels do
-    not print over each other, which is the idea #34. It moves a mouse's
-    pointer over the chart on a desktop.
+    not print over each other on a phone, which `tests/test_baseline_chart.py`
+    holds since #34. It moves a mouse's pointer over the chart on a desktop.
 20. How it works names the formula that ranked the newest board.
     `test_how_it_works_names_the_formula_that_ranked_the_newest_board`
 
@@ -152,8 +153,9 @@ it, and is left out of a run against a live site.
 
     It does not claim anything of Baseline's page, or of how the star-band
     filter wraps on a phone. It opens the first row of the newest board on a
-    screen 390 pixels wide, and holds that nothing is past either edge. #32
-    is the idea for the filter's wrap, and #34 for Baseline's labels.
+    screen 390 pixels wide, and holds that nothing is past either edge.
+    `tests/test_star_bands_on_a_phone.py` holds the filter's wrap since #32,
+    and `tests/test_baseline_chart.py` holds Baseline's labels since #34.
 24. The keyboard reaches every control, and each shows its ring.
     `test_the_keyboard_reaches_every_control_and_each_shows_its_ring`
 25. Every text colour meets 4.5:1 against what it is set on, in both themes.
@@ -163,9 +165,11 @@ it, and is left out of a run against a live site.
 
 26. A page asks nothing of another site, and its browser refuses nothing.
     `test_a_page_asks_nothing_of_another_site_and_its_browser_refuses_nothing`
-    On the live site the host adds two scripts of its own to each page, and
-    the page's policy refuses both. That refusal is the promise kept, so the
-    test passes over those two there, and nothing else.
+    The host has added no script of its own to a live page since #146, so the
+    test passes over nothing there. The page's policy refuses nothing to a
+    script put in ahead of it. Sentence 27 counts one that stays in the page,
+    and this test finds what one asks for under `/cdn-cgi/`, the host's own
+    folder on the site's address (#193).
 27. A page runs one script, and no other.
     `test_a_page_runs_one_script_and_no_other`
 28. What a repository's owner wrote is shown as text, and is never a link.
@@ -492,6 +496,18 @@ Sentence 51 came with #375, and reads a live site as it reads the made-up one.
 
 Sentence 52 came with #376, and reads a live site as it reads the made-up one.
 
+### A best rank on Search (`test_a_best_rank_on_search.py`)
+
+70. On Search, a repository's best rank leads to the board day it first
+    reached it, with that repository's row opened and in view.
+    `test_a_best_rank_on_search_leads_to_its_board_day_with_that_repositorys_row_opened`
+
+    It takes a repository from the board before the newest and stands in for
+    the query service, which gives that board day and the rank there. The
+    agents' tests hold a repository renamed since.
+
+Sentence 70 came with #599, and reads a live site as it reads the made-up one.
+
 ### The Age menu (`test_the_age_menu.py`)
 
 53. Choosing an age in the newest board's Age menu shows only the
@@ -693,3 +709,51 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 
     It reads the chosen task and the words before and after Back, whatever
     the search finds (#604).
+
+### The new of a month (`test_the_new_of_a_month.py`)
+
+69. On a month's page, reached from History, the repositories new that month
+    are as many as its opening says, and a best rank among them leads to the
+    board day it names, with the row that had that rank there opened and in
+    view.
+    `test_a_months_new_are_as_many_as_its_opening_says_and_a_best_rank_opens_its_row`
+
+    It does not claim which repositories are new, their order, or how many
+    are listed, which the agents' tests hold.
+
+Sentence 69 came with #636, and reads a live site as it reads the made-up one.
+It is skipped when none of a month's repositories is new.
+
+### Sorting the languages (`test_sorting_the_languages.py`)
+
+72. On Languages, pressing "Newest board" over the counts sorts the
+    languages from the largest count on the newest board to the smallest,
+    and pressing it again from the smallest to the largest.
+    `test_sorted_by_the_newest_board_the_languages_go_from_the_largest_count_to_the_smallest`
+
+    It does not claim the other headings, the third press, the arrow, the
+    line that says the order, or the keyboard, which the agents' tests hold.
+
+Sentence 72 came with #652, and reads a live site as it reads the made-up one.
+
+73. Languages shows ten languages, "Show all" shows as many as it says, and
+    the last of them, past the tenth, can be found by its name while only the
+    ten show.
+    `test_every_language_can_be_shown_and_one_past_the_tenth_found_by_its_name`
+
+    It does not claim a language's place, a name no language has, or the page
+    with scripts off, which the agents' tests hold. The made-up boards name
+    ten languages or fewer, so it is skipped on them, and reads only a site
+    built from real board days: a live one, or the build of `site-data/`
+    served with `SITE`.
+
+Sentence 73 came with #652, and reads only a live site, or one built from
+`site-data/`.
+
+### A surprise on the topic map (`test_the_topic_map.py`)
+
+74. On a phone the keyboard can ask for a surprise and return to the start.
+    [`test_on_a_phone_the_keyboard_can_ask_for_a_surprise_and_return_to_the_start`](test_the_topic_map.py)
+
+    A pair opens a search that Back undoes. With no pair, as on the
+    made-up boards, the reader stays at the start and hears why (#605).

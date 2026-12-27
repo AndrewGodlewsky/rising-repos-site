@@ -56,7 +56,7 @@ PARTS = {
     board_day_page(OLDER): ("theme.js", "old-board.js"),
     DAYS: ("theme.js", "old-board.js"),
     BASELINE: ("theme.js", "old-board.js", "baseline.js"),
-    LANGUAGES: ("theme.js", "old-board.js"),
+    LANGUAGES: ("theme.js", "old-board.js", "languages.js"),
     HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
@@ -65,8 +65,8 @@ PARTS = {
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
 where the page carries it; the position of a section where there is one; a board's filters where it has rows; and
-the Baseline page's readout; How it works's examples (#214); and the not-found page's message for a board day's
-address that holds no page (#411)."""
+the Baseline page's readout; Languages' sorts and filter (#652); How it works's examples (#214); and the not-found
+page's message for a board day's address that holds no page (#411)."""
 
 NOTICE, TITLE, TEXT = "old-board", "old-board-title", "old-board-text"
 """The ids of the notice and of its two parts: the bold sentence, and the rest."""
@@ -218,9 +218,10 @@ def may_fetch(parts: tuple[str, ...]) -> bool:
 
 def assert_policy_is_otherwise_as_it_was(test: unittest.TestCase, page: Page, *, fetches: bool) -> None:
     """The page's policy is `POLICY` but for the directive that lets its script run and, only where `fetches` says
-    the page may fetch from the site's own address, the one that lets it."""
+    the page may fetch from the site's own address, the one that lets it. Any other page has no `connect-src` at all,
+    whatever address one would name (#193)."""
     policy = page.policy()
-    test.assertEqual(" connect-src 'self';" in policy, fetches)
+    test.assertEqual(page.directives().get("connect-src"), ["'self'"] if fetches else None)
     test.assertEqual(re.sub(r" (script|connect)-src [^;]*;", "", policy), POLICY)
     test.assertTrue(policy.startswith("default-src 'none'; script-src 'sha256-"), policy)
 

@@ -63,6 +63,47 @@ class AReader(unittest.TestCase):
         self.assertTrue(True)
 """
 
+SITE = {
+    "sitebuild/__init__.py": "",
+    "sitebuild/__main__.py": """\
+import pathlib, sys
+if "--no-share-images" in sys.argv:
+    sys.exit("a reader's whole site was not asked for")
+out = pathlib.Path(sys.argv[1])
+out.mkdir()
+(out / "index.html").write_text(pathlib.Path(sys.argv[3], "board.txt").read_text())
+""",
+    "site-data/board.txt": "forks 12",
+}
+"""A site that is built from one real board day, which has the forks the made-up boards lack. It is built with its
+share images or not at all, since the owner's tests read them."""
+FORKS = "owner_tests/test_forks.py"
+READS_FORKS = f"{FORKS}::Forks::test_a_reader_sees_%s"
+READS = """\
+import os, unittest, urllib.request
+
+
+class Forks(unittest.TestCase):
+    def of(self, words):
+        if "SITE" not in os.environ:
+            self.skipTest("the made-up boards carry no forks")
+        page = urllib.request.urlopen(os.environ["SITE"] + "/").read().decode()
+        if words == "stars":
+            self.skipTest("the board day has no stars")
+        self.assertIn(words, page)
+
+    def test_a_reader_sees_forks(self):
+        self.of("forks 12")
+
+    def test_a_reader_sees_the_rank(self):
+        self.of("rank 1")
+
+    def test_a_reader_sees_stars(self):
+        self.of("stars")
+"""
+"""The owner's tests of what only a real board day holds. Each skips itself on the made-up boards, and one on this
+board day too."""
+
 OWNER = "the-owner"
 """The account that owns the repository, as the stand-in for GitHub's CLI gives it."""
 
@@ -148,7 +189,7 @@ class TheCriteria(RepositoryTest):
         for name in ("test_it_is_switched_off", "test_it_skips_itself"):
             with self.subTest(name=name):
                 code, lines = self.criteria({**PROVEN, 1: f"`{SUMS}::Sums::{name}`"})
-                self.assertEqual((code, lines[0]), (1, f"1: not proven: {SUMS}::Sums::{name} fails"))
+                self.assertEqual((code, lines[0]), (1, f"1: not proven: {SUMS}::Sums::{name} is skipped"))
 
     def test_a_test_that_fails_as_it_was_expected_to_is_not_proven(self):
         code, lines = self.criteria({**PROVEN, 1: f"`{SUMS}::Sums::test_it_is_expected_to_fail`"})
@@ -163,13 +204,54 @@ class TheCriteria(RepositoryTest):
         code, lines = self.criteria({**PROVEN, 1: f"`{FOUR}` and `{FIVE}`"})
         self.assertEqual((code, lines[0]), (1, f"1: not proven: {FIVE} fails"))
 
+    def test_a_row_that_proves_nothing_does_not_hide_behind_another_row_of_its_criterion(self):
+        # The plan of #495 had two rows for one criterion, and the later took the earlier one's place unsaid. Read as
+        # one text, each of these pairs passed on the row that is proven, or on what the two spell together:
+        # a "looked at:" with nothing after it took the next row's words for what was looked at (#334).
+        unproven = 'its row names no test, and nothing that was looked at, written "looked at:" with the colon at once'
+        pairs = ((f"`{FOUR}`", "to be written"), (f"`{FOUR}`", f"`{SUMS}::test_four`"), ("looked at:", "to be written"))
+        for first, second in (*pairs, *((second, first) for first, second in pairs)):
+            with self.subTest(first=first, second=second):
+                rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {first} |\n| 1 | {second} |")
+                (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+                code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith(f"1: not proven: {unproven}"), lines[0])
+
+    def test_a_row_the_table_s_form_does_not_hold_is_named_and_does_not_hide_behind_one_that_is_proven(self):
+        # Each was dropped without a word, so the proven row beside it passed the criterion alone (#334).
+        for row in (f"| 1 | `{FIVE}`", f"| 1b | `{FIVE}` |", f"1 | `{FIVE}` |", f"| one | `{FIVE}` |"):
+            with self.subTest(row=row):
+                rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {PROVEN[1]} |\n{row}")
+                (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+                code, lines = said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith("not proven: ") and lines[0].endswith(row), lines[0])
+                self.assertEqual(lines[1], f"1: proven by {FOUR}")
+
     def test_a_test_that_proves_two_criteria_is_run_once(self):
-        with mock.patch.object(newtests, "passes", return_value=True) as passes:
+        with mock.patch.object(newtests, "outcome", return_value=newtests.PASSED) as outcome:
             code, _ = self.criteria({1: f"`{FOUR}`", 2: f"`{FOUR}`", 3: LOOKED_AT})
-        self.assertEqual((code, passes.mock_calls), (0, [mock.call(FOUR)]))
+        self.assertEqual((code, outcome.mock_calls), (0, [mock.call(FOUR, None)]))
+
+    def test_an_owner_s_test_the_made_up_boards_skip_proves_its_criterion_when_it_passes_on_the_published_boards(self):
+        # The plans of #495, #458, and #675 could not cite one, and gave the run by hand in prose (#585, #677).
+        self.commit({**SITE, FORKS: READS})
+        forks = READS_FORKS % "forks"
+        code, lines = self.criteria({**PROVEN, 1: f"`{forks}`"})
+        self.assertEqual((code, lines[0]), (0, f"1: proven by {forks} on the published boards"))
+
+    def test_an_owner_s_test_that_fails_on_the_published_boards_or_is_skipped_there_too_proves_nothing(self):
+        self.commit({**SITE, FORKS: READS})
+        for sees, how in (("the_rank", "fails on the published boards"), ("stars", "is skipped, on the published")):
+            with self.subTest(sees=sees):
+                test = READS_FORKS % sees
+                code, lines = self.criteria({**PROVEN, 1: f"`{test}`"})
+                self.assertEqual(code, 1)
+                self.assertTrue(lines[0].startswith(f"1: not proven: {test} {how}"), lines[0])
 
     def test_what_was_looked_at_may_begin_its_row_with_a_capital(self):
-        with mock.patch.object(newtests, "passes", return_value=True):
+        with mock.patch.object(newtests, "outcome", return_value=newtests.PASSED):
             code, lines = self.criteria({**PROVEN, 2: "Looked at: the sum, on a telephone"})
         self.assertEqual((code, lines[1]), (0, "2: Looked at: the sum, on a telephone"))
 
@@ -193,6 +275,13 @@ class TheCriteria(RepositoryTest):
                 ],
             ),
         )
+
+    def test_a_plan_that_names_a_test_under_the_wrong_class_is_told_the_class_it_is_in(self):
+        # The plan of #270 named a test under a class of its file that does not hold it, and the words said only
+        # that the test was not at HEAD, so the maker looked for a missing test (#334).
+        misplaced = f"{SUMS}::Idle::test_two_and_two_make_four"
+        code, lines = self.criteria({**PROVEN, 1: f"`{misplaced}`"})
+        self.assertEqual((code, lines[0]), (1, f"1: not proven: {misplaced} is not at HEAD; the file has it as {FOUR}"))
 
     def test_a_row_that_names_no_test_and_nothing_that_was_looked_at_is_not_proven(self):
         # The row of #35 put words between "looked at" and its colon, and the refusal did not say the form it reads.

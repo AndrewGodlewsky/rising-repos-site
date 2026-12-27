@@ -162,6 +162,8 @@
         pair.appendChild(make("dt", "", term));
         var value = pair.appendChild(make("dd", fact[2], fact[1]));
         if (term === "Best board rank") value.classList.add("best-rank");
+        {# The day of its best rank, which the file words, on a line of its own under it (#576). #}
+        if (fact[3]) value.append(" ", make("span", "", fact[3]));
         if (term === "Multiple" || term === "Pace for size") value.classList.add("num");
         if (fact[1] === "Not known") value.classList.add("unknown");
       });
@@ -376,14 +378,25 @@
       line.textContent = said ? said[n] : "";
     }
     {# A day pointed at while the keyboard is on another takes the keyboard too, so that the ring and the line name
-       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). #}
+       one day; an arrow key held with Alt, Ctrl, or Meta is the browser's, as Alt and Left is Back (#495). A day is
+       pointed at when the pointer moves onto it, and not on `pointerover`, which Chrome sends also when the page moves
+       under a mouse that has not moved, so that a calendar opened after a click gave a day the reader never pointed
+       at. A move within the day the pointer last moved on comes onto no day, so it leaves the line and the keyboard
+       where they are; a press on a day, a tap among them, chooses it, as the tap's `pointerover` did (#675). #}
+    var under = -1;
     function pick(event) {
       var n = cells.indexOf(event.target.closest(".act"));
+      if (event.type === "pointermove") {
+        if (n === under) return;
+        under = n;
+      }
       if (n < 0) return;
       if (grid.contains(document.activeElement) && document.activeElement !== cells[n]) cells[n].focus();
       else chooseDay(n);
     }
-    grid.addEventListener("pointerover", pick);
+    grid.addEventListener("pointermove", pick);
+    grid.addEventListener("pointerdown", pick);
+    grid.addEventListener("pointerleave", function () { under = -1; });
     grid.addEventListener("focusin", pick);
     var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     grid.addEventListener("keydown", function (event) {

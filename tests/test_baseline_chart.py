@@ -530,8 +530,9 @@ def astray(chart: dict, nearest: bool) -> list[str]:
         ]
         if not beside:
             faults.append(f'"{mark["text"]}" sits beside no dot it names')
+        # A mark that names every top dot leaves none it does not name, and so none that can be nearer (#436).
         others = [dot for rank, dot in enumerate(chart["dots"], start=1) if rank not in mark["ranks"]]
-        if nearest and min(gap(box, dot) for dot in others) < min(gap(box, dot) for dot in named):
+        if nearest and others and min(gap(box, dot) for dot in others) < min(gap(box, dot) for dot in named):
             faults.append(f'"{mark["text"]}" is nearer a dot it does not name than one it names')
     return faults
 
@@ -569,13 +570,6 @@ def crowded(chart: dict) -> list[str]:
     ]
 
 
-GUIDE = "the board whose first dot is just left of the 10× label"
-"""A made-up board whose first dot is at the top tick, left of where the 10× line leaves the plot's top edge. Until the
-plot had room above that tick (#441), the dot sat on the edge just left of the line's end, and a mark to the right of
-it met the "10×" label. It no longer can. The script's care for the guides' labels is held now by 26 November and
-4 December at 360 px, where a mark meets one once the script passes them over: on 26 November, "own pace"."""
-
-
 class TheRanksMarks(ChartTest):
     """The ranks' marks at the size the chart is drawn (#187). The build groups the named dots by 6 % of the plot
     across and up, which on a desktop's 1,030 px chart is 60 px, and sets a group's mark beside its first dot: so the
@@ -587,29 +581,16 @@ class TheRanksMarks(ChartTest):
         """For each board of `boards` as the newest, and each size of `sizes`, where it is tried, its page, and its
         chart as drawn."""
         for day in boards:
-            # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of `PACES`, and
-            # the made-up ones, are formula 2's, so the copy's boards are formula 2's too (#428).
+            # A fresh copy of the example, and a fresh folder to build into, for each board. The rows of `PACES` are
+            # formula 2's, so the copy's boards are formula 2's too (#428).
             self.setUp()
             self.formula_2_boards()
-            rows = self.guide_rows() if day == GUIDE else self.rows_of(PACES[day], "o")
-            self.write_board({**read_json(self.board_file()), "rows": rows})
+            self.write_board({**read_json(self.board_file()), "rows": self.rows_of(PACES[day], "o")})
             with self.run_chart() as browser:
                 for width, height, touch in sizes:
                     page = self.baseline(browser, width, touch, height=height, init=init)
                     yield f"{day} at {width}", page, page.evaluate(MARKS)
                     page.context.close()
-
-    def guide_rows(self) -> list[dict]:
-        """The rows of `GUIDE`. The first gains 1,000 stars a day on a baseline of 95, a score of 10.5: 1,000 is the top
-        tick, and the 10× line leaves the plot's top edge to the right of it, with its label to the right of that,
-        since a line that leaves left of 80 % of the plot is labelled there. The others score less and keep away from
-        it, and the last, at a baseline of 500, takes the axis to 1,000."""
-        made_up = ((95.0, 2000, 2), (30.0, 600, 2), (10.0, 190, 2), (0.5, 18, 2), (3.0, 51, 2), (500.0, 1200, 2))
-        paces = []
-        for baseline, stars, days in made_up:
-            divided_by = max(baseline, 1.0)
-            paces.append((baseline, divided_by, stars / days / divided_by, stars, days))
-        return self.rows_of(paces, "guide")
 
     def test_on_the_25_november_board_on_a_desktop_the_first_five_ranks_marks_read_1_2_3_and_4_5(self):
         for _, _, chart in self.charts(boards=NEWEST[:1], sizes=SIZES[:1]):
@@ -662,9 +643,9 @@ class TheRanksMarks(ChartTest):
                         self.assertAlmostEqual(gap_on, without[0], delta=1, msg=f"{within} with, {without} without")
 
     def test_no_mark_meets_another_mark_or_another_of_the_charts_labels_and_each_stays_in_the_card(self):
-        """Tried on `GUIDE` too, whose first dot is below and to the left of the 10× line's end, and on `NAMED`, the
-        board of #431."""
-        for tried, _, chart in self.charts(boards=(*NEWEST, GUIDE, NAMED)):
+        """Tried on `NAMED` too, the board of #431. The script's care for the guides' labels is held by 26 November and
+        4 December at 360 px, where a mark meets one once the script passes them over: on 26 November, "own pace"."""
+        for tried, _, chart in self.charts(boards=(*NEWEST, NAMED)):
             with self.subTest(tried):
                 self.assertGreater(len(chart["marks"]), 0)
                 self.assertEqual(crowded(chart), [])
@@ -695,6 +676,16 @@ class TheRanksMarks(ChartTest):
                 page.wait_for_timeout(300)
                 chart = page.evaluate(MARKS)
                 self.assertEqual(covered(chart) + astray(chart, nearest=True) + misnamed(chart) + crowded(chart), [])
+
+
+class AMarkThatNamesEveryDot(unittest.TestCase):
+    """A mark may name all ten dots, where they lie closer together than 12 px (#436). Such a mark leaves no dot it
+    does not name, and the check that one is nearer it than the dots it names has nothing to weigh."""
+
+    def test_a_mark_that_names_all_ten_dots_beside_the_first_of_them_is_found_in_no_fault(self):
+        dots = [{"x": 100.0, "y": 50.0 + 2 * rank} for rank in range(TOP)]
+        mark = {"text": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10", "ranks": list(range(1, TOP + 1)), "box": [110, 44, 200, 56]}
+        self.assertEqual(astray({"dots": dots, "marks": [mark]}, nearest=True), [])
 
 
 class WithoutTheScript(ChartTest):
