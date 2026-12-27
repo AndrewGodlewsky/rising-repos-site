@@ -152,7 +152,16 @@ class Job(unittest.TestCase):
         code, report, printed = self.run_command()
         self.assertEqual((code, report), (1, None))
         self.assertIn("conflict", printed)
+        self.assertIn("never start", printed)
         self.assertEqual(self.slept, [])
+
+    def test_a_pull_request_that_came_into_conflict_after_its_checks_started_is_not_said_to_have_none(self):
+        # Main moved into conflict with #749 while its job ran, and the job went on and passed.
+        self.answers[VIEW] = {**pull(check("build", "")), "mergeable": "CONFLICTING"}
+        code, _, printed = self.run_command()
+        self.assertEqual(code, 1)
+        self.assertIn("in conflict with main", printed)
+        self.assertNotIn("never start", printed)
 
     def test_a_checkout_whose_commit_was_not_pushed_is_told_to_push_and_no_job_is_waited_for(self):
         # The pull request's head is the commit before, whose job passed, and that says nothing of this commit.
