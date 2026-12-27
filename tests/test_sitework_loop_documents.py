@@ -12,7 +12,7 @@ import unittest
 
 from helpers import ROOT
 
-from sitework import loop, rules
+from sitework import check, loop, rules
 from sitework.__main__ import COMMANDS
 
 LOOP_DOCS = ROOT / "docs" / "feedback-loop"
@@ -55,6 +55,14 @@ class TheLoopsDocuments(unittest.TestCase):
 
     def test_the_implementer_is_told_the_loop_s_check(self):
         self.assertIn("sitework check --loop", (LOOP_DOCS / "implement.md").read_text(encoding="utf-8"))
+
+    def test_the_implementer_is_told_of_every_step_of_the_loop_s_check(self):
+        # The step that reads the prose was added to the check and not to the brief (#303).
+        text = " ".join((LOOP_DOCS / "implement.md").read_text(encoding="utf-8").split())
+        steps = check.steps(None, False, [], touched=["tests/test_a.py", "owner_tests/test_a.py"], loop=189)
+        for name, _ in steps:
+            with self.subTest(step=name):
+                self.assertIn(name, text)
 
     def test_the_implementer_writes_the_refs_line_land_reads_a_group_s_lead_from(self):
         # `sitework loop land` takes the first number of each commit's `Refs` line as its group's lead, and wants a
