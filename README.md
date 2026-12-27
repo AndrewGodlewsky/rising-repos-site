@@ -478,7 +478,9 @@ value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
-cards away until the next press. The page shows the replies as images at data
+cards away until the next press. A browser that comes Back to the page opens
+it as its address has it, and restores no choice of rank or theme that the
+cards are not drawn for (#736). The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
