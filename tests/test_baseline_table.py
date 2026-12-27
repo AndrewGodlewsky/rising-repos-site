@@ -33,6 +33,10 @@ BROKEN = (
 TOO_WIDE = ("o/" + "PentestingEverythingAndMore" * 2, "GenielabsOpenSourceProjects/x")
 """Names that hold a single word wider than a phone's name column, the one in the name and the other in the owner."""
 
+WITH_ITS_MARK = {360: "o/googlecreativelab", PHONE: "o/PentestingEverything"}
+"""For each of two phones' widths, a name that fits its column with its mark only where the columns of figures stand
+closer together."""
+
 LONGEST = ("o1/" + "a" * 103, "o2/" + "b" * 103)
 """106 characters is the longest name in `site-data/`."""
 
@@ -144,15 +148,20 @@ class OnAPhone(TableTest):
                         self.assertLess(line["owner"]["size"], line["name"]["size"])
 
     def test_no_name_breaks_inside_a_word_unless_that_word_is_wider_than_the_column(self):
-        self.name_board(BROKEN + TOO_WIDE)
+        """The mark after a name takes room of the column too, so a word can fit it alone and break beside its mark. The
+        columns of figures stand closer up to 390 px, so that `WITH_ITS_MARK` holds together there (#598)."""
+        self.name_board(BROKEN + TOO_WIDE + tuple(WITH_ITS_MARK.values()))
         with self.run_chart() as browser:
-            page = self.baseline(browser, PHONE, touch=True)
-            lines = self.names(page)
-            for line in lines:
-                with self.subTest(name=line["text"]):
-                    for broken in line["breaks"]:
-                        self.assertGreater(broken["width"], line["column"], f"{broken['word']} in {line['lines']}")
-            self.assertTrue(any(line["breaks"] for line in lines), "no word wider than the column was broken to fit")
+            for width in (360, PHONE):
+                page = self.baseline(browser, width, touch=True)
+                lines = self.names(page)
+                for line in lines:
+                    with self.subTest(width=width, name=line["text"]):
+                        if line["text"] == WITH_ITS_MARK[width]:
+                            self.assertEqual(line["breaks"], [], line["lines"])
+                        for broken in line["breaks"]:
+                            self.assertGreater(broken["width"], line["column"], f"{broken['word']} in {line['lines']}")
+                self.assertTrue(any(line["breaks"] for line in lines), "no word wider than the column was broken")
 
     def test_with_the_longest_names_neither_the_table_nor_the_page_scrolls_sideways(self):
         self.name_board(LONGEST + BROKEN + TOO_WIDE)

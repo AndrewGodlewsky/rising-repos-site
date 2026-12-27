@@ -65,6 +65,15 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 {% if filtering %}
 {# The bar's search is drawn from 768 px up alone, and never on a page that shows no board (#213). #}
 .strip [role=search], :root[data-withheld] .strip [role=search] { display: none; }
+{# A browser can draw a board's bar while the bar is still arriving. Latest, the links to the sections, and the search
+   lie at its right-hand end, so each that came pushed those before it to the left, and where the links take a line of
+   their own they pushed the board days up (#742). So nothing in the bar is drawn until the last link in it, the
+   search's "All days", is in, on a phone too, where the link is there and not drawn. The rule looks inside the bar:
+   one that waited for the element after the bar left it out until the whole page was in, and it then pushed down the
+   rows already drawn. #}
+{% if board.rows %}
+.strip .wrap:not(:has(.scope a)) { visibility: hidden; }
+{% endif %}
 {% endif %}
 .strip h1.here { margin: 0 4px; padding: 0 4px; font-size: 20px; line-height: 32px; letter-spacing: -0.01em; white-space: nowrap; }
 .strip .end { color: var(--text-3); }
