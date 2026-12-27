@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from helpers import BuildTest, Page, read_json, write_json
+from helpers import SECTION_FIELDS, BuildTest, Page, read_json, write_json
 
 from sitebuild import BOARD, INITIAL_ROWS, board_day_more_page, board_day_page
 from sitework import limits
@@ -131,6 +131,11 @@ was formula 3's, so the owner let this file change for #428, on 5 December 2026,
 records: the rows are formula 3's, its longest, and the test still weighs a board of them against the same limits."""
 
 
+LONGEST_SECTION = 10
+"""The items the made-up boards list in each section beside the board (#622). The most a board day had listed by
+27 December 2026 was 6 in Climbing steadily and 8 in Just launched, both on 23 December."""
+
+
 LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
 
 
@@ -169,9 +174,11 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
     `history` or one that varies as real ones do (`varied_history`), the gains that history gives, a license, and when
     the repository was created and last pushed to; and its pace for size, which formula 3 added (#428), from its count
     where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
-    read it carries, and no owner or contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. The
-    page shows the day's gain and the line of the star history (#477); the rest is in the board day's history.json.
-    They are worked out from the row, not drawn, so a seeded generator draws the rows it drew before them."""
+    read it carries, and no contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. Its owner is an
+    organisation for four rows in ten, about as on a published board, in no order, so that the owners pack as real
+    ones do and the board offers its Owner menu (#637, #622). The page shows the day's gain and the line of the star
+    history (#477); the rest is in the board day's history.json. They are worked out from the row, not drawn, so a
+    seeded generator draws the rows it drew before them."""
     history = history or varied_history(row)
 
     def since(days: int) -> int | None:
@@ -188,9 +195,46 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
         "gained_30_days": since(30),
         "pace_for_size": row["recent_stars"] / row["recent_days"] / max(history[30 - row["recent_days"]], 1) ** 0.75,
         "activity": None,
-        "owned_by_organisation": None,
+        "owned_by_organisation": random.Random(row["rank"]).random() < 0.4,
         "contributors": None,
     }
+
+
+def with_sections(board: dict, described: list[str]) -> dict:
+    """`board` with `LONGEST_SECTION` items in each section beside it, made from the example's one item in each, with
+    the descriptions `described` gives, Climbing steadily's and then Just launched's (#622)."""
+    descriptions = iter(described)
+    sections = {}
+    for place, key in enumerate(SECTION_FIELDS):
+        (example,) = board[key]
+        sections[key] = [
+            {
+                **example,
+                "rank": rank,
+                "github_id": 800000000 + 1000 * place + rank,
+                "full_name": f"rising-repos-example/a-made-up-repository-beside-the-board-{key}-{rank:02d}",
+                "description": next(descriptions),
+                "language": "Jupyter Notebook",
+            }
+            for rank in range(1, LONGEST_SECTION + 1)
+        ]
+    return {**board, **sections}
+
+
+def largest_board(board: dict) -> dict:
+    """`board` with as many rows as the largest published and with its sections at their longest, each row and each
+    item as long as it can be, which the size test holds each page of to its limit."""
+    rows = made_up_rows(LARGEST_BOARD)
+    return {**with_sections(board, [rows[0]["description"]] * 2 * LONGEST_SECTION), "rows": rows}
+
+
+def long_board(board: dict) -> dict:
+    """`board` with `WIRE_ROWS` typical rows and with its sections at their longest, whose root the size test holds to
+    its gzipped budget. An item's description is a typical row's, from the rows after those, so that none is repeated
+    and packed away."""
+    rows = typical_rows(WIRE_ROWS + 2 * LONGEST_SECTION)
+    described = [row["description"] for row in rows[WIRE_ROWS:]]
+    return {**with_sections(board, described), "rows": rows[:WIRE_ROWS]}
 
 
 def made_up_rows(count: int) -> list[dict]:
@@ -306,6 +350,13 @@ def typical_rows(count: int) -> list[dict]:
 
 
 class PageWeight(BuildTest):
+    def assert_whole(self, root: Page) -> None:
+        """The made-up board's root draws its two sections at their longest and the Owner menu, so that a field the
+        made-up board lacks cannot leave a part of the page unweighed (#622)."""
+        items = [len(section.all("li")) for section in root.all("section") if section.attrs.get("id") in SECTION_FIELDS]
+        self.assertEqual(items, [LONGEST_SECTION] * len(SECTION_FIELDS))
+        self.assertIn("owner", [menu.attrs.get("id") for menu in root.all("select")])
+
     def test_no_page_carries_a_script_but_the_sites_own_and_each_page_forbids_every_other(self):
         """The site's one script is site.js, inline, and the policy lets it run by its hash alone.
         tests/test_old_board.py checks the hash, and which parts of it each page carries."""
@@ -332,10 +383,9 @@ class PageWeight(BuildTest):
                 self.assertLessEqual(page_weight(self.out, path, page), SIZE_LIMIT)
 
     def test_each_page_of_the_largest_board_published_is_within_the_size_limit(self):
-        board = read_json(self.board_file())
-        rows = made_up_rows(LARGEST_BOARD)
-        self.write_board({**board, "rows": rows})
-        summarise_at_length(self.data, rows)
+        board = largest_board(read_json(self.board_file()))
+        self.write_board(board)
+        summarise_at_length(self.data, board["rows"])
         pages = self.build_pages()
         more_path = board_day_more_page("2026-11-09")
         more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]
@@ -343,24 +393,25 @@ class PageWeight(BuildTest):
         self.assertEqual(len(pages[board_day_page("2026-11-09")].rows()), INITIAL_ROWS)
         self.assertEqual(len(pages[more_path].rows()), LARGEST_BOARD - INITIAL_ROWS)
         self.assertEqual(len(more_rows), LARGEST_BOARD - INITIAL_ROWS)
+        self.assert_whole(pages[BOARD])
         for path, page in pages.items():
             with self.subTest(path):
                 self.assertLessEqual(page_weight(self.out, path, page), SIZE_LIMIT)
 
     def test_a_long_boards_root_stays_within_its_transfer_budget_once_gzipped(self):
         """AndrewGodlewsky/RisingRepos#122 and #199. gzip at level 6 packs it a little less tightly than the server
-        does. The budget is above the eval's own limit, which a root of the real board meets."""
+        does. The budget is no lower than the eval's own limit, which a root of the real board meets."""
         self.assertGreaterEqual(
             WIRE_BUDGET, max(limits.limit(f"eval.{profile}.transfer_size") for profile in ("phone", "desktop"))
         )
-        board = read_json(self.board_file())
-        self.write_board({**board, "rows": typical_rows(WIRE_ROWS)})
+        self.write_board(long_board(read_json(self.board_file())))
         pages = self.build_pages()
         more_path = board_day_more_page("2026-11-09")
         more_rows = read_json(self.out / board_day_page("2026-11-09").replace("index.html", "more-rows.json"))["rows"]
         self.assertEqual(len(pages[BOARD].rows()), INITIAL_ROWS)
         self.assertEqual(len(pages[more_path].rows()), WIRE_ROWS - INITIAL_ROWS)
         self.assertEqual(len(more_rows), WIRE_ROWS - INITIAL_ROWS)
+        self.assert_whole(pages[BOARD])
         packed = gzip.compress((self.out / BOARD).read_bytes(), compresslevel=6, mtime=0)
         self.assertLess(len(packed), WIRE_BUDGET)
 

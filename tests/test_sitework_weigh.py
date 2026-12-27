@@ -22,6 +22,11 @@ def write(folder: Path, files: dict[str, str]) -> Path:
     return folder
 
 
+def three_rows() -> dict:
+    """The example's newest board with three of the size test's longest rows in place of its own."""
+    return {**weigh.largest(), "rows": test_page_weight.made_up_rows(3)}
+
+
 class TheWeights(unittest.TestCase):
     def report(self, base: dict[str, str], head: dict[str, str], made_up: dict | None = None) -> str:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -119,8 +124,7 @@ class TheWeights(unittest.TestCase):
     def test_a_made_up_site_holds_on_its_newest_board_and_in_its_index_as_many_rows_as_it_was_given(self):
         """The build refuses an index whose count of rows differs from its board day's file (P19), so a made-up site
         that left the count as the example has it would build nothing."""
-        rows = test_page_weight.made_up_rows(3)
-        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", three_rows())
         index = json.loads((data / "boards" / "index.json").read_text(encoding="utf-8"))
         board = json.loads((data / "boards" / "days" / "2026-11-09" / "daily.json").read_text(encoding="utf-8"))
         self.assertEqual(len(board["rows"]), 3)
@@ -129,11 +133,11 @@ class TheWeights(unittest.TestCase):
     def test_a_made_up_site_gives_each_of_its_rows_a_summary_with_the_longest_headline_as_the_size_test_does(self):
         """#625: the size test weighs the largest board with a summary for every row, whose headline is the longest the
         contract allows, 1,000 characters."""
-        rows = test_page_weight.made_up_rows(3)
-        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", rows)
+        board = three_rows()
+        data = weigh.made_up_data(Path(self.enterContext(tempfile.TemporaryDirectory())) / "data", board)
         shard = json.loads((data / "summaries" / "months" / "2026-11" / "summaries.json").read_text(encoding="utf-8"))
         headlines = {item["github_id"]: len(item["headline"]) for item in shard["summaries"]}
-        self.assertEqual([headlines.get(row["github_id"]) for row in rows], [1000] * 3)
+        self.assertEqual([headlines.get(row["github_id"]) for row in board["rows"]], [1000] * 3)
 
     def test_the_report_gives_the_713_row_root_gzipped_before_and_after_against_the_wire_budget(self):
         """#120: the figure the wire budget binds is the root of the 713-row board the size test makes up."""

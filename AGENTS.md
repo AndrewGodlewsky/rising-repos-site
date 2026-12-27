@@ -248,8 +248,9 @@ runs follow [Confirm](docs/workflow/README.md#confirm).
 
 - **A page has little room left.** `tests/test_page_weight.py` holds a page to
   its limit and the root of a 713-row board to its gzipped budget, both read
-  from `limits.json`. The owner raised both on 27 November 2026 (#184) to
-  make room for the features then waiting, which use much of it. README.md,
+  from `limits.json`. The owner raised the page's on 27 November 2026 (#184)
+  to make room for the features then waiting, which use much of it, and the
+  root's came down on 27 December 2026 (#272). README.md,
   "The pages", under "Its size" and "The root on the wire", gives the last
   measurements. Markup added to a board's row is multiplied by every row, so
   measure before and after: `python -m sitework weigh` prints both, and its

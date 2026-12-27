@@ -284,9 +284,10 @@ What every page holds to, each checked by a test in `tests/`:
   escaping lengthens. Each star history draws the longest line a row can
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
-  350. The heaviest page is the continuation page, at 496,389 bytes, 53,611
-  under the limit. `sitework weigh` builds that board and weighs its pages as
-  the test does, so the two give the same figure. Until #625 it weighed a
+  350. Each of the two sections beside the board lists 10 repositories, where
+  the most published by 27 December 2026 was 8 (#622). The heaviest page is
+  the continuation page, at 496,389 bytes, 53,611 under the limit.
+  `sitework weigh` builds that board and weighs its pages as the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
   more than the test leaves. Those rows are
   invented because no published board is as long as the contract lets one be,
@@ -317,15 +318,18 @@ What every page holds to, each checked by a test in `tests/`:
   `limits.json`, under `eval`). A test in `tests/test_page_weight.py` fills the
   newest board with 713 invented rows, gzips the built root at level 6, and
   checks the result against its budget, `root_gzipped_bytes` in `limits.json`,
-  which is 155,000:
+  which is 100,000:
   [AndrewGodlewsky/RisingRepos#199](https://github.com/AndrewGodlewsky/RisingRepos/issues/199)
-  set it at 150,000, and the owner raised it on 27 November 2026 (#184).
+  set it at 150,000, and the owner raised it to 155,000 on 27 November 2026
+  (#184). It came down on 27 December 2026 (#272), since the root now holds 50
+  rows however long its board is.
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #750, it came to 67,685 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,315 under the budget, and the real root
-  came to 70,011 bytes.
+  2026, with #622, it came to 69,825 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 30,175 under the budget, and the real root
+  came to 70,011 bytes. Until #622 its rows named no owner and each of its two
+  sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse

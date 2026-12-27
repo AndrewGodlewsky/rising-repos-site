@@ -1,7 +1,7 @@
 # Boards over 50 rows split their later rows into a second file
 
 Boards longer than `INITIAL_ROWS` (50 rows) keep ranks 1–50 in the initial HTML
-document held well under 550,000 bytes uncompressed (`SIZE_LIMIT`), 155,000
+document held well under 550,000 bytes uncompressed (`SIZE_LIMIT`), 100,000
 bytes gzipped at 713 rows (`WIRE_BUDGET`), and the 100,000-byte live transfer
 limit. Remaining rows (ranks 51+) live in a pre-worded sibling JSON file
 (`days/<board day>/more-rows.json`, beside `history.json`), fetched seamlessly
