@@ -465,5 +465,55 @@ class TheSearchInTheDayBar(BuildTest):
         page.close()
 
 
+class TheScopeOfTheSearch(BuildTest):
+    """Which board the search says it searches, by the reader's own date (#670). The script compared the board day with
+    the UTC day, so that New York lost "Today" at seven in the evening, and Tokyo kept it into the next morning."""
+
+    NEWEST, EARLIER = "2026-12-23", "2026-12-22"
+
+    @classmethod
+    def setUpClass(cls):
+        """One build of the two board days, each with rows, since a board with none has no search."""
+        shared = cls()
+        shared.setUp()
+        cls.addClassCleanup(shared.doCleanups)
+        board = read_json(shared.board_file())
+        for day in (cls.NEWEST, cls.EARLIER):
+            write_json(shared.board_file(day), {**board, "board_day": day, "published_at": f"{day}T07:43:12Z"})
+        entries = [{"board_day": day, "row_count": len(board["rows"])} for day in (cls.NEWEST, cls.EARLIER)]
+        write_json(shared.index, {**read_json(shared.index), "board_days": entries})
+        shared.build_pages()
+        cls.site = cls.enterClassContext(served(shared.out))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def assert_scope(self, said: str, zone: str, local: str, path: str = ""):
+        """The one scope button drawn, on a phone and on a desktop, says `said` to a reader in `zone` whose own clock
+        reads `local`, given with the zone's distance from UTC."""
+        for width in (390, DESKTOP):
+            with self.subTest(path or "/", zone=zone, local=local, width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": 900}, timezone_id=zone)
+                page.set_default_timeout(10_000)
+                page.clock.set_fixed_time(datetime.fromisoformat(local))
+                page.goto(f"{self.site}/{path}", wait_until="load")
+                scope = page.get_by_role("group", name="Search scope", exact=True).get_by_role("button")
+                self.assertEqual(scope.all_inner_texts(), [said])
+                page.close()
+
+    def test_the_newest_boards_search_says_today_for_as_long_as_the_board_day_is_the_readers_own_date(self):
+        self.assert_scope("Today", "America/New_York", "2026-12-23T20:30-05:00")
+
+    def test_the_newest_boards_search_says_this_board_on_any_other_date_of_the_readers(self):
+        """The morning after, and late on the evening before, since a board comes out while it is still the day
+        before on the west coast of America."""
+        self.assert_scope("This board", "Asia/Tokyo", "2026-12-24T08:30+09:00")
+        self.assert_scope("This board", "America/Los_Angeles", "2026-12-22T23:50-08:00")
+
+    def test_a_board_days_own_page_says_this_board_also_on_that_date(self):
+        for day in (self.EARLIER, self.NEWEST):
+            self.assert_scope(
+                "This board", "America/New_York", f"{day}T12:00-05:00", board_day_page(day).removesuffix("index.html")
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
