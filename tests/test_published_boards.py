@@ -60,6 +60,7 @@ from sitebuild import (
     NOT_FOUND,
     README_CARD,
     SEARCH,
+    TESTERS,
     WINDOW,
     address,
     board_day_more_page,
@@ -77,6 +78,7 @@ from sitebuild.contract import summaries as published_summaries
 from sitebuild.repo_list import FIELDS
 
 DISCOVERY_LINKS = {
+    TESTERS: {"https://risingrepos.com/pilot/"},
     SEARCH: {
         "https://risingrepos.com/api/discover?format=html",
         "https://risingrepos.com/api/topics?format=html",
@@ -325,19 +327,21 @@ class EveryPublishedBoard(unittest.TestCase):
     def parts(self, path: str) -> tuple[str, ...]:
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page; the notice of an old board on every page but those that hold no board, a month's page
-        among them (#320); the position of a board's sections where it has any; its filters where it has rows;
+        among them (#320); the position of a board's sections where it has any; its filters where it has rows,
+        and with them a tester's likes (#663);
         History's choice of count (#721); the Baseline page's readout where the newest board has rows to place;
         Languages' sorts and filter (#652); How it works's examples (#214); and the not-found page's message
         (#411)."""
         parts = ["theme.js"]
-        if path not in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD) and not MONTH_PAGE.fullmatch(path):
+        without = (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD, TESTERS)
+        if path not in without and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
         if path in self.shows:
             board = self.shows[path]
             if board["climbing"] or board["launches"]:
                 parts.append("sections.js")
             if board["rows"]:
-                parts.append("filters.js")
+                parts += ["filters.js", "likes.js"]
         if path == DAYS:
             parts.append("days.js")
         if path == BASELINE and self.boards[0]["rows"]:
@@ -373,6 +377,7 @@ class EveryPublishedBoard(unittest.TestCase):
             LANGUAGES,
             SEARCH,
             README_CARD,
+            TESTERS,
             NOT_FOUND,
             LICENCE,
             *ICONS,
@@ -397,6 +402,7 @@ class EveryPublishedBoard(unittest.TestCase):
         expected += [board_day_page(day).replace("index.html", "more-rows.json") for day in self.more_rows]
         expected += [board_day_page(day).replace("index.html", "share.png") for day in days]
         expected += [history_file(day) for day in self.histories]
+        expected += [f"days/{day}/repositories.json" for day in self.histories]
         expected += [summary_bucket_path(bucket) for bucket in self.summary_buckets]
         # Each month that is over by the newest board day has its page, and its text and JSON beside it (#320).
         over = [month for month in {day[:7] for day in days} if days[0] >= month_end(month)]

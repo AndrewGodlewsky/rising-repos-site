@@ -99,14 +99,22 @@ GitHub.**
 Held by
 `tests/test_build.py::TheBuild::test_each_page_says_in_its_colophon_that_there_is_a_new_board_each_day`.
 
-**B8. The site keeps nothing about a reader.** The script stores two things
-in the browser, the reader's choice of theme and, on a board, the reader's
-choice of the cards (#227), and sends nothing anywhere
-([0004](docs/adr/0004-a-page-holds-everything-it-needs.md)).
+**B8. The site keeps nothing about a reader, except what an invited tester
+agrees to.** The script stores two things in the browser, the reader's choice
+of theme and, on a board, the reader's choice of the cards (#227), and sends
+nothing anywhere
+([0004](docs/adr/0004-a-page-holds-everything-it-needs.md)). A tester who
+signs in to the pilot has their current likes kept until they leave or the
+pilot ends, and their browser keeps what
+[0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md) lists and
+nothing more (#660). A visit from a browser that has not signed in sends the
+pilot no request.
 
 Held by
 `tests/test_old_board.py::TheNotice::test_the_script_reads_only_what_it_needs_and_writes_only_the_notices_text_and_the_roots_attributes`,
 `tests/test_old_board.py::TheView::test_the_script_keeps_cards_under_a_key_of_its_own_and_nothing_but_that_and_the_theme`,
+`tests/test_testers_likes.py::TheHearts::test_a_visit_that_has_not_signed_in_asks_the_pilot_for_nothing_and_shows_no_heart`,
+`tests/test_testers_likes.py::TheHearts::test_a_sign_in_that_ended_takes_the_likes_and_the_mark_away`,
 and the reviewer.
 
 ## Part 2. What a page promises

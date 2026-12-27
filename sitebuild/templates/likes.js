@@ -20,7 +20,33 @@
     var line = document.getElementById("likes");
     if (!table || !line) return;
     var said = line.querySelector("span");
-    var again = line.querySelector("button");
+    {# The line's controls are made the first time it has something to say, so that only a tester's browser has them. #}
+    var again, mine;
+    function link(words, address) {
+      line.appendChild(document.createTextNode(" "));
+      var made = line.appendChild(document.createElement("a"));
+      made.textContent = words;
+      made.href = address;
+      return made;
+    }
+    function furnish() {
+      again = line.appendChild(document.createElement("button"));
+      again.type = "button";
+      again.textContent = "Try again";
+      {# The button hides once it is pressed, so the keyboard goes on to My likes, the link beside it. #}
+      again.addEventListener("click", function () {
+        mine.focus();
+        if (!state) return load();
+        failed.forEach(function (choice, id) { wanted.set(id, choice); });
+        failed.clear();
+        tell("Saving…", false);
+        show();
+        save();
+      });
+      mine = link("My likes", "/pilot/likes");
+      link("Sign out", "/pilot/sign-out");
+      link("Sign in again", "/testers/").className = "tester-sign-in";
+    }
     var body = table.tBodies[0];
     var day = table.getAttribute("data-history").split("/")[2];
     {# `state` is what the pilot last confirmed, or null while it is not known. `wanted` holds each choice not yet
@@ -29,10 +55,9 @@
 
     {# Where to come back to after signing in: this board with its filters, kept for this tab alone, so that no search
        and no filter goes to whoever runs the sign-in. #}
-    document.querySelectorAll(".tester-sign-in").forEach(function (link) {
-      link.addEventListener("click", function () {
-        try { sessionStorage.setItem("pilot-return", location.pathname + location.search); } catch (error) {}
-      });
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".tester-sign-in")) return;
+      try { sessionStorage.setItem("pilot-return", location.pathname + location.search); } catch (error) {}
     });
 
     function ask(path, method, sent) {
@@ -46,6 +71,8 @@
       };
       if (sent) {
         options.headers["Content-Type"] = "application/json";
+        {# A save already sent goes through when the tester leaves the page. #}
+        options.keepalive = true;
         options.body = JSON.stringify(sent);
       }
       return fetch("/pilot/api/likes" + path, options).then(function (answer) {
@@ -59,6 +86,7 @@
     }
 
     function tell(words, retry) {
+      if (!again) furnish();
       said.textContent = words;
       again.hidden = !retry;
     }
@@ -76,7 +104,7 @@
       failed.clear();
       table.querySelectorAll(".lk").forEach(function (cell) { cell.remove(); });
       if (words) root.setAttribute("data-likes", "ended"); else root.removeAttribute("data-likes");
-      tell(words || "", false);
+      if (words || again) tell(words || "", false);
     }
     function ended() {
       try { localStorage.removeItem("pilot"); } catch (error) {}
@@ -124,17 +152,17 @@
     }
 
     function load() {
-      var mine = ++visit;
+      var now = ++visit;
       root.setAttribute("data-likes", "");
       tell("Loading your likes…", false);
       ask("?day=" + day, "GET").then(function (answer) {
-        if (mine !== visit) return;
+        if (now !== visit) return;
         if (!answer) return ended();
         state = answer;
         tell(total(), false);
         show();
       }, function () {
-        if (mine === visit) tell("Likes are unavailable.", true);
+        if (now === visit) tell("Likes are unavailable.", true);
       });
     }
 
@@ -142,11 +170,11 @@
       if (saving || !state) return;
       var next = wanted.entries().next();
       if (next.done) return;
-      var id = next.value[0], choice = next.value[1], mine = visit, tries = 0;
+      var id = next.value[0], choice = next.value[1], now = visit, tries = 0;
       saving = true;
       function send() {
         return ask("/" + id, choice ? "PUT" : "DELETE", { revision: state.revision, day: day }).then(function (answer) {
-          if (mine !== visit) return;
+          if (now !== visit) return;
           if (!answer) return ended();
           answer.ids = state.ids;
           state = answer;
@@ -159,11 +187,11 @@
         });
       }
       send().catch(function () {
-        if (mine !== visit) return;
+        if (now !== visit) return;
         failed.set(id, wanted.get(id));
         wanted.delete(id);
       }).then(function () {
-        if (mine !== visit) return;
+        if (now !== visit) return;
         saving = false;
         show();
         if (failed.size) {
@@ -181,16 +209,6 @@
       var id = Number(box.dataset.id);
       failed.delete(id);
       wanted.set(id, box.checked);
-      show();
-      save();
-    });
-    {# The button hides once it is pressed, so the keyboard goes on to My likes, the link beside it. #}
-    again.addEventListener("click", function () {
-      line.querySelector("a").focus();
-      if (!state) return load();
-      failed.forEach(function (choice, id) { wanted.set(id, choice); });
-      failed.clear();
-      tell("Saving…", false);
       show();
       save();
     });

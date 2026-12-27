@@ -9,16 +9,17 @@ leave or the pilot ends. Every other visit stays as it was.
 ## Status
 
 Accepted on 27 December 2026, in a working session, by the owner, who took the
-rules recommended in the draft on #660. **Not yet in force**: nothing of it is
-built, and nobody is invited. Until sign-in ships (#661), B8 of
-[STANDARDS.md](../../STANDARDS.md) holds as it stands, and it changes in the
-pull request that brings sign-in.
+rules recommended in the draft on #660. It is in force from the merge of the
+pull request that brought sign-in (#661), which changed B8 of
+[STANDARDS.md](../../STANDARDS.md) with it. Nobody is invited yet.
 
 An agent changed the draft on the same day, after reading Cloudflare's pages
 again: the notice's words, and in rules 5, 6, and 8 the order of a removal,
 what an extension keeps, and how a board meets a request that fails. The
 notice's wording and those three changes need the owner's approval before
-anyone is invited.
+anyone is invited. So do two things that building it added to rule 3: a tester
+chooses the label as a nickname on joining, and the database holds a random
+word, the revision, beside each tester.
 
 For a signed-in tester alone, it narrows
 [0004](0004-a-page-holds-everything-it-needs.md) on what the browser stores
@@ -38,7 +39,10 @@ requests made as a page loads.
    address. It holds a random tester ID, the label, and the ID that Access
    gives the person, which links the two. A like is the tester ID, the
    repository's numeric GitHub ID, the board day, and the time. A label is
-   never an address or a full name. There is no username and no password.
+   never an address or a full name. The tester chooses it on joining, and the
+   owner can change it. There is no username and no password. Beside each tester
+   is a random word that every change of their likes replaces, so that a save
+   that arrives late or twice changes nothing (#662).
 4. **Where it lives.** A new service, with a database and a private repository
    of its own, answers at `/pilot/` on the site's address. Access protects
    that path alone. The service checks the session, and the tester's place in
@@ -218,8 +222,11 @@ read against what it finds.
 
 ## Confirmed by
 
-No check holds this. The changes that bring sign-in and likes add the tests,
-and name them here.
+`tests/test_testers_likes.py` holds the board's side: what a browser keeps, when
+a board asks for likes, and that a visit without the mark asks for nothing. The
+pilot's own tests, in its repository, hold who may read and change a like, and
+what leaving, removal and the last day delete. What Cloudflare Access does is
+tested by hand, with invented people, before anyone is invited (#666).
 
 ## Reopen when
 

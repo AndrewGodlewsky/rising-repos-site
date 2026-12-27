@@ -22,7 +22,7 @@ keeping the icon inside each page. The original reasons are in three places.
   RisingRepos#199 put the type inside the page).
 
 [0014](0014-invited-testers-may-have-their-likes-kept.md) narrows this for
-invited testers who sign in, and is not yet in force.
+invited testers who sign in.
 
 ## Consequences
 
