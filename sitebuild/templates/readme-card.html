@@ -29,8 +29,9 @@
 <fieldset>
 <legend>Ranking</legend>
 <div class="rank-choice">
-<label><input type="radio" name="rank" value="show" checked>Show best rank</label>
-<label><input type="radio" name="rank" value="hide">Hide rank</label>
+{# `autocomplete` keeps a browser that comes back here from restoring a choice the cards are not drawn for (#736). #}
+<label><input type="radio" name="rank" value="show" autocomplete="off" checked>Show best rank</label>
+<label><input type="radio" name="rank" value="hide" autocomplete="off">Hide rank</label>
 </div>
 </fieldset>
 </div>
@@ -39,7 +40,6 @@
 <fieldset class="preview-on">
 <legend>Preview on GitHub's</legend>
 <div class="rank-choice">
-{# `autocomplete` keeps a browser that comes back here from restoring a choice the cards are not drawn for. #}
 <label><input type="radio" name="theme" value="light" autocomplete="off" checked>Light theme</label>
 <label><input type="radio" name="theme" value="dark" autocomplete="off">Dark theme</label>
 </div>

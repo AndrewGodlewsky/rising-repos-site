@@ -310,6 +310,23 @@ class ArrivingByALink(ChooserTest):
         self.assertDrawn(page, "hide")
         expect(page.get_by_label("Hide rank")).to_be_checked()
 
+    def test_coming_back_to_the_chooser_the_rank_chosen_the_cards_and_the_markdown_agree(self):
+        """A browser that comes back restores a form's choices after the page has asked for its cards (#736)."""
+        for address, pressed in (
+            (f"/readme-card/?repo={NAME}", "Hide rank"),
+            (f"/readme-card/?repo={NAME}&rank=hide", "Show best rank"),
+        ):
+            with self.subTest(address=address, pressed=pressed):
+                page = self.open(address)
+                expect(page.locator("#card-status")).to_contain_text(TITLE)
+                page.get_by_label(pressed).check()
+                expect(page.locator("#card-status")).to_contain_text(TITLE)
+                page.goto(f"{self.site}/404.html")
+                page.asked.clear()
+                page.go_back()
+                expect(page.locator("#card-status")).to_contain_text(TITLE)
+                self.assertDrawn(page, page.locator("[name=rank]:checked").get_attribute("value"))
+
     def test_the_chooser_link_copied_carries_hide_rank_only_when_it_is_chosen(self):
         page = self.open(f"/readme-card/?repo={NAME}&rank=hide")
         self.assertDrawn(page, "hide")
