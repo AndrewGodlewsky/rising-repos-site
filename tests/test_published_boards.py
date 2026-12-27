@@ -250,10 +250,9 @@ def own_strings(entry: dict) -> list[str]:
 class EveryPublishedBoard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        """Build once from site-data/, which the generator reads when it is given no other folder: a build that read
-        another would lack the published boards' files, and fail every test here. Read every page, every board day's
-        file, and the history of each board day that has rows. `shows` gives each page that shows a board, and the
-        board it shows: the root, which shows the newest, and each board day's own page."""
+        """Build once from site-data/, which the generator reads when it is given no other folder, and read every
+        page, every board day's file, and the history of each board day that has rows. `shows` gives each page that
+        shows a board, and the board it shows: the root, which shows the newest, and each board day's own page."""
         cls.out = Path(cls.enterClassContext(tempfile.TemporaryDirectory())) / "dist"
         result = build(cls.out)
         if result.returncode != 0:
