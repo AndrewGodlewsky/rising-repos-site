@@ -210,10 +210,12 @@ class Row(NamedTuple):
 
 def owner_wrote(element: Element) -> bool:
     """Whether what `element` holds is a repository owner's words and not the site's: a row's description; its name,
-    where it is a link and where the row's disclosure repeats it; and the languages the language filter lists."""
+    where it is a link and where the row's disclosure repeats it; the line of language and description under a name
+    that is not a board's row, on a month's page and beside a board; and the languages the language filter lists."""
     return (
         (element.tag == "td" and element.classes() in (["de"], ["lang"]))
         or (element.tag == "a" and element.attrs["href"].startswith(GITHUB))
+        or (element.tag == "p" and "what" in element.classes())
         or element.tag == "summary"
         or (element.tag == "select" and element.attrs.get("id") == "language")
     )
@@ -541,7 +543,8 @@ class EveryPublishedBoard(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(rows)
                 for row in rows:
-                    link = row.all("td")[1].all("a")[0]
+                    # The one link among a row's figures, whichever column its table gives the best rank (#636).
+                    (link,) = [link for cell in row.all("td") for link in cell.all("a")]
                     address = urlsplit(link.attrs["href"])
                     day = address.path.removeprefix("/days/").removesuffix("/")
                     (opened,) = parse_qs(address.query).get("open", [None])
