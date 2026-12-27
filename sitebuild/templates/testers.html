@@ -1,0 +1,34 @@
+{% extends "page.html" %}
+{# What an invited tester is told before they sign in, and the way on to it (#661). The words are the notice of
+   docs/adr/0014, so a change to either is made to both. It is a page of the site and not of the pilot's service, since
+   a person reads it before they have signed in. The link carries no address to come back to: the board a tester came
+   from is kept in their browser, for the tab alone. #}
+{% block title %}Rising Repos: tester sign-in{% endblock %}
+{% block description %}What the invited pilot of Rising Repos keeps about a tester, and the way to sign in.{% endblock %}
+{% block strip %}
+<nav class="strip" aria-label="Board days">
+<div class="wrap">
+<a class="newest" href="/"><span aria-hidden="true">‹&nbsp;</span>The newest board<span class="sr">, for {{ newest.board_day|long_date }}</span></a>
+</div>
+</nav>
+{% endblock %}
+{% block band %}
+<div class="head">
+<p class="kind">By invitation</p>
+<h1>Tester sign-in</h1>
+<p class="lede">Sign in with a code sent to your email address, then press the heart beside each repository you like. There is no password.</p>
+</div>
+{% endblock %}
+{% block main %}
+<article class="prose">
+<h2>Before you sign in</h2>
+<p>If you sign in, the site’s owner can see which repositories you like, and that it was you. Other testers and visitors cannot. Likes do not change the ranking.</p>
+<p>The pilot keeps each like with its board day and time, a private label for you, and an ID that Cloudflare gives you. It does not keep your email address with them.</p>
+<p>Cloudflare stores the likes and runs the sign-in. It has had your address since you were invited, and it emails you a code. The owner can see there when you signed in, and from which IP address and country.</p>
+<p>This browser stays signed in for 7 days, unless you sign out. It keeps Cloudflare’s cookies, one of which holds your address and country, and a mark that you signed in. On a shared device, sign out when you finish.</p>
+<p>You can leave at any time, and all that the pilot keeps about you is deleted at once. The owner then takes your address off the list. If you sign in again before that, you start as a new tester. The pilot ends on {{ pilot_ends|long_date }}, and all of it is deleted then too, unless you agree to an extension. For up to 30 days after a deletion, automatic backups could bring it back. The owner will not do that.</p>
+<p>Cloudflare has records that the owner may not be able to clear. Its log of settings can hold your address for up to 18 months after the owner’s last change that involves it. Its list of people can hold your address and your latest sign-ins, with IP address and country, and it gives no end for that. Nor does it say how long it keeps deleted data.</p>
+<p><a class="go" href="/pilot/">Continue to sign in</a></p>
+<p>Only an invited address is sent a code. The next page says that one was sent either way.</p>
+</article>
+{% endblock %}

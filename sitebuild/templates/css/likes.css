@@ -1,0 +1,34 @@
+{# The likes of an invited tester (#663), drawn only from the root's mark (data-likes), which a browser that signed in
+   to the pilot has, so that every other visit is laid out as it was. A heart is a checkbox 40 px square with the heart
+   drawn over it. It is outlined in the third ink, and filled in the ink once it is pressed: the accent, amber and red
+   each mean one thing already, and a like is none of them. The heart stands at the row's right-hand end, on the line of
+   the repository's name, which gives up the room for it on a phone. From 768 px up the heart has a column of its own. #}
+.likes { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+:root[data-likes] .likes { display: block; }
+.likes a, .likes button { margin-left: 8px; padding: 4px 0; color: var(--text); }
+.likes button { border: 0; background: none; font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; }
+.likes button:hover { color: var(--accent); text-decoration-color: currentColor; }
+:root:not([data-likes=ended]) .likes .tester-sign-in, :root[data-likes=ended] .likes a:not(.tester-sign-in) { display: none; }
+td.lk { position: absolute; top: 2px; right: -6px; width: 40px; height: 40px; color: var(--text-3); }
+.lk input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; border-radius: 8px; cursor: pointer; }
+.lk input:hover { background: var(--raised); }
+.lk input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lk svg { position: absolute; top: 10px; left: 10px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; pointer-events: none; }
+td.lk:has(:checked) { color: var(--text); }
+.lk :checked + svg { fill: currentColor; }
+.lk.saving svg { opacity: 0.5; }
+:root[data-likes=""] th.re { padding-right: 40px; }
+:root[data-likes=""][data-layout=cards] td.lk { top: 4px; right: 40px; }
+:root[data-likes=""][data-layout=cards] td.lang { margin-right: 72px; max-width: calc(100% - 72px); }
+:root[data-likes=""][data-layout=cards] th.re { padding-right: 0; }
+@media (min-width: 768px) {
+  :root[data-likes=""]:not([data-layout=cards]) .chart > :is(thead, tbody) > tr { padding-right: 56px; }
+  :root[data-likes=""]:not([data-layout=cards]) td.wy { margin-right: -56px; }
+  :root[data-likes=""]:not([data-layout=cards]) .chart > thead > tr { position: relative; }
+  :root[data-likes=""] th.re { padding-right: 0; }
+  :root:not([data-layout=cards]) td.lk { top: 4px; right: 0; }
+  .chart thead th.lk { position: absolute; top: 0; right: 0; width: 40px; text-align: center; }
+}
+@media (forced-colors: active) {
+  td.lk { forced-color-adjust: none; color: CanvasText; }
+}
