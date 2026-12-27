@@ -176,9 +176,9 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
     where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
     read it carries, and no contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. Its owner is an
     organisation for four rows in ten, about as on a published board, in no order, so that the owners pack as real
-    ones do and the board offers its Owner menu (#637, #622). The
-    page shows the day's gain and the line of the star history (#477); the rest is in the board day's history.json.
-    They are worked out from the row, not drawn, so a seeded generator draws the rows it drew before them."""
+    ones do and the board offers its Owner menu (#637, #622). The page shows the day's gain and the line of the star
+    history (#477); the rest is in the board day's history.json. They are worked out from the row, not drawn, so a
+    seeded generator draws the rows it drew before them."""
     history = history or varied_history(row)
 
     def since(days: int) -> int | None:

@@ -285,9 +285,9 @@ What every page holds to, each checked by a test in `tests/`:
   hold. Each row has a summary too, whose headline is the longest the
   contract allows, 1,000 characters, which the line under its name cuts to
   350. Each of the two sections beside the board lists 10 repositories, where
-  the most published by 27 December 2026 was 8 (#622). The heaviest page is the continuation page, at 496,389 bytes, 53,611
-  under the limit. `sitework weigh` builds that board and weighs its pages as
-  the test does, so the two give the same figure. Until #625 it weighed a
+  the most published by 27 December 2026 was 8 (#622). The heaviest page is
+  the continuation page, at 496,389 bytes, 53,611 under the limit.
+  `sitework weigh` builds that board and weighs its pages as the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
   more than the test leaves. Those rows are
   invented because no published board is as long as the contract lets one be,
