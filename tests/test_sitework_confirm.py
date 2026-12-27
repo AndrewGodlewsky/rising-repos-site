@@ -34,8 +34,13 @@ BEFORE = {
     "git worktree add --detach": "",
     f"{sys.executable} -m sitebuild": "",
     "git worktree remove --force": "",
+    "git checkout": "",
+    "git show": "",
 }
-"""The answers to the commands that build the commit before the merge, in a worktree of its own (#355)."""
+"""The answers to the commands that build the commit before the merge, in a worktree of its own (#355), and to the
+reading of the owner's tests a commit has, which here is none."""
+ONE_TEST = f"{sys.executable} -c"
+"""How the command that runs one test alone begins."""
 
 
 def failing(*tests: str) -> shell.Failed:
@@ -377,6 +382,78 @@ class Confirm(ConfirmTest):
         self.assertTrue(self.shell.env[OWNERS_TESTS]["SITE"].startswith("http://127.0.0.1:"))
         (added,) = [line for line in self.shell.ran if line.startswith("git worktree add")]
         self.assertTrue(added.endswith(f" {MERGE}^"), added)
+
+    def test_the_commit_before_is_tried_on_the_data_the_live_site_was_built_from(self):
+        # On #441 a board day was published after the merge and brought the failure, and the commit before, built
+        # with its own older data, passed (#482).
+        self.answers["gh run view 500"] = jobs("skipped")
+        self.answers[HEAD] = head(NEWER)
+        self.answers[f"{DEPLOYS} --commit {NEWER}"] = [run(510, NEWER, done="12:05:00")]
+        self.answers["gh run view 510"] = jobs("success")
+        self.answers[f"{EVALS} --commit {NEWER}"] = [run(610, NEWER, made="12:05:02", done="12:07:30")]
+        self.answers[OWNERS_TESTS] = failing("test_the_search")
+        _, report, _ = self.run_command("27")
+        self.assertIn("failed before", report["live"])
+        self.assertEqual(
+            [line for line in self.shell.ran if line.startswith("git checkout")],
+            [f"git checkout {NEWER} -- site-data"],
+        )
+
+    def test_a_test_that_failed_otherwise_before_the_change_is_not_said_to_have_failed_before(self):
+        # Its name and its exception are the same each time, and what went wrong is not (#482).
+        now = str(failing("test_row")).replace("test_it.py", "owner_tests/test_it.py")
+        for was in (now.replace("found nothing", "found two"), now.replace("self.fail()", "self.assertFalse(rows)")):
+            with self.subTest(was=was):
+                self.answers[OWNERS_TESTS] = InTurn(shell.Failed(now), shell.Failed(was), shell.Failed(now))
+                _, report, printed = self.run_command("27")
+                self.assertEqual(report["live"]["result"], "failed")
+                self.assertNotIn("failed before", report["live"])
+                self.assertNotIn("failed before the change too", printed)
+
+    def test_the_address_of_the_site_in_an_error_does_not_tell_two_failures_apart(self):
+        def at(site: str) -> shell.Failed:
+            return shell.Failed(str(failing("test_row")).replace("nothing", f"nothing at {site}/days/"))
+
+        self.answers[OWNERS_TESTS] = InTurn(at(DEPLOYED_SITE), at("http://127.0.0.1:50213"), at(DEPLOYED_SITE))
+        _, report, _ = self.run_command("27")
+        self.assertEqual(report["live"]["failed before"], ["test_row (owner_tests.test_it.Sentence.test_row)"])
+
+    def test_one_failure_whose_tries_take_minutes_is_tried_for_ten_minutes_and_not_eleven_times(self):
+        # Eleven tries of one test on #441 took an hour, and the harness cut the command off (#482).
+        passed = [0.0]
+        self.enterContext(mock.patch.object(confirm, "clock", lambda: passed[0]))
+
+        def slow(command: tuple[str, ...]):
+            passed[0] += 150
+            live = self.shell.env[" ".join(command)] == {"SITE": DEPLOYED_SITE}
+            return failing("test_the_search") if live else ""
+
+        self.answers[OWNERS_TESTS] = slow
+        code, report, printed = self.run_command("27")
+        self.assertEqual((code, report["live"]["result"], report["live"]["tries"]), (1, "failed", 4))
+        self.assertIn("still fail 10 minutes after", printed)
+
+    def test_how_often_a_test_that_still_fails_does_so_before_the_change_and_after_it_is_given(self):
+        # On #672 only a run built by hand showed that the test failed some of the time on both commits (#482).
+        source = "class Sentence:\n    def test_row(self): pass\n"
+        self.answers["git show"] = source
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
+        failed = shell.Failed("failed")
+        self.answers[ONE_TEST] = InTurn(failed, "", "", "", "", failed, "", failed, failed, "")
+        code, report, _ = self.run_command("27")
+        name = "test_row (owner_tests.test_it.Sentence.test_row)"
+        self.assertEqual((code, report["live"]["result"]), (1, "failed"))
+        self.assertEqual(report["live"]["rates"], {name: {"before": "1 of 5", "after": "3 of 5"}})
+
+    def test_a_test_the_change_added_is_not_said_to_have_failed_on_the_commit_before(self):
+        # Run there by its name it would end in an error, which reads as a failure (#482).
+        self.answers["git show"] = "class Sentence:\n    def test_row(self): pass\n"
+        self.answers[f"git show {MERGE}^:"] = ""
+        self.answers[OWNERS_TESTS] = InTurn(failing("test_row"), "", failing("test_row"))
+        self.answers[ONE_TEST] = shell.Failed("failed")
+        _, report, _ = self.run_command("27")
+        (rates,) = report["live"]["rates"].values()
+        self.assertEqual(rates, {"before": "not there", "after": "5 of 5"})
 
     def test_the_summary_lists_each_failing_test_after_the_whole_failure_and_says_which_failed_before_the_change_too(
         self,
