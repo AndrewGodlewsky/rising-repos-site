@@ -270,13 +270,13 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 26 December 2026, without
-  `--noindex`, on `site-data/`, with #720, the root
-  is 239,649 bytes, the heaviest board day 244,163 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #502, the root
+  is 239,839 bytes, the heaviest board day 244,353 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 420,898 bytes, History 118,350,
   Baseline 183,272, Languages 156,015, Search 268,147, How it works 94,011,
-  For agents 79,173, the README card builder 77,851, the heaviest month's
+  For agents 79,173, the README card builder 79,438, the heaviest month's
   page, November 2026's, 114,376
-  (#320), and the not-found page 69,496. The root's script is 62,419 bytes,
+  (#320), and the not-found page 69,496. The root's script is 62,609 bytes,
   and the largest `history.json`, the board of 26 December 2026's, 1,379,804.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -322,9 +322,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 26 December
-  2026, with #720, it came to 67,551 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 87,449 under the budget, and the real root
-  came to 69,922 bytes.
+  2026, with #502, it came to 67,628 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 87,372 under the budget, and the real root
+  came to 69,995 bytes.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
   carries 105 characters of description in random letters, which pack worse
@@ -444,11 +444,27 @@ For example, this Markdown shows Switchback without the rank. Its link still
 opens the repository's row on the board day it first reached its best rank.
 
 ```markdown
-[![Ranked on Rising Repos](https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide)](https://risingrepos.com/api/go/magnitudedev/magnitude)
+<a href="https://risingrepos.com/api/go/magnitudedev/magnitude"><picture><source media="(prefers-color-scheme: dark)" srcset="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide&theme=dark"><img alt="Ranked on Rising Repos" src="https://risingrepos.com/api/badge/magnitudedev/magnitude?style=switchback&rank=hide"></picture></a>
 ```
 
-The image takes `style=summit`, `style=switchback` or `style=plain` and
-`rank=show` or `rank=hide`. Existing addresses give Summit with the rank.
+It is the `<picture>` form
+[GitHub documents](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github)
+for an image that follows its reader's theme (#502). On GitHub a reader in the
+dark theme sees the dark card, and every other reader the light one, which is
+the `<img>`. A site that shows the README elsewhere has no say in it: the
+browser goes by the reader's own setting, also on a white page. The snippet
+stays on one line, so that it also works in a line of words or in a table. On
+26 December 2026 a README on GitHub kept the link round both cards and asked
+for the dark address in the dark theme alone. GitHub's `/markdown` API draws
+the same text with the image outside the picture in its default mode, and as
+a README does with `mode=gfm`, so look at a README to check a change to the
+form.
+
+The image takes `style=summit`, `style=switchback` or `style=plain`,
+`rank=show` or `rank=hide`, and `theme=dark` for the dark card
+(AndrewGodlewsky/rising-repos-api#39). Existing addresses give Summit with
+the rank, and an address with no theme gives the light card, so a snippet
+already in a README keeps working.
 The owner pastes the Markdown once. A new best changes both the picture
 and where the link leads, and a tie keeps the first board day.
 
@@ -461,14 +477,22 @@ Hide rank chosen. A name no board lists is said to be so at once, and a
 value that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
-rank visibility asks the service again, and typing a name takes the cards
-away until the next press. The page shows the replies as images at data
+rank visibility or theme asks the service again, and typing a name takes the
+cards away until the next press. The page shows the replies as images at data
 addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
 beside it, or below it on a phone, which stays in view after a copy (#333).
 With scripts off the page gives the Markdown to edit by hand.
+
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
+which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
+or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+stay until the new ones are ready, and the line above them keeps its height,
+so that nothing moves. When the new ones cannot be had, the old ones stay, and
+the choice goes back to the theme they are drawn for. The Markdown is the same
+for both themes, and the image address is the light card's (#502).
 
 **The theme.** The site follows the browser's own setting, light or dark. The
 switch at the right of the site's bar turns it the other way, and the choice
