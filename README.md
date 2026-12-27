@@ -1567,9 +1567,9 @@ Results first, so that the matches come straight after the filters (#723).
 The script moves the map in the page itself, and the keyboard and a screen
 reader keep to the order drawn. The chosen topics and Clear topics stand under
 the Results heading at that width, and choosing a topic leads there. The map
-waits unseen for the first answer, so the matches push nothing down, and the
-status line keeps room for two lines. Up to six choices surround the
-current topic. Each gives the number of matching repositories that share it.
+and the link to it wait unseen for the first answer, so the matches push
+nothing down, and the status line keeps room for two lines. Up to six choices
+surround the current topic. Each gives the number of matching repositories that share it.
 The lines from the centre are in the third ink. List puts the same buttons
 in a column with their full paths. Below 768 px the list comes first, since
 on the map's narrow circle the names meet, and Map is one press away (#723).

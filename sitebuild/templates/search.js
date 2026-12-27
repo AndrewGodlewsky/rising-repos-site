@@ -7,13 +7,16 @@
    browser's history, which Back and Forward return to, with the form and the results set to match the address
    (#425). #}
 {# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). A language
-   or a board window alone shows none of them, and leaves a phone's map first (#723). #}
-document.documentElement.toggleAttribute("data-search",
-  /[?&](q|topic|band|license|age|best|appearances)=[^&]/.test(location.search));
-{# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
-document.documentElement.toggleAttribute("data-waiting", /[?&](q|topic)=[^&]/.test(location.search));
-document.documentElement.toggleAttribute("data-list",
-  history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
+   or a board window alone shows none of them, and leaves a phone's map first. A topic or a choice the page does
+   not know cannot be told apart yet, since the page's own lists come after the head (#723). #}
+(function (root, asked) {
+  var searches = !!(asked.get("q") || "").trim() || !!asked.get("topic");
+  root.toggleAttribute("data-search", searches
+    || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
+  {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
+  root.toggleAttribute("data-waiting", searches);
+  root.toggleAttribute("data-list", history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
+})(document.documentElement, new URLSearchParams(location.search));
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("archive-search");
   var q = document.getElementById("archive-q");
@@ -79,10 +82,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (held !== document.activeElement) held.focus({ preventScroll: true });
   }
 
+  function firstHeading() {
+    return search.lastElementChild === map ? matchesHeading : heading;
+  }
+
   {# On a phone a choice of topic adds the filters and puts the matches above the map, so go to whichever part
      now comes first (#723). #}
   function land() {
-    var target = search.lastElementChild === map ? matchesHeading : heading;
+    var target = firstHeading();
     target.focus({ preventScroll: true });
     target.scrollIntoView();
   }
@@ -263,19 +270,17 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (event.target.matches(controls)) focused = event.target;
   });
 
-  {# Count the controls in Results last. A phone draws them before the map, and a new answer may bring more of
-     them or fewer (#723). #}
-  function reachable(scope) {
-    return Array.from(scope.querySelectorAll(controls)).sort(function (one, other) {
-      return matches.contains(one) - matches.contains(other);
-    });
+  {# A control's place in the page changes with the screen's width, the topics and the answer. So know it by its id,
+     by a topic's full path, which is its title, or by its words. Within one result its number will do (#723). #}
+  function keyOf(control) {
+    return control.id || control.title || control.textContent;
   }
 
   function remember() {
     var result = focused?.closest(".search-item");
     places.set(position, {
       y: scrollY, repository: result?.querySelector(".search-name").textContent,
-      focus: reachable(result || document).indexOf(focused),
+      focus: result ? Array.from(result.querySelectorAll(controls)).indexOf(focused) : focused && keyOf(focused),
       list: root.hasAttribute("data-list"), pivot: pivot
     });
   }
@@ -310,12 +315,16 @@ document.addEventListener("DOMContentLoaded", function () {
   function restore(place) {
     if (!place) return;
     var rows = relatedId ? neighbours : results;
-    var scope = place.repository === undefined ? document : Array.from(rows.children).find(function (result) {
-      return result.querySelector(".search-name").textContent === place.repository;
+    var result = Array.from(rows.children).find(function (item) {
+      return item.querySelector(".search-name").textContent === place.repository;
     });
-    var target = scope && reachable(scope)[place.focus];
+    var target = place.repository === undefined
+      ? Array.from(document.querySelectorAll(controls)).find(function (control) {
+        return !control.closest(".search-item") && control.getClientRects().length && keyOf(control) === place.focus;
+      })
+      : result?.querySelectorAll(controls)[place.focus];
     if (target && !target.disabled && target.getClientRects().length) target.focus({ preventScroll: true });
-    else (relatedId ? relatedHeading : heading).focus({ preventScroll: true });
+    else (relatedId ? relatedHeading : firstHeading()).focus({ preventScroll: true });
     window.scrollTo(0, place.y);
   }
 

@@ -108,11 +108,12 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 :root:not([data-list]) .trail-field button:is(:hover, :focus-visible) .num { background: var(--raised); border-color: var(--text); }
 {# A phone draws a search's matches before the map. The script puts the map after them in the page too, so this
    order is only for a frame drawn before that. Until the first answer the map keeps its room unseen, since the
-   matches would push it down. The status line has room for two lines, so that Order under it stays in place as
-   the words change (P11, #723). #}
+   matches would push it down, and nothing links to it. The status line has room for two lines, the most its
+   words take at 360 px, so that Order under it stays in place there as they change. At 320 px the
+   first words can take a third (P11, #723). #}
 @media (max-width: 767.98px) {
   :root[data-search] .trail-results { order: -1; }
-  :root[data-waiting] .trail-split:not(#related) .trail-map { visibility: hidden; }
+  :root[data-waiting] :is(.trail-split:not(#related) .trail-map, .trail-results .trail-jump) { visibility: hidden; }
   .search-status { flex: 1 1 100%; min-height: 2lh; }
 }
 @media (min-width: 960px) {

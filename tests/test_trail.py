@@ -738,6 +738,8 @@ class SearchOnAPhone(TrailPage):
     def open(self, query="", width=390, height=844, hold=False, script=None):
         self.held = []
         self.hold = hold
+        self.down = False
+        self.count = 4
 
         def answer(route):
             if self.hold:
@@ -757,13 +759,15 @@ class SearchOnAPhone(TrailPage):
     def reply(self, route):
         params = parse_qs(urlsplit(route.request.url).query)
         words = params.get("q", [""])[0]
-        if words == "down":
+        if self.down or words == "down":
             route.fulfill(status=503)
             return
         found = [] if words == "nothing" else [{"repository": f"example/tool-{i}"} for i in range(20)]
-        nodes = [{"topic": path, "count": 4} for path in (TABLE, CSV) if path not in params.get("topic", [])]
-        graph = {"nodes": nodes if found else []}
-        route.fulfill(json={"total": 3 * len(found), "page_size": 20, "results": found, "graph": graph})
+        nodes = [
+            {"topic": path, "count": self.count} for path in (TABLE, LAYOUT, CSV) if path not in params.get("topic", [])
+        ]
+        answer = {"graph": {"nodes": nodes if found else []}, "facets": {"lang": {"": 3 * len(found)}}}
+        route.fulfill(json={"total": 3 * len(found), "page_size": 20, "results": found, **answer})
 
     def drawn(self, page):
         """The two parts from the top of the page down, as they are drawn."""
@@ -879,6 +883,71 @@ class SearchOnAPhone(TrailPage):
                 clear = page.get_by_role("button", name="Clear topics")
                 self.assertLess(clear.bounding_box()["y"], first.bounding_box()["y"])
 
+    def test_a_typed_search_leaves_the_keyboard_in_the_search_box(self):
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                box = page.get_by_role("searchbox")
+                box.fill("tables")
+                box.press("Enter")
+                expect(page.locator(".search-name")).to_have_count(20)
+                expect(box).to_be_focused()
+
+    def test_back_returns_the_keyboard_to_clear_topics_when_the_service_no_longer_answers(self):
+        page = self.open("?q=tables&topic=document-ocr/table-extraction")
+        clear = page.get_by_role("button", name="Clear topics")
+        clear.press("Enter")
+        expect(page.locator(".search-name")).to_have_count(20)
+        expect(clear).to_be_hidden()
+        self.down = True
+        page.locator("#trail-back").press("Enter")
+        expect(page.locator("#archive-status")).to_contain_text("could not be reached")
+        expect(clear).to_be_focused()
+
+    def test_back_returns_the_keyboard_to_the_language_menu_when_its_counts_are_gone(self):
+        page = self.open("?q=tables")
+        menu = page.get_by_role("combobox", name="Language")
+        expect(menu.locator("option").first).to_have_text("All languages (60)")
+        menu.focus()
+        page.locator("#trail-reset").press("Enter")
+        self.down = True
+        page.locator("#trail-back").press("Enter")
+        expect(page.locator("#archive-status")).to_contain_text("could not be reached")
+        expect(menu.locator("option").first).to_have_text("All languages")
+        expect(menu).to_be_focused()
+
+    def test_back_returns_the_keyboard_to_the_topic_chosen_before_the_screen_turned(self):
+        # The archive may have grown meanwhile, so the topic comes back with another count.
+        for width, turned in ((390, 844), (1440, 390)):
+            with self.subTest(width=width, turned=turned):
+                page = self.open("?q=tables&topic=document-ocr/table-extraction", width=width)
+                choice = page.get_by_role("button", name="Layout Parsing 4", exact=True)
+                choice.press("Enter")
+                expect(choice).to_have_count(0)
+                self.turn(page, turned, 844)
+                self.count = 5
+                page.locator("#trail-back").press("Enter")
+                expect(page.get_by_role("button", name="Layout Parsing 5", exact=True)).to_be_focused()
+
+    def test_back_to_a_topic_that_is_gone_puts_the_keyboard_at_the_results_and_their_status(self):
+        page = self.open("?q=tables")
+        page.get_by_role("button", name="Table Extraction 4", exact=True).press("Enter")
+        expect(page.locator("#trail-chosen")).to_have_text(TABLE)
+        self.down = True
+        page.locator("#trail-back").press("Enter")
+        expect(page.locator("#archive-status")).to_contain_text("could not be reached")
+        expect(page.get_by_role("heading", name="Results", exact=True)).to_be_focused()
+
+    def test_the_link_to_the_topic_map_waits_until_the_map_is_drawn(self):
+        page = self.open("?q=tables", hold=True)
+        link = page.get_by_role("link", name="Topic map", exact=True)
+        expect(page.locator("#archive-status")).to_contain_text("Searching")
+        expect(link).to_have_count(0)
+        self.reply(self.held[0])
+        link.press("Enter")
+        expect(page.get_by_role("heading", name="Topic map", exact=True)).to_be_focused()
+        expect(page.get_by_role("heading", name="Topic map", exact=True)).to_be_in_viewport()
+
     def test_nothing_drawn_moves_when_the_answer_to_a_shared_search_comes(self):
         # What the browser saw move, less what was not on the screen before, such as the foot of a page that closes up.
         watch = """window.moved = [];
@@ -902,8 +971,8 @@ class SearchOnAPhone(TrailPage):
     def test_the_first_frame_has_both_parts_where_the_finished_page_has_them(self):
         # The page's script waits for the end of the document. Without that event the page stays as first drawn.
         unfinished = "addEventListener('DOMContentLoaded', event => event.stopImmediatePropagation(), true)"
-        # A language alone runs no search, so its address opens as a blank visit does.
-        for query in ("?lang=Rust", ""):
+        # A language or a space alone runs no search, so its address opens as a blank visit does.
+        for query in ("?lang=Rust", "?q=+", ""):
             first, finished = self.open(query, script=unfinished), self.open(query)
             self.assertEqual(first.locator("#archive-topics button").count(), 0)
             self.assertEqual(first.evaluate(self.PLACES), finished.evaluate(self.PLACES))
