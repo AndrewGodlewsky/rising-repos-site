@@ -1592,14 +1592,13 @@ class RelatedRepositories(TrailPage):
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.route("**/api/**", lambda route: None)
-        # The parts are looked at once the parser has both and before the page's script reaches them (#725).
+        # The parts are looked at once the parser has both and before the page's script reaches them (#725). The script
+        # waits for the same event, and of two listeners the one added first is called first.
         page.add_init_script(
-            "new MutationObserver((_, watch) => { const related = document.getElementById('related');"
-            " if (!related) return; watch.disconnect(); window.first = [document.readyState,"
-            " ...['related', 'topic-map'].map(id => document.getElementById(id).getClientRects().length)] })"
-            ".observe(document, {childList: true, subtree: true})"
+            "document.addEventListener('DOMContentLoaded', () => { window.first = ['related', 'topic-map']"
+            ".map(id => document.getElementById(id).getClientRects().length) })"
         )
-        for address, shown in (("?related=42", ["loading", 1, 0]), ("?q=tables", ["loading", 0, 1])):
+        for address, shown in (("?related=42", [1, 0]), ("?q=tables", [0, 1])):
             with self.subTest(address=address):
                 page.goto(f"{self.site}/search/{address}")
                 self.assertEqual(page.evaluate("first"), shown)
