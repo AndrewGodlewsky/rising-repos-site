@@ -1154,6 +1154,15 @@ document.addEventListener("DOMContentLoaded", function () {
     save();
   }
   window.addEventListener("pagehide", leave);
+  {# Chrome has read the entry by the time it tells the page of a refresh, and drops what is saved then. So save the
+     place as well once the reader has kept still for a moment, which also keeps the saves few (#725). #}
+  var still;
+  ["scroll", "focusin"].forEach(function (move) {
+    document.addEventListener(move, function () {
+      clearTimeout(still);
+      still = setTimeout(leave, 300);
+    });
+  });
   {# The browser can already be at the top by the time popstate runs. Keep the foot's position before the
      jump and restore it on the return, without replacing the reader's draft or making another request (#601). #}
   document.querySelector(".foot .top").addEventListener("click", leave);

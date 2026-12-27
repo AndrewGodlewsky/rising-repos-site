@@ -1770,6 +1770,24 @@ class RelatedRepositories(TrailPage):
         expect(self.panel.get_by_role("listitem")).to_have_count(2)
         self.assertEqual(page.evaluate("[scrollY, document.activeElement.tagName]"), [0, "BODY"])
 
+    def test_a_refresh_returns_to_the_place_down_the_page_and_the_control_the_reader_was_on(self):
+        near = [{"repository": f"example/n{i}", "github_id": 72 + i} for i in range(10)]
+        for address in ("?q=tables", "?related=42"):
+            with self.subTest(address=address):
+                page = self.open(address=address)
+                self.answer["results"] = [{"shared_topics": [TABLE], "profile": profile} for profile in near]
+                page.reload()
+                control = page.get_by_role("button", name="Related", exact=True).nth(9)
+                control.focus()
+                page.evaluate("scrollTo(0, 700)")
+                for _ in range(60):
+                    if page.evaluate("history.state?.place?.y") == 700:
+                        break
+                    page.wait_for_timeout(50)
+                page.reload()
+                expect(control).to_be_focused()
+                self.assertEqual(page.evaluate("scrollY"), 700)
+
     def test_the_place_that_back_to_related_returned_to_is_kept_through_a_refresh_and_a_second_one(self):
         page = self.open()
         near = [{"repository": f"example/n{i}", "github_id": 72 + i} for i in range(10)]

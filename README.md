@@ -1814,16 +1814,17 @@ Typing alone adds no step. The tab keeps the trail in its own history. Going
 back restores the map or list, the choice of Narrow or Re-centre, the place
 down the page and the keyboard's place. Once the screen has been turned, that
 place can be far from the control the keyboard returns to, so the page goes to
-a control that was in sight (#723). Within the results the keyboard goes back
-to the same repository, even after a reader has opened the board history of an
-earlier result. The page asks for the matches again unless there are no words
-or topics or the list is still there under Related. A step that changes only
-the fragment, as "Back to the top" does, asks for nothing and leaves the form
-as the reader left it. Back from the top returns to the same place down the
-list. After Previous or Next the keyboard stays on the button pressed, and
-when that button is disabled on the page it led to, as Next is on the last, it
-goes to the status line that gives the count, which is out of the Tab order
-(#425).
+a control that was in sight (#723). A refresh returns to the same place, which
+the page saves once the reader has kept still for 0.3 seconds. Within the
+results the keyboard goes back to the same repository, even after a reader has
+opened the board history of an earlier result. The page asks for the matches
+again unless there are no words or topics or the list is still there under
+Related. A step that changes only the fragment, as "Back to the top" does,
+asks for nothing and leaves the form as the reader left it. Back from the top
+returns to the same place down the list. After Previous or Next the keyboard
+stays on the button pressed, and when that button is disabled on the page it
+led to, as Next is on the last, it goes to the status line that gives the
+count, which is out of the Tab order (#425).
 
 An address can name a page past the last, as a shared one does once fewer
 repositories match. The status line then says which page was asked for and
