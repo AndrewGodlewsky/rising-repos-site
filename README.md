@@ -1,9 +1,9 @@
 # Rising Repos roadmap
 
 [The roadmap](https://andrewgodlewsky.github.io/rising-repos-site/) follows
-the seven issues for invite-only likes, #660 to #666. Two planned
-sets of data come next: how repositories are built (#667, #760, #762) and what
-they tell AI agents (#668, #761, #763).
+the seven issues for invite-only likes, #660 to #666. Two plans
+come next: architecture diagrams for the repositories that rank (#667, #760,
+#762) and a study of AGENTS.md files (#668, #761).
 GitHub Pages publishes this directory on its own from the root of `gh-pages`.
 The daily board at risingrepos.com has a separate deployment.
 
