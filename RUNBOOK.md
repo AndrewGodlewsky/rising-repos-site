@@ -323,6 +323,18 @@ Worker.
 - **How it is undone:** delete the rule, which leaves `/api/` to Cloudflare's
   protection against attacks alone, which every plan has.
 
+### The testers' pilot and Zero Trust's user limit
+
+Noted on 27 December 2026, at the owner's request (#661). Nothing is set up
+yet: no Zero Trust plan has been chosen for this pilot.
+
+- **How many people:** the owner expects fewer than 50 users.
+- **The limit:** the Zero Trust Free plan has a limit of 50 users
+  ([plans](https://www.cloudflare.com/plans/sase-zero-trust.md)). A person
+  takes a seat on first signing in and holds it until removed. Once every seat
+  is taken, further people who try to sign in are blocked
+  ([seats](https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/seat-management/)).
+
 ### HTTPS alone
 
 Set on 3 December 2026, through Cloudflare's API at the owner's request
