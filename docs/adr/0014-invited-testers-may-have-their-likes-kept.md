@@ -11,7 +11,8 @@ leave or the pilot ends. Every other visit stays as it was.
 Accepted on 27 December 2026, in a working session, by the owner, who took the
 rules recommended in the draft on #660. It is in force from the merge of the
 pull request that brought sign-in (#661), which changed B8 of
-[STANDARDS.md](../../STANDARDS.md) with it. Nobody is invited yet.
+[STANDARDS.md](../../STANDARDS.md) with it. The owner tried it on the live site
+that day with addresses of their own.
 
 An agent changed the draft on the same day, after reading Cloudflare's pages
 again: the notice's words, and in rules 5, 6, and 8 the order of a removal,

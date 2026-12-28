@@ -326,7 +326,19 @@ Worker.
 ### The testers' pilot and Zero Trust's user limit
 
 Noted on 27 December 2026, at the owner's request (#661). The owner has
-since set up Cloudflare Access for the pilot.
+since set up what the pilot uses at Cloudflare. How each part is made, and
+how it is looked after, is in the README of the pilot's private repository.
+
+- **What it uses:** a Worker at `/pilot/` with a D1 database; an Access
+  application and policy on that path; a rule group, which is the invitation
+  list; an API token that can change the group; and Email Sending, for the
+  invitation (see "The records that say who sends mail for the domain").
+- **When it ends:** after 21 February 2027, `PILOT_ENDS` in
+  `sitebuild/paths.py`, the service closes and deletes every tester and like by
+  itself. The rest is taken down by hand, as rule 6 of
+  [0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md) says: the
+  database, then the Access application and its users. The token and the rule
+  group go too, and any file of likes the owner downloaded.
 
 - **How many people:** the owner expects fewer than 50 users.
 - **The limit:** the Zero Trust Free plan has a limit of 50 users
@@ -387,24 +399,35 @@ owner's request, on both zones, when eight days had passed without a fault.
   goes to 0 before HTTPS is ever taken away, and waits out the old age, which
   is now a year.
 
-### The records that say the domain sends no mail
+### The records that say who sends mail for the domain
 
 Added on 3 December 2026, through Cloudflare's API at the owner's request
-(#351), on this zone and on trendingrepos.com. The site sends no mail and
-takes none in, and these records let a mail server refuse a message that
-claims to come from either domain.
+(#351), on this zone and on trendingrepos.com. Neither domain takes mail in,
+and trendingrepos.com sends none. These records let a mail server refuse a
+message that falsely claims to come from either domain.
 
+Since 27 December 2026 risingrepos.com sends one kind of mail: the invitation
+to the testers' pilot, from `pilot@risingrepos.com`, when the owner asks for it
+(#665). The owner set the domain up under Compute, Email Service, Email
+Sending. The first one arrived with the three records below in place.
+
+- **What sending added:** records under `cf-bounce.risingrepos.com`, which are
+  MX records for mail that comes back and a TXT record that names Cloudflare's
+  servers, and the signing key at `cf-bounce._domainkey.risingrepos.com`. A
+  message that Cloudflare signs with that key passes the `_dmarc` record.
 - **Where:** the zone's DNS records, three on each domain:
   - a TXT record on the domain itself, `v=spf1 -all`, which says that no
-    server sends mail for it;
+    server sends mail with that exact name as its return address. Cloudflare's
+    mail returns to `cf-bounce` instead;
   - a TXT record on `_dmarc`, `v=DMARC1; p=reject;`, which asks a receiver to
     refuse mail that fails. It names no address for reports, since DNS is
     public;
   - an MX record on the domain itself with priority 0 and the target `.`, the
     null MX of [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505), which says
     that the domain accepts no mail.
-- **What they bind:** if the site ever sends mail, a newsletter say, or an
-  alarm, these records change first, or its own mail is refused.
+- **What they bind:** mail sent from this domain by any service but
+  Cloudflare's, a newsletter say, or an alarm, is refused until that service
+  has records of its own here.
 - **How it is checked:** `nslookup -type=TXT risingrepos.com 1.1.1.1` lists
   the first beside Google's verification record,
   `nslookup -type=TXT _dmarc.risingrepos.com 1.1.1.1` lists the second, and
@@ -412,7 +435,9 @@ claims to come from either domain.
   the root as the mail exchanger. All three were seen so after the records
   were added, and the same for trendingrepos.com.
 - **How it is undone:** delete the three under DNS, Records. Google's
-  verification record is a fourth TXT record on the same name, and stays.
+  verification record is a fourth TXT record on the same name, and stays. To
+  stop the domain sending, take it out of Email Sending, and check that the
+  `cf-bounce` records went with it.
 
 ### Signed DNS, and the certificate authorities that may issue
 
