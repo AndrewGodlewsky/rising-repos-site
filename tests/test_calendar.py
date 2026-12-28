@@ -60,8 +60,7 @@ class TheCalendar(unittest.TestCase):
 
     def test_a_held_board_is_marked_held_in_the_calendar_and_a_normal_board_is_not(self):
         """#241: History marks board days whose state is 'held' so readers can spot partial boards at a glance. The
-        held board names the band it holds and the counts its snapshot missed, as a held board's file always does, since
-        `holds` reads them (AndrewGodlewsky/RisingRepos#166)."""
+        held board names the band it holds and the counts its snapshot missed, as a held board's file always does."""
         row = {"github_id": 1, "full_name": "octo/cat"}
         hold = {
             "holds": [{"least_stars": 200, "most_stars": 999}],
