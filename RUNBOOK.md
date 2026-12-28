@@ -407,8 +407,8 @@ and trendingrepos.com sends none. These records let a mail server refuse a
 message that falsely claims to come from either domain.
 
 Since 27 December 2026 risingrepos.com sends one kind of mail: the invitation
-to the testers' pilot, from `pilot@risingrepos.com`, when the owner asks for it
-(#665). The owner set the domain up under Compute, Email Service, Email
+to the testers' pilot, from the name `pilot` at the domain, when the owner asks
+for it (#665). The owner set the domain up under Compute, Email Service, Email
 Sending. The first one arrived with the three records below in place.
 
 - **What sending added:** records under `cf-bounce.risingrepos.com`, which are
