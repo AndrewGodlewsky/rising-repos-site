@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-  <title>Rising Repos roadmap · Invite-only likes and ideas</title>
-  <meta name="description" content="Follow the invite-only likes pilot and explore ideas for explaining repository architecture and studying AGENTS.md files across the Rising Repos catalogue.">
+  <title>Rising Repos roadmap · Invite-only likes and repository data</title>
+  <meta name="description" content="Follow the invite-only likes pilot and see what comes next: recording how repositories are built and what they tell AI agents.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="roadmap.css">
   <script src="roadmap.js" defer></script>
@@ -20,7 +20,7 @@
         </svg>Rising Repos
       </a>
       <span class="crumb">Roadmap</span>
-      <a class="github" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues?q=is%3Aissue%20in%3Abody%20%22Invite-only%20likes%22%20OR%20%22GitDiagram%22%20OR%20%22uhstray-io%2Fagents.md%22">GitHub issues<span class="arrow" aria-hidden="true">↑</span></a>
+      <a class="github" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues?q=is%3Aissue%20in%3Abody%20%22Invite-only%20likes%22%20OR%20%22GitDiagram%22%20OR%20%22uhstray-io%2Fagents.md%22%20OR%20%22repository%20data%20plan%22">GitHub issues<span class="arrow" aria-hidden="true">↑</span></a>
       <button type="button" id="theme" aria-label="Dark theme" hidden>
         <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">
           <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -35,7 +35,7 @@
         <p class="label kicker">Pilot roadmap</p>
         <h1>Invite-only likes</h1>
         <p class="lede">Live since 27 December 2026. Invited testers can press a heart beside each repository on the daily board. Only the tester and the site owner see those likes, and they don't change the rankings.</p>
-        <p class="also">Ideas looked into · <a href="#issue-667">Repository architecture</a> · <a href="#issue-668">AGENTS.md statistics</a></p>
+        <p class="also">Next, two sets of data · <a href="#architecture">How repositories are built</a> · <a href="#agent-files">What they tell AI agents</a></p>
       </div>
       <svg class="drawing" viewBox="0 0 320 200" aria-hidden="true" fill="none">
         <defs>
@@ -63,7 +63,7 @@
         <span id="meter" aria-hidden="true"></span>
         <span id="count">7 of 7 pilot issues complete</span>
       </div>
-      <span id="sync" role="status">Status on 27 Dec 2026</span>
+      <span id="sync" role="status">Status on 28 Dec 2026</span>
       <button id="expand" type="button" hidden>Expand all</button>
     </div>
     <section class="phase" aria-labelledby="phase1">
@@ -143,38 +143,112 @@
       </div>
     </section>
     <section class="phase idea" aria-labelledby="architecture">
-      <h2 id="architecture"><span class="label">Idea, researched</span>Repository architecture</h2>
+      <h2 id="architecture"><span class="label">Next, planned</span>How repositories are built</h2>
       <div class="issues">
-        <article id="issue-667" data-proposal data-state="Completed">
+        <article id="issue-667" data-proposal data-done="Researched, not built" data-state="Researched, not built">
           <details>
-            <summary><span>Where should I start reading the code?</span><span class="status">Completed</span></summary>
-            <p>Researched on 26 December 2026, with the report on the issue. Nothing is built.</p>
-            <p>Show how the main parts fit together and link to the files that matter. For Rising Repos, you could follow a board day from its data file through the generator to the template that draws each row.</p>
-            <p>One option is to link from an opened row to an external tool. Another is to build a short, illustrated guide on Rising Repos. Both could work together.</p>
-            <p>Try this repository as <a href="https://gitdiagram.com/andrewgodlewsky/rising-repos-site">an interactive diagram on GitDiagram</a> or <a href="https://gitingest.com/andrewgodlewsky/rising-repos-site">a directory tree and text digest on Gitingest</a>.</p>
+            <summary><span>Where should I start reading the code?</span><span class="status">Researched, not built</span></summary>
+            <p>Researched on 26 December 2026, with the report on the issue. It led to the plan below: record how each project is built, then show it.</p>
           </details>
           <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/667" aria-label="Open issue 667 on GitHub">#667<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="build-rows" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Record how each repository on the board is built</span><span class="status">Planned</span></summary>
+            <p>Every day, look at the names of each project's files and note its build tools, tests, automated checks, packaging and design documents. Nothing is copied or run.</p>
+            <p class="depends">First step</p>
+          </details>
+          <span class="number">Data</span>
+        </article>
+        <article id="issue-760" data-proposal="Planned" data-state="Planned">
+          <details>
+            <summary><span>Show it in the opened row</span><span class="status">Planned</span></summary>
+            <p>Open a row and see in a few lines whether a project is one small tool or a large system, what it is built with, and a link to its own page on its code if it has one.</p>
+            <p class="depends">Depends on <a href="#build-rows">the daily record</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/760" aria-label="Open issue 760 on GitHub">#760<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="build-months" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Count the whole catalogue each month</span><span class="status">Planned</span></summary>
+            <p>Read the rest of the catalogue, about 17,900 repositories, a little each day. Publish dated figures each month, by language and subject.</p>
+            <p class="depends">Depends on <a href="#build-rows">the daily record</a></p>
+          </details>
+          <span class="number">Data</span>
+        </article>
+        <article id="issue-762" data-proposal="Planned" data-state="Planned">
+          <details>
+            <summary><span>A page on how projects are built</span><span class="status">Planned</span></summary>
+            <p>How many have tests? How many hold several packages? One page answers, with figures anyone can download and use.</p>
+            <p class="depends">Depends on <a href="#build-months">the monthly count</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/762" aria-label="Open issue 762 on GitHub">#762<span class="arrow" aria-hidden="true">↑</span></a>
         </article>
       </div>
     </section>
     <section class="phase idea" aria-labelledby="agent-files">
-      <h2 id="agent-files"><span class="label">Idea, researched</span>AGENTS.md statistics</h2>
+      <h2 id="agent-files"><span class="label">Next, planned</span>What repositories tell AI agents</h2>
       <div class="issues">
-        <article id="issue-668" data-proposal data-state="Completed">
+        <article id="issue-668" data-proposal data-done="Researched, not built" data-state="Researched, not built">
           <details>
-            <summary><span>What do projects ask coding agents to do?</span><span class="status">Completed</span></summary>
-            <p>A first sample was studied on 26 December 2026, with the report on the issue. Nothing is built.</p>
-            <p>Across the Rising Repos catalogue, how many repositories have an AGENTS.md file? Count files at the root and in subdirectories, measure their length and compare recurring instructions. Report AGENT.md and other spellings separately.</p>
-            <p>Use those patterns to suggest tests for <a href="https://github.com/uhstray-io/agents.md">uhstray-io/agents.md</a>. For example, when a check cannot run, does an agent clearly say what it skipped?</p>
-            <p>Start with a sample and one reproducible case following the project's <a href="https://github.com/uhstray-io/agents.md/blob/main/CONTRIBUTING.md">contribution guide</a>. A common instruction is worth investigating, but frequency alone cannot tell us whether it works.</p>
+            <summary><span>What do projects ask coding agents to do?</span><span class="status">Researched, not built</span></summary>
+            <p>A first sample of 200 repositories was studied on 26 December 2026, with the report on the issue. It led to the plan below.</p>
           </details>
           <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/668" aria-label="Open issue 668 on GitHub">#668<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="agent-rows" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Record the AI agent files of each repository on the board</span><span class="status">Planned</span></summary>
+            <p>Note whether a project has an AGENTS.md or a similar file, how long it is, when it was added and which sections it has. The text itself is not kept.</p>
+            <p class="depends">Depends on <a href="#build-rows">the daily record</a></p>
+          </details>
+          <span class="number">Data</span>
+        </article>
+        <article id="issue-761" data-proposal="Planned" data-state="Planned">
+          <details>
+            <summary><span>Show them in the opened row</span><span class="status">Planned</span></summary>
+            <p>Open a row and see whether the project is set up for AI coding tools.</p>
+            <p class="depends">Depends on <a href="#agent-rows">the record of agent files</a>, <a href="#issue-760">#760</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/761" aria-label="Open issue 761 on GitHub">#761<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="agent-months" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Count them across the catalogue each month</span><span class="status">Planned</span></summary>
+            <p>How many projects have these files, in which languages, and how that has grown month by month.</p>
+            <p class="depends">Depends on <a href="#build-months">the monthly count</a>, <a href="#agent-rows">the record of agent files</a></p>
+          </details>
+          <span class="number">Data</span>
+        </article>
+        <article id="agent-rules" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Read what the files ask for</span><span class="status">Planned</span></summary>
+            <p>An AI model reads 1,000 of the files and notes common rules, such as running the tests. A second reader checks 120 of them, so that each figure says how sure it is.</p>
+            <p class="depends">Depends on <a href="#agent-months">the count across the catalogue</a></p>
+          </details>
+          <span class="number">Data</span>
+        </article>
+        <article id="issue-763" data-proposal="Planned" data-state="Planned">
+          <details>
+            <summary><span>A page on what projects tell AI agents</span><span class="status">Planned</span></summary>
+            <p>How common the files are, how fast that has grown and what they ask for, with figures anyone can download and use.</p>
+            <p class="depends">Depends on <a href="#agent-months">the count across the catalogue</a>, <a href="#issue-762">#762</a></p>
+          </details>
+          <a class="number" href="https://github.com/AndrewGodlewsky/rising-repos-site/issues/763" aria-label="Open issue 763 on GitHub">#763<span class="arrow" aria-hidden="true">↑</span></a>
+        </article>
+        <article id="agent-report" data-proposal data-state="Planned">
+          <details>
+            <summary><span>Offer the figures to other projects</span><span class="status">Planned</span></summary>
+            <p>Write up the figures so that they can support work on shared AGENTS.md files. A common rule is worth testing, but being common does not show that it works.</p>
+            <p class="depends">Depends on <a href="#agent-rules">reading what the files ask for</a></p>
+          </details>
+          <span class="number">Data</span>
         </article>
       </div>
     </section>
   </main>
   <footer class="wrap">
-    <p>With JavaScript on, this page checks GitHub for status changes every five minutes while visible.</p>
+    <p>With JavaScript on, this page checks GitHub for status changes every five minutes while visible. Steps marked Data are worked on in a private repository and are updated here by hand.</p>
     <p><a href="https://risingrepos.com/">Rising Repos</a> publishes a new board each day. It is not affiliated with GitHub.</p>
   </footer>
 </body>

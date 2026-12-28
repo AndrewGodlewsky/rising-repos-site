@@ -126,7 +126,7 @@ article[data-state="Completed"] .status::before { background: currentColor }
 article[data-state="On hold"] .status { color: var(--amber) }
 .number, .depends { font: 400 13px/1.55 var(--mono); color: var(--quiet) }
 .number { display: flex; align-items: center; height: 68px }
-.number:hover { text-decoration: underline }
+a.number:hover { text-decoration: underline }
 details p { margin: -4px 0 0 28px; max-width: 58ch; color: var(--body); text-wrap: pretty }
 .depends { margin: 13px 0 22px 28px }
 .depends a { display: inline-block; padding-block: 4px }

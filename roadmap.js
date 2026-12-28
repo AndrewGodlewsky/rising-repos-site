@@ -1,6 +1,8 @@
 "use strict";
 
 const rows = [...document.querySelectorAll("article")];
+// A step in a private repository has no link, so its status in the page stands.
+const tracked = rows.filter(row => row.querySelector("a.number"));
 const pilot = rows.filter(row => !row.hasAttribute("data-proposal"));
 const count = document.querySelector("#count");
 const meter = document.querySelector("#meter");
@@ -46,14 +48,14 @@ openTarget();
 
 function issueStatus(issue, row) {
   if (issue.state === "closed") {
-    return issue.state_reason === "completed" ? "Completed" : "Closed";
+    return issue.state_reason === "completed" ? row.dataset.done || "Completed" : "Closed";
   }
   if (issue.state !== "open" || !Array.isArray(issue.labels)) throw new Error("Missing issue state");
   const labels = issue.labels.map(label => label.name);
   if (labels.includes("blocked-on-data") || labels.includes("needs-owner")) return "On hold";
   if (labels.includes("in-progress")) return "In progress";
   if (labels.includes("approved")) return "Approved";
-  return row.hasAttribute("data-proposal") ? "Proposed" : "Planned";
+  return row.dataset.proposal === "" ? "Proposed" : "Planned";
 }
 
 function showProgress() {
@@ -94,12 +96,12 @@ async function refresh() {
     if (data.incomplete_results) throw new Error("Incomplete search");
 
     // Keep one coherent snapshot if the search index temporarily omits a tracked issue.
-    const states = rows.map(row => {
+    const states = tracked.map(row => {
       const issue = data.items.find(item => item.html_url === row.querySelector(".number").href);
       if (!issue) throw new Error("Missing issue");
       return issueStatus(issue, row);
     });
-    rows.forEach((row, index) => {
+    tracked.forEach((row, index) => {
       row.dataset.state = states[index];
       row.querySelector(".status").textContent = states[index];
     });

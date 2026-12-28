@@ -1,24 +1,30 @@
 # Rising Repos roadmap
 
 [The roadmap](https://andrewgodlewsky.github.io/rising-repos-site/) follows
-the seven issues for invite-only likes, #660 to #666. Two ideas, both
-researched and closed, cover repository architecture (#667) and statistics on
-agent instructions (#668).
+the seven issues for invite-only likes, #660 to #666. Two planned
+sets of data come next: how repositories are built (#667, #760, #762) and what
+they tell AI agents (#668, #761, #763).
 GitHub Pages publishes this directory on its own from the root of `gh-pages`.
 The daily board at risingrepos.com has a separate deployment.
 
 ## What updates automatically
 
 The page uses the header's GitHub issues search when it opens and every five
-minutes while visible. It looks for `Invite-only likes`, `GitDiagram` or
-`uhstray-io/agents.md` in the issue body. The issue links in the page select
+minutes while visible. It looks for `Invite-only likes`, `GitDiagram`,
+`uhstray-io/agents.md` or `repository data plan` in the issue body. The issue links in the page select
 which matches it displays. GitHub search can take time to index a change.
 No token or scheduled job is needed.
 
 A completed pilot issue counts towards progress. Each open idea follows its
 own issue and never changes the pilot count. Other closed issues say Closed.
 Among open issues, a hold takes precedence over work in progress, then
-approval, then Planned for pilot issues or Proposed for an open idea.
+approval, then Planned for pilot issues and for `data-proposal="Planned"`, or
+Proposed for any other open idea. `data-done` replaces the word Completed, as
+it does for research that built nothing.
+
+A step marked Data is an issue in the private RisingRepos repository. It has
+no link and no automatic status: change its two status words by hand.
+
 If GitHub limits requests or returns a partial set,
 the last complete result stays in place with a notice. Without a successful
 check the page shows the dated snapshot in the HTML.
