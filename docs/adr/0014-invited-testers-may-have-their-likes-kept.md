@@ -26,6 +26,10 @@ that every page can show the way to that person's own. The owner's download of
 one tester's likes, asked for the same day, changed rule 6 and three sentences
 of the notice, whose new wording the owner approved that day.
 
+After a trial on the live site the same day, the owner asked for the invitation
+to be emailed, and for more files of likes. Rules 2 and 6 say so, and the notice
+says that Cloudflare emails an invitation too.
+
 Building it added three things, which the owner rules on before anyone is
 invited: in rule 3, that a tester chooses the label as a nickname on joining,
 and that the database holds a random word, the revision, beside each tester;
@@ -45,7 +49,9 @@ requests made as a page loads.
 2. **What testers are told.** The invitation carries the words of the notice
    below, and is sent before the owner adds the address to the list, so that a
    person is told before Cloudflare has their address. The notice comes again
-   before the sign-in link, and signing in is how a tester agrees to it.
+   before the sign-in link, and signing in is how a tester agrees to it. When
+   the owner adds an address, the service can email that person the way to
+   `/testers/`, through Cloudflare. It writes to nobody who is not on the list.
 3. **Address and identifier.** The invitation list is kept at Cloudflare
    Access, and only the owner edits it, there or in the pilot's admin area
    (#665). The admin area shows the owner each address beside the tester's
@@ -78,9 +84,10 @@ requests made as a page loads.
    left, the database is deleted, and then the Access application and its
    users. The database is never exported, and never restored to an earlier
    time, since a restore would undo a tester's deletion. If it is lost, the
-   pilot starts again empty. The owner can download one tester's current likes
-   as a file, with no address in it, and deletes that file when the tester
-   leaves or the pilot ends (#665).
+   pilot starts again empty. The owner can download the current likes of one
+   tester, or of all of them under their nicknames, as a file with no address
+   in it, and deletes a file that holds a tester's likes when that tester
+   leaves or the pilot ends (#665). A tester can download their own.
 7. **What the browser keeps.** A sign-in lasts 7 days. The sign-in cookie is
    limited to the `/pilot/` path and hidden from scripts, so the site's other
    pages and `/api/` do not receive it. Cloudflare Access also sets cookies of
@@ -114,8 +121,8 @@ requests made as a page loads.
 > with them.
 >
 > Cloudflare stores the likes and runs the sign-in. It has had your address
-> since you were invited, and it emails you a code. The owner can see there
-> when you signed in, and from which IP address and country.
+> since you were invited, and it emails you an invitation and a code. The owner
+> can see there when you signed in, and from which IP address and country.
 >
 > This browser stays signed in for 7 days, unless you sign out. It keeps
 > Cloudflare's cookies, one of which holds your address and country, and a mark
