@@ -30,6 +30,9 @@
   --new: #8a4b08;
   --new-soft: rgba(214, 140, 40, 0.18);
   --loss: #a8201a;
+{% if filtering and board.rows and pilot_ends %}
+  --like: #d11f2d;
+{% endif %}
   --dot: rgba(27, 26, 22, 0.3);
   --shade-1: #e3ede6;
   --shade-2: #bcdcc6;
@@ -59,6 +62,9 @@
 {{ indent }}--new: #f0b45e;
 {{ indent }}--new-soft: rgba(240, 180, 94, 0.16);
 {{ indent }}--loss: #f07a6e;
+{% if filtering and board.rows and pilot_ends %}
+{{ indent }}--like: #ff5c61;
+{% endif %}
 {{ indent }}--dot: rgba(236, 235, 229, 0.32);
 {{ indent }}--shade-1: #1d2a21;
 {{ indent }}--shade-2: #21432f;

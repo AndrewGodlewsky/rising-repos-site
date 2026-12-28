@@ -145,7 +145,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
-| `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and only a board's foot links to it. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
+| `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and no page links to it: the owner sends its address to the people invited. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
 | `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
@@ -276,7 +276,7 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 27 December 2026, without
   `--noindex`, on `site-data/`, with #663, the root
-  is 252,158 bytes, the heaviest board day 256,097 bytes, the heaviest
+  is 252,130 bytes, the heaviest board day 256,069 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 421,137 bytes, History 129,421,
   Baseline 210,472, Languages 156,006, Search 277,274, How it works 94,011,
   For agents 79,173, the README card builder 79,886, the heaviest month's
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #663, it came to 72,265 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,735 under the budget, and the real root
-  came to 72,408 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #663, it came to 72,252 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 27,748 under the budget, and the real root
+  came to 72,391 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -425,6 +425,7 @@ The body is 15 px, the description 14 px, a repository's name 16 px (17 px from
 | `--on-accent` | `#ffffff` | `#0f1a14` | A top-three rank on the accent: 6.10:1, 8.62:1 |
 | `--new` | `#8a4b08` | `#f0b45e` | Amber: the New mark, the New filter, History's New button (#721), and History's dot on a held board (#389): 6.79:1 on a control, 9.50:1 |
 | `--loss` | `#a8201a` | `#f07a6e` | Deep red: a loss, written with the true minus, in the growth column and in an opened row's gains over 7 and 30 days and its table of days, and an opened row's move down, in words. The move stretches P8's "a loss", which the glossary gives as stars, to places lost as well: a reading put to the owner on #309, and the red's one use beyond stars: 6.73:1, 6.84:1 |
+| `--like` | `#d11f2d` | `#ff5c61` | The red of a tester's like, which a pressed heart alone takes, on a board with rows (#663). It is brighter than the red of a loss, which it is not: 4.92:1, 6.17:1 |
 | `--shade-1` to `--shade-4` | `#e3ede6`, `#bcdcc6`, `#8fc4a2`, `#5ea87b` | `#1d2a21`, `#21432f`, `#255e3f`, `#287450` | History's ramp, by a board's count of repositories or, where a reader chooses New, of the new ones (#721), an opened row's days on a board, in the third, and its days of activity (AndrewGodlewsky/RisingRepos#405): each step at least 1.23:1 from the next, and the darkest 2.38:1 and 2.64:1 from the lightest, so that the four can be told apart at a glance (#381) |
 
 The tints, `--accent-soft`, `--gain-soft`, and `--new-soft`, are the accent and
@@ -1360,23 +1361,22 @@ not affiliated with GitHub.
 
 **A tester's likes.** A few invited testers can like repositories on a board
 (#660 to #666,
-[0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md)).
-The foot of a board with rows has "Tester sign-in, by invitation", which leads
-to `/testers/`, and from there to the pilot: a service of its own at
-`/pilot/`, in a private repository, behind Cloudflare Access, which emails the
-code. `likes.js` and `likes.css` draw the board's side, and only in a browser
-that holds the mark of a sign-in. Each row then has a heart at its right-hand
-end: a checkbox 40 px square with a 20 px heart over it, an outline in
-`--text-3`, and filled in `--text` once pressed. It takes neither the accent,
-amber nor red, each of which means one thing already. In the list from 768 px
-up it has a column of its own, headed Like. On a phone it stands on the line
-of the name, and in a card beside the chevron. A line above the rows gives the
-count of likes, the ways to My likes and out, and what went wrong. The room
-for the hearts is kept from the first frame. A row gets its heart only once
-the tester's likes are in, so that an unknown like is never drawn as none, and
-a save that fails puts back the last choice the pilot confirmed. A visitor's
-page carries the script and does nothing with it. With `PILOT_ENDS` set to
-None no page has any part of this.
+[0014](docs/adr/0014-invited-testers-may-have-their-likes-kept.md)). The owner
+sends each of them the address of `/testers/`, which no page links to, and
+which leads on to the pilot: a service of its own at `/pilot/`, in a private
+repository, behind Cloudflare Access, which emails the code. `likes.js` and
+`likes.css` draw the board's side, and only in a browser that holds the mark
+of a sign-in. Each row then has a heart at its right-hand end: a checkbox 40
+px square with a 20 px heart over it, an outline in `--text-3`, and filled in
+`--like` once pressed, a red of its own that is brighter than the red of a
+loss. In the list from 768 px up it has a column of its own, headed Like. On a
+phone it stands on the line of the name, and in a card beside the chevron. A
+line above the rows gives the count of likes, the ways to My likes and out,
+and what went wrong. The room for the hearts is kept from the first frame. A
+row gets its heart only once the tester's likes are in, so that an unknown
+like is never drawn as none, and a save that fails puts back the last choice
+the pilot confirmed. A visitor's page carries the script and does nothing with
+it. With `PILOT_ENDS` set to None no page has any part of this.
 
 **An earlier board.** A board day's page that is not the newest says so first,
 above its rows, and links to the newest. Only the root states a board day in

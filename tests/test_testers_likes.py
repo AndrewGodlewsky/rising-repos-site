@@ -103,6 +103,25 @@ class TheHearts(BuildTest):
                     expect(page.locator("details[open]")).to_have_count(0)
                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_a_liked_heart_is_filled_red_and_one_that_is_not_liked_is_an_outline(self):
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            self.hearts(page).first.click()
+            expect(page.get_by_text("1 like.", exact=True)).to_be_visible()
+            for theme in ("light", "dark"):
+                page.emulate_media(color_scheme=theme)
+                fills = page.locator(".lk svg").evaluate_all("all => all.map(e => getComputedStyle(e).fill)")
+                with self.subTest(theme=theme):
+                    red, green, blue = (int(part) for part in re.findall(r"\d+", fills[0]))
+                    self.assertGreater(red, 200)
+                    self.assertLess(max(green, blue), red / 2)
+                    self.assertEqual(fills[1], "none")
+
+    def test_no_page_leads_to_the_page_for_testers(self):
+        for path, page in self.pages.items():
+            with self.subTest(path):
+                self.assertNotIn("/testers/", [link.attrs.get("href") for link in page.all("a")])
+
     def test_a_save_that_fails_puts_the_heart_back_and_try_again_saves_it(self):
         with served(self.out) as address, chrome() as browser:
             page = self.opened(browser, address)
@@ -228,8 +247,9 @@ class TheHearts(BuildTest):
 
     def test_the_way_to_sign_in_keeps_the_board_to_come_back_to_in_the_tab_and_out_of_the_address(self):
         with served(self.out) as address, chrome() as browser:
-            page = self.opened(browser, f"{address}/?q=o&view=cards", tester=False)
-            page.get_by_role("link", name="Tester sign-in").click()
+            self.pilot.status = 401
+            page = self.opened(browser, f"{address}/?q=o&view=cards")
+            page.get_by_role("link", name="Sign in again").click()
             expect(page.get_by_role("heading", level=1)).to_have_text("Tester sign-in")
             self.assertEqual(page.evaluate("location.pathname + location.search"), "/testers/")
             self.assertEqual(page.evaluate("sessionStorage.getItem('pilot-return')"), "/?q=o&view=cards")
@@ -241,4 +261,4 @@ class TheHearts(BuildTest):
         for path in self.out.rglob("*.html"):
             with self.subTest(path.name):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"pilot|data-likes|/testers/")
-        self.assertIn("tester-sign-in", self.pages[BOARD].html)
+        self.assertIn("data-likes", self.pages[BOARD].html)

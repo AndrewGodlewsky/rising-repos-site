@@ -401,7 +401,6 @@ def build(
         "baseline_name": BASELINE_NAME,
         "top": TOP,
         "pilot_ends": pilot_ends,
-        "testers_address": address(TESTERS),
         "initial_rows": INITIAL_ROWS,
         "font_faces": font_faces(),
         "newest_month": found[0].month if found else None,

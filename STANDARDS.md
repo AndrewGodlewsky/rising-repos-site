@@ -253,7 +253,9 @@ not pair it with.
 **P8. Each colour has one job, and no hue is set but the three.** The accent
 is for what a repository gained, for the board's top, and for the line under
 the site bar's link to the page the reader is on (#385), amber for what is
-new, and the red for a loss and nothing else. The neutrals do the rest.
+new, and the red for a loss and nothing else. A tester's like has a brighter
+red of its own, which only the pressed heart takes, as the owner asked
+(#663). The neutrals do the rest.
 
 Held by
 `tests/test_colour.py::TheColours::test_the_three_hues_each_have_one_job_and_no_other_hue_is_set`

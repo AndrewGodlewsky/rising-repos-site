@@ -31,8 +31,8 @@ BASELINE_NAME = "Baseline"
 NOT_FOUND = "404.html"
 PILOT_ENDS: str | None = "2027-02-21"
 """The last day of the invited pilot of likes, which the page for testers states (#661, docs/adr/0014), or None when
-there is no pilot. With None the build writes no page for testers, and no board links to a sign-in, runs the script
-for likes, or asks for any, so that the pilot can be switched off here alone. The pilot's service holds the same date in
+there is no pilot. With None the build writes no page for testers, and no board runs the script for likes
+or asks for any, so that the pilot can be switched off here alone. The pilot's service holds the same date in
 its own settings, and closes after it."""
 SHARE_IMAGE = "share.png"
 """A board day's share image, written beside its page (sitebuild/share.py)."""
@@ -71,7 +71,7 @@ PAGES = {
 - `MONTH` is written once for each month that is over, as `2026-10`: the repositories on the most of its boards,
   and the five languages with the most repositories that month (#320). History links each one.
 - `TESTERS` tells an invited tester what the pilot keeps, and leads on to the sign-in (#661). It is written only while
-  there is a pilot (`PILOT_ENDS`), and a board's foot alone links to it.
+  there is a pilot (`PILOT_ENDS`), and no page links to it: the owner sends its address to the people invited.
 - Every page links to the list, to Baseline, to Languages, and to How it works from the site's bar.
 - Cloudflare Pages answers an address that holds no page with `NOT_FOUND` and the status 404. A site with no
   404.html at its root is taken for a single-page app, and every such address gets the root page and the

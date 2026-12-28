@@ -65,7 +65,7 @@ card; How it works's spine, its arrows, and each branch, which carry the flow's 
 page (#214); and History's ring round the newest board, in the accent, and dot on a held board, in amber, each drawn
 against an edge of the page's colour, since on the darkest shade alone they were 2.14:1 and 2.38:1 (#389)."""
 
-INKS = {f"var({token})" for token in (*TEXT, "--accent", "--new", "--loss", "--on-accent")}
+INKS = {f"var({token})" for token in (*TEXT, "--accent", "--new", "--loss", "--like", "--on-accent")}
 
 VISITED_APART = 1.5
 """The least contrast between a visited repository's name and one not yet visited. A visited repository dims from
@@ -197,6 +197,13 @@ class TheColours(BuildTest):
                 self.assertLessEqual(used, INKS | {"inherit", "currentColor"})
                 self.assertLessEqual({text for text, _ in TEXT_ON_BACKGROUND}, {ink[4:-1] for ink in INKS})
 
+    def test_a_pressed_hearts_red_stands_out_3_to_1_on_every_surface_in_both_themes(self):
+        """A tester's like is a red heart (#663), a graphic, on the page, a card, a hovered row and a hovered heart."""
+        for theme, tokens in self.themes(self.styles["index.html"]).items():
+            for surface in SURFACES:
+                with self.subTest(theme=theme, surface=surface):
+                    self.assertGreaterEqual(contrast(tokens["--like"], self.colour(tokens, surface)), LINE_CONTRAST)
+
     def test_a_visited_repository_dims_from_the_ink_to_the_third_ink(self):
         """A reader who comes back each day sees which repositories they have already opened."""
         boards = [path for path in self.styles if path == "index.html" or re.fullmatch(r"days/[^/]+/index\.html", path)]
@@ -224,7 +231,8 @@ class TheColours(BuildTest):
 
     def test_the_three_hues_each_have_one_job_and_no_other_hue_is_set(self):
         """Evergreen for what a repository gained and the board's top, with History's ramp in its steps; amber for
-        new; a deep red for a loss and nothing else; and the neutral ramp for everything else
+        new; a deep red for a loss and nothing else, beside the brighter red of a tester's like, which only a board with
+        hearts holds (#663); and the neutral ramp for everything else
         (AndrewGodlewsky/RisingRepos#199). A neutral is warm or cool by a few points, so a colour counts as a hue once
         its channels lie more than 24 apart."""
         greens = {"--accent", "--accent-soft", "--gain-soft", "--shade-3", "--shade-4"}
@@ -233,18 +241,18 @@ class TheColours(BuildTest):
             "--shade-2",
         }  # the ramp's two lightest steps, each a faint green or a neutral by this test
         ambers = {"--new", "--new-soft"}
-        reds = {"--loss"}
+        reds, likes = {"--loss"}, {"--like"}
         for path, style in self.styles.items():
             for theme, tokens in self.themes(style).items():
                 with self.subTest(path, theme=theme):
                     hues = {name: self.hue(value) for name, value in tokens.items() if self.hue(value) is not None}
-                    self.assertLessEqual(set(hues), greens | faint | ambers | reds)
+                    self.assertLessEqual(set(hues), greens | faint | ambers | reds | likes)
                     self.assertLessEqual(greens | ambers | reds, set(hues))
-                    for name in set(hues) - ambers - reds:
+                    for name in set(hues) - ambers - reds - likes:
                         self.assertTrue(130 <= hues[name] <= 170, (name, hues[name]))
                     for name in ambers:
                         self.assertTrue(25 <= hues[name] <= 45, (name, hues[name]))
-                    for name in reds:
+                    for name in (reds | likes) & set(hues):
                         self.assertTrue(hues[name] <= 15 or hues[name] >= 345, (name, hues[name]))
 
     @staticmethod

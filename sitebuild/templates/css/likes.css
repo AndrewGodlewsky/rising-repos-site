@@ -1,7 +1,7 @@
 {# The likes of an invited tester (#663), drawn only from the root's mark (data-likes), which a browser that signed in
    to the pilot has, so that every other visit is laid out as it was. A heart is a checkbox 40 px square with the heart
-   drawn over it. It is outlined in the third ink, and filled in the ink once it is pressed: the accent, amber and red
-   each mean one thing already, and a like is none of them. The heart stands at the row's right-hand end, on the line of
+   drawn over it. It is outlined in the third ink, and filled in a red of its own once it is pressed, brighter than the
+   red of a loss, which it is not. The heart stands at the row's right-hand end, on the line of
    the repository's name, which gives up the room for it on a phone. From 768 px up the heart has a column of its own. #}
 .likes { display: none; margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
 :root[data-likes] .likes { display: block; }
@@ -14,7 +14,7 @@ td.lk { position: absolute; top: 2px; right: -6px; width: 40px; height: 40px; co
 .lk input:hover { background: var(--raised); }
 .lk input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .lk svg { position: absolute; top: 10px; left: 10px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; pointer-events: none; }
-td.lk:has(:checked) { color: var(--text); }
+td.lk:has(:checked) { color: var(--like); }
 .lk :checked + svg { fill: currentColor; }
 .lk.saving svg { opacity: 0.5; }
 :root[data-likes=""] th.re { padding-right: 40px; }

@@ -228,9 +228,6 @@
 <p class="partial">The ranking draws on {{ partial.earlier }} earlier {{ "day whose snapshot" if one else "days whose snapshots" }} missed some repositories, {{ "on " ~ partial.newest|long_date if one else "from " ~ partial.oldest|long_date ~ " to " ~ partial.newest|long_date }}.</p>
 {% endif %}
 <p><a href="{{ baseline_address }}">Each repository on the newest board against its baseline</a>, as a chart</p>
-{% if board.rows and pilot_ends %}
-<p><a class="tester-sign-in" href="{{ testers_address }}">Tester sign-in</a>, by invitation</p>
-{% endif %}
 </div>
 </section>
 <footer class="foot">
