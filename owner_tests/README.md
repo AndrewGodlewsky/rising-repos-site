@@ -848,3 +848,15 @@ Sentence 76 came with #721, and reads a live site as it reads the made-up one.
     It searches from the search box, and reads the order that is drawn and
     the order the keyboard follows. It stands in for the query service with
     one result (#723).
+
+### The testers' pilot, before signing in (`test_a_testers_likes.py`)
+
+83. The page a tester is sent to says who sees a tester's likes before anyone
+    signs in, and until then a board shows no heart and the pilot hears
+    nothing of the reader.
+    [`test_tester_sign_in_says_what_is_kept_first_and_until_then_the_pilot_hears_nothing_of_a_reader`](test_a_testers_likes.py)
+
+    It does not claim what a tester sees or what the pilot keeps, which the
+    agents' tests and the pilot's own hold (#661).
+
+Sentence 83 came with #663, and reads a live site as it reads the made-up one.

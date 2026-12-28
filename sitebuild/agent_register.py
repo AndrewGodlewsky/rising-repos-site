@@ -42,6 +42,8 @@ REGISTER: dict[str, dict[str, str]] = {
         # formula's heading is named here from its own words (#428).
         **{f"{formula.BASELINE_COLUMN}, a day": PACE_FIGURES for formula in FORMULAS},
         "Total stars": "agent copy: stars",
+        # A tester's hearts (#663), which the script draws, and only in a browser that signed in to the pilot.
+        "Like": "none: likes are private to an invited tester and the site's owner (docs/adr/0014)",
         "Recent, a day": PACE_FIGURES,
         "Growth": (
             "none: the multiple is the score that orders the board, and the agent copy gives the two paces it divides"
@@ -124,6 +126,10 @@ REGISTER: dict[str, dict[str, str]] = {
         "readme-card/index.html": (
             "none: the builder gives readers Markdown for their README. An agent can read the repository's name"
             " and rank from each board's agent copy (#333)"
+        ),
+        "testers/index.html": (
+            "none: it is where an invited person signs in, whose likes are private to that person and the owner"
+            " (docs/adr/0014)"
         ),
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",

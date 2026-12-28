@@ -13,7 +13,7 @@ from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_p
 from sitebuild.contract import summaries
 
 MARKUP_ROW = "rising-repos-example/markup-in-description"
-SCRIPT_PARTS = ("theme.js", "old-board.js", "sections.js", "filters.js")
+SCRIPT_PARTS = ("theme.js", "old-board.js", "sections.js", "filters.js", "likes.js")
 """The parts of the root's one script, as site.js includes them on the example's board with sections and rows."""
 
 FILTERED = "/?lang="

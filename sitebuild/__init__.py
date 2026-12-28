@@ -106,6 +106,7 @@ from sitebuild.paths import (
     MONTH,
     NOT_FOUND,
     PAGES,
+    PILOT_ENDS,
     README_CARD,
     SEARCH,
     SHARE_IMAGE,
@@ -113,6 +114,7 @@ from sitebuild.paths import (
     STATIC,
     SUMMARY_BUCKETS,
     TEMPLATES,
+    TESTERS,
     address,
     board_day_more_page,
     board_day_page,
@@ -120,6 +122,7 @@ from sitebuild.paths import (
     month_address,
     month_page,
     more_address,
+    repositories_path,
     summary_bucket,
     summary_bucket_path,
 )
@@ -148,6 +151,7 @@ __all__ = [
     "NEW_UNTOLD",
     "NOT_FOUND",
     "PAGES",
+    "PILOT_ENDS",
     "NEW_RAMP",
     "RAMP",
     "README_CARD",
@@ -156,6 +160,7 @@ __all__ = [
     "STATIC",
     "SUMMARY_BUCKETS",
     "TEMPLATES",
+    "TESTERS",
     "TOP",
     "WEEKDAYS",
     "WINDOW",
@@ -353,12 +358,20 @@ def _render_environment() -> Environment:
     return templates
 
 
-def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = True) -> None:
+def build(
+    out: Path,
+    *,
+    data: Path = DATA,
+    noindex: bool,
+    share_images: bool = True,
+    pilot_ends: str | None = PILOT_ENDS,
+) -> None:
     """Check the data files in `data`, then write the site's pages into `out`, a folder that does not exist yet
     or is empty. Nothing is written when a file fails its check.
 
     With `noindex`, every page asks search engines not to index it. With `share_images` false, each board day's
-    `share.png` is skipped, which lets tools that read only the HTML pages run faster (#253).
+    `share.png` is skipped, which lets tools that read only the HTML pages run faster (#253). Without `pilot_ends`,
+    the last day of the testers' pilot, no page has any part of it (#661).
     """
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f"{out} already exists and is not an empty folder. Build into a new one.")
@@ -387,6 +400,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
         "baseline_address": address(BASELINE),
         "baseline_name": BASELINE_NAME,
         "top": TOP,
+        "pilot_ends": pilot_ends,
         "initial_rows": INITIAL_ROWS,
         "font_faces": font_faces(),
         "newest_month": found[0].month if found else None,
@@ -402,6 +416,7 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
             **context, **common, **guide, site=SITE, **_card(written, page, context, boards[0]), template=PAGES[page]
         )
         for written, page, context in _pages(boards, history, found, repo_summaries, group_paths)
+        if page != TESTERS or pilot_ends
     }
     for path, page in pages.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
@@ -427,6 +442,18 @@ def build(out: Path, *, data: Path = DATA, noindex: bool, share_images: bool = T
             (day_dir / "history.json").write_text(
                 json.dumps(
                     history_file(boards, history, number, summaries=repo_summaries, described=described),
+                    separators=(",", ":"),
+                ),
+                encoding="utf-8",
+            )
+            # What the pilot's service holds a like to: the repositories on this board, by GitHub ID, under the
+            # names the board gives them (#662). Both are in the catalogue already.
+            (out / repositories_path(board["board_day"])).write_text(
+                json.dumps(
+                    {
+                        "board_day": board["board_day"],
+                        "repositories": [[row["github_id"], row["full_name"]] for row in board["rows"]],
+                    },
                     separators=(",", ":"),
                 ),
                 encoding="utf-8",
@@ -486,16 +513,17 @@ def _card(written: str, page: str, context: dict, newest: dict) -> dict:
     keeps its own for good (#313). A board day's page names its own share image, and every other page the newest
     board day's.
 
-    Two kinds of page ask search engines to leave them out of their indexes, and the sitemap leaves them out too
+    Three kinds of page ask search engines to leave them out of their indexes, and the sitemap leaves them out too
     (#679). A board day's page whose board holds no row is a bare page to a crawler, and stays for readers as the
     record of that day. A board's continuation page lists ranks past the first `INITIAL_ROWS` for readers with
     scripts off (P3): its rows are the board day's, so its links are followed while the page itself is not indexed.
+    The page for testers is for the people sent to it, and is left out too (#661).
     The root is left alone even when the newest board is empty, since it is the address links from outside point at.
     """
     day = context["board"]["board_day"] if page in (BOARD, BOARD_DAY, BOARD_DAY_MORE) else newest["board_day"]
     own = {NOT_FOUND: None}.get(page, address(written))
     robots = None
-    if page == BOARD_DAY_MORE:
+    if page in (BOARD_DAY_MORE, TESTERS):
         robots = "noindex, follow"
     elif page == BOARD_DAY and not context["board"]["rows"]:
         robots = "noindex"
@@ -595,6 +623,7 @@ def _pages(
         },
     )
     yield README_CARD, README_CARD, {}
+    yield TESTERS, TESTERS, {}
     yield NOT_FOUND, NOT_FOUND, _missing(boards)
 
 

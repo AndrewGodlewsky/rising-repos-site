@@ -550,6 +550,22 @@ What a repository's owner wrote, which the site does not trust: it is shown as
 text, and never made a link.
 _Avoid_: user content, untrusted input
 
+### The testers' pilot
+
+**Tester**:
+A person the owner invited to the pilot, who signs in with a code sent to
+their email address.
+_Avoid_: user, member, account
+
+**Like**:
+A tester's mark that they like a repository. It follows the repository from
+board to board, only that tester and the owner see it, and it changes no rank.
+_Avoid_: vote, star, favourite
+
+**Pilot**:
+The service at `/pilot/` that keeps the likes, and the weeks for which it runs.
+_Avoid_: beta, trial
+
 ### Watching the site
 
 **Crawler**:

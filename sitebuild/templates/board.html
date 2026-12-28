@@ -155,6 +155,11 @@
 {% if ages %}<p class="narrowed js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
 {# The owner chosen, said the same way (#637): on a phone the closed menu shows no words either. #}
 {% if owners %}<p class="narrowed js-only" id="owner-note">{% for owner in owners %}<span data-owner="{{ owner.word }}">Only repositories <strong>{{ owner.said }}</strong>: {{ owner.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any owner</button></p>{% endif %}
+{# A tester's likes, said in words (#663), to which the script adds the ways to them all and out. The stylesheet draws the line only where
+   the root is marked as a tester's browser, from the first frame. It comes before the rows, which it moves for nobody else. #}
+{% if pilot_ends %}
+<p class="likes js-only" id="likes"><span role="status"></span></p>
+{% endif %}
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the

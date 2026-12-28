@@ -13,3 +13,6 @@
 {% include "css/languages.css" %}
 {% include "css/responsive.css" %}
 {% include "css/cards.css" %}
+{% if filtering and board.rows and pilot_ends %}
+{% include "css/likes.css" %}
+{% endif %}

@@ -41,7 +41,7 @@ Baseline's find to it in `sitebuild/agent_register.py`. On 28 November 2026,
 those same `/api/` endpoints.
 
 [0014](0014-invited-testers-may-have-their-likes-kept.md) narrows this for
-invited testers who sign in, and is not yet in force.
+invited testers who sign in.
 
 ## Consequences
 

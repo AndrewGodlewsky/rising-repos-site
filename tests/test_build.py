@@ -34,6 +34,7 @@ from sitebuild import (
     SEARCH,
     STATIC,
     TEMPLATES,
+    TESTERS,
     History,
     board_day_page,
     calendar,
@@ -120,6 +121,7 @@ class TheBuild(BuildTest):
                     LANGUAGES,
                     SEARCH,
                     README_CARD,
+                    TESTERS,
                     NOT_FOUND,
                     board_day_page(NEWEST),
                     board_day_page(OLDER),
@@ -133,6 +135,7 @@ class TheBuild(BuildTest):
                     "feed.xml",
                     f"days/{NEWEST}/board.md",
                     f"days/{NEWEST}/board.json",
+                    f"days/{NEWEST}/repositories.json",
                     f"days/{OLDER}/board.md",
                     f"days/{OLDER}/board.json",
                     "latest.md",
@@ -159,6 +162,7 @@ class TheBuild(BuildTest):
                 BOARD_DAY,
                 BOARD_DAY_MORE,
                 MONTH,
+                TESTERS,
             },
         )
 
@@ -575,7 +579,8 @@ class TheBuild(BuildTest):
         empty = board_day_page(OLDER)
         self.assertEqual(read_json(self.board_file(OLDER))["rows"], [])
         for path, page in self.build_pages().items():
-            if path != empty:
+            # The page for testers is for the people sent to it (#661).
+            if path not in (empty, TESTERS):
                 with self.subTest(path):
                     self.assertNotIn('name="robots"', page.html)
 
@@ -817,6 +822,10 @@ class TheBoardDays(BuildTest):
                 README_CARD: [
                     "Show that your repository made the Rising Repos board. Choose a design and decide whether to "
                     "show your best rank."
+                ],
+                TESTERS: [
+                    "Sign in with a code sent to your email address, then press the heart beside each repository "
+                    "you like. There is no password."
                 ],
             },
         )

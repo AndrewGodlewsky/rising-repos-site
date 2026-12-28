@@ -32,6 +32,7 @@ from sitebuild import (
     NOT_FOUND,
     README_CARD,
     SEARCH,
+    TESTERS,
     board_day_page,
     long_date,
 )
@@ -51,8 +52,8 @@ pages, the list, the Baseline page, which shows the newest board's chart, and La
 board's counts (#310)."""
 
 PARTS = {
-    BOARD: ("theme.js", "old-board.js", "sections.js", "filters.js"),
-    board_day_page(NEWEST): ("theme.js", "old-board.js", "sections.js", "filters.js"),
+    BOARD: ("theme.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
+    board_day_page(NEWEST): ("theme.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
     board_day_page(OLDER): ("theme.js", "old-board.js"),
     DAYS: ("theme.js", "old-board.js", "days.js"),
     BASELINE: ("theme.js", "old-board.js", "baseline.js"),
@@ -61,10 +62,12 @@ PARTS = {
     FOR_AGENTS: ("theme.js",),
     SEARCH: ("theme.js", "search.js"),
     README_CARD: ("theme.js", "readme-card.js"),
+    TESTERS: ("theme.js",),
     NOT_FOUND: ("theme.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
-where the page carries it; the position of a section where there is one; a board's filters where it has rows;
+where the page carries it; the position of a section where there is one; a board's filters where it has rows, and
+the likes of a tester's browser (#663);
 History's choice of count (#721); the Baseline page's readout; Languages' sorts and filter (#652); How it works's
 examples (#214); and the not-found page's message for a board day's address that holds no page (#411)."""
 
@@ -105,9 +108,11 @@ LAYOUT_TOUCHES = {
     "location.search",
     "localStorage.getItem(layout)",
     "root.setAttribute(data-layout)",
+    "localStorage.getItem(pilot)",
 }
 """What a board with rows also touches while the page loads (#227): it reads the address's query and the layout kept
-in this browser, and marks the root element for the cards when either asks for them, before the board is parsed."""
+in this browser, and marks the root element for the cards when either asks for them, before the board is parsed. It
+also reads whether this browser signed in to the testers' pilot (#661), which none of these runs did."""
 
 POLICY = (
     "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; "
@@ -372,20 +377,24 @@ class TheNotice(BuildTest):
         for path in CARRIERS:
             with self.subTest(path):
                 text = script_of(self.pages[path])
-                self.assertNotRegex(
-                    text, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|cookie|sessionStorage|eval\("
-                )
-                # It keeps the reader's theme, and on a board with rows the board's layout: every call to
-                # localStorage names one of those keys and no other.
+                self.assertNotRegex(text, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|cookie|eval\(")
+                # The board a tester comes back to after signing in is the one thing kept for a tab (docs/adr/0014).
+                kept = re.findall(r"sessionStorage\.\w+\(\s*([^,)]*)", text)
+                self.assertEqual(kept, ['"pilot-return"'] if "likes.js" in PARTS[path] else [])
+                # It keeps the reader's theme, and on a board with rows the board's layout, and reads there whether
+                # the browser is a tester's: every call to localStorage names one of those keys and no other.
                 keys = re.findall(r"localStorage\.\w+\(\s*([^,)]*)", text)
                 self.assertEqual(keys.count('"theme"'), 3)
-                self.assertLessEqual(set(keys) - {'"theme"'}, {'"layout"'} if "filters.js" in PARTS[path] else set())
+                self.assertLessEqual(
+                    set(keys) - {'"theme"'}, {'"layout"', '"pilot"'} if "filters.js" in PARTS[path] else set()
+                )
 
     def test_a_board_requests_only_its_rows_history_summaries_badges_and_earlier_boards_from_its_own_site(self):
         """A board with rows may fetch only same-origin files: its tail rows (more-rows.json) on interaction, its
         board day's history.json, its bucketed summary chunk (/summaries/<hex>.json) on hover or open, the selected
         README card (/api/badge/) once a row opens (#536), and /api/repo/
-        when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). Search and the README card
+        when a reader expands earlier boards (#242, AndrewGodlewsky/RisingRepos#387). In a tester's browser alone
+        it also asks the pilot for that tester's likes (#663). Search and the README card
         builder may fetch from the site's own address too (#333)."""
         page = self.pages[BOARD]
         self.assertEqual(
@@ -396,6 +405,7 @@ class TheNotice(BuildTest):
                 '"/summaries/" + bucket + ".json"',
                 "path",
                 '"/api/repo/" + row.name + "?format=json"',
+                '"/pilot/api/likes" + query',
             ],
         )
         self.assertIn('var path = "/api/badge/" + repo + "?style=" + style + "&rank=" + rank;', script_of(page))
@@ -652,7 +662,9 @@ class TheView(BuildTest):
     def test_the_script_keeps_cards_under_a_key_of_its_own_and_nothing_but_that_and_the_theme(self):
         text = script_of(self.page)
         calls = re.findall(r"localStorage\.(\w+)\(\s*([^,)]*)", text)
-        self.assertEqual({key for _, key in calls}, {'"theme"', '"layout"'})
+        self.assertEqual({key for _, key in calls}, {'"theme"', '"layout"', '"pilot"'})
+        # The board only reads and removes the mark of a tester's browser: signing in is what sets it (#661).
+        self.assertEqual({method for method, key in calls if key == '"pilot"'}, {"getItem", "removeItem"})
         layout = sorted({method for method, key in calls if key == '"layout"'})
         self.assertEqual(layout, ["getItem", "removeItem", "setItem"])
         # The one word it keeps under "layout" is the cards': the list is kept as nothing.
@@ -661,7 +673,7 @@ class TheView(BuildTest):
             with self.subTest(search=search, kept=kept):
                 outcome = self.laid(search, kept)
                 touched = {op for op in outcome["operations"] if op.startswith("localStorage.")}
-                self.assertLessEqual(touched, {"localStorage.getItem(theme)", "localStorage.getItem(layout)"})
+                self.assertLessEqual(touched, {f"localStorage.getItem({key})" for key in ("theme", "layout", "pilot")})
                 self.assertEqual(outcome["kept"], kept, "loading the page should keep nothing new")
 
 
