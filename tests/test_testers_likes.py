@@ -150,8 +150,10 @@ class TheHearts(BuildTest):
 
     def test_the_way_to_a_persons_own_page_goes_when_the_sign_in_ends(self):
         with served(self.out) as address, chrome() as browser:
-            self.pilot.status = 401
             page = self.opened(browser, address)
+            expect(self.tab(page)).to_have_count(1)
+            self.pilot.status = 401
+            self.hearts(page).first.click()
             expect(page.get_by_text("You are signed out of the pilot.")).to_be_visible()
             expect(self.tab(page)).to_have_count(0)
 
