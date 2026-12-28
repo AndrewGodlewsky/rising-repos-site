@@ -22,7 +22,9 @@ an invitation carries the notice.
 The admin area (#665), which the owner asked for on 27 December 2026, changed
 rules 3, 5, and 7: the service can change the invitation list, with a token of
 its own that only the owner's pages use, and the mark says who signed in, so
-that every page can show the way to that person's own.
+that every page can show the way to that person's own. The owner's download of one
+tester's likes, asked for the same day, changed rule 6 and two sentences of the
+notice, whose new wording the owner has still to approve.
 
 Building it added three things, which the owner rules on before anyone is
 invited: in rule 3, that a tester chooses the label as a nickname on joining,
@@ -76,7 +78,9 @@ requests made as a page loads.
    left, the database is deleted, and then the Access application and its
    users. The database is never exported, and never restored to an earlier
    time, since a restore would undo a tester's deletion. If it is lost, the
-   pilot starts again empty.
+   pilot starts again empty. The owner can download one tester's current likes
+   as a file, with no address in it, and deletes that file when the tester
+   leaves or the pilot ends (#665).
 7. **What the browser keeps.** A sign-in lasts 7 days. The sign-in cookie is
    limited to the `/pilot/` path and hidden from scripts, so the site's other
    pages and `/api/` do not receive it. Cloudflare Access also sets cookies of
@@ -102,8 +106,8 @@ requests made as a page loads.
 > **Tester sign-in, by invitation**
 >
 > If you sign in, the site's owner can see which repositories you like, and
-> that it was you. Other testers and visitors cannot. Likes do not change the
-> ranking.
+> that it was you, and can download that list. Other testers and visitors
+> cannot see it. Likes do not change the ranking.
 >
 > The pilot keeps each like with its board day and time, a private label for
 > you, and an ID that Cloudflare gives you. It does not keep your email address
@@ -118,11 +122,11 @@ requests made as a page loads.
 > that you signed in. On a shared device, sign out when you finish.
 >
 > You can leave at any time, and all that the pilot keeps about you is deleted
-> at once. The owner then takes your address off the list. If you sign in again
-> before that, you start as a new tester. The pilot ends on [date], and all of
-> it is deleted then too, unless you agree to an extension. For up to 30 days
-> after a deletion, automatic backups could bring it back. The owner will not
-> do that.
+> at once. The owner then deletes any list of your likes they downloaded, and
+> takes your address off the list. If you sign in again before that, you start
+> as a new tester. The pilot ends on [date], and all of it is deleted then too,
+> unless you agree to an extension. For up to 30 days after a deletion,
+> automatic backups could bring it back. The owner will not do that.
 >
 > Cloudflare has records that the owner may not be able to clear. Its log of
 > settings can hold your address for up to 18 months after the owner's last
