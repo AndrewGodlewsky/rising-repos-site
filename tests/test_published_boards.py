@@ -327,7 +327,8 @@ class EveryPublishedBoard(unittest.TestCase):
     def parts(self, path: str) -> tuple[str, ...]:
         """The parts of the site's script that the page at `path` carries, in the order site.js includes them: the
         theme on every page, and a signed-in person's link (#665); the notice of an old board on every page but those
-        that hold no board, a month's page among them (#320); the position of a board's sections where it has any; its filters where it has rows,
+        that hold no board, a month's page among them (#320); the position of a board's sections where it has any;
+        its filters where it has rows,
         and with them a tester's likes (#663);
         History's choice of count (#721); the Baseline page's readout where the newest board has rows to place;
         Languages' sorts and filter (#652); How it works's examples (#214); and the not-found page's message
