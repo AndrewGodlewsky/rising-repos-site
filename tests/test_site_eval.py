@@ -36,7 +36,8 @@ DEPLOYED_SITE = "https://risingrepos.com"
 """What measure.DEPLOYED_SITE should hold, written out so that the tests check the eval's address, not echo it."""
 SITE_PAGE = DEPLOYED_SITE + "/"
 TAG = "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
-"""The address of the analytics script that the host adds to the live page, as LIVE's second row gives it."""
+"""The address of the analytics script that the host added to the live page, as LIVE's second row gives it. Since
+26 November 2026 the host adds no script to the page (evals/site/README.md), so no live run names it now."""
 COMMIT = "a" * 40
 NEWER = "b" * 40
 NOW = datetime(2026, 11, 12, 16, 0, 0, tzinfo=UTC)
@@ -419,8 +420,8 @@ class TheRequestsCounted(EvalTest):
 
     def test_the_summary_says_in_which_runs_a_request_was_left_out_each_run_once(self):
         """A run whose report holds the address twice, as when a page loads one refused script twice, is named once.
-        Named once for each row, two such runs and one more made five numbers, read as "in every run"
-        (AndrewGodlewsky/RisingRepos#177)."""
+        Before AndrewGodlewsky/RisingRepos#177 the eval wrote the run's number down once for each of its rows, so two
+        such runs and one more gave five numbers, and the summary said "in every run" of an address three runs had."""
         refused, unread = live(issues=policy_issues(TAG)), live()
         twice = report(rows=[self.PAGE, unanswered(TAG), unanswered(TAG)], issues=policy_issues(TAG))
         for runs, words in (
