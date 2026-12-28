@@ -969,6 +969,13 @@
       "description": "Tools that automatically create skeletons and skinning weights for 3D meshes to make them ready for animation."
     },
     {
+      "id": "3d-graphics/camera-effects",
+      "domain": "3d-graphics",
+      "name": "Camera Effects",
+      "path": "3D Graphics > Camera Effects",
+      "description": "Tools that add camera movement effects such as shake, sway, and handheld motion to 3D cameras for animation and film."
+    },
+    {
       "id": "3d-graphics/character-animation",
       "domain": "3d-graphics",
       "name": "Character Animation",
@@ -1100,6 +1107,13 @@
       "name": "Lighting Map Generation",
       "path": "3D Graphics > Lighting Map Generation",
       "description": "Tools that automatically generate normal, specular, parallax, and occlusion maps from diffuse textures for dynamic lighting effects in games."
+    },
+    {
+      "id": "3d-graphics/lighting-tools",
+      "domain": "3d-graphics",
+      "name": "Lighting Tools",
+      "path": "3D Graphics > Lighting Tools",
+      "description": "Tools and add-ons that help artists create, manage, and adjust lighting in 3D scenes more efficiently."
     },
     {
       "id": "3d-graphics/line-art-rendering",
@@ -1543,11 +1557,32 @@
       "description": "Skill packs that enable AI agents to perform speech synthesis, voice cloning, and other spoken-audio tasks."
     },
     {
+      "id": "agent-skills/study-skills",
+      "domain": "agent-skills",
+      "name": "Study Skills",
+      "path": "Agent Skills > Study Skills",
+      "description": "Skill packs that help AI agents turn topics, notes, or course materials into interactive study books, quizzes, and revision tools for learners."
+    },
+    {
+      "id": "agent-skills/visual-design-skills",
+      "domain": "agent-skills",
+      "name": "Visual Design Skills",
+      "path": "Agent Skills > Visual Design Skills",
+      "description": "Skill packs that guide AI agents to create graphic design visuals, gradients, and brand artwork using editable layers or SVG."
+    },
+    {
       "id": "agent-skills/web-development-skills",
       "domain": "agent-skills",
       "name": "Web Development Skills",
       "path": "Agent Skills > Web Development Skills",
       "description": "Skill packs for building, designing, or deploying websites and web applications with AI agents."
+    },
+    {
+      "id": "agent-skills/writing-skills",
+      "domain": "agent-skills",
+      "name": "Writing Skills",
+      "path": "Agent Skills > Writing Skills",
+      "description": "Skill packs for improving written language, style, spelling, translation, localization, and document formatting for AI agents."
     },
     {
       "id": "ai-agents/agent-adapters",
@@ -3879,6 +3914,13 @@
       "name": "Video APIs",
       "path": "API Tools > Video APIs",
       "description": "Client libraries and tools for accessing video platforms including metadata, transcripts, subtitles, and playback information."
+    },
+    {
+      "id": "app-security/advisory-validation",
+      "domain": "app-security",
+      "name": "Advisory Validation",
+      "path": "App Security > Advisory Validation",
+      "description": "Tools that validate and diff security advisory records such as OSV and GitHub Security Advisories to catch schema errors and risky edits before submission."
     },
     {
       "id": "app-security/agentic-security",
@@ -8760,6 +8802,13 @@
       "description": "Tools and demos that analyze sports and fitness videos to measure performance, movement timing, repetitions, and technique."
     },
     {
+      "id": "computer-vision/synthetic-data-generation",
+      "domain": "computer-vision",
+      "name": "Synthetic Data Generation",
+      "path": "Computer Vision > Synthetic Data Generation",
+      "description": "Tools that procedurally generate synthetic rendered images with ground truth such as depth, surface normals, and segmentation for training computer vision models."
+    },
+    {
       "id": "computer-vision/unified-vision-models",
       "domain": "computer-vision",
       "name": "Unified Vision Models",
@@ -11056,6 +11105,13 @@
       "description": "Programmatic Excel/CSV engines and SQL-over-spreadsheet apps."
     },
     {
+      "id": "data-analytics/time-series-analysis",
+      "domain": "data-analytics",
+      "name": "Time Series Analysis",
+      "path": "Data Analytics > Time Series Analysis",
+      "description": "Libraries that provide time series aware data structures and operations for grouping, joining, and summarizing timestamped data at scale."
+    },
+    {
       "id": "data-formats/binary-codecs",
       "domain": "data-formats",
       "name": "Binary Codecs",
@@ -11166,6 +11222,13 @@
       "name": "Data Catalogues",
       "path": "Data Pipelines > Data Catalogues",
       "description": "Metadata hubs tracking lineage, ownership, and glossary terms."
+    },
+    {
+      "id": "data-pipelines/data-curation",
+      "domain": "data-pipelines",
+      "name": "Data Curation",
+      "path": "Data Pipelines > Data Curation",
+      "description": "Pipelines that filter, deduplicate, classify, and transform large multimodal datasets for AI training."
     },
     {
       "id": "data-pipelines/data-quality",
@@ -12748,6 +12811,13 @@
       "name": "Desktop Toys",
       "path": "Desktop Utils > Desktop Toys",
       "description": "Novelty desktop apps that animate or decorate desktop icons, wallpaper, and windows for entertainment rather than productivity."
+    },
+    {
+      "id": "desktop-utils/desktop-widgets",
+      "domain": "desktop-utils",
+      "name": "Desktop Widgets",
+      "path": "Desktop Utils > Desktop Widgets",
+      "description": "Desktop apps that display compact floating widgets for media, weather, timers, and other live information on the desktop."
     },
     {
       "id": "desktop-utils/disk-cleanup",
@@ -14997,6 +15067,13 @@
       "description": "Lightweight graphics libraries for tiny OLED and TFT screens."
     },
     {
+      "id": "embedded-systems/esim-firmware",
+      "domain": "embedded-systems",
+      "name": "eSIM Firmware",
+      "path": "Embedded Systems > eSIM Firmware",
+      "description": "Firmware that emulates eUICC or SIM cards on microcontrollers for eSIM provisioning and testing."
+    },
+    {
       "id": "embedded-systems/firmware-customization",
       "domain": "embedded-systems",
       "name": "Firmware Customization",
@@ -15219,6 +15296,13 @@
       "name": "Game Ports",
       "path": "Emulation > Game Ports",
       "description": "Repositories that port specific console games to PC or other platforms using emulator or compatibility-layer technology."
+    },
+    {
+      "id": "emulation/graphics-enhancements",
+      "domain": "emulation",
+      "name": "Graphics Enhancements",
+      "path": "Emulation > Graphics Enhancements",
+      "description": "Tools that enhance retro games with upgraded graphics, 3D rendering, or visual overlays while preserving original gameplay."
     },
     {
       "id": "emulation/hardware-fault-simulators",
@@ -16066,6 +16150,13 @@
       "name": "Discord Automation",
       "path": "Game Ecosystem > Discord Automation",
       "description": "Tools that automate Discord presence, profile badges, or streaming activity to earn rewards or status."
+    },
+    {
+      "id": "game-ecosystem/fake-package-enablers",
+      "domain": "game-ecosystem",
+      "name": "Fake Package Enablers",
+      "path": "Game Ecosystem > Fake Package Enablers",
+      "description": "Tools that patch console firmware to allow installation and launching of unsigned or fake-signed game packages."
     },
     {
       "id": "game-ecosystem/game-assets",
@@ -20695,6 +20786,13 @@
       "description": "Open protocols and reference servers that let AI agents access application state and actions through standardized links or APIs with scoped, revocable permissions."
     },
     {
+      "id": "mcp-tools/ai-api-benchmarks",
+      "domain": "mcp-tools",
+      "name": "AI API Benchmarks",
+      "path": "MCP Tools > AI API Benchmarks",
+      "description": "MCP tools that provide AI agents with comparative benchmark, pricing, latency, and reliability data for AI models and API providers."
+    },
+    {
       "id": "mcp-tools/astrology-tools",
       "domain": "mcp-tools",
       "name": "Astrology Tools",
@@ -21897,6 +21995,13 @@
       "name": "Media Pickers",
       "path": "Mobile Apps > Media Pickers",
       "description": "Android libraries that provide ready-made interfaces for selecting images, videos, or audio from device albums with optional cropping, compression, and preview."
+    },
+    {
+      "id": "mobile-apps/memory-managers",
+      "domain": "mobile-apps",
+      "name": "Memory Managers",
+      "path": "Mobile Apps > Memory Managers",
+      "description": "Mobile apps that monitor per-app memory usage and reclaim RAM by killing background processes."
     },
     {
       "id": "mobile-apps/messaging-apps",
@@ -24272,6 +24377,13 @@
       "description": "Open system-on-module boards that combine a processor, memory, storage, and connectivity for integration into custom electronic devices."
     },
     {
+      "id": "open-hardware/usb-adapters",
+      "domain": "open-hardware",
+      "name": "USB Adapters",
+      "path": "Open Hardware > USB Adapters",
+      "description": "Open hardware adapter boards that retrofit legacy connectors, such as USB-B, to modern connectors such as USB-C."
+    },
+    {
       "id": "open-hardware/wearables",
       "domain": "open-hardware",
       "name": "Wearables",
@@ -25628,6 +25740,13 @@
       "name": "Product Management",
       "path": "Project Mgmt > Product Management",
       "description": "Tools and agent skills that help product managers create PRDs, prioritize features, plan roadmaps, and evaluate experiments and product decisions."
+    },
+    {
+      "id": "project-mgmt/project-tracking",
+      "domain": "project-mgmt",
+      "name": "Project Tracking",
+      "path": "Project Mgmt > Project Tracking",
+      "description": "Tools that track multiple software projects, their status, next steps, dependencies, and renewal dates to help resume paused work."
     },
     {
       "id": "project-mgmt/roadmap-tools",
@@ -27014,6 +27133,13 @@
       "name": "Sandboxed Interpreters",
       "path": "Runtimes > Sandboxed Interpreters",
       "description": "Interpreters and runtimes that execute untrusted code in a confined environment without ambient access to the host system."
+    },
+    {
+      "id": "runtimes/visual-programming-runtimes",
+      "domain": "runtimes",
+      "name": "Visual Programming Runtimes",
+      "path": "Runtimes > Visual Programming Runtimes",
+      "description": "Runtimes and language engines that execute programs composed as visual graphs, nodes, or blocks rather than linear source code."
     },
     {
       "id": "runtimes/wasm-runtimes",
@@ -30304,6 +30430,13 @@
       "name": "Video Programming Tutorials",
       "path": "Video Tools > Video Programming Tutorials",
       "description": "Tutorials, books, and worked examples that teach video processing concepts and programming with video libraries."
+    },
+    {
+      "id": "video-tools/video-proxies",
+      "domain": "video-tools",
+      "name": "Video Proxies",
+      "path": "Video Tools > Video Proxies",
+      "description": "On-the-fly CDN video resizers and format-negotiating servers that transform videos via URL parameters."
     },
     {
       "id": "video-tools/video-reframing",

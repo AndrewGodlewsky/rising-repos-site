@@ -97383,46 +97383,6 @@
       ]
     },
     {
-      "github_id": 143455116,
-      "headline": "Real-time physically based rendering engine for multiple platforms",
-      "what_it_is": "Filament is a real-time physically based rendering engine for 3D applications. It helps developers render realistic scenes across Android, iOS, Linux, macOS, Windows and WASM. It provides native C++ and JavaScript APIs and a Java API for Android. It is designed to be small and efficient on Android.",
-      "how": "Applications create an engine, renderer, scene, view and camera, then add renderables with compiled materials to the scene. The renderer draws the view through a chosen graphics backend such as Vulkan, Metal, OpenGL or WebGPU. Host tools compile materials and prepare assets such as environment maps and glTF models for use at runtime.",
-      "groups": [
-        "3d-graphics/rendering-engines"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:22:37Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [
-        "android",
-        "ios",
-        "linux",
-        "macos",
-        "windows"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "real-time physically based 3d rendering",
-        "render glTF models on Android",
-        "cross-platform 3D graphics engine",
-        "physically based rendering for mobile apps"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "maturity": "stable",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 143460965,
       "headline": "Cloud microservices e-commerce demo for Kubernetes deployment",
       "what_it_is": "A cloud-first microservices demo application that implements a web-based e-commerce store. Users can browse items, add them to the cart, and purchase them. Google uses it to demonstrate modernizing enterprise applications with Google Cloud products on Kubernetes. It requires a Google Cloud project and tools such as gcloud, git, and kubectl for the GKE quickstart.",
@@ -136141,53 +136101,6 @@
       ]
     },
     {
-      "github_id": 537603333,
-      "headline": "General-purpose multilingual speech recognition and translation model",
-      "what_it_is": "Whisper is a general-purpose speech recognition model for transcribing spoken audio into text. It also handles multilingual recognition, speech translation into English, and spoken language identification. It replaces multiple stages of a traditional speech processing pipeline with a single model. You use it from the command line or from Python after installing the Python package and ffmpeg.",
-      "how": "It converts audio into a spectrogram representation and feeds it to a Transformer sequence-to-sequence model. Special tokens in the output tell the decoder which task to perform, such as transcription, translation, or language identification. For longer files it processes audio in sliding 30-second windows and predicts text for each window in sequence.",
-      "groups": [
-        "speech-ai/speech-recognition",
-        "speech-ai/speech-translation"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:27:09Z",
-      "readme_language": "English",
-      "kind": "model-or-weights",
-      "platforms": [
-        "python-pkg",
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "transcribe audio files to text",
-        "multilingual speech recognition from audio",
-        "translate spoken audio into English",
-        "identify language spoken in audio"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [
-        "gpu"
-      ],
-      "paper_implementation": "official",
-      "modalities": {
-        "inputs": [
-          "audio"
-        ],
-        "outputs": [
-          "text"
-        ]
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 538663825,
       "headline": "React components library for building responsive HTML emails",
       "what_it_is": "A library of unstyled React and TypeScript components for creating emails. It helps developers build responsive email templates without table-based layouts and archaic markup. It handles inconsistencies between Gmail, Outlook, and other email clients and supports dark mode. You install it with npm and use the components in your email templates.",
@@ -151852,66 +151765,6 @@
       "audience": [
         "developers",
         "end-users"
-      ]
-    },
-    {
-      "github_id": 765083837,
-      "headline": "Document parser converting PDFs and Office files to Markdown",
-      "what_it_is": "MinerU is a document parsing tool that converts PDFs, images, and Office files into Markdown and structured JSON. It extracts text, tables, formulas, and figures, and runs OCR on scans and document images. It helps make complex documents ready for AI use and lets agents read long documents in sections with page citations. It is installed as a Python package and can run locally on CPU or with GPU acceleration.",
-      "how": "It parses document layout and content, recognises text, tables, formulas, and figures, and reassembles them in reading order as Markdown or structured JSON. It can cache parsed documents in a local library so agents can read, search, and cite specific pages or blocks. Local models run through ONNX Runtime or llama.cpp, with optional high-throughput back ends for larger deployments.",
-      "groups": [
-        "document-ocr/layout-parsing",
-        "document-ocr/general-ocr",
-        "document-ocr/table-extraction"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:28:53Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "python-pkg",
-        "windows",
-        "macos",
-        "linux",
-        "browser"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "parse pdf to markdown",
-        "ocr scanned pdf documents",
-        "extract tables formulas from pdf",
-        "convert office documents to json",
-        "read long pdfs in sections"
-      ],
-      "ai_clients": [],
-      "llm_providers": [
-        "llama-cpp",
-        "vllm",
-        "other"
-      ],
-      "integrates_with": [],
-      "built_on": [
-        "llama.cpp",
-        "vLLM",
-        "LMDeploy"
-      ],
-      "requirements": [],
-      "data_locality": "local-only",
-      "paper_implementation": "official",
-      "maturity": "stable",
-      "modalities": {
-        "inputs": [
-          "documents",
-          "image"
-        ],
-        "outputs": [
-          "text",
-          "image"
-        ]
-      },
-      "audience": [
-        "developers",
-        "researchers"
       ]
     },
     {
