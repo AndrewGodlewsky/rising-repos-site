@@ -224,7 +224,9 @@ class HowItWorks(BuildTest):
         self.assertIn(("/", "The newest board"), page.links())
         self.assertIn(("/days/", "History"), page.links())
         (script,) = page.all("script")
-        self.assertEqual("".join(script.children), shipped("theme.js") + shipped("how-it-works.js"))
+        self.assertEqual(
+            "".join(script.children), shipped("theme.js") + shipped("pilot.js") + shipped("how-it-works.js")
+        )
         self.assertNotIn("connect-src", page.directives())
 
 

@@ -6,6 +6,7 @@ board's side, in the Chrome the machine already has, against a stand-in for the 
 
 import re
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 from helpers import BuildTest, read_json
@@ -59,11 +60,11 @@ class TheHearts(BuildTest):
         self.file = read_json(self.out / "days" / NEWEST / "repositories.json")
         self.pilot = Pilot(self.file["repositories"])
 
-    def opened(self, browser, address, *, tester=True, width=1440):
+    def opened(self, browser, address, *, tester=True, width=1440, mark="1"):
         context = browser.new_context(viewport={"width": width, "height": 900})
         if tester:
             context.add_init_script(
-                "if (!sessionStorage.seen) { sessionStorage.seen = 1; localStorage.setItem('pilot', '1'); }"
+                f"if (!sessionStorage.seen) {{ sessionStorage.seen = 1; localStorage.setItem('pilot', '{mark}'); }}"
             )
         context.clock.set_fixed_time(published(self.out))
         page = context.new_page()
@@ -116,6 +117,45 @@ class TheHearts(BuildTest):
                     self.assertGreater(red, 200)
                     self.assertLess(max(green, blue), red / 2)
                     self.assertEqual(fills[1], "none")
+
+    def tab(self, page):
+        return page.locator(".site").get_by_role("link", name=re.compile("^(Admin|My profile)$"))
+
+    def test_every_page_shows_the_way_to_a_signed_in_persons_own_page_and_no_other_reader_sees_it(self):
+        later = int(datetime.fromisoformat(published(self.out)).timestamp()) + 3600
+        with served(self.out) as address, chrome() as browser:
+            for mark, words, leads in (
+                (f"admin:{later}", "Admin", "/pilot/admin"),
+                (f"tester:{later}", "My profile", "/pilot/likes"),
+                ("1", "My profile", "/pilot/likes"),
+            ):
+                for path in ("/", "/days/", "/languages/", "/how-it-works/", "/search/", "/testers/"):
+                    with self.subTest(mark=mark, path=path):
+                        page = self.opened(browser, address + path, mark=mark)
+                        expect(self.tab(page)).to_have_text(words)
+                        self.assertEqual(self.tab(page).get_attribute("href"), leads)
+                        page.context.close()
+            for mark in (f"admin:{later - 7200}", "admin:", "0", "owner:9999999999"):
+                with self.subTest(mark=mark):
+                    page = self.opened(browser, address, mark=mark)
+                    page.wait_for_load_state("networkidle")
+                    expect(self.tab(page)).to_have_count(0)
+                    expect(self.hearts(page)).to_have_count(0)
+                    page.context.close()
+            self.pilot.asked.clear()
+            page = self.opened(browser, address, tester=False)
+            page.wait_for_load_state("networkidle")
+            expect(self.tab(page)).to_have_count(0)
+            self.assertEqual(self.pilot.asked, [])
+
+    def test_the_way_to_a_persons_own_page_goes_when_the_sign_in_ends(self):
+        with served(self.out) as address, chrome() as browser:
+            page = self.opened(browser, address)
+            expect(self.tab(page)).to_have_count(1)
+            self.pilot.status = 401
+            self.hearts(page).first.click()
+            expect(page.get_by_text("You are signed out of the pilot.")).to_be_visible()
+            expect(self.tab(page)).to_have_count(0)
 
     def test_no_page_leads_to_the_page_for_testers(self):
         for path, page in self.pages.items():
