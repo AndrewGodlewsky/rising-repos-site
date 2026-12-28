@@ -15,7 +15,6 @@ from sitebuild.formatting import (
     forks_gained,
     gain_class,
     gained,
-    holds,
     licence_label,
     own_pace,
     per_day,
@@ -23,6 +22,7 @@ from sitebuild.formatting import (
     short_date,
     signed,
     stars_line,
+    state,
     weekday_date,
 )
 from sitebuild.formulas import formula_of
@@ -178,7 +178,7 @@ def comparable(board: dict) -> bool:
     """Whether a board can stand as the board before when telling what is new: it listed its rows as usual. A held
     board left whole star bands off and an empty one listed nothing, so a repository missing from either may have been
     kept off rather than not rising, and the page does not guess which."""
-    return board.get("state", "rows" if board["rows"] else "empty") == "rows"
+    return state(board) == "rows"
 
 
 class History:
@@ -835,7 +835,7 @@ def calendar(boards: list[dict], history: History) -> list[dict]:
                         "new": new,
                         "new_shade": 0 if new is None else 1 + sum(new >= step for step in NEW_RAMP),
                         "newest": at == 0,
-                        "held": holds(boards[at]) is not None,
+                        "held": state(boards[at]) == "held",
                     }
                 )
             elif oldest <= iso <= newest:
