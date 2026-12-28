@@ -31,8 +31,8 @@ After a trial on the live site the same day, the owner asked for the invitation
 to be emailed, and for more files of likes. Rules 2 and 6 say so, and the notice
 says that Cloudflare emails an invitation too.
 
-Building it added three things, which the owner rules on before anyone is
-invited: in rule 3, that a tester chooses the label as a nickname on joining,
+Building it added three things, which the owner accepted on the same day, after
+the trial: in rule 3, that a tester chooses the label as a nickname on joining,
 and that the database holds a random word, the revision, beside each tester;
 and in rule 8, that a board asks again when a tester comes back to its tab.
 
