@@ -22,9 +22,9 @@ an invitation carries the notice.
 The admin area (#665), which the owner asked for on 27 December 2026, changed
 rules 3, 5, and 7: the service can change the invitation list, with a token of
 its own that only the owner's pages use, and the mark says who signed in, so
-that every page can show the way to that person's own. The owner's download of one
-tester's likes, asked for the same day, changed rule 6 and two sentences of the
-notice, whose new wording the owner has still to approve.
+that every page can show the way to that person's own. The owner's download of
+one tester's likes, asked for the same day, changed rule 6 and three sentences
+of the notice, whose new wording the owner has still to approve.
 
 Building it added three things, which the owner rules on before anyone is
 invited: in rule 3, that a tester chooses the label as a nickname on joining,
