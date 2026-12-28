@@ -1362,7 +1362,8 @@ not affiliated with GitHub.
 **A signed-in person's own page.** In a browser that signed in to the pilot,
 the site's bar ends with one more link, in the full ink and inside an edge:
 "Admin" for the site's owner, which leads to the admin area, and "My profile"
-for a tester, which leads to that tester's likes (#665). `pilot.js` makes it
+for a tester, which leads to that tester's likes, with their subjects and
+languages and a file to download (#665). `pilot.js` makes it
 from the mark that the sign-in left, before the page below it is drawn, and
 takes it away once the sign-in ends. The mark opens nothing by itself, since
 the pilot checks each request. Nobody else's page has the link, and no page's

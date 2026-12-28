@@ -563,8 +563,8 @@ board to board, only that tester and the owner see it, and it changes no rank.
 _Avoid_: vote, star, favourite
 
 **Admin area**:
-The site owner's own pages in the pilot: who is invited, who has joined, and
-what they like.
+The site owner's own pages in the pilot: People, who have joined; Invites, for
+those who have not; and Repositories, which they like.
 _Avoid_: dashboard, back office
 
 **Pilot**:
