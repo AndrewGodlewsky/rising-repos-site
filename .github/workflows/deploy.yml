@@ -12,9 +12,8 @@ name: Build and deploy
 # - build runs the repository's code. It can only read the repository, holds
 #   no secret, and hands the pages on as an artifact.
 # - deploy never checks out the repository. It downloads the artifact and runs
-#   a wrangler whose version is pinned below, and two short Python scripts
-#   written below, which write the IndexNow key and tell IndexNow of the newest
-#   board day's pages, so all it runs is named in this file.
+#   a wrangler whose version is pinned below, and short scripts written here.
+#   The optional Workers upload uses the same static files as Pages (#766).
 #
 # tests/test_workflow.py checks each of these. README.md explains them.
 
@@ -293,7 +292,7 @@ jobs:
         # without a credential. A read that fails fails the job, and nothing is
         # uploaded.
         id: newest
-        run: |
+        run: &check_main |
           line=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main)
           head=${line%%[[:space:]]*}
           if [ "$head" = "$GITHUB_SHA" ]; then
@@ -320,6 +319,34 @@ jobs:
           --project-name=risingrepos --branch="$PAGES_BRANCH"
           --commit-hash="$GITHUB_SHA"
 
+      - name: Check main again before the Workers upload
+        # A newer push can arrive while Pages is uploading (#766).
+        id: workers_head
+        if: steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main' && vars.WORKERS_STATIC_ASSETS == 'on'
+        run: *check_main
+
+      - name: Upload the same files to Workers
+        # Pages stays current for rollback. The zone owns the routes, so
+        # uploading the files can neither switch traffic nor replace the
+        # query service or pilot. Only this step has the Workers token (#766).
+        if: steps.workers_head.outputs.newest == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.STATIC_WORKER_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          cat <<'EOF' > wrangler.toml
+          name = "risingrepos-static"
+          compatibility_date = "2026-10-28"
+          workers_dev = false
+          preview_urls = false
+
+          [assets]
+          directory = "./site"
+          not_found_handling = "404-page"
+          EOF
+          npm exec --yes --ignore-scripts --before=2026-10-29 --package=wrangler@4.155.0 -- wrangler deploy --config wrangler.toml
+
       - name: Tell IndexNow of the newest board day's pages
         # After each upload to production, as #316 asks. Most uploads are a
         # board day's. A merge of code sends the same addresses again, and
@@ -329,7 +356,7 @@ jobs:
         # crawls them. A ping that fails is a warning and never fails the job:
         # the pages are up whatever IndexNow says. python3 is the runner
         # image's own.
-        if: steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'
+        if: steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main' && steps.workers_head.outputs.newest != 'false'
         continue-on-error: true
         timeout-minutes: 2
         env:
