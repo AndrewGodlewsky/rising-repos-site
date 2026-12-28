@@ -36,8 +36,8 @@ DEPLOYED_SITE = "https://risingrepos.com"
 """What measure.DEPLOYED_SITE should hold, written out so that the tests check the eval's address, not echo it."""
 SITE_PAGE = DEPLOYED_SITE + "/"
 TAG = "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
-"""The address of the analytics script that the host added to the live page, as LIVE's second row gives it. Since
-26 November 2026 the host adds no script to the page (evals/site/README.md), so no live run names it now."""
+"""The address of the analytics script that the host added to the live page until 26 November 2026 (#146), as
+LIVE's second row gives it."""
 COMMIT = "a" * 40
 NEWER = "b" * 40
 NOW = datetime(2026, 11, 12, 16, 0, 0, tzinfo=UTC)
