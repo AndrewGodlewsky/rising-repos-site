@@ -1,8 +1,9 @@
 # Rising Repos roadmap
 
 [The roadmap](https://andrewgodlewsky.github.io/rising-repos-site/) follows
-the seven issues for invite-only likes, #660 to #666. Two open ideas cover
-repository architecture (#667) and statistics on agent instructions (#668).
+the seven issues for invite-only likes, #660 to #666. Two ideas, both
+researched and closed, cover repository architecture (#667) and statistics on
+agent instructions (#668).
 GitHub Pages publishes this directory on its own from the root of `gh-pages`.
 The daily board at risingrepos.com has a separate deployment.
 
