@@ -52,18 +52,18 @@ pages, the list, the Baseline page, which shows the newest board's chart, and La
 board's counts (#310)."""
 
 PARTS = {
-    BOARD: ("theme.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
-    board_day_page(NEWEST): ("theme.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
-    board_day_page(OLDER): ("theme.js", "old-board.js"),
-    DAYS: ("theme.js", "old-board.js", "days.js"),
-    BASELINE: ("theme.js", "old-board.js", "baseline.js"),
-    LANGUAGES: ("theme.js", "old-board.js", "languages.js"),
-    HOW_IT_WORKS: ("theme.js", "how-it-works.js"),
-    FOR_AGENTS: ("theme.js",),
-    SEARCH: ("theme.js", "search.js"),
-    README_CARD: ("theme.js", "readme-card.js"),
-    TESTERS: ("theme.js",),
-    NOT_FOUND: ("theme.js", "not-found.js"),
+    BOARD: ("theme.js", "pilot.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
+    board_day_page(NEWEST): ("theme.js", "pilot.js", "old-board.js", "sections.js", "filters.js", "likes.js"),
+    board_day_page(OLDER): ("theme.js", "pilot.js", "old-board.js"),
+    DAYS: ("theme.js", "pilot.js", "old-board.js", "days.js"),
+    BASELINE: ("theme.js", "pilot.js", "old-board.js", "baseline.js"),
+    LANGUAGES: ("theme.js", "pilot.js", "old-board.js", "languages.js"),
+    HOW_IT_WORKS: ("theme.js", "pilot.js", "how-it-works.js"),
+    FOR_AGENTS: ("theme.js", "pilot.js"),
+    SEARCH: ("theme.js", "pilot.js", "search.js"),
+    README_CARD: ("theme.js", "pilot.js", "readme-card.js"),
+    TESTERS: ("theme.js", "pilot.js"),
+    NOT_FOUND: ("theme.js", "pilot.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
 where the page carries it; the position of a section where there is one; a board's filters where it has rows, and
@@ -381,12 +381,12 @@ class TheNotice(BuildTest):
                 # The board a tester comes back to after signing in is the one thing kept for a tab (docs/adr/0014).
                 kept = re.findall(r"sessionStorage\.\w+\(\s*([^,)]*)", text)
                 self.assertEqual(kept, ['"pilot-return"'] if "likes.js" in PARTS[path] else [])
-                # It keeps the reader's theme, and on a board with rows the board's layout, and reads there whether
-                # the browser is a tester's: every call to localStorage names one of those keys and no other.
+                # It keeps the reader's theme, and on a board with rows the board's layout, and reads on every page
+                # whether the browser is a tester's: every call to localStorage names one of those keys and no other.
                 keys = re.findall(r"localStorage\.\w+\(\s*([^,)]*)", text)
                 self.assertEqual(keys.count('"theme"'), 3)
                 self.assertLessEqual(
-                    set(keys) - {'"theme"'}, {'"layout"', '"pilot"'} if "filters.js" in PARTS[path] else set()
+                    set(keys) - {'"theme"', '"pilot"'}, {'"layout"'} if "filters.js" in PARTS[path] else set()
                 )
 
     def test_a_board_requests_only_its_rows_history_summaries_badges_and_earlier_boards_from_its_own_site(self):

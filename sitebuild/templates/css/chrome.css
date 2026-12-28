@@ -34,6 +34,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 {# The link to the page the reader is on is underlined in the accent as well, since the ink alone, which a link
    under the pointer takes too, is too slight a difference, and forced colours give every link one colour (#385). #}
 .site nav a[aria-current] { text-decoration: underline 2px var(--accent); text-underline-offset: 7px; }
+{% if pilot_ends %}
+{# The link to a signed-in person's own page (pilot.js), set apart from the site's pages by an edge and the full ink. #}
+.site nav .own { margin: 3px 0; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text); font-weight: 500; }
+.site nav .own:hover { background: var(--raised); }
+{% endif %}
 .theme { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text-2); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
 .theme:hover { background: var(--raised); color: var(--text); }
 .theme svg { width: 16px; height: 16px; }

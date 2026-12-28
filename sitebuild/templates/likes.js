@@ -1,5 +1,5 @@
 {# The likes of an invited tester on a board (#661, #662, #663; docs/adr/0014). A browser that signed in to the pilot
-   keeps one mark, "pilot", which names nobody and gives no access. Without it this part asks the pilot for nothing,
+   keeps one mark, "pilot", which names nobody and gives no access (pilot.js). Without it this part asks the pilot for nothing,
    and draws nothing. With it, the root is marked before the board is parsed, so that the room for the hearts is there
    from the first frame (P11), and once the page has loaded one request brings the tester's likes and the GitHub ID of
    each repository on the board. Only then does each row get its heart: a checkbox, so that a keyboard and a screen
@@ -14,10 +14,7 @@
    the sign-in may have ended (#664). #}
 (function () {
   var root = document.documentElement;
-  function marked() {
-    try { return localStorage.getItem("pilot") === "1"; } catch (error) { return false; }
-  }
-  if (marked()) root.setAttribute("data-likes", "");
+  if (pilotMark()) root.setAttribute("data-likes", "");
   document.addEventListener("DOMContentLoaded", function () {
     var table = document.querySelector("table.chart");
     var line = document.getElementById("likes");
@@ -112,6 +109,7 @@
     }
     function ended() {
       try { localStorage.removeItem("pilot"); } catch (error) {}
+      pilotTab();
       clear("You are signed out of the pilot.");
     }
 
@@ -157,6 +155,7 @@
 
     function load() {
       var now = ++visit;
+      pilotTab();
       root.setAttribute("data-likes", "");
       tell("Loading your likes…", false);
       ask("?day=" + day).then(function (answer) {
@@ -234,13 +233,13 @@
     }).observe(body, { childList: true });
     window.addEventListener("storage", function (event) {
       if (event.key !== "pilot" && event.key !== null) return;
-      if (marked()) load(); else clear();
+      if (pilotMark()) load(); else clear();
     });
     {# A page the browser kept for Back may be a signed-out tester's, so its likes are dropped and asked for again. #}
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
       clear();
-      if (marked()) load();
+      if (pilotMark()) load();
     });
     {# A tester who leaves the page, or puts the browser away, may leave presses waiting for the save on its way. They
        go in one more save, made at the revision there is or at the one that save makes, whichever the pilot is at. #}
@@ -256,7 +255,7 @@
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return flush();
       if (!state) return;
-      if (!marked()) return clear();
+      if (!pilotMark()) return clear();
       if (sending || wanted.size) return;
       var now = visit, was = state;
       ask("?day=" + day).then(function (answer) {
@@ -268,6 +267,6 @@
         if (!failed.size) tell(total(), false);
       }, function () {});
     });
-    if (marked()) load();
+    if (pilotMark()) load();
   });
 })();

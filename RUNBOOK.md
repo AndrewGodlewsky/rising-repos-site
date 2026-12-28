@@ -325,8 +325,8 @@ Worker.
 
 ### The testers' pilot and Zero Trust's user limit
 
-Noted on 27 December 2026, at the owner's request (#661). Nothing is set up
-yet: no Zero Trust plan has been chosen for this pilot.
+Noted on 27 December 2026, at the owner's request (#661). The owner has
+since set up Cloudflare Access for the pilot.
 
 - **How many people:** the owner expects fewer than 50 users.
 - **The limit:** the Zero Trust Free plan has a limit of 50 users

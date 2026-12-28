@@ -19,6 +19,11 @@ what an extension keeps, and how a board meets a request that fails. The owner
 approved the notice's wording and those three changes later that day, and that
 an invitation carries the notice.
 
+The admin area (#665), which the owner asked for on 27 December 2026, changed
+rules 3, 5, and 7: the service can change the invitation list, with a token of
+its own that only the owner's pages use, and the mark says who signed in, so
+that every page can show the way to that person's own.
+
 Building it added three things, which the owner rules on before anyone is
 invited: in rule 3, that a tester chooses the label as a nickname on joining,
 and that the database holds a random word, the revision, beside each tester;
@@ -39,15 +44,18 @@ requests made as a page loads.
    below, and is sent before the owner adds the address to the list, so that a
    person is told before Cloudflare has their address. The notice comes again
    before the sign-in link, and signing in is how a tester agrees to it.
-3. **Address and identifier.** The invitation list is the policy of Cloudflare
-   Access, which only the owner edits. The feedback database holds no email
-   address. It holds a random tester ID, the label, and the ID that Access
-   gives the person, which links the two. A like is the tester ID, the
-   repository's numeric GitHub ID, the board day, and the time. A label is
-   never an address or a full name. The tester chooses it on joining, and the
-   owner can change it. There is no username and no password. Beside each tester
-   is a random word that every change of their likes replaces, so that a save
-   that arrives late or twice changes nothing (#662).
+3. **Address and identifier.** The invitation list is kept at Cloudflare
+   Access, and only the owner edits it, there or in the pilot's admin area
+   (#665). The admin area shows the owner each address beside the tester's
+   nickname, matched from Cloudflare for that page and stored nowhere else.
+   The feedback database holds no email address. It holds a random tester ID,
+   the label, and the ID that Access gives the person, which links the two. A
+   like is the tester ID, the repository's numeric GitHub ID, the board day,
+   and the time. A label is never an address or a full name. The tester
+   chooses it on joining, and the owner can change it. There is no username
+   and no password. Beside each tester is a random word that every change of
+   their likes replaces, so that a save that arrives late or twice changes
+   nothing (#662).
 4. **Where it lives.** A new service, with a database and a private repository
    of its own, answers at `/pilot/` on the site's address. Access protects
    that path alone. The service checks the session, and the tester's place in
@@ -55,11 +63,13 @@ requests made as a page loads.
    boards or the query service, and neither of those can read a like.
 5. **Leaving, and being removed.** "Leave the pilot" on My likes deletes the
    tester's likes, label, and IDs from the database at once. The owner then
-   takes the address off the list and deletes the Access user, by hand. Until
+   takes the address off the list, and deletes the Access user by hand. Until
    the address is off the list, that person can still sign in, and would begin
    again as a new tester. When the owner removes a tester, the address comes
    off the list first, then the tester's sessions are revoked, and then the
-   same things are deleted. A tester who is invited again starts with no likes.
+   same things are deleted, which the admin area does in that order, and stops
+   and says so when a step fails. A tester who is invited again starts with no
+   likes.
 6. **The end, and backups.** Only current likes are kept, with no history of
    what was unticked. Eight weeks after the first invitation, each tester who
    has not agreed to an extension is removed, as in rule 5. When no tester is
@@ -70,11 +80,11 @@ requests made as a page loads.
 7. **What the browser keeps.** A sign-in lasts 7 days. The sign-in cookie is
    limited to the `/pilot/` path and hidden from scripts, so the site's other
    pages and `/api/` do not receive it. Cloudflare Access also sets cookies of
-   its own. The site stores one mark that says this browser signed in, with no
-   name, address, or ID, and, while a tester signs in, the board address to
-   return to, for that tab only. A like is never stored in the browser.
-   Signing out, or a session that ended, removes the mark and clears the likes
-   from the page.
+   its own. The site stores one mark that says this browser signed in, whether
+   as a tester or as the owner, and when that ends, with no name, address, or
+   ID, and, while a tester signs in, the board address to return to, for that
+   tab only. A like is never stored in the browser. Signing out, or a session
+   that ended, removes the mark and clears the likes from the page.
 8. **When a board asks for likes.** Only where the mark is: one request once
    the page has loaded, one for each tick, and one when the tester comes back to
    the tab, so that a sign-in that ended is noticed. A visit without the mark

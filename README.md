@@ -265,7 +265,7 @@ What every page holds to, each checked by a test in `tests/`:
   reader's choice of theme under `theme` in `localStorage` and, on a board,
   the choice of cards under `layout`, which holds only the word `cards`
   (#227). Both choices stay in the browser. In the browser of a tester who
-  signed in there is also a mark under `pilot`, and a board there asks
+  signed in there is also a mark under `pilot`, which every page reads to show the way to that person's own page, and a board there asks
   `/pilot/api/likes` for that tester's likes (see "A tester's likes" in the
   design note). A visit without the mark asks the pilot for nothing (B8).
 - **Its size.** A page, with its styles, its script, and its type, stays within
@@ -1358,6 +1358,14 @@ one place. A file whose start comes after its publish fails the build (see
 days before and after again, and "Back to the top". An empty board has both.
 At the foot of every page, the colophon says what the site is and that it is
 not affiliated with GitHub.
+
+**A signed-in person's own page.** In a browser that signed in to the pilot,
+the site's bar ends with one more link, in the full ink and inside an edge:
+"Admin" for the site's owner, and "My profile" for a tester (#665). `pilot.js`
+makes it from the mark that the sign-in left, before the page below it is
+drawn, and takes it away once the sign-in ends. The mark opens nothing by
+itself, since the pilot checks each request. Nobody else's page has the link,
+and no page's markup does.
 
 **A tester's likes.** A few invited testers can like repositories on a board
 (#660 to #666,

@@ -562,6 +562,11 @@ A tester's mark that they like a repository. It follows the repository from
 board to board, only that tester and the owner see it, and it changes no rank.
 _Avoid_: vote, star, favourite
 
+**Admin area**:
+The site owner's own pages in the pilot: who is invited, who has joined, and
+what they like.
+_Avoid_: dashboard, back office
+
 **Pilot**:
 The service at `/pilot/` that keeps the likes, and the weeks for which it runs.
 _Avoid_: beta, trial
