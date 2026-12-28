@@ -325,8 +325,14 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 for agent in (None, "RisingReposAccessCheck/1.0"):
-    for path in ("/llms.txt", "/", "/robots.txt", "/latest.json",
-                 "/api/discover?q=pdf&lang=Python&kind=library&format=json", "/api/mcp"):
+    for path in (
+        "/llms.txt",
+        "/",
+        "/robots.txt",
+        "/latest.json",
+        "/api/discover?q=pdf&lang=Python&kind=library&format=json",
+        "/api/mcp",
+    ):
         headers = {"User-Agent": agent} if agent else {}
         data = None
         if path == "/api/mcp":
