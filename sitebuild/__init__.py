@@ -669,7 +669,7 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
         "board": board,
         "held": held,
         "lacked": lacked,
-        "why_none": why_none(board, held, lacked),
+        "why_none": why_none(board, lacked),
         "partial": partial_days(board, lacked),
         "job": daily_job(board),
         "late": made_late(board),

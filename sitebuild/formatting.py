@@ -194,16 +194,17 @@ def missed_by_day(days: list[dict]) -> str:
     return listed([f"{day['repositories']:,} on {month_day(day['day'])}" for day in days])
 
 
-def why_none(board: dict, held: dict | None, lacked: list[dict]) -> str | None:
+def why_none(board: dict, lacked: list[dict]) -> str | None:
     """Why a board that lists no row lists none, as the message under it says, so that a board held back, or one whose
     ranking lacked a day, never reads as a day on which nothing rose (AndrewGodlewsky/RisingRepos#13): "held" when it
-    holds a star band (`held`, as `holds` gives it); otherwise "missing" or "unranked" when one of the days its ranking
-    lacked (`lacked`, as `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a
-    repository off, as for a file older than those fields. None for a board that lists rows. It is given both, and
-    reads neither field itself, so that each is read in one place (AndrewGodlewsky/RisingRepos#166)."""
+    holds a star band, as `state` says; otherwise "missing" or "unranked" when one of the days its ranking lacked
+    (`lacked`, as `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a
+    repository off, as for a file older than those fields. None for a board that lists rows. It is given `lacked` and
+    asks `state`, and reads neither field itself, so that each is read in one place (AndrewGodlewsky/RisingRepos#166,
+    AndrewGodlewsky/RisingRepos#461)."""
     if board["rows"]:
         return None
-    if held is not None:
+    if state(board) == "held":
         return "held"
     kinds = {day["kind"] for day in lacked}
     return next((kind for kind in ("missing", "unranked") if kind in kinds), "none")
