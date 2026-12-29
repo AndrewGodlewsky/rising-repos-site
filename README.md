@@ -2804,19 +2804,21 @@ delays scheduled runs most, and drops some, at the start of an hour.
 **How late GitHub starts it.** By a different amount each day. On the 13
 days from 16 to 28 December 2026, each run began between 3 hours 36 minutes
 and 8 hours 36 minutes after 15:41 UTC, from 2:17 pm to 7:17 pm in New York,
-and 4 hours to 5 hours 20 minutes after it on 8 of them. On those days a
-missed day would have been reported that same day, in the afternoon or early
-evening, at a time nobody could know ahead. GitHub has waited longer: while
-the schedule asked for 04:41 UTC, the wait grew to between 13 and 17 hours
-from 9 to 11 December, and once to nearly a day. A wait of that length on the
-present schedule would bring the report in the night, or the next morning.
-Every reading so far is from winter (AndrewGodlewsky/RisingRepos#175).
+and 4 hours to 5 hours 20 minutes after it on 8 of them. On those days, a day
+missed after a board that was up on time would have been reported that same
+day, in the afternoon or early evening, at a time nobody could know ahead.
+GitHub has waited longer: while the schedule asked for 04:41 UTC, the wait
+grew to between 13 and 17 hours from 9 to 11 December, and once to nearly a
+day. A wait of that length on the present schedule would bring the report in
+the night, or the next morning. Every reading so far is from winter
+(AndrewGodlewsky/RisingRepos#175).
 
 No earlier time is asked for to make up the wait. On a day GitHub started it
-promptly, an earlier run would read the page while the last board was still
-under 26 hours old, though the day's board had been missed, and the miss
-would wait for the run of the day after. A lower limit to match would report
-the site as stale on mornings when the day's board was not yet due.
+promptly, an earlier run could read the page while a board that went up near
+its 8:00 am deadline was still under 26 hours old, though the next day's board
+had been missed, and the miss would wait for the run of the day after. A
+lower limit to match would report the site as stale on mornings when the
+day's board was not yet due.
 
 **At most one alarm a day.** The schedule starts it once a day, and a run
 posts at most one message, so a stale board day is reported at most once a
@@ -2827,8 +2829,10 @@ whole rule. What it gives up:
   reports the board, a day older.
 - A board that goes stale just after the check is reported by the next day's
   check, up to a day later.
-- When a board was published later than the times above and the next day is
-  missed, the miss is reported a day late.
+- When the board before a missed day went up after 8:41 am in winter or
+  9:41 am in summer, the day's run finds the miss only if GitHub starts it 26
+  hours or more after that board went up. Otherwise the next day's run
+  reports it, a day late.
 
 A run started by hand posts as well, and so does a scheduled run that is run
 again by hand. Each of those says in its first line that it was started by

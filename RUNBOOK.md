@@ -699,8 +699,9 @@ result is recorded on
    asks for 15:41 UTC, and GitHub starts it hours later: from 3 hours 36
    minutes to 8 hours 36 minutes later on each day from 16 to 28 December
    2026, from early afternoon to early evening in New York. A missed day
-   is reported when it runs. `README.md`, "How late GitHub starts it", gives
-   the readings, and the longer waits seen before.
+   is reported when it runs, as long as the board before it went up on time.
+   `README.md`, "How late GitHub starts it", gives the readings, and the
+   longer waits seen before.
 4. **The site eval measured the live address.**
    Who: the agent, in a run; outside one, the user or an agent they ask.
    The run that followed the switch's deploy measured
