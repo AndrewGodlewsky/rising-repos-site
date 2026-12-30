@@ -143,7 +143,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on hover or first opening, with compact `br` pointers to summary buckets |
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
-| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
+| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table, under four figures that sum the board up (#772) |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and no page links to it: the owner sends its address to the people invited. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
 | `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
@@ -275,10 +275,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #771, the root
+  `--noindex`, on `site-data/`, with #772, the root
   is 257,415 bytes, the heaviest board day 257,358 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
-  Baseline 236,568, Languages 160,636, Search 282,714, How it works 95,390,
+  Baseline 238,079, Languages 160,636, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 81,240, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
@@ -332,7 +332,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #771, it came to 72,500 bytes with the zlib-ng that
+  2026, with #772, it came to 72,500 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,500 under the budget, and the real root
   came to 74,324 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
@@ -1473,7 +1473,23 @@ and a month with none new says so in place of the table. The page has no
 control and no script beyond the theme, so it is whole with scripts off, and a
 best rank then leads to the board at its top.
 
-**Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
+**Baseline.** At `/baseline/`, under the page's opening words, a strip headed
+"Today's baseline at a glance" sums the newest board up, in a card as the
+chart's is (#772): how many repositories are on it, their median growth, and
+how many grew 10× or more and 100× or more, with the highest multiple under
+the last. The figures are in `--text`, their names in `--text-2`, and the
+words under a figure in `--text-3`. Below 768 px each has a line under a
+rule, its name at the left and its figure, 17 px, at the right. From 768 px
+the four stand side by side with a rule between, each figure at 28 px under
+its name. `at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+the table's Growth column shows them and not the scores behind them, so that
+a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
+between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the
+median says how many it is of, and is a dash where none has one. The strip
+marks no row, needs no script, and is not drawn for a board with no
+repository.
+
+Under it is the newest board's chart: each repository a dot,
 placed by its usual pace across, against its recent pace, up, both on log
 scales, with the diagonals of its own pace, dashed, and of 3×, 10×, 100×, and
 1,000×. The top ten are in the accent, and each of them is labelled with its

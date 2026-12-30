@@ -5,6 +5,7 @@ from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from functools import cache
+from statistics import median
 from types import ModuleType
 from typing import NamedTuple
 
@@ -246,13 +247,13 @@ def holds(board: dict) -> dict | None:
     }
 
 
-def rounded(value: float, places: int) -> Decimal:
+def rounded(value: float | Decimal, places: int) -> Decimal:
     """`value` to `places` decimal places, a half rounded up, as a reader rounds: 10.5 to none as 11, and 8.125 to
     two as 8.13. It rounds the number as JSON wrote it, not its nearest binary fraction, which may lie below it."""
-    return Decimal(repr(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return Decimal(str(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
-def figure(value: float, places: int) -> str:
+def figure(value: float | Decimal, places: int) -> str:
     """A number to at most `places` decimal places, with thousands parted by commas, no zero at the end, and the true
     minus below 0: 260.0 as '260', 30.1667 to two places as '30.17', 1285.909 to two places as '1,285.91', and -3.421
     to two places as '−3.42'. The sign is the rounded figure's, so one that rounds to 0 takes none: -0.004 to two
@@ -273,11 +274,35 @@ def fixed(value: Fraction, places: int) -> str:
     return f"{abs(number) if number == 0 else number:,}".replace("-", MINUS)
 
 
+def times_shown(score: float) -> Decimal:
+    """The number `times` writes for a score, for a count or a median of the multiples a reader sees: 9.96 as 10. A
+    page that counted the scores themselves would leave it out of those at 10× or more, beside a table that shows it
+    as one (#772)."""
+    number = rounded(score, 1)
+    return number if abs(number) < 10 else rounded(score, 0)
+
+
 def times(score: float) -> str:
     """A score as a multiple of a usual pace, without a cap: to one decimal place under 10, and a whole number from
     10, which needs no decimal to read. 8.63 as '8.6', 4.0 as '4', 9.96 as '10', and 1285.9 as '1,286'. Its places go
     by size, so a figure below 0 takes them as the same figure above 0 does: -12.34 as '−12'."""
-    return figure(score, 1) if abs(rounded(score, 1)) < 10 else figure(score, 0)
+    return figure(times_shown(score), 1)
+
+
+def at_a_glance(rows: list[dict], formula: ModuleType) -> dict:
+    """What the strip over Baseline's chart sums a board's rows up as (#772), worked out from the multiples as the
+    table's Growth column shows them, so that a reader who counts down the column finds the same: how many rows have
+    a multiple, as `counted`, since under formula 2 a row may have none; the `median` of those, halfway between the
+    middle two where they are even in number, and given in full; how many are at 10 or more and at 100 or more, as
+    `tens` and `hundreds`; and the `highest`. The median and the highest are None where no row has a multiple."""
+    shown = [times_shown(row["score"]) for row in rows if formula.growth(row)["multiple"]]
+    return {
+        "counted": len(shown),
+        "median": f"{figure(median(shown), 2)}×" if shown else None,
+        "tens": sum(number >= 10 for number in shown),
+        "hundreds": sum(number >= 100 for number in shown),
+        "highest": f"{figure(max(shown), 1)}×" if shown else None,
+    }
 
 
 def signed(written: str) -> str:

@@ -17,8 +17,10 @@ row in #487. In the owner's tests, which change only by the owner's leave, two t
 time: the rows that owner_tests/made_up.py makes up, and owner_tests/contract/, the two schemas those rows are checked
 against.
 
-Four more places serve only a row with no multiple or a chart with a floor, which formula 3 never gives, and go
+Five more places serve only a row with no multiple or a chart with a floor, which formula 3 never gives, and go
 then too, so that `growth` is left a plain multiple: the words after `grew["multiple"] or` in sitebuild/history.py;
+`at_a_glance`'s `counted` in sitebuild/formatting.py, with its test of each row's multiple and what
+templates/baseline.html says of a row with none in the strip over the chart (#772);
 in templates/baseline.html, the `or "—"` of the table's Growth cell and the caption that `floor_note` fills, with
 sitebuild/formula_3.py's `floor_note`, which is there only to leave it empty; and the `if pace.multiple` of
 templates/board_parts.html, with the stylesheet's note at `td.mo[data-m]` that a row with no multiple keeps its
