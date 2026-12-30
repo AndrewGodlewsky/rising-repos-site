@@ -37,7 +37,7 @@ class TheRegister(BuildTest):
             if "star_history" in dropped:
                 self.as_formula_2()
             if dropped:
-                self.drop_row_fields(*dropped)
+                self.drop_fields(rows=dropped)
             for page in self.build_pages().values():
                 columns |= {th.text() for th in page.all("th") if th.attrs.get("scope") == "col"}
                 filters |= controls(page)

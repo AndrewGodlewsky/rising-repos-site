@@ -325,7 +325,7 @@ class OnABoardWithNoScores(ABrowserOnOneBuild):
 
     @classmethod
     def write(cls, shared: BuildTest) -> None:
-        shared.drop_row_fields(*NUMBERS)
+        shared.drop_fields(rows=NUMBERS)
 
     def test_a_board_whose_rows_show_no_multiple_offers_no_such_order_and_opens_by_rank_when_asked_for_it(self):
         page = self.open(query=f"?sort={ORDER}")

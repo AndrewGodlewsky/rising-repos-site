@@ -291,7 +291,7 @@ class TheAgentCopy(BuildTest):
         """A file without the day's gain is one from before the redesign, which formula 2 ranked: formula 3's files
         have always carried a row's star history (#428)."""
         self.as_formula_2()
-        self.drop_row_fields("gained_1_day", "gained_7_days", "gained_30_days", "star_history")
+        self.drop_fields(rows=("gained_1_day", "gained_7_days", "gained_30_days", "star_history"))
         pages = self.build_pages()
         rows = pages[board_day_page(NEWEST)].rows()
         for text, row in zip(self.lines_of(), rows, strict=True):
@@ -301,8 +301,8 @@ class TheAgentCopy(BuildTest):
         self.assertIn("- gained: stars a day", self.parts_of()[0])
 
     def test_a_board_whose_file_predates_the_rows_numbers_has_a_copy_without_the_figures_the_page_lacks(self):
-        self.drop_row_fields(
-            "baseline", "divided_by", "excess", "recent_days", "recent_stars", "days_left_out", "score"
+        self.drop_fields(
+            rows=("baseline", "divided_by", "excess", "recent_days", "recent_stars", "days_left_out", "score")
         )
         pages = self.build_pages()
         lines = self.lines_of()
