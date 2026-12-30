@@ -144,7 +144,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
 | `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
-| `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
+| `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, `&style=` and the design it shows (#773), and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and no page links to it: the owner sends its address to the people invited. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
 | `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
@@ -484,9 +484,10 @@ and where the link leads, and a tie keeps the first board day.
 to let the owner choose. An address that names a repository opens with
 its three cards and their Markdown drawn, asking the service for the
 pictures as it opens, and holds their room from the first frame, so that
-nothing below them moves when they come. With `&rank=hide` it opens with
-Hide rank chosen. A name no board lists is said to be so at once, and a
-value that is not a repository's name is asked for again, with no request.
+nothing below them moves when they come. With `&style=switchback` or
+`&style=plain` it opens with that design chosen (#773), and with `&rank=hide`
+with Hide rank. A name no board lists is said to be so at once, and a value
+that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
@@ -496,9 +497,10 @@ rank its address has and for the site's theme, as its cards are drawn, and
 with the design last chosen (#736). The page shows the replies as images at
 data addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser, which keeps a hidden rank. The
-three copy buttons sit one above the next. Each has a short explanation
-beside it, or below it on a phone, which stays in view after a copy (#333).
+image address or the link to the chooser, which keeps the design and a hidden
+rank. The three copy buttons sit one above the next. Each has a short
+explanation beside it, or below it on a phone, which stays in view after a
+copy (#333).
 The words that say what was copied have their room before they come, so that
 they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
@@ -1006,11 +1008,11 @@ and under the rest on a phone:
   copies the linked card shown, with a selectable field if the clipboard
   refuses it. "Markdown copied." comes on a line under the button that is kept
   for it, so that it moves nothing (#718). A failed preview offers a retry and
-  keeps the full chooser available. Its link to the full chooser keeps Show
-  rank's setting (#500). Both places use the latest name for the GitHub ID. A
-  phone places the preview just after the summary. The pictures load only for
-  opened rows, one design at a time, using the same image policy as the
-  chooser.
+  keeps the full chooser available. Its link to the full chooser keeps the
+  design and Show rank's setting (#500, #773). Both places use the latest name
+  for the GitHub ID. A phone places the preview just after the summary. The
+  pictures load only for opened rows, one design at a time, using the same
+  image policy as the chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.

@@ -1,6 +1,7 @@
 """An owner can choose a README card for any repository that has made a board (#333)."""
 
 import re
+from urllib.parse import quote
 
 from helpers import BuildTest, read_json
 from playwright.sync_api import expect
@@ -69,7 +70,8 @@ class TheReadmeCard(BuildTest):
             self.assertEqual(page.evaluate("window.copied"), url)
             page.get_by_role("button", name="Copy Chooser Link").click()
             self.assertEqual(
-                page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={name}&rank=hide"
+                page.evaluate("window.copied"),
+                f"https://risingrepos.com/readme-card/?repo={name}&style=plain&rank=hide",
             )
             expect(page.get_by_text("Chooser link copied.")).to_be_visible()
             for width in (390, 1440):
@@ -171,7 +173,7 @@ class TheReadmeCard(BuildTest):
             expect(copy).to_be_hidden()
             expect(box.locator("textarea")).to_be_hidden()
             expect(box.get_by_text("Preview unavailable")).to_be_visible()
-            expect(box.locator(".readme-link")).to_have_attribute("href", f"/readme-card/?repo={name}")
+            expect(box.locator(".readme-link")).to_have_attribute("href", f"/readme-card/?repo={name}&style=switchback")
             page.route("**/api/badge/**", lambda route: route.fulfill(content_type="image/svg+xml", body=IMAGE))
             box.get_by_role("button", name="Retry preview").click()
             expect(copy).to_be_visible()
@@ -286,8 +288,8 @@ class ArrivingByALink(ChooserTest):
     """A link to the chooser that names a repository, from an opened row or shared in an issue, opens with its cards
     drawn, and one that names none requests nothing, as the owner had it on #500."""
 
-    def assertDrawn(self, page, rank: str, theme: str = "light"):
-        """The three cards are drawn and the Markdown is the first design's, each with `rank`, from one request each,
+    def assertDrawn(self, page, rank: str, theme: str = "light", style: str = "summit"):
+        """The three cards are drawn and the Markdown is the design `style`'s, each with `rank`, from one request each,
         for its card of `theme`."""
         choices = page.locator("#choices")
         expect(choices).to_be_visible()
@@ -296,7 +298,7 @@ class ArrivingByALink(ChooserTest):
         self.assertEqual(page.asked, addresses(rank, theme))
         self.assertEqual(
             page.get_by_label("Paste this Markdown into your README").input_value(),
-            snippet(NAME, "summit", rank),
+            snippet(NAME, style, rank),
         )
 
     def test_a_link_naming_a_listed_repository_opens_with_its_three_cards_and_markdown_drawn(self):
@@ -337,11 +339,45 @@ class ArrivingByALink(ChooserTest):
         copy = page.get_by_role("button", name="Copy Chooser Link")
         copy.click()
         expect(page.get_by_text("Chooser link copied.")).to_be_visible()
-        self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={NAME}&rank=hide")
+        self.assertEqual(page.evaluate("window.copied"), f"{LIVE}/readme-card/?repo={NAME}&style=summit&rank=hide")
         page.get_by_label("Show best rank").check()
         expect(page.locator("#choices")).to_be_visible()
         copy.click()
-        self.assertEqual(page.evaluate("window.copied"), f"https://risingrepos.com/readme-card/?repo={NAME}")
+        self.assertEqual(page.evaluate("window.copied"), f"{LIVE}/readme-card/?repo={NAME}&style=summit")
+
+    def test_the_chooser_link_copied_opens_with_the_design_and_the_rank_chosen_and_their_markdown(self):
+        """A maintainer who shares a design, as #773 has it, shares that one."""
+        for style in ("Summit", "Switchback", "Plain"):
+            for choice, rank in (("Show best rank", "show"), ("Hide rank", "hide")):
+                with self.subTest(style=style, rank=rank):
+                    page = self.open(f"/readme-card/?repo={NAME}")
+                    page.get_by_label(choice).check()
+                    page.get_by_label(style, exact=True).check()
+                    page.get_by_role("button", name="Copy Chooser Link").click()
+                    expect(page.get_by_text("Chooser link copied.")).to_be_visible()
+                    opened = self.open(page.evaluate("window.copied").removeprefix(LIVE))
+                    self.assertDrawn(opened, rank, style=style.lower())
+                    expect(opened.get_by_label(style, exact=True)).to_be_checked()
+                    expect(opened.get_by_label(choice)).to_be_checked()
+
+    def test_a_link_whose_style_is_no_design_opens_with_summit_chosen(self):
+        """The address only chooses among the designs the page holds (P22, #773)."""
+        for style in ("", "Plain", "gold", "toString", '"><b>plain'):
+            with self.subTest(style=style):
+                page = self.open(f"/readme-card/?repo={NAME}&style={quote(style)}")
+                self.assertDrawn(page, "show")
+                expect(page.get_by_label("Summit", exact=True)).to_be_checked()
+
+    def test_coming_back_to_the_chooser_the_design_chosen_and_the_markdown_agree(self):
+        """A browser that comes back can restore a design other than the address's (#736, #773)."""
+        page = self.open(f"/readme-card/?repo={NAME}&style=plain")
+        expect(page.locator("#card-status")).to_contain_text(TITLE)
+        page.get_by_label("Switchback").check()
+        page.goto(f"{self.site}/404.html")
+        page.asked.clear()
+        page.go_back()
+        expect(page.locator("#card-status")).to_contain_text(TITLE)
+        self.assertDrawn(page, "show", style=page.locator("[name=design]:checked").get_attribute("value"))
 
     def refuse(self, page):
         """Have the clipboard refuse what it is given from here on, as a browser does without the reader's leave."""
@@ -428,16 +464,16 @@ class ArrivingByALink(ChooserTest):
         card = box.locator("img")
         expect(card).to_be_visible()
         link = box.get_by_role("link", name="Full chooser")
-        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&style=summit")
         # Each change of the box hides the preview's card and asks for the new one, and the request reaches the
         # route only some time after the click returns. The card is drawn again only from the answer to the newest
         # request, which the route notes before it answers, so a drawn card means every request so far is noted.
         # Clearing the notes before then let the preview's late request be counted with the chooser's (#628).
         box.get_by_label("Show rank").uncheck()
-        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&rank=hide")
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&style=summit&rank=hide")
         expect(card).to_be_visible()
         box.get_by_label("Show rank").check()
-        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}")
+        expect(link).to_have_attribute("href", f"/readme-card/?repo={NAME}&style=summit")
         expect(card).to_be_visible()
         box.get_by_label("Show rank").uncheck()
         expect(card).to_be_visible()
@@ -447,6 +483,19 @@ class ArrivingByALink(ChooserTest):
         expect(page.get_by_label("GitHub repository")).to_have_value(NAME)
         self.assertDrawn(page, "hide")
         expect(page.get_by_label("Hide rank")).to_be_checked()
+
+    def test_an_opened_rows_full_chooser_link_opens_with_the_design_the_row_shows(self):
+        page = self.open(f"/?open={NAME}")
+        box = page.locator(".readme-preview")
+        card = box.locator("img")
+        for style in ("Switchback", "Plain"):
+            with self.subTest(style=style):
+                expect(card).to_be_visible()
+                box.get_by_label("Next design").click()
+                expect(box.get_by_text(re.compile(f"^{style} "))).to_be_visible()
+                opened = self.open(box.get_by_role("link", name="Full chooser").get_attribute("href"))
+                self.assertDrawn(opened, "show", style=style.lower())
+                expect(opened.get_by_label(style, exact=True)).to_be_checked()
 
     def test_a_link_naming_a_repository_no_board_lists_says_so_on_arrival(self):
         page = self.open(f"/readme-card/?repo={UNLISTED}")

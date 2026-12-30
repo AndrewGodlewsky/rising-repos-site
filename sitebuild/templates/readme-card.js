@@ -1,6 +1,6 @@
-{# An address that names a repository opens with its cards drawn, and with Hide rank chosen when it says so. Else
-   only Preview cards and a later change of rank or of theme request pictures, and a visit naming none requests nothing
-   (#333, #500). Treat the replies as images, never as markup on this page (P5, P6). #}
+{# An address that names a repository opens with its cards drawn, and with the design and Hide rank chosen when it
+   says so. Else only Preview cards and a later change of rank or of theme request pictures, and a visit naming none
+   requests nothing (#333, #500, #773). Treat the replies as images, never as markup on this page (P5, P6). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("builder");
   var input = document.getElementById("card-repo");
@@ -108,6 +108,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var query = new URLSearchParams(location.search);
   input.value = nameOf(query.get("repo") || "");
   if (query.get("rank") === "hide") form.elements.rank.value = "hide";
+  {# This checks the design of that very value, and leaves Summit checked when there is none (P22, #773). #}
+  form.elements.design.value = query.get("style");
   input.addEventListener("input", reset);
   form.addEventListener("submit", function (event) {
     event.preventDefault();

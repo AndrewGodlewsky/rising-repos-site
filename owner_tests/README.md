@@ -872,3 +872,14 @@ Sentence 83 came with #663, and reads a live site as it reads the made-up one.
     address, or one that names no repository, which the agents' tests hold.
 
 Sentence 85 came with #776, and reads a live site as it reads the made-up one.
+
+86. The design and the rank chosen for a README card on a board are those the
+    README card's page opens with.
+    [`test_the_design_and_rank_chosen_on_a_board_are_those_the_readme_cards_page_opens_with`](test_the_readme_cards_page.py)
+
+    It takes the second design, with the rank off, from the newest board's
+    first row, and another reader opens the link. It stands in for the
+    service that draws the cards. It does not claim the other designs, or the
+    link the page itself copies, which the agents' tests hold.
+
+Sentence 86 came with #773, and reads a live site as it reads the made-up one.
