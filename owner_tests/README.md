@@ -860,3 +860,15 @@ Sentence 76 came with #721, and reads a live site as it reads the made-up one.
     agents' tests and the pilot's own hold (#661).
 
 Sentence 83 came with #663, and reads a live site as it reads the made-up one.
+
+### The README card's page (`test_the_readme_cards_page.py`)
+
+85. The address GitHub's Clone button gives for a repository gives the
+    Markdown for its README card.
+    [`test_the_address_a_repository_is_cloned_from_gives_the_markdown_for_its_card`](test_the_readme_cards_page.py)
+
+    It takes the newest board's first repository, and stands in for the
+    service that draws the cards. It does not claim the other forms of the
+    address, or one that names no repository, which the agents' tests hold.
+
+Sentence 85 came with #776, and reads a live site as it reads the made-up one.

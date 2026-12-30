@@ -524,6 +524,66 @@ class ArrivingByALink(ChooserTest):
                 self.assertEqual(page.errors, [])
 
 
+class NamingARepository(ChooserTest):
+    """A repository is known by the address a reader copied, from the browser's bar, from GitHub's Clone button, or
+    from one of the repository's own pages (#776)."""
+
+    FORMS = (
+        f"github.com/{NAME}",
+        f"www.github.com/{NAME}",
+        f"http://github.com/{NAME}",
+        f"https://www.github.com/{NAME}/",
+        f"https://GitHub.com/{NAME}?tab=readme-ov-file#usage",
+        f"https://github.com/{NAME}/tree/main",
+        f"github.com/{NAME}/blob/main/docs/a%20page.md?plain=1#L3",
+        f"https://github.com/{NAME}/issues?q=is%3Aopen",
+        f"https://github.com/{NAME}/pulls#start",
+        f"https://github.com/{NAME}.git",
+        f"{NAME}.git",
+    )
+
+    def test_each_form_of_a_repositorys_github_address_draws_its_cards_and_gives_the_markdown_for_its_name(self):
+        page = self.open("/readme-card/")
+        for form in self.FORMS:
+            with self.subTest(form=form):
+                page.get_by_label("GitHub repository").fill(f" {form} ")
+                page.get_by_role("button", name="Preview cards").click()
+                expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. {TITLE}")
+                expect(page.locator("#choices")).to_be_visible()
+                self.assertEqual(page.locator("#snippet").input_value(), snippet(NAME, "summit", "show"))
+
+    def test_a_link_whose_repo_is_a_github_address_opens_with_the_name_in_the_field_and_its_cards_drawn(self):
+        for form in (f"github.com/{NAME}/tree/main", f"https://github.com/{NAME}.git"):
+            with self.subTest(form=form):
+                page = self.open(f"/readme-card/?repo={form}")
+                expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. {TITLE}")
+                expect(page.get_by_label("GitHub repository")).to_have_value(NAME)
+
+    def test_an_address_that_is_no_repositorys_on_github_is_asked_for_again_and_requests_nothing(self):
+        page = self.open("/readme-card/")
+        for value in (
+            f"https://github.com.example.org/{NAME}",
+            f"https://notgithub.com/{NAME}",
+            f"https://gist.github.com/{NAME}",
+            f"https://github.com@example.org/{NAME}",
+            f"https://example.org/github.com/{NAME}",
+            f"https://example.org/?to=https://github.com/{NAME}",
+            f"ftp://github.com/{NAME}",
+            "https://github.com/octocat",
+            "https://github.com/orgs/octocat/repositories",
+            "https://github.com/octocat/Hello World/issues",
+            f"{NAME}/issues",
+        ):
+            with self.subTest(value=value):
+                page.get_by_label("GitHub repository").fill(value)
+                page.get_by_role("button", name="Preview cards").click()
+                expect(page.locator("#card-status")).to_have_text(
+                    "Enter owner/repository or the repository's full https://github.com/ address."
+                )
+                expect(page.locator("#choices")).to_be_hidden()
+        self.assertEqual(page.asked, [])
+
+
 class PreviewingATheme(ChooserTest):
     """The chooser shows how the cards look in each of GitHub's themes (#502)."""
 

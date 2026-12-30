@@ -15,8 +15,14 @@ document.addEventListener("DOMContentLoaded", function () {
   var repo = "";
   var revision = 0;
 
+  {# A repository's name, from the name itself or from GitHub's address of it, or of one of the pages GitHub gives a
+     repository, so that an address of another kind, such as an organisation's, is not read as one. GitHub sends the
+     address of a name ending in .git to the name without it, so no repository's name ends so (#776). #}
+  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|blame|blob|branches|commits?|community|compare|contributors|discussions|edit|find|forks|graphs|issues|labels|milestones?|network|packages|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
   function nameOf(value) {
-    var name = value.trim().replace(/^https:\/\/github\.com\//i, "").replace(/\/$/, "");
+    var name = value.trim();
+    var address = ADDRESS.exec(name);
+    name = (address ? address[1] : name.replace(/\/$/, "")).replace(/\.git$/, "");
     return /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
   }
 

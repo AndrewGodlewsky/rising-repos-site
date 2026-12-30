@@ -504,6 +504,12 @@ they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
 
+The builder's field and its `?repo=` take a repository's name, or GitHub's
+address of it in any form a reader copies: with or without `https://` or
+`www.`, with the `.git` of the Clone button, or of one of the pages GitHub
+gives a repository, such as `/tree/main`. An address of another kind is asked
+for again (#776).
+
 "Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
 which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
 or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
