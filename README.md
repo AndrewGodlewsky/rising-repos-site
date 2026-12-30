@@ -2772,7 +2772,7 @@ tests/              the agents' tests
 .claude/agents/     the types of the feedback loop's three fresh agents, each with only the tools its work uses
 .github/workflows/  the workflows
   deploy.yml        the build job and the deploy job
-  stale-check.yml   the daily check that the site is fresh
+  stale-check.yml   the check that the site is fresh
   site-eval.yml     the site eval
 AGENTS.md           how an agent works here, and what to read before each kind of change
 CLAUDE.md           imports AGENTS.md, for Claude Code
@@ -2831,35 +2831,39 @@ the night, or the next morning. Every reading so far is from winter
 No earlier time is asked for to make up the wait. On a day GitHub started it
 promptly, an earlier run could read the page while a board that went up near
 its 8:00 am deadline was still under 26 hours old, though the next day's board
-had been missed, and the miss would wait for the run of the day after. A
-lower limit to match would report the site as stale on mornings when the
-day's board was not yet due.
+had been missed, and the miss might never be reported. A lower limit to match
+would report the site as stale on mornings when the day's board was not yet
+due.
 
 **How many alarms a day can have.** A run posts at most one message, and the
-schedule asks for one run a day, but GitHub's uneven waits put two runs in
-some days and none in others. From 13 November to 29 December 2026, 47 days,
-GitHub started 46 scheduled runs. Each of them read the page, so each could
-have reported a stale board:
+schedule asks for one run a day, but the runs do not fall one to a day. From
+13 November to 29 December 2026, 47 days, GitHub started 46 scheduled runs.
+Each of them read the page, so each could have reported a stale board:
 
 | Days counted in | One run | Two runs | No run |
 | --- | --- | --- | --- |
 | New York time | 44 days | 16 December | 3 and 12 December |
 | UTC | 42 days | 16 and 29 December | 2, 12, and 28 December |
 
-So a board that stays stale is reported once on most days, and on some days
-twice or not at all. The check keeps no record and can write nothing anywhere,
-so a run cannot know that an earlier one reported the same board
-(AndrewGodlewsky/RisingRepos#605). What that gives up:
+The schedule moved from 04:41 to 15:41 UTC at 03:04 UTC on 12 December, and the
+run it then asked for that day began on the 13th. GitHub also skipped one run
+in early December, which with its uneven waits left 3 December without one in
+New York time. The waits alone account for the other days. Since the move, from
+13 to 29 December, every day in New York time has had a run.
 
-- A day on which GitHub starts no run has no alarm. The next run reports the
-  board, if no newer one has gone up by then.
-- A board that goes stale just after a run is reported by the next one, if no
-  newer board has gone up by then. In the 47 days measured, a run began up to
-  33 hours after the one before it.
-- When the board before a missed day went up after 8:41 am in winter or
-  9:41 am in summer, the day's run finds the miss only if GitHub starts it 26
-  hours or more after that board went up. Otherwise the next run reports it,
-  if the next day's board is not up by then either.
+So a board that stayed stale would have been reported once on most of those
+days, and on the others twice or not at all. The check keeps no record and can
+write nothing anywhere, so a run cannot know that an earlier one reported the
+same board (AndrewGodlewsky/RisingRepos#605). A later run reports a missed day
+only while no newer board has gone up, so a miss is reported late or never
+when:
+
+- GitHub starts no run that day.
+- The board before the missed day goes stale just after a run. The next run has
+  begun up to 30 hours 19 minutes after the one before it on this schedule, and
+  up to 32 hours 10 minutes on the earlier one.
+- The board before the missed day went up after 8:41 am in winter or 9:41 am in
+  summer, and GitHub starts the day's run less than 26 hours after that.
 
 A run started by hand posts as well, and so does a scheduled run that is run
 again by hand. Each of those says in its first line that it was started by
