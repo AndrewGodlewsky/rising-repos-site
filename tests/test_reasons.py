@@ -95,7 +95,7 @@ class TheReason(BuildTest):
 
     def test_a_board_whose_file_predates_the_rows_numbers_builds_and_gives_no_row_a_reason(self):
         """As site-data/ holds its files until RisingRepos's publish writes every board day with the numbers."""
-        self.drop_fields(rows=NUMBERS)
+        self.drop_fields(row_fields=NUMBERS)
         board = self.newest()
         page = self.build_pages()[BOARD]
         self.assertEqual(len(page.rows()), len(board["rows"]))

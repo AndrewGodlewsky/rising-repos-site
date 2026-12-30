@@ -1199,7 +1199,7 @@ class TheGrowthColumn(BuildTest):
         """Such a file is one that formula 2 ranked: formula 3's files have always carried a row's star history
         (#428)."""
         self.as_formula_2()
-        self.drop_fields(rows=("gained_1_day", "gained_7_days", "gained_30_days", "star_history"))
+        self.drop_fields(row_fields=("gained_1_day", "gained_7_days", "gained_30_days", "star_history"))
         rows = read_json(self.board_file())["rows"]
         page = self.build_pages()[BOARD]
         (heading,) = [heading for heading in page.one("thead").all("th") if "gr" in heading.classes()]
@@ -1218,7 +1218,7 @@ class TheGrowthColumn(BuildTest):
         self.assertEqual(per_day({"recent_stars": -13, "recent_days": 2}), "−6.5")
         # A board whose file has no day's gain, as one that formula 2 ranked before the redesign (#428).
         self.as_formula_2()
-        self.drop_fields(rows=("gained_1_day", "gained_7_days", "gained_30_days", "star_history"))
+        self.drop_fields(row_fields=("gained_1_day", "gained_7_days", "gained_30_days", "star_history"))
         board = read_json(self.board_file())
         self.write_board({**board, "rows": [{**board["rows"][0], "recent_stars": -13}, *board["rows"][1:]]})
         cell = [cell for cell in self.build_pages()[BOARD].rows()[0].all("td") if "gr" in cell.classes()][0]

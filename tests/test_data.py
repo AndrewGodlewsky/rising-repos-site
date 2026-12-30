@@ -142,7 +142,7 @@ class TheDataFiles(BuildTest):
         with_them = self.build_pages()
         history_with_them = read_json(history)
         shutil.rmtree(self.out)
-        self.drop_fields(*REDESIGN_FIELDS, rows=REDESIGN_ROW_FIELDS)
+        self.drop_fields(*REDESIGN_FIELDS, row_fields=REDESIGN_ROW_FIELDS)
         without = self.build_pages()
         self.assertEqual(set(without), set(with_them))
         self.assertEqual(
@@ -191,7 +191,7 @@ class TheDataFiles(BuildTest):
             for rank in range(1, INITIAL_ROWS + 11)
         ]
         self.write_board({**board, "rows": rows})
-        self.drop_fields(*REDESIGN_FIELDS, rows=REDESIGN_ROW_FIELDS)
+        self.drop_fields(*REDESIGN_FIELDS, row_fields=REDESIGN_ROW_FIELDS)
         day = board["board_day"]
         pages = self.build_pages()
         more = read_json(self.out / board_day_page(day).replace("index.html", "more-rows.json"))

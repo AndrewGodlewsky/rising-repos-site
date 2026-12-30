@@ -260,21 +260,19 @@ def made_up_rows(count: int) -> list[dict]:
     `LONGEST_ABOUT`'s."""
     description = ("A made-up row of the largest board, with <markup> & characters escaping lengthens. " * 5)[:349]
     return [
-        {
-            **with_redesign_fields(
-                {
-                    "rank": rank,
-                    "github_id": 900000000 + rank,
-                    "full_name": f"rising-repos-example/a-made-up-repository-of-the-largest-board-{rank:03d}",
-                    "description": description + "…",
-                    "language": "Jupyter Notebook",
-                    "stars": 123456 + rank,
-                    **LONGEST_NUMBERS,
-                },
-                longest_history(123456 + rank),
-            ),
-            **LONGEST_ABOUT,
-        }
+        with_redesign_fields(
+            {
+                "rank": rank,
+                "github_id": 900000000 + rank,
+                "full_name": f"rising-repos-example/a-made-up-repository-of-the-largest-board-{rank:03d}",
+                "description": description + "…",
+                "language": "Jupyter Notebook",
+                "stars": 123456 + rank,
+                **LONGEST_NUMBERS,
+            },
+            longest_history(123456 + rank),
+        )
+        | LONGEST_ABOUT
         for rank in range(1, count + 1)
     ]
 
