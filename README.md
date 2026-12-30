@@ -2092,7 +2092,11 @@ root.
 - **Its tests.** `tests/test_old_board.py` takes the script's text from a
   built page and runs it under Node, through `tests/run_page_script.js`, with
   the clock passed in, and with the page's elements found only once the
-  script has run, as a script in the `<head>` meets them. It runs it on every
+  script has run, as a script in the `<head>` meets them. The context it runs
+  in records each read of a name by which a browser's script makes a request
+  or reaches its window, as the test's `REQUESTS` lists them, even a read
+  made only by `typeof`, and the tests allow none as the page loads
+  (AndrewGodlewsky/RisingRepos#151). It runs it on every
   page that carries it: a second short of 26 hours and at 26 exactly, a second
   short of 7 days and at 7 exactly, at 10 and 400 days, with the clock set
   behind the publish time, and with malformed publish times. It runs the

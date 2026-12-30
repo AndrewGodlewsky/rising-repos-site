@@ -1,9 +1,9 @@
 // Runs the one script that a built page carries, under Node, for tests/test_old_board.py. Node is the GitHub runner
 // image's own, as it is for deploy.yml's deploy job, and this file needs no package.
 //
-// Standard input is JSON: the script's text, as the built page holds it, and a list of runs. Each run gives the
-// clock, in milliseconds since 1970 in UTC, and the elements of the page that the script may look up: each by its
-// id, with its attributes and its text, and the root element's attributes. A run may also give:
+// Standard input is JSON: the script's text, as the built page holds it, `requests`, a list of names, and a list of
+// runs. Each run gives the clock, in milliseconds since 1970 in UTC, and the elements of the page that the script may
+// look up: each by its id, with its attributes and its text, and the root element's attributes. A run may also give:
 //
 // - `dark`: whether the browser's own setting is dark, which window.matchMedia answers (false when not given);
 // - `stored`: the theme kept in this browser's localStorage, or null (null when not given);
@@ -17,10 +17,14 @@
 //
 // Each run has a context of its own, which holds stand-ins for the document, window.matchMedia, localStorage, the
 // address (location), and MutationObserver, Node's own URLSearchParams, and a Date whose clock is the run's, and
-// nothing else: no fetch, no timers, no require. Standard output is JSON: for each run, the elements' attributes and
-// text once the script has run, the root element's attributes, what localStorage holds under "theme" and under
-// "layout", the error it threw if it threw one, and every property of the document, of window, of the address, of
-// localStorage, or of an element that it read or wrote, in order, so that a test can check it touched nothing else.
+// nothing else: no fetch, no timers, no require. Each name in `requests` is a getter on the context that records the
+// read as the name alone and gives undefined. Node calls it for a bare name, for `typeof`, and for a read through
+// globalThis. A context without the name would leave `typeof fetch` "undefined" and record nothing, so a script that
+// tested for fetch before it used it would go unseen (AndrewGodlewsky/RisingRepos#151). Standard output is JSON: for
+// each run, the elements' attributes and text once the script has run, the root element's attributes, what
+// localStorage holds under "theme" and under "layout", the error it threw if it threw one, and, in order, every
+// property of the document, of window, of the address, of localStorage, or of an element that it read or wrote, and
+// every read of a name in `requests`, so that a test can check it touched nothing else.
 
 "use strict";
 
@@ -67,6 +71,7 @@ function stand_in(name, attributes, text, operations) {
 
 function run(
   script,
+  requests,
   { now, elements, root, dark = false, stored = null, layout = null, search = "", late = false, ready = false, clicks = [] },
 ) {
   const operations = [];
@@ -191,6 +196,15 @@ function run(
       set: () => operations.push("location="),
       enumerable: true,
     });
+    for (const name of requests) {
+      Object.defineProperty(globals, name, {
+        get() {
+          operations.push(name);
+          return undefined;
+        },
+        enumerable: true,
+      });
+    }
     vm.runInContext(script, vm.createContext(globals), { timeout: 1000 });
     if (!parsed) {
       parsed = true;
@@ -216,6 +230,6 @@ function run(
 const chunks = [];
 process.stdin.on("data", (chunk) => chunks.push(chunk));
 process.stdin.on("end", () => {
-  const { script, runs } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  process.stdout.write(JSON.stringify(runs.map((each) => run(script, each))));
+  const { script, requests, runs } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  process.stdout.write(JSON.stringify(runs.map((each) => run(script, requests, each))));
 });

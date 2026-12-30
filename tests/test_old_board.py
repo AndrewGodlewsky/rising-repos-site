@@ -114,6 +114,32 @@ LAYOUT_TOUCHES = {
 in this browser, and marks the root element for the cards when either asks for them, before the board is parsed. It
 also reads whether this browser signed in to the testers' pilot (#661), which none of these runs did."""
 
+REQUESTS = (
+    "fetch",
+    "XMLHttpRequest",
+    "WebSocket",
+    "WebTransport",
+    "EventSource",
+    "RTCPeerConnection",
+    "Image",
+    "Audio",
+    "FontFace",
+    "Worker",
+    "SharedWorker",
+    "caches",
+    "navigator",
+    "open",
+    "self",
+    "top",
+    "parent",
+    "frames",
+)
+"""The names by which a script in a browser makes a request or opens a connection, and the names other than `window`
+by which it reaches the window that holds them (AndrewGodlewsky/RisingRepos#151). Image, Audio, FontFace, Worker and
+SharedWorker each load what their address names, caches.add fetches it, navigator holds sendBeacon and the service
+worker, and open loads an address in a new window. Every run of tests/run_page_script.js is given these, and records
+each read of one as the name alone. None of them is among what the script may touch as the page loads."""
+
 POLICY = (
     "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; "
     "manifest-src 'self'; base-uri 'none'; form-action 'none'"
@@ -163,8 +189,6 @@ def run_with(
 ) -> list[dict]:
     """Run the page's script under Node once for each case: the clock's moment, and attributes that replace the
     notice's, as a page that held others would have them, or None to keep the page's own."""
-    if NODE is None:
-        raise AssertionError("Node is needed to run the page's script, and none is on the PATH.")
     root = {"attributes": {key: value or "" for key, value in page.one("html").attrs.items()}}
     runs = []
     for moment, notice in cases:
@@ -172,9 +196,17 @@ def run_with(
         if notice is not None:
             elements[NOTICE]["attributes"] = notice
         runs.append({"now": round(moment.timestamp() * 1000), "elements": elements, "root": root, **browser})
+    return under_node(script_of(page), runs)
+
+
+def under_node(script: str, runs: list[dict]) -> list[dict]:
+    """Run `script` under Node once for each of `runs`, as tests/run_page_script.js reads them, with a read of each
+    name in `REQUESTS` recorded, and return what each run did."""
+    if NODE is None:
+        raise AssertionError("Node is needed to run the page's script, and none is on the PATH.")
     result = subprocess.run(
         [NODE, str(RUNNER)],
-        input=json.dumps({"script": script_of(page), "runs": runs}),
+        input=json.dumps({"script": script, "requests": REQUESTS, "runs": runs}),
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -357,9 +389,12 @@ class TheNotice(BuildTest):
                 self.assertEqual([op for op in late["operations"] if "MutationObserver" in op], watching)
 
     def test_the_script_reads_only_what_it_needs_and_writes_only_the_notices_text_and_the_roots_attributes(self):
-        """It inserts no value an owner wrote, makes no request as the page loads, and keeps nothing but the reader's
-        theme and, on a board with rows, the board's layout (#227): the context it runs in has no way to make a
-        request, and a script that reached for one would throw."""
+        """It inserts no value an owner wrote, reads none of the names in `REQUESTS` as the page loads, and keeps
+        nothing but the reader's theme and, on a board with rows, the board's layout (#227). The context it runs in
+        records each read of one of those names, even one made only by `typeof` (`TheContext`,
+        AndrewGodlewsky/RisingRepos#151), as it records each property of the document, of window, and of the address
+        that the script reads, and none of those names is among what the script may touch. A name that the context
+        neither holds nor lists goes unseen."""
         page = self.pages[BOARD]
         outcomes = run(page, PUBLISHED, PUBLISHED + 30 * HOUR, PUBLISHED + 10 * DAY)
         for outcome in outcomes:
@@ -675,6 +710,24 @@ class TheView(BuildTest):
                 touched = {op for op in outcome["operations"] if op.startswith("localStorage.")}
                 self.assertLessEqual(touched, {f"localStorage.getItem({key})" for key in ("theme", "layout", "pilot")})
                 self.assertEqual(outcome["kept"], kept, "loading the page should keep nothing new")
+
+
+class TheContext(unittest.TestCase):
+    """What tests/run_page_script.js shows of a script that reaches for a way to make a request, which the tests of
+    what the script touches rely on (AndrewGodlewsky/RisingRepos#151)."""
+
+    def test_a_script_that_reaches_for_a_way_to_make_a_request_is_recorded_even_when_it_checks_for_it_first(self):
+        """In a browser each name in `REQUESTS` is there, so a script that tests for one with `typeof` goes on to use
+        it. The context gives nothing for any of them, so the script's test finds nothing and nothing throws, and only
+        the record shows that the script reached for it. What the script may touch as the page loads holds none of
+        them."""
+        probe = "".join(
+            f'if (typeof {name} !== "undefined") {name}("https://example.invalid/");\n' for name in REQUESTS
+        )
+        (outcome,) = under_node(probe, [{"now": 0, "elements": {}, "root": {"attributes": {}}}])
+        self.assertIsNone(outcome["error"])
+        self.assertEqual(outcome["operations"], list(REQUESTS))
+        self.assertTrue(set(REQUESTS).isdisjoint(TOUCHES | THEME_TOUCHES | LAYOUT_TOUCHES))
 
 
 if __name__ == "__main__":
