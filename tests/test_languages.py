@@ -1217,3 +1217,51 @@ class TheNames(InABrowser):
                 self.assertGreater(found[self.LONGEST], 1)
                 wide = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
                 self.assertLessEqual(wide[0], wide[1])
+
+
+class OnTheNarrowestPhones(InABrowser):
+    """Phones narrower than 360 px, where the table was wider than the page and pushed a share's change off the
+    screen (#769). The last language is one word wider than any column, the one before it is a name of three words,
+    and shares rose and fell by more than ten points, so that a change is as wide as a real board could make it."""
+
+    LONGEST = "W" * 37
+    NEWEST_BOARD = ["Python"] * 24 + ["Go"] * 9 + ["Rust"] * 8 + ["TypeScript"] * 7 + ["SystemVerilog"] * 6
+    WEEK_BEFORE = ["Python"] * 50
+
+    @classmethod
+    def setUpClass(cls):
+        few = ["C", "C++", "Java", "Kotlin", "Swift", "PowerShell", "Adblock Filter List", cls.LONGEST]
+        cls.serve({NEWEST: cls.NEWEST_BOARD + few, before(7): cls.WEEK_BEFORE + few})
+
+    def test_below_360_px_the_page_fits_its_screen_with_every_change_whole_and_every_name_inside_its_column(self):
+        laid = """() => {
+            const box = node => {
+                const words = document.createRange();
+                words.selectNodeContents(node);
+                return words.getBoundingClientRect();
+            };
+            const screen = document.documentElement.clientWidth;
+            const table = document.querySelector("table.langs");
+            const rows = [...table.tBodies[0].rows].filter(row => row.getClientRects().length);
+            return {
+                past: document.documentElement.scrollWidth - screen,
+                inside: table.getBoundingClientRect().right <= table.parentElement.getBoundingClientRect().right,
+                shown: rows.length,
+                changes: [table.querySelector("thead .change button").firstChild,
+                          ...rows.map(row => row.cells[4].firstChild)]
+                    .filter(node => box(node).left < 0 || box(node).right > screen).map(node => node.textContent),
+                names: rows.map(row => row.cells[0])
+                    .filter(cell => box(cell.firstChild).right > cell.getBoundingClientRect().right
+                        || cell.firstChild.scrollWidth > cell.firstChild.clientWidth)
+                    .map(cell => cell.firstChild.textContent),
+            };
+        }"""
+        for width in (320, 340):
+            page = self.open(width=width, height=760)
+            for shown in (10, 13):
+                with self.subTest(width=width, shown=shown):
+                    self.assertEqual(
+                        page.evaluate(laid),
+                        {"past": 0, "inside": True, "shown": shown, "changes": [], "names": []},
+                    )
+                page.get_by_role("button", name="Show all 13").click()
