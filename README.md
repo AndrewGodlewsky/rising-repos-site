@@ -143,7 +143,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on hover or first opening, with compact `br` pointers to summary buckets |
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
-| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
+| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table, under four figures that sum the board up (#772) |
 | `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and no page links to it: the owner sends its address to the people invited. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
 | `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
@@ -242,8 +242,8 @@ What every page holds to, each checked by a test in `tests/`:
   day's page, the root among them, History, Baseline, and Languages; the
   position of a section where there is one; a board's filters and opened
   rows on a board with rows, the chart's readout
-  on Baseline, the sorts and the filter of Languages (#652), and each of
-  Search and the README card builder's own controls.
+  on Baseline, the sorts, the filter, and the two buttons of Languages (#652,
+  #770), and each of Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
@@ -274,16 +274,16 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #665, the root
-  is 253,419 bytes, the heaviest board day 257,358 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 130,775,
-  Baseline 211,826, Languages 157,360, Search 278,628, How it works 95,365,
-  For agents 80,527, the README card builder 81,240, the heaviest month's
+  Measured by `sitework weigh` on 30 December 2026, without
+  `--noindex`, on `site-data/`, with #770, the root
+  is 257,415 bytes, the heaviest board day 257,358 bytes, the heaviest
+  continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
+  Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
+  For agents 80,552, the README card builder 81,240, the heaviest month's
   page, November 2026's, 115,730
-  (#320), the page for testers 70,600, and the not-found page 70,850. The
+  (#320), the page for testers 70,730, and the not-found page 70,850. The
   root's script is 72,962 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,383,189
+  and the largest `history.json`, the board of 29 December 2026's, 1,518,832
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -331,10 +331,10 @@ What every page holds to, each checked by a test in `tests/`:
   rows however long its board is.
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #665, it came to 72,500 bytes with the zlib-ng that
+  zlib that packed them, so a change measures it there (#120). On 30 December
+  2026, with #770, it came to 72,500 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,500 under the budget, and the real root
-  came to 72,625 bytes. Until #622 its rows named no owner and each of its two
+  came to 74,324 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -1479,7 +1479,23 @@ and a month with none new says so in place of the table. The page has no
 control and no script beyond the theme, so it is whole with scripts off, and a
 best rank then leads to the board at its top.
 
-**Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
+**Baseline.** At `/baseline/`, under the page's opening words, a strip headed
+"Today's baseline at a glance" sums the newest board up, in a card as the
+chart's is (#772): how many repositories are on it, their median growth, and
+how many grew 10× or more and 100× or more, with the highest multiple under
+the last. The figures are in `--text`, their names in `--text-2`, and the
+words under a figure in `--text-3`. Below 768 px each has a line under a
+rule, its name at the left and its figure, 17 px, at the right. From 768 px
+the four stand side by side with a rule between, each figure at 28 px under
+its name. `at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+the table's Growth column shows them and not the scores behind them, so that
+a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
+between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the
+median says how many it is of, and is a dash where none has one. The strip
+marks no row, needs no script, and is not drawn for a board with no
+repository.
+
+Under it is the newest board's chart: each repository a dot,
 placed by its usual pace across, against its recent pace, up, both on log
 scales, with the diagonals of its own pace, dashed, and of 3×, 10×, 100×, and
 1,000×. The top ten are in the accent, and each of them is labelled with its
@@ -1619,7 +1635,9 @@ too, and they say nothing of
 how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
 For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
-page's stylesheet alone.
+page's stylesheet alone. The prose under it shares its rules with For agents
+and the page for testers, where a word or an address too long for the line
+breaks (#771).
 
 **Search.** At `/search/`, a reader can start from a subject or type a name
 or task (#600). The build lists the six subjects with the most repositories,
@@ -1968,7 +1986,15 @@ stays (P11). Beside its heading, and under it on a phone, are a search box
 that keeps the languages whose name holds what is typed, and "Show all" with
 their number, one of the filter's buttons, pressed while all of them show.
 The filter looks through every language, so "Show all" is disabled while it
-holds words. A page of ten languages or fewer has neither. The headings
+holds words. After "Show all" is "On the newest board" (#770), another such
+button, since on 30 December 2026, 41 of the 67 languages had no repository on
+the newest board. Pressed, it leaves every language that has one, not the first
+ten of them, so "Show all" is disabled then too, and the filter and the sorts
+work on those left. Pressed again, it brings back what was shown. It is there
+only when it would hide some languages and leave some (P3). With it there, the
+filter has a line of its own below 768 px, over the two buttons, and the
+heading has one up to 900 px, so that no button is left alone on a line. A page
+of ten languages or fewer has none of the three. The headings
 Language, Highest, Newest board, and Share in a week sort every language, and
 so change which are the first ten: each is a quiet link's underline, which the
 script makes a button of the same size. A press sorts from the largest, or a
@@ -1977,18 +2003,24 @@ order the page was built in. The heading sorted by is in the ink with an arrow
 past its words, which takes no room, and says which way in `aria-sort`. A
 column that tells no change offers no sort. A line in 13 px in `--text-2` over
 the table says how many languages show and in what order, "Showing 10 of 64,
-by newest board, largest first", and a screen reader hears it change. A
+by newest board, largest first", or "Showing 26 of 67, on the newest board,
+most repositories first", and a screen reader hears it change. A
 language's words are kept whole up to 7 em, which holds "SystemVerilog", and a
 longer word breaks, so that no name widens the page past its screen. A
 language past the tenth gives its place beside its name, "11th", in 12 px
 Rising Mono in `--text-3`, by its repositories on these boards, and those
 level share a place: it is a count's order, as a month's list is, and no rank
-of a repository (B1). In forced colours "Show all" is outlined once pressed.
+of a repository (B1). In forced colours each button is outlined once pressed.
 What a reader chooses here is kept nowhere (B8).
 
 Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
-the line is not squeezed to 81 px at 768.
+the line is not squeezed to 81 px at 768. Below 360 px the columns lie 6 px
+apart in place of 8, the language's column is 6 em wide at the least and the
+line's 40 px, and a language's words are kept whole up to 5.5 em, so that the
+table fits a 320 px phone, and a window as wide whose scrollbar takes 15 px of
+it. On the phone it was 327 px wide where the page leaves it 288, and its last
+column, the change in share, lay past the screen's edge (#769).
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a

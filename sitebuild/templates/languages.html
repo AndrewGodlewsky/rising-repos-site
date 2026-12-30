@@ -17,7 +17,9 @@
    column's heading is not shown: the stylesheet shows one of the two, and a screen reader hears the one shown.
    The table holds every language of these boards, and until #652 held ten. With scripts off all of them show, and with
    scripts on the first ten do, which the stylesheet cuts from the first frame, until "Show all" is pressed or the
-   filter holds words. Both controls are there only when there are more than ten. A heading that can sort the table
+   filter holds words. Both controls are there only when there are more than ten. "On the newest board" beside them
+   leaves the languages with a repository there, and is there only when it would hide some languages and leave some
+   (P3, #770). A heading that can sort the table
    carries the words of its two orders, which languages.js says in the line over the table when it sorts by it, and a
    heading whose column tells nothing, or a table of one language, offers no sort. A language past the tenth gives its
    place by its repositories on these boards, beside its name. #}
@@ -43,6 +45,7 @@
 {% block main %}
 {% if counted.lines %}
 {% set total = counted.lines|length %}
+{% set on_newest = counted.lines|selectattr("newest")|list|length %}
 <section class="figures" aria-labelledby="languages-title">
 <div class="langs-bar">
 <h2 id="languages-title">{% if total == 1 %}The one language on these boards{% else %}The {{ total }} languages on these boards{% endif %}</h2>
@@ -50,6 +53,9 @@
 <label class="sr js-only" for="languages-find">Filter languages by name</label>
 <input class="js-only" type="search" id="languages-find" placeholder="Filter languages…" autocomplete="off" spellcheck="false">
 <div class="segments js-only" id="languages-all"><button type="button" aria-pressed="false">Show all {{ total }}</button></div>
+{% if 0 < on_newest < total %}
+<div class="segments js-only" id="languages-newest"><button type="button" aria-pressed="false">On the newest board</button></div>
+{% endif %}
 {% endif %}
 </div>
 {% if total > 1 %}

@@ -53,7 +53,8 @@ class TheRegister(BuildTest):
 
     def test_the_controls_languages_offers_past_ten_languages_are_in_the_register(self):
         """#652: the example's boards name four languages, and Languages offers its filter and "Show all" only past
-        ten, so the test above never sees them. Here the newest board names eleven, each on a row of its own."""
+        ten, so the test above never sees them. Here the newest board names eleven, each on a row of its own, and the
+        board before it a twelfth, so that "On the newest board" is offered too (#770)."""
         board = read_json(self.board_file())
         row = board["rows"][-1]
         board["rows"] = [
@@ -61,8 +62,10 @@ class TheRegister(BuildTest):
             for rank in range(1, 12)
         ]
         self.write_board(board)
+        earlier = read_json(self.board_file("2026-11-08"))
+        self.write_board({**earlier, "state": "rows", "rows": [{**row, "rank": 1, "language": "Language 12"}]})
         offered = controls(self.build_pages()[LANGUAGES])
-        self.assertEqual(offered, {"languages-find", "languages-all"})
+        self.assertEqual(offered, {"languages-find", "languages-all", "languages-newest"})
         self.assertLessEqual(offered, set(REGISTER["filter"]))
 
     def test_every_section_a_board_shows_beside_it_is_in_the_register_and_the_agent_copy_lists_its_repositories(self):

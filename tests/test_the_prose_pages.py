@@ -1,0 +1,77 @@
+"""The pages of running text, For agents, How it works, and the page for testers, whose prose shares one rule (#771).
+
+For agents gives addresses that hold no space. The longest had nowhere to break on a phone 320 px wide, so it ran past
+the right edge and the page slid sideways. These open the pages in the Chrome the machine already has, since where a
+line ends only a browser can say.
+"""
+
+from helpers import BuildTest
+
+from sitebuild import FOR_AGENTS, HOW_IT_WORKS, TESTERS
+from sitework.layout import chrome, served
+
+QUERY = "/api/discover?topic=Education&format=json&graph=topics"
+"""The address the issue saw cut off."""
+
+LINES = """() => {
+  const article = document.querySelector('article.prose');
+  const lines = [], split = [];
+  const walk = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const line of range.getClientRects()) lines.push(line.right);
+    for (const word of node.data.matchAll(/(?<!\\S)[A-Za-z]+(?!\\S)/g)) {
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      if (range.getClientRects().length > 1) split.push(word[0]);
+    }
+  }
+  return {
+    text: article.textContent, words: article.textContent.match(/(?<!\\S)[A-Za-z]+(?!\\S)/g).length, split,
+    furthest: Math.max(...lines), wide: document.documentElement.scrollWidth,
+    screen: document.documentElement.clientWidth,
+  };
+}"""
+"""The prose's text; how many plain words it holds, and those drawn over more than one line; how far right its lines
+reach; and how wide the page and its screen are."""
+
+
+class TheProsePages(BuildTest):
+    @classmethod
+    def setUpClass(cls):
+        """One build, served once and opened in one Chrome by every test."""
+        shared = cls()
+        BuildTest.setUp(shared)
+        cls.addClassCleanup(shared.doCleanups)
+        shared.build_pages()
+        cls.site = cls.enterClassContext(served(shared.out))
+        cls.browser = cls.enterClassContext(chrome())
+
+    def setUp(self):
+        """Every test reads the one build that `setUpClass` made."""
+
+    def seen(self, path, width):
+        page = self.browser.new_page(viewport={"width": width, "height": 700})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.goto(f"{self.site}/{path.removesuffix('index.html')}", wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        return page.evaluate(LINES)
+
+    def test_on_a_screen_320_px_wide_for_agents_and_every_line_of_it_end_inside_the_screen(self):
+        """The Chrome of the tests draws its scrollbar over the page. 305 px is what a scrollbar 15 px wide leaves."""
+        for width in (320, 305):
+            with self.subTest(width=width):
+                seen = self.seen(FOR_AGENTS, width)
+                self.assertIn(QUERY, seen["text"])
+                self.assertLessEqual(seen["wide"], seen["screen"])
+                self.assertLessEqual(seen["furthest"], seen["screen"])
+
+    def test_no_word_that_fits_on_a_line_is_split_over_two(self):
+        for path in (FOR_AGENTS, HOW_IT_WORKS, TESTERS):
+            for width in (390, 1440):
+                with self.subTest(path, width=width):
+                    seen = self.seen(path, width)
+                    self.assertGreater(seen["words"], 100)
+                    self.assertEqual(seen["split"], [])
