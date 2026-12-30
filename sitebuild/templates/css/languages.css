@@ -85,13 +85,14 @@
 }
 {# Below 360 px the parts of the table lie closer: at 320 px the page leaves it 288 px, and it took 327, so the page slid
    sideways and a share's change lay past its edge (#769). The line gives up the most, and is about 60 px wide at
-   320 px, and 54 px where a share moved by ten points. The language's column keeps the 6em it has from 768 px, and its
-   words are whole up to 5.5em, which holds "TypeScript", "PowerShell", and "Objective-C", and a longer word breaks.
-   From 360 px the table fits as it is, and "SystemVerilog" keeps its line. #}
+   320 px, and 46 px where a scrollbar beside the page leaves it 305. Its least width, 40 px, is met there where a
+   share moved by ten points. The language's column keeps the 6em it has from 768 px, and its words are whole up to
+   5.5em, which holds "TypeScript", "PowerShell", and "Objective-C", and a longer word breaks. From 360 px the table
+   fits as it is, and "SystemVerilog" keeps its line. #}
 @media (max-width: 359.98px) {
   .langs th, .langs td { padding-right: 6px; }
   .langs .n { padding-right: 0; padding-left: 6px; }
-  .langs .line { min-width: 54px; }
+  .langs .line { min-width: 40px; }
   .langs tbody th { min-width: 6em; }
   .langs tbody th > a, .langs tbody th > bdi { max-width: 5.5em; }
 }

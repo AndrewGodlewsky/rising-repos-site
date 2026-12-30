@@ -1328,7 +1328,8 @@ class TheNames(InABrowser):
 class OnTheNarrowestPhones(InABrowser):
     """Phones narrower than 360 px, where the table was wider than the page and pushed a share's change off the
     screen (#769). The last language is one word wider than any column, the one before it is a name of three words,
-    and shares rose and fell by more than ten points, so that a change is as wide as a real board could make it."""
+    and shares rose and fell by more than ten points, so that a change is as wide as a real board could make it. The
+    tests' Chrome shows no scrollbar, so 305 px stands for a window 320 px wide whose scrollbar takes 15."""
 
     LONGEST = "W" * 37
     NEWEST_BOARD = ["Python"] * 24 + ["Go"] * 9 + ["Rust"] * 8 + ["TypeScript"] * 7 + ["SystemVerilog"] * 6
@@ -1362,7 +1363,7 @@ class OnTheNarrowestPhones(InABrowser):
                     .map(cell => cell.firstChild.textContent),
             };
         }"""
-        for width in (320, 340):
+        for width in (305, 320, 340):
             page = self.open(width=width, height=760)
             for shown in (10, 13):
                 with self.subTest(width=width, shown=shown):

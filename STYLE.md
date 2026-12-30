@@ -59,6 +59,7 @@ a page that already does the nearest job, and build from it.
 | A few topics that each lead on | A result's topics on Search: buttons 32 px tall at least with an oval edge, each giving the topic's own name with its whole path as the title. A long name wraps inside its button, and a topic that would lead nowhere is plain words in the same line (#725) | `.search-topics`, `.search-topic` |
 | Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
+| A few figures that sum a page up, over what they sum up | Baseline's strip: a card of four figures, each under its name, side by side from 768 px up with a rule between, and on a phone a line for each, its name at the left and its figure at the right (#772) | `.glance` |
 | A table of figures | Baseline's table | `.numbers` |
 | A table a reader can sort | Languages' headings: a quiet link's underline on each heading that sorts, the one sorted by in the ink with the type's up arrow past its words, turned for the largest first, `aria-sort` on its cell, and a line over the table that says the order in words (#652) | `.langs thead button`, `.langs-shown` |
 | A long list cut short until a reader asks for the rest | Languages' "Show all", one of the filter's buttons, with the number it would show and `aria-pressed`. The page holds the whole list, and the stylesheet cuts it only once the script has marked the root (#652) | `#languages-all` |
@@ -123,7 +124,7 @@ sentence of a note, and everything else is 400.
 | 15 px | The body, and a small heading at 500 |
 | 16 px | A repository's name, 17 px from 768 px up, and a check or a step of How it works' diagram |
 | 18 px | A page's opening line, and "On the board" on How it works |
-| 20 px | A heading within a page, and a board's date in the day bar, 28 px from 768 px up |
+| 20 px | A heading within a page, and a board's date in the day bar, 28 px from 768 px up. The figures of Baseline's strip take 28 px there too, and 17 px on a phone |
 | 36 px | A page's title, 56 px from 768 px up |
 
 A label in capitals, such as a stage, a branch, the key's title, or a heading
@@ -148,6 +149,7 @@ that file's docstring says how.
 - Running text keeps a measure: 640 px for an opening line, a notice, or a
   note; 680 px for How it works' note on the type, and 62 characters in a box
   of its diagram; 760 px for the notes above the rows and About this board.
+  In a page's prose, a word or an address too long for the line breaks (#771).
 - How it works' diagram sets its spine 31 px in from the column's edge, with
   every mark, arrowhead, and line on it, and indents a box's words, and a way
   off on a phone, 52 px, so that they clear the marks (#223).

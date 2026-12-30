@@ -135,7 +135,10 @@ REGISTER: dict[str, dict[str, str]] = {
         ),
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",
-        "baseline/index.html": "none: its figures are the pace that each row of the agent copy gives",
+        "baseline/index.html": (
+            "none: its figures are the pace that each row of the agent copy gives. A repository's growth is the second"
+            " figure of that pace over the first, and the strip over the chart counts those (#772)"
+        ),
         "languages/index.html": LANGUAGE_COUNTS,
         "404.html": (
             "none: it answers an address that holds no page. What it says at a board day's, that its board is not out"
