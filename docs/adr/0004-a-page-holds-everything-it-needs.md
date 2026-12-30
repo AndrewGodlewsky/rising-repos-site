@@ -29,8 +29,9 @@ invited testers who sign in.
 - The type costs bytes on every page, and a page has little room left
   (README.md, "The pages", gives the sizes and the limits).
 - An image, a web font, an embed, or an analytics script from another address
-  cannot be added without reopening this. The host adds an analytics script
-  to each live page, and the page's own policy refuses it.
+  cannot be added without reopening this. Until 26 November 2026 the host
+  added an analytics script to each live page, and the page's own policy
+  refused it (#146).
 - The script stores two things in the browser, the reader's choice of theme
   and, on a board, the reader's choice of the cards, and sends nothing
   anywhere. It stored the theme alone until the owner allowed the second for
