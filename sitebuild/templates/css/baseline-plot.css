@@ -4,6 +4,15 @@
 .pace { padding: 20px 16px 16px; }
 .card h2 { font-size: 15px; font-weight: 500; line-height: 1.4; }
 .card .caption { max-width: 560px; margin-top: 4px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+{# The strip of four figures over the chart (#772): on a phone a line for each, its name at the left and its figure at
+   the right, under a rule; from 768 px the four side by side, each figure under its name. #}
+.glance { margin-bottom: 16px; padding: 16px 16px 6px; }
+.glance dl { margin: 10px 0 0; }
+.glance dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.glance dt { color: var(--text-2); font-size: 14px; }
+.glance dd { margin: 0; text-align: right; }
+.glance dl > div > .num { font-size: 17px; line-height: 1.4; }
+.glance .aside { grid-column: 1 / -1; color: var(--text-3); font-size: 13px; line-height: 1.4; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; color: var(--text-2); font-size: 13px; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
