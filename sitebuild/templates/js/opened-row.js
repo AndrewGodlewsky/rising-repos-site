@@ -172,16 +172,18 @@
     add("Board history", "M3 20v-8h6v8m0 0V5h6v15m0 0V9h6v11M2 20h20", board);
     add("Growth", "M3 19h18M3 15l6-6 4 4 7-8m-6 0h6v6", growth.concat(gains));
     var repository = add("Repository", "M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M17 17v4M9 7h6", repo);
-    {# The count's words are short, so that it fits its half of the line as the facts beside it do, and what it covers
-       is said once, under the Repository facts (AndrewGodlewsky/RisingRepos#432). #}
-    if (repo.some(function (fact) { return fact[0] === "Contributors"; })) {
-      repository.appendChild(make("p", "drawing-note", "Contributors are the people who committed to the default branch, over all its history."));
-    }
-    {# Only work an agent signed is counted, so a repository with none signed may still have been written with AI: said
-       once, under the Repository facts, wherever the share is (AndrewGodlewsky/RisingRepos#427). #}
-    if (repo.some(function (fact) { return fact[0] === "AI-signed commits"; })) {
-      repository.appendChild(make("p", "drawing-note", "AI-signed commits name an AI coding agent as their author or co-author. Plenty of AI tools leave no mark, so a repository with none may still use AI."));
-    }
+    {# What a Repository fact counts is said once, in a note under the facts, wherever the fact is. The Contributors
+       count's words are short, so that it fits its half of the line as the facts beside it do
+       (AndrewGodlewsky/RisingRepos#432). The share of commits that name an AI agent counts only those, so a repository
+       with none may still have been written with AI (AndrewGodlewsky/RisingRepos#427). #}
+    [
+      ["Contributors", "Contributors are the people who committed to the default branch, over all its history."],
+      ["AI-signed commits", "Only commits that name an AI coding agent as their author or co-author are counted. Plenty of AI tools leave no mark, so a repository with none may still use AI."],
+    ].forEach(function (note) {
+      if (repo.some(function (fact) { return fact[0] === note[0]; })) {
+        repository.appendChild(make("p", "drawing-note", note[1]));
+      }
+    });
     return box;
   }
   {# A day's gain as its candle's label writes it: in full under 1,000, to one place of thousands under 10,000 with a

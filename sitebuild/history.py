@@ -319,10 +319,10 @@ def contributors_words(count: int | None) -> str:
 def agent_signed_facts(signed: dict | None) -> list:
     """An opened row's words for the share of its repository's latest commits that name an AI coding agent
     (AndrewGodlewsky/RisingRepos#427): those that name one, of all the file says were read, as "37 of last 100", and
-    the agents, where any did. Nothing where the file gives no reading, which it
-    does for a repository it did not read, or one with no commit to read. The words are short so that the share fits
-    its half of the row's line, and the note the opened row sets under its Repository facts says that only signed work
-    is counted."""
+    the agents, where any did. Nothing where the file gives no reading, which it does for a repository it did not
+    read, or one with no commit to read. The words are short so that the share fits its half of the row's line, and the
+    note the opened row sets under its Repository facts says that only signed work is counted. The counts are parted
+    as every number is, though the contract holds them to 100 at most."""
     if signed is None:
         return []
     told = [["AI-signed commits", f"{signed['commits_signed']:,} of last {signed['commits_read']:,}"]]

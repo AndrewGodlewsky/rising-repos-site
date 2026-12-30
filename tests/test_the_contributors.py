@@ -1,10 +1,14 @@
-"""An opened row's Contributors fact, in a browser (AndrewGodlewsky/RisingRepos#432).
+"""An opened row's Repository facts that come with a note, in a browser: its Contributors
+(AndrewGodlewsky/RisingRepos#432) and its share of commits that name an AI coding agent
+(AndrewGodlewsky/RisingRepos#427).
 
 Short facts sit two to a line in an opened row. A count worded with what it covers, "14 people who committed to the
 default branch", took three lines in its half where the facts beside it took one or two, and two even on a line of
 its own. The owner chose on 18 December 2026 a short value, "14 people", with one note under the Repository facts
-that says what the count covers. How many lines a value takes is something only a browser can say, so this opens the
-newest board in the Chrome the machine already has, through Playwright, as tests/test_the_move.py does.
+that says what the count covers. The share of AI-signed commits is short in the same way, "37 of last 100", with the
+agents across the line and a note of its own, since it counts only commits that name an agent. How many lines a value
+takes is something only a browser can say, so this opens the newest board in the Chrome the machine already has,
+through Playwright, as tests/test_the_move.py does.
 """
 
 from helpers import BuildTest
@@ -13,8 +17,14 @@ from sitework.layout import chrome, published, served
 
 PHONE, DESKTOP = 390, 1440
 
-NOTE = "Contributors are the people who committed to the default branch, over all its history."
-"""What the note under an opened row's Repository facts says, word for word."""
+CONTRIBUTORS = "Contributors are the people who committed to the default branch, over all its history."
+"""What the note on the Contributors count says, word for word."""
+
+AGENT_SIGNED = (
+    "Only commits that name an AI coding agent as their author or co-author are counted. Plenty of AI tools leave no "
+    "mark, so a repository with none may still use AI."
+)
+"""What the note on the share of AI-signed commits says, word for word."""
 
 READ = """(row) => {
   const group = row.querySelector('.op .fa [aria-label="Repository"]');
@@ -33,7 +43,7 @@ READ = """(row) => {
 Repository facts."""
 
 
-class TheContributors(BuildTest):
+class TheRepositoryFacts(BuildTest):
     @classmethod
     def setUpClass(cls):
         """One build of the made-up boards, served once and opened in one Chrome by every test."""
@@ -58,21 +68,31 @@ class TheContributors(BuildTest):
         row.locator("details[data-drawn]").wait_for(state="attached")
         return row.evaluate(READ)
 
-    def test_each_row_gives_its_count_on_one_line_and_the_note_only_where_it_has_one(self):
-        """On a phone and on a desktop, a row with a count, and a row read with no count, give the value on one line,
-        as the paired facts beside them take, with the note under the Repository facts, once; a row the file gives no
-        reading of says nothing of contributors and has no note to explain one."""
-        rows = [
-            ("rising-repos-example/markup-in-description", "14 people", [NOTE]),
-            ("rising-repos-example/no-description", "Not counted", [NOTE]),
-            ("octocat/Hello-World", None, []),
+    def test_each_row_gives_its_counted_facts_on_one_line_its_agents_across_it_and_each_note_only_where_it_has_one(
+        self,
+    ):
+        """On a phone and on a desktop, each Repository fact that comes with a note takes one line, as the paired facts
+        beside it take: the Contributors count, or "Not counted" for a row read with no count, and the share of
+        AI-signed commits, with the agents across the whole line where any signed. Under the facts are the notes for
+        those the row has, once each and in that order. A row the file gives no reading of says none of it and has no
+        note to explain any."""
+        rows = [  # the row, its Contributors value, its share, its agents, and its notes
+            (
+                "rising-repos-example/markup-in-description",
+                "14 people",
+                "37 of last 100",
+                "Claude, Copilot",
+                [CONTRIBUTORS, AGENT_SIGNED],
+            ),
+            ("rising-repos-example/no-description", "Not counted", "0 of last 12", None, [CONTRIBUTORS, AGENT_SIGNED]),
+            ("octocat/Hello-World", None, None, None, []),
         ]
         for width in (PHONE, DESKTOP):
-            for name, value, notes in rows:
+            for name, contributors, share, agents, notes in rows:
                 with self.subTest(width=width, row=name):
                     read = self.opened(width, name)
-                    told = {term: (words, lines) for term, words, kind, lines in read["facts"] if not kind}
-                    self.assertEqual(told.get("Contributors"), None if value is None else (value, 1))
-                    # The note on commits an AI agent signed stands beside it, and tests/test_the_agent_signed.py holds
-                    # it (AndrewGodlewsky/RisingRepos#427).
-                    self.assertEqual([note for note in read["notes"] if note == NOTE], notes)
+                    told = {term: (words, kind, lines) for term, words, kind, lines in read["facts"]}
+                    self.assertEqual(told.get("Contributors"), contributors and (contributors, "", 1))
+                    self.assertEqual(told.get("AI-signed commits"), share and (share, "", 1))
+                    self.assertEqual(told.get("Signed by"), agents and (agents, "wide", 1))
+                    self.assertEqual(read["notes"], notes)

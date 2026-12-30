@@ -162,17 +162,12 @@ class TheHistoryFile(Boards):
         self.assertEqual(first["Contributors"], "3,345 people")
 
     def test_an_opened_row_says_how_many_of_its_last_commits_ai_agents_signed_and_which_and_nothing_unread(self):
-        """AndrewGodlewsky/RisingRepos#427: an opened row gives how many of its repository's last commits an AI agent
-        signed, of how many read, and the agents that signed them, with its thousands parted (P6). A row read with none
-        signed says 0 and names no agent, and a row the file gives no reading of says neither."""
-        board = read_json(self.board_file())
-        board["rows"][0]["agent_signed"] = {"commits_read": 100, "commits_signed": 1, "agents": ["Devin"]}
-        write_json(self.board_file(), board)
+        """AndrewGodlewsky/RisingRepos#427: a row read with none of its last commits signed by an AI agent says 0 of
+        the commits read and names no agent, and a row the file gives no reading of says neither. A row with some
+        signed, the example's first, is held with the rest of its facts above."""
         self.build_pages()
         rows, entries = self.newest_rows(), self.history()["rows"]
         by_name = {row["full_name"]: told(entry) for row, entry in zip(rows, entries, strict=True)}
-        signed = by_name[rows[0]["full_name"]]
-        self.assertEqual((signed["AI-signed commits"], signed["Signed by"]), ("1 of last 100", "Devin"))
         none_signed = by_name["rising-repos-example/no-description"]
         self.assertEqual(none_signed["AI-signed commits"], "0 of last 12")
         self.assertNotIn("Signed by", none_signed)
