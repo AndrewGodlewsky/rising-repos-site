@@ -242,8 +242,8 @@ What every page holds to, each checked by a test in `tests/`:
   day's page, the root among them, History, Baseline, and Languages; the
   position of a section where there is one; a board's filters and opened
   rows on a board with rows, the chart's readout
-  on Baseline, the sorts and the filter of Languages (#652), and each of
-  Search and the README card builder's own controls.
+  on Baseline, the sorts, the filter, and the two buttons of Languages (#652,
+  #770), and each of Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
@@ -1962,7 +1962,15 @@ stays (P11). Beside its heading, and under it on a phone, are a search box
 that keeps the languages whose name holds what is typed, and "Show all" with
 their number, one of the filter's buttons, pressed while all of them show.
 The filter looks through every language, so "Show all" is disabled while it
-holds words. A page of ten languages or fewer has neither. The headings
+holds words. After "Show all" is "On the newest board" (#770), another such
+button, since on 30 December 2026, 41 of the 67 languages had no repository on
+the newest board. Pressed, it leaves every language that has one, not the first
+ten of them, so "Show all" is disabled then too, and the filter and the sorts
+work on those left. Pressed again, it brings back what was shown. It is there
+only when it would hide some languages and leave some (P3). With it there, the
+filter has a line of its own below 768 px, over the two buttons, and the
+heading has one up to 900 px, so that no button is left alone on a line. A page
+of ten languages or fewer has none of the three. The headings
 Language, Highest, Newest board, and Share in a week sort every language, and
 so change which are the first ten: each is a quiet link's underline, which the
 script makes a button of the same size. A press sorts from the largest, or a
@@ -1971,13 +1979,14 @@ order the page was built in. The heading sorted by is in the ink with an arrow
 past its words, which takes no room, and says which way in `aria-sort`. A
 column that tells no change offers no sort. A line in 13 px in `--text-2` over
 the table says how many languages show and in what order, "Showing 10 of 64,
-by newest board, largest first", and a screen reader hears it change. A
+by newest board, largest first", or "Showing 26 of 67, on the newest board,
+most repositories first", and a screen reader hears it change. A
 language's words are kept whole up to 7 em, which holds "SystemVerilog", and a
 longer word breaks, so that no name widens the page past its screen. A
 language past the tenth gives its place beside its name, "11th", in 12 px
 Rising Mono in `--text-3`, by its repositories on these boards, and those
 level share a place: it is a count's order, as a month's list is, and no rank
-of a repository (B1). In forced colours "Show all" is outlined once pressed.
+of a repository (B1). In forced colours each button is outlined once pressed.
 What a reader chooses here is kept nowhere (B8).
 
 Below 768 px a column's heading may take two lines, so that the table fits a

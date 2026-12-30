@@ -92,9 +92,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "q": "query service: q",
         "day-q": "query service: q",
         "find": "query service: q",
-        # Languages' filter and its "Show all" (#652), over the same list of the languages its counts give.
+        # Languages' filter, its "Show all" (#652), and its "On the newest board" (#770), over the same list of the
+        # languages its counts give.
         "languages-find": LANGUAGE_COUNTS,
         "languages-all": LANGUAGE_COUNTS,
+        "languages-newest": LANGUAGE_COUNTS,
         "archive-q": "query service: q",
         "archive-lang": "query service: lang",
         "archive-since": "query service: since",

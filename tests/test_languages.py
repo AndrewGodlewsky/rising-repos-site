@@ -1001,6 +1001,21 @@ class TheControls(LanguagesTest):
                 ids = [element.attrs.get("id") for element in self.languages().one("main").all()]
                 self.assertEqual([name for name in ids if name in ("languages-find", "languages-all")], offered)
 
+    def test_on_the_newest_board_is_offered_only_when_it_would_leave_some_languages_and_hide_others(self):
+        """A control that would do nothing is not offered (P3), and nor is one that would leave no language (#770)."""
+        eleven = list("ABCDEFGHIJK")
+        for newest, week_before, offered in (
+            (eleven[:1], eleven, True),
+            (eleven, eleven, False),
+            (EMPTY, eleven, False),
+            (eleven[:1], eleven[:10], False),
+        ):
+            with self.subTest(newest=newest, week_before=len(week_before)):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.write_boards({NEWEST: newest, before(7): week_before})
+                buttons = [button.text() for button in self.languages().one("main").all("button")]
+                self.assertEqual("On the newest board" in buttons, offered)
+
 
 MANY = {
     "Python": (9, 6, 12),
@@ -1123,7 +1138,7 @@ class EveryLanguage(InABrowser):
     def test_the_keyboard_sorts_by_a_heading_and_stays_on_it_with_a_ring(self):
         page = self.open()
         focused = "() => document.activeElement.textContent"
-        page.locator("#languages-all button").focus()
+        page.locator(".langs-bar button").last.focus()
         met = []
         for _ in range(4):
             page.keyboard.press("Tab")
@@ -1149,6 +1164,97 @@ class EveryLanguage(InABrowser):
                 find.fill(words)
                 self.assertEqual((self.shows(page), self.said(page)), (shown, said))
                 self.assertEqual(page.locator("#languages-all button").is_disabled(), bool(words))
+
+    def test_on_the_newest_board_leaves_the_languages_it_lists_and_pressed_again_those_shown_before(self):
+        """#770: the newest board lists every language but Shell, so 13 are left, whether ten or every one showed."""
+        page = self.open()
+        every = page.get_by_role("button", name="Show all 14", exact=True)
+        newest = page.get_by_role("button", name="On the newest board", exact=True)
+        ten = (list(MANY)[:10], "Showing 10 of 14, most repositories first")
+        whole = (list(MANY), "Showing 14, most repositories first")
+        left = (list(MANY)[:13], "Showing 13 of 14, on the newest board, most repositories first")
+        for before_it, pressed in ((ten, "false"), (whole, "true")):
+            with self.subTest(show_all=pressed):
+                for shown, on, off in ((before_it, "false", False), (left, "true", True), (before_it, "false", False)):
+                    self.assertEqual((self.shows(page), self.said(page)), shown)
+                    self.assertEqual((newest.get_attribute("aria-pressed"), every.is_disabled()), (on, off))
+                    self.assertEqual(every.get_attribute("aria-pressed"), pressed)
+                    newest.click()
+                newest.click()
+                every.click()
+
+    def test_the_languages_on_the_newest_board_are_sorted_by_a_heading_and_found_by_name(self):
+        page = self.open()
+        find = page.get_by_role("searchbox", name="Filter languages by name")
+        page.get_by_role("button", name="On the newest board", exact=True).click()
+        self.sort(page, "Newest board")
+        self.sort(page, "Newest board")
+        listed = [language for language in MANY if MANY[language][0]]
+        self.assertEqual(self.shows(page), sorted(listed, key=lambda language: MANY[language][0]))
+        self.assertEqual(self.said(page), "Showing 13 of 14, on the newest board, by newest board, smallest first")
+        for words, shown, said in (
+            ("s", ["TypeScript", "Rust", "JavaScript", "Swift"], "Showing 4 of 14, on the newest board, "),
+            ("shell", [], "No language on the newest board has a name like that."),
+        ):
+            with self.subTest(words=words):
+                find.fill(words)
+                self.assertEqual(sorted(self.shows(page)), sorted(shown))
+                self.assertTrue(self.said(page).startswith(said), self.said(page))
+
+    def test_the_keyboard_presses_on_the_newest_board_which_then_looks_as_show_all_does_pressed(self):
+        looks = """button => {
+            const style = getComputedStyle(button);
+            const names = ["color", "backgroundColor", "fontWeight", "height", "outlineStyle", "outlineWidth",
+                           "outlineColor", "outlineOffset"];
+            return names.map(name => style[name]);
+        }"""
+        page = self.open()
+        every = page.get_by_role("button", name="Show all 14", exact=True)
+        newest = page.get_by_role("button", name="On the newest board", exact=True)
+        for media in ({"color_scheme": "light"}, {"color_scheme": "dark"}, {"forced_colors": "active"}):
+            with self.subTest(**media):
+                page.emulate_media(reduced_motion="reduce", **media)
+                plain = every.evaluate(looks)
+                every.click()
+                page.mouse.move(1, 1)
+                every.evaluate("button => button.blur()")
+                pressed = every.evaluate(looks)
+                self.assertNotEqual(pressed, plain)
+                every.focus()
+                page.keyboard.press("Space")
+                every.focus()
+                page.keyboard.press("Tab")
+                self.assertTrue(newest.evaluate("button => button === document.activeElement"))
+                self.assertEqual(newest.evaluate(looks)[4:6], ["solid", "2px"])
+                page.keyboard.press("Space")
+                self.assertEqual(newest.get_attribute("aria-pressed"), "true")
+                newest.evaluate("button => button.blur()")
+                self.assertEqual(newest.evaluate(looks), pressed)
+                newest.click()
+
+    def test_from_320_px_up_the_buttons_lie_side_by_side_and_leave_the_filter_its_room(self):
+        """#770 put a third control in the bar, for which a phone has no room beside the filter, and a tablet none
+        beside the heading."""
+        bar = """() => {
+            const [every, newest] = [...document.querySelectorAll(".langs-bar button")].map(button => {
+                const words = document.createRange();
+                words.selectNodeContents(button);
+                return {box: button.getBoundingClientRect(), lines: words.getClientRects().length};
+            });
+            return {
+                past: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                beside: every.box.top === newest.box.top && every.box.right < newest.box.left,
+                lines: [every.lines, newest.lines],
+                filter: document.getElementById("languages-find").getBoundingClientRect().width >= 180,
+            };
+        }"""
+        fits = {"past": 0, "beside": True, "lines": [1, 1], "filter": True}
+        for width in (320, 340, 390, 768, 900, 1440):
+            page = self.open(width=width)
+            for pressed in (False, True):
+                with self.subTest(width=width, pressed=pressed):
+                    self.assertEqual(page.evaluate(bar), fits)
+                page.get_by_role("button", name="On the newest board", exact=True).click()
 
     def test_a_share_that_rose_is_in_the_ink_at_the_heavier_weight_and_no_other_is(self):
         page = self.open()

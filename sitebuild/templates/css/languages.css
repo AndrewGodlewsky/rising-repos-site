@@ -32,14 +32,17 @@
    The table holds every language of the boards (#652). With scripts on it draws the first ten of its rows, in the
    order they stand in, until languages.js gives it `all`, so that the page is as tall from its first frame as it
    stays, and with scripts off it draws them all. Over it, the heading has the filter and "Show all" beside it, and on
-   a phone under it. A heading that sorts takes a quiet link's underline, which says that it can be pressed before
-   anyone tries it (B4), and its button takes a press anywhere in the heading's cell. The heading sorted by is in the
+   a phone under it. "On the newest board" stands after "Show all", and where it is there a phone gives the filter a
+   line of its own, with the two buttons side by side under it, and up to 900 px the heading takes a line of its own,
+   so that no button is left alone on a line (#770). A heading that sorts takes a quiet link's underline, which says
+   that it can be pressed before anyone tries it (B4), and its button takes a press anywhere in the heading's cell.
+   The heading sorted by is in the
    ink, with an arrow, up from the smallest and down from the largest, drawn past the words so that no column widens
    for it, and smaller on a phone, so that it clears the next heading: the type holds the up arrow alone, so the other
    is that one turned. A share that rose is in the ink at 500,
    and not in the accent, which is for what a repository gained (P8). A language past the tenth has its place beside
-   its name in the quiet figures. In forced colours "Show all" is outlined once pressed, as Search's switch is, since
-   its tint is gone there. #}
+   its name in the quiet figures. In forced colours each of the two buttons is outlined once pressed, as Search's
+   switch is, since its tint is gone there. #}
 {% if template == "languages.html" %}
 .langs { --leader-size: 13px; --leader-leading: 1.45; max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -99,12 +102,18 @@
   .langs-bar h2 { flex: 1 1 auto; }
   .langs-bar input { flex: none; width: 200px; }
 }
+@media (max-width: 767.98px) {
+  .langs-bar:has(#languages-newest) input { flex-basis: 100%; }
+}
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .langs-bar:has(#languages-newest) h2 { flex-basis: 100%; }
+}
 @media (min-width: 768px) and (max-width: 1099.98px) {
   .langs thead th.change { min-width: 7.5em; white-space: normal; }
 }
 @media (forced-colors: active) {
   .langs .line path, .langs .line path.alone, .langs .line path.last { stroke: CanvasText; }
-  #languages-all button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
-  #languages-all button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+  .langs-bar button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .langs-bar button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
 }
 {% endif %}

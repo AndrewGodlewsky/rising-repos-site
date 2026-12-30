@@ -860,3 +860,19 @@ Sentence 76 came with #721, and reads a live site as it reads the made-up one.
     agents' tests and the pilot's own hold (#661).
 
 Sentence 83 came with #663, and reads a live site as it reads the made-up one.
+
+### The languages on the newest board (`test_the_languages_on_the_newest_board.py`)
+
+84. On Languages, "On the newest board" leaves only the languages with a
+    repository on the newest board, and the page says how many of how many
+    it shows. Pressed again, it brings the others back.
+    `test_on_the_newest_board_leaves_the_languages_with_a_count_there_and_pressed_again_brings_the_rest_back`
+
+    It does not claim the sorts, the filter by name, "Show all", or the
+    keyboard beside it, which the agents' tests hold. The made-up boards name
+    ten languages or fewer, so it is skipped on them, and reads only a site
+    built from real board days: a live one, or the build of `site-data/`
+    served with `SITE`.
+
+Sentence 84 came with #770, and reads only a live site, or one built from
+`site-data/`.
