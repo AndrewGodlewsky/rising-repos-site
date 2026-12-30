@@ -2795,14 +2795,15 @@ uv.lock             every package, pinned with its hashes
 
 ## The stale check
 
-`.github/workflows/stale-check.yml` fetches the site's page once a day and
-posts to Discord in three cases: the newest board has grown too old, the page
-cannot be fetched, or the page gives no usable board day. Because GitHub runs
-it, a stale site is still reported while the machine that publishes is
-switched off. The age comes from the page's `rr:published-at`, the moment its
-board day was first published (see "The pages"): the board counts as
-fresh for 26 hours from then, and as too old after that. The age is a number
-of hours since that moment, and the calendar date plays no part in it.
+`.github/workflows/stale-check.yml` fetches the site's page, on a schedule that
+asks GitHub for one run a day, and posts to Discord in three cases: the newest
+board has grown too old, the page cannot be fetched, or the page gives no
+usable board day. Because GitHub runs it, a stale site is still reported while
+the machine that publishes is switched off. The age comes from the page's
+`rr:published-at`, the moment its board day was first published (see "The
+pages"): the board counts as fresh for 26 hours from then, and as too old
+after that. The age is a number of hours since that moment, and the calendar
+date plays no part in it.
 
 **When it runs.** Its schedule asks for 15:41 UTC every day, and GitHub
 starts it hours later, as the next paragraph measures. The daily publish
@@ -2834,19 +2835,31 @@ had been missed, and the miss would wait for the run of the day after. A
 lower limit to match would report the site as stale on mornings when the
 day's board was not yet due.
 
-**At most one alarm a day.** The schedule starts it once a day, and a run
-posts at most one message, so a stale board day is reported at most once a
-day. The check keeps no record and can write nothing anywhere, so this is the
-whole rule. What it gives up:
+**How many alarms a day can have.** A run posts at most one message, and the
+schedule asks for one run a day, but GitHub's uneven waits put two runs in
+some days and none in others. From 13 November to 29 December 2026, 47 days,
+GitHub started 46 scheduled runs. Each of them read the page, so each could
+have reported a stale board:
 
-- When GitHub drops the day's run, that day has no alarm. The next day's run
-  reports the board, a day older.
-- A board that goes stale just after the check is reported by the next day's
-  check, up to a day later.
+| Days counted in | One run | Two runs | No run |
+| --- | --- | --- | --- |
+| New York time | 44 days | 16 December | 3 and 12 December |
+| UTC | 42 days | 16 and 29 December | 2, 12, and 28 December |
+
+So a board that stays stale is reported once on most days, and on some days
+twice or not at all. The check keeps no record and can write nothing anywhere,
+so a run cannot know that an earlier one reported the same board
+(AndrewGodlewsky/RisingRepos#605). What that gives up:
+
+- A day on which GitHub starts no run has no alarm. The next run reports the
+  board, if no newer one has gone up by then.
+- A board that goes stale just after a run is reported by the next one, if no
+  newer board has gone up by then. In the 47 days measured, a run began up to
+  33 hours after the one before it.
 - When the board before a missed day went up after 8:41 am in winter or
   9:41 am in summer, the day's run finds the miss only if GitHub starts it 26
-  hours or more after that board went up. Otherwise the next day's run
-  reports it, a day late.
+  hours or more after that board went up. Otherwise the next run reports it,
+  if the next day's board is not up by then either.
 
 A run started by hand posts as well, and so does a scheduled run that is run
 again by hand. Each of those says in its first line that it was started by
@@ -2873,7 +2886,7 @@ A scheduled run takes the defaults, from `DEFAULT_ADDRESS` and
 `DEFAULT_MAX_AGE_HOURS` at the top of the workflow. An input it does not take
 fails the run, and nothing is read or posted. So does an empty
 `DISCORD_WEBHOOK_URL`, even while the board is fresh, so that a missing secret
-fails the next daily run and is not found first on the day an alarm is due.
+fails the next scheduled run and is not found first on the day an alarm is due.
 `DEFAULT_ADDRESS` and the input's default have been `https://risingrepos.com/`
 since go-live
 ([RisingRepos#58](https://github.com/AndrewGodlewsky/RisingRepos/issues/58)).
