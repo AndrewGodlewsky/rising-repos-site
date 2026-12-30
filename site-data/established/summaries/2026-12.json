@@ -117257,41 +117257,6 @@
       ]
     },
     {
-      "github_id": 266417772,
-      "headline": "Curated list Summer 2027 tech internship roles by category",
-      "what_it_is": "This repository is a curated list of Summer 2027 tech internship roles. It collects openings across software engineering, data science, AI and machine learning, product management, quantitative finance, and hardware engineering. It helps students find and track current roles in one place with company, role, location, and application links. Community members and automated monitoring add new roles daily.",
-      "how": "Roles are organised into category sections with tables listing company, role, location, application link, and age. A legend explains symbols for sponsorship, citizenship, closed status, and degree requirements. Readers browse sections directly in the README or search within the page, and new roles are added through community submissions and automated monitoring of career pages.",
-      "groups": [
-        "curated-lists/student-opportunities",
-        "curated-lists/job-boards"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:37:21Z",
-      "readme_language": "English",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "find summer 2027 software engineering internships",
-        "find data science AI internships 2027",
-        "find quantitative finance internships summer",
-        "find hardware engineering internships summer 2027",
-        "track new tech internship openings"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 266445736,
       "headline": "Self-hosted live video streaming and chat server",
       "what_it_is": "Owncast is an open source self-hosted live video streaming and chat server. It lets a single user run their own live stream instead of relying on a large mainstream platform. It gives the owner control over content, interface, moderation and audience. You run it as a single service on your own server and point your broadcasting software at it.",
@@ -127054,48 +127019,6 @@
       "integrates_with": [
         "WebDAV"
       ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
-      "github_id": 377163326,
-      "headline": "Windows-first GUI for managing multiple CLI package managers",
-      "what_it_is": "UniGetUI is a desktop application that provides a graphical interface for common command-line package managers. It helps you discover, install, update, and uninstall software from multiple sources through one place. It also supports bulk operations, package details, backups, and scheduled updates. It runs on Windows, macOS, and Linux.",
-      "how": "It loads the package managers available on your platform and combines their packages into shared discover, installed, and updates lists. When you choose an action, it runs the corresponding command through the selected package manager and shows the results and logs in the interface. This lets one GUI control many separate package systems without using their individual command lines.",
-      "groups": [
-        "package-managers/package-manager-frontends"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:01:58Z",
-      "readme_language": "English",
-      "kind": "desktop-app",
-      "platforms": [
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "install software from multiple package managers",
-        "update windows software through graphical interface",
-        "bulk install and uninstall packages",
-        "manage winget scoop chocolatey together"
-      ],
-      "ai_clients": [
-        "claude-code",
-        "github-copilot",
-        "cursor",
-        "codex"
-      ],
-      "llm_providers": [],
-      "integrates_with": [],
       "built_on": [],
       "requirements": [],
       "modalities": {
@@ -143619,46 +143542,6 @@
       },
       "audience": [
         "researchers",
-        "developers"
-      ]
-    },
-    {
-      "github_id": 636853988,
-      "headline": "Rust framework for building fast programmable network proxies",
-      "what_it_is": "Pingora is a Rust framework for building fast, reliable and programmable networked systems. It provides HTTP 1 and 2 proxying, gRPC and websocket proxying, TLS, load balancing and graceful reload. It is presented as a memory safe alternative to C and C++ services for security and performance sensitive work. It runs mainly on Linux and requires Rust 1.85 or newer.",
-      "how": "Pingora provides modular Rust crates for protocols, proxy logic, HTTP handling, TLS, load balancing and observability. Developers build custom servers and proxy logic on top of these APIs, and the framework handles asynchronous networking, connection handling and failover strategies. Services can be configured and reloaded gracefully without dropping existing connections.",
-      "groups": [
-        "networking/reverse-proxies",
-        "networking/load-balancers",
-        "networking/event-driven-networking"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:00:37Z",
-      "readme_language": "English",
-      "kind": "framework",
-      "platforms": [
-        "linux",
-        "macos",
-        "windows",
-        "rust-crate"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "build HTTP reverse proxy Rust",
-        "build programmable load balancer Rust",
-        "build custom network proxy framework",
-        "proxy gRPC websocket TLS Rust"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
         "developers"
       ]
     },

@@ -34,7 +34,7 @@ from fractions import Fraction
 from typing import NamedTuple
 from urllib.parse import quote
 
-from sitebuild.formatting import fixed, holds, long_date, signed
+from sitebuild.formatting import fixed, long_date, signed, state
 from sitebuild.history import comparable
 from sitebuild.paths import BOARD, address
 
@@ -167,7 +167,7 @@ def _untold(newest: dict, measured: dict | None, day: str) -> str | None:
     """Why no change in a week is told, in words, or None when one is: the newest board, or the one a week before it,
     did not rank every band, or there is no board a week before it."""
     end = ", so no change in a week is told."
-    if holds(newest) is not None:
+    if state(newest) == "held":
         return (
             "The newest board holds some star bands back: its counts leave out their repositories, and no change"
             " in a week is told."
@@ -177,7 +177,7 @@ def _untold(newest: dict, measured: dict | None, day: str) -> str | None:
     if measured is None:
         return f"No board was published for {in_month(day)}" + end
     if not comparable(measured):
-        listed = "held some star bands back" if holds(measured) is not None else "listed no repository"
+        listed = "held some star bands back" if state(measured) == "held" else "listed no repository"
         return f"The board of {in_month(day)} {listed}" + end
     return None
 

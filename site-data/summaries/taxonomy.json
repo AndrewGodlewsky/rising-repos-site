@@ -1172,11 +1172,25 @@
       "description": "Agent-driven pipelines that procedurally model, animate, light, and render short 3D films through Python scripting without manual keyframing."
     },
     {
+      "id": "3d-graphics/procedural-characters",
+      "domain": "3d-graphics",
+      "name": "Procedural Characters",
+      "path": "3D Graphics > Procedural Characters",
+      "description": "Repositories that generate 3D characters procedurally from code, parameters, or numeric data instead of loading pre-made model files."
+    },
+    {
       "id": "3d-graphics/procedural-materials",
       "domain": "3d-graphics",
       "name": "Procedural Materials",
       "path": "3D Graphics > Procedural Materials",
       "description": "Tools for authoring procedural PBR materials and textures through node graphs for use in 3D engines."
+    },
+    {
+      "id": "3d-graphics/procedural-motion",
+      "domain": "3d-graphics",
+      "name": "Procedural Motion",
+      "path": "3D Graphics > Procedural Motion",
+      "description": "Tools that generate skeletal or character motion procedurally from code, parameters, and mathematical models such as gait cycles and inverse kinematics."
     },
     {
       "id": "3d-graphics/procedural-shaders",
@@ -1219,6 +1233,13 @@
       "name": "Skeletal Animation",
       "path": "3D Graphics > Skeletal Animation",
       "description": "Libraries for loading, sampling, and blending 3D skeletal character animations at runtime."
+    },
+    {
+      "id": "3d-graphics/soft-body-physics",
+      "domain": "3d-graphics",
+      "name": "Soft Body Physics",
+      "path": "3D Graphics > Soft Body Physics",
+      "description": "Repositories that simulate soft-body, spring, and jiggle physics with collisions and interactive forces in 3D scenes."
     },
     {
       "id": "3d-graphics/software-rasterizers",
@@ -1501,11 +1522,25 @@
       "description": "Skill packs for job searching, resumes, interviews, and professional branding."
     },
     {
+      "id": "agent-skills/data-visualization-skills",
+      "domain": "agent-skills",
+      "name": "Data Visualization Skills",
+      "path": "Agent Skills > Data Visualization Skills",
+      "description": "Skill packs that guide AI agents to write data visualization code and make effective chart design choices such as color and polish."
+    },
+    {
       "id": "agent-skills/divination-skills",
       "domain": "agent-skills",
       "name": "Divination Skills",
       "path": "Agent Skills > Divination Skills",
       "description": "Skill packs for traditional divination, fortune charts, and fengshui consultation."
+    },
+    {
+      "id": "agent-skills/electronics-skills",
+      "domain": "agent-skills",
+      "name": "Electronics Skills",
+      "path": "Agent Skills > Electronics Skills",
+      "description": "Skill packs that guide AI agents through electronics, PCB, and schematic design tasks."
     },
     {
       "id": "agent-skills/game-development-skills",
@@ -1529,6 +1564,13 @@
       "description": "Skill packs for music theory, notation, audio production, MIDI, and musical reasoning."
     },
     {
+      "id": "agent-skills/networking-skills",
+      "domain": "agent-skills",
+      "name": "Networking Skills",
+      "path": "Agent Skills > Networking Skills",
+      "description": "Skill packs that guide AI agents to diagnose, troubleshoot, and optimize network connectivity and performance."
+    },
+    {
       "id": "agent-skills/personal-skills",
       "domain": "agent-skills",
       "name": "Personal Skills",
@@ -1548,6 +1590,13 @@
       "name": "Security Skills",
       "path": "Agent Skills > Security Skills",
       "description": "Skill packs that guide AI agents through security engineering tasks such as code review, vulnerability assessment, and secure coding checks."
+    },
+    {
+      "id": "agent-skills/social-media-skills",
+      "domain": "agent-skills",
+      "name": "Social Media Skills",
+      "path": "Agent Skills > Social Media Skills",
+      "description": "Skill packs that guide AI agents to create content, operate social media accounts, analyze performance, and grow audience and sales on social platforms."
     },
     {
       "id": "agent-skills/speech-skills",
@@ -4350,6 +4399,13 @@
       "description": "Markdown skill collections that instruct coding agents on building, auditing, or porting iOS applications for Apple platforms."
     },
     {
+      "id": "apple-ecosystem/ios-app-backports",
+      "domain": "apple-ecosystem",
+      "name": "iOS App Backports",
+      "path": "Apple Ecosystem > iOS App Backports",
+      "description": "Tools that make apps built for newer iOS versions run on older iOS versions by supplying missing APIs and modifying app binaries on jailbroken devices."
+    },
+    {
       "id": "apple-ecosystem/ios-automation",
       "domain": "apple-ecosystem",
       "name": "iOS Automation",
@@ -5036,6 +5092,13 @@
       "description": "Tools that automatically generate or optimize equalizer settings for headphones from measurements and target frequency responses."
     },
     {
+      "id": "audio-tools/karaoke-systems",
+      "domain": "audio-tools",
+      "name": "Karaoke Systems",
+      "path": "Audio Tools > Karaoke Systems",
+      "description": "Self-hosted karaoke applications that prepare singable backing tracks with synchronized lyrics and queue playback for singing along."
+    },
+    {
       "id": "audio-tools/live-coding",
       "domain": "audio-tools",
       "name": "Live Coding",
@@ -5048,6 +5111,13 @@
       "name": "Music Client Patchers",
       "path": "Audio Tools > Music Client Patchers",
       "description": "Tools that patch third-party music streaming clients to remove ads, unlock premium features, or enable developer options."
+    },
+    {
+      "id": "audio-tools/music-distribution",
+      "domain": "audio-tools",
+      "name": "Music Distribution",
+      "path": "Audio Tools > Music Distribution",
+      "description": "Tools that help musicians release music to streaming stores and track royalties, delivery status, and release metadata."
     },
     {
       "id": "audio-tools/music-libraries",
@@ -9558,6 +9628,13 @@
       "description": "Tools that mint proof or attestation tokens used to demonstrate client origin or legitimacy to a service."
     },
     {
+      "id": "cryptography/weak-key-detection",
+      "domain": "cryptography",
+      "name": "Weak Key Detection",
+      "path": "Cryptography > Weak Key Detection",
+      "description": "Tools that check cryptographic public keys and certificates against known vulnerable key data to identify weak or flawed keys before they are trusted."
+    },
+    {
       "id": "cryptography/zero-knowledge",
       "domain": "cryptography",
       "name": "Zero Knowledge",
@@ -11308,6 +11385,13 @@
       "description": "dbt-style modular SQL modelling, lineage, and testing tools."
     },
     {
+      "id": "data-pipelines/venture-intelligence",
+      "domain": "data-pipelines",
+      "name": "Venture Intelligence",
+      "path": "Data Pipelines > Venture Intelligence",
+      "description": "Self-hosted agents that collect AI research, funding, and social signals from public sources and extract them into structured, source-linked evidence in a local database."
+    },
+    {
       "id": "data-privacy/anonymisation",
       "domain": "data-privacy",
       "name": "Anonymisation",
@@ -11371,6 +11455,13 @@
       "description": "Tools and workflows for auditing privacy risks in software and producing governance artifacts such as data maps, processing records, and impact assessments."
     },
     {
+      "id": "data-privacy/rights-request-templates",
+      "domain": "data-privacy",
+      "name": "Rights Request Templates",
+      "path": "Data Privacy > Rights Request Templates",
+      "description": "Templates and local generators that help individuals exercise data protection rights including access, portability, objection, and erasure."
+    },
+    {
       "id": "data-privacy/scraper-protection",
       "domain": "data-privacy",
       "name": "Scraper Protection",
@@ -11425,6 +11516,13 @@
       "name": "Chat Analytics",
       "path": "Data Viz > Chat Analytics",
       "description": "Dashboards that analyze personal or team messaging records to surface topics, activity, links, and people insights."
+    },
+    {
+      "id": "data-viz/chat-visual-boards",
+      "domain": "data-viz",
+      "name": "Chat Visual Boards",
+      "path": "Data Viz > Chat Visual Boards",
+      "description": "Tools that render interactive charts, tables, and dashboards inside AI chat interfaces from structured model output."
     },
     {
       "id": "data-viz/color-palettes",
@@ -11523,6 +11621,13 @@
       "name": "OSINT Dashboards",
       "path": "Data Viz > OSINT Dashboards",
       "description": "Dashboards that aggregate open-source intelligence from news, social, and tracking feeds to monitor events and threats in real time."
+    },
+    {
+      "id": "data-viz/query-visualisation",
+      "domain": "data-viz",
+      "name": "Query Visualisation",
+      "path": "Data Viz > Query Visualisation",
+      "description": "Tools that let users run SQL queries against databases and visualise the results as charts, graphs, and pivot tables."
     },
     {
       "id": "data-viz/report-generators",
@@ -11677,6 +11782,13 @@
       "name": "Seed & Masking",
       "path": "Database Tools > Seed & Masking",
       "description": "Synthetic test-data generators and PII anonymisers for staging DBs."
+    },
+    {
+      "id": "databases/agent-trajectory-dbs",
+      "domain": "databases",
+      "name": "Agent Trajectory DBs",
+      "path": "Databases > Agent Trajectory DBs",
+      "description": "Databases for storing and querying AI agent trajectories, spans, and traces with integrated text, vector, and analytical search."
     },
     {
       "id": "databases/blob-stores",
@@ -14395,6 +14507,13 @@
       "description": "Interactive lessons that simulate one-on-one tutoring by presenting questions and responding to student answers with feedback."
     },
     {
+      "id": "education/interactive-whiteboards",
+      "domain": "education",
+      "name": "Interactive Whiteboards",
+      "path": "Education > Interactive Whiteboards",
+      "description": "Open-source digital whiteboard applications for classroom teaching, presentations, and interactive lessons across desktop and web platforms."
+    },
+    {
       "id": "education/interview-prep",
       "domain": "education",
       "name": "Interview Prep",
@@ -15774,6 +15893,13 @@
       "description": "Libraries that animate UI components with spring physics, easing, or declarative motion values."
     },
     {
+      "id": "frontend-frameworks/animation-showcases",
+      "domain": "frontend-frameworks",
+      "name": "Animation Showcases",
+      "path": "Frontend Frameworks > Animation Showcases",
+      "description": "Collections of web animation techniques presented as live demos and examples for browsing, previewing, and copying into projects."
+    },
+    {
       "id": "frontend-frameworks/architecture-guides",
       "domain": "frontend-frameworks",
       "name": "Architecture Guides",
@@ -16591,6 +16717,13 @@
       "name": "Level Editors",
       "path": "Game Engines > Level Editors",
       "description": "Tilemap editors, terrain generators, and world-building tools."
+    },
+    {
+      "id": "game-engines/llm-npcs",
+      "domain": "game-engines",
+      "name": "LLM NPCs",
+      "path": "Game Engines > LLM NPCs",
+      "description": "Tools that integrate large language models into games to create conversational non-player characters with retrieval-augmented knowledge from game data."
     },
     {
       "id": "game-engines/narrative-engines",
@@ -17613,6 +17746,13 @@
       "name": "GPU Virtualization",
       "path": "Hardware Drivers > GPU Virtualization",
       "description": "Tools for sharing, partitioning, or passing through GPUs to virtual machines using SR-IOV, vGPU, or similar virtualization technologies."
+    },
+    {
+      "id": "hardware-drivers/graphics-tablet-drivers",
+      "domain": "hardware-drivers",
+      "name": "Graphics Tablet Drivers",
+      "path": "Hardware Drivers > Graphics Tablet Drivers",
+      "description": "Drivers for pen and graphics tablets that translate pen, pressure, tilt, and button input into cursor and system actions across platforms."
     },
     {
       "id": "hardware-drivers/headphone-controls",
@@ -20604,6 +20744,13 @@
       "description": "UTM managers, conversion APIs, and multi-touch attribution."
     },
     {
+      "id": "marketing/affiliate-marketing",
+      "domain": "marketing",
+      "name": "Affiliate Marketing",
+      "path": "Marketing > Affiliate Marketing",
+      "description": "Tools that aggregate, validate, and distribute affiliate offers with tagged links and track sales and commissions."
+    },
+    {
       "id": "marketing/answer-engine-optimization",
       "domain": "marketing",
       "name": "Answer Engine Optimization",
@@ -20658,6 +20805,13 @@
       "name": "Marketing Automation",
       "path": "Marketing > Marketing Automation",
       "description": "Tools and agent skills that automate marketing workflows such as SEO research, ad creation, video production, and lead enrichment."
+    },
+    {
+      "id": "marketing/marketing-mix-modeling",
+      "domain": "marketing",
+      "name": "Marketing Mix Modeling",
+      "path": "Marketing > Marketing Mix Modeling",
+      "description": "Libraries that model how marketing channels contribute to revenue and other KPIs to estimate ROI and optimize budgets."
     },
     {
       "id": "marketing/product-analytics",
@@ -21085,6 +21239,13 @@
       "name": "Comic & Manga",
       "path": "Media Servers > Comic & Manga",
       "description": "Self-hosted CBZ/CBR comic readers and library servers."
+    },
+    {
+      "id": "media-servers/dlna-receivers",
+      "domain": "media-servers",
+      "name": "DLNA Receivers",
+      "path": "Media Servers > DLNA Receivers",
+      "description": "Apps that receive DLNA and UPnP cast streams for video and music playback on TVs, tablets, and other display devices."
     },
     {
       "id": "media-servers/ebook-libraries",
@@ -21787,6 +21948,13 @@
       "description": "Sample Android apps demonstrating native C++ APIs and JNI patterns for developers adding native code to Android apps."
     },
     {
+      "id": "mobile-apps/android-on-desktop",
+      "domain": "mobile-apps",
+      "name": "Android on Desktop",
+      "path": "Mobile Apps > Android on Desktop",
+      "description": "Software that runs Android apps directly on desktop operating systems or browsers without a phone or full device emulator."
+    },
+    {
       "id": "mobile-apps/android-overlays",
       "domain": "mobile-apps",
       "name": "Android Overlays",
@@ -21841,6 +22009,13 @@
       "name": "App Stores",
       "path": "Mobile Apps > App Stores",
       "description": "Apps that aggregate multiple app sources to discover, compare, download, and update applications in one place."
+    },
+    {
+      "id": "mobile-apps/assistant-launchers",
+      "domain": "mobile-apps",
+      "name": "Assistant Launchers",
+      "path": "Mobile Apps > Assistant Launchers",
+      "description": "Mobile apps that launch, switch, or replace the default system AI assistant using hardware keys, gestures, or floating controls."
     },
     {
       "id": "mobile-apps/attendance-automation",
@@ -22193,6 +22368,13 @@
       "description": "Android modules and apps that customize the appearance of system interfaces such as notifications, lock screen, control center, and launcher."
     },
     {
+      "id": "mobile-apps/teleprompter-apps",
+      "domain": "mobile-apps",
+      "name": "Teleprompter Apps",
+      "path": "Mobile Apps > Teleprompter Apps",
+      "description": "Mobile apps that display scrolling scripts over camera apps to help users record videos while following their lines."
+    },
+    {
       "id": "mobile-apps/third-party-clients",
       "domain": "mobile-apps",
       "name": "Third-Party Clients",
@@ -22464,6 +22646,13 @@
       "name": "Blocklist Checkers",
       "path": "Networking > Blocklist Checkers",
       "description": "Tools for checking whether domains or IP addresses appear on censorship, firewall, or other blocklists."
+    },
+    {
+      "id": "networking/cdn-platforms",
+      "domain": "networking",
+      "name": "CDN Platforms",
+      "path": "Networking > CDN Platforms",
+      "description": "Self-hosted content delivery network platforms that distribute and protect web traffic from distributed edge nodes using caching, DNS steering, TLS, and security controls."
     },
     {
       "id": "networking/cellular-modems",
@@ -24424,6 +24613,13 @@
       "name": "Android Emulators",
       "path": "Operating Systems > Android Emulators",
       "description": "Emulators and environments that run the Android operating system on desktop or browser-based platforms."
+    },
+    {
+      "id": "operating-systems/android-hosted-os",
+      "domain": "operating-systems",
+      "name": "Android Hosted OS",
+      "path": "Operating Systems > Android Hosted OS",
+      "description": "Runtimes that run a foreign operating system as user processes on Android without root or a virtual machine."
     },
     {
       "id": "operating-systems/android-ports",
@@ -26391,6 +26587,13 @@
       "name": "Wi-Fi Analysis",
       "path": "Radio & SDR > Wi-Fi Analysis",
       "description": "Tools that capture and analyze Wi-Fi probe requests, beacons, and access point transmissions for location awareness, mapping, or security research."
+    },
+    {
+      "id": "radio-and-sdr/wi-fi-stacks",
+      "domain": "radio-and-sdr",
+      "name": "Wi-Fi Stacks",
+      "path": "Radio & SDR > Wi-Fi Stacks",
+      "description": "Open-source IEEE 802.11 Wi-Fi stacks and drivers that implement access point, station, and monitor modes on software-defined radio or FPGA hardware."
     },
     {
       "id": "rag-systems/agent-memory",
@@ -30173,6 +30376,13 @@
       "description": "Repositories that provide AI agent skills or automated workflows for scripting, narrating, and rendering videos."
     },
     {
+      "id": "video-tools/android-tv-clients",
+      "domain": "video-tools",
+      "name": "Android TV Clients",
+      "path": "Video Tools > Android TV Clients",
+      "description": "Clients for Android TV that browse, search, and play on-demand films and series with remote-control navigation."
+    },
+    {
       "id": "video-tools/animated-map-videos",
       "domain": "video-tools",
       "name": "Animated Map Videos",
@@ -30227,6 +30437,13 @@
       "name": "Film Analysis",
       "path": "Video Tools > Film Analysis",
       "description": "Tools that analyze films shot by shot using extracted frames and subtitles to map narrative structure and audience response."
+    },
+    {
+      "id": "video-tools/gif-converters",
+      "domain": "video-tools",
+      "name": "GIF Converters",
+      "path": "Video Tools > GIF Converters",
+      "description": "Tools that convert video or image sequences into optimized animated GIF files."
     },
     {
       "id": "video-tools/html-video-rendering",

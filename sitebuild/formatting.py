@@ -194,16 +194,17 @@ def missed_by_day(days: list[dict]) -> str:
     return listed([f"{day['repositories']:,} on {month_day(day['day'])}" for day in days])
 
 
-def why_none(board: dict, held: dict | None, lacked: list[dict]) -> str | None:
+def why_none(board: dict, lacked: list[dict]) -> str | None:
     """Why a board that lists no row lists none, as the message under it says, so that a board held back, or one whose
     ranking lacked a day, never reads as a day on which nothing rose (AndrewGodlewsky/RisingRepos#13): "held" when it
-    holds a star band (`held`, as `holds` gives it); otherwise "missing" or "unranked" when one of the days its ranking
-    lacked (`lacked`, as `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a
-    repository off, as for a file older than those fields. None for a board that lists rows. It is given both, and
-    reads neither field itself, so that each is read in one place (AndrewGodlewsky/RisingRepos#166)."""
+    holds a star band, as `state` says; otherwise "missing" or "unranked" when one of the days its ranking lacked
+    (`lacked`, as `lacked_days` gives them) is of that kind, a missing day first; and "none" when nothing kept a
+    repository off, as for a file older than those fields. None for a board that lists rows. It is given `lacked` and
+    asks `state`, and reads neither field itself, so that each is read in one place (AndrewGodlewsky/RisingRepos#166,
+    AndrewGodlewsky/RisingRepos#461)."""
     if board["rows"]:
         return None
-    if held is not None:
+    if state(board) == "held":
         return "held"
     kinds = {day["kind"] for day in lacked}
     return next((kind for kind in ("missing", "unranked") if kind in kinds), "none")
@@ -218,17 +219,26 @@ def star_run(run: dict) -> str:
     return f"{least:,}" if most == least else f"{least:,} to {most:,}"
 
 
+def state(board: dict) -> str:
+    """Which of the data contract's three kinds of board a file gives (AndrewGodlewsky/RisingRepos#13): "rows",
+    "empty", or "held". A file older than the field held no star band back, so it is "rows" when it lists rows and
+    "empty" when it lists none. It is the one function that reads the field: `holds`, `comparable`, and each part
+    that needs only to know whether a board is held ask it, so that a part that names no band builds no words for one
+    (AndrewGodlewsky/RisingRepos#461). The board's page still copies the field into its `data-state` as the file
+    gives it, and gives none for a file older than the field."""
+    return board.get("state", "rows" if board["rows"] else "empty")
+
+
 def holds(board: dict) -> dict | None:
     """What a board's page says about the star bands its board holds back (AndrewGodlewsky/RisingRepos#13): each
     band whose rows are left off, as `bands`, and each run of star counts the board day's own snapshot missed, as
     `missed`, which is why, both lowest first in words, as the file gives them.
 
-    None when the board holds none, and when its file is older than the field: the page then says nothing of a
-    hold. The site decides no hold. RisingRepos decides each from its record of the board day's snapshot, and the
-    file names the bands and the counts. It alone reads whether a board is held: every other part asks it
-    (AndrewGodlewsky/RisingRepos#166).
+    None when `state` says the board is not held, as for a file older than the field: the page then says nothing of
+    a hold. The site decides no hold. RisingRepos decides each from its record of the board day's snapshot, and the
+    file names the bands and the counts.
     """
-    if board.get("state") != "held":
+    if state(board) != "held":
         return None
     return {
         "bands": [star_run(band) for band in board["holds"]],
