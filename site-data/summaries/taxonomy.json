@@ -1186,6 +1186,13 @@
       "description": "Tools for authoring procedural PBR materials and textures through node graphs for use in 3D engines."
     },
     {
+      "id": "3d-graphics/procedural-motion",
+      "domain": "3d-graphics",
+      "name": "Procedural Motion",
+      "path": "3D Graphics > Procedural Motion",
+      "description": "Tools that generate skeletal or character motion procedurally from code, parameters, and mathematical models such as gait cycles and inverse kinematics."
+    },
+    {
       "id": "3d-graphics/procedural-shaders",
       "domain": "3d-graphics",
       "name": "Procedural Shaders",
@@ -1583,6 +1590,13 @@
       "name": "Security Skills",
       "path": "Agent Skills > Security Skills",
       "description": "Skill packs that guide AI agents through security engineering tasks such as code review, vulnerability assessment, and secure coding checks."
+    },
+    {
+      "id": "agent-skills/social-media-skills",
+      "domain": "agent-skills",
+      "name": "Social Media Skills",
+      "path": "Agent Skills > Social Media Skills",
+      "description": "Skill packs that guide AI agents to create content, operate social media accounts, analyze performance, and grow audience and sales on social platforms."
     },
     {
       "id": "agent-skills/speech-skills",
@@ -5076,6 +5090,13 @@
       "name": "Headphone Equalizers",
       "path": "Audio Tools > Headphone Equalizers",
       "description": "Tools that automatically generate or optimize equalizer settings for headphones from measurements and target frequency responses."
+    },
+    {
+      "id": "audio-tools/karaoke-systems",
+      "domain": "audio-tools",
+      "name": "Karaoke Systems",
+      "path": "Audio Tools > Karaoke Systems",
+      "description": "Self-hosted karaoke applications that prepare singable backing tracks with synchronized lyrics and queue playback for singing along."
     },
     {
       "id": "audio-tools/live-coding",
@@ -9607,6 +9628,13 @@
       "description": "Tools that mint proof or attestation tokens used to demonstrate client origin or legitimacy to a service."
     },
     {
+      "id": "cryptography/weak-key-detection",
+      "domain": "cryptography",
+      "name": "Weak Key Detection",
+      "path": "Cryptography > Weak Key Detection",
+      "description": "Tools that check cryptographic public keys and certificates against known vulnerable key data to identify weak or flawed keys before they are trusted."
+    },
+    {
       "id": "cryptography/zero-knowledge",
       "domain": "cryptography",
       "name": "Zero Knowledge",
@@ -11427,6 +11455,13 @@
       "description": "Tools and workflows for auditing privacy risks in software and producing governance artifacts such as data maps, processing records, and impact assessments."
     },
     {
+      "id": "data-privacy/rights-request-templates",
+      "domain": "data-privacy",
+      "name": "Rights Request Templates",
+      "path": "Data Privacy > Rights Request Templates",
+      "description": "Templates and local generators that help individuals exercise data protection rights including access, portability, objection, and erasure."
+    },
+    {
       "id": "data-privacy/scraper-protection",
       "domain": "data-privacy",
       "name": "Scraper Protection",
@@ -11481,6 +11516,13 @@
       "name": "Chat Analytics",
       "path": "Data Viz > Chat Analytics",
       "description": "Dashboards that analyze personal or team messaging records to surface topics, activity, links, and people insights."
+    },
+    {
+      "id": "data-viz/chat-visual-boards",
+      "domain": "data-viz",
+      "name": "Chat Visual Boards",
+      "path": "Data Viz > Chat Visual Boards",
+      "description": "Tools that render interactive charts, tables, and dashboards inside AI chat interfaces from structured model output."
     },
     {
       "id": "data-viz/color-palettes",
@@ -11579,6 +11621,13 @@
       "name": "OSINT Dashboards",
       "path": "Data Viz > OSINT Dashboards",
       "description": "Dashboards that aggregate open-source intelligence from news, social, and tracking feeds to monitor events and threats in real time."
+    },
+    {
+      "id": "data-viz/query-visualisation",
+      "domain": "data-viz",
+      "name": "Query Visualisation",
+      "path": "Data Viz > Query Visualisation",
+      "description": "Tools that let users run SQL queries against databases and visualise the results as charts, graphs, and pivot tables."
     },
     {
       "id": "data-viz/report-generators",
@@ -15844,6 +15893,13 @@
       "description": "Libraries that animate UI components with spring physics, easing, or declarative motion values."
     },
     {
+      "id": "frontend-frameworks/animation-showcases",
+      "domain": "frontend-frameworks",
+      "name": "Animation Showcases",
+      "path": "Frontend Frameworks > Animation Showcases",
+      "description": "Collections of web animation techniques presented as live demos and examples for browsing, previewing, and copying into projects."
+    },
+    {
       "id": "frontend-frameworks/architecture-guides",
       "domain": "frontend-frameworks",
       "name": "Architecture Guides",
@@ -16661,6 +16717,13 @@
       "name": "Level Editors",
       "path": "Game Engines > Level Editors",
       "description": "Tilemap editors, terrain generators, and world-building tools."
+    },
+    {
+      "id": "game-engines/llm-npcs",
+      "domain": "game-engines",
+      "name": "LLM NPCs",
+      "path": "Game Engines > LLM NPCs",
+      "description": "Tools that integrate large language models into games to create conversational non-player characters with retrieval-augmented knowledge from game data."
     },
     {
       "id": "game-engines/narrative-engines",
@@ -17683,6 +17746,13 @@
       "name": "GPU Virtualization",
       "path": "Hardware Drivers > GPU Virtualization",
       "description": "Tools for sharing, partitioning, or passing through GPUs to virtual machines using SR-IOV, vGPU, or similar virtualization technologies."
+    },
+    {
+      "id": "hardware-drivers/graphics-tablet-drivers",
+      "domain": "hardware-drivers",
+      "name": "Graphics Tablet Drivers",
+      "path": "Hardware Drivers > Graphics Tablet Drivers",
+      "description": "Drivers for pen and graphics tablets that translate pen, pressure, tilt, and button input into cursor and system actions across platforms."
     },
     {
       "id": "hardware-drivers/headphone-controls",
@@ -21171,6 +21241,13 @@
       "description": "Self-hosted CBZ/CBR comic readers and library servers."
     },
     {
+      "id": "media-servers/dlna-receivers",
+      "domain": "media-servers",
+      "name": "DLNA Receivers",
+      "path": "Media Servers > DLNA Receivers",
+      "description": "Apps that receive DLNA and UPnP cast streams for video and music playback on TVs, tablets, and other display devices."
+    },
+    {
       "id": "media-servers/ebook-libraries",
       "domain": "media-servers",
       "name": "Ebook Libraries",
@@ -22289,6 +22366,13 @@
       "name": "System UI Customization",
       "path": "Mobile Apps > System UI Customization",
       "description": "Android modules and apps that customize the appearance of system interfaces such as notifications, lock screen, control center, and launcher."
+    },
+    {
+      "id": "mobile-apps/teleprompter-apps",
+      "domain": "mobile-apps",
+      "name": "Teleprompter Apps",
+      "path": "Mobile Apps > Teleprompter Apps",
+      "description": "Mobile apps that display scrolling scripts over camera apps to help users record videos while following their lines."
     },
     {
       "id": "mobile-apps/third-party-clients",
@@ -30290,6 +30374,13 @@
       "name": "AI Video Workflows",
       "path": "Video Tools > AI Video Workflows",
       "description": "Repositories that provide AI agent skills or automated workflows for scripting, narrating, and rendering videos."
+    },
+    {
+      "id": "video-tools/android-tv-clients",
+      "domain": "video-tools",
+      "name": "Android TV Clients",
+      "path": "Video Tools > Android TV Clients",
+      "description": "Clients for Android TV that browse, search, and play on-demand films and series with remote-control navigation."
     },
     {
       "id": "video-tools/animated-map-videos",

@@ -143546,46 +143546,6 @@
       ]
     },
     {
-      "github_id": 636853988,
-      "headline": "Rust framework for building fast programmable network proxies",
-      "what_it_is": "Pingora is a Rust framework for building fast, reliable and programmable networked systems. It provides HTTP 1 and 2 proxying, gRPC and websocket proxying, TLS, load balancing and graceful reload. It is presented as a memory safe alternative to C and C++ services for security and performance sensitive work. It runs mainly on Linux and requires Rust 1.85 or newer.",
-      "how": "Pingora provides modular Rust crates for protocols, proxy logic, HTTP handling, TLS, load balancing and observability. Developers build custom servers and proxy logic on top of these APIs, and the framework handles asynchronous networking, connection handling and failover strategies. Services can be configured and reloaded gracefully without dropping existing connections.",
-      "groups": [
-        "networking/reverse-proxies",
-        "networking/load-balancers",
-        "networking/event-driven-networking"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:00:37Z",
-      "readme_language": "English",
-      "kind": "framework",
-      "platforms": [
-        "linux",
-        "macos",
-        "windows",
-        "rust-crate"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "build HTTP reverse proxy Rust",
-        "build programmable load balancer Rust",
-        "build custom network proxy framework",
-        "proxy gRPC websocket TLS Rust"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 637096157,
       "headline": "Structured reusable prompt design framework with templates and examples",
       "what_it_is": "A structured prompt design framework that helps anyone create reusable high-quality prompts for large language models. It replaces scattered trial-and-error prompting with a systematic template method. It provides templates, examples, guides, and theoretical essays for learning and adapting prompts. It can be used by naming LangGPT to a model, copying a template, or installing a Claude Code skill.",
