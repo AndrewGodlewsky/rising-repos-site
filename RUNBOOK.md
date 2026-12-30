@@ -260,6 +260,113 @@ Console, and has no record of its own in the zone.
 - **How it is undone:** delete it under DNS, Records, which is only wanted when
   the site leaves Search Console.
 
+### Ordinary HTTP clients and the static Worker
+
+On 28 December 2026 the default Python urllib client received Cloudflare
+error 1010 on the home page, `/robots.txt`, `/llms.txt`, discovery and the
+agent tools. Naming the application in the User-Agent gave 200 on all five
+(#766). A network filter that reports an uncategorised domain needs a
+separate review by its administrator. A change here cannot reach it.
+
+**The query service.** For AndrewGodlewsky/rising-repos-api#43, check
+Security Events for Browser Integrity Check. The service already runs on a
+Worker route. Under Rules, Configuration Rules, turn off only
+[Browser Integrity Check][integrity] for this expression.
+
+```
+(http.host eq "risingrepos.com" and
+ ((http.request.method in {"GET" "HEAD"} and starts_with(http.request.uri.path, "/api/")) or
+  (http.request.method eq "POST" and http.request.uri.path eq "/api/mcp")))
+```
+
+Keep the rate limit below. Check discovery and the agent tools as below.
+Watch errors and usage. Disable the rule to undo it.
+
+**The pages.** [Pages checks a second time][integrity] even when the zone
+has an exception. The following steps move public requests to Workers
+static assets, keeping Pages up to date underneath. They are a procedure
+for the switch, not a record of a switch already made.
+
+1. Check that the name `risingrepos-static` is unused on the account and
+   that the site's DNS record is proxied. Keep the Pages domain attached.
+   Record the existing routes, including the query service and the pilot.
+2. Give a separate account token Workers Scripts Edit on that account.
+   Store it as `STATIC_WORKER_TOKEN` in this repository's `deploy`
+   environment, restricted to `main`. Keep the Pages token as it is.
+   Set the `deploy` environment's variable `WORKERS_STATIC_ASSETS` to `on`. Run
+   `gh workflow run deploy.yml --ref main` and check that both uploads
+   succeeded on the newest commit. Neither a preview nor a workers.dev
+   address is enabled. [Wrangler leaves the routes to the dashboard][routes].
+3. Add just the route `risingrepos.com/llms.txt` to `risingrepos-static`.
+   In a second configuration rule turn off only Browser Integrity Check
+   for the host `risingrepos.com`, methods GET and HEAD and exact path
+   `/llms.txt`. Check the guide with both clients before going further.
+4. Keep the more specific routes for the query service and the pilot.
+   Add `risingrepos.com/*` to the static Worker and remove its single
+   guide route. Replace the second rule's expression with the following.
+
+```
+(http.host eq "risingrepos.com" and http.request.method in {"GET" "HEAD"} and
+ not starts_with(http.request.uri.path, "/api/") and
+ not starts_with(http.request.uri.path, "/pilot/") and
+ not (http.request.uri.path in {"/api" "/pilot"}))
+```
+
+**Check the switch.** Run this with Python 3.14 before and after. Each
+request should reach the expected content with both sets of headers.
+Check the newest board day against the upload, the security headers on
+the root and the SVG, `/.well-known/security.txt`, the site's 404 page,
+and that the pilot still asks for sign-in. Read the next deploy and site
+eval. A manual deploy needs a manual eval.
+
+```python
+import json
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+for agent in (None, "RisingReposAccessCheck/1.0"):
+    for path in (
+        "/llms.txt",
+        "/",
+        "/robots.txt",
+        "/latest.json",
+        "/api/discover?q=pdf&lang=Python&kind=library&format=json",
+        "/api/mcp",
+    ):
+        headers = {"User-Agent": agent} if agent else {}
+        data = None
+        if path == "/api/mcp":
+            headers.update({"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+            data = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).encode()
+        request = Request("https://risingrepos.com" + path, data=data, headers=headers)
+        try:
+            reply = urlopen(request, timeout=15)
+        except HTTPError as error:
+            reply = error
+        with reply:
+            body = reply.read()
+            if reply.status == 200 and path == "/api/mcp":
+                result = [tool["name"] for tool in json.loads(body)["result"]["tools"]]
+            elif reply.status == 200 and path.startswith("/api/discover"):
+                result = json.loads(body)["total"]
+            elif reply.status == 200 and path == "/latest.json":
+                result = json.loads(body)["board_day"]
+            else:
+                result = body[:100]
+            print(agent, path, reply.status, reply.headers.get("cf-ray"), result)
+```
+
+**Go back.** Check that Pages received the newest board. Remove only the
+routes for `risingrepos-static` and disable the second rule. Verify the
+board on Pages before removing the variable. Disabling uploads alone
+would leave a Worker serving an old board. If retiring the Worker, remove
+its token from the environment and revoke it at Cloudflare.
+
+[integrity]:
+  https://developers.cloudflare.com/waf/tools/browser-integrity-check/
+[routes]:
+  https://developers.cloudflare.com/workers/configuration/routing/routes/
+
 ### The query service's route
 
 Deployed at 19:43 UTC on 27 November 2026 by the workflow of

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import tomllib
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -29,6 +30,9 @@ def uploads(job: dict) -> dict[str, dict]:
     """Each artifact the job uploads, by its name: the step that uploads it."""
     steps = [step for step in job["steps"] if step.get("uses", "").startswith("actions/upload-artifact@")]
     return {step["with"]["name"]: step for step in steps}
+
+
+WORKER = "Upload the same files to Workers"
 
 
 class TheWorkflow(unittest.TestCase):
@@ -83,6 +87,38 @@ class TheWorkflow(unittest.TestCase):
         self.assertRegex(command, r"--package=wrangler@\d+\.\d+\.\d+ ")
         self.assertRegex(command, r"--before=\d{4}-\d{2}-\d{2} ")
         self.assertIn("--ignore-scripts", command)
+
+    def test_only_the_newest_production_build_can_supply_the_optional_static_worker_without_moving_routes(self):
+        steps = [step.get("name") for step in self.deploy["steps"]]
+        self.assertIn(WORKER, steps)
+        check = step_named(self.deploy, "Check main again before the Workers upload")
+        self.assertEqual(
+            check["if"],
+            "steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main' && vars.WORKERS_STATIC_ASSETS == 'on'",
+        )
+        self.assertEqual(check["run"], step_named(self.deploy, "Upload only the newest push")["run"])
+        self.assertLess(steps.index("Upload to Cloudflare Pages"), steps.index(check["name"]))
+        self.assertEqual(steps.index(check["name"]) + 1, steps.index(WORKER))
+        self.assertLess(steps.index(WORKER), steps.index(PING))
+        upload = step_named(self.deploy, WORKER)
+        self.assertEqual(upload["if"], f"steps.{check['id']}.outputs.newest == 'true'")
+        script = upload["run"]
+        config = script.split("cat <<'EOF' > wrangler.toml\n")[1].split("\nEOF\n")[0]
+        self.assertEqual(
+            tomllib.loads(config),
+            {
+                "name": "risingrepos-static",
+                "compatibility_date": "2026-10-28",
+                "workers_dev": False,
+                "preview_urls": False,
+                "assets": {"directory": "./site", "not_found_handling": "404-page"},
+            },
+        )
+        pages = step_named(self.deploy, "Upload to Cloudflare Pages")["run"]
+        self.assertEqual(
+            script.split("\nEOF\n")[1].strip(),
+            pages.split("wrangler pages deploy")[0] + "wrangler deploy --config wrangler.toml",
+        )
 
     def test_the_deploy_job_uploads_only_static_files(self):
         steps = [step.get("name") for step in self.deploy["steps"]]
@@ -142,16 +178,20 @@ class TheWorkflow(unittest.TestCase):
     def test_the_cloudflare_credential_comes_from_the_deploy_environment_and_only_the_deploy_job_has_it(self):
         self.assertEqual(self.deploy["environment"], "deploy")
         self.assertEqual(self.deploy["permissions"], {})
-        upload = step_named(self.deploy, "Upload to Cloudflare Pages")
-        self.assertEqual(
-            {name: value for name, value in upload["env"].items() if SECRET.search(value)},
-            {
-                "CLOUDFLARE_API_TOKEN": "${{ secrets.CLOUDFLARE_API_TOKEN }}",
-                "CLOUDFLARE_ACCOUNT_ID": "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}",
-            },
-        )
-        others = [step for step in self.deploy["steps"] if step is not upload]
-        self.assertIsNone(SECRET.search(yaml.safe_dump(others)))
+        for name, token in (
+            ("Upload to Cloudflare Pages", "${{ secrets.CLOUDFLARE_API_TOKEN }}"),
+            (WORKER, "${{ secrets.STATIC_WORKER_TOKEN }}"),
+        ):
+            upload = step_named(self.deploy, name)
+            self.assertEqual(
+                upload.pop("env"),
+                {
+                    "CLOUDFLARE_API_TOKEN": token,
+                    "CLOUDFLARE_ACCOUNT_ID": "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}",
+                    "WRANGLER_SEND_METRICS": "false",
+                },
+            )
+        self.assertIsNone(SECRET.search(yaml.safe_dump(self.deploy)))
         self.assertIsNone(SECRET.search(yaml.safe_dump(self.workflow.get("env", {}))))
 
     def test_a_push_to_main_deploys_and_a_pull_request_only_builds(self):
@@ -447,7 +487,11 @@ class TheIndexNowPing(unittest.TestCase):
             ],
         )
         ping = step_named(self.deploy, PING)
-        self.assertEqual(ping["if"], "steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'")
+        self.assertEqual(
+            ping["if"],
+            "steps.newest.outputs.newest == 'true' && env.PAGES_BRANCH == 'main'"
+            " && steps.workers_head.outputs.newest != 'false'",
+        )
         steps = [step.get("name") for step in self.deploy["steps"]]
         self.assertLess(steps.index("Upload to Cloudflare Pages"), steps.index(PING))
 
