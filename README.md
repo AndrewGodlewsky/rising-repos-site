@@ -493,9 +493,9 @@ pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
 cards away until the next press. After Back, a page that the browser kept
 whole stands as the reader left it. One that it loads afresh opens with the
-rank its address has and for the site's theme, as its cards are drawn, and
-with the design last chosen (#736). The page shows the replies as images at
-data addresses, so the policy for images stays the same. Selecting a design
+design and the rank its address has and for the site's theme, as its cards
+are drawn (#736). The page shows the replies as images at data
+addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps the design and a hidden
 rank. The three copy buttons sit one above the next. Each has a short
@@ -505,6 +505,12 @@ The words that say what was copied have their room before they come, so that
 they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
+
+The address in the bar names the cards on show, so a reload or a bookmark
+gives them again (#774). A preview that worked, or a change of design or
+rank, replaces it with what Copy Chooser Link copies, and typing in the field
+takes the repository out until the next preview. None of these adds a step to
+the browser's history, and a preview that fails or is overtaken writes nothing.
 
 The builder's field and its `?repo=` take a repository's name, or GitHub's
 address of it in any form a reader copies: with or without `https://` or

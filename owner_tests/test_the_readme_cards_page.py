@@ -1,4 +1,4 @@
-"""The page that makes a repository's README card, with scripts on. Sentences 85 and 86 of the owner's tests."""
+"""The page that makes a repository's README card, with scripts on. Sentences 85 to 87 of the owner's tests."""
 
 import unittest
 
@@ -53,6 +53,27 @@ class TheReadmeCardsPage(Scenario):
         expect(other.get_by_label("Hide rank")).to_be_checked()
         design = other.get_by_role("group", name="Choose a design").get_by_role("radio", checked=True).input_value()
         self.assertIn(f"?style={design}&rank=hide", markdown.input_value())
+
+    def test_a_reload_of_the_readme_cards_page_gives_the_repository_design_and_rank_chosen(self):
+        """Sentence 87. A reader gives the README card's page the newest board's first repository, chooses the last
+        design, and hides the rank. After a reload the page has all three, and the Markdown it had."""
+        page = self.reader_with_cards()
+        self.visit(page)
+        listed = names(page)
+        self.given(listed, "a repository on the newest board")
+        self.visit(page, "/readme-card/")
+        page.get_by_label("GitHub repository").fill(listed[0])
+        page.get_by_label("Hide rank").check()
+        page.get_by_role("button", name="Preview cards").click()
+        design = page.get_by_role("group", name="Choose a design").get_by_role("radio").last
+        design.check()
+        markdown = page.get_by_label("Paste this Markdown into your README")
+        given = markdown.input_value()
+        page.reload()
+        expect(markdown).to_have_value(given)
+        expect(page.get_by_label("GitHub repository")).to_have_value(listed[0])
+        expect(design).to_be_checked()
+        expect(page.get_by_label("Hide rank")).to_be_checked()
 
 
 if __name__ == "__main__":
