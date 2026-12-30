@@ -1025,10 +1025,16 @@ and under the rest on a phone:
   organisation or one person owns the repository and how many people
   committed to its default branch where the board supplies them, with "Not
   counted" for a count GitHub did not give
-  (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
-  and any earlier name. The count is short, as "14 people", so that it fits
-  its half of a line, and a note under the topic's facts says what it covers
-  (AndrewGodlewsky/RisingRepos#432).
+  (AndrewGodlewsky/RisingRepos#426), the share of the repository's last
+  commits that name an AI coding agent, and those agents, where the board
+  supplies them (AndrewGodlewsky/RisingRepos#427), the dates of creation and
+  last push, and any earlier name. The count is short, as "14 people", so
+  that it fits its half of a line, and a note under the topic's facts says
+  what it covers (AndrewGodlewsky/RisingRepos#432). The share is short too,
+  as "37 of last 100", and the agents take the full line, as "Claude,
+  Copilot". A second note under the facts says that a commit no agent put
+  its name to is not counted, so that a repository with none is not read as
+  one written without AI.
 
 The topics share the 15 px headings and small icons of the left column.
 Short facts sit two to a line, with 12 px terms above 13 px values. The
@@ -2245,6 +2251,12 @@ against the schema shipped with it before it writes a page:
   a row with an owner and no count says "Not counted", never 0, and a row with
   a count and no owner, whose owner GitHub gave as neither kind, shows the count
   alone.
+- `agent_signed` (AndrewGodlewsky/RisingRepos#427), the count of a row's
+  latest commits that name an AI coding agent, the count of commits read, and
+  the agents named, is optional to the pages the same way: a file whose rows
+  lack it builds as before, and its opened rows show none of it. A row whose
+  `agent_signed` is null was not read for it, or had no commit to read, and its
+  opened row shows neither the share nor the agents, and no note.
 - `summaries/taxonomy.json` and `summaries/months/<YYYY-MM>/summaries.json`
   (AndrewGodlewsky/RisingRepos#373, AndrewGodlewsky/RisingRepos#374,
   AndrewGodlewsky/RisingRepos#382) are optional when absent so older data

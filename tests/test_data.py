@@ -15,14 +15,14 @@ from sitebuild import BOARD, INITIAL_ROWS, SEARCH, board_day_more_page, board_da
 from sitebuild.contract import SCHEMA_VERSION_NEEDED, DataError, latest_board
 
 COPIED = {
-    "contract/daily.schema.json": "c2ec6b08f5fce882eaa6131948852915022050938a618aebf1ba03fdd8439c55",
+    "contract/daily.schema.json": "4dbf3a662275e3e7e98f1425f1799d970ae62a05f14a1124f072bd4fab95b628",
     "contract/index.schema.json": "e2f3f9467a029962f69c10d9560a710a4aeb0eefa690a537faf75641d6898815",
     "contract/taxonomy.schema.json": "7de344cc10ba79b0198f5de1c9a31d873490e2a431d6d04ca6f2d5683e0ddf14",
     "contract/summaries.schema.json": "15af8d0c71b62f692ad0af6a20b8fe3fb06e4675b2f568d26e71184e81d6d8df",
     "contract/established-repositories.schema.json": "b748623fe67c89fd708b03bd471f548c66d412e538e285f209369aef469dd971",
     "contract/established-summaries.schema.json": "137af872db627b3595cb7e752263adaf68d5c438d7ecb805595d73ed51266dd0",
     "boards/index.json": "e748551f487ba07f4bfa048eba037fe9e19209eddcd28b84a24c5bca9e6ae523",
-    "boards/days/2026-11-09/daily.json": "4a369d479e691d0b1a720d5cd6ef6a0dd16fb085e12d8babaf6d3ac87aaa299d",
+    "boards/days/2026-11-09/daily.json": "2bc5da3ad1b43211c6c0e2c793f3598bf1c83aeac0dd46a9ac4fe702d7a76bcd",
     "boards/days/2026-11-08/daily.json": "ead49d03abc3e41f0311f73029aa5d7b1fea788a9519bdee88f3075e34f9b88f",
     "summaries/taxonomy.json": "06b9579a803f842ff423d9d2dee4760ebf5de59c3ff9a2bc89f3ee18ded26955",
     "summaries/months/2026-11/summaries.json": "39e2dd4b09be69a2c88b92b0d0154db4f533bd2c179b408bf9c318066cc13a4f",
@@ -48,8 +48,10 @@ site takes a field before RisingRepos publishes it, so the summaries schema also
 optional `kind`, `platforms`, `alternatives_to`, and `search_phrases` (#613, #614), and the schema of the established
 list is the site's own, for AndrewGodlewsky/RisingRepos#503 to publish (#612). Both summaries schemas, a board's and the
 established repositories', are as RisingRepos published them on 24 December 2026, with the twelve optional fields from
-`ai_addon` to `audience` (#659). A change to the contract reaches this copy by a pull request here that changes these
-too."""
+`ai_addon` to `audience` (#659). Since AndrewGodlewsky/RisingRepos#427, each row also gives the share of its
+repository's last commits that name an AI coding agent, and those agents. The daily schema and the example of
+2026-11-09 are copied from AndrewGodlewsky/RisingRepos#625 at c91be872758e827dac5cc9735a8356876a643d4d. A change to
+the contract reaches this copy by a pull request here that changes these too."""
 
 
 REDESIGN_FIELDS = ("star_bands",)

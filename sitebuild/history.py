@@ -316,6 +316,21 @@ def contributors_words(count: int | None) -> str:
     return f"{count:,} {'person' if count == 1 else 'people'}"
 
 
+def agent_signed_facts(signed: dict | None) -> list:
+    """An opened row's words for the share of its repository's latest commits that name an AI coding agent
+    (AndrewGodlewsky/RisingRepos#427): those that name one, of all the file says were read, as "37 of last 100", and
+    the agents, where any did. Nothing where the file gives no reading, which it
+    does for a repository it did not read, or one with no commit to read. The words are short so that the share fits
+    its half of the row's line, and the note the opened row sets under its Repository facts says that only signed work
+    is counted."""
+    if signed is None:
+        return []
+    told = [["AI-signed commits", f"{signed['commits_signed']:,} of last {signed['commits_read']:,}"]]
+    if signed["agents"]:
+        told.append(["Signed by", ", ".join(signed["agents"])])
+    return told
+
+
 def gain_words(row: dict, gain: int | None, count: int, board_day: str) -> str:
     """A row's gain over the `count` days to `board_day`, as an opened row words it: signed, as the board writes a gain,
     or, where the file gives it no count, the row's stars as its gain since it was created, for a repository created
@@ -360,7 +375,8 @@ def facts(
     (#487). `maturity` is the stage a model read in its README, where its summary gives one, which follows its licence
     in the words of `STAGES` (#659). A stage RisingRepos adds before it has words there is left out, so that a publish
     does not wait on them. The row's owner and contributors follow its star band, from a file that carries them
-    (AndrewGodlewsky/RisingRepos#426)."""
+    (AndrewGodlewsky/RisingRepos#426), and how much of its recent work an AI agent signed follows them
+    (AndrewGodlewsky/RisingRepos#427)."""
     told = []
     if "score" in row:
         grew = formula.growth(row)
@@ -389,6 +405,7 @@ def facts(
         told.append(["Owner", "An organisation" if owned else "One person"])
     if row.get("contributors") is not None or owned is not None:
         told.append(["Contributors", contributors_words(row.get("contributors"))])
+    told += agent_signed_facts(row.get("agent_signed"))
     for name, term in (("created_at", "Created"), ("pushed_at", "Last pushed")):
         if about and row.get(name):
             told.append([term, day_name(row[name][:10])])

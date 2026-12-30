@@ -545,6 +545,18 @@ authors of the repository it came from too. An opened row gives the count, as
 place of a count (AndrewGodlewsky/RisingRepos#426).
 _Avoid_: committers, maintainers, team
 
+**AI-signed commit**:
+A commit that an AI coding agent put its name to, as the commit's author or as
+a co-author named in its message, as RisingRepos read the repository's last
+commits on the board day (AndrewGodlewsky/RisingRepos#427). RisingRepos knows
+each agent by the address or the GitHub account it signs with, from a list it
+keeps, never by a name anyone could type. An opened row gives how many of the
+commits read an agent signed, as "37 of last 100", and which agents. A commit
+no agent put its name to is not counted, and plenty of AI tools leave no mark,
+so a repository with none signed may still have been written with AI; a note
+under the facts says so.
+_Avoid_: AI-written, AI-generated, AI share
+
 **Owner-written text**:
 What a repository's owner wrote, which the site does not trust: it is shown as
 text, and never made a link.

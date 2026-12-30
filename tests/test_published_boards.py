@@ -1141,6 +1141,27 @@ class EveryPublishedBoard(unittest.TestCase):
                         faults.append((row["full_name"], said.get("Owner"), said.get("Contributors")))
                 self.assertEqual(faults[:5], [])
 
+    def test_each_opened_row_says_how_many_of_its_last_commits_ai_agents_signed_as_its_file_gives_them(self):
+        """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#427): a row whose file gives how many of its last commits an
+        AI agent signed says so as that many of the commits read, with their thousands parted, and names the agents, in
+        the file's order, where any signed; a row whose file gives none says neither. Every board day in site-data/
+        whose rows carry the field is tried, whatever its counts."""
+        for board in self.boards:
+            if not board["rows"] or "agent_signed" not in board["rows"][0]:
+                continue
+            history = self.histories[board["board_day"]]
+            with self.subTest(history_file(board["board_day"])):
+                faults = []
+                for row, entry in zip(board["rows"], history["rows"], strict=True):
+                    said, signed = told(entry), row["agent_signed"]
+                    share = agents = None
+                    if signed is not None:
+                        share = f"{signed['commits_signed']:,} of last {signed['commits_read']:,}"
+                        agents = ", ".join(signed["agents"]) or None
+                    if (said.get("AI-signed commits"), said.get("Signed by")) != (share, agents):
+                        faults.append((row["full_name"], said.get("AI-signed commits"), said.get("Signed by")))
+                self.assertEqual(faults[:5], [])
+
     def test_each_split_boards_more_rows_json_matches_its_continuation_page_rows(self):
         """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#387): every field in each published board's more-rows.json
         matches the corresponding static row rendered on its continuation page."""

@@ -156,7 +156,7 @@
       entries.forEach(function (fact) {
         var term = fact[0], kind = "";
         if (term === "Best board rank" || term.startsWith("On the last ")) kind = "standing";
-        else if (term.startsWith("Since ") || term === "Listed before as") kind = "wide";
+        else if (term.startsWith("Since ") || term === "Listed before as" || term === "Signed by") kind = "wide";
         else if (term === "First on a board" || term === "Created" || term === "Last pushed") kind = "date";
         var pair = list.appendChild(make("div", kind));
         pair.appendChild(make("dt", "", term));
@@ -176,6 +176,11 @@
        is said once, under the Repository facts (AndrewGodlewsky/RisingRepos#432). #}
     if (repo.some(function (fact) { return fact[0] === "Contributors"; })) {
       repository.appendChild(make("p", "drawing-note", "Contributors are the people who committed to the default branch, over all its history."));
+    }
+    {# Only work an agent signed is counted, so a repository with none signed may still have been written with AI: said
+       once, under the Repository facts, wherever the share is (AndrewGodlewsky/RisingRepos#427). #}
+    if (repo.some(function (fact) { return fact[0] === "AI-signed commits"; })) {
+      repository.appendChild(make("p", "drawing-note", "AI-signed commits name an AI coding agent as their author or co-author. Plenty of AI tools leave no mark, so a repository with none may still use AI."));
     }
     return box;
   }

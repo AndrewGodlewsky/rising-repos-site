@@ -73,4 +73,6 @@ class TheContributors(BuildTest):
                     read = self.opened(width, name)
                     told = {term: (words, lines) for term, words, kind, lines in read["facts"] if not kind}
                     self.assertEqual(told.get("Contributors"), None if value is None else (value, 1))
-                    self.assertEqual(read["notes"], notes)
+                    # The note on commits an AI agent signed stands beside it, and tests/test_the_agent_signed.py holds
+                    # it (AndrewGodlewsky/RisingRepos#427).
+                    self.assertEqual([note for note in read["notes"] if note == NOTE], notes)
