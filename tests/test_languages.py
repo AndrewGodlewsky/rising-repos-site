@@ -1234,7 +1234,7 @@ class EveryLanguage(InABrowser):
 
     def test_from_320_px_up_the_buttons_lie_side_by_side_and_leave_the_filter_its_room(self):
         """#770 put a third control in the bar, for which a phone has no room beside the filter, and a tablet none
-        beside the heading."""
+        beside the heading. 305 px is what a scrollbar of 15 px leaves of a window 320 px wide (#769)."""
         bar = """() => {
             const [every, newest] = [...document.querySelectorAll(".langs-bar button")].map(button => {
                 const words = document.createRange();
@@ -1243,13 +1243,14 @@ class EveryLanguage(InABrowser):
             });
             return {
                 past: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                inside: newest.box.right <= document.querySelector(".langs-bar").getBoundingClientRect().right,
                 beside: every.box.top === newest.box.top && every.box.right < newest.box.left,
                 lines: [every.lines, newest.lines],
                 filter: document.getElementById("languages-find").getBoundingClientRect().width >= 180,
             };
         }"""
-        fits = {"past": 0, "beside": True, "lines": [1, 1], "filter": True}
-        for width in (320, 340, 390, 768, 900, 1440):
+        fits = {"past": 0, "inside": True, "beside": True, "lines": [1, 1], "filter": True}
+        for width in (305, 320, 340, 390, 768, 900, 1440):
             page = self.open(width=width)
             for pressed in (False, True):
                 with self.subTest(width=width, pressed=pressed):
