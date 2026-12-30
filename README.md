@@ -492,9 +492,9 @@ pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
 cards away until the next press. After Back, a page that the browser kept
 whole stands as the reader left it. One that it loads afresh opens with the
-rank its address has and on Light theme, as its cards are drawn, and with the
-design last chosen (#736). The page shows the replies as images at data
-addresses, so the policy for images stays the same. Selecting a design
+rank its address has and for the site's theme, as its cards are drawn, and
+with the design last chosen (#736). The page shows the replies as images at
+data addresses, so the policy for images stays the same. Selecting a design
 changes the Markdown without another request. The owner can also copy the
 image address or the link to the chooser, which keeps a hidden rank. The
 three copy buttons sit one above the next. Each has a short explanation
@@ -510,9 +510,11 @@ address of it in any form a reader copies: with or without `https://` or
 gives a repository, such as `/tree/main`. An address of another kind is asked
 for again (#776).
 
-"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
-which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
-or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme or
+its Dark theme, on GitHub's own page colour, `#ffffff` or `#0d1117`. Those two
+are GitHub's and no tokens of this site. The first cards are for the theme the
+reader has the site in, and their room has its colour before they come. From
+then on only the reader's choice there changes it (#775). The old cards
 stay until the new ones are ready, and the line above them keeps its height,
 so that nothing moves. When the new ones cannot be had, the old ones stay, and
 the choice goes back to the theme they are drawn for. The Markdown is the same

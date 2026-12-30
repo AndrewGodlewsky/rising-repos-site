@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var designs = Array.from(form.elements.design);
   var repo = "";
   var revision = 0;
+  var drawn = false;
 
   {# A repository's name, from the name itself or from GitHub's address of it, or of one of the pages GitHub gives a
      repository, so that an address of another kind, such as an organisation's, is not read as one. GitHub sends the
@@ -61,6 +62,12 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     var current = revision;
+    {# The first cards are drawn for the theme the reader has the site in, which its switch in the bar says, and their
+       room has that theme's colour before they come. After that the theme is the reader's to choose (#775). #}
+    if (!drawn) {
+      choices.dataset.theme = form.elements.theme.value =
+        document.getElementById("theme").getAttribute("aria-pressed") === "true" ? "dark" : "light";
+    }
     {# The line above the cards says less while a theme loads, and on a phone takes fewer lines. It keeps the height it
        has, so that the choice just pressed does not move (P11, #502). #}
     status.style.minHeight = kept ? status.getBoundingClientRect().height + "px" : "";
@@ -77,6 +84,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }));
       {# An earlier response must never label a later repository's Markdown (#333). #}
       if (current !== revision) return;
+      drawn = true;
       choices.dataset.theme = theme;
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
