@@ -2002,10 +2002,10 @@ Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
 the line is not squeezed to 81 px at 768. Below 360 px the columns lie 6 px
 apart in place of 8, the language's column is 6 em wide at the least and the
-line's 54 px, and a language's words are kept whole up to 5.5 em, so that the
-table fits a 320 px phone. There it was 327 px wide where the page leaves it
-288, and its last column, the change in share, lay past the screen's edge
-(#769).
+line's 40 px, and a language's words are kept whole up to 5.5 em, so that the
+table fits a 320 px phone, and a window as wide whose scrollbar takes 15 px of
+it. On the phone it was 327 px wide where the page leaves it 288, and its last
+column, the change in share, lay past the screen's edge (#769).
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
