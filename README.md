@@ -1613,7 +1613,9 @@ too, and they say nothing of
 how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
 For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
-page's stylesheet alone.
+page's stylesheet alone. The prose under it shares its rules with For agents
+and the page for testers, where a word or an address too long for the line
+breaks (#771).
 
 **Search.** At `/search/`, a reader can start from a subject or type a name
 or task (#600). The build lists the six subjects with the most repositories,
