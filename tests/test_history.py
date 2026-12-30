@@ -763,7 +763,7 @@ class TheActivity(Boards):
         self.build_pages()
         self.assertIn("activity", self.history())
         shutil.rmtree(self.out)
-        self.drop_row_fields("activity")
+        self.drop_fields(row_fields=("activity",))
         self.build_pages()
         history = self.history()
         self.assertNotIn("activity", history)

@@ -95,17 +95,8 @@ class TheReason(BuildTest):
 
     def test_a_board_whose_file_predates_the_rows_numbers_builds_and_gives_no_row_a_reason(self):
         """As site-data/ holds its files until RisingRepos's publish writes every board day with the numbers."""
-        schema = read_json(self.daily_schema)
-        row = schema["properties"]["rows"]["items"]
-        for name in NUMBERS:
-            del row["properties"][name]
-            row["required"].remove(name)
-        write_json(self.daily_schema, schema)
+        self.drop_fields(row_fields=NUMBERS)
         board = self.newest()
-        for row in board["rows"]:
-            for name in NUMBERS:
-                del row[name]
-        self.write_board(board)
         page = self.build_pages()[BOARD]
         self.assertEqual(len(page.rows()), len(board["rows"]))
         # The sections beside the board (#619) are disclosures of their own, so this looks for one in a row alone.

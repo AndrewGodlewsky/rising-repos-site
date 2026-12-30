@@ -139,6 +139,19 @@ LONGEST_SECTION = 10
 LICENSES = ["MIT", "Apache-2.0", None, "GPL-3.0", "NOASSERTION"]
 
 
+LONGEST_ABOUT = {
+    "license": "BSD-3-Clause-Clear",
+    "created_at": "2024-03-21T09:30:00Z",
+    "pushed_at": "2026-10-31T18:47:03Z",
+}
+"""The longest a row's licence and its two times are in practice, which the made-up rows of the largest board carry
+(AndrewGodlewsky/RisingRepos#205). The contract sets no length on a licence, only its characters, and the longest of
+the 33 licence ids in the 41,339 rows of site-data/ from 29 July to 30 December 2026 is this one, of 18 characters. The
+contract gives both times as YYYY-MM-DDTHH:MM:SSZ, 20 characters, and every one of those rows gives both, so neither is
+null here. Each falls on a day of the month of two figures, so that the date an opened row gives it is as long as
+such a date gets."""
+
+
 def varied_history(row: dict) -> list[int | None]:
     """A star history that varies as the published boards' do (#477), by the row's rank, ending at its stars: of
     their 36,046 rows on 13 December 2026, a quarter were counted for 7 days or fewer, most of the rest for 30 or
@@ -240,7 +253,11 @@ def long_board(board: dict) -> dict:
 def made_up_rows(count: int) -> list[dict]:
     """Rows as long as the contract lets a row be in practice: a description of the most characters it may hold,
     with characters that escaping makes longer, the numbers whose reason is the longest the site has written, and the
-    star history whose line is the longest a row draws (#477)."""
+    fields of the redesign at their longest (AndrewGodlewsky/RisingRepos#205). Their star history is counted all 31
+    days, and its line is the longest a row draws (#477). The gains that history gives, of 146,000 stars lost in a day,
+    122,000 lost in 7, and 120,000 gained in 30, have as many figures as the longest of site-data/'s rows from 29 July
+    to 30 December 2026, of 52,324, 243,549, and 267,384 stars, or one more. Their licence and their two times are
+    `LONGEST_ABOUT`'s."""
     description = ("A made-up row of the largest board, with <markup> & characters escaping lengthens. " * 5)[:349]
     return [
         with_redesign_fields(
@@ -255,6 +272,7 @@ def made_up_rows(count: int) -> list[dict]:
             },
             longest_history(123456 + rank),
         )
+        | LONGEST_ABOUT
         for rank in range(1, count + 1)
     ]
 
