@@ -296,7 +296,7 @@ _Avoid_: archive, calendar
 The page that draws how many repositories of each language were on each
 board of the last 30 days, with each one's count on the newest board and its
 change from the board a week before (#310). It shows ten until a reader asks
-for them all (#652).
+for them all (#652), or for those on the newest board (#770).
 _Avoid_: trends, language chart
 
 **How it works**:

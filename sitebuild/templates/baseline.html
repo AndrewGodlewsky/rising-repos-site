@@ -28,6 +28,19 @@
 {% endblock %}
 {% block main %}
 {% if chart %}
+{# The board in four figures, over the chart (#772). They are those of the table's Growth column as it shows them, so
+   where a formula 2 board gives a row no multiple, the median says how many it is of, and is the column's own dash
+   where none has one. #}
+{% set glance = board.rows|at_a_glance(formula) %}
+<section class="card glance" aria-labelledby="glance-title">
+<h2 id="glance-title">Today's baseline at a glance</h2>
+<dl>
+<div><dt>Repositories on the board</dt><dd class="num">{{ board.rows|length|thousands }}</dd></div>
+<div><dt>Median growth</dt><dd class="num">{{ glance.median or "—" }}</dd>{% if glance.counted < board.rows|length %}<dd class="aside">{% if glance.counted %}of the {{ glance.counted|thousands }} with a multiple{% else %}none has a multiple{% endif %}</dd>{% endif %}</div>
+<div><dt>Growth of 10× or more</dt><dd class="num">{{ glance.tens|thousands }}</dd></div>
+<div><dt>Growth of 100× or more</dt><dd class="num">{{ glance.hundreds|thousands }}</dd>{% if glance.highest %}<dd class="aside">highest <span class="num">{{ glance.highest }}</span></dd>{% endif %}</div>
+</dl>
+</section>
 <figure class="card pace" aria-labelledby="pace-title">
 <h2 id="pace-title">Each repository against its own pace</h2>
 <p class="caption">{{ formula.BASELINE_CAPTION }}</p>

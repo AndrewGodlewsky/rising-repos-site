@@ -693,10 +693,11 @@ class PreviewingATheme(ChooserTest):
     def test_a_dark_readers_room_for_the_cards_is_dark_before_they_come(self):
         """A light panel would flash while the dark cards are on their way (#775)."""
         page = self.open(f"/readme-card/?repo={NAME}", scheme="dark", hold=True)
-        self.waiting(page, 3)
+        held = self.waiting(page, 3)
         expect(page.locator("#choices")).to_be_visible()
         grounds = page.locator(".drawing").evaluate_all("all => all.map(d => getComputedStyle(d).backgroundColor)")
         self.assertEqual(set(grounds), {self.GROUNDS["dark"]})
+        self.answer(page, held)
 
     def test_the_first_preview_takes_the_sites_theme_as_it_then_is_and_a_choice_of_theme_stays(self):
         """The site's own switch counts until there are cards, and the reader's choice of preview after that (#775)."""
