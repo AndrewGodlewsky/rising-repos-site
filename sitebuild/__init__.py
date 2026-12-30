@@ -31,6 +31,7 @@ from sitebuild.formatting import (
     NEW_UNTOLD,
     SHORT_MONTHS,
     WEEKDAYS,
+    at_a_glance,
     beside_figures,
     clock,
     daily_job,
@@ -352,6 +353,7 @@ def _render_environment() -> Environment:
         beside_figures=beside_figures,
         stars_line=stars_line,
         baseline_figure=lambda value: figure(value, 2),
+        at_a_glance=at_a_glance,
         script_hash=lambda text: script_hash(str(text)),
         compact_css=compact_css,
     )
