@@ -18,11 +18,15 @@ from test_age_menu import AGES, BANDS, FACTS, MOVE, NEWEST, write_boards, writte
 from test_colour import contrast
 from test_owner_menu import NO_OWNER, OWNERS, Browsing, write_owned_boards
 from test_page_weight import typical_rows
+from test_star_bands_on_a_phone import BANDS as STAR_BANDS
 
 from sitebuild import board_day_page
 
 NO_AGE = "2026-11-06"
 """A board day whose rows name their owners and not when they were made, so that it offers the Ownership menu alone."""
+
+HELD = STAR_BANDS[0]
+"""The band of the fewest stars, in which the newest board has no row, and which that older board holds back."""
 
 ALONE = {
     "age": "Only repositories under a year old: 4 of 10. Show any age",
@@ -90,7 +94,8 @@ def count_of(chosen: dict[str, str], facts: list[dict], bands: list[dict]) -> in
 class OnTheNewestBoard(Browsing):
     @classmethod
     def setUpClass(cls):
-        """The boards of `tests/test_owner_menu.py`, and one more, the oldest, that offers the Ownership menu alone."""
+        """The boards of `tests/test_owner_menu.py`, and one more, the oldest, that offers the Ownership menu alone, no
+        New, since no board is before it, and not the lowest band, which it holds back."""
 
         def write(test: BuildTest) -> None:
             write_owned_boards(test)
@@ -98,6 +103,7 @@ class OnTheNewestBoard(Browsing):
             test.board_file(NO_AGE).parent.mkdir(parents=True, exist_ok=True)
             at = "2026-11-07T00:41:07Z"
             old = {**newest, "board_day": NO_AGE, "published_at": at, "daily_job_started_at": at}
+            old |= {"state": "held", "holds": [HELD], "missed_stars": [HELD]}
             rows = [{**row, "created_at": None} for row in newest["rows"]]
             write_json(test.board_file(NO_AGE), {**old, "rows": rows})
             index = read_json(test.index)
@@ -183,6 +189,7 @@ class OnTheNewestBoard(Browsing):
         """P11: the build's lines and the root's marks draw them with the page. A filter the board does not offer, as a
         language of the day before can be, is not a filter there, before the script or after it."""
         language = self.open().evaluate(FACTS)[0]["language"]
+        held = self.open(board_day_page(NO_AGE)).locator("#bands [data-word][hidden]").get_attribute("data-word")
         for query, together in (
             ("age=1y", False),
             ("owner=person", False),
@@ -193,10 +200,12 @@ class OnTheNewestBoard(Browsing):
             ("age=1y&band=1k-3k", True),
             ("age=1y&show=old&band=2k-4k&lang=Nope&q=+", False),
             ("age=2y&owner=person", False),
+            (f"owner=person&show=new&band={held}", False),
         ):
+            day = board_day_page(NO_AGE) if held in query else "index.html"
             for width in (390, 1440):
                 with self.subTest(query, width=width):
-                    page = self.open(query="?" + query, width=width, first=BEFORE_THE_SCRIPT)
+                    page = self.open(day, "?" + query, width=width, first=BEFORE_THE_SCRIPT)
                     (first, places), said = page.evaluate("() => window.drawnFirst"), page.evaluate(SAID)
                     self.assertEqual(first[0].startswith("… of 10 match all active filters."), together, first)
                     self.assertEqual(first[together:], said[together:])
