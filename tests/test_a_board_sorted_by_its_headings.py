@@ -15,6 +15,7 @@ from test_reasons import NUMBERS
 from test_the_biggest_multiple_order import SEEN, ABrowserOnOneBuild
 
 from sitebuild import board_day_more_page, board_day_page
+from sitework.layout import published
 
 NEWEST = "2026-11-09"
 
@@ -273,14 +274,16 @@ class ALongBoard(ADrawnBoard):
                     self.assertEqual(page.get_by_role("columnheader", name=words).count(), 1)
 
     def test_with_scripts_off_and_on_the_continuation_page_no_heading_looks_as_if_it_sorted(self):
-        """The continuation page runs the site's script but not the board's."""
+        """The continuation page runs the site's script but not the board's. It hides a board more than seven days
+        old, so its clock is set to the newest board's day, and the headings are seen before their arrows are not."""
         for path, scripts in (("", False), (board_day_page(NEWEST), False), (board_day_more_page(NEWEST), True)):
             with self.subTest(path, scripts=scripts):
                 page = self.browser.new_page(java_script_enabled=scripts, viewport={"width": 1440, "height": 900})
                 self.addCleanup(page.close)
+                page.clock.set_fixed_time(published(self.built))
                 page.goto(f"{self.site}/{path.removesuffix('index.html')}")
                 head = page.locator("table.chart > thead")
-                self.assertIn(TOTAL, head.inner_text())
+                self.assertTrue(head.get_by_text(TOTAL).is_visible())
                 self.assertEqual(head.get_by_role("button").count(), 0)
                 self.assertEqual([way for way in head.locator(".way").all() if way.is_visible()], [])
 

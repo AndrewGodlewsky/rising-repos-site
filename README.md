@@ -741,9 +741,9 @@ there instead.
 Over the rows, where the page's script runs: All or New, each
 with its count, and at the end of their group the age (#387); who owns the
 repositories (#637); the star bands, from the file's `star_bands`; the language; the
-order (by rank, biggest multiple first, most stars gained, most forks gained
-on a board whose rows give them, most often on the last 14 boards, fewest
-stars first, most stars first); and a search of the
+order (by rank, biggest multiple first, most stars gained, fewest stars
+gained, most forks gained on a board whose rows give them, most often on the
+last 14 boards, fewest stars first, most stars first); and a search of the
 names and the descriptions, which on a phone is the filter's first line, full
 width, and
 from 768 px up is in the day bar (#213). The page holds a box in each place,
