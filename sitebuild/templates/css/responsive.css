@@ -47,9 +47,10 @@
   .chart { isolation: isolate; }
   .toolbar > select, .lang-menu { flex: none; order: 0; }
   {% if owners %}
-  {# The Ownership menu is as wide whichever is chosen, so that a choice moves nothing beside it (#637). Up to 1,039 px
-     the controls lie 6 px apart in place of 16, which with the closer buttons keeps the filter on one line from about
-     950 px. Below that List and Cards take a second line, and from about 840 px down the Order menu too (#792). #}
+  {# The Ownership menu is as wide whichever is chosen, so that its own width moves nothing beside it (#637). The counts
+     of All and New before it still do, as they change with the choice. Up to 1,039 px the controls lie 6 px apart in
+     place of 16, which with the closer buttons keeps the filter on one line from about 950 px. Below that List and
+     Cards take a second line, and from about 840 px down the Order menu too (#792). #}
   .toolbar { column-gap: 6px; }
   .owner { flex: 0 0 118px; order: 0; }
   {% endif %}

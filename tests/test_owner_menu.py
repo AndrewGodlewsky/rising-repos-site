@@ -451,15 +451,20 @@ class InABrowser(Browsing):
                 self.assertEqual(seen["grid"], seen["search"])
                 self.assertEqual(seen["below"], 5)
 
-    def test_from_320_px_a_chosen_star_band_shows_its_words_whole_beside_the_menu(self):
+    def test_from_320_px_a_chosen_star_band_shows_its_words_whole_and_on_a_phone_moves_no_control(self):
+        """At 320 px half the line is too little for the longest band and its ×, and the star filter would leave the
+        Ownership menu's line for one of its own, with the rows a line lower (#792)."""
         for width in (320, 390, 768, 1440):
             page = self.open(width=width)
+            before = page.evaluate(LAID)["boxes"]
             for band in page.evaluate(BANDS):
                 with self.subTest(band["word"], width=width):
                     page.evaluate(MOVE, "?band=" + band["word"])
                     self.assertTrue(page.locator("#band-clear").is_visible())
                     button = page.locator("#band-toggle")
                     self.assertLessEqual(*button.evaluate("(b) => [b.scrollWidth, b.clientWidth]"))
+                    if width < 768:
+                        self.assertEqual(page.evaluate(LAID)["boxes"], before)
 
     def test_a_chosen_owner_gives_the_menu_the_pressed_look_and_its_open_list_meets_4_5_to_1(self):
         """The browser draws the open list apart from the page, so each option sets an opaque background of its own
