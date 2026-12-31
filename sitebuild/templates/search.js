@@ -660,7 +660,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
   });
-  q.addEventListener("input", function () { clean.disabled = !shown && !q.value && !hasFilter(); });
+  form.addEventListener("input", function () { clean.disabled = !shown && !q.value && !hasFilter(); });
   function updateChips() {
     clear(chips);
     function add(text, remove) {

@@ -14,7 +14,8 @@ main .head { display: flex; align-items: center; justify-content: space-between;
 .search-quiet { min-height: 32px; padding: 0 4px; white-space: nowrap; font: 400 14px var(--sans); background: none; border: 0; color: var(--text-2); cursor: pointer; }
 .search-quiet:enabled:hover { text-decoration: underline; }
 .search-quiet:disabled { color: var(--text-3); cursor: default; }
-:root:not([data-trail]) .trail-nav { display: none; }
+{# A surprise without a pair leaves the reader on the first step. Show the trail with its notice too (#828). #}
+:root:not([data-trail]):not(:has(#surprise-note:not(:empty))) .trail-nav { display: none; }
 .search-form { margin-top: 8px; }
 .search-input { display: flex; align-items: center; gap: 10px; padding: 6px 7px 6px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--text-2); }
 .search-input:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
