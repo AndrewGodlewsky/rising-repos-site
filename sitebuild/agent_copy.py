@@ -365,6 +365,7 @@ SEARCH_ABOUT = (
     " For a topic map, /api/discover?topic=Education&format=json&graph=topics gives connected topics"
     " and their counts across all matches. Repeat topic= for up to six subjects or full topic paths."
     " Each match belongs to all of them. To start again from a topic, keep just that topic and the filters."
+    " Use topic=Game+Development for the site's selection of engines, AI skills and tools for making games."
     " To match Search, add scope=rising and facets=1 to the JSON request. This counts repositories that appeared"
     " on a board across all pages, keeping the other filters for each choice."
     " The empty key clears that filter. An absent choice in a counted group means zero."

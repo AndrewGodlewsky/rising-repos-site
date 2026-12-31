@@ -1736,6 +1736,25 @@ subject, even if two of its summary's groups belong there. A blank visit
 needs no request to the query service. Only Search carries the map, and
 neither the map nor the results need a copy of the catalogue.
 
+The Game development preset (`/search/?topic=game-development`) searches
+every board day. Beside it are links to just the AI skills, engines or
+development tools (#823). Each link shows its count across the archive in
+Rising Mono, inside the same oval as a result's topic. The links wrap below
+the search box and give way to the filters when a search starts. A press
+keeps the language and board window. With scripts off, Game development
+leads to the query service's HTML list.
+
+Search normally requires every topic chosen. To find any of the three
+groups in one search, `sitebuild/game_development.py` adds one topic under
+Game Development to each matching repository in the catalogue. It uses the
+newest row for each GitHub id, the summary's groups and signs of game
+development in the name and headline or, without a headline, the description.
+A skill for an engine counts under AI skills. A match is a selection by
+those clues and can miss a project whose summary never mentions its use in
+games. The summary on the board keeps its original groups. The query service
+can use the extra topic for filtering, suggestions of related repositories
+and counts across pages, as it does any other.
+
 The trail comes before the form so that Back stays in reach even with
 seven filters on a phone (#603). It stays just below the day bar as the
 reader scrolls (#601). Back names the previous step. Forward retraces a step,

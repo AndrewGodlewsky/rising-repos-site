@@ -19,7 +19,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from sitebuild import agent_copy, crawl, icons, languages, months, repo_list, sections, share
+from sitebuild import agent_copy, crawl, game_development, icons, languages, months, repo_list, sections, share
 from sitebuild.charts import TOP, _ticks, pace_chart
 from sitebuild.contract import boards as read_boards
 from sitebuild.contract import established as read_established
@@ -411,13 +411,16 @@ def build(
         "headlines": {github_id: shown_headline(summary["headline"]) for github_id, summary in repo_summaries.items()},
     }
     history = History(boards)
+    details = {**described, **established_described}
+    catalogue = {**repo_summaries, **established_summaries}
+    games = game_development.add_topics(history.by_id, catalogue, details, group_paths)
     guide = agent_copy.guide(boards, history)
     # Each template is told its own name, which page.html reads to decide whether the page carries the notice.
     pages = {
         written: templates.get_template(PAGES[page]).render(
             **context, **common, **guide, site=SITE, **_card(written, page, context, boards[0]), template=PAGES[page]
         )
-        for written, page, context in _pages(boards, history, found, repo_summaries, group_paths)
+        for written, page, context in _pages(boards, history, found, repo_summaries, group_paths, catalogue, games)
         if page != TESTERS or pilot_ends
     }
     for path, page in pages.items():
@@ -488,8 +491,8 @@ def build(
     (out / "repos.tsv").write_text(repo_list.repo_list(boards), encoding="utf-8", newline="\n")
     for path, text in repo_list.catalogue_parts(
         boards,
-        {**repo_summaries, **established_summaries},
-        {**described, **established_described},
+        catalogue,
+        details,
         established,
     ).items():
         target = out / path
@@ -543,6 +546,8 @@ def _pages(
     found: list[months.Month],
     summaries: dict[int, dict],
     group_paths: dict[str, str],
+    catalogue: dict[int, dict],
+    games: dict[str, int],
 ) -> Iterator[tuple[str, str, dict]]:
     """Each page the build writes: its path in the site, its entry in `PAGES`, and what its template is given.
     `found` is each month that is over, newest first, which History links and which has a page of its own."""
@@ -610,7 +615,9 @@ def _pages(
             "earlier_names": history.earlier_names(),
             "archive_size": len(history.first),
             "subjects": repo_list.starting_subjects(history.first, summaries),
-            "topic_ids": repo_list.topic_ids(history.first, summaries, group_paths),
+            "topic_ids": repo_list.topic_ids(history.first, catalogue, group_paths | game_development.PATHS),
+            "game_counts": games,
+            "game_subject": game_development.SUBJECT,
             "topic_pairs": repo_list.topic_pairs(history.by_id, summaries, group_paths),
             "archive_bands": list(dict.fromkeys(band.label for board in boards for band in bands_of(board))),
             "licences": {

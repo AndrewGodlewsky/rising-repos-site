@@ -291,7 +291,7 @@ document.addEventListener("DOMContentLoaded", function () {
      owns its controls, so opening an earlier result's board history cannot move the keyboard. Its extra links
      live only until the results are drawn again, when the history opens from its summary (#601). Only the
      view on show is looked through for the control to return to, since a topic can be in both (#725). #}
-  var controls = "#archive-search :is(input,select,button),.trail-split:not([hidden]) :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
+  var controls = "#archive-search :is(input,select,button),.game-links a,.trail-split:not([hidden]) :is(a,button,select,summary,[tabindex]):not(.search-history a),.foot .top";
   document.addEventListener("focusin", function (event) {
     var past = event.target.closest(".search-history");
     if (past) focused = past.querySelector("summary");
@@ -400,6 +400,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (alone || pivot) q.value = "";
     run(1, true, undefined, next);
   }
+
+  {# A preset starts a trail with the language and board window already chosen. A new tab takes the link as
+     written, across all board days (#823). #}
+  document.querySelectorAll(".game-links a").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      indexTopics();
+      choose(paths.get(new URL(link.href).searchParams.get("topic")), true);
+    });
+  });
 
   {# A search gives each topic as an object and Related as its path. Two subjects can each have a topic of one
      name, and then both show their paths. A topic the search already has, which the service refuses to be asked
