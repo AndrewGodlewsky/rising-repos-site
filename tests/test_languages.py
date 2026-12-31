@@ -1232,6 +1232,28 @@ class EveryLanguage(InABrowser):
                 self.assertEqual(newest.evaluate(looks), pressed)
                 newest.click()
 
+    def test_in_forced_colours_show_all_loses_its_pressed_outline_while_on_the_newest_board_disables_it(self):
+        """A button that cannot be pressed must not look pressed beside the one that is (#785). The keyboard's ring
+        still takes the place of a pressed button's outline."""
+        outline = "button => (s => [s.outlineStyle, s.outlineOffset])(getComputedStyle(button))"
+        page = self.open()
+        page.emulate_media(forced_colors="active")
+        every = page.get_by_role("button", name="Show all 14", exact=True)
+        newest = page.get_by_role("button", name="On the newest board", exact=True)
+        every.click()
+        newest.click()
+        page.evaluate("document.activeElement.blur()")
+        self.assertTrue(every.is_disabled())
+        self.assertEqual(every.evaluate(outline)[0], "none")
+        self.assertEqual(newest.evaluate(outline), ["solid", "-3px"])
+        page.get_by_role("searchbox", name="Filter languages by name").focus()
+        page.keyboard.press("Tab")
+        self.assertTrue(newest.evaluate("button => button === document.activeElement"))
+        self.assertEqual(newest.evaluate(outline), ["solid", "2px"])
+        page.keyboard.press("Space")
+        page.evaluate("document.activeElement.blur()")
+        self.assertEqual(every.evaluate(outline), ["solid", "-3px"])
+
     def test_from_320_px_up_the_buttons_lie_side_by_side_and_leave_the_filter_its_room(self):
         """#770 put a third control in the bar, for which a phone has no room beside the filter, and a tablet none
         beside the heading. 305 px is what a scrollbar of 15 px leaves of a window 320 px wide (#769)."""
