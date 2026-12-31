@@ -1772,8 +1772,8 @@ can use the extra topic for filtering, suggestions of related repositories
 and counts across pages, as it does any other.
 
 The trail comes before the form so that Back stays in reach even with
-seven filters on a phone (#603). It stays just below the day bar as the
-reader scrolls (#601). Back names the previous step. Forward retraces a step,
+seven filters on a phone (#603). It stays at the top as the reader
+scrolls (#838). Back names the previous step. Forward retraces a step,
 and Start over clears the search in one step that Back can undo. The steps sit
 between Forward and Start over, on their own line below 768 px. The current
 one is underlined in the accent. Any earlier step opens that search again.
@@ -1789,12 +1789,19 @@ filters beside the count in reach. Related has its own order, so only
 the filters and language follow its search box (#828).
 
 Topic Explorer and Filters open in place, one at a time. The results
-keep the full width. The map starts with subjects and their most common
-topics, counting each repository once per subject. In a search it shows
-the most common topics and the counts they share with other topics.
-Choosing a leaf adds both ends of the branch. List gives the full paths
-and comes first below 768 px. Find a topic searches all the names in
-the archive. With scripts off the starting subjects are a plain list.
+keep the full width. The map and list offer the same choices. On a
+blank visit these are subjects and their most common topics. After a
+search they are up to ten topics counted across all matches. Each
+appears once under its own subject. Two topics shared by a repository
+need not belong to the same subject. A press selects just the topic
+named on the button (#838).
+
+From 768 px the map connects the current selection to each subject.
+The lines stop at the first and last rows, even when a name wraps.
+On a phone the groups stack without lines and List comes first. List
+writes each full path. Find a topic searches all names in the archive.
+While counts change, the old choices dim and cannot be pressed. With
+scripts off the starting subjects are a plain list.
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.

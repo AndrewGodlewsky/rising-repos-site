@@ -727,7 +727,13 @@ class TheTopicMap(TrailPage):
                     "nodes": [
                         {"topic": "Git Tools > Git Hooks", "count": 1},
                         {"topic": "Education > Coding Tutorials", "count": 1},
+                        {"topic": TABLE, "count": 3},
+                        {"topic": CSV, "count": 1},
+                        {"topic": LAYOUT, "count": 2},
+                        {"topic": "Git Tools > Git TUIs", "count": 1},
+                        {"topic": "API Tools > API Clients", "count": 1},
                     ],
+                    "edges": [[2, 3, 1], [2, 4, 1], [2, 5, 1], [2, 6, 1]],
                 }
             route.fulfill(json=payload)
 
@@ -779,6 +785,14 @@ class TheTopicMap(TrailPage):
         page = self.open()
         page.get_by_role("button", name="Git Tools 1", exact=True).press("Enter")
         choice = page.get_by_role("button", name="Coding Tutorials 1", exact=True)
+        expect(page.locator("#show-results")).to_have_text("Show 1 result")
+        branches = page.locator("#archive-topics")
+        expect(branches.locator("button")).to_have_count(7)
+        documents = branches.locator(".trail-group").filter(has=page.get_by_role("heading", name="Document OCR"))
+        expect(documents.locator(".trail-label")).to_have_text(
+            ["Table Extraction", "Layout Parsing"], use_inner_text=True
+        )
+        expect(branches.get_by_role("button", name="API Clients 1")).to_be_visible()
         for layout, words in (
             ("Map", "Coding Tutorials"),
             ("List", "Education > Coding Tutorials"),
@@ -787,6 +801,11 @@ class TheTopicMap(TrailPage):
             page.get_by_role("button", name=layout, exact=True).press("Enter")
             expect(choice.locator(".trail-label")).to_have_text(words, use_inner_text=True)
             expect(choice.locator(".num")).to_have_text("1", use_inner_text=True)
+            expect(branches.locator("button:visible")).to_have_count(7)
+        branches.get_by_role("button", name="CSV & Parquet 1").press("Enter")
+        expect(page.locator("#trail-chosen")).to_contain_text(CSV)
+        expect(page.locator("#archive-status")).not_to_contain_text("Searching")
+        self.assertEqual(self.asked[-1]["topic"], ["Git Tools", CSV])
 
     def test_recentring_from_the_list_keeps_language_and_window_and_back_restores_the_narrower_search(self):
         page = self.open()
@@ -850,8 +869,34 @@ class TheTopicMap(TrailPage):
                 choice.focus()
                 self.assertEqual(choice.evaluate("e => getComputedStyle(e).outlineWidth"), "2px")
                 self.assertEqual(choice.evaluate("e => getComputedStyle(e).transitionDuration"), "0s")
+                chart.get_by_role("button", name="Map", exact=True).press("Enter")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                # The two horizontal strokes meet at the spine. Its ends stop at the first and last centres (#838).
+                lines = chart.locator("#archive-topics").evaluate("""ul => {
+                  const first = ul.firstElementChild, last = ul.lastElementChild;
+                  const root = ul.parentElement.querySelector(".trail-centre").getBoundingClientRect();
+                  const box = ul.getBoundingClientRect(), row = first.getBoundingClientRect();
+                  const line = getComputedStyle(ul, "::before");
+                  return {
+                    drawn: line.content !== "none",
+                    start: box.left - root.right,
+                    joint: box.left + parseFloat(line.width) - row.left,
+                    end: row.left + parseFloat(getComputedStyle(first, "::before").width)
+                         - first.firstElementChild.getBoundingClientRect().left,
+                    top: parseFloat(getComputedStyle(first, "::after").top) - row.height / 2,
+                    bottom: parseFloat(getComputedStyle(last, "::after").bottom)
+                            - last.getBoundingClientRect().height / 2
+                  };
+                }""")
+                self.assertEqual(lines.pop("drawn"), width >= 768)
+                if width >= 768:
+                    for distance in lines.values():
+                        self.assertAlmostEqual(distance, 0, delta=1)
                 chart.get_by_role("button", name="List", exact=True).press("Enter")
                 expect(choice).to_be_visible()
+                chart.get_by_role("button", name="Git Hooks 1", exact=True).press("Enter")
+                expect(page.locator(".search-name")).to_have_text("example/Hooks")
+                self.assertEqual(self.asked[-1]["topic"], ["Git Tools > Git Hooks"])
 
 
 class SearchOnAPhone(TrailPage):
