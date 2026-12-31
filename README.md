@@ -279,7 +279,7 @@ What every page holds to, each checked by a test in `tests/`:
   is 267,237 bytes, the heaviest board day 267,741 bytes, the heaviest
   continuation page (`/days/2026-12-29/more/`) 423,641 bytes, History 132,633,
   Baseline 236,133, Languages 163,521, Search 285,842, How it works 96,102,
-  For agents 82,893, the README card builder 83,485, the heaviest month's
+  For agents 83,171, the README card builder 83,485, the heaviest month's
   page, November 2026's, 116,442
   (#320), the page for testers 71,442, and the not-found page 71,560. The
   root's script is 77,946 bytes,
@@ -1737,7 +1737,11 @@ breaks (#771).
 **For agents.** Near its top it gives a prompt a reader can paste into their
 own assistant, in the mono face inside a box, and a button that copies it. A
 browser that refuses the clipboard gets the prompt selected instead. With
-scripts off the prompt is there to select and the button is not (#826).
+scripts off the prompt is there to select and the button is not (#826). From
+1,000 px the page is two columns that fill the site's width: the opening
+beside the prompt, then what concerns the boards beside what concerns the
+search. A single column of running text left half of a computer's screen
+empty, and one as wide as the screen would hold lines too long to read.
 
 **Search.** A blank visit to `/search/` shows the first 20 repositories
 by stars on their last board day, once per GitHub id (#828). They come
