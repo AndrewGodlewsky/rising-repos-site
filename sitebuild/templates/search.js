@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function firstHeading() {
-    return search.lastElementChild === map ? matchesHeading : heading;
+    return search.lastElementChild === map || map.classList.contains("no-choices") ? matchesHeading : heading;
   }
 
   {# On a phone a choice of topic adds the filters and puts the matches above the map, so go to whichever part
@@ -196,7 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return { topic: item.dataset.topic, count: Number(item.lastElementChild.textContent.replace(/,/g, "")) };
   });
   var gameLink = document.querySelector(".game-links a");
-  if (gameLink) {
+  if (gameLink && !starting.some(function (node) { return node.topic === "Game Development"; })) {
     starting.unshift({ topic: "Game Development", count: Number(gameLink.lastElementChild.textContent.replace(/,/g, "")) });
   }
   var paths = new Map();

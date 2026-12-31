@@ -81,8 +81,8 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
   #trail-back { flex: 0 1 auto; max-width: 30%; }
   #trail-steps { order: 0; flex: 1 1 0; min-width: 0; }
 }
-{# The same six buttons make the map and the list. Their numbers sit over the ends of the lines, which are only a
-   guide to the eye. A narrow screen gives the two parts of Search a link to each other (#600). #}
+{# The map and list share the same topic buttons. Only the first three branches have room to show their
+   connections. A narrow screen gives the two parts of Search a link to each other (#828). #}
 .trail-split { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 24px; margin-top: 24px; }
 {# An answer can be longer or shorter than the page that waited for it. The parts of Search fill the screen, so that the
    foot starts below it and is out of sight when it moves (P11, #727). #}
@@ -108,9 +108,7 @@ main > .trail-split { flex: 1 0 auto; }
 :root[data-topics] :is(#quick-topics, .game-links) { display: none; }
 :root[data-js] .trail-results .trail-heading { justify-content: end; }
 :root[data-js] #surprise-help { display: none; }
-#trail-surprise { border: 0; background: none; color: var(--text-2); }
-
-#trail-surprise { margin-left: auto; }
+#trail-surprise { border: 0; background: none; color: var(--text-2); margin-left: auto; }
 {# Give results the full width until the reader asks for the map. With scripts off the subjects stay in sight (#828). #}
 :root[data-js]:not([data-topics]) #topic-options { display: none; }
 .trail-split:not(#related) { min-height: 100vh; gap: 10px; margin-top: 10px; }
@@ -152,7 +150,7 @@ main > .trail-split { flex: 1 0 auto; }
 :root:not([data-js]) .trail-map:not(:has(li)) { display: none; }
 .trail-leaves { display: none; }
 :root[data-js]:not([data-list]) .trail-field { padding: 18px; border-radius: 12px; background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--bg); }
-:root:not([data-list]) .trail-subject, :root[data-js]:not([data-list]) #archive-topics li:nth-child(n+4) { display: none; }
+:root:not([data-list]) .trail-subject { display: none; }
 :root:not([data-list]) .trail-leaves { display: grid; gap: 6px; }
 :root:not([data-list]) #archive-topics button { border: 1px solid var(--line-strong); border-radius: 9px; padding: 8px 12px; }
 :root:not([data-list]) #archive-topics li > button { background: var(--gain-soft); color: var(--accent); }
@@ -161,7 +159,7 @@ main > .trail-split { flex: 1 0 auto; }
 @media (min-width: 768px) {
   :root[data-js]:not([data-list]) .trail-field { display: grid; grid-template-columns: 22% 1fr; gap: 5%; align-items: center; }
   :root:not([data-list]) #archive-topics li { grid-template-columns: 40% 1fr; align-items: center; position: relative; gap: 8%; margin-top: 0; }
-  :root:not([data-list]) #archive-topics li + li { margin-top: 16px; }
+  :root:not([data-list]) #archive-topics li + li { margin-top: 10px; }
   :root:not([data-list]) #archive-topics li::before, :root:not([data-list]) .trail-leaves::before { content: ""; position: absolute; width: 7%; left: -7%; border-top: 1px solid var(--text-3); top: 50%; }
   :root:not([data-list]) .trail-leaves::before { left: 40%; width: 8%; }
   :root:not([data-list]) #archive-topics { border-left: 1px solid var(--line-strong); padding-left: 6.5%; }

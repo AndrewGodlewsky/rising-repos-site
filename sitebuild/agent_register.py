@@ -108,6 +108,7 @@ REGISTER: dict[str, dict[str, str]] = {
         "archive-appearances": "query service: appearances",
         "archive-order": "query service: order",
         "archive-topics": "query service: topic, graph",
+        "topic-words": "query service: topic",
         "card-repo": "agent copy: full_name",
         "layout": (
             "none: the cards lay out the same rows, in the same order, that the agent copy lists, so a layout is"
