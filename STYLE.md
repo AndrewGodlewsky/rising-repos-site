@@ -176,8 +176,10 @@ that file's docstring says how.
 ### Widths
 
 The stylesheet is written for a phone first, and widens at 768 px and at
-1,100 px. The day bar alone also narrows: below 390 px its parts sit closer,
+1,100 px. The day bar also narrows: below 390 px its parts sit closer,
 and below 360 px it leaves out Latest, for which there is then no room (#28).
+Below 360 px the columns of Languages' table lie closer too, down to 320 px
+(#769).
 The star filter opens a grid of two or three columns so that no button is
 left alone on a line (#32). The field and grid take the filter's width on a
 phone. From 768 px up the field takes 144 px and the grid 308 px (#634). From

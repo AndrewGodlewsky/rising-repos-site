@@ -275,10 +275,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #772, the root
+  `--noindex`, on `site-data/`, with #769, the root
   is 257,415 bytes, the heaviest board day 257,358 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
-  Baseline 238,079, Languages 160,636, Search 282,714, How it works 95,390,
+  Baseline 238,079, Languages 160,905, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 81,240, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
@@ -332,7 +332,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #772, it came to 72,500 bytes with the zlib-ng that
+  2026, with #769, it came to 72,500 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,500 under the budget, and the real root
   came to 74,324 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
@@ -2000,7 +2000,12 @@ What a reader chooses here is kept nowhere (B8).
 
 Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
-the line is not squeezed to 81 px at 768.
+the line is not squeezed to 81 px at 768. Below 360 px the columns lie 6 px
+apart in place of 8, the language's column is 6 em wide at the least and the
+line's 40 px, and a language's words are kept whole up to 5.5 em, so that the
+table fits a 320 px phone, and a window as wide whose scrollbar takes 15 px of
+it. On the phone it was 327 px wide where the page leaves it 288, and its last
+column, the change in share, lay past the screen's edge (#769).
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
