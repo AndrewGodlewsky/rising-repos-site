@@ -180,7 +180,7 @@
           "score", "recent_stars", "recent_days", "days_left_out", "baseline", "divided_by", "excess",
           "pace_for_size", "recent_forks",
           "star_history", "gained_1_day", "gained_7_days", "gained_30_days", "activity", "owned_by_organisation",
-          "contributors"
+          "contributors", "agent_signed"
         ],
         "properties": {
           "rank": {
@@ -379,6 +379,36 @@
             "description": "How many people have committed to the repository's default branch over all its history, as GitHub counted them when RisingRepos read the row's activity during the board day's daily job: the commit authors GitHub links to an account, and those it links to none, as GitHub's list of the repository's contributors gives them with its anonymous contributors. A fork counts the authors of the repository it was forked from as well. Null when GitHub did not count them, for a history it said was too large to count, an empty repository, or a repository gone, deleted or made private, or blocked between the read of its activity and its count; when RisingRepos has no reading of the repository for the board day, as `activity` is, and when the board day was read before RisingRepos read the count. Never 0 in place of a count GitHub did not give. A fact shown beside the score: it changes no score and no rank.",
             "type": ["integer", "null"],
             "minimum": 0
+          },
+          "agent_signed": {
+            "description": "How much of the repository's recent work an AI coding agent signed, as RisingRepos read it during the board day's daily job: of the last commits on its default branch before the board day, at most 100, how many were read, how many an agent on RisingRepos's fixed list signed, and which agents. An agent signs a commit when it is the commit's author, or when the commit's message names it in a `Co-authored-by:` trailer, known by the address or the GitHub account it signs with, never by a name. Only signed work is counted. Plenty of AI tools leave no mark on a commit, and a mark can be switched off, so a repository with none signed may still have been written with AI. Null when RisingRepos has no reading of the repository for the board day, as `activity` is, when the board day was read before RisingRepos read the commits, and when the repository has no default branch or no commit on it before the board day. No commit's author, by name or address, is published. A fact shown beside the score: it changes no score and no rank.",
+            "type": ["object", "null"],
+            "required": ["commits_read", "commits_signed", "agents"],
+            "additionalProperties": false,
+            "properties": {
+              "commits_read": {
+                "description": "How many of the default branch's last commits before the board day were read: 100, or every commit when the branch holds fewer, so that a share of a short history is never taken for one of a long history.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "commits_signed": {
+                "description": "How many of the commits read an AI agent on RisingRepos's list signed, as their author or in a trailer, from 0 to `commits_read`. A commit two agents signed counts once.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "agents": {
+                "description": "The names of the agents that signed any of the commits read, each once, the agent that signed the most first, and then by name. Each is a name from RisingRepos's list in the RisingRepos repository's src/risingrepos/activity/agents.py, which grows only when a public commit shows how an agent signs. Empty when `commits_signed` is 0.",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
           }
         }
       }
