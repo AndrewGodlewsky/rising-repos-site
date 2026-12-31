@@ -911,3 +911,18 @@ Sentence 86 came with #773, and reads a live site as it reads the made-up one.
     agents' tests hold.
 
 Sentence 87 came with #774, and reads a live site as it reads the made-up one.
+
+### The search beside a board (`test_the_search_beside_a_board.py`)
+
+88. A search of a board finds a repository in Climbing steadily or Just
+    launched too, says which list it is in, and leaves the board's own count
+    as it is.
+    [`test_a_search_finds_a_repository_listed_beside_the_board_names_its_list_and_leaves_the_boards_count_alone`](test_the_search_beside_a_board.py)
+
+    It takes the first repository of each list on the newest board. It does
+    not claim a search by a description, what the filters do, or an earlier
+    board, which the agents' tests hold. It is skipped on the made-up boards,
+    which have no such list, and on a day that lists nothing there.
+
+Sentence 88 came with #797, and reads only a live site, or one built from
+`site-data/`.

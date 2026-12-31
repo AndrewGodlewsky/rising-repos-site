@@ -275,14 +275,14 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #804, the root
-  is 257,600 bytes, the heaviest board day 257,543 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #797, the root
+  is 261,545 bytes, the heaviest board day 261,467 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,116, Languages 161,589, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 82,773, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
-  root's script is 72,982 bytes,
+  root's script is 75,201 bytes,
   and the largest `history.json`, the board of 29 December 2026's, 1,519,609
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 31 December
-  2026, with #804, it came to 72,544 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,456 under the budget, and the real root
-  came to 74,359 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #797, it came to 73,372 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 26,628 under the budget, and the real root
+  came to 75,183 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -709,6 +709,24 @@ gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
 `fetched_at`, rounded half up. Neither has a place number or a score, since
 neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
+
+A search of the board looks through the two lists as well, by the same words
+as its rows, and shows what it finds under the filter as "Also featured on
+this day" (#797). It is a box of the board's width over the rows: a heading at
+15 px, a line that says its repositories have no rank and are in none of the
+board's counts, and then each repository as its list gives it, with the
+list's name after its own at 12 px on the raised surface, since the accent is
+for a gain (P8), and a button that opens the list. A phone stacks these. From
+768 px up the button goes to the right, and from 1,040 px up the figures have
+a column of their own. Past half the window the list scrolls, so that a word
+many of them hold leaves the ranked rows near. No filter narrows them, and the
+line says so once one is chosen. #shown still counts the ranked rows alone, so
+a screen reader is told after it how many are also featured. The script copies
+the lists' own items, so a board day's search finds only what that day lists,
+and the page carries each only once. A page opened at an address with a search
+draws nothing under the filter until the search is made, since it would push
+down the rows it drew (P11).
+
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
 nothing beside its rows (P18). The agent copy carries them with the same
@@ -840,7 +858,9 @@ both chosen each has its line.
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
 among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
-searched; the rows with no language are "no language named"), and under it one
+searched; the rows with no language are "no language named"; and where the
+lists beside the board hold a match, "No repository on the ranked board"
+(#797)), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
