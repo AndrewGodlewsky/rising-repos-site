@@ -1737,7 +1737,10 @@ breaks (#771).
 **For agents.** Near its top it gives a prompt a reader can paste into their
 own assistant, in the mono face inside a box, and a button that copies it. A
 browser that refuses the clipboard gets the prompt selected instead. With
-scripts off the prompt is there to select and the button is not (#826). From
+scripts off the prompt is there to select and the button is not (#826). The
+prompt asks for what each project does and how it works, and both this page
+and `/llms.txt` say that a result's profile gives the two, since an agent
+that misses it reads each README on GitHub instead (#832). From
 1,000 px the page is two columns that fill the site's width: the opening
 beside the prompt, then what concerns the boards beside what concerns the
 search. A single column of running text left half of a computer's screen

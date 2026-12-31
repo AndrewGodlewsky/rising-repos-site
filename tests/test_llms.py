@@ -68,6 +68,16 @@ class TheLlmsTxt(BuildTest):
                 self.assertEqual(head["agent:endpoint"], f"{SITE}/api/discover?q={{query}}")
                 self.assertEqual(head["agent:documentation"], f"{SITE}/llms.txt")
 
+    def test_both_guides_lead_from_a_search_to_the_profile_that_says_how_each_project_works(self):
+        """An agent that misses the way reads each README on GitHub instead. In llms.txt it stands before the filters,
+        which take most of the file's opening (#832)."""
+        page = self.build_pages()[FOR_AGENTS].one("article").text()
+        text = (self.out / "llms.txt").read_text(encoding="utf-8")
+        for guide in (page, text.split("kind=")[0]):
+            self.assertRegex(
+                guide, r"open each one's profile_url\. The profile says what the project does and how it works"
+            )
+
     def test_search_says_where_a_program_that_runs_no_scripts_gets_a_search_as_text(self):
         """A shared search's results are drawn by the script, so without it the address shows none (#826)."""
         page = self.build_pages()[SEARCH]
