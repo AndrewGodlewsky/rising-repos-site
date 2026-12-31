@@ -5,6 +5,7 @@ A visiting agent that reaches any page has no other way to learn that the site p
 boards and read the file the build wrote.
 """
 
+import json
 import re
 
 from helpers import BuildTest
@@ -145,6 +146,14 @@ class TheLlmsTxt(BuildTest):
         section = self.text().split("## Search every repository\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("words past the eighth are not searched", section)
         self.assertIn("left_out", section)
+
+    def test_llms_txt_says_how_to_connect_to_the_mcp_server_before_it_describes_a_board(self):
+        """An agent new to the site learns early that the server is there, and has what it takes to add it (#511)."""
+        opening = self.text().split("A row of a board")[0]
+        self.assertIn(f"claude mcp add --transport http rising-repos {SITE}/api/mcp\n", opening)
+        (entry,) = re.findall(r'\{"mcpServers".*', opening)
+        server = json.loads(entry)["mcpServers"]["rising-repos"]
+        self.assertEqual(server, {"type": "http", "url": f"{SITE}/api/mcp"})
 
     def test_llms_txt_tells_an_agent_nothing_it_must_do(self):
         self.assertNotRegex(self.text().lower(), r"\bmust\b|\bshould\b|you need to")
