@@ -42,6 +42,7 @@ def unsummarised(html: str, descriptions: dict) -> str:
     def opening(match):
         page = json.loads(match[1])
         page["children"] = {"Game Development": []}
+        page["uncategorised"] = page["total"]
         for row in page["results"]:
             row["topics"] = []
             row["generated_headline"] = row["generated_summary"] = descriptions[row["github_id"]] or ""

@@ -201,20 +201,32 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   var paths = new Map();
   var ids = new Map();
-  {# A blank visit needs only the six subjects. Expand the other choices on the first search. A bare group id
-     has the exact label the build checked in topic_ids. Every other group carries its label too (#601). #}
+  var directory = [];
+  var missing = "Uncategorised";
+  if (initialPage.uncategorised) starting.push({ topic: missing, count: initialPage.uncategorised });
+  {# Decode each checked path once for suggestions, the directory and shared addresses (#601, #840). #}
   function indexTopics() {
-    if (paths.size || !choices.dataset.ids) return;
-    Object.entries(JSON.parse(choices.dataset.ids)).forEach(function ([id, [subject, groups]]) {
+    if (paths.size) return;
+    var total = 0;
+    Object.entries(JSON.parse(choices.dataset.ids || "{}")).forEach(function ([id, [subject, groups, count, counts]]) {
+      var children = [];
       paths.set(id, subject);
-      groups.forEach(function (group) {
+      groups.forEach(function (group, i) {
         var key = Array.isArray(group) ? group[0] : group;
         var name = Array.isArray(group) ? group[1] : key.split("-").map(function (word) {
           return word[0].toUpperCase() + word.slice(1);
         }).join(" ");
-        paths.set(id + "/" + key, subject + " > " + name);
+        var path = subject + " > " + name;
+        paths.set(id + "/" + key, path);
+        children.push({ topic: path, count: counts[i] });
       });
+      total += children.length;
+      directory.push({ topic: subject, count: count, children: children });
     });
+    document.getElementById("directory-size").textContent = directory.length.toLocaleString("en-US")
+      + (directory.length === 1 ? " subject" : " subjects") + " · " + total.toLocaleString("en-US")
+      + (total === 1 ? " topic" : " topics");
+    if (initialPage.uncategorised) paths.set("uncategorised", missing);
     paths.forEach(function (path, id) { ids.set(path, id); });
   }
   var topics = [];
@@ -385,7 +397,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (field.hasAttribute("aria-busy")) return;
     hint.textContent = pivot
       ? (narrow.disabled ? "Six topics selected. " : "") + "Start from one topic, keeping the filters."
-      : topics.length || q.value.trim() ? "Choose one topic to narrow the results. Counts show matching repositories." : firstHint;
+      : topics.length || q.value.trim() || hasFilter() || order.value ? "Choose one topic to narrow the results. Counts show matching repositories." : firstHint;
   }
 
   {# The first frame, too, needs the reader's last choice, so each one is kept with the step (#723). #}
@@ -403,7 +415,7 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The map and a result's topics search alike. From Related, where neither the topics chosen before nor the
      switch is on show, a topic is opened by itself, keeping the filters (#725). #}
   function choose(topic, alone) {
-    var next = alone || pivot ? [topic] : topics.concat(topic);
+    var next = alone || pivot || topic === missing || topics.includes(missing) ? [topic] : topics.concat(topic);
     if (alone || pivot) q.value = "";
     run(1, true, undefined, next);
   }
@@ -454,29 +466,51 @@ document.addEventListener("DOMContentLoaded", function () {
   function listTopics() {
     clear(topicList);
     var needle = find.value.trim().toLowerCase();
-    var counts = new Map(currentNodes.map(function (node) { return [node.topic, node.count]; }));
-    function offerTopic(topic) {
-      if (topics.includes(topic) || !topic.toLowerCase().includes(needle)) return;
-      var button = make("button", "", topic);
+    function option(node, text) {
+      var button = make("button", "", text);
       button.type = "button";
-      if (counts.has(topic)) button.appendChild(make("span", "num", counts.get(topic).toLocaleString("en-US")));
+      button.append(" ", make("span", "num", node.count.toLocaleString("en-US")));
       button.addEventListener("click", function () {
         dialog.close();
-        choose(topic);
+        choose(node.topic);
       });
-      topicList.appendChild(button);
+      return button;
     }
-    for (var topic of counts.keys()) offerTopic(topic);
-    for (var path of paths.values()) {
-      if (!counts.has(path)) offerTopic(path);
+    if (initialPage.uncategorised && !topics.includes(missing) && missing.toLowerCase().includes(needle)) {
+      topicList.appendChild(option({ topic: missing, count: initialPage.uncategorised }, missing));
     }
-    if (!topicList.firstChild) topicList.textContent = "No matching topics.";
+    directory.forEach(function (subject) {
+      var whole = subject.topic.toLowerCase().includes(needle);
+      var children = subject.children.filter(function (node) {
+        return !topics.includes(node.topic) && node.topic.toLowerCase().includes(needle);
+      });
+      var include = whole && !topics.includes(subject.topic);
+      if (!children.length && !include) return;
+      var section = make("details");
+      var title = make("summary", "", subject.topic);
+      title.append(" ", make("span", "num", subject.count.toLocaleString("en-US")));
+      section.appendChild(title);
+      function populate() {
+        if (include) section.appendChild(option(subject, "All " + subject.topic));
+        children.forEach(function (node) { section.appendChild(option(node, label(node.topic))); });
+      }
+      {# A single letter may match thousands of topics. Expand matches from the second letter (#840). #}
+      if (needle.length > 1) {
+        section.open = true;
+        populate();
+      } else section.addEventListener("toggle", populate, { once: true });
+      topicList.appendChild(section);
+    });
+    if (!topicList.firstChild) topicList.textContent = "No matching subjects or topics.";
     topicList.scrollTop = 0;
   }
 
   function findTopic() {
     indexTopics();
     find.value = "";
+    document.getElementById("directory-rule").textContent = topics.includes(missing)
+      ? "Choosing a subject or topic replaces Uncategorised."
+      : topics.length && initialPage.uncategorised ? "Uncategorised replaces your selected topics." : "";
     listTopics();
     dialog.showModal();
   }
@@ -531,6 +565,24 @@ document.addEventListener("DOMContentLoaded", function () {
       if (children.length) {
         var leaves = make("div", "trail-leaves");
         children.forEach(function (node) { leaves.appendChild(topicButton(node)); });
+        if (nodes === starting) {
+          var all = directory.find(function (entry) { return entry.topic === subject; }).children;
+          var extra = all.filter(function (node) { return !unique.has(node.topic); });
+          if (extra.length) {
+            var more = make("button", "trail-more");
+            more.type = "button";
+            function expand(open) {
+              more.textContent = open ? "Show fewer" : "+" + extra.length + " more";
+              more.setAttribute("aria-expanded", String(open));
+              more.setAttribute("aria-label", more.textContent + " topics in " + subject);
+              if (open) extra.forEach(function (node) { leaves.appendChild(topicButton(node)); });
+              else while (more.nextSibling) more.nextSibling.remove();
+            }
+            expand(false);
+            more.addEventListener("click", function () { expand(more.getAttribute("aria-expanded") !== "true"); });
+            leaves.appendChild(more);
+          }
+        }
         group.appendChild(leaves);
       }
       item.appendChild(group);
@@ -567,7 +619,8 @@ document.addEventListener("DOMContentLoaded", function () {
     centre.firstElementChild.textContent = name;
     centre.lastElementChild.textContent = total;
     map.classList.toggle("no-choices", !currentNodes.length);
-    if (!currentNodes.length) hint.textContent = none;
+    if (topics.includes(missing) && matches) hint.textContent = "These repositories have no assigned topic. Choosing a subject replaces Uncategorised.";
+    else if (!currentNodes.length) hint.textContent = none;
     else action(pivot);
   }
 

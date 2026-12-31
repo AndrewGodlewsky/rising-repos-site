@@ -123,25 +123,39 @@ def search_opening(boards: list[dict], catalogue: dict[int, dict]) -> dict:
                 "topics": summary.get("groups", [])[:3],
             }
         )
-    return {"results": results, "total": len(seen), "page_size": page_size, "children": children}
+    return {
+        "results": results,
+        "total": len(seen),
+        "page_size": page_size,
+        "children": children,
+        "uncategorised": sum(not catalogue.get(key, {}).get("groups") for key in seen),
+    }
 
 
 def topic_ids(
     identities: Iterable[int], summaries: dict[int, dict], paths: dict[str, str]
-) -> dict[str, tuple[str, list[str | tuple[str, str]]]]:
+) -> dict[str, tuple[str, list[str | tuple[str, str]], int, list[int]]]:
     """Give Search just the groups the catalogue uses, with their subject's id and name once per subject (#601).
 
     A shared address keeps the taxonomy's id even when a label changes. Most groups have a label like
     "Table Extraction" for "table-extraction", so Search can read it from the id alone. Keep every exception
     beside its id, since the query service takes the exact path.
     """
-    used = {path for github_id in identities for path in summaries.get(github_id, {}).get("groups", ())}
-    subjects: dict[str, tuple[str, list[str | tuple[str, str]]]] = {}
+    # Keep the counts beside the ids in the same order. Two topics under one subject still give
+    # the directory just one repository for that subject (#840).
+    used: Counter[str] = Counter()
+    totals: Counter[str] = Counter()
+    for github_id in identities:
+        assigned = set(summaries.get(github_id, {}).get("groups", ()))
+        used.update(assigned)
+        totals.update({path.partition(" > ")[0] for path in assigned})
+    subjects: dict[str, tuple[str, list[str | tuple[str, str]], int, list[int]]] = {}
     for key, path in paths.items():
         if path in used:
             domain, _, group = key.partition("/")
             subject, _, label = path.partition(" > ")
-            groups = subjects.setdefault(domain, (subject, []))[1]
+            _, groups, _, counts = subjects.setdefault(domain, (subject, [], totals[subject], []))
+            counts.append(used[path])
             regular = " ".join(word.capitalize() for word in group.split("-"))
             groups.append(group if regular == label else (group, label))
     return subjects

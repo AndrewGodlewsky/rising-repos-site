@@ -98,10 +98,17 @@ main > .trail-split { flex: 1 0 auto; }
 #topic-dialog { background: var(--surface); color: var(--text); border-radius: 14px; border: 1px solid var(--line); width: min(92vw, 540px); margin: auto; padding: 18px; }
 #topic-dialog::backdrop { background: rgba(0,0,0,.4); }
 #topic-words { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); padding: 10px; font: 400 16px var(--sans); border-radius: 8px; margin: 12px 0; }
-#topic-list { max-height: 48vh; overflow: auto; }
+#directory-size { color: var(--text-2); font-size: 14px; }
+:root:not([data-topics]) #directory-size { display: none; }
+#topic-list { height: 48vh; overflow: auto; overscroll-behavior: contain; }
+#topic-list summary { padding: 12px 10px; border-bottom: 1px solid var(--line); font: 500 15px/1.4 var(--sans); cursor: pointer; overflow-wrap: anywhere; }
+#topic-list summary:hover { background: var(--raised); }
+#topic-list details[open] summary { color: var(--accent); background: var(--gain-soft); }
+#topic-list .num { float: right; margin-left: 8px; font-size: 13px; }
+#topic-list details button { padding-left: 28px; overflow-wrap: anywhere; }
 #topic-list button { width: 100%; background: none; color: var(--text); font: 400 14px var(--sans); border: 0; border-bottom: 1px solid var(--line); padding: 10px; text-align: left; display: flex; gap: 10px; justify-content: space-between; }
 #topic-list button:hover { background: var(--raised); cursor: pointer; }
-#topic-list button:focus-visible { outline-offset: -2px; }
+#topic-list :is(button, summary):focus-visible { outline-offset: -2px; }
 :root[data-js]:not([data-topics]) #topic-map:not(:focus), :root[data-js] #matches:not(:focus), .search-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root[data-topics] :is(#quick-topics, .game-links) { display: none; }
 :root[data-js] .trail-results .trail-heading { justify-content: end; }
@@ -153,6 +160,7 @@ main > .trail-split { flex: 1 0 auto; }
 #archive-topics button, :root:not([data-js]) #archive-topics li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 6px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--text); font: 500 14px/1.4 var(--sans); width: 100%; text-align: left; overflow-wrap: anywhere; }
 #archive-topics button { cursor: pointer; }
 #archive-topics button:hover { text-decoration: underline; }
+#archive-topics button.trail-more { color: var(--accent); }
 .trail-subject { color: var(--text-2); font-weight: 400; }
 :root[data-js] #archive-topics li[data-topic] { visibility: hidden; }
 :root:not([data-js]) .trail-map:not(:has(li)) { display: none; }

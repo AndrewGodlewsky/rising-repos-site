@@ -79,6 +79,12 @@ class StartingSubjects(BuildTest):
             next(tag.text() for tag in search.all("template") if tag.attrs.get("id") == "opening-rows")
         )
         self.assertEqual(opening["page_size"], 10)
+        self.assertEqual(opening["uncategorised"], 1)
+        directory = json.loads(next(tag.attrs["data-ids"] for tag in search.all("ul") if "data-ids" in tag.attrs))
+        self.assertEqual(len(directory), 7)
+        self.assertEqual(directory["terminals"][0], "Terminals")
+        self.assertEqual(directory["terminals"][2:], [1, [1]])
+        self.assertEqual(directory["api-tools"][2:], [2, [2, 1]])
         spoon = next(row for row in opening["results"] if row["github_id"] == shard["summaries"][0]["github_id"])
         self.assertEqual(spoon["generated_summary"], shard["summaries"][0]["what_it_is"])
         self.assertEqual(spoon["generated_how"], shard["summaries"][0]["how"])
@@ -705,6 +711,14 @@ class CountedFilters(TrailPage):
 
 
 class TheTopicMap(TrailPage):
+    @classmethod
+    def prepare(cls, summaries):
+        # The fourth Document OCR topic appears only when the reader asks for more (#840).
+        path = summaries / "months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][1]["groups"].extend(["document-ocr/math-ocr", "document-ocr/scan-cleanup"])
+        write_json(path, shard)
+
     def open(self, width=1440, scheme="light", forced="none"):
         self.asked = []
         self.pending = []
@@ -864,6 +878,31 @@ class TheTopicMap(TrailPage):
                     results.bounding_box()["width"], page.locator("#archive-search").bounding_box()["width"]
                 )
                 toggle.press("Enter")
+                expect(chart.locator("#directory-size")).to_have_text("5 subjects · 9 topics")
+                extra = chart.get_by_role("button", name="Table Extraction 1", exact=True)
+                expect(extra).to_have_count(0)
+                more = chart.locator(".trail-more")
+                more.press("Enter")
+                expect(extra).to_be_visible()
+                more.press("Enter")
+                expect(extra).to_have_count(0)
+                chart.get_by_role("button", name="Browse all subjects").press("Enter")
+                directory = page.get_by_role("dialog")
+                expect(directory.locator("summary")).to_have_count(5)
+                branch = directory.locator("summary").filter(has_text="Document OCR")
+                branch.press("Enter")
+                expect(directory.locator("details[open] button")).to_have_count(5)
+                self.assertTrue(directory.evaluate("el => el.scrollWidth <= el.clientWidth"))
+                branch.press("Enter")
+                expect(directory.locator("button").filter(has_text="Table Extraction")).to_be_hidden()
+                words = directory.locator("#topic-words")
+                words.fill("no such topic")
+                expect(directory.get_by_text("No matching subjects or topics.")).to_be_visible()
+                words.fill("extraction")
+                expect(directory.locator("#topic-list button")).to_have_text("Table Extraction 1")
+                page.keyboard.press("Escape")
+                expect(directory).to_be_hidden()
+                self.assertEqual(self.asked, [])
                 choice = chart.get_by_role("button", name="Git Tools 1", exact=True)
                 page.keyboard.press("Tab")
                 choice.focus()
@@ -897,6 +936,19 @@ class TheTopicMap(TrailPage):
                 chart.get_by_role("button", name="Git Hooks 1", exact=True).press("Enter")
                 expect(page.locator(".search-name")).to_have_text("example/Hooks")
                 self.assertEqual(self.asked[-1]["topic"], ["Git Tools > Git Hooks"])
+                chart.locator("#find-topic").press("Enter")
+                directory.locator("#topic-words").fill("uncategorised")
+                directory.locator("#topic-list button").press("Enter")
+                expect(page.locator(".search-name")).to_have_text("example/Uncategorised")
+                self.assertEqual(self.asked[-1]["topic"], ["Uncategorised"])
+                self.assertEqual(parse_qs(urlsplit(page.url).query)["topic"], ["uncategorised"])
+                page.reload()
+                expect(page.locator(".search-name")).to_have_text("example/Uncategorised")
+                chart.locator("#find-topic").press("Enter")
+                directory.locator("#topic-words").fill("extraction")
+                directory.locator("#topic-list button").press("Enter")
+                expect(page.locator(".search-name")).to_have_text("example/Extraction")
+                self.assertEqual(self.asked[-1]["topic"], [TABLE])
 
 
 class SearchOnAPhone(TrailPage):
