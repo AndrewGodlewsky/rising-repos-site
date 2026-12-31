@@ -203,7 +203,7 @@ class TheBiggestMultipleOrder(ABrowserOnOneBuild):
         # "Most forks gained" shows a row's forks in the figure's place, which tests/test_the_most_forks_order.py holds
         # (#458), and shows no multiple either.
         others = [order for order in orders if order not in (ORDER, "forks")]
-        self.assertEqual(len(others), 5)
+        self.assertEqual(len(others), 6)
         for order, view in itertools.product(others, ("", "&view=cards")):
             with self.subTest(order=order, view=view):
                 seen = self.open(query=f"?sort={order}{view}").evaluate(INKS, "--text-2")
@@ -325,7 +325,7 @@ class OnABoardWithNoScores(ABrowserOnOneBuild):
 
     @classmethod
     def write(cls, shared: BuildTest) -> None:
-        shared.drop_row_fields(*NUMBERS)
+        shared.drop_fields(row_fields=NUMBERS)
 
     def test_a_board_whose_rows_show_no_multiple_offers_no_such_order_and_opens_by_rank_when_asked_for_it(self):
         page = self.open(query=f"?sort={ORDER}")

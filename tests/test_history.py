@@ -137,7 +137,7 @@ class TheHistoryFile(Boards):
         self.assertNotIn("formula", self.history())
 
     def test_an_opened_row_says_who_owns_it_and_how_many_contributed_and_nothing_where_neither_was_read(self):
-        """AndrewGodlewsky/RisingRepos#426: an opened row says whether an organisation or one person owns its
+        """AndrewGodlewsky/RisingRepos#426: an opened row says whether an organisation or an individual owns its
         repository, and how many people committed to its default branch, in words short enough for half a line
         (AndrewGodlewsky/RisingRepos#432). A row read with no count says it was not counted, never 0, and a row the
         file gives no reading of says neither."""
@@ -145,7 +145,7 @@ class TheHistoryFile(Boards):
         rows, entries = self.newest_rows(), self.history()["rows"]
         by_name = {row["full_name"]: told(entry) for row, entry in zip(rows, entries, strict=True)}
         uncounted = by_name["rising-repos-example/no-description"]
-        self.assertEqual((uncounted["Owner"], uncounted["Contributors"]), ("One person", "Not counted"))
+        self.assertEqual((uncounted["Owner"], uncounted["Contributors"]), ("An individual", "Not counted"))
         unread = by_name["octocat/Hello-World"]
         self.assertFalse({"Owner", "Contributors"} & set(unread))
 
@@ -778,7 +778,7 @@ class TheActivity(Boards):
         self.build_pages()
         self.assertIn("activity", self.history())
         shutil.rmtree(self.out)
-        self.drop_row_fields("activity")
+        self.drop_fields(row_fields=("activity",))
         self.build_pages()
         history = self.history()
         self.assertNotIn("activity", history)

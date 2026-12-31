@@ -1116,7 +1116,7 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_each_opened_row_says_its_owner_and_its_contributors_as_its_file_gives_them(self):
         """STANDARDS.md C19 (AndrewGodlewsky/RisingRepos#426): a row whose file says who owns its repository says
-        "An organisation" or "One person", and its contributors as the count with its thousands parted, "1 person" or
+        "An organisation" or "An individual", and its contributors as the count with its thousands parted, "1 person" or
         that many people (AndrewGodlewsky/RisingRepos#432), or "Not counted" where the file gives no count; a row whose
         file gives a count and no owner says the count alone, and a row whose file gives neither says neither. Every
         board day in site-data/ whose rows carry the fields is tried, whatever its counts."""
@@ -1129,7 +1129,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 for row, entry in zip(board["rows"], history["rows"], strict=True):
                     said = told(entry)
                     owned, count = row["owned_by_organisation"], row["contributors"]
-                    owner = None if owned is None else "An organisation" if owned else "One person"
+                    owner = None if owned is None else "An organisation" if owned else "An individual"
                     if owned is None and count is None:
                         contributors = None
                     elif count is None:

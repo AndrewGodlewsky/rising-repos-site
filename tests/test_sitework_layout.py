@@ -355,6 +355,15 @@ class TheBrowser(FolderTest):
         self.assertIn("The outline changed as it did at 390 pixels wide.", desktop)
         self.assertIn("## The root, `/`", report)
 
+    def test_a_page_that_slides_sideways_only_beside_a_scrollbar_on_the_narrowest_screen_is_said_to(self):
+        # The page of #771 was 317 pixels wide, and fitted a screen of 320 whose scrollbar took no room (#785).
+        wide = '<div class="strip" style="width: 317px">A strip 317 pixels wide</div>'
+        base, head = self.sites({"index.html": PAGE.format(more="")}, {"index.html": PAGE.format(more=wide)})
+        narrow, phone = layout.report(base, head, "", "").split("### At 390 pixels wide")
+        self.assertIn("The page scrolls sideways: it is 317 pixels wide on a screen of 305", narrow)
+        self.assertIn('- `div.strip`, to 317 pixels: "A strip 317 pixels wide"', narrow)
+        self.assertIn("Nothing reaches past the right edge", phone.split("### At 1440 pixels wide")[0])
+
     def test_a_page_is_seen_at_the_moment_its_newest_board_was_published_whatever_the_day_is(self):
         aged = (
             '<p id="old-board" data-newest-published-at=2026-11-02T10:00:00Z>The board is <span id="age"></span></p>'

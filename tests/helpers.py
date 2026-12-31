@@ -185,31 +185,23 @@ class BuildTest(unittest.TestCase):
         entries = [{"board_day": day, "row_count": counts[day]} for day in days]
         write_json(self.index, {**read_json(self.index), "board_days": entries})
 
-    def drop_fields(self, *names: str) -> None:
-        """Make the copy as a publish before the contract had `names` made it: the daily schema without them, and
-        each board day's file without them, as site-data/ holds its files until a publish writes every board day
-        again with a new field."""
+    def drop_fields(self, *names: str, row_fields: tuple[str, ...] = ()) -> None:
+        """Make the copy as a publish before the contract had the fields made it: without `names` in a board day and
+        `row_fields` in each row, in the daily schema and in every board day's file, as site-data/ holds its files
+        until a publish writes every board day again with a new field (AndrewGodlewsky/RisingRepos#205). The schema
+        sets `additionalProperties` false on a board day and on a row, so a file that still held a dropped field would
+        fail the build, and `del` fails here on a name the schema lacks: a test that drops fields needs no check of its
+        own that they are gone."""
         schema = read_json(self.daily_schema)
-        for name in names:
-            del schema["properties"][name]
-            schema["required"].remove(name)
+        for held, dropped in ((schema, names), (schema["properties"]["rows"]["items"], row_fields)):
+            for name in dropped:
+                del held["properties"][name]
+                held["required"].remove(name)
         write_json(self.daily_schema, schema)
         for path in (self.data / "boards" / "days").glob("*/daily.json"):
-            write_json(path, {key: value for key, value in read_json(path).items() if key not in names})
-
-    def drop_row_fields(self, *names: str) -> None:
-        """As `drop_fields`, for fields of a row: the daily schema's row without them, and each row of every board
-        day's file without them."""
-        schema = read_json(self.daily_schema)
-        row = schema["properties"]["rows"]["items"]
-        for name in names:
-            del row["properties"][name]
-            row["required"].remove(name)
-        write_json(self.daily_schema, schema)
-        for path in (self.data / "boards" / "days").glob("*/daily.json"):
-            board = read_json(path)
-            rows = [{key: value for key, value in row.items() if key not in names} for row in board["rows"]]
-            write_json(path, {**board, "rows": rows})
+            board = {key: value for key, value in read_json(path).items() if key not in names}
+            kept = [{key: value for key, value in row.items() if key not in row_fields} for row in board["rows"]]
+            write_json(path, {**board, "rows": kept})
 
     def as_formula_2(self) -> None:
         """Make the copy's board days ones that formula 2 ranked, as site-data/ holds them until every board day is
@@ -223,8 +215,10 @@ class BuildTest(unittest.TestCase):
         the daily schema without formula 3's fields, and each board day's file naming formula 2. The rows of a board
         day that site-data/ holds until it is published again with formula 3 are such rows (#428). Its schema and its
         files lack the sections beside the board too, which came later (#619)."""
-        self.drop_row_fields(*FORMULA_3_FIELDS, *ACTIVITY_FIELDS, *OWNER_AND_CONTRIBUTORS_FIELDS, *AGENT_SIGNED_FIELDS)
-        self.drop_fields(*SECTION_FIELDS)
+        self.drop_fields(
+            *SECTION_FIELDS,
+            row_fields=(*FORMULA_3_FIELDS, *ACTIVITY_FIELDS, *OWNER_AND_CONTRIBUTORS_FIELDS, *AGENT_SIGNED_FIELDS),
+        )
         for path in (self.data / "boards" / "days").glob("*/daily.json"):
             write_json(path, {**read_json(path), "formula_version": 2})
 

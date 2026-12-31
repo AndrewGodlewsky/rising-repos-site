@@ -32,14 +32,14 @@
    The table holds every language of the boards (#652). With scripts on it draws the first ten of its rows, in the
    order they stand in, until languages.js gives it `all`, so that the page is as tall from its first frame as it
    stays, and with scripts off it draws them all. Over it, the heading has the filter and "Show all" beside it, and on
-   a phone under it. A heading that sorts takes a quiet link's underline, which says that it can be pressed before
-   anyone tries it (B4), and its button takes a press anywhere in the heading's cell. The heading sorted by is in the
-   ink, with an arrow, up from the smallest and down from the largest, drawn past the words so that no column widens
-   for it, and smaller on a phone, so that it clears the next heading: the type holds the up arrow alone, so the other
-   is that one turned. A share that rose is in the ink at 500,
-   and not in the accent, which is for what a repository gained (P8). A language past the tenth has its place beside
-   its name in the quiet figures. In forced colours "Show all" is outlined once pressed, as Search's switch is, since
-   its tint is gone there. #}
+   a phone under it. "On the newest board" stands after "Show all", and where it is there a phone gives the filter a
+   line of its own, with the two buttons side by side under it, and up to 900 px the heading takes a line of its own,
+   so that no button is left alone on a line (#770). A heading that sorts is drawn by headings-that-sort.css, and the
+   one sorted by has an arrow, up from the smallest and down from the largest, drawn past the words so that no column
+   widens for it, and smaller on a phone, so that it clears the next heading: the type holds the up arrow alone, so the
+   other is that one turned. A share that rose is in the ink at 500, and not in the accent, which is for what a repository gained (P8). A language past the tenth has its place beside
+   its name in the quiet figures. In forced colours each of the two buttons is outlined once pressed, as Search's
+   switch is, since its tint is gone there. #}
 {% if template == "languages.html" %}
 .langs { --leader-size: 13px; --leader-leading: 1.45; max-width: 880px; }
 .langs th, .langs td { vertical-align: middle; }
@@ -63,9 +63,6 @@
 .langs-shown { padding-bottom: 8px; color: var(--text-2); font-size: 13px; }
 #languages-all button:disabled { background: transparent; color: var(--text-3); cursor: default; }
 .langs thead th { position: relative; }
-.langs thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; white-space: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; }
-.langs thead button::before { content: ""; position: absolute; inset: 0; }
-.langs thead button:hover, .langs [aria-sort] button { color: var(--text); text-decoration-color: currentColor; }
 .langs [aria-sort] button::after { content: "↑"; content: "↑" / ""; position: absolute; margin-left: 1px; }
 .langs [aria-sort=descending] button::after { transform: rotate(180deg); }
 .langs .rose { color: var(--text); font-weight: 500; }
@@ -80,6 +77,19 @@
   .langs .folded { display: block; position: absolute; left: -4px; bottom: 4px; width: calc(100cqi + 8px); margin: 0; padding: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .langs .folded span:not(.end)::after, .langs .place:not(.end)::after, .langs .place > .sr:not(.end)::after { content: none; }
 }
+{# Below 360 px the parts of the table lie closer: at 320 px the page leaves it 288 px, and it took 327, so the page slid
+   sideways and a share's change lay past its edge (#769). The line gives up the most, and is about 60 px wide at
+   320 px, and 46 px where a scrollbar beside the page leaves it 305. Its least width, 40 px, is met there where a
+   share moved by ten points. The language's column keeps the 6em it has from 768 px, and its words are whole up to
+   5.5em, which holds "TypeScript", "PowerShell", and "Objective-C", and a longer word breaks. From 360 px the table
+   fits as it is, and "SystemVerilog" keeps its line. #}
+@media (max-width: 359.98px) {
+  .langs th, .langs td { padding-right: 6px; }
+  .langs .n { padding-right: 0; padding-left: 6px; }
+  .langs .line { min-width: 40px; }
+  .langs tbody th { min-width: 6em; }
+  .langs tbody th > a, .langs tbody th > bdi { max-width: 5.5em; }
+}
 {# A heading keeps one line where there is room for it, and on a phone takes two. Below 1100 px the longest,
    "Share in a week, points", takes two as well, so that the line is not squeezed to 81 px at 768 (#442). #}
 @media (min-width: 768px) {
@@ -87,12 +97,20 @@
   .langs-bar h2 { flex: 1 1 auto; }
   .langs-bar input { flex: none; width: 200px; }
 }
+@media (max-width: 767.98px) {
+  .langs-bar:has(#languages-newest) input { flex-basis: 100%; }
+}
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .langs-bar:has(#languages-newest) h2 { flex-basis: 100%; }
+}
 @media (min-width: 768px) and (max-width: 1099.98px) {
   .langs thead th.change { min-width: 7.5em; white-space: normal; }
 }
+{# A pressed button is outlined, but not while it is disabled, as "Show all" is while "On the newest board" is pressed
+   (#785). `:where` adds no weight, so that the keyboard's ring still comes over it. #}
 @media (forced-colors: active) {
   .langs .line path, .langs .line path.alone, .langs .line path.last { stroke: CanvasText; }
-  #languages-all button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
-  #languages-all button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+  .langs-bar button[aria-pressed=true]:where(:enabled) { outline: 2px solid Highlight; outline-offset: -3px; }
+  .langs-bar button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
 }
 {% endif %}

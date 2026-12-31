@@ -143,8 +143,8 @@ design note). The build writes these pages, which `PAGES` in
 | `/days/<board day>/history.json` | What an opened row of that board shows beyond its line, for each board with rows, fetched on hover or first opening, with compact `br` pointers to summary buckets |
 | `/summaries/<hex>.json` | Up to 256 shared static buckets holding repository README summaries and resolved taxonomy group labels once across all board days, prefetched on row hover or open |
 | `/days/<board day>/share.png` | The board day's share image, 1200 by 630 pixels, which a link's card shows: the board day and the names of its first three rows, or that it lists none |
-| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table |
-| `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
+| `/baseline/` | Baseline: each repository on the newest board, placed by its usual pace against its recent pace, with every one in a table, under four figures that sum the board up (#772) |
+| `/readme-card/` | The README card builder (#333). An opened row links here with `?repo=owner/name`, `&style=` and the design it shows (#773), and `&rank=hide` while its Show rank is off (#500). How it works links here with the name left blank. |
 | `/testers/` | What an invited tester is told before signing in, and the way to sign in (#661). It asks search engines not to index it, the sitemap leaves it out, and no page links to it: the owner sends its address to the people invited. It is written while `PILOT_ENDS` in `sitebuild/paths.py` names the pilot's last day |
 | `/languages/` | Languages: how many repositories of each language on the boards of the last 30 days were on each of those boards, a line each, with its highest count, its count and its share on the newest board, and the change in its share from the board 7 days before, in points (#310, #442), and the repository of it that the newest board ranks highest. A language the newest board lists, and its count there, lead to that board filtered to it, and that repository to the board with its row opened (#375). The site's bar and History link it |
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
@@ -242,8 +242,8 @@ What every page holds to, each checked by a test in `tests/`:
   day's page, the root among them, History, Baseline, and Languages; the
   position of a section where there is one; a board's filters and opened
   rows on a board with rows, the chart's readout
-  on Baseline, the sorts and the filter of Languages (#652), and each of
-  Search and the README card builder's own controls.
+  on Baseline, the sorts, the filter, and the two buttons of Languages (#652,
+  #770), and each of Search and the README card builder's own controls.
   The Content-Security-Policy, in a `<meta>` tag, lets that one script run, by
   the SHA-256 of its exact text, which the build works out each time. It
   allows a board with rows to fetch `more-rows.json`, `history.json`,
@@ -274,16 +274,16 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 27 December 2026, without
-  `--noindex`, on `site-data/`, with #665, the root
-  is 253,419 bytes, the heaviest board day 257,358 bytes, the heaviest
-  continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 130,775,
-  Baseline 211,826, Languages 157,360, Search 278,628, How it works 95,365,
-  For agents 80,527, the README card builder 81,240, the heaviest month's
+  Measured by `sitework weigh` on 31 December 2026, without
+  `--noindex`, on `site-data/`, with #810, the root
+  is 266,525 bytes, the heaviest board day 267,029 bytes, the heaviest
+  continuation page (`/days/2026-12-29/more/`) 422,929 bytes, History 131,921,
+  Baseline 235,421, Languages 162,809, Search 283,343, How it works 95,390,
+  For agents 80,552, the README card builder 82,773, the heaviest month's
   page, November 2026's, 115,730
-  (#320), the page for testers 70,600, and the not-found page 70,850. The
-  root's script is 72,962 bytes,
-  and the largest `history.json`, the board of 26 December 2026's, 1,383,189
+  (#320), the page for testers 70,730, and the not-found page 70,848. The
+  root's script is 77,946 bytes,
+  and the largest `history.json`, the board of 29 December 2026's, 1,519,455
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -292,7 +292,7 @@ What every page holds to, each checked by a test in `tests/`:
   contract allows, 1,000 characters, which the line under its name cuts to
   350. Each of the two sections beside the board lists 10 repositories, where
   the most published by 27 December 2026 was 8 (#622). The heaviest page is
-  the continuation page, at 497,743 bytes, 52,257 under the limit.
+  the continuation page, at 497,903 bytes, 52,097 under the limit.
   `sitework weigh` builds that board and weighs its pages as the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
   more than the test leaves. Those rows are
@@ -331,10 +331,10 @@ What every page holds to, each checked by a test in `tests/`:
   rows however long its board is.
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 27 December
-  2026, with #665, it came to 72,500 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,500 under the budget, and the real root
-  came to 72,625 bytes. Until #622 its rows named no owner and each of its two
+  zlib that packed them, so a change measures it there (#120). On 31 December
+  2026, with #810, it came to 74,246 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 25,754 under the budget, and the real root
+  came to 75,658 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -484,29 +484,47 @@ and where the link leads, and a tie keeps the first board day.
 to let the owner choose. An address that names a repository opens with
 its three cards and their Markdown drawn, asking the service for the
 pictures as it opens, and holds their room from the first frame, so that
-nothing below them moves when they come. With `&rank=hide` it opens with
-Hide rank chosen. A name no board lists is said to be so at once, and a
-value that is not a repository's name is asked for again, with no request.
+nothing below them moves when they come. With `&style=switchback` or
+`&style=plain` it opens with that design chosen (#773), and with `&rank=hide`
+with Hide rank. A name no board lists is said to be so at once, and a value
+that is not a repository's name is asked for again, with no request.
 A visit that names no repository asks for nothing until Preview cards is
 pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
 cards away until the next press. After Back, a page that the browser kept
 whole stands as the reader left it. One that it loads afresh opens with the
-rank its address has and on Light theme, as its cards are drawn, and with the
-design last chosen (#736). The page shows the replies as images at data
-addresses, so the policy for images stays the same. Selecting a design
-changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser, which keeps a hidden rank. The
-three copy buttons sit one above the next. Each has a short explanation
-beside it, or below it on a phone, which stays in view after a copy (#333).
+design and the rank its address has and for the site's theme, as its cards
+are drawn (#736). When its address names no repository, it shows no cards, and
+Show best rank is chosen, with the design that was chosen last. The page shows
+the replies as images at data addresses, so the policy for images stays the
+same. Selecting a design changes the Markdown without another request. The
+owner can also copy the image address or the link to the chooser, which keeps
+the design and a hidden rank. The three copy buttons sit one above the next.
+Each has a short explanation beside it, or below it on a phone, which stays in
+view after a copy (#333).
 The words that say what was copied have their room before they come, so that
 they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
 
-"Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
-which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
-or `#0d1117`. Those two are GitHub's and no tokens of this site. The old cards
+The address in the bar names the cards on show, so a reload or a bookmark
+gives them again (#774). A preview that worked, or a change of design or
+rank, replaces it with what Copy Chooser Link copies, and typing in the field
+takes the repository out until the next preview. None of these adds a step to
+the browser's history, and a preview that fails or is overtaken writes nothing.
+
+The builder's field and its `?repo=` take a repository's name, or its web
+address on GitHub: with or without `https://` or `www.`, with the `.git` of
+the Clone button, or of one of the pages GitHub gives a repository, such as
+`/tree/main`. An address for SSH, and one in a section of GitHub's own, such
+as `/topics/python` or `/orgs/community/discussions`, is asked for again
+(#776).
+
+"Preview on GitHub's" draws the builder's cards for GitHub's Light theme or
+its Dark theme, on GitHub's own page colour, `#ffffff` or `#0d1117`. Those two
+are GitHub's and no tokens of this site. The first cards are for the theme the
+reader has the site in, and their room has its colour before they come. From
+then on only the reader's choice there changes it (#775). The old cards
 stay until the new ones are ready, and the line above them keeps its height,
 so that nothing moves. When the new ones cannot be had, the old ones stay, and
 the choice goes back to the theme they are drawn for. The Markdown is the same
@@ -691,6 +709,24 @@ gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
 `fetched_at`, rounded half up. Neither has a place number or a score, since
 neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
+
+A search of the board looks through the two lists as well, by the same words
+as its rows, and shows what it finds under the filter as "Also featured on
+this day" (#797). It is a box of the board's width over the rows: a heading at
+15 px, a line that says its repositories have no rank and are in none of the
+board's counts, and then each repository as its list gives it, with the
+list's name after its own at 12 px on the raised surface, since the accent is
+for a gain (P8), and a button that opens the list. A phone stacks these. From
+768 px up the button goes to the right, and from 1,040 px up the figures have
+a column of their own. Past half the window the list scrolls, so that a word
+many of them hold leaves the ranked rows near. No filter narrows them, and the
+line says so once one is chosen. #shown still counts the ranked rows alone, so
+a screen reader is told after it how many are also featured. The script copies
+the lists' own items, so a board day's search finds only what that day lists,
+and the page carries each only once. A page opened at an address with a search
+draws nothing under the filter until the search is made, since it would push
+down the rows it drew (P11).
+
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
 nothing beside its rows (P18). The agent copy carries them with the same
@@ -703,11 +739,11 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387) and the owner
-(#637); the star bands, from the file's `star_bands`; the language; the
-order (by rank, biggest multiple first, most stars gained, most forks gained
-on a board whose rows give them, most often on the last 14 boards, fewest
-stars first, most stars first); and a search of the
+with its count, and at the end of their group the age (#387); who owns the
+repositories (#637); the star bands, from the file's `star_bands`; the language; the
+order (by rank, biggest multiple first, most stars gained, fewest stars
+gained, most forks gained on a board whose rows give them, most often on the
+last 14 boards, fewest stars first, most stars first); and a search of the
 names and the descriptions, which on a phone is the filter's first line, full
 width, and
 from 768 px up is in the day bar (#213). The page holds a box in each place,
@@ -724,9 +760,10 @@ and the script only places them (#186).
 
 "All stars" opens a grid over the board (#634). The table has its own
 stacking context from 768 px up so that its sticky column headings stay
-above the rows and below the open grid. On a phone the button and
-the grid take the width of the search box, below All and New and the layout
-switch. From 768 px up the button takes 144 px beside All and New and the
+above the rows and below the open grid. On a phone the button lies below
+All and New and the layout switch, beside the Ownership menu, or over the
+line's whole width on a board without that menu, and the grid takes the width
+of the search box. From 768 px up the button takes 144 px and the
 grid opens to 308 px. Six choices lie in two lines of three. When two or
 four remain, two columns keep the last choice beside another (#32, #116).
 A band held back has no button in sight. A board from before `star_bands`
@@ -789,31 +826,58 @@ pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
 reader hears of the filter already gives the count.
 
-After the Age menu, and last in that group, the Owner menu narrows the board
-to the repositories an organisation owns, or to those a person does, by the
-file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
-A row whose file does not say is shown under Any owner alone, and a board on
-which no row says, as every board before 18 December 2026, offers no menu.
-From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
-is chosen, and the filter keeps to one line. Below that the filter has no room
-for them, so the menu is 36 px wide, a small person and a chevron, and All,
-New, List and Cards take 8 px at each side in place of 10. So those four
-still share a phone's line at 360 px. From 768 px to 1,023 px the controls
-also lie 6 px apart in place of 16, so that the filter lies as it did before
-the menu: on one line from about 870 px, and below that with List and Cards
-alone on a second.
+After All and New, in a box of its own, the Ownership menu narrows the board
+to the repositories an organisation owns, or to those an individual does, by
+the file's `owned_by_organisation` (#637): "Ownership: all", Organisations,
+and Individuals. It stood at the end of All and New's group, where two
+questions in one box read as one control, so the owner had it moved and named
+for what it sorts by (#792). The address still says `owner=org` or
+`owner=person`, so that a link shared before goes on working. A row whose file
+does not say is shown only with nothing chosen, and a board on which no row
+says, as every board before 18 December 2026, offers no menu.
 
-In all else the Owner menu is built as the Age menu is: the build writes each
-row's owner once, on the table (`data-owned`), the menu takes the pressed
+The closed menu is drawn as the star filter's button beside it, and shows its
+words at every width. On a phone the two share a line in equal halves, but at
+320 px the menu gives the star filter what "10k–30k stars" and its × need.
+From 768 px up the menu is 118 px wide, and from 1,040 px up 124 px, whichever
+is chosen. Up to 1,039 px
+All, New, List and Cards take 8 px at each side in place of 10, so that those
+four share a phone's line at 320 px, and from 768 px to 1,039 px the controls
+lie 6 px apart in place of 16. So the filter is one line from about 950 px.
+Below that List and Cards take a second line, and from about 840 px down the
+order menu goes with them, so that the first line holds what narrows the board.
+
+In all else the Ownership menu is built as the Age menu is: the build writes
+each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
-"Only repositories owned by an organisation: 129 of 353.", with a button,
-"Show any owner". The open list gives no counts, since the line does. With an
-age and an owner both chosen each has its line.
+"Only repositories owned by an individual: 224 of 353.", with a button, "Show
+every owner", which sets this menu back and no other, as its words say (#792).
+The open list gives no counts, since the line does.
+
+Those two counts are of the whole board, so they are given only for an age or
+an owner chosen alone. Beside each other, or New, a star band, a language or a
+search, they stood over the few rows left and the filter looked broken (#798).
+Then one count of what they all leave comes first, "3 of 375 match all active
+filters.", and after it "Age: under 3 months old." and "Owner: an
+organisation.", each with its button. The three share a line where there is
+room, and on a phone each has its own. The count is the one a screen reader
+hears, so it is no live region either. While a long board's later rows are on
+their way it is "… of 375", never the count of the first 50 as if it were the
+whole, and if they cannot be had it says "of top 50", as the line under those
+rows does. It stands in the room its longest words need, those among them on a
+board that has later rows, so that no change of it moves anything. The root's
+`data-together` draws the lines this way. The script sets it as the parser
+reaches the lines, from the age and the owner in the address and from the
+filter before them, which says whether the board offers the language or the
+band the address asks for, so that they are drawn as they stay from the first
+frame.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
 among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
-searched; the rows with no language are "no language named"), and under it one
+searched; the rows with no language are "no language named"; and where the
+lists beside the board hold a match, "No repository on the ranked board"
+(#797)), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
@@ -941,8 +1005,8 @@ On a board whose rows give the forks they gained, as formula 3's do, each row
 carries them in the cell's `data-f`, as the build words them, "+976 forks in 2
 days", "+1 fork in 3 days", with the row's own recent days, and
 `more-rows.json` gives them as `f` (#458). The order "Most forks gained", after
-"Most stars gained" in the menu, sorts by that figure, rows that gained as many
-in their rank order, and while it is chosen each row shows its forks in the
+"Fewest stars gained" in the menu, sorts by that figure, rows that gained as
+many in their rank order, and while it is chosen each row shows its forks in the
 place of what it gained in stars, as the multiple shows in its order: the owner
 chose that place on 18 December 2026, under the line, which still shows stars,
 over a label after the name. The script makes the caption the first time the
@@ -954,6 +1018,35 @@ scripts off shows none. The continuation page runs no script, and its rows
 carry no `data-f`. Formula 2's rows give no forks, and their board's menu does
 not offer the order. An opened row names its forks among its facts, "Forks
 gained", as before.
+
+**A heading that sorts.** The headings "Stars gained" and "Total stars" sort
+the board (#810). A press puts the most first, a second the fewest, and a third
+gives back the board's own order, by rank, as the owner asked on 31 December
+2026. A press on the other heading starts there at the most. The board has one
+order, the menu's: a heading chooses in the menu, so the address, Back, and the
+links to other board days follow it, and an order chosen in the menu shows on
+its heading. "Fewest stars gained", after "Most stars gained", joined the menu
+for it (`sort=least-gained`). A board that heads its gains "Stars a day" calls
+it "Fewest stars a day", and one with no column for a gain does not offer it. A
+row that does not say its gain comes last both ways, and rows level in a figure
+keep the order of their ranks.
+
+A heading is drawn as one of Languages' is, with a quiet link's underline, and
+in the ink once the board is sorted by it. It differs in its arrow. Languages
+draws one past the words of the heading sorted by alone. A board's two stand
+there from the first frame, since the owner asked for a tiny arrow that says
+each can be pressed: both ways in the board's own order, down for the most
+first, and up for the fewest, as `aria-sort` says to a screen reader. The type
+holds the up arrow alone, so the one that points both ways is that one and the
+same turned, one over the other. Each has 11 px of its own after the words, so
+nothing moves as it changes, and "Total stars" ends 11 px short of its column's
+edge, where the arrow ends. The build names a heading's two orders on it
+(`data-orders`) and writes the arrow as `js-only`, and the script makes the
+words a button, so that with scripts off, and on the continuation page, a
+heading is plain words. On a phone and in the cards the headings are clipped to
+nothing a reader sees, so the script leaves them plain words there too, with no
+button for the keyboard to stop on, and the menu sorts. The headings stay in
+view down a long board, so a press far down it goes back to the first rows.
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it. What it opens
@@ -998,11 +1091,11 @@ and under the rest on a phone:
   copies the linked card shown, with a selectable field if the clipboard
   refuses it. "Markdown copied." comes on a line under the button that is kept
   for it, so that it moves nothing (#718). A failed preview offers a retry and
-  keeps the full chooser available. Its link to the full chooser keeps Show
-  rank's setting (#500). Both places use the latest name for the GitHub ID. A
-  phone places the preview just after the summary. The pictures load only for
-  opened rows, one design at a time, using the same image policy as the
-  chooser.
+  keeps the full chooser available. Its link to the full chooser keeps the
+  design and Show rank's setting (#500, #773). Both places use the latest name
+  for the GitHub ID. A phone places the preview just after the summary. The
+  pictures load only for opened rows, one design at a time, using the same
+  image policy as the chooser.
 - **Domains and labels** shows each domain once, at 13 px and 500 in
   `--text`. Its labels follow underneath in `--text-2`, separated by middle
   dots. A summary holds at most three groups, so all of them show.
@@ -1022,7 +1115,7 @@ and under the rest on a phone:
 - **Repository** gives the language, the README language where the summary
   supplies it, the licence, the stage a model read in its README where the
   summary gives one, marked "(read by AI)" since it can be wrong, whether an
-  organisation or one person owns the repository and how many people
+  organisation or an individual owns the repository and how many people
   committed to its default branch where the board supplies them, with "Not
   counted" for a count GitHub did not give
   (AndrewGodlewsky/RisingRepos#426), the share of the repository's last
@@ -1479,7 +1572,24 @@ and a month with none new says so in place of the table. The page has no
 control and no script beyond the theme, so it is whole with scripts off, and a
 best rank then leads to the board at its top.
 
-**Baseline.** At `/baseline/`, the newest board's chart: each repository a dot,
+**Baseline.** At `/baseline/`, under the page's opening words, a strip headed
+"Today's baseline at a glance" sums the newest board up, in a card as the
+chart's is (#772): how many repositories are on it, their median growth, and
+how many grew 10× or more and 100× or more, with the highest multiple under
+the last. The figures are in `--text`, their names in `--text-2`, and the
+words under a figure in `--text-3`. Below 768 px each has a line under a
+rule, its name at the left and its figure, 17 px, at the right. From 768 px
+the four stand side by side with a rule between, each figure at 28 px under
+its name, which keeps one line whatever stands under the figure (#785).
+`at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+the table's Growth column shows them and not the scores behind them, so that
+a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
+between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the
+median says how many it is of, and is a dash where none has one. The strip
+marks no row, needs no script, and is not drawn for a board with no
+repository.
+
+Under it is the newest board's chart: each repository a dot,
 placed by its usual pace across, against its recent pace, up, both on log
 scales, with the diagonals of its own pace, dashed, and of 3×, 10×, 100×, and
 1,000×. The top ten are in the accent, and each of them is labelled with its
@@ -1619,7 +1729,9 @@ too, and they say nothing of
 how GitHub ranks its own list, which GitHub has not published. `/llms.txt` and
 For agents link the first answer by its id, `#what-it-is`. Under "The type",
 it names the fonts and links to their licence. The diagram's rules are in this
-page's stylesheet alone.
+page's stylesheet alone. The prose under it shares its rules with For agents
+and the page for testers, where a word or an address too long for the line
+breaks (#771).
 
 **Search.** At `/search/`, a reader can start from a subject or type a name
 or task (#600). The build lists the six subjects with the most repositories,
@@ -1968,7 +2080,15 @@ stays (P11). Beside its heading, and under it on a phone, are a search box
 that keeps the languages whose name holds what is typed, and "Show all" with
 their number, one of the filter's buttons, pressed while all of them show.
 The filter looks through every language, so "Show all" is disabled while it
-holds words. A page of ten languages or fewer has neither. The headings
+holds words. After "Show all" is "On the newest board" (#770), another such
+button, since on 30 December 2026, 41 of the 67 languages had no repository on
+the newest board. Pressed, it leaves every language that has one, not the first
+ten of them, so "Show all" is disabled then too, and the filter and the sorts
+work on those left. Pressed again, it brings back what was shown. It is there
+only when it would hide some languages and leave some (P3). With it there, the
+filter has a line of its own below 768 px, over the two buttons, and the
+heading has one up to 900 px, so that no button is left alone on a line. A page
+of ten languages or fewer has none of the three. The headings
 Language, Highest, Newest board, and Share in a week sort every language, and
 so change which are the first ten: each is a quiet link's underline, which the
 script makes a button of the same size. A press sorts from the largest, or a
@@ -1977,18 +2097,24 @@ order the page was built in. The heading sorted by is in the ink with an arrow
 past its words, which takes no room, and says which way in `aria-sort`. A
 column that tells no change offers no sort. A line in 13 px in `--text-2` over
 the table says how many languages show and in what order, "Showing 10 of 64,
-by newest board, largest first", and a screen reader hears it change. A
+by newest board, largest first", or "Showing 26 of 67, on the newest board,
+most repositories first", and a screen reader hears it change. A
 language's words are kept whole up to 7 em, which holds "SystemVerilog", and a
 longer word breaks, so that no name widens the page past its screen. A
 language past the tenth gives its place beside its name, "11th", in 12 px
 Rising Mono in `--text-3`, by its repositories on these boards, and those
 level share a place: it is a count's order, as a month's list is, and no rank
-of a repository (B1). In forced colours "Show all" is outlined once pressed.
+of a repository (B1). In forced colours each button is outlined once pressed.
 What a reader chooses here is kept nowhere (B8).
 
 Below 768 px a column's heading may take two lines, so that the table fits a
 390 px phone, and below 1100 px "Share in a week, points" takes two, so that
-the line is not squeezed to 81 px at 768.
+the line is not squeezed to 81 px at 768. Below 360 px the columns lie 6 px
+apart in place of 8, the language's column is 6 em wide at the least and the
+line's 40 px, and a language's words are kept whole up to 5.5 em, so that the
+table fits a 320 px phone, and a window as wide whose scrollbar takes 15 px of
+it. On the phone it was 327 px wide where the page leaves it 288, and its last
+column, the change in share, lay past the screen's edge (#769).
 
 **The share image.** Each board day's `share.png`, which a link's card shows
 on Discord and X (#35), is 1200 by 630 pixels, the size both cards draw a
@@ -2243,9 +2369,9 @@ against the schema shipped with it before it writes a page:
   opened rows draw no activity calendar. A row whose `activity` is null was not
   read, and its opened row says so and draws no days.
 - `owned_by_organisation` and `contributors`
-  (AndrewGodlewsky/RisingRepos#426), whether an organisation or one person owns
-  each row's repository and how many people committed to its default branch over
-  all its history, are optional to the pages the same way: a file whose rows
+  (AndrewGodlewsky/RisingRepos#426), whether an organisation or an individual
+  owns each row's repository and how many people committed to its default branch
+  over all its history, are optional to the pages the same way: a file whose rows
   lack them builds as before, and its opened rows show neither. A row whose two
   fields are both null was not read for them, and its opened row shows neither;
   a row with an owner and no count says "Not counted", never 0, and a row with
@@ -2784,7 +2910,7 @@ tests/              the agents' tests
 .claude/agents/     the types of the feedback loop's three fresh agents, each with only the tools its work uses
 .github/workflows/  the workflows
   deploy.yml        the build job and the deploy job
-  stale-check.yml   the daily check that the site is fresh
+  stale-check.yml   the check that the site is fresh
   site-eval.yml     the site eval
 AGENTS.md           how an agent works here, and what to read before each kind of change
 CLAUDE.md           imports AGENTS.md, for Claude Code
@@ -2807,14 +2933,15 @@ uv.lock             every package, pinned with its hashes
 
 ## The stale check
 
-`.github/workflows/stale-check.yml` fetches the site's page once a day and
-posts to Discord in three cases: the newest board has grown too old, the page
-cannot be fetched, or the page gives no usable board day. Because GitHub runs
-it, a stale site is still reported while the machine that publishes is
-switched off. The age comes from the page's `rr:published-at`, the moment its
-board day was first published (see "The pages"): the board counts as
-fresh for 26 hours from then, and as too old after that. The age is a number
-of hours since that moment, and the calendar date plays no part in it.
+`.github/workflows/stale-check.yml` fetches the site's page, on a schedule that
+asks GitHub for one run a day, and posts to Discord in three cases: the newest
+board has grown too old, the page cannot be fetched, or the page gives no
+usable board day. Because GitHub runs it, a stale site is still reported while
+the machine that publishes is switched off. The age comes from the page's
+`rr:published-at`, the moment its board day was first published (see "The
+pages"): the board counts as fresh for 26 hours from then, and as too old
+after that. The age is a number of hours since that moment, and the calendar
+date plays no part in it.
 
 **When it runs.** Its schedule asks for 15:41 UTC every day, and GitHub
 starts it hours later, as the next paragraph measures. The daily publish
@@ -2842,23 +2969,39 @@ the night, or the next morning. Every reading so far is from winter
 No earlier time is asked for to make up the wait. On a day GitHub started it
 promptly, an earlier run could read the page while a board that went up near
 its 8:00 am deadline was still under 26 hours old, though the next day's board
-had been missed, and the miss would wait for the run of the day after. A
-lower limit to match would report the site as stale on mornings when the
-day's board was not yet due.
+had been missed, and the miss might never be reported. A lower limit to match
+would report the site as stale on mornings when the day's board was not yet
+due.
 
-**At most one alarm a day.** The schedule starts it once a day, and a run
-posts at most one message, so a stale board day is reported at most once a
-day. The check keeps no record and can write nothing anywhere, so this is the
-whole rule. What it gives up:
+**How many alarms a day can have.** A run posts at most one message, and the
+schedule asks for one run a day, but the runs do not fall one to a day. From
+13 November to 29 December 2026, 47 days, GitHub started 46 scheduled runs.
+Each of them read the page, so each could have reported a stale board:
 
-- When GitHub drops the day's run, that day has no alarm. The next day's run
-  reports the board, a day older.
-- A board that goes stale just after the check is reported by the next day's
-  check, up to a day later.
-- When the board before a missed day went up after 8:41 am in winter or
-  9:41 am in summer, the day's run finds the miss only if GitHub starts it 26
-  hours or more after that board went up. Otherwise the next day's run
-  reports it, a day late.
+| Days counted in | One run | Two runs | No run |
+| --- | --- | --- | --- |
+| New York time | 44 days | 16 December | 3 and 12 December |
+| UTC | 42 days | 16 and 29 December | 2, 12, and 28 December |
+
+The schedule moved from 04:41 to 15:41 UTC at 03:04 UTC on 12 December, and the
+run it then asked for that day began on the 13th. GitHub also skipped one run
+in early December, which with its uneven waits left 3 December without one in
+New York time. The waits alone account for the other days. Since the move, from
+13 to 29 December, every day in New York time has had a run.
+
+So a board that stayed stale would have been reported once on most of those
+days, and on the others twice or not at all. The check keeps no record and can
+write nothing anywhere, so a run cannot know that an earlier one reported the
+same board (AndrewGodlewsky/RisingRepos#605). A later run reports a missed day
+only while no newer board has gone up, so a miss is reported late or never
+when:
+
+- GitHub starts no run that day.
+- The board before the missed day goes stale just after a run. The next run has
+  begun up to 30 hours 19 minutes after the one before it on this schedule, and
+  up to 32 hours 10 minutes on the earlier one.
+- The board before the missed day went up after 8:41 am in winter or 9:41 am in
+  summer, and GitHub starts the day's run less than 26 hours after that.
 
 A run started by hand posts as well, and so does a scheduled run that is run
 again by hand. Each of those says in its first line that it was started by
@@ -2885,7 +3028,7 @@ A scheduled run takes the defaults, from `DEFAULT_ADDRESS` and
 `DEFAULT_MAX_AGE_HOURS` at the top of the workflow. An input it does not take
 fails the run, and nothing is read or posted. So does an empty
 `DISCORD_WEBHOOK_URL`, even while the board is fresh, so that a missing secret
-fails the next daily run and is not found first on the day an alarm is due.
+fails the next scheduled run and is not found first on the day an alarm is due.
 `DEFAULT_ADDRESS` and the input's default have been `https://risingrepos.com/`
 since go-live
 ([RisingRepos#58](https://github.com/AndrewGodlewsky/RisingRepos/issues/58)).

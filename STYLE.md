@@ -49,19 +49,23 @@ a page that already does the nearest job, and build from it.
 | One of many like things, side by side | A card: a row as a box in a grid, as many to a line as fit at 304 px or wider (#487), 16 px apart, of one height with the others of its line, its figures under a rule at its foot (#227) | `:root[data-layout=cards] .chart tbody tr` |
 | A mark of where the reader is, among links | The site bar's link to the page it is on: a 2 px underline in the accent, set 7 px lower than a plain underline, unlike a link in running text, whose line is 1 px in `--line-strong`, and never taken by a link under the pointer, which only darkens (#385) | `.site nav a[aria-current]` |
 | One action, such as undoing a view | The button under the line that says no row matches: the filter's size, with an edge | `.filtered-none button` |
-| One action at the end of a sentence, which gives back what the sentence says is left out | Show any age, at the end of the line that names the age chosen, and Show any owner in the owner's (#637): a link in running text's underline, in the text's ink, and no edge, so that the line holds no control's box (#418) | `.narrowed button` |
+| One action at the end of a sentence, which gives back what the sentence says is left out | Show any age, at the end of the line that names the age chosen, and Show every owner in the owner's (#637, #792), also where the two stand beside one count of what every filter leaves (#798): a link in running text's underline, in the text's ink, and no edge, so that the line holds no control's box (#418) | `.narrowed button` |
 | A plain-text summary and its groups in an opened row | The summary has a 3 px `--accent` edge on its left. How it works takes up to 680 px. Both wrap long words. Each domain stands above its labels, separated by middle dots (AndrewGodlewsky/RisingRepos#374, #487) | `.brief`, `.how`, `.dm` |
 | Facts by topic in a narrow column | A 15 px heading with a small icon starts each topic. Short facts sit side by side with a 12 px term above each value. Best rank and appearances stand out at 17 px, and the day of the best rank stands under it at 12 px in the third ink (#576). Dates line up on the right. A move or a former name gets the full width under its term (#487) | `.side .part-title`, `.fa`, `.fa .wide` |
 | A thing a reader marks as theirs, on each of many rows | A tester's like: a checkbox 40 px square under a 20 px heart, an outline in the third ink that fills in `--like` once pressed, a red of its own and brighter than the red of a loss (#663) | `.lk` |
 | A choice among many | The filter's list of languages. Chrome draws a `<select>` at `line-height: normal` whatever the rule's `font` sets, so a test of a menu's computed style does not hold its line height to the rule's value (#340) | `.toolbar select` |
-| A choice among a few that has no room of its own | The Age menu: a segment at the end of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387). A second one has to say what it is for: the Owner menu shows its words, 118 px wide, from 1,024 px up, and below that a small person before its chevron, 36 px wide (#637) | `.mini`, `.owner` |
+| A choice among a few that has no room of its own | The Age menu: a segment at the end of All and New's group, a chevron 30 px wide and no words, whose open list names each choice, and which takes the pressed look once one is chosen (#387). Only a choice that belongs with the group goes there: one about something else has a box of its own, with its words (#792) | `.mini` |
+| A choice among a few, about something of its own | The Ownership menu: a box beside the group with one menu in it, drawn as the star filter's button, whose words name what it sorts by while nothing is chosen, "Ownership: all", and then the choice, in the pressed look. It is as wide whichever is chosen (#792) | `.segments.mini.owner` |
 | Words the reader types | The board's search, in the filter on a phone and in the day bar from 768 px up, and the field that finds a repository on Baseline's chart | `input[type="search"]` |
 | A few topics that each lead on | A result's topics on Search: buttons 32 px tall at least with an oval edge, each giving the topic's own name with its whole path as the title. A long name wraps inside its button, and a topic that would lead nowhere is plain words in the same line (#725) | `.search-topics`, `.search-topic` |
 | Suggestions as the reader types | Search's list under the box names the kind of each choice beside it. The keyboard stays in the box and an inset ring marks the choice that Enter takes (#604) | `#suggestions` |
 | A figure | Rising Mono with figures of one width | `.num` |
+| A few figures that sum a page up, over what they sum up | Baseline's strip: a card of four figures, each under its name, side by side from 768 px up with a rule between, and on a phone a line for each, its name at the left and its figure at the right (#772) | `.glance` |
 | A table of figures | Baseline's table | `.numbers` |
-| A table a reader can sort | Languages' headings: a quiet link's underline on each heading that sorts, the one sorted by in the ink with the type's up arrow past its words, turned for the largest first, `aria-sort` on its cell, and a line over the table that says the order in words (#652) | `.langs thead button`, `.langs-shown` |
+| A table a reader can sort | Languages' headings: a quiet link's underline on each heading that sorts, the one sorted by in the ink with the type's up arrow past its words, turned for the largest first, `aria-sort` on its cell, and a line over the table that says the order in words (#652) | `thead button`, `.langs-shown` |
+| A heading that sorts, where only some of a table's do and the headings stay in view | A board's "Stars gained" and "Total stars": Languages' heading, with an arrow that is always there after the words, in room of its own. It points both ways until the table is sorted by the heading, then down for the most first and up for the fewest (#810) | `thead button`, `.way` |
 | A long list cut short until a reader asks for the rest | Languages' "Show all", one of the filter's buttons, with the number it would show and `aria-pressed`. The page holds the whole list, and the stylesheet cuts it only once the script has marked the root (#652) | `#languages-all` |
+| The part of a long list that is on the newest board | Languages' "On the newest board", a second such button beside "Show all", which it disables while it is pressed, since it leaves every row it is about. The line over the table says how many it left. It is there only when it would hide some rows and leave some (#770) | `#languages-newest` |
 | A row of a table that leads to one place, without the script | A language's row on Languages: the link of its name stretched over the whole row, under any other link the row holds, and the tint of a board's row under the pointer, so that a tap anywhere in the row opens the place its name does (#430) | `.langs tbody th > a::after` |
 | A count over many days, beside its figures | A language's line on Languages: an SVG in a column of Baseline's table, 36 px tall, stretched to the column, a stroke of 1.5 px in `--text-2` that keeps its width, the newest point a dot in `--text`, its own scale from 0 to its highest, which a figure in its row gives, and a gap where a day has nothing to count (#310) | `.langs .line` |
 | One day to point out on a line, with words that name it | The biggest day on an opened row's 30-day line: a dot on the line, its label in the accent in a strip of its own over the line, from the dot's place towards the side with room, and a rule down from the label's edge to the dot, so that the label covers no part of the line whatever the line does (#419) | `.month-mark`, `.month-line .best` |
@@ -69,6 +73,7 @@ a page that already does the nearest job, and build from it.
 | A table of figures with more columns than a phone has room for | An opened row's table of the boards it was on: below 768 px each of its rows is stacked, and each figure is under its column's heading | `.more-days` |
 | A table of figures with one column more than a phone has room for, which names one thing for each row | Languages' leader: below 768 px its column is hidden, and the leader is a line in 13 px in `--text-2` under its row's figures, the table's width, on one line that ends in an ellipsis when a name is too long for it, with 4 px inside the edges that cut it for its link's focus ring (#410) | `.langs .folded` |
 | Repositories listed apart from a board's rows, with no rank | A button in the day bar with the section's name, count in Rising Mono and chevron. Its popover gives the heading at 15 px, the reason for the list and each repository under a rule, with its name, language, description and figures. The link to How it works stays with the list (#619). | `.section-links`, `.beside` |
+| What a search found outside the list it searches | "Also featured on this day", over a board's rows: a box on the surface with a heading at 15 px and a line on how these differ, then each repository under a rule, with the name of its list at 12 px on the raised surface and a button that opens the list. It scrolls past half the window (#797) | `.also` |
 | A quiet aside | A note under a chart or a table | `.note` |
 | Words for a screen reader alone | | `.sr` |
 | Anything that works only with the page's script | Hidden until the script has marked the root element | `.js-only` |
@@ -122,7 +127,7 @@ sentence of a note, and everything else is 400.
 | 15 px | The body, and a small heading at 500 |
 | 16 px | A repository's name, 17 px from 768 px up, and a check or a step of How it works' diagram |
 | 18 px | A page's opening line, and "On the board" on How it works |
-| 20 px | A heading within a page, and a board's date in the day bar, 28 px from 768 px up |
+| 20 px | A heading within a page, and a board's date in the day bar, 28 px from 768 px up. The figures of Baseline's strip take 28 px there too, and 17 px on a phone |
 | 36 px | A page's title, 56 px from 768 px up |
 
 A label in capitals, such as a stage, a branch, the key's title, or a heading
@@ -147,6 +152,7 @@ that file's docstring says how.
 - Running text keeps a measure: 640 px for an opening line, a notice, or a
   note; 680 px for How it works' note on the type, and 62 characters in a box
   of its diagram; 760 px for the notes above the rows and About this board.
+  In a page's prose, a word or an address too long for the line breaks (#771).
 - How it works' diagram sets its spine 31 px in from the column's edge, with
   every mark, arrowhead, and line on it, and indents a box's words, and a way
   off on a phone, 52 px, so that they clear the marks (#223).
@@ -174,8 +180,10 @@ that file's docstring says how.
 ### Widths
 
 The stylesheet is written for a phone first, and widens at 768 px and at
-1,100 px. The day bar alone also narrows: below 390 px its parts sit closer,
+1,100 px. The day bar also narrows: below 390 px its parts sit closer,
 and below 360 px it leaves out Latest, for which there is then no room (#28).
+Below 360 px the columns of Languages' table lie closer too, down to 320 px
+(#769).
 The star filter opens a grid of two or three columns so that no button is
 left alone on a line (#32). The field and grid take the filter's width on a
 phone. From 768 px up the field takes 144 px and the grid 308 px (#634). From

@@ -1,6 +1,6 @@
-{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652),
-   History's choice of count (#721), and the buttons of an opened row's activity calendar, which the pages with a
-   filter bar draw
+{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652) and
+   "On the newest board" (#770), History's choice of count (#721), and the buttons of an opened row's activity
+   calendar, which the pages with a filter bar draw
    (AndrewGodlewsky/RisingRepos#405). #}
 {% if filtering or template in ("how-it-works.html", "languages.html", "days.html") %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
@@ -39,17 +39,20 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
    (#717). So no control is drawn until #shown, which comes after them all, is in, and then all are drawn at once. The
    rows come later still, so nothing under the filter waits or moves, and no control works before then anyway. #}
 .toolbar:not(:has(> #shown)) > .js-only { display: none; }
-{# The star bands open over the board so that the filter and the rows stay in place (#634). #}
-#bands { position: relative; flex: 1 1 100%; flex-wrap: nowrap; gap: 0; }
+{# The star bands open over the board so that the filter and the rows stay in place (#634). On a phone the grid is as
+   wide as the filter and not as its button, which can share its line with the Ownership menu (#792). So it is placed
+   against the filter there, and its margin takes it under the button. #}
+.toolbar { position: relative; }
+#bands { flex: 1 1 100%; flex-wrap: nowrap; gap: 0; }
 #band-toggle { position: relative; flex: 1; min-width: 0; padding: 0 20px 0 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
-#band-toggle::after { content: ""; position: absolute; top: 11px; right: 8px; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+#band-toggle::after, .owner.mini::after { content: ""; position: absolute; top: 11px; right: 8px; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
 #band-toggle[aria-expanded=true]::after { top: 14px; transform: rotate(225deg); }
 #band-clear { flex: none; width: 30px; padding: 0; font-size: 18px; }
 #bands:has(#band-clear:not([hidden])) > button { background: var(--gain-soft); color: var(--accent); font-weight: 500; }
 #band-toggle:has(+ #band-clear:not([hidden])) { border-radius: 8px 0 0 8px; }
 #band-clear:not([hidden]) { border-radius: 0 8px 8px 0; }
 #bands > button:hover { background: var(--raised); }
-#band-panel { position: absolute; z-index: 2; top: calc(100% + 6px); left: -1px; width: calc(100% + 2px); padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+#band-panel { position: absolute; z-index: 2; left: 0; width: 100%; margin-top: 40px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
 #band-panel p { display: flex; justify-content: space-between; margin-bottom: 8px; font: 500 13px/1.4 var(--sans); }
 #band-total { color: var(--text-3); font-weight: 400; }
 {# Two columns keep the last button beside another when only two or four are offered (#32, #116). #}
@@ -83,10 +86,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {# The Age menu (#387) is a segment at the end of All and New's group, a chevron and no words, so that it takes 30 px of
    a filter that has no room to spare. The menu draws no arrow of its own, and its words lie past its inside edge, where
    they are cut off. Its holder draws the chevron in borders, which forced colours keep, in the ink the menu takes from
-   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. The
-   Owner menu after it is made the same way (#637). Below 1,024 px it is 36 px wide, with a person drawn in the ink
-   before its chevron, since a second bare arrow would not say what it is for, and from there up responsive.css has it
-   show its words. #}
+   it: a button's, and the pressed button's look once an age is chosen. The open list takes the field's colours. #}
 {% if ages or owners %}
 .mini { position: relative; display: flex; color: var(--text-2); transition: color 150ms var(--ease); }
 .mini:hover { color: var(--text); }
@@ -96,13 +96,24 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .mini select:has(:checked:not([value=""])) { background: var(--gain-soft); }
 .mini option { background: var(--surface); color: var(--text); }
 {% if owners %}
-.owner::after { right: 7px; }
-.owner select { width: 36px; padding-left: 36px; }
-.owner svg { position: absolute; top: 9px; left: 6px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
-{# There All, New, List and Cards sit closer too, which gives back 16 px of the menu's 38, so that the group and List
-   and Cards still share a phone's line at 360 px. #}
-@media (max-width: 1023px) {
+{# The Ownership menu is the same menu in a box of its own, drawn as the star filter's button is: its words in that
+   button's ink and type, and the same chevron (#792). A phone has the two share a line in equal halves, as the menus
+   under them do, but at 320 px, where half the line is too little for "10k–30k stars" and its ×, the menu gives the
+   stars what they need. #}
+.owner { flex: 1 1 min(50% - 8px, 100% - 170px); order: 1; color: var(--text); }
+.owner.mini::after { top: 13px; right: 10px; }
+.owner select { flex: 1; min-width: 0; padding: 0 20px 0 6px; }
+.owner:hover select { background: var(--raised); }
+.owner select:has(:checked:not([value=""])) { font-weight: 500; }
+#bands { flex-basis: max(50% - 8px, 154px); }
+{# All, New, List and Cards sit closer where the filter is short of room, so that they share a line at 320 px. #}
+@media (max-width: 1039px) {
   #kinds button, #layout button { padding: 0 8px; }
+}
+{# From about 640 px up All and New's line had room for the menu as well, which left the star filter with the Language
+   menu and the Order menu alone. The margin keeps that room, so the menu begins the next line at every width. #}
+@media (max-width: 767px) {
+  #kinds { margin-right: max(0px, 100% - 300px); }
 }
 {% endif %}
 {# The line under the filter that names the age chosen (#418), or the owner (#637), drawn from the root's mark, which
@@ -117,6 +128,17 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last or owners }}{% endfor %}{% for owner in owners %}:root[data-owner="{{ owner.word }}"] [data-owner="{{ owner.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
 .narrowed button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
 .narrowed button:hover { color: var(--accent); text-decoration-color: currentColor; }
+{# With another filter beside it, or a search, the one count of what they all leave, and then the age and the owner with
+   no count of their own (#798): on one line where there is room, and on a phone a line each, 24 px apart. The count's
+   sentence keeps the width it has at its longest, which its data-room holds and draws unseen under it, so that no
+   change of the count moves what follows it (P11). #}
+:root:not([data-together]) .alone, :root[data-together] .with { display: inline; }
+:root[data-together] #narrowing { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+:root[data-together] .narrowed { margin: 0; }
+:root[data-together] #together { display: block; }
+#together strong { color: var(--text); }
+#together.one span { display: inline; }
+#together::after { content: attr(data-room); display: block; height: 0; font-weight: 500; white-space: pre; visibility: hidden; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }
 .board-query { position: relative; min-width: 0; }
@@ -198,7 +220,7 @@ th.re { grid-area: repository; min-width: 0; overflow-wrap: anywhere; line-heigh
    mark sets the link's own type again, as it had when the link drew it. The sections beside a board name their
    repositories as a month's page does, in their own type, so the board's type is set on its own names' marks alone
    (#619). #}
-{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] if beside else []) + ([".numbers th .end"] if template == "baseline.html" else []) + (["a.search-name"] if template == "search.html" else []) %}
+{% set ends = ([".nm span"] if board_table else []) + ([".standings th .end"] if template == "month.html" else []) + ([".beside .end"] + ([".also .end"] if board.rows else []) if beside else []) + ([".numbers th .end"] if template == "baseline.html" else []) + (["a.search-name"] if template == "search.html" else []) %}
 {% if ends %}
 {% if template != "search.html" %}
 {{ ends|join(", ") }} { white-space: nowrap; }
@@ -490,10 +512,10 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 {# The day bar opens the sections beside a board (#619). A browser without popovers lists their contents
    in place and offers no buttons. The notice of an old board hides the buttons with the board. #}
 {% if beside %}
-.section-links, .beside button, .beside .back, :root[data-js] .section-links a { display: none; }
+.section-links, .beside button, .beside .back, .also button, :root[data-js] .section-links a { display: none; }
 .beside section { padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--text); background: var(--surface); }
-.beside h2 { font-size: 15px; font-weight: 500; line-height: 1.4; }
-.beside .why { margin: 8px 0 12px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.beside h2, .also h3 { font-size: 15px; font-weight: 500; line-height: 1.4; }
+:is(.beside, .also) .why { margin: 8px 0 12px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 .section-links .num, .beside h2 .num { color: var(--text-3); font: 400 13px var(--mono); }
 @supports selector(:popover-open) {
   :root:not([data-withheld]) .section-links { display: flex; gap: 4px; }
@@ -530,12 +552,34 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
     .strip .section-links { order: 1; flex: 1 0 100%; justify-content: flex-end; }
   }
 }
-.beside li { padding: 10px 0; border-top: 1px solid var(--line); }
-.beside li > a { font-weight: 500; overflow-wrap: anywhere; text-decoration-color: var(--line-strong); }
-.beside .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; overflow: hidden; overflow-wrap: anywhere; color: var(--text-2); font-size: 13px; line-height: 1.45; }
-.beside .fig { margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
-.beside .fig .n { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.beside .fig .g { color: var(--accent); }
+{# What the board's search found in the two lists (#797): their items again, in a box of the page's width over the rows,
+   each with the name of its list, on the raised surface since the accent is for a gain (P8), and a button that opens it.
+   A phone stacks what is said of each. From 768 px up the button goes to the right, and from 1,040 px up the
+   figures have a column of their own. A word that many of them hold would push the ranked rows a screen or more down, so
+   the list scrolls past half the window, as an opened list does past its own room. Its inner margin is the room of a
+   focus ring, which its edge would cut. #}
+.also { margin-bottom: 20px; padding: 16px 16px 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+:root[data-asked] .also ~ * { visibility: hidden; }
+.also ul { max-height: max(240px, 50dvh); margin: 0 -4px; padding: 0 4px; overflow-y: auto; }
+.also .from { display: inline-block; margin-left: 2px; padding: 0 8px; border-radius: 6px; color: var(--text-2); background: var(--raised); font-size: 12px; line-height: 20px; white-space: nowrap; }
+.also button { height: 32px; margin: 8px 0 4px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1 var(--sans); cursor: pointer; }
+@supports selector(:popover-open) {
+  .also button { display: block; }
+}
+@media (min-width: 768px) {
+  .also li { display: grid; grid-template-columns: minmax(0, 1fr) 176px; column-gap: 24px; align-items: center; }
+  .also button { grid-area: 1 / 2 / 3; justify-self: end; margin: 0; }
+}
+@media (min-width: 1040px) {
+  .also li { grid-template-columns: minmax(0, 1fr) 340px 176px; }
+  .also button { grid-area: 1 / 3; }
+}
+:is(.beside, .also) li { padding: 10px 0; border-top: 1px solid var(--line); }
+:is(.beside, .also) li a { font-weight: 500; overflow-wrap: anywhere; text-decoration-color: var(--line-strong); }
+:is(.beside, .also) .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; overflow: hidden; overflow-wrap: anywhere; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+:is(.beside, .also) .fig { margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+:is(.beside, .also) .fig .n { color: var(--text-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:is(.beside, .also) .fig .g { color: var(--accent); }
 {% endif %}
 
 {# About this board: the board's plain facts and what New means, in the open at its foot #}

@@ -723,14 +723,14 @@ Sentence 65 came with #601 and reads a live site as it reads the made-up one.
 Sentence 69 came with #636, and reads a live site as it reads the made-up one.
 It is skipped when none of a month's repositories is new.
 
-### The Owner menu (`test_the_owner_menu.py`)
+### The Ownership menu (`test_the_owner_menu.py`)
 
-71. Choosing Organisations or People in the newest board's Owner menu shows
-    only the repositories whose opened rows say that owner.
+71. Choosing Organisations or Individuals in the newest board's Ownership menu
+    shows only the repositories whose opened rows say that owner.
     `test_choosing_an_owner_shows_only_the_repositories_whose_opened_rows_say_that_owner`
 
     A line under the filter says the choice in words, with as many
-    repositories as are left, and its Show any owner button gives back every
+    repositories as are left, and its Show every owner button gives back every
     one. It does not claim the menu's place or its width, an owner kept in
     the address or carried to another board day, or an owner chosen with the
     other filters, which the agents' tests hold. The made-up boards are from
@@ -860,3 +860,81 @@ Sentence 76 came with #721, and reads a live site as it reads the made-up one.
     agents' tests and the pilot's own hold (#661).
 
 Sentence 83 came with #663, and reads a live site as it reads the made-up one.
+
+### The languages on the newest board (`test_the_languages_on_the_newest_board.py`)
+
+84. On Languages, "On the newest board" leaves only the languages with a
+    repository on the newest board, and the page says how many of how many
+    it shows. Pressed again, it brings the others back.
+    `test_on_the_newest_board_leaves_the_languages_with_a_count_there_and_pressed_again_brings_the_rest_back`
+
+    It does not claim the sorts, the filter by name, "Show all", or the
+    keyboard beside it, which the agents' tests hold. The made-up boards name
+    ten languages or fewer, so it is skipped on them, and reads only a site
+    built from real board days: a live one, or the build of `site-data/`
+    served with `SITE`.
+
+Sentence 84 came with #770, and reads only a live site, or one built from
+`site-data/`.
+
+### The README card's page (`test_the_readme_cards_page.py`)
+
+85. The address GitHub's Clone button gives for a repository gives the
+    Markdown for its README card.
+    [`test_the_address_a_repository_is_cloned_from_gives_the_markdown_for_its_card`](test_the_readme_cards_page.py)
+
+    It takes the newest board's repository with the shortest name, and stands
+    in for the service that draws the cards. It does not claim the other forms
+    of the address, or one that names no repository, which the agents' tests
+    hold.
+
+Sentence 85 came with #776, and reads a live site as it reads the made-up one.
+
+86. The design and the rank chosen for a README card on a board are those the
+    README card's page opens with.
+    [`test_the_design_and_rank_chosen_on_a_board_are_those_the_readme_cards_page_opens_with`](test_the_readme_cards_page.py)
+
+    It takes the second design, with the rank off, from the newest board's
+    first row, and another reader opens the link. It stands in for the
+    service that draws the cards. It does not claim the other designs, or the
+    link the page itself copies, which the agents' tests hold.
+
+Sentence 86 came with #773, and reads a live site as it reads the made-up one.
+
+87. A reload of the README card's page gives the repository, the design, and
+    the rank that were chosen, with the same Markdown.
+    [`test_a_reload_of_the_readme_cards_page_gives_the_repository_design_and_rank_chosen`](test_the_readme_cards_page.py)
+
+    It takes the newest board's first repository, the last design, and Hide
+    rank, and stands in for the service that draws the cards. It does not
+    claim the address's own words, a preview that fails, or Back, which the
+    agents' tests hold.
+
+Sentence 87 came with #774, and reads a live site as it reads the made-up one.
+
+### The search beside a board (`test_the_search_beside_a_board.py`)
+
+88. A search of a board finds a repository in Climbing steadily or Just
+    launched too, says which list it is in, and leaves the board's own count
+    as it is.
+    [`test_a_search_finds_a_repository_listed_beside_the_board_names_its_list_and_leaves_the_boards_count_alone`](test_the_search_beside_a_board.py)
+
+    It takes the first repository of each list on the newest board. It does
+    not claim a search by a description, what the filters do, or an earlier
+    board, which the agents' tests hold. It is skipped on the made-up boards,
+    which have no such list, and on a day that lists nothing there.
+
+Sentence 88 came with #797, and reads only a live site, or one built from
+`site-data/`.
+
+### Sorting a board by a heading (`test_sorting_a_board.py`)
+
+89. On a board, pressing "Stars gained" over the gains puts the most stars
+    gained first, pressing it again the fewest, and pressing it a third time
+    gives back the board's own order.
+    [`test_pressing_stars_gained_sorts_by_the_most_then_the_fewest_and_then_gives_back_the_boards_own_order`](test_sorting_a_board.py)
+
+    It does not claim "Total stars", the arrow, the address, the keyboard, or
+    a phone, where the headings are not drawn, which the agents' tests hold.
+
+Sentence 89 came with #810, and reads a live site as it reads the made-up one.

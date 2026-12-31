@@ -154,10 +154,10 @@ class TheMostForksOrder(ABrowserOnOneBuild):
             row["recent_days"] = 2
         write_json(shared.board_file(EARLIER), earlier)
 
-    def test_the_order_menu_offers_most_forks_gained_straight_after_most_stars_gained_and_by_rank_stays_first(self):
+    def test_the_order_menu_offers_most_forks_gained_straight_after_the_orders_by_stars_gained_and_by_rank_first(self):
         offered = self.open().evaluate(ORDERS)
         values = [value for value, _ in offered]
-        self.assertEqual(offered[values.index("gained") + 1], [ORDER, "Most forks gained"])
+        self.assertEqual(offered[values.index("least-gained") + 1], [ORDER, "Most forks gained"])
         self.assertEqual(offered[0], ["rank", "By rank"])
 
     def test_it_lists_the_rows_from_the_most_forks_gained_to_the_fewest_ties_in_rank_order_each_as_it_was(self):
@@ -207,7 +207,7 @@ class TheMostForksOrder(ABrowserOnOneBuild):
         opened = {row["rank"]: row["caption"] for row in page.evaluate(ROWS, "--accent")}
         self.assertTrue(all(caption and "fork" not in caption for caption in opened.values()), opened)
         others = [value for value, _ in page.evaluate(ORDERS) if value != ORDER]
-        self.assertEqual(len(others), 6)
+        self.assertEqual(len(others), 7)
         for value in others:
             with self.subTest(value):
                 # Chosen after "Most forks gained", so that the order puts its own caption back.
@@ -295,7 +295,7 @@ class OnAFormula2Board(ABrowserOnOneBuild):
     def test_a_board_whose_rows_give_no_forks_offers_the_orders_it_did_and_opens_sort_forks_by_rank(self):
         page = self.open(query=f"?sort={ORDER}")
         offered = [value for value, _ in page.evaluate(ORDERS)]
-        self.assertEqual(offered, ["rank", "multiple", "gained", "often", "small", "large"])
+        self.assertEqual(offered, ["rank", "multiple", "gained", "least-gained", "often", "small", "large"])
         seen = page.evaluate(SEEN)
         self.assertEqual((seen["sort"], seen["shown"]), ("rank", [1, 2, 3, 4, 5]))
         for href in page.eval_on_selector_all('.strip a[rel="prev"]', "links => links.map((a) => a.href)"):

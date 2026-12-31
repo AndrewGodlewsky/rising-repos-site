@@ -370,6 +370,12 @@ class IsARunStillAtWork(PickupTest):
         self.assertEqual((code, printed["issue"]), (0, 27))
         self.assertEqual((self.common / pickup.RUNS).read_text(encoding="utf-8"), "")
 
+    def test_a_workspace_orca_calls_inactive_that_holds_no_agent_holds_nothing_up(self):
+        # Orca lists every workspace, and one such stopped each pickup with a TypeError, the schedule's too (#785).
+        self.answers["orca worktree ps --json"] = orca("/work/Closed-Workspace", quiet=1)
+        code, printed = self.run_command()
+        self.assertEqual((code, printed["issue"]), (0, 27))
+
     def test_the_run_that_asks_is_not_forgotten_while_it_is_at_work(self):
         # The agent that asks holds nothing up, since it is the one asking. Its checkout stays written down
         # all the same, or the next check of the schedule would no longer find the run.

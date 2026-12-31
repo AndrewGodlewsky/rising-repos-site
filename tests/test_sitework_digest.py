@@ -822,6 +822,42 @@ class TheChecks(RecordTest):
             "- `unittest tests.test_build`, in pick up: failed 2 times, and did not pass in the record.",
         )
 
+    def test_a_check_a_reviewer_ran_in_a_copy_is_not_listed_as_one_that_never_passed_and_any_other_is(self):
+        # The reviewers of #771 and #769 took the fix away in a copy and saw its test fail, as they are asked to, and
+        # each digest said that the test never passed (#785).
+        test = "python -m unittest discover -s tests -p test_months.py"
+        folder = self.folder.as_posix()
+        copy, other = f"{folder}/copy", f"{folder}/another"
+        (self.folder / "another" / "tests").mkdir(parents=True)
+        (self.folder / "another" / ".git").write_text("gitdir: elsewhere", encoding="utf-8")
+        never = (
+            "- `unittest discover -s tests -p test_months.py`, in {}: failed 1 time, and did not pass in the record."
+        )
+        for command, marked, listed in (
+            (f"cd {copy} && {test}", "review", False),
+            (
+                f'cd {CHECKOUT}\nS={folder}\ncp -r $S/head $S/copy; cd "$S/copy"; sed -i d a.css; {test}',
+                "review",
+                False,
+            ),
+            (f"cd {folder}; mkdir copy; cd copy; run() {{ {test} | tail -4; }}; run", "review", False),
+            (f"cd {copy} && {test}", "build", True),
+            (test, "review", True),
+            (f"cd {CHECKOUT.replace(chr(92), '/')} && {test}", "review", True),
+            (f"cd {other} && {test}", "review", True),
+            (f"cd {copy}; cd {other}/tests/..; {test}", "review", True),
+            (f"(cd {copy} && ls); {test}", "review", True),
+            (f"cd $COPY; {test}", "review", True),
+            (f"{test}; cd {copy}; {test}", "review", True),
+        ):
+            with self.subTest(command=command, stage=marked):
+                text = self.digest(
+                    stage(marked),
+                    said("a", shell_call("1", command)),
+                    result("1", printed="FAILED (failures=6)", failed=True),
+                )
+                self.assertEqual(self.section(text, "Checks that failed"), never.format(marked) if listed else "None.")
+
     def test_a_check_that_fails_again_after_it_passed_is_listed_again(self):
         ruff = "uv run --locked ruff format --check sitework"
         lines = []

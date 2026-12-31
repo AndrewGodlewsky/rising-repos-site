@@ -10,7 +10,7 @@
 {% set beside = filtering and sections %}
 {% set plain = board_table and board.rows and "score" not in board.rows[0] %}
 {% set section = "how" if template == "how-it-works.html" else "agents" if template == "for-agents.html" else "days" if template == "days.html" else "baseline" if template == "baseline.html" else "search" if template == "search.html" else "languages" if template == "languages.html" else "board" %}
-{# The ages a board's Age menu offers and the owners its Owner menu does, by their words in the address, which the
+{# The ages a board's Age menu offers and the owners its Ownership menu does, by their words in the address, which the
    script's part in the head compares the address with before the board is parsed (#418, #637). #}
 <!doctype html>
 <html lang="en"{% if filtering and ages is defined and ages %} data-ages="{{ ages|map(attribute='word')|join(' ') }}"{% endif %}{% if filtering and owners is defined and owners %} data-owners="{{ owners|map(attribute='word')|join(' ') }}"{% endif %}>

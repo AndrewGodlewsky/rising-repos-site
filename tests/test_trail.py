@@ -1357,11 +1357,14 @@ class TheSearchTrail(TrailPage):
 
     def test_from_a_page_the_service_refuses_a_reader_can_go_to_page_1_of_the_same_search(self):
         page = self.answered("?q=tables&page=10000000", 400)
+        # The page asks after its load, so without this wait the reply below can answer its first request.
+        first = page.get_by_role("button", name="Go to page 1", exact=True)
+        expect(first).to_be_visible()
         page.unroute("**/api/discover*")
         page.route(
             "**/api/discover*", lambda route: route.fulfill(json={"results": [{"repository": "a/b"}], "page_size": 20})
         )
-        page.get_by_role("button", name="Go to page 1", exact=True).press("Enter")
+        first.press("Enter")
         expect(page.locator(".search-name")).to_have_text("a/b")
         self.assertEqual(page.url, f"{self.site}/search/?q=tables")
 

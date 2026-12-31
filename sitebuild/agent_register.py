@@ -76,7 +76,8 @@ REGISTER: dict[str, dict[str, str]] = {
             "none: a repository's age is the time since GitHub created it, which GitHub's own API gives an agent for"
             " each full_name the agent copy lists"
         ),
-        # The Owner menu (#637), which narrows a board by whether an organisation or one person owns each repository.
+        # The Ownership menu (#637), which narrows a board by whether an organisation or an individual owns each
+        # repository.
         "owner": (
             "none: the dated daily files that /llms.txt names give owned_by_organisation for each row of a board, by"
             " which an agent narrows the rows itself"
@@ -92,9 +93,11 @@ REGISTER: dict[str, dict[str, str]] = {
         "q": "query service: q",
         "day-q": "query service: q",
         "find": "query service: q",
-        # Languages' filter and its "Show all" (#652), over the same list of the languages its counts give.
+        # Languages' filter, its "Show all" (#652), and its "On the newest board" (#770), over the same list of the
+        # languages its counts give.
         "languages-find": LANGUAGE_COUNTS,
         "languages-all": LANGUAGE_COUNTS,
+        "languages-newest": LANGUAGE_COUNTS,
         "archive-q": "query service: q",
         "archive-lang": "query service: lang",
         "archive-since": "query service: since",
@@ -133,7 +136,11 @@ REGISTER: dict[str, dict[str, str]] = {
         ),
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",
-        "baseline/index.html": "none: its figures are the pace that each row of the agent copy gives",
+        "baseline/index.html": (
+            "none: its figures are the pace that each row of the agent copy gives. A repository's growth is about the"
+            " second figure of that pace over the first, which are both rounded, and the strip over the chart counts"
+            " those (#772)"
+        ),
         "languages/index.html": LANGUAGE_COUNTS,
         "404.html": (
             "none: it answers an address that holds no page. What it says at a board day's, that its board is not out"

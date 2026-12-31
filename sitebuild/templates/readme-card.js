@@ -1,6 +1,6 @@
-{# An address that names a repository opens with its cards drawn, and with Hide rank chosen when it says so. Else
-   only Preview cards and a later change of rank or of theme request pictures, and a visit naming none requests nothing
-   (#333, #500). Treat the replies as images, never as markup on this page (P5, P6). #}
+{# An address that names a repository opens with its cards drawn, and with the design and Hide rank chosen when it
+   says so. Else only Preview cards and a later change of rank or of theme request pictures, and a visit naming none
+   requests nothing (#333, #500, #773). Treat the replies as images, never as markup on this page (P5, P6). #}
 document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("builder");
   var input = document.getElementById("card-repo");
@@ -14,10 +14,20 @@ document.addEventListener("DOMContentLoaded", function () {
   var designs = Array.from(form.elements.design);
   var repo = "";
   var revision = 0;
+  var drawn = false;
 
+  {# A repository's name, from the name itself or from GitHub's web address of it, or of one of the pages GitHub links
+     from a repository's own. GitHub sends the address of a name ending in .git to the name without it, so no
+     repository's name ends so. SECTION is the first part of an address in a section of GitHub's own, such as
+     /topics/python: words GitHub's API gave no account for on 30 or 31 December 2026, and that github.com or its docs
+     have addresses under. Nothing under one is a repository's (#776, #804). #}
+  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|archive|attestations|blame|blob|branches|commits?|community|compare|contribute|contributors|custom-properties|deployments|discussions|edit|find|forks|graphs|insights|issues|labels|milestones?|network|packages|pkgs|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
+  var SECTION = /^(?:about|account|advisories|apps|codespaces|collections|contact|copilot|discussions|edu|education|enterprises?|features|git-guides|github-copilot|login|marketplace|new|notifications|open-source|organizations|orgs|partners|pulls|readme|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\//i;
   function nameOf(value) {
-    var name = value.trim().replace(/^https:\/\/github\.com\//i, "").replace(/\/$/, "");
-    return /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
+    var name = value.trim();
+    var address = ADDRESS.exec(name);
+    name = (address ? address[1] : name.replace(/\/$/, "")).replace(/\.git$/, "");
+    return !SECTION.test(name) && /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
   }
 
 {% include "js/card-tools.js" %}
@@ -28,10 +38,21 @@ document.addEventListener("DOMContentLoaded", function () {
     return result;
   }
 
+  {# The address in the bar names the cards on show, so that a reload, a bookmark or a copy of it gives them again. It
+     is replaced, so that no step is added to the history. `shown` is what it was last given, for a step Back over a
+     link within the page, which brings the address of that step while the cards stay. The path is the build's: the
+     site also serves the page under //readme-card/, which a browser would read as another site's address (#774). #}
+  var shown = location.search;
+  function nameCards(search) {
+    shown = search;
+    if (location.search !== search) history.replaceState(null, "", form.dataset.path + search + location.hash);
+  }
+
   function selectDesign() {
     manual.hidden = true;
     copied.textContent = "";
     snippet.value = links().markdown;
+    nameCards(new URL(links().chooser).search);
   }
 
   function reset() {
@@ -55,6 +76,12 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     var current = revision;
+    {# The first cards are drawn for the theme the reader has the site in, which its switch in the bar says, and their
+       room has that theme's colour before they come. After that the theme is the reader's to choose (#775). #}
+    if (!drawn) {
+      choices.dataset.theme = form.elements.theme.value =
+        document.getElementById("theme").getAttribute("aria-pressed") === "true" ? "dark" : "light";
+    }
     {# The line above the cards says less while a theme loads, and on a phone takes fewer lines. It keeps the height it
        has, so that the choice just pressed does not move (P11, #502). #}
     status.style.minHeight = kept ? status.getBoundingClientRect().height + "px" : "";
@@ -71,6 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }));
       {# An earlier response must never label a later repository's Markdown (#333). #}
       if (current !== revision) return;
+      drawn = true;
       choices.dataset.theme = theme;
       choices.querySelectorAll("img").forEach(function (img, i) { img.src = pictures[i].src; });
       selectDesign();
@@ -94,7 +122,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var query = new URLSearchParams(location.search);
   input.value = nameOf(query.get("repo") || "");
   if (query.get("rank") === "hide") form.elements.rank.value = "hide";
-  input.addEventListener("input", reset);
+  {# This checks the design of that very value, and leaves Summit checked when there is none (P22, #773). #}
+  form.elements.design.value = query.get("style");
+  input.addEventListener("input", function () {
+    reset();
+    nameCards("");
+  });
+  window.addEventListener("popstate", function () { nameCards(shown); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     preview();

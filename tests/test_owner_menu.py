@@ -1,9 +1,9 @@
-"""The Owner menu: a board narrowed to the repositories an organisation owns, or to those a person owns (#637).
+"""The Ownership menu: a board narrowed to the repositories an organisation owns, or to those a person owns (#637).
 
 A board mixes the projects of companies and foundations with those of one person, and only an opened row said which a
 repository was. Each row's file says whether an organisation owns its repository, and the menu narrows the board by it:
-Any owner, Organisations, and People. It stands after the Age menu, at the end of All and New's group, and is built as
-that menu is: the rows' owners are one attribute of the table, and a line under the filter says the choice in words.
+Ownership: all, Organisations, and Individuals. It stands after All and New in a box of its own (#792), and is built as
+the Age menu is: the rows' owners are one attribute of the table, and a line under the filter says the choice in words.
 
 The newest board here has the ten rows of `tests/test_age_menu.py`, some an organisation's, some a person's, and two
 whose file does not say. What the menu does to them is for a browser to say, so most of these open the pages in the
@@ -34,13 +34,16 @@ OWNERS = {"org": [1, 4, 6], "person": [2, 3, 5, 9, 10]}
 NO_OWNER = "2026-11-07"
 """A board day whose rows name no owner, as every board had before RisingRepos read one."""
 
-OFFERED = [("", "Any owner"), ("org", "Organisations"), ("person", "People")]
+OFFERED = [("", "Ownership: all"), ("org", "Organisations"), ("person", "Individuals")]
 """The menu's options: each value, which the address holds, and its words."""
 
-SAID = {"org": "owned by an organisation", "person": "owned by a person"}
+SAID = {"org": "owned by an organisation", "person": "owned by an individual"}
 """How the line under the filter says each owner."""
 
 EVERY = list(range(1, 11))
+
+FILTERS = ["kinds", "owner", "bands", "language"]
+"""What narrows the board, by each control's id, in the order the filter shows it."""
 
 SEEN = """() => ({
   shown: [...document.querySelectorAll("table.chart > tbody > tr")].filter((row) => !row.hidden)
@@ -74,22 +77,31 @@ LAID = """() => {
   for (const count of document.querySelectorAll("#count-all, #count-new")) count.textContent = "353";
   const filter = document.querySelector(".toolbar");
   const box = (element) => element.getBoundingClientRect();
-  const drawn = [...filter.querySelectorAll(":scope > .segments, :scope > .lang-menu, :scope > select")]
-    .filter((control) => control.getClientRects().length);
+  const drawn = [...filter.querySelectorAll(":scope > :is(.segments, .lang-menu, select, [role=search])")]
+    .filter((control) => control.getClientRects().length)
+    .map((control) => [control.id || control.querySelector("select, input").id, box(control)])
+    .sort(([, one], [, other]) => one.top - other.top || one.left - other.left);
+  const lines = [];
+  for (const [name, at] of drawn) {
+    if (!lines.length || at.top - lines.at(-1).top > 2) lines.push({ top: at.top, names: [], gaps: [], right: null });
+    const line = lines.at(-1);
+    if (line.names.length) line.gaps.push(Math.round((at.left - line.right) * 10) / 10);
+    line.names.push(name);
+    line.right = at.right;
+  }
   return {
-    middles: drawn.map((control) => Math.round(box(control).top + box(control).height / 2)),
+    lines: lines.map((line) => line.names),
+    gaps: lines.map((line) => line.gaps),
+    boxes: drawn.map(([name, at]) => [name, at.left, at.top, at.width, at.height].join(" ")),
     group: Math.round(box(document.getElementById("kinds")).height),
-    kinds: Math.round(box(document.getElementById("kinds")).top),
-    layout: Math.round(box(document.getElementById("layout")).top),
     short: Math.round(box(filter).right - box(document.getElementById("layout")).right),
-    height: Math.round(box(filter).height),
     over: document.documentElement.scrollWidth - innerWidth,
   };
 }"""
 """Where the filter's controls lie, with All and New counting as many as on a published board of three figures, since
-their counts take room beside the menu: the middle of each, the height of All and New's group, the tops of that group
-and of List and Cards, how far short of the filter's right edge List and Cards end, how tall the filter is, and how far
-the page reaches past the window."""
+their counts take room beside the menu: each line's controls by name, from the left, and the spaces between them, each
+control's box, the height of All and New's group, how far short of the filter's right edge List and Cards end, and how
+far the page reaches past the window."""
 
 SPARE = """() => {
   const menu = document.getElementById("owner");
@@ -102,23 +114,24 @@ SPARE = """() => {
   words.remove();
   return menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - wide;
 }"""
-"""How much wider the closed Owner menu is inside than the words of the option chosen, in pixels."""
+"""How much wider the closed Ownership menu is inside than the words of the option chosen, in pixels."""
 
 LOOK = """() => {
   const look = (element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element).color];
   return {
     owner: look(document.getElementById("owner")),
     pressed: look(document.querySelector('#kinds button[aria-pressed="true"]')),
-    plain: look(document.querySelector('#kinds button[aria-pressed="false"]')),
+    stars: look(document.getElementById("band-toggle")),
   };
 }"""
-"""The background and the ink of the Owner menu, of the pressed button of All and New, and of the other."""
+"""The background and the ink of the Ownership menu, of the pressed button of All and New, and of the star filter's
+button."""
 
 LISTED = """() => [...document.querySelectorAll("#owner option")].map((option) => {
   const style = getComputedStyle(option);
   return [option.textContent, style.color, style.backgroundColor];
 })"""
-"""Each option of the Owner menu, as its open list draws it: its words, its ink, and its background."""
+"""Each option of the Ownership menu, as its open list draws it: its words, its ink, and its background."""
 
 BEFORE_THE_SCRIPT = """document.addEventListener("DOMContentLoaded", () => {
   const line = document.getElementById("owner-note");
@@ -128,7 +141,21 @@ BEFORE_THE_SCRIPT = """document.addEventListener("DOMContentLoaded", () => {
   };
 }, { once: true });"""
 """Run before the page's own script, so that its listener is the first the parsed page calls: what the line about an
-owner says before the board's script has read the address, and what the Owner menu holds."""
+owner says before the board's script has read the address, and what the Ownership menu holds."""
+
+GRID = """() => {
+  const sides = (selector) => {
+    const at = document.querySelector(selector).getBoundingClientRect();
+    return [at.left, at.right].map(Math.round);
+  };
+  const button = document.getElementById("bands").getBoundingClientRect();
+  return {
+    grid: sides("#band-panel"),
+    search: sides("#q"),
+    below: Math.round(document.getElementById("band-panel").getBoundingClientRect().top - button.bottom),
+  };
+}"""
+"""The left and right edges of the open star grid and of the search box, and how far under its button the grid opens."""
 
 
 def owned(ranks: dict[str, list[int]], rank: int) -> bool | None:
@@ -164,14 +191,16 @@ class TheMenu(BuildTest):
         write_owned_boards(self)
         return self.build_pages()["index.html"]
 
-    def test_all_and_new_end_in_a_menu_named_owner_offering_any_owner_organisations_and_people(self):
+    def test_all_and_new_end_with_the_age_menu_and_a_menu_named_ownership_follows_in_a_box_of_its_own(self):
         page = self.built()
-        (kinds,) = [element for element in page.all("div") if element.attrs.get("id") == "kinds"]
-        controls = [element for element in kinds.all() if element.tag in ("button", "select")]
-        self.assertEqual([control.attrs.get("id") for control in controls][-2:], ["age", "owner"])
+        boxes = [element for element in page.all() if "segments" in element.classes()]
+        at = [box.attrs.get("id") for box in boxes].index("kinds")
+        kinds, own = ([part for part in box.all() if part.tag in ("button", "select")] for box in boxes[at : at + 2])
+        self.assertEqual([control.attrs.get("id") for control in kinds], [None, None, "age"])
+        self.assertEqual([control.attrs.get("id") for control in own], ["owner"])
         (label,) = [element for element in page.all("label") if element.attrs.get("for") == "owner"]
-        self.assertEqual(label.text(), "Owner")
-        options = controls[-1].all("option")
+        self.assertEqual(label.text(), "Ownership")
+        options = own[0].all("option")
         self.assertEqual([(option.attrs.get("value"), option.text()) for option in options], OFFERED)
 
     def test_a_row_whose_owner_is_known_carries_only_the_attributes_it_did(self):
@@ -308,7 +337,7 @@ class InABrowser(Browsing):
             with self.subTest(href):
                 self.assertEqual(parse_qs(urlparse(href).query), {"owner": ["org"]})
 
-    def test_a_row_with_no_owner_in_its_file_shows_under_any_owner_alone(self):
+    def test_a_row_with_no_owner_in_its_file_shows_only_with_nothing_chosen_in_the_menu(self):
         page = self.open()
         unsaid = {7, 8}
         self.assertLessEqual(unsaid, set(page.evaluate(SEEN)["shown"]))
@@ -329,12 +358,12 @@ class InABrowser(Browsing):
         page.select_option("#age", "5y")
         self.assertEqual(page.evaluate(SEEN)["shown"], [2])
 
-    def test_a_chosen_owner_is_said_under_the_filter_and_show_any_owner_keeps_the_rest_of_the_view(self):
+    def test_a_chosen_owner_is_said_under_the_filter_and_show_every_owner_keeps_the_rest_of_the_view(self):
         for width in (390, 1440):
             for owner, words in SAID.items():
                 count = len(OWNERS[owner])
                 said = {
-                    "text": f"Only repositories {words}: {count} of 10. Show any owner",
+                    "text": f"Only repositories {words}: {count} of 10. Show every owner",
                     "under": True,
                     "live": False,
                 }
@@ -343,10 +372,12 @@ class InABrowser(Browsing):
                     self.assertIsNone(page.evaluate(LINE))
                     page.select_option("#owner", owner)
                     self.assertEqual(page.evaluate(LINE), said)
-                    # An age and New beside it, whose line and rows stay when the owner is given back.
+                    # An age and New beside it, whose line and rows stay when the owner is given back. The line gives
+                    # no count of the owner's own there: `tests/test_filters_said_together.py` holds the one count.
                     page = self.open(query=f"?show=new&age=1y&owner={owner}", width=width)
-                    self.assertEqual(page.evaluate(LINE), said)
-                    page.get_by_role("button", name="Show any owner", exact=True).click()
+                    beside = f"Owner: {words.removeprefix('owned by ')}. Show every owner"
+                    self.assertEqual(page.evaluate(LINE), {**said, "text": beside})
+                    page.get_by_role("button", name="Show every owner", exact=True).click()
                     seen = page.evaluate(SEEN)
                     self.assertEqual((seen["owner"], seen["shown"]), ("", AGES["1y"]))
                     self.assertEqual(parse_qs(urlparse(page.url).query), {"show": ["new"], "age": ["1y"]})
@@ -362,7 +393,7 @@ class InABrowser(Browsing):
                 self.assertEqual(
                     page.evaluate("() => window.drawnFirst"),
                     {
-                        "line": f"Only repositories {words}: {len(OWNERS[owner])} of 10. Show any owner",
+                        "line": f"Only repositories {words}: {len(OWNERS[owner])} of 10. Show every owner",
                         "owner": "",
                     },
                 )
@@ -372,13 +403,13 @@ class InABrowser(Browsing):
                 self.assertEqual(page.evaluate("() => window.drawnFirst"), {"line": None, "owner": ""})
                 self.assertIsNone(page.evaluate(LINE))
 
-    def test_when_nothing_matches_the_line_names_the_owner_and_clear_sets_any_owner(self):
+    def test_when_nothing_matches_the_line_names_the_owner_and_clear_sets_the_menu_back(self):
         page = self.open(query="?show=new&age=5y&owner=person")
         seen = page.evaluate(SEEN)
         self.assertEqual(seen["shown"], [])
         self.assertEqual(
             seen["said"],
-            "No repository on this board matches the filters: New, 5 years old or more, and owned by a person.",
+            "No repository on this board matches the filters: New, 5 years old or more, and owned by an individual.",
         )
         page.locator("#none-shown button").click()
         seen = page.evaluate(SEEN)
@@ -391,21 +422,51 @@ class InABrowser(Browsing):
                     page = self.open(query=query, width=width)
                     self.assertGreaterEqual(page.evaluate(SPARE), 0)
                     laid = page.evaluate(LAID)
-                    self.assertEqual(len(laid["middles"]), 5, laid)
-                    self.assertEqual(len(set(laid["middles"])), 1, laid)
+                    self.assertEqual(laid["lines"], [[*FILTERS, "sort", "layout"]], laid)
+                    # List and Cards stand at the line's end, past the room that is left.
+                    self.assertEqual(len(set(laid["gaps"][0][:-1])), 1, laid)
                     self.assertEqual((laid["group"], laid["short"], laid["over"]), (38, 0, 0), laid)
 
-    def test_on_a_phone_the_owner_menu_adds_no_line_to_the_filter_whichever_owner_is_chosen(self):
-        """List and Cards share All and New's line there (#270), which the menu's words would push them off."""
-        for width in (390, 360):
-            plain = self.open(board_day_page(NO_OWNER), width=width).evaluate(LAID)
-            for query in ("", "?owner=org", "?owner=person"):
-                with self.subTest(query, width=width):
-                    page = self.open(query=query, width=width)
-                    self.assertTrue(page.locator("#owner").is_visible())
+    def test_on_a_phone_the_menu_shows_its_words_beside_the_star_filter_and_a_choice_moves_no_control(self):
+        """List and Cards share All and New's line there (#270), and the menu and the star filter share the next, also
+        on a small tablet, which has room for the menu on All and New's line."""
+        for width in (744, 390, 360, 320):
+            page = self.open(width=width)
+            before = page.evaluate(LAID)
+            self.assertEqual(before["lines"], [["q"], ["kinds", "layout"], ["owner", "bands"], ["language", "sort"]])
+            for owner in ("", *OWNERS):
+                with self.subTest(owner, width=width):
+                    page.select_option("#owner", owner)
+                    self.assertGreaterEqual(page.evaluate(SPARE), 0)
                     laid = page.evaluate(LAID)
-                    self.assertEqual(laid["kinds"], laid["layout"], laid)
-                    self.assertEqual((laid["height"], laid["over"]), (plain["height"], 0), laid)
+                    self.assertEqual(laid["boxes"], before["boxes"])
+                    self.assertEqual((laid["short"], laid["over"]), (0, 0), laid)
+
+    def test_on_a_phone_the_star_grid_opens_as_wide_as_the_search_box_with_the_menu_beside_its_button(self):
+        """The grid took its button's width while the button had a line to itself (#634), and half of it would leave
+        its six choices no room for their words."""
+        for width in (390, 320):
+            with self.subTest(width=width):
+                page = self.open(width=width)
+                page.click("#band-toggle")
+                seen = page.evaluate(GRID)
+                self.assertEqual(seen["grid"], seen["search"])
+                self.assertEqual(seen["below"], 5)
+
+    def test_from_320_px_a_chosen_star_band_shows_its_words_whole_and_on_a_phone_moves_no_control(self):
+        """At 320 px half the line is too little for the longest band and its ×, and the star filter would leave the
+        Ownership menu's line for one of its own, with the rows a line lower (#792)."""
+        for width in (320, 390, 768, 1440):
+            page = self.open(width=width)
+            before = page.evaluate(LAID)["boxes"]
+            for band in page.evaluate(BANDS):
+                with self.subTest(band["word"], width=width):
+                    page.evaluate(MOVE, "?band=" + band["word"])
+                    self.assertTrue(page.locator("#band-clear").is_visible())
+                    button = page.locator("#band-toggle")
+                    self.assertLessEqual(*button.evaluate("(b) => [b.scrollWidth, b.clientWidth]"))
+                    if width < 768:
+                        self.assertEqual(page.evaluate(LAID)["boxes"], before)
 
     def test_a_chosen_owner_gives_the_menu_the_pressed_look_and_its_open_list_meets_4_5_to_1(self):
         """The browser draws the open list apart from the page, so each option sets an opaque background of its own
@@ -416,8 +477,8 @@ class InABrowser(Browsing):
                 with self.subTest(owner, dark=dark):
                     page.select_option("#owner", owner)
                     seen = page.evaluate(LOOK)
-                    self.assertNotEqual(seen["pressed"], seen["plain"])
-                    self.assertEqual(seen["owner"], seen["pressed"] if owner else seen["plain"])
+                    self.assertNotEqual(seen["pressed"], seen["stars"])
+                    self.assertEqual(seen["owner"], seen["pressed"] if owner else seen["stars"])
                     listed = page.evaluate(LISTED)
                     self.assertEqual(len(listed), 3)
                     for words, ink, background in listed:
@@ -477,19 +538,17 @@ class OnTheLargestBoard(Browsing):
 
         cls.serve(write)
 
-    def test_the_filter_is_one_line_at_900_and_1024_px_and_at_768_px_only_list_and_cards_leave_the_first(self):
-        """As it lay before the Owner menu came: at 768 px the Order menu ends the first line (#634)."""
-        for width, first in ((768, 4), (900, 5), (1024, 5)):
+    def test_the_filter_is_one_line_at_960_and_1024_px_and_at_768_px_the_order_and_list_and_cards_take_a_second(self):
+        """What narrows the board ends the first line at 768 px, and how it is ordered and laid out is the second."""
+        two, one = [FILTERS, ["sort", "layout"]], [[*FILTERS, "sort", "layout"]]
+        for width, lines in ((768, two), (960, one), (1024, one)):
             for query in ("", "?owner=org", "?owner=person&show=new"):
                 with self.subTest(query, width=width):
                     page = self.open(query=query, width=width)
                     self.assertTrue(page.locator("#owner").is_visible())
                     self.assertTrue(page.locator("#count-new").is_visible())
                     laid = page.evaluate(LAID)
-                    middles = laid["middles"]
-                    self.assertEqual(
-                        [middle == middles[0] for middle in middles], [True] * first + [False] * (5 - first)
-                    )
+                    self.assertEqual(laid["lines"], lines)
                     self.assertEqual((laid["group"], laid["short"], laid["over"]), (38, 0, 0), laid)
 
 

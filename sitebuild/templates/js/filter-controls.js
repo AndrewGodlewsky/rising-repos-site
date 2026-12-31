@@ -17,17 +17,18 @@
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
+  var together = document.querySelector("#together strong");
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
   {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
      some case, and nothing on a board where every row gives a language (#457). #}
   var noLanguage = (language.querySelector("option[data-none]") || {}).value;
-  {# The Age menu (#387) and the Owner menu (#637), each where the board offers it: a board whose rows do not say when
-     they were created has no Age menu, and one whose rows do not say who owns them no Owner menu. Each row's age is a
-     character of the table's data-a, and its owner one of data-owned, in the rows' built order, and an option's data-a
-     holds the characters it shows. The two are alike in all else, so what is done to one is done to both, by its
-     `name`, which is its id, its word in the address, and its mark on the root. #}
+  {# The Age menu (#387) and the Ownership menu (#637), each where the board offers it: a board whose rows do not say
+     when they were created has no Age menu, and one whose rows do not say who owns them no Ownership menu. Each row's
+     age is a character of the table's data-a, and its owner one of data-owned, in the rows' built order, and an
+     option's data-a holds the characters it shows. The two are alike in all else, so what is done to one is done to
+     both, by its `name`, which is its id, its word in the address, and its mark on the root. #}
   var narrowing = [["age", "data-a"], ["owner", "data-owned"]].map(function (pair) {
     return {
       name: pair[0],
@@ -117,11 +118,17 @@
   var openedName = "";
   {# The order the table's rows currently sit in, starting in rank order as built (#244). #}
   var currentOrder = "rank";
-  {# Each order; ties keep rank order. #}
+  {# The headings a press sorts by (#810), each with the two orders the build named on it, the most first and the
+     fewest. The order itself is the menu's alone, so a heading only chooses there, and shows what is chosen. #}
+  var headings = [].map.call(table.tHead.querySelectorAll("[data-orders]"), function (heading) {
+    return { cell: heading, orders: heading.getAttribute("data-orders").split(" ") };
+  });
+  {# Each order; ties keep rank order. A row that does not say its gain comes last by the fewest too. #}
   var orders = {
     rank: function () { return 0; },
     multiple: function (a, b) { return b.multiple - a.multiple; },
     gained: function (a, b) { return b.daily - a.daily; },
+    "least-gained": function (a, b) { return Math.min(a.daily, b.daily) === -Infinity ? b.daily - a.daily : a.daily - b.daily; },
     forks: function (a, b) { return b.forks - a.forks; },
     often: function (a, b) { return b.often - a.often; },
     small: function (a, b) { return a.stars - b.stars; },
@@ -203,6 +210,10 @@
       rows.forEach(function (row) { forked(row.element); });
     }
     table.classList.toggle("by-forks", byForks);
+    headings.forEach(function (by) {
+      var way = ["descending", "ascending"][by.orders.indexOf(sort.value)];
+      if (way) by.cell.setAttribute("aria-sort", way); else by.cell.removeAttribute("aria-sort");
+    });
     {# Only re-sort and re-attach rows when the order actually changes, so typing in the search box or toggling
        filters does not detach and re-insert every row in the table body (#244). #}
     var wanted = orders.hasOwnProperty(sort.value) ? sort.value : "rank";
@@ -223,9 +234,13 @@
       shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
         (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     }
+    {# The lists beside the board are searched as well, on a board day that has one, whose page alone carries the
+       function (sections.js). The filters do not apply to them, and nothing here counts them (#797). #}
+    var also = typeof alsoFeatured === "function" &&
+      alsoFeatured(words, !!(kind || band !== "" || language.value || kept.some(Boolean)), tailPending);
     if (none) {
       none.hidden = count > 0 || tailPending;
-      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
+      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length, also);
     }
     languageName.textContent = wordsOf(language);
     {# The root's mark of the age chosen, and of the owner, from which the stylesheet draws the line that names it
@@ -233,6 +248,16 @@
     narrowing.forEach(function (by) {
       if (by.menu.value) root.setAttribute("data-" + by.name, by.menu.value); else root.removeAttribute("data-" + by.name);
     });
+    {# An age or an owner beside another filter or a search: one count of what they all leave, in the place of each
+       one's count of the whole board (#798). It gives no figure while the later rows are on their way, and says that
+       it counted the top rows alone when they could not be had. A form longer than board.html's data-room would move
+       what follows it. #}
+    if (together) {
+      var narrowed = kept.filter(Boolean).length;
+      root.toggleAttribute("data-together", narrowed > 1 || !!(narrowed && (kind || band !== "" || language.value || words.length)));
+      together.textContent = (tailPending ? "…" : count) + " of " + (tailLoaded || tailPending ? totalRows : "top " + rows.length);
+      together.parentNode.classList.toggle("one", count === 1 && !tailPending);
+    }
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
@@ -260,11 +285,12 @@
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
      an age (#387), an owner (#637), a band's label, a language (#33). A search is named "the search" and not by its
      words, which come from the address and so are not written into the page (P22): they stay in view in the search
-     field. #}
-  function nothing(searched) {
+     field. Where the search found a repository in the lists beside the board, the line is of the ranked board (#797). #}
+  function nothing(searched, also) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by a person". #}
+    {# An age and an owner as the line under the filter says each alone: "under 3 months old", "owned by an
+       individual". #}
     narrowing.forEach(function (by) {
       if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
     });
@@ -273,7 +299,7 @@
     if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
     var last = chosen.pop();
     var listed = chosen.length ? chosen.join(", ") + (chosen.length > 1 ? "," : "") + " and " + last : last;
-    return "No repository on this board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
+    return "No repository on " + (also ? "the ranked" : "this") + " board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
       "the filter" + (chosen.length ? "s" : "") + ": " + listed) + ".";
   }
   function press(buttons, name, value) {
@@ -406,9 +432,9 @@
     local.addEventListener("click", function () { box.focus(); });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  {# Show any age, in the line that names the age chosen (#418), and Show any owner in the owner's (#637): the board
-     again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is. The button
-     hides with its line, so the keyboard goes to the menu it reset. #}
+  {# Show any age, in the line that names the age chosen (#418), and Show every owner in the owner's (#637, #792):
+     the board again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is.
+     The button hides with its line, so the keyboard goes to the menu it reset. #}
   narrowing.forEach(function (by) {
     by.menu.addEventListener("change", function () { ensureMore(); apply(); write(true); });
     by.note.querySelector("button").addEventListener("click", function () {
@@ -432,6 +458,31 @@
     });
   });
   sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+  {# A press on a heading chooses its first order in the menu, a second its other, and a third the board's own. The
+     headings stay in view down the board, so a press there goes back to the first rows, which are what it asked
+     for. #}
+  headings.forEach(function (by) {
+    var button = by.button = make("button");
+    button.type = "button";
+    button.addEventListener("click", function () {
+      sort.value = by.orders[by.orders.indexOf(sort.value) + 1] || "rank";
+      sort.dispatchEvent(new Event("change"));
+      if (table.tHead.getBoundingClientRect().top > table.getBoundingClientRect().top) table.scrollIntoView();
+    });
+  });
+  {# A heading's words are in its button only while the headings are drawn. On a phone and in the cards the stylesheet
+     clips them to a box of 1 px, for a screen reader alone, and there they are the plain words the build wrote, so
+     that no button that nobody sees takes the keyboard. The size is read before the first frame is drawn, and
+     whenever the window or the layout changes it. #}
+  new ResizeObserver(function () {
+    var drawn = table.tHead.offsetWidth > 1;
+    headings.forEach(function (by) {
+      if (by.button.isConnected === drawn) return;
+      if (!drawn) return by.button.replaceWith.apply(by.button, by.button.childNodes);
+      by.button.append.apply(by.button, by.cell.childNodes);
+      by.cell.appendChild(by.button);
+    });
+  }).observe(table.tHead);
   window.addEventListener("popstate", function () {
     if (!bandPanel.hidden) leaveBands();
     read();

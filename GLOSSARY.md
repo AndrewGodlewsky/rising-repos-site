@@ -150,7 +150,8 @@ One of the two lists the day bar opens beside a board, Climbing steadily and
 Just launched. Each lists repositories the board does not rank, for a reason
 of its own. A section has no rank and no score,
 and a repository in one is not a row of that day's board
-(AndrewGodlewsky/RisingRepos#505, #619).
+(AndrewGodlewsky/RisingRepos#505, #619). A search of the board that finds one
+shows it apart from the rows, under "Also featured on this day" (#797).
 _Avoid_: sidebar, row (said of a board's own lines alone)
 
 **Climbing steadily**:
@@ -296,7 +297,7 @@ _Avoid_: archive, calendar
 The page that draws how many repositories of each language were on each
 board of the last 30 days, with each one's count on the newest board and its
 change from the board a week before (#310). It shows ten until a reader asks
-for them all (#652).
+for them all (#652), or for those on the newest board (#770).
 _Avoid_: trends, language chart
 
 **How it works**:
@@ -529,11 +530,12 @@ _Avoid_: bot, AI user
 
 **Repository's owner**:
 Whoever controls a repository on a board, and wrote its name, its description,
-its language, and its licence. On GitHub it is an organisation or one person,
-and an opened row says which, where the board day's file gives it
-(AndrewGodlewsky/RisingRepos#426). A board's Owner menu narrows it to the
-repositories that organisations own, or to those that people do (#637).
-_Avoid_: author, maintainer
+its language, and its licence. On GitHub it is an organisation or an
+individual, and an opened row says which, where the board day's file gives it
+(AndrewGodlewsky/RisingRepos#426). A board's Ownership menu narrows it to the
+repositories that organisations own, or to those that individuals do (#637,
+#792).
+_Avoid_: author, maintainer; person or people for an individual
 
 **Contributors**:
 How many people committed to a repository's default branch over all its
@@ -591,9 +593,9 @@ text that an AI model trains on or answers from.
 _Avoid_: spider, scraper
 
 **Stale check**:
-The check GitHub runs once a day, which reads the root and raises an alarm
-when the newest board is old, the page cannot be fetched, or the page states
-no usable board day.
+The check GitHub runs on a schedule that asks for one run a day, which reads
+the root and raises an alarm when the newest board is old, the page cannot be
+fetched, or the page states no usable board day.
 _Avoid_: health check, monitor, watchdog
 
 **Alarm**:
