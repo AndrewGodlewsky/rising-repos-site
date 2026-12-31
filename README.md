@@ -709,6 +709,24 @@ gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
 `fetched_at`, rounded half up. Neither has a place number or a score, since
 neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
+
+A search of the board looks through the two lists as well, by the same words
+as its rows, and shows what it finds under the filter as "Also featured on
+this day" (#797). It is a box of the board's width over the rows: a heading at
+15 px, a line that says its repositories have no rank and are in none of the
+board's counts, and then each repository as its list gives it, with the
+list's name after its own at 12 px on the raised surface, since the accent is
+for a gain (P8), and a button that opens the list. A phone stacks these. From
+768 px up the button goes to the right, and from 1,040 px up the figures have
+a column of their own. Past half the window the list scrolls, so that a word
+many of them hold leaves the ranked rows near. No filter narrows them, and the
+line says so once one is chosen. #shown still counts the ranked rows alone, so
+a screen reader is told after it how many are also featured. The script copies
+the lists' own items, so a board day's search finds only what that day lists,
+and the page carries each only once. A page opened at an address with a search
+draws nothing under the filter until the search is made, since it would push
+down the rows it drew (P11).
+
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
 nothing beside its rows (P18). The agent copy carries them with the same
@@ -840,7 +858,9 @@ both chosen each has its line.
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
 among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
-searched; the rows with no language are "no language named"), and under it one
+searched; the rows with no language are "no language named"; and where the
+lists beside the board hold a match, "No repository on the ranked board"
+(#797)), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
