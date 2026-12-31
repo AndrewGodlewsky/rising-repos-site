@@ -46,6 +46,12 @@
 <meta property="og:image:width" content="{{ share_size[0] }}">
 <meta property="og:image:height" content="{{ share_size[1] }}">
 <meta name="twitter:card" content="summary_large_image">
+{# Where a program finds the search of every repository and the guide to it, in the tags Cloudflare's Search for
+   Agents made up, since agents in the trials of #515 followed that feature's own tags to another search (#826). #}
+<meta name="agent:instructions" content="{{ agent_instructions }}">
+<meta name="agent:endpoint" content="{{ discovery }}?q={query}">
+<meta name="agent:method" content="GET">
+<meta name="agent:documentation" content="{{ site }}/llms.txt">
 {% block head %}{% endblock %}
 <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
@@ -90,6 +96,9 @@
 <div class="wrap">
 <p>Rising Repos lists the GitHub repositories gaining stars faster than their own pace predicts, on a new board each day.</p>
 <p>Star counts are from each board day. Rising Repos is not affiliated with GitHub.</p>
+{# The address is written whole, for a program that reads the page's text without its links. The line is at the foot
+   since the owner took the link to this search off the board (#623, #826). #}
+<p>For AI agents: search every repository at <a href="{{ words_example }}">{{ words_example }}</a>, with your own words after q=. The guide is <a href="/llms.txt">{{ site }}/llms.txt</a>.</p>
 </div>
 </footer>
 </body>

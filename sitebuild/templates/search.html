@@ -143,6 +143,9 @@
 </div>
 <div id="archive-guide">
 <p><a href="{{ site }}/api/discover?format=html">Search README summaries</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both work without scripts. <a href="{{ agents_address }}">See examples for agents</a>.</p>
+{# A program that opens a shared search and runs no script finds no results here, so the page says where it gets
+   the same search (#826). The script hides this with the rest of the guide once a search runs. #}
+<p>Results on this page need scripts. Without them, <a href="{{ discovery }}?q=browser+automation">{{ discovery }}?q=browser+automation</a> gives a search as text, with your own words after q=.</p>
 <p id="task-examples">{% include "task_links.html" %}</p>
 <noscript>
 <div class="message">

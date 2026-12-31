@@ -292,6 +292,16 @@ WINDOWS_EXAMPLE = f"{SITE}/api/search?q=windows+debloat"
 DISCOVERY = f"{SITE}/api/discover"
 # A reader that can follow a link may be unable to submit a search form (#525).
 PDF_EXTRACTION = f"{DISCOVERY}?q=pdf+extraction&lang=Python"
+WORDS_EXAMPLE = f"{DISCOVERY}?q=pdf+extraction"
+"""The search the foot of every page gives (#826). It names no language, since an agent that put its own words in would
+keep the language with them."""
+AGENT_INSTRUCTIONS = (
+    "Search API for every repository on this site. Put a few keywords after q=. Add &lang=Python for one language."
+    " Results are Markdown, or JSON with &format=json."
+)
+"""What each page's head says of the search it names (#826). It describes, and gives no order (#158)."""
+ASSISTANT_PROMPT = f"Read {SITE}/llms.txt, then use its API to find repositories for: [what you need]"
+"""What For agents offers a person to paste into their own assistant (#826)."""
 TASK_SEARCHES = (
     ("self-hosted photo albums", f"{DISCOVERY}?q=self-hosted+photo+album"),
     ("PDF extraction in Python", PDF_EXTRACTION),
@@ -413,7 +423,10 @@ def guide(boards: list[dict], history: History) -> dict:
         "repo_example": REPO_EXAMPLE,
         "windows_example": WINDOWS_EXAMPLE,
         "discovery": DISCOVERY,
+        "agent_instructions": AGENT_INSTRUCTIONS,
+        "assistant_prompt": ASSISTANT_PROMPT,
         "pdf_extraction": PDF_EXTRACTION,
+        "words_example": WORDS_EXAMPLE,
         "task_links": [f"[Search for {label}]({url})" for label, url in TASK_SEARCHES],
         "discovery_note": DISCOVERY_NOTE,
         "established_note": ESTABLISHED_NOTE,
