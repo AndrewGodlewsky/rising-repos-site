@@ -8,6 +8,13 @@
 {% endif %}
 {# The prompt a reader copies for an assistant, in the box and the button other pages use (#826) #}
 {% if template == "for-agents.html" %}
+.guide ul { margin-top: 12px; }
+.guide li + li { margin-top: 10px; }
+.guide ul + p { margin-top: 20px; }
+@media (min-width: 1000px) {
+  .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; max-width: none; }
+  .guide > * > h2:first-child { margin-top: 0; }
+}
 .prose .ask-prompt { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 14px/1.6 var(--mono); }
 .ask-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
 .ask-copy button { height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text); font: 500 14px/1 var(--sans); cursor: pointer; }
