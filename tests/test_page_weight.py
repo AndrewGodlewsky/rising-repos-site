@@ -189,7 +189,7 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
     where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
     read it carries, and no contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. Its owner is an
     organisation for four rows in ten, about as on a published board, in no order, so that the owners pack as real
-    ones do and the board offers its Owner menu (#637, #622). The page shows the day's gain and the line of the star
+    ones do and the board offers its Ownership menu (#637, #622). The page shows the day's gain and the line of the star
     history (#477); the rest is in the board day's history.json. They are worked out from the row, not drawn, so a
     seeded generator draws the rows it drew before them."""
     history = history or varied_history(row)
@@ -369,7 +369,7 @@ def typical_rows(count: int) -> list[dict]:
 
 class PageWeight(BuildTest):
     def assert_whole(self, root: Page) -> None:
-        """The made-up board's root draws its two sections at their longest and the Owner menu, so that a field the
+        """The made-up board's root draws its two sections at their longest and the Ownership menu, so that a field the
         made-up board lacks cannot leave a part of the page unweighed (#622)."""
         items = [len(section.all("li")) for section in root.all("section") if section.attrs.get("id") in SECTION_FIELDS]
         self.assertEqual(items, [LONGEST_SECTION] * len(SECTION_FIELDS))

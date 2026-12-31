@@ -191,7 +191,7 @@ def died(worktree: dict) -> bool:
     return (
         worktree.get("status") == "inactive"
         and all(agent["state"] == "done" for agent in worktree["agents"])
-        and time.time() - max(last, *moved) / 1000 > QUIET_FOR
+        and time.time() - max([last, *moved]) / 1000 > QUIET_FOR
     )
 
 

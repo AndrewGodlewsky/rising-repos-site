@@ -2,7 +2,8 @@
 
 A plan is the workflow's comment on the issue, in Markdown. Its section "Criteria" is a numbered list, and its
 section "How each is proven" is a table with a row for each criterion: the criterion's number, and its proof. A
-criterion may have several rows, and each has to be proven by itself (#334). A proof is one test or more,
+criterion may have several rows, and each has to be proven by itself (#334). A row may name several criteria, with
+commas between their numbers, and is a row of each (#799). A proof is one test or more,
 each named in backticks as `tests/test_x.py::Class::test_name`, or the words "looked at:" and what will be looked
 at, for what no test can show. A criterion with no test that ran and passed is what this command catches
 (docs/workflow-plan.md, section 6).
@@ -29,12 +30,13 @@ CRITERION = re.compile(r"(\d+)[.)]\s")
 """A criterion: a line of the list that begins with its number. A line set in from the margin carries on the
 criterion above it."""
 
-ROW = re.compile(r"\|\s*(\d+)\s*\|(.*)\|$")
-"""A row of the table: a criterion's number, and its proof. The table's heading has no number, and is passed over."""
+ROW = re.compile(r"\|\s*(\d+(?:\s*,\s*\d+)*)\s*\|(.*)\|$")
+"""A row of the table: a criterion's number, or several with commas between them (#799), and the proof. The table's
+heading has no number, and is passed over."""
 
 RULE = re.compile(r"\|?[\s:|-]*-[\s:|-]*")
 """The line under the table's heading."""
-A_ROW = re.compile(r"\||\d+\w*[.)]?\s*\|")
+A_ROW = re.compile(r"\||\d+\w*(?:\s*,\s*\d+\w*)*[.)]?\s*\|")
 """How a line begins that Markdown reads as a row of the table, or that was meant as one."""
 
 TEST = re.compile(rf"`((?:{altered.TESTS}|{rules.OWNERS_TESTS})[^`\s:]+\.py::\w+::\w+)`")
@@ -155,7 +157,8 @@ def main(command: str, arguments: list[str]) -> int:
     # (#495). Each row is judged by itself, so that one which proves nothing cannot hide behind one that does (#334).
     proofs: dict[int, list[str]] = {}
     for row in rows:
-        proofs.setdefault(int(row[1]), []).append(row[2])
+        for number in row[1].split(","):
+            proofs.setdefault(int(number), []).append(row[2])
     ran: dict[str, tuple[str, bool]] = {}
     lost = unread(plan)
     for line in lost:
