@@ -24,6 +24,7 @@ function relatedIn(address) {
     || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
   {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
   root.toggleAttribute("data-waiting", searches);
+  root.toggleAttribute("data-topics", history.state?.expanded === true);
   root.toggleAttribute("data-chosen", !!asked.get("topic"));
   root.toggleAttribute("data-list", history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
 })(document.documentElement, new URLSearchParams(location.search));
@@ -96,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var after = phone.matches && root.hasAttribute("data-search");
     if (phone.matches !== matches.contains(selection)) {
       if (phone.matches) matchesHeading.parentElement.after(selection);
-      else field.before(selection);
+      else topicOptions.before(selection);
     }
     if (after !== (search.lastElementChild === map)) search.insertBefore(map, after ? null : matches);
     if (held !== document.activeElement) held.focus({ preventScroll: true });
@@ -150,6 +151,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# The first subjects are a list even with scripts off. The checked taxonomy maps the query service's paths
      to stable ids. Only a key from this page can enter a shared selection (P21, P22, #601). #}
+  var topicOptions = document.getElementById("topic-options");
+  var toggle = document.getElementById("trail-toggle");
   var field = document.getElementById("trail-field");
   var centre = field.querySelector(".trail-centre");
   var connections = field.querySelector("svg");
@@ -322,7 +325,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function snapshot() {
     return {
       trail: trail, position: position, offset: offset, place: places.get(position), from: from,
-      list: root.hasAttribute("data-list")
+      list: root.hasAttribute("data-list"), expanded: root.hasAttribute("data-topics")
     };
   }
 
@@ -538,6 +541,15 @@ document.addEventListener("DOMContentLoaded", function () {
     surprise.focus({ preventScroll: true });
     surpriseMe("");
   });
+  function showTopics(expanded) {
+    root.toggleAttribute("data-topics", expanded);
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.firstChild.textContent = expanded ? "Hide" : "Show";
+  }
+  toggle.addEventListener("click", function () {
+    showTopics(!root.hasAttribute("data-topics"));
+    save();
+  });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
     link.addEventListener("click", function (event) {
       event.preventDefault();
@@ -588,7 +600,61 @@ document.addEventListener("DOMContentLoaded", function () {
     return Object.fromEntries(earlier)[day] || fullName;
   }
 
-  function historyFor(repo, fullName) {
+  {# The two disclosures in a result share even an unfinished request. A failure leaves the next press free
+     to try again. Only the result holds the profile, so a new search can release it (#828). #}
+  function profileFor(id) {
+    var pending;
+    return function (retry) {
+      if (!pending || retry) {
+        pending = fetch("/api/profile/" + id + "?format=json").then(function (response) {
+          if (!response.ok) throw new Error(response.status);
+          return response.json();
+        }).catch(function (error) {
+          pending = undefined;
+          throw error;
+        });
+      }
+      return pending;
+    };
+  }
+
+  function addDetails(meta, desc, fullName, load) {
+    var button = make("button", "search-about", "Details");
+    button.type = "button";
+    button.appendChild(make("span", "sr", " for " + fullName));
+    button.setAttribute("aria-expanded", "false");
+    var panel = make("div", "search-profile");
+    panel.hidden = true;
+    panel.setAttribute("aria-live", "polite");
+    meta.before(button);
+    desc.after(panel);
+    var requested = false;
+    button.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      if (panel.hidden || requested) return;
+      requested = true;
+      panel.textContent = "Loading details…";
+      load().then(function (profile) {
+        clear(panel);
+        function part(title, words) {
+          if (typeof words !== "string" || !words.trim()) return;
+          var text = make("p", "", words);
+          text.dir = "auto";
+          panel.append(make("h3", "", title), text);
+        }
+        part("What it is", profile.generated_summary || profile.owner_description);
+        part("How it works", profile.generated_how);
+        part("Licence", profile.license);
+        if (!panel.firstChild) panel.textContent = "No further details available.";
+      }).catch(function () {
+        panel.textContent = "Details are unavailable. Close and reopen to try again.";
+        requested = false;
+      });
+    });
+  }
+
+  function historyFor(repo, fullName, load) {
     var box = make("details", "search-history");
     var list = make("p");
     var count = repo.board_count;
@@ -596,14 +662,12 @@ document.addEventListener("DOMContentLoaded", function () {
     box.appendChild(list);
     list.setAttribute("aria-live", "polite");
     var requested = false;
+    var retry = false;
     box.addEventListener("toggle", function () {
       if (!box.open || requested) return;
       requested = true;
       list.textContent = "Loading board history…";
-      fetch("/api/profile/" + repo.github_id + "?format=json").then(function (response) {
-        if (!response.ok) throw new Error(response.status);
-        return response.json();
-      }).then(function (profile) {
+      load(retry).then(function (profile) {
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
           if (!isDay(entry.day) || !Number.isInteger(entry.rank)) return;
@@ -613,6 +677,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         if (!list.firstChild) throw new Error("Missing history");
       }).catch(function () {
+        retry = true;
         list.textContent = "Board history is unavailable. Close and reopen to try again.";
         requested = false;
       });
@@ -871,8 +936,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (repo.topics?.length) li.appendChild(topicTags("Topics", repo.topics.slice(0, 3)));
       }
       if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0) {
+        var load = profileFor(repo.github_id);
+        addDetails(meta, desc, fullName, load);
         var actions = make("div", "search-actions");
-        if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName));
+        if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName, load));
         var button = make("button", "search-page", "Related");
         button.type = "button";
         button.setAttribute("aria-description", "Repositories sharing topics with " + fullName);
@@ -909,6 +976,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!trail.length) trail.push(stepName(page));
       place = places.get(position) || history.state?.place;
       if (place) places.set(position, place);
+      showTopics(history.state?.expanded === true);
       layout(place?.list ?? history.state?.list ?? phone.matches);
     }
     heldStep = undefined;

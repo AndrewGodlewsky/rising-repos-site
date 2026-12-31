@@ -2,7 +2,9 @@
 {% if template == "search.html" %}
 {# A browser can draw a row while it is still arriving, and each part that came then moved those before it. So each of
    these rows is drawn once its own last part is in, and waits for nothing after it (P11, #750). #}
-.trail-nav:not(:has(#trail-reset)), .search-form:not(:has(.search-go)), .trail-filters:not(:has(.search-page)), .trail-heading:has(#topic-map):not(:has(#trail-list)), .search-order:not(:has(select)) { visibility: hidden; }
+.trail-nav:not(:has(#trail-reset)), .search-form:not(:has(.search-go)), .trail-filters:not(:has(.search-page)), .trail-heading:has(#topic-map):not(:has(#trail-surprise)), .search-order:not(:has(select)) { visibility: hidden; }
+main .head { padding: 16px 0 6px; }
+.head h1 { margin-top: 0; }
 .search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 {# The menus take a board's menus' look from board.css (#307). Below 768 px the search box has its own line, the
    two menus share the next in equal halves, and the button has the line under them. A name too long for its half
@@ -54,7 +56,7 @@ select[hidden] + .trail-unavailable { display: flex; align-items: center; margin
 {# Keep the route below the day bar even at the foot of a long list. On a phone its steps have their own line.
    Only that line scrolls sideways, with space inside it for the focus ring (#601). #}
 :root[data-js] { scroll-padding-top: calc(var(--bar) + 114px); }
-.trail-nav { display: flex; align-items: center; flex-wrap: wrap; position: sticky; top: var(--bar); z-index: 2; gap: 4px 8px; margin-top: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.trail-nav { display: flex; align-items: center; flex-wrap: wrap; position: sticky; top: var(--bar); z-index: 2; gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
 .trail-nav .search-page { padding: 0 10px; white-space: nowrap; }
 #trail-back { min-width: 0; flex: 1; text-overflow: ellipsis; overflow: hidden; }
 {# The script writes the first step when the whole page is in, so the line holds a step's height until then (P11, #750). #}
@@ -79,7 +81,16 @@ main > .trail-split { flex: 1 0 auto; }
 .trail-map { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .trail-heading, .trail-actions, .trail-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .trail-heading h2 { font-size: 20px; font-weight: 500; line-height: 1.4; }
-.trail-map .trail-heading { min-height: 38px; }
+.trail-map .trail-heading { min-height: 38px; justify-content: start; }
+#trail-surprise { margin-left: auto; }
+{# Give results the full width until the reader asks for the map. With scripts off the subjects stay in sight (#828). #}
+:root[data-js]:not([data-topics]) #topic-options { display: none; }
+:root[data-js]:not([data-topics]) .trail-split:not(#related) { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+:root[data-js]:not([data-topics]) .trail-split:not(#related) .trail-map { background: transparent; border: 0; padding: 0; }
+@media (max-width: 480px) {
+  .trail-map .trail-heading h2 { font-size: 16px; }
+  .trail-map .trail-heading .search-page { padding: 0 8px; }
+}
 .trail-heading h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .trail-jump { padding: 6px 0; font-size: 14px; }
 .trail-switch { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
@@ -199,6 +210,13 @@ span.search-name { font-size: 16px; font-weight: 500; }
 .search-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-3); font-size: 13px; }
 .search-desc { margin-top: 6px; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
 .search-desc.none { color: var(--text-3); }
+.search-about { display: flex; margin-right: auto; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: transparent; color: var(--accent); font: 500 14px/1.5 var(--sans); cursor: pointer; }
+.search-about::before { content: ""; width: 7px; height: 7px; margin: 0 3px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); }
+.search-about[aria-expanded=true]::before { transform: rotate(45deg); }
+.search-profile { margin-top: 10px; padding: 16px; border-radius: 12px; background: var(--surface); font-size: 15px; overflow-wrap: anywhere; }
+.search-profile p { max-width: 76ch; }
+.search-profile h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.search-profile p + h3 { margin-top: 12px; }
 .search-pager { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
 .search-page { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: 500 13px/1 var(--sans); cursor: pointer; }
 .search-page:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }

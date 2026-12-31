@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
+from playwright.sync_api import expect
 from test_llms import TASK_LINKS
 from test_page_weight import typical_rows
 from test_repository_link import NAME_PARTS, TURNED, drawn
@@ -119,7 +120,9 @@ class TheSearchPage(BuildTest):
 
             def profile(route):
                 asked.append(route.request.url)
-                route.fulfill(json={"history": history})
+                route.fulfill(
+                    json={"history": history, "generated_summary": "<b>Read tables</b>", "generated_how": "x" * 300}
+                )
 
             page.route("**/api/profile/*", profile)
             page.route(
@@ -132,6 +135,28 @@ class TheSearchPage(BuildTest):
             self.assertIn("pdf in generated headline", result.inner_text())
             self.assertIn("Missing words: tables", result.inner_text())
             self.assertEqual(asked, [])
+            details = result.get_by_role("button", name="Details for " + row["full_name"])
+            for width, theme in ((390, "dark"), (1440, "light")):
+                page.set_viewport_size({"width": width, "height": 844})
+                page.emulate_media(color_scheme=theme, reduced_motion="reduce")
+                expect(page.locator("#trail-field")).to_be_hidden()
+                head = page.locator(".head").bounding_box()
+                title = page.locator("#search").bounding_box()
+                self.assertLessEqual(title["y"] - head["y"], 16)
+                self.assertLessEqual(head["y"] + head["height"] - title["y"] - title["height"], 6)
+                self.assertEqual(
+                    result.bounding_box()["width"], page.locator("#archive-search").bounding_box()["width"]
+                )
+                details.press("Enter")
+                expect(details).to_have_attribute("aria-expanded", "true")
+                expect(details).to_be_focused()
+                expect(result.get_by_text("What it is", exact=True)).to_be_visible()
+                expect(result.get_by_text("<b>Read tables</b>", exact=True)).to_be_visible()
+                expect(result.get_by_text("How it works", exact=True)).to_be_visible()
+                expect(result.get_by_text("x" * 300, exact=True)).to_be_visible()
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                details.press("Space")
+                expect(result.get_by_text("How it works", exact=True)).to_be_hidden()
             result.get_by_text("2 board days").click()
             self.assertEqual(
                 result.locator("details a").last.get_attribute("href"), "/days/2026-11-08/?open=before/pdf"

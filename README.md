@@ -1763,7 +1763,10 @@ between Forward and Start over, on their own line below 768 px. The current
 one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
 
-The topic map sits to the left of Results. Below 960 px it sits above them,
+Search leaves 16 px above its heading and 6 px below, before the trail's
+own padding. Results take the full width. Show opens the topic map, and
+Hide gives Results the width back without changing the search (#828).
+The open map sits to the left of Results. Below 960 px it sits above them,
 with a link to each heading from the other. Below 768 px a search puts Results
 first, so that the matches come straight after the filters (#723). The script
 moves the map in the page itself, and the keyboard and a screen reader keep to
@@ -1907,6 +1910,12 @@ where, which were missing in a partial match, how many boards listed the
 repository and its best rank. The board count opens its full history on
 demand, newest first, from the profile under its GitHub ID. Only days on
 which the name differed need an entry in the page's table of earlier names.
+
+Details opens the board's What it is and How it works in the row, with
+the licence when known. The owner's description stands in for a missing
+summary. A chevron turns down when the panel opens. The text wraps at
+76 characters or the width of the panel. Details and the board count
+share one request, even when both open before it answers (#828).
 
 Under those words stand up to three of the repository's topics, each a
 button 32 px tall at least, in `--text-2` on `--surface`, with an oval edge

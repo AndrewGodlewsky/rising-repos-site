@@ -625,6 +625,7 @@ class CountedFilters(TrailPage):
         query = dict(filters, q="git", topic="Git Tools", format="json", graph="topics", facets="1", scope="rising")
         self.assertEqual(self.asked[1], {key: [value] for key, value in query.items()})
         self.assertEqual(self.asked[2], {**self.asked[1], "page": ["2"]})
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         expect(page.get_by_role("button", name="Git Hooks 18")).to_be_visible()
         for key, cleared in zip(filters, [36, 52, 51, 40, 28, 41, 31], strict=True):
             menu = page.locator("#archive-" + key)
@@ -711,6 +712,7 @@ class TheTopicMap(TrailPage):
         page.set_default_timeout(10_000)
         page.route("**/api/discover*", answer)
         page.goto(f"{self.site}/search/")
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         return page
 
     def narrow(self, page):
@@ -809,6 +811,13 @@ class TheTopicMap(TrailPage):
                 else:
                     self.assertLessEqual(left["y"] + left["height"], right["y"])
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                toggle = page.locator("#trail-toggle")
+                toggle.press("Space")
+                expect(chart.locator("#trail-field")).to_be_hidden()
+                self.assertEqual(
+                    results.bounding_box()["width"], page.locator("#archive-search").bounding_box()["width"]
+                )
+                toggle.press("Enter")
                 choice = chart.get_by_role("button", name="Git Tools 1", exact=True)
                 page.keyboard.press("Tab")
                 choice.focus()
@@ -899,12 +908,13 @@ class SearchOnAPhone(TrailPage):
         expect(page.locator(".search-name")).to_have_count(20)
         page.locator(".search-go").press("Tab")
         expect(page.get_by_role("link", name="Topic map", exact=True)).to_be_focused()
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         choice = page.get_by_role("button", name="Table Extraction 4")
         choice.focus()
         self.turn(page, 1440, 900)
         expect(choice).to_be_focused()
         page.locator(".search-go").press("Tab")
-        expect(page.get_by_role("button", name="Map", exact=True)).to_be_focused()
+        expect(page.get_by_role("button", name="Hide topics", exact=True)).to_be_focused()
         self.turn(page, 390, 844)
         page.get_by_role("button", name="Start over").press("Enter")
         self.assertEqual(self.drawn(page), ["Topic map", "Results"])
@@ -916,6 +926,7 @@ class SearchOnAPhone(TrailPage):
             with self.subTest(width=width):
                 page = self.open("?q=tables", width=width)
                 expect(page.locator(".search-name")).to_have_count(20)
+                page.get_by_role("button", name="Show topics", exact=True).press("Enter")
                 self.pressed(page, "Map")
                 first, then = (
                     page.get_by_role("region", name=name).bounding_box() for name in ("Topic map", "Results")
@@ -931,6 +942,7 @@ class SearchOnAPhone(TrailPage):
         ):
             with self.subTest(query=query):
                 page = self.open(query)
+                page.get_by_role("button", name="Show topics", exact=True).press("Enter")
                 choice = page.get_by_role("button", name=name, exact=True)
                 expect(choice.locator(".trail-label")).to_have_text(path, use_inner_text=True)
                 self.pressed(page, "List")
@@ -944,6 +956,7 @@ class SearchOnAPhone(TrailPage):
 
     def test_a_reader_who_chose_the_map_keeps_it_until_start_over_and_gets_it_back_with_back(self):
         page = self.open()
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Map", exact=True).click()
         page.get_by_role("searchbox").fill("tables")
         page.get_by_role("searchbox").press("Enter")
@@ -962,6 +975,7 @@ class SearchOnAPhone(TrailPage):
 
     def test_a_chosen_topic_leads_to_its_results_and_is_named_above_the_first_match(self):
         page = self.open()
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Git Tools 1", exact=True).press("Enter")
         first = page.locator(".search-name").first
         for name, words in (("", "Git Tools"), ("Table Extraction 4", f"Git Tools · {TABLE}")):
@@ -1014,6 +1028,7 @@ class SearchOnAPhone(TrailPage):
         for width, turned in ((390, 844), (1440, 390)):
             with self.subTest(width=width, turned=turned):
                 page = self.open("?q=tables&topic=document-ocr/table-extraction", width=width)
+                page.get_by_role("button", name="Show topics", exact=True).press("Enter")
                 choice = page.get_by_role("button", name="Layout Parsing 4", exact=True)
                 choice.press("Enter")
                 expect(choice).to_have_count(0)
@@ -1064,6 +1079,7 @@ class SearchOnAPhone(TrailPage):
 
     def test_back_to_a_topic_that_is_gone_puts_the_keyboard_at_the_results_and_their_status(self):
         page = self.open("?q=tables")
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Table Extraction 4", exact=True).press("Enter")
         expect(page.locator("#trail-chosen")).to_have_text(TABLE)
         self.down = True
@@ -1112,6 +1128,7 @@ class SearchOnAPhone(TrailPage):
             first, finished = self.open(query, script=unfinished), self.open(query)
             self.assertEqual(first.locator("#archive-topics button").count(), 0)
             self.assertEqual(first.evaluate(self.PLACES), finished.evaluate(self.PLACES))
+        finished.get_by_role("button", name="Show topics", exact=True).press("Enter")
         finished.get_by_role("button", name="Map", exact=True).click()
         mapped = finished.evaluate(self.PLACES)
         finished.add_init_script(unfinished)
@@ -1185,6 +1202,7 @@ class TheSearchTrail(TrailPage):
 
     def test_the_centre_forward_and_named_steps_let_a_reader_try_another_route_from_table_extraction(self):
         page = self.open()
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Table Extraction 4").press("Enter")
         page.get_by_role("button", name="Layout Parsing 4").press("Enter")
         expect(page.locator("#archive-status")).to_contain_text("No repository")
@@ -1208,6 +1226,7 @@ class TheSearchTrail(TrailPage):
 
     def test_undoing_start_over_restores_the_search_map_layout_page_list_position_and_keyboard_focus(self):
         page = self.open("?q=tables&lang=Rust&since=7&order=stars")
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Table Extraction 4").click()
         page.get_by_role("button", name="List", exact=True).click()
         page.get_by_role("button", name="Next", exact=True).click()
@@ -1337,6 +1356,7 @@ class TheSearchTrail(TrailPage):
         ):
             with self.subTest(status=status, reply=reply):
                 page = self.answered("?q=tables", status, **reply)
+                page.get_by_role("button", name="Show topics", exact=True).press("Enter")
                 expect(page.get_by_role("region", name="Topic map").get_by_text(said)).to_be_visible()
 
     def test_a_search_the_service_refuses_says_what_to_change_and_one_it_fails_to_answer_does_not(self):
@@ -1371,6 +1391,7 @@ class TheSearchTrail(TrailPage):
     def test_the_trail_stays_in_reach_on_a_phone_and_only_a_submitted_search_adds_a_step(self):
         page = self.open("", width=390)
         length = page.evaluate("history.length")
+        page.get_by_role("button", name="Show topics", exact=True).press("Enter")
         page.get_by_role("button", name="Git Tools 1", exact=True).hover()
         box = page.get_by_role("searchbox")
         box.press_sequentially("tables")
@@ -1937,6 +1958,7 @@ class TopicsOnAResult(TrailPage):
                 page = self.open([TABLE], "?q=tables&lang=Rust&topic=file-conversion/csv-and-parquet")
                 before = page.url
                 steps = page.evaluate("history.length")
+                page.get_by_role("button", name="Show topics", exact=True).press("Enter")
                 page.get_by_role("button", name=mode, exact=True).press("Enter")
                 tag = self.tags.get_by_role("button", name="Table Extraction")
                 tag.press("Enter")
