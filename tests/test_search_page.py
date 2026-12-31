@@ -111,6 +111,8 @@ class TheSearchPage(BuildTest):
             "github_id": row["github_id"],
             "best_rank": 1,
             "board_count": 2,
+            "language": "Rust",
+            "stars": 425,
             "matched": ["pdf in generated headline"],
             "omitted": ["tables"],
         }
@@ -133,9 +135,8 @@ class TheSearchPage(BuildTest):
             page.goto(f"{site}/search/?q=pdf+tables&order=best")
             self.assertEqual(page.locator("#archive-order").input_value(), "best")
             result = page.locator(".search-item")
-            self.assertIn("Best rank #1", result.inner_text())
-            self.assertIn("pdf in generated headline", result.inner_text())
-            self.assertIn("Missing words: tables", result.inner_text())
+            self.assertIn("Best rank #1", result.text_content())
+            self.assertNotIn("pdf in generated headline", result.inner_text())
             self.assertEqual(asked, [])
             details = result.get_by_role("button", name="Details for " + row["full_name"])
             for width, theme in ((390, "dark"), (1440, "light")):
@@ -149,9 +150,22 @@ class TheSearchPage(BuildTest):
                 self.assertEqual(
                     result.bounding_box()["width"], page.locator("#archive-search").bounding_box()["width"]
                 )
+                headings = page.locator(".search-columns span")
+                if width == 1440:
+                    expect(headings).to_have_text(["Repository", "Language", "Stars", "Best rank"])
+                    for col, key in enumerate(("lang", "stars", "best"), 1):
+                        header = headings.nth(col).bounding_box()
+                        cell = result.locator(".search-" + key).bounding_box()
+                        self.assertLessEqual(header["y"] + header["height"], cell["y"])
+                        self.assertAlmostEqual(header["x"] + header["width"], cell["x"] + cell["width"], delta=1)
+                else:
+                    expect(page.locator(".search-columns")).to_be_hidden()
+                    expect(result.get_by_text("stars", exact=True)).to_be_visible()
                 details.press("Enter")
                 expect(details).to_have_attribute("aria-expanded", "true")
                 expect(details).to_be_focused()
+                self.assertIn("pdf in generated headline", result.inner_text())
+                self.assertIn("Missing words: tables", result.inner_text())
                 expect(result.get_by_text("What it is", exact=True)).to_be_visible()
                 expect(result.get_by_text("<b>Read tables</b>", exact=True)).to_be_visible()
                 expect(result.get_by_text("How it works", exact=True)).to_be_visible()
@@ -159,6 +173,9 @@ class TheSearchPage(BuildTest):
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 details.press("Space")
                 expect(result.get_by_text("How it works", exact=True)).to_be_hidden()
+                result.locator(".search-desc").click()
+                expect(result.get_by_text("How it works", exact=True)).to_be_visible()
+                result.locator(".search-desc").click()
             result.get_by_text("2 board days").click()
             self.assertEqual(
                 result.locator("details a").last.get_attribute("href"), "/days/2026-11-08/?open=before/pdf"
@@ -316,8 +333,7 @@ SEARCH_FORM = ("#archive-search", "#archive-q", "#archive-lang", "#archive-since
 
 
 class TheSearchPagesMenus(BuildTest):
-    """The Search page's language and board-window menus take the look of a board's language and order menus, and
-    on a phone share one row with the Search button under them (#307)."""
+    """The language and board window keep the look of the board menus in the new toolbar (#828)."""
 
     @classmethod
     def setUpClass(cls):
@@ -345,7 +361,9 @@ class TheSearchPagesMenus(BuildTest):
         return page
 
     def search_page(self, width: int, height: int, scheme: str = "light"):
-        return self.open(SEARCH.removesuffix("index.html"), width, height, scheme)
+        page = self.open(SEARCH.removesuffix("index.html"), width, height, scheme)
+        page.locator("#filters-toggle").click()
+        return page
 
     def reach(self, page, selector: str) -> dict:
         """Bring the keyboard to the element `selector` finds, by a Tab from the control before it, and give its
@@ -356,11 +374,12 @@ class TheSearchPagesMenus(BuildTest):
         return page.evaluate(RING)
 
     def test_both_menus_are_38_px_tall_with_a_board_menus_edge_corner_fill_ink_type_and_padding(self):
-        for width, height in ((1440, 900), (390, 844)):
+        for width, height in ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (360, 780)):
             for scheme in ("light", "dark"):
                 with self.subTest(width=width, scheme=scheme):
                     board = self.open("", width, height, scheme).evaluate(LOOK_OF, ["#language", list(LOOK)])
                     page = self.search_page(width, height, scheme)
+                    self.assertControlsFit(page)
                     for menu in ("#archive-lang", "#archive-since"):
                         look = page.evaluate(LOOK_OF, [menu, list(LOOK)])
                         self.assertEqual(look["height"], "38px", menu)
@@ -378,18 +397,17 @@ class TheSearchPagesMenus(BuildTest):
             )
             self.assertEqual(menu_fades.get("border-color"), fades["border-color"], menu)
 
-    def test_on_a_phone_the_two_menus_share_one_row_and_the_search_button_is_full_width_under_them(self):
-        for width, height in ((360, 780), (390, 844), (430, 932)):
-            with self.subTest(width=width):
-                page = self.search_page(width, height)
-                self.assertIn(LONG, page.locator("#archive-lang option").all_text_contents())
-                drawn = page.evaluate(BOXES_OF, list(SEARCH_FORM))
-                form, words, language, since, go = (drawn[selector] for selector in SEARCH_FORM)
-                self.assertEqual(round(language["top"]), round(since["top"]), drawn)
-                self.assertLessEqual(language["right"], since["left"], drawn)
-                self.assertGreaterEqual(language["top"], words["bottom"], drawn)
-                self.assertGreaterEqual(go["top"], language["bottom"], drawn)
-                self.assertEqual((round(go["left"]), round(go["width"])), (round(form["left"]), round(form["width"])))
+    def assertControlsFit(self, page):
+        self.assertIn(LONG, page.locator("#archive-lang option").all_text_contents())
+        drawn = page.evaluate(BOXES_OF, list(SEARCH_FORM))
+        form, words, language, since, go = (drawn[selector] for selector in SEARCH_FORM)
+        self.assertLessEqual(words["right"], go["left"])
+        self.assertLess(go["top"], words["bottom"])
+        self.assertGreaterEqual(language["top"], words["bottom"])
+        self.assertGreaterEqual(since["top"], language["bottom"])
+        for field in (words, go, language, since):
+            self.assertGreaterEqual(field["left"], form["left"])
+            self.assertLessEqual(field["right"], form["right"])
 
     def test_a_menu_the_keyboard_reaches_shows_a_2_px_accent_ring_2_px_off_its_edge(self):
         for scheme in ("light", "dark"):
@@ -405,7 +423,7 @@ class TheSearchPagesMenus(BuildTest):
                     )
 
     def test_a_boards_menus_keep_their_look_when_drawn_and_when_the_keyboard_reaches_them(self):
-        for width, height in ((1440, 900), (390, 844)):
+        for width, height in ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (360, 780)):
             for scheme in ("light", "dark"):
                 page = self.open("", width, height, scheme)
                 tokens = page.evaluate(TOKENS)
@@ -433,39 +451,13 @@ class TheSearchPagesMenus(BuildTest):
                         self.assertTrue(self.reach(page, menu)["visible"])
                         self.assertEqual(page.evaluate(LOOK_OF, [menu, list(LOOK)]), expected)
 
-    def assertOneRow(self, page):
-        """The search box, the two menus, and the button lie in that order on one row: each control's box reaches
-        into the height of the search box's, and starts after the one before it ends."""
-        drawn = page.evaluate(BOXES_OF, list(SEARCH_FORM))
-        _, words, language, since, go = (drawn[selector] for selector in SEARCH_FORM)
-        for control in (language, since, go):
-            self.assertLess(control["top"], words["bottom"], drawn)
-            self.assertGreater(control["bottom"], words["top"], drawn)
-        self.assertLessEqual(words["right"], language["left"])
-        self.assertLessEqual(language["right"], since["left"])
-        self.assertLessEqual(since["right"], go["left"])
-
-    def test_at_1024_and_1440_px_the_search_box_both_menus_and_the_search_button_lie_on_one_row(self):
-        for width, height in ((1024, 768), (1440, 900)):
-            with self.subTest(width=width):
-                self.assertOneRow(self.search_page(width, height))
-
-    def test_at_768_px_the_search_box_both_menus_and_the_search_button_lie_on_one_row(self):
-        self.assertOneRow(self.search_page(768, 1024))
-
-
-TYPE_A_WORD = "Type a word or choose a subject. A language or a board window cannot run a search on its own."
-"""The menus can only narrow a search by words or topics (#306, #600)."""
-
-FIRST_STATUS = "Choose a subject or enter words and press Search. A language or a board window narrows the results."
-"""The first status offers both ways to start a search (#306, #600)."""
 
 WHAT_IT_FINDS = "by name or task. Narrow your search by language or recent board days."
 """The description still explains how the menus narrow a search after the introduction went (#306, #824)."""
 
 
 class ASearchWithNoWords(BuildTest):
-    """Without words or a subject, the page offers a way to start instead of reporting no matches (#306, #600)."""
+    """Without words, browse the first page or filter across all board days (#828)."""
 
     @classmethod
     def setUpClass(cls):
@@ -503,46 +495,31 @@ class ASearchWithNoWords(BuildTest):
         page.goto(f"{self.site}/{SEARCH.removesuffix('index.html')}{query}", wait_until="load")
         return page
 
-    def assertSaysToTypeAWord(self, page, asked: int = 0):
-        """The status line says to type a word, `asked` requests were sent and no other, and nothing is listed. The
-        page writes its answer to a search with no words at once, so a short wait is time enough for a request it
-        should not have sent to have been answered."""
-        page.wait_for_timeout(250)
-        self.assertEqual(page.locator("#archive-status").inner_text(), TYPE_A_WORD)
-        self.assertEqual(len(self.asked), asked)
-        self.assertEqual(page.locator("#archive-results li").count(), 0)
-        self.assertTrue(page.locator("#archive-pager").is_hidden())
-
-    def test_a_language_alone_sends_no_request_lists_nothing_and_says_to_type_a_word(self):
-        page = self.open()
-        page.locator("#archive-lang").select_option("Rust")
-        page.locator(".search-go").click()
-        self.assertSaysToTypeAWord(page)
-
-    def test_a_board_window_alone_sends_no_request_lists_nothing_and_says_to_type_a_word(self):
-        page = self.open()
-        page.locator("#archive-since").select_option("7")
-        page.locator(".search-go").click()
-        self.assertSaysToTypeAWord(page)
-
-    def test_a_shared_address_with_a_language_and_no_words_sends_no_request_and_says_to_type_a_word(self):
+    def checkFiltersAlone(self):
+        for key, value in (("lang", "Rust"), ("since", "7")):
+            with self.subTest(key=key):
+                page = self.open()
+                if key == "since":
+                    page.locator("#filters-toggle").click()
+                page.locator("#archive-" + key).select_option(value)
+                page.locator(".search-go").click()
+                expect(page.locator("#archive-status")).to_contain_text("25 repositories")
+                self.assertEqual(len(self.asked), 1)
+                self.assertEqual(parse_qs(urlparse(self.asked[0]).query)[key], [value])
+                page.get_by_role("searchbox").fill("agent")
+                page.get_by_role("searchbox").press("Enter")
+                expect(page).to_have_url(re.compile("q=agent"))
+                page.get_by_role("searchbox").fill("")
+                with page.expect_request("**/api/discover*"):
+                    page.get_by_role("searchbox").press("Enter")
+                self.assertEqual(parse_qs(urlparse(page.url).query), {key: [value]})
         page = self.open("?lang=rust")
-        self.assertEqual(page.locator("#archive-lang").input_value(), "Rust")
-        self.assertSaysToTypeAWord(page)
-
-    def test_emptying_the_words_of_a_search_that_listed_results_clears_them_and_says_to_type_a_word(self):
-        page = self.open()
-        page.locator("#archive-q").fill("agent")
-        page.locator("#archive-lang").select_option("Rust")
-        page.locator(".search-go").click()
-        page.locator("#archive-pager").wait_for()
-        page.locator("#archive-q").fill("")
-        page.locator(".search-go").click()
-        self.assertSaysToTypeAWord(page, asked=1)
+        expect(page.locator("#archive-lang")).to_have_value("Rust")
+        expect(page.locator("#archive-status")).to_contain_text("25 repositories")
 
     def test_the_answer_to_a_search_whose_words_were_cleared_before_it_landed_lists_nothing(self):
         """A search with no words, pressed while the answer to a search with words is still on its way, throws that
-        answer away when it lands, so the page lists nothing and keeps its first status line (#337)."""
+        answer away when it lands and keeps the first page of the archive (#337, #828)."""
         page = self.open()
         held = []
 
@@ -563,19 +540,24 @@ class ASearchWithNoWords(BuildTest):
         with page.expect_event("requestfinished", predicate=lambda request: "/api/discover?" in request.url):
             held[0].fallback()
         page.wait_for_timeout(250)
-        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertGreater(page.locator("#archive-results li").count(), 0)
         self.assertTrue(page.locator("#archive-pager").is_hidden())
-        self.assertEqual(page.locator("#archive-status").inner_text(), FIRST_STATUS)
+        self.assertEqual(
+            page.locator("#archive-status").inner_text(), f"{page.locator('.search-item').count()} repositories"
+        )
 
     def test_the_lede_description_and_first_status_say_words_run_a_search_and_the_menus_narrow_it(self):
         page = self.open()
-        self.assertEqual(page.locator(".head").inner_text(), "Search the archive")
+        self.checkFiltersAlone()
+        expect(page.locator("#archive-filters")).to_be_hidden()
         self.assertEqual(page.locator(".head h1").inner_text(), "Search the archive")
         described = "Search every GitHub repository that has appeared on a Rising Repos daily board " + WHAT_IT_FINDS
         for head in ('meta[name="description"]', 'meta[property="og:description"]'):
             with self.subTest(head):
                 self.assertEqual(page.locator(head).get_attribute("content"), described)
-        self.assertEqual(page.locator("#archive-status").inner_text(), FIRST_STATUS)
+        self.assertEqual(
+            page.locator("#archive-status").inner_text(), f"{page.locator('.search-item').count()} repositories"
+        )
 
     def test_words_with_a_language_still_send_one_request_and_list_its_results(self):
         page = self.open()
@@ -676,7 +658,7 @@ class TheBoardDayLinkOfAResult(BuildTest):
         self.assertEqual(page.locator(".search-seen a").get_attribute("href"), f"/days/{NEWEST}/?open={name}")
 
     def test_following_a_results_board_day_link_opens_its_row_in_view_on_a_desktop_and_a_phone_as_list_and_cards(self):
-        for width, height in ((1440, 900), (390, 844)):
+        for width, height in ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (360, 780)):
             for cards in (False, True):
                 with self.subTest(width=width, cards=cards):
                     page = self.results(
@@ -739,7 +721,8 @@ class TheBoardDayLinkOfAResult(BuildTest):
         for day in (None, "2026-13-08", "2026-11-99", "2026-11-08/../../search", ["2026-11-08"]):
             with self.subTest(day=day):
                 rank = self.results(self.best(self.rows[4], day)).locator(".search-meta strong")
-                self.assertEqual(rank.inner_html(), "Best rank #7")
+                self.assertEqual(rank.text_content(), "Best rank #7")
+                self.assertEqual(rank.locator("a").count(), 0)
         never = {**self.best(self.rows[4], None), "best_rank": None}
         self.assertEqual(self.results(never).locator(".search-meta strong").count(), 0)
 
@@ -826,7 +809,7 @@ class TheNameOfAResult(BuildTest):
 
     def test_a_results_name_is_followed_by_the_turned_arrow_in_the_links_colour_on_a_desktop_and_a_phone(self):
         long = "a-long-owner-name-for-a-phone/" + "a-repository-name-long-enough-to-wrap-on-a-phone" * 2
-        for width, height in ((1440, 900), (390, 844)):
+        for width, height in ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (360, 780)):
             with self.subTest(width=width):
                 page = self.results("zzet/gortex", long, width=width, height=height)
                 marks = page.locator(".search-name").evaluate_all(f"names => names.map({NAME_MARK})")
@@ -998,6 +981,7 @@ class TheBackButtonOnSearch(BuildTest):
 
     def test_back_to_a_search_that_named_no_language_or_window_sets_both_menus_to_all_and_asks_with_neither(self):
         page = self.open()
+        page.locator("#filters-toggle").click()
         page.locator("#archive-lang").select_option("Rust")
         page.locator("#archive-since").select_option("7")
         self.search(page, "go")
@@ -1010,16 +994,15 @@ class TheBackButtonOnSearch(BuildTest):
 
     def test_back_after_the_first_search_shows_the_empty_search_page_as_it_loaded(self):
         page = self.open("")
+        original = page.locator("#archive-status").inner_text()
         self.search(page, "rust")
         asked = len(self.asked)
         page.go_back()
-        page.wait_for_function(
-            "said => document.getElementById('archive-status')?.textContent === said", arg=FIRST_STATUS
-        )
+        page.wait_for_function("said => document.getElementById('archive-status')?.textContent === said", arg=original)
         page.wait_for_timeout(250)
         self.assertEqual(self.address(page), "")
         self.assertEqual(page.locator("#archive-q").input_value(), "")
-        self.assertEqual(page.locator("#archive-results li").count(), 0)
+        self.assertGreater(page.locator("#archive-results li").count(), 0)
         self.assertTrue(page.locator("#archive-pager").is_hidden())
         self.assertEqual(len(self.asked), asked)
 

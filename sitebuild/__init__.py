@@ -614,6 +614,7 @@ def _pages(
         {
             "earlier_names": history.earlier_names(),
             "archive_size": len(history.first),
+            "opening": repo_list.search_opening(boards, catalogue),
             "subjects": repo_list.starting_subjects(history.first, summaries),
             "topic_ids": repo_list.topic_ids(history.first, catalogue, group_paths | game_development.PATHS),
             "game_counts": games,

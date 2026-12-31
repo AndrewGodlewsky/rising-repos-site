@@ -15,6 +15,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from itertools import combinations
 from random import Random
 
+from sitebuild import game_development
 from sitebuild.agent_copy import one_line
 from sitebuild.contract import PLUGS_INTO
 from sitebuild.history import band_of, bands_of
@@ -79,6 +80,43 @@ def starting_subjects(identities: Iterable[int], summaries: dict[int, dict]) -> 
         paths = summaries.get(github_id, {}).get("groups", ())
         counts.update({path.partition(" > ")[0] for path in paths})
     return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:6]
+
+
+def search_opening(boards: list[dict], catalogue: dict[int, dict]) -> dict:
+    """Serve the first page of the archive without asking the query service on a blank visit (#828).
+
+    Use the latest row under each id and break a tie at the best rank by the earliest day. The first
+    branches of the explorer count a repository only once per topic, as the query service does.
+    """
+    seen = on_boards(boards)
+    groups = Counter(path for key in seen for path in set(catalogue.get(key, {}).get("groups", ())))
+    children = {}
+    for subject, _ in starting_subjects(seen, catalogue) + [(game_development.NAME, 0)]:
+        branch = [path for path in groups if path.startswith(subject + " > ")]
+        children[subject] = sorted(((path, groups[path]) for path in branch), key=lambda x: (-x[1], x[0]))[:3]
+
+    results = []
+    for key in sorted(seen, key=lambda key: (-seen[key]["row"]["stars"], seen[key]["row"]["full_name"].lower()))[:20]:
+        entry = seen[key]
+        row = entry["row"]
+        first, best = min((pair.split(":") for pair in entry["days"]), key=lambda pair: int(pair[1]))
+        summary = catalogue.get(key, {})
+        results.append(
+            {
+                "repository": row["full_name"],
+                "github_id": key,
+                "language": row["language"],
+                "stars": row["stars"],
+                "board_count": len(entry["days"]),
+                "best_rank": int(best),
+                "first_best_day": first,
+                "last_board_day": entry["board"]["board_day"],
+                "last_rank": row["rank"],
+                "generated_headline": summary.get("headline") or row.get("description"),
+                "topics": summary.get("groups", [])[:3],
+            }
+        )
+    return {"results": results, "total": len(seen), "page_size": 20, "children": children}
 
 
 def topic_ids(

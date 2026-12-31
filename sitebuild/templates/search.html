@@ -1,9 +1,5 @@
 {% extends "page.html" %}
-{# Archive search across every repository ever on a board, powered progressively by the same-origin /api/discover
-   service on explicit user interaction (#242). Zero /api/ requests are sent on initial load without a query, and with
-   scripts off the page gives the starting subjects and links to History and For agents. A language or a board
-   window narrows the words or topics and runs no search alone (#306, #600). The status line takes the keyboard when
-   the pager's button that was pressed is disabled on the page it led to, and is out of the Tab order (#425). #}
+{# The opening rows travel with the page, so a blank visit makes no request (#828). #}
 {% block title %}Rising Repos: search rising GitHub repositories{% endblock %}
 {% block description %}Search every GitHub repository that has appeared on a Rising Repos daily board by name or task. Narrow your search by language or recent board days.{% endblock %}
 {% block strip %}
@@ -17,6 +13,7 @@
 {% block band %}
 <div class="head">
 <h1 id="search">Search the archive</h1>
+<button type="button" class="search-quiet js-only" id="search-clear" disabled>Clear all</button>
 </div>
 {% endblock %}
 {% block main %}
@@ -27,13 +24,22 @@
 <button type="button" id="trail-reset" class="search-page" disabled>Start over</button>
 </nav>
 <form class="search-form js-only" id="archive-search" role="search">
+<div class="search-input">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
 <div class="search-field search-words">
 <label class="sr" for="archive-q">Search by repository name or task</label>
-<input type="search" id="archive-q" placeholder="Repository name or task, e.g. PDF extraction" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions" aria-haspopup="listbox" aria-describedby="suggest-help">
+<input type="search" id="archive-q" placeholder="Name, task or topic" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions" aria-haspopup="listbox" aria-describedby="suggest-help">
 <span id="suggest-help" class="sr">Use the up and down arrows for suggestions, Enter to choose and Escape to dismiss.</span>
 <template id="suggest-repos">{{ newest.rows[:50]|map(attribute="full_name")|list|tojson }}</template>
 <ul id="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
 </div>
+<kbd aria-hidden="true">/</kbd>
+<button type="submit" class="search-go">Search</button>
+</div>
+<div class="search-tools js-only">
+<p class="search-status js-only" id="archive-status" aria-live="polite" tabindex="-1">{{ archive_size|repositories }}</p>
+<button type="button" id="trail-toggle" class="search-page" aria-expanded="false" aria-controls="topic-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6c4 0 0-7 6-7h5M8 12h12M8 12c5 0 1 7 7 7h5"/></svg>Topic Explorer</button>
+<button type="button" id="filters-toggle" class="search-page" aria-expanded="false" aria-controls="archive-filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z"/></svg>Filters</button>
 <div class="search-field">
 <label class="sr" for="archive-lang">Language</label>
 <select id="archive-lang">
@@ -41,16 +47,26 @@
 {% for language in languages %}<option value="{{ language }}">{{ language }}</option>{% endfor %}
 </select>
 </div>
-<div class="search-field">
-<label class="sr" for="archive-since">Board window</label>
+<label class="search-order"><span class="sr">Order</span>
+<select id="archive-order">
+<option value="">Best match</option>
+<option value="newest">Newest board first</option>
+<option value="name">Name matches first</option>
+<option value="stars">Most stars</option>
+<option value="boards">Most board days</option>
+<option value="best">Best rank</option>
+</select>
+</label>
+</div>
+<div class="search-chips" id="active-filters"></div>
+<div id="archive-filters">
+<div class="trail-filters">
+<label>Board window
 <select id="archive-since">
 <option value="">Any board day</option>
 {% for window in topic_pairs if window %}<option value="{{ window }}">Last {{ window }} board days</option>{% endfor %}
 </select>
-</div>
-<button type="submit" class="search-go">Search</button>
-<div id="archive-filters">
-<div class="trail-filters">
+</label>
 <label>Star band<select id="archive-band">
 <option value="">All bands</option>
 {% for band in archive_bands %}<option value="{{ band }}">{{ band }}</option>{% endfor %}
@@ -82,6 +98,18 @@
 <p class="trail-note">Language, star band and licence come from each repository's last board day. Age counts UTC days from creation to then. Best rank and appearances cover its whole history.</p>
 </div>
 </form>
+<template id="opening-rows">{{ opening|tojson }}</template>
+<dialog id="topic-dialog" aria-labelledby="topic-title">
+<div class="topic-bar"><h2 id="topic-title">Find a topic</h2><button type="button" class="search-page" id="close-topics">Close</button></div>
+<label class="sr" for="topic-words">Filter topics</label>
+<input id="topic-words" placeholder="Name of a topic" autocomplete="off" autofocus>
+<div id="topic-list"></div>
+</dialog>
+<div class="trail-split">
+<section class="trail-map" aria-labelledby="topic-map">
+<div class="trail-heading">
+<h2 id="topic-map" tabindex="-1">Topic map</h2>
+<a class="trail-jump js-only" href="#matches">Results</a>
 {% if game_counts %}
 <nav class="game-links js-only" aria-label="Game development searches">
 <a href="{{ search_address }}?topic={{ game_subject }}">Game development <span class="num">{{ game_counts.values()|sum|thousands }}</span></a>
@@ -93,12 +121,7 @@
 </nav>
 <noscript><p><a href="{{ site }}/api/discover?topic=Game+Development&amp;scope=rising&amp;format=html">Game development</a></p></noscript>
 {% endif %}
-<div class="trail-split">
-<section class="trail-map" aria-labelledby="topic-map">
-<div class="trail-heading">
-<h2 id="topic-map" tabindex="-1">Topic map</h2>
-<a class="trail-jump js-only" href="#matches">Results</a>
-<button type="button" id="trail-toggle" class="search-page js-only" aria-expanded="false" aria-controls="topic-options">Show<span class="sr"> topics</span></button>
+<div id="quick-topics" class="js-only"></div>
 <button type="button" class="search-page js-only" id="trail-surprise" aria-describedby="surprise-help" data-pairs='{{ topic_pairs|tojson }}'>Surprise me</button>
 </div>
 <div class="trail-note js-only" aria-live="polite">
@@ -111,6 +134,10 @@
 <button id="trail-clear" class="search-page" type="button" hidden>Clear topics</button>
 </div>
 <div id="topic-options">
+<div class="topic-bar js-only">
+<button type="button" class="search-page" id="find-topic">Find a topic</button>
+<button type="button" class="search-page" id="show-results">Show results</button>
+</div>
 <div class="trail-actions js-only">
 <div class="trail-switch" role="group" aria-label="Show topics as">
 <button type="button" id="trail-draw" aria-pressed="true">Map</button>
@@ -125,7 +152,6 @@
 <p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject to see matching repositories.</p>
 <noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
 <div class="trail-field" id="trail-field">
-<svg class="js-only" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
 <button type="button" class="trail-centre js-only" disabled><strong>All subjects</strong> <span class="num">{{ archive_size|thousands }}</span></button>
 <ul id="archive-topics"{% if topic_ids %} data-ids='{{ topic_ids|tojson }}'{% endif %}>
 {% for subject, count in subjects %}
@@ -140,19 +166,9 @@
 <h2 id="matches" tabindex="-1">Results</h2>
 <a class="trail-jump js-only" href="#topic-map">Topic map</a>
 </div>
-<div class="search-tools js-only">
-<p class="search-status js-only" id="archive-status" aria-live="polite" tabindex="-1">Choose a subject or enter words and press Search. A language or a board window narrows the results.</p>
-<label class="search-order">Order
-<select id="archive-order">
-<option value="">Best match</option>
-<option value="newest">Newest board first</option>
-<option value="name">Name matches first</option>
-<option value="stars">Most stars</option>
-<option value="boards">Most board days</option>
-<option value="best">Best rank</option>
-</select>
-</label>
-</div>
+<div class="search-columns js-only" aria-hidden="true"><span>Repository</span><span>Language</span><span>Stars</span><span>Best rank</span></div>
+<ol class="search-results js-only" id="archive-results" data-months="{{ short_months }}" data-names='{{ earlier_names|tojson }}'></ol>
+<nav class="search-pager js-only" id="archive-pager" aria-label="Search result pages" hidden></nav>
 <div id="archive-guide">
 <p><a href="{{ site }}/api/discover?format=html">Search README summaries</a> or <a href="{{ site }}/api/topics?format=html">browse topics</a>. Both work without scripts. <a href="{{ agents_address }}">See examples for agents</a>.</p>
 {# A program that opens a shared search and runs no script finds no results here, so the page says where it gets
@@ -166,8 +182,6 @@
 </div>
 </noscript>
 </div>
-<ol class="search-results js-only" id="archive-results" data-months="{{ short_months }}" data-names='{{ earlier_names|tojson }}'></ol>
-<nav class="search-pager js-only" id="archive-pager" aria-label="Search result pages" hidden></nav>
 </section>
 </div>
 <section class="trail-split js-only" id="related" aria-labelledby="related-heading" hidden>

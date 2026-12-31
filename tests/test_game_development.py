@@ -32,6 +32,19 @@ class GameDevelopment(BuildTest):
 
     def test_game_development_counts_each_ranked_skill_engine_and_tool_once_and_leaves_out_games_and_launchers(self):
         search = self.example()
+        opening = json.loads(
+            next(tag.text() for tag in search.all("template") if tag.attrs.get("id") == "opening-rows")
+        )
+        self.assertEqual(opening["total"], 5)
+        self.assertEqual([item["stars"] for item in opening["results"]], [13250, 4207, 3021, 482, 248])
+        self.assertEqual(
+            opening["children"]["Game Development"],
+            [
+                ["Game Development > AI Skills for Games", 1],
+                ["Game Development > Development Tools", 1],
+                ["Game Development > Engines", 1],
+            ],
+        )
         manifest = read_json(self.out / "catalogue/index.json")
         lines = (self.out / manifest["parts"][0].lstrip("/")).read_text(encoding="utf-8").splitlines()
         topics = {}
@@ -68,6 +81,21 @@ class GameDevelopment(BuildTest):
                     page = browser.new_page(viewport={"width": width, "height": 844}, color_scheme=theme)
                     page.route("**/api/discover*", answer)
                     page.goto(site + "/search/")
+                    expect(page.locator("#archive-results .search-item")).to_have_count(5)
+                    self.assertEqual(requests, [])
+                    page.get_by_role("button", name="Topic Explorer", exact=True).press("Enter")
+                    expect(page.locator("#trail-field")).to_be_visible()
+                    self.assertLess(
+                        page.locator("#trail-field").bounding_box()["y"],
+                        page.locator("#archive-results").bounding_box()["y"],
+                    )
+                    page.locator("#find-topic").press("Enter")
+                    page.locator("#topic-words").fill("AI Skills for Games")
+                    expect(page.locator("#topic-list button")).to_have_count(1)
+                    page.keyboard.press("Escape")
+                    expect(page.locator("#topic-dialog")).to_be_hidden()
+                    page.locator("#show-results").press("Enter")
+                    expect(page.locator("#trail-field")).to_be_hidden()
                     page.locator("#archive-lang").select_option("Rust")
                     link = page.locator('a[href="/search/?topic=game-development"]')
                     expect(link).to_be_visible()
@@ -87,4 +115,14 @@ class GameDevelopment(BuildTest):
                     page.get_by_role("link", name="AI skills 1").click()
                     expect(page.locator(".search-name")).to_be_visible()
                     self.assertEqual(requests[-1]["topic"], ["Game Development > AI Skills for Games"])
+                    page.locator("#trail-toggle").click()
+                    expect(page.locator("#archive-lang")).to_have_value("Rust")
+                    page.locator("#filters-toggle").click()
+                    expect(page.locator("#trail-field")).to_be_hidden()
+                    expect(page.locator("#archive-since")).to_be_visible()
+                    page.keyboard.press("Escape")
+                    expect(page.locator("#archive-since")).to_be_hidden()
+                    page.locator("#search-clear").click()
+                    expect(page.locator("#archive-results .search-item")).to_have_count(5)
                     page.close()
+                    requests.clear()

@@ -208,9 +208,9 @@ class SearchThatArrivesInParts(PageInParts):
     LAST = {
         "#trail-reset": b"<button type=button id=trail-reset",
         ".search-go": b"<button type=submit class=search-go",
+        "#archive-order": b"<select id=archive-order",
         "#archive-filters button": b"<button type=submit class=search-page",
         "#trail-list": b"<button type=button id=trail-list",
-        "#archive-order": b"<select id=archive-order",
         ".colophon": b"<footer class=colophon",
     }
 
