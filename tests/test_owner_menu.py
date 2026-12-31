@@ -372,9 +372,11 @@ class InABrowser(Browsing):
                     self.assertIsNone(page.evaluate(LINE))
                     page.select_option("#owner", owner)
                     self.assertEqual(page.evaluate(LINE), said)
-                    # An age and New beside it, whose line and rows stay when the owner is given back.
+                    # An age and New beside it, whose line and rows stay when the owner is given back. The line gives
+                    # no count of the owner's own there: `tests/test_filters_said_together.py` holds the one count.
                     page = self.open(query=f"?show=new&age=1y&owner={owner}", width=width)
-                    self.assertEqual(page.evaluate(LINE), said)
+                    beside = f"Owner: {words.removeprefix('owned by ')}. Show every owner"
+                    self.assertEqual(page.evaluate(LINE), {**said, "text": beside})
                     page.get_by_role("button", name="Show every owner", exact=True).click()
                     seen = page.evaluate(SEEN)
                     self.assertEqual((seen["owner"], seen["shown"]), ("", AGES["1y"]))

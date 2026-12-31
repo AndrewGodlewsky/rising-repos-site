@@ -275,14 +275,14 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #797, the root
-  is 261,545 bytes, the heaviest board day 261,467 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #798, the root
+  is 264,023 bytes, the heaviest board day 263,945 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,116, Languages 161,589, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 82,773, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
-  root's script is 75,201 bytes,
+  root's script is 76,613 bytes,
   and the largest `history.json`, the board of 29 December 2026's, 1,519,609
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 31 December
-  2026, with #797, it came to 73,372 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 26,628 under the budget, and the real root
-  came to 75,183 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #798, it came to 73,795 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 26,205 under the budget, and the real root
+  came to 75,622 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -852,8 +852,25 @@ each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an individual: 224 of 353.", with a button, "Show
 every owner", which sets this menu back and no other, as its words say (#792).
-The open list gives no counts, since the line does. With an age and an owner
-both chosen each has its line.
+The open list gives no counts, since the line does.
+
+Those two counts are of the whole board, so they are given only for an age or
+an owner chosen alone. Beside each other, or New, a star band, a language or a
+search, they stood over the few rows left and the filter looked broken (#798).
+Then one count of what they all leave comes first, "3 of 375 match all active
+filters.", and after it "Age: under 3 months old." and "Owner: an
+organisation.", each with its button. The three share a line where there is
+room, and on a phone each has its own. The count is the one a screen reader
+hears, so it is no live region either. While a long board's later rows are on
+their way it is "… of 375", never the count of the first 50 as if it were the
+whole, and if they cannot be had it says "of top 50", as the line under those
+rows does. It stands in the room its longest words need, those among them on a
+board that has later rows, so that no change of it moves anything. The root's
+`data-together` draws the lines this way. The script sets it as the parser
+reaches the lines, from the age and the owner in the address and from the
+filter before them, which says whether the board offers the language or the
+band the address asks for, so that they are drawn as they stay from the first
+frame.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search

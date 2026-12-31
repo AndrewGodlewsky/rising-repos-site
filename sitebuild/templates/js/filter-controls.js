@@ -17,6 +17,7 @@
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
+  var together = document.querySelector("#together strong");
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
@@ -237,6 +238,16 @@
     narrowing.forEach(function (by) {
       if (by.menu.value) root.setAttribute("data-" + by.name, by.menu.value); else root.removeAttribute("data-" + by.name);
     });
+    {# An age or an owner beside another filter or a search: one count of what they all leave, in the place of each
+       one's count of the whole board (#798). It gives no figure while the later rows are on their way, and says that
+       it counted the top rows alone when they could not be had. A form longer than board.html's data-room would move
+       what follows it. #}
+    if (together) {
+      var narrowed = kept.filter(Boolean).length;
+      root.toggleAttribute("data-together", narrowed > 1 || !!(narrowed && (kind || band !== "" || language.value || words.length)));
+      together.textContent = (tailPending ? "…" : count) + " of " + (tailLoaded || tailPending ? totalRows : "top " + rows.length);
+      together.parentNode.classList.toggle("one", count === 1 && !tailPending);
+    }
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
@@ -268,7 +279,8 @@
   function nothing(searched, also) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by an individual". #}
+    {# An age and an owner as the line under the filter says each alone: "under 3 months old", "owned by an
+       individual". #}
     narrowing.forEach(function (by) {
       if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
     });

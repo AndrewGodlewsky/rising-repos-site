@@ -148,12 +148,13 @@ def ages(board: dict) -> tuple[str, list[Age]]:
 
 class Owner(NamedTuple):
     """A kind of owner the board's Ownership menu offers (#637): the `word` that names it in the board's address, which
-    a reader may have shared, its `label` in the menu, how a line of the page has `said` it, the `mark` of the rows it
-    shows, in the form `owners` writes them, and its `count` of the board's rows."""
+    a reader may have shared, its `label` in the menu, `who` that is, as a line of the page says it, "owned by an
+    organisation" or "Owner: an organisation" (#798), the `mark` of the rows it shows, in the form `owners` writes
+    them, and its `count` of the board's rows."""
 
     word: str
     label: str
-    said: str
+    who: str
     mark: str
     count: int
 
@@ -170,10 +171,10 @@ def owners(board: dict) -> tuple[str, list[Owner]]:
     if not marks.strip("-"):
         return "", []
     offered = (
-        ("org", "Organisations", "owned by an organisation", "o"),
-        ("person", "Individuals", "owned by an individual", "p"),
+        ("org", "Organisations", "an organisation", "o"),
+        ("person", "Individuals", "an individual", "p"),
     )
-    return marks, [Owner(word, label, said, mark, marks.count(mark)) for word, label, said, mark in offered]
+    return marks, [Owner(word, label, who, mark, marks.count(mark)) for word, label, who, mark in offered]
 
 
 def comparable(board: dict) -> bool:
