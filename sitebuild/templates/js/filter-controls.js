@@ -406,7 +406,7 @@
     local.addEventListener("click", function () { box.focus(); });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  {# Show any age, in the line that names the age chosen (#418), and Show all repositories in the owner's (#637, #792):
+  {# Show any age, in the line that names the age chosen (#418), and Show every owner in the owner's (#637, #792):
      the board again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is.
      The button hides with its line, so the keyboard goes to the menu it reset. #}
   narrowing.forEach(function (by) {

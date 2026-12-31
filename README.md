@@ -276,7 +276,7 @@ What every page holds to, each checked by a test in `tests/`:
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
   `--noindex`, on `site-data/`, with #792, the root
-  is 257,605 bytes, the heaviest board day 257,548 bytes, the heaviest
+  is 257,600 bytes, the heaviest board day 257,543 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 82,737, the heaviest month's
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #792, it came to 72,543 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,457 under the budget, and the real root
-  came to 74,357 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #792, it came to 72,544 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 27,456 under the budget, and the real root
+  came to 74,359 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -833,9 +833,9 @@ In all else the Ownership menu is built as the Age menu is: the build writes
 each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an individual: 224 of 353.", with a button, "Show
-all repositories", which sets this menu back and no other. The open list gives
-no counts, since the line does. With an age and an owner both chosen each has
-its line.
+every owner", which sets this menu back and no other, as its words say (#792).
+The open list gives no counts, since the line does. With an age and an owner
+both chosen each has its line.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search

@@ -358,12 +358,12 @@ class InABrowser(Browsing):
         page.select_option("#age", "5y")
         self.assertEqual(page.evaluate(SEEN)["shown"], [2])
 
-    def test_a_chosen_owner_is_said_under_the_filter_and_show_all_repositories_keeps_the_rest_of_the_view(self):
+    def test_a_chosen_owner_is_said_under_the_filter_and_show_every_owner_keeps_the_rest_of_the_view(self):
         for width in (390, 1440):
             for owner, words in SAID.items():
                 count = len(OWNERS[owner])
                 said = {
-                    "text": f"Only repositories {words}: {count} of 10. Show all repositories",
+                    "text": f"Only repositories {words}: {count} of 10. Show every owner",
                     "under": True,
                     "live": False,
                 }
@@ -375,7 +375,7 @@ class InABrowser(Browsing):
                     # An age and New beside it, whose line and rows stay when the owner is given back.
                     page = self.open(query=f"?show=new&age=1y&owner={owner}", width=width)
                     self.assertEqual(page.evaluate(LINE), said)
-                    page.get_by_role("button", name="Show all repositories", exact=True).click()
+                    page.get_by_role("button", name="Show every owner", exact=True).click()
                     seen = page.evaluate(SEEN)
                     self.assertEqual((seen["owner"], seen["shown"]), ("", AGES["1y"]))
                     self.assertEqual(parse_qs(urlparse(page.url).query), {"show": ["new"], "age": ["1y"]})
@@ -391,7 +391,7 @@ class InABrowser(Browsing):
                 self.assertEqual(
                     page.evaluate("() => window.drawnFirst"),
                     {
-                        "line": f"Only repositories {words}: {len(OWNERS[owner])} of 10. Show all repositories",
+                        "line": f"Only repositories {words}: {len(OWNERS[owner])} of 10. Show every owner",
                         "owner": "",
                     },
                 )

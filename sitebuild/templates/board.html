@@ -155,7 +155,7 @@
    each change of the view. It is not a live region, since #shown already says what the filter leaves. #}
 {% if ages %}<p class="narrowed js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
 {# The owner chosen, said the same way, with its count (#637). #}
-{% if owners %}<p class="narrowed js-only" id="owner-note">{% for owner in owners %}<span data-owner="{{ owner.word }}">Only repositories <strong>{{ owner.said }}</strong>: {{ owner.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show all repositories</button></p>{% endif %}
+{% if owners %}<p class="narrowed js-only" id="owner-note">{% for owner in owners %}<span data-owner="{{ owner.word }}">Only repositories <strong>{{ owner.said }}</strong>: {{ owner.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
 {# A tester's likes, said in words (#663), to which the script adds the ways to them all and out. The stylesheet draws the line only where
    the root is marked as a tester's browser, from the first frame. It comes before the rows, which it moves for nobody else. #}
 {% if pilot_ends %}

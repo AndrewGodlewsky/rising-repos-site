@@ -23,7 +23,7 @@ class TheOwnerMenu(Scenario):
         """Sentence 71. On the newest board, choosing Organisations in the Ownership menu beside All and New leaves
         only repositories whose opened rows say an organisation owns them, and choosing Individuals only those whose
         rows say an individual does. Each time a line under the filter says the choice in words, with as many
-        repositories as are left, of all the board lists. Show all repositories gives back every one. The made-up
+        repositories as are left, of all the board lists. Show every owner gives back every repository. The made-up
         boards are from before a file said who owns a repository, and offer no such menu, so the sentence reads only a
         site built from real board days, a live one or the build of site-data/ served with SITE, and is skipped on
         them."""
@@ -54,7 +54,7 @@ class TheOwnerMenu(Scenario):
                     given = board(page).get_by_role("definition").all_inner_texts()
                     said = [value for term, value in zip(terms, given, strict=True) if term == "Owner"]
                     self.assertEqual(said, [owner] * len(left))
-                page.get_by_role("button", name="Show all repositories", exact=True).click()
+                page.get_by_role("button", name="Show every owner", exact=True).click()
                 expect(rows(page)).to_have_count(everything)
                 expect(page.get_by_text(SAID).filter(visible=True)).to_have_count(0)
 
