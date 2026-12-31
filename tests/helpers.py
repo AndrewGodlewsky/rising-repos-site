@@ -41,6 +41,10 @@ OWNER_AND_CONTRIBUTORS_FIELDS = ("owned_by_organisation", "contributors")
 """The fields of a row that AndrewGodlewsky/RisingRepos#426 added after its activity, its owner's kind and its count
 of contributors, which formula 2's files lack too."""
 
+AGENT_SIGNED_FIELDS = ("agent_signed",)
+"""The field of a row that AndrewGodlewsky/RisingRepos#427 added after its owner and contributors, how many of its last
+commits an AI agent signed, which formula 2's files lack too."""
+
 SECTION_FIELDS = ("climbing", "launches")
 """The two sections beside a board that AndrewGodlewsky/RisingRepos#505 added to a board day's file, Climbing steadily
 and Just launched, which formula 2's files lack too (#619)."""
@@ -212,7 +216,8 @@ class BuildTest(unittest.TestCase):
         day that site-data/ holds until it is published again with formula 3 are such rows (#428). Its schema and its
         files lack the sections beside the board too, which came later (#619)."""
         self.drop_fields(
-            *SECTION_FIELDS, row_fields=(*FORMULA_3_FIELDS, *ACTIVITY_FIELDS, *OWNER_AND_CONTRIBUTORS_FIELDS)
+            *SECTION_FIELDS,
+            row_fields=(*FORMULA_3_FIELDS, *ACTIVITY_FIELDS, *OWNER_AND_CONTRIBUTORS_FIELDS, *AGENT_SIGNED_FIELDS),
         )
         for path in (self.data / "boards" / "days").glob("*/daily.json"):
             write_json(path, {**read_json(path), "formula_version": 2})

@@ -116,6 +116,8 @@ class TheHistoryFile(Boards):
                 ["Star band", "200–1k"],
                 ["Owner", "An organisation"],
                 ["Contributors", "14 people"],
+                ["AI-signed commits", "37 of last 100"],
+                ["Signed by", "Claude, Copilot"],
                 ["Created", "18 Oct 2026"],
                 ["Last pushed", "9 Nov 2026"],
                 ["First on a board", "This board"],
@@ -158,6 +160,19 @@ class TheHistoryFile(Boards):
         first = told(self.history()["rows"][0])
         self.assertNotIn("Owner", first)
         self.assertEqual(first["Contributors"], "3,345 people")
+
+    def test_a_row_with_none_signed_says_0_and_names_no_agent_and_an_unread_row_says_neither(self):
+        """AndrewGodlewsky/RisingRepos#427: a row read with none of its last commits signed by an AI agent says 0 of
+        the commits read and names no agent, and a row the file gives no reading of says neither. A row with some
+        signed, the example's first, is held with the rest of its facts above."""
+        self.build_pages()
+        rows, entries = self.newest_rows(), self.history()["rows"]
+        by_name = {row["full_name"]: told(entry) for row, entry in zip(rows, entries, strict=True)}
+        none_signed = by_name["rising-repos-example/no-description"]
+        self.assertEqual(none_signed["AI-signed commits"], "0 of last 12")
+        self.assertNotIn("Signed by", none_signed)
+        unread = by_name["octocat/Hello-World"]
+        self.assertFalse({"AI-signed commits", "Signed by"} & set(unread))
 
     def test_a_row_whose_summary_gives_its_readmes_language_shows_it_after_its_language(self):
         """#487: the language its README is written in follows the language it is written in, where its summary gives

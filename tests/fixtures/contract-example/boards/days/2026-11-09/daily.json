@@ -280,7 +280,15 @@
         ]
       },
       "owned_by_organisation": true,
-      "contributors": 14
+      "contributors": 14,
+      "agent_signed": {
+        "commits_read": 100,
+        "commits_signed": 37,
+        "agents": [
+          "Claude",
+          "Copilot"
+        ]
+      }
     },
     {
       "rank": 2,
@@ -500,7 +508,12 @@
         ]
       },
       "owned_by_organisation": false,
-      "contributors": null
+      "contributors": null,
+      "agent_signed": {
+        "commits_read": 12,
+        "commits_signed": 0,
+        "agents": []
+      }
     },
     {
       "rank": 3,
@@ -559,7 +572,8 @@
       "gained_30_days": 982,
       "activity": null,
       "owned_by_organisation": null,
-      "contributors": null
+      "contributors": null,
+      "agent_signed": null
     },
     {
       "rank": 4,
@@ -618,7 +632,8 @@
       "gained_30_days": 307,
       "activity": null,
       "owned_by_organisation": null,
-      "contributors": null
+      "contributors": null,
+      "agent_signed": null
     },
     {
       "rank": 5,
@@ -677,7 +692,8 @@
       "gained_30_days": -39,
       "activity": null,
       "owned_by_organisation": null,
-      "contributors": null
+      "contributors": null,
+      "agent_signed": null
     }
   ],
   "climbing": [

@@ -187,9 +187,10 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
     `history` or one that varies as real ones do (`varied_history`), the gains that history gives, a license, and when
     the repository was created and last pushed to; and its pace for size, which formula 3 added (#428), from its count
     where its recent days start; and no activity, as a row of a board published before AndrewGodlewsky/RisingRepos#405
-    read it carries, and no contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries. Its owner is an
-    organisation for four rows in ten, about as on a published board, in no order, so that the owners pack as real
-    ones do and the board offers its Ownership menu (#637, #622). The page shows the day's gain and the line of the star
+    read it carries, no contributors, as one read before AndrewGodlewsky/RisingRepos#426 carries, and no commits an AI
+    agent signed, as one read before AndrewGodlewsky/RisingRepos#427 carries. Its owner is an organisation for four rows
+    in ten, about as on a published board, in no order, so that the owners pack as real ones do and the board offers
+    its Ownership menu (#637, #622). The page shows the day's gain and the line of the star
     history (#477); the rest is in the board day's history.json. They are worked out from the row, not drawn, so a
     seeded generator draws the rows it drew before them."""
     history = history or varied_history(row)
@@ -210,6 +211,7 @@ def with_redesign_fields(row: dict, history: list[int | None] | None = None) -> 
         "activity": None,
         "owned_by_organisation": random.Random(row["rank"]).random() < 0.4,
         "contributors": None,
+        "agent_signed": None,
     }
 
 
