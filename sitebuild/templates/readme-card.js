@@ -19,10 +19,10 @@ document.addEventListener("DOMContentLoaded", function () {
   {# A repository's name, from the name itself or from GitHub's web address of it, or of one of the pages GitHub links
      from a repository's own. GitHub sends the address of a name ending in .git to the name without it, so no
      repository's name ends so. SECTION is the first part of an address in a section of GitHub's own, such as
-     /topics/python: words GitHub's API gave no account for on 30 December 2026, and that github.com or its docs have
-     addresses under. Nothing under one is a repository's (#776). #}
-  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|archive|attestations|blame|blob|branches|commits?|community|compare|contributors|custom-properties|deployments|discussions|edit|find|forks|graphs|insights|issues|labels|milestones?|network|packages|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
-  var SECTION = /^(?:about|account|advisories|apps|codespaces|collections|contact|copilot|discussions|edu|education|enterprises?|features|github-copilot|login|marketplace|new|notifications|open-source|organizations|orgs|pulls|readme|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\//i;
+     /topics/python: words GitHub's API gave no account for on 30 or 31 December 2026, and that github.com or its docs
+     have addresses under. Nothing under one is a repository's (#776, #804). #}
+  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|archive|attestations|blame|blob|branches|commits?|community|compare|contribute|contributors|custom-properties|deployments|discussions|edit|find|forks|graphs|insights|issues|labels|milestones?|network|packages|pkgs|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
+  var SECTION = /^(?:about|account|advisories|apps|codespaces|collections|contact|copilot|discussions|edu|education|enterprises?|features|git-guides|github-copilot|login|marketplace|new|notifications|open-source|organizations|orgs|partners|pulls|readme|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\//i;
   function nameOf(value) {
     var name = value.trim();
     var address = ADDRESS.exec(name);
