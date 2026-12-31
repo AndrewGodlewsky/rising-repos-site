@@ -220,7 +220,9 @@ class TheCriteria(RepositoryTest):
 
     def test_a_row_the_table_s_form_does_not_hold_is_named_and_does_not_hide_behind_one_that_is_proven(self):
         # Each was dropped without a word, so the proven row beside it passed the criterion alone (#334).
-        for row in (f"| 1 | `{FIVE}`", f"| 1b | `{FIVE}` |", f"1 | `{FIVE}` |", f"| one | `{FIVE}` |"):
+        alone = (f"| 1 | `{FIVE}`", f"| 1b | `{FIVE}` |", f"1 | `{FIVE}` |", f"| one | `{FIVE}` |")
+        several = (f"| 1, 2b | `{FIVE}` |", f"| 1, | `{FIVE}` |", f"| 1 2 | `{FIVE}` |", f"1, 2 | `{FIVE}` |")
+        for row in (*alone, *several):
             with self.subTest(row=row):
                 rows = plan(PROVEN).replace(f"| 1 | {PROVEN[1]} |", f"| 1 | {PROVEN[1]} |\n{row}")
                 (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
@@ -228,6 +230,19 @@ class TheCriteria(RepositoryTest):
                 self.assertEqual(code, 1)
                 self.assertTrue(lines[0].startswith("not proven: ") and lines[0].endswith(row), lines[0])
                 self.assertEqual(lines[1], f"1: proven by {FOUR}")
+
+    def test_a_row_that_names_several_criteria_counts_for_each(self):
+        # The maker of #775 wrote one test's row for two criteria, and both were then said to have no row (#799).
+        def judged(proof: str) -> tuple[int, list[str]]:
+            rows = plan({3: PROVEN[3]}).replace("| --- | --- |\n", f"| --- | --- |\n| 1, 2 | {proof} |\n")
+            (self.root / "plan.md").write_text(rows, encoding="utf-8", newline="\n")
+            return said(criteria.main, "criteria", "--plan", str(self.root / "plan.md"))
+
+        self.assertEqual(
+            judged(f"`{FOUR}`"), (0, [f"1: proven by {FOUR}", f"2: proven by {FOUR}", f"3: proven by {FINDS}"])
+        )
+        code, lines = judged(f"`{FIVE}`")
+        self.assertEqual((code, lines[:2]), (1, [f"{number}: not proven: {FIVE} fails" for number in (1, 2)]))
 
     def test_a_test_that_proves_two_criteria_is_run_once(self):
         with mock.patch.object(newtests, "outcome", return_value=newtests.PASSED) as outcome:

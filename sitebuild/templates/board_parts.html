@@ -84,7 +84,8 @@
 
 {#- With scripts off the day bar links to this same list. A browser without popovers shows the list in place,
     in the file's order, with each repository's figures as `beside_figures` words them (#619, #621). A figure in
-    words, as "Under an hour", is set as its words are. -#}
+    words, as "Under an hour", is set as its words are. data-l gives an item's language as a row's does, so that the
+    board's search can leave it out of the line it starts (#797). -#}
 {% macro beside_section(section, items, how_address) %}
 {% set id, title = section.key, section.title %}
 <section id="{{ id }}" popover="auto" aria-labelledby="{{ id }}-title">
@@ -94,7 +95,7 @@
 <p class="why">{{ section.why }}</p>
 <ol aria-labelledby="{{ id }}-title">
 {% for item in items %}
-<li>{{ named(item) }}<p class="fig">{% for field, figure, words in item|beside_figures(id) %}{{ " · " if not loop.first }}{% if figure[-1].isdigit() %}<span class="n{{ " g" if field == "gained_2_days" }}">{{ figure }}</span>{% else %}{{ figure }}{% endif %} {{ words }}{% endfor %}</p></li>
+<li{% if item.language %} data-l="{{ item.language }}"{% endif %}>{{ named(item) }}<p class="fig">{% for field, figure, words in item|beside_figures(id) %}{{ " · " if not loop.first }}{% if figure[-1].isdigit() %}<span class="n{{ " g" if field == "gained_2_days" }}">{{ figure }}</span>{% else %}{{ figure }}{% endif %} {{ words }}{% endfor %}</p></li>
 {% endfor %}
 </ol>
 <p class="note"><a href="{{ how_address }}#beside">How these repositories are chosen</a></p>

@@ -224,9 +224,13 @@
       shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
         (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     }
+    {# The lists beside the board are searched as well, on a board day that has one, whose page alone carries the
+       function (sections.js). The filters do not apply to them, and nothing here counts them (#797). #}
+    var also = typeof alsoFeatured === "function" &&
+      alsoFeatured(words, !!(kind || band !== "" || language.value || kept.some(Boolean)), tailPending);
     if (none) {
       none.hidden = count > 0 || tailPending;
-      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
+      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length, also);
     }
     languageName.textContent = wordsOf(language);
     {# The root's mark of the age chosen, and of the owner, from which the stylesheet draws the line that names it
@@ -269,8 +273,8 @@
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
      an age (#387), an owner (#637), a band's label, a language (#33). A search is named "the search" and not by its
      words, which come from the address and so are not written into the page (P22): they stay in view in the search
-     field. #}
-  function nothing(searched) {
+     field. Where the search found a repository in the lists beside the board, the line is of the ranked board (#797). #}
+  function nothing(searched, also) {
     var chosen = [];
     if (kind) chosen.push("New");
     {# An age and an owner as the line under the filter says each alone: "under 3 months old", "owned by an
@@ -283,7 +287,7 @@
     if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
     var last = chosen.pop();
     var listed = chosen.length ? chosen.join(", ") + (chosen.length > 1 ? "," : "") + " and " + last : last;
-    return "No repository on this board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
+    return "No repository on " + (also ? "the ranked" : "this") + " board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
       "the filter" + (chosen.length ? "s" : "") + ": " + listed) + ".";
   }
   function press(buttons, name, value) {

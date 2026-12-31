@@ -150,7 +150,8 @@ One of the two lists the day bar opens beside a board, Climbing steadily and
 Just launched. Each lists repositories the board does not rank, for a reason
 of its own. A section has no rank and no score,
 and a repository in one is not a row of that day's board
-(AndrewGodlewsky/RisingRepos#505, #619).
+(AndrewGodlewsky/RisingRepos#505, #619). A search of the board that finds one
+shows it apart from the rows, under "Also featured on this day" (#797).
 _Avoid_: sidebar, row (said of a board's own lines alone)
 
 **Climbing steadily**:

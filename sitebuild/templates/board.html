@@ -169,6 +169,18 @@
 {% if pilot_ends %}
 <p class="likes js-only" id="likes"><span role="status"></span></p>
 {% endif %}
+{# What a search finds in the lists beside the board (#797): sections.js fills it with copies of their items, and shows
+   it only then. It is over the rows, so that the later rows of a long board push it nowhere (P11), and says of itself
+   that no filter applies to it once one is chosen. #also-said tells a screen reader how many it holds, since #shown
+   counts the ranked rows alone. #}
+{% if beside %}
+<p class="sr" id="also-said" aria-live="polite"></p>
+<section class="also" id="also" aria-labelledby="also-title" hidden>
+<h3 id="also-title">Also featured on this day</h3>
+<p class="why">Listed beside the board, with no rank and in none of its counts.<span> The filters do not apply here.</span></p>
+<ul></ul>
+</section>
+{% endif %}
 {# Each part of the table names its role, because a phone stacks each row's cells, and some browsers stop telling
    assistive technology that a table whose display changes is a table. A file older than the rows' numbers
    (RisingRepos#49) gives no row a reason, and then the board has no column for one. `formula` is the module of the
