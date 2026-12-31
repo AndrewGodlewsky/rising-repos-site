@@ -117,11 +117,17 @@
   var openedName = "";
   {# The order the table's rows currently sit in, starting in rank order as built (#244). #}
   var currentOrder = "rank";
-  {# Each order; ties keep rank order. #}
+  {# The headings a press sorts by (#810), each with the two orders the build named on it, the most first and the
+     fewest. The order itself is the menu's alone, so a heading only chooses there, and shows what is chosen. #}
+  var headings = [].map.call(table.tHead.querySelectorAll("[data-orders]"), function (heading) {
+    return { cell: heading, orders: heading.getAttribute("data-orders").split(" ") };
+  });
+  {# Each order; ties keep rank order. A row that does not say its gain comes last by the fewest too. #}
   var orders = {
     rank: function () { return 0; },
     multiple: function (a, b) { return b.multiple - a.multiple; },
     gained: function (a, b) { return b.daily - a.daily; },
+    "least-gained": function (a, b) { return Math.min(a.daily, b.daily) === -Infinity ? b.daily - a.daily : a.daily - b.daily; },
     forks: function (a, b) { return b.forks - a.forks; },
     often: function (a, b) { return b.often - a.often; },
     small: function (a, b) { return a.stars - b.stars; },
@@ -203,6 +209,10 @@
       rows.forEach(function (row) { forked(row.element); });
     }
     table.classList.toggle("by-forks", byForks);
+    headings.forEach(function (by) {
+      var way = ["descending", "ascending"][by.orders.indexOf(sort.value)];
+      if (way) by.cell.setAttribute("aria-sort", way); else by.cell.removeAttribute("aria-sort");
+    });
     {# Only re-sort and re-attach rows when the order actually changes, so typing in the search box or toggling
        filters does not detach and re-insert every row in the table body (#244). #}
     var wanted = orders.hasOwnProperty(sort.value) ? sort.value : "rank";
@@ -432,6 +442,31 @@
     });
   });
   sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+  {# A press on a heading chooses its first order in the menu, a second its other, and a third the board's own. The
+     headings stay in view down the board, so a press there goes back to the first rows, which are what it asked
+     for. #}
+  headings.forEach(function (by) {
+    var button = by.button = make("button");
+    button.type = "button";
+    button.addEventListener("click", function () {
+      sort.value = by.orders[by.orders.indexOf(sort.value) + 1] || "rank";
+      sort.dispatchEvent(new Event("change"));
+      if (table.tHead.getBoundingClientRect().top > table.getBoundingClientRect().top) table.scrollIntoView();
+    });
+  });
+  {# A heading's words are in its button only while the headings are drawn. On a phone and in the cards the stylesheet
+     clips them to a box of 1 px, for a screen reader alone, and there they are the plain words the build wrote, so
+     that no button that nobody sees takes the keyboard. The size is read before the first frame is drawn, and
+     whenever the window or the layout changes it. #}
+  new ResizeObserver(function () {
+    var drawn = table.tHead.offsetWidth > 1;
+    headings.forEach(function (by) {
+      if (by.button.isConnected === drawn) return;
+      if (!drawn) return by.button.replaceWith.apply(by.button, by.button.childNodes);
+      by.button.append.apply(by.button, by.cell.childNodes);
+      by.cell.appendChild(by.button);
+    });
+  }).observe(table.tHead);
   window.addEventListener("popstate", function () {
     if (!bandPanel.hidden) leaveBands();
     read();

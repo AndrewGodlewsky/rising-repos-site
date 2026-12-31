@@ -911,3 +911,15 @@ Sentence 86 came with #773, and reads a live site as it reads the made-up one.
     agents' tests hold.
 
 Sentence 87 came with #774, and reads a live site as it reads the made-up one.
+
+### Sorting a board by a heading (`test_sorting_a_board.py`)
+
+89. On a board, pressing "Stars gained" over the gains puts the most stars
+    gained first, pressing it again the fewest, and pressing it a third time
+    gives back the board's own order.
+    [`test_pressing_stars_gained_sorts_by_the_most_then_the_fewest_and_then_gives_back_the_boards_own_order`](test_sorting_a_board.py)
+
+    It does not claim "Total stars", the arrow, the address, the keyboard, or
+    a phone, where the headings are not drawn, which the agents' tests hold.
+
+Sentence 89 came with #810, and reads a live site as it reads the made-up one.

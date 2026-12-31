@@ -203,7 +203,7 @@ class TheBiggestMultipleOrder(ABrowserOnOneBuild):
         # "Most forks gained" shows a row's forks in the figure's place, which tests/test_the_most_forks_order.py holds
         # (#458), and shows no multiple either.
         others = [order for order in orders if order not in (ORDER, "forks")]
-        self.assertEqual(len(others), 5)
+        self.assertEqual(len(others), 6)
         for order, view in itertools.product(others, ("", "&view=cards")):
             with self.subTest(order=order, view=view):
                 seen = self.open(query=f"?sort={order}{view}").evaluate(INKS, "--text-2")

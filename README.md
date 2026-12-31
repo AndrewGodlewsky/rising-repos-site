@@ -968,8 +968,8 @@ On a board whose rows give the forks they gained, as formula 3's do, each row
 carries them in the cell's `data-f`, as the build words them, "+976 forks in 2
 days", "+1 fork in 3 days", with the row's own recent days, and
 `more-rows.json` gives them as `f` (#458). The order "Most forks gained", after
-"Most stars gained" in the menu, sorts by that figure, rows that gained as many
-in their rank order, and while it is chosen each row shows its forks in the
+"Fewest stars gained" in the menu, sorts by that figure, rows that gained as
+many in their rank order, and while it is chosen each row shows its forks in the
 place of what it gained in stars, as the multiple shows in its order: the owner
 chose that place on 18 December 2026, under the line, which still shows stars,
 over a label after the name. The script makes the caption the first time the
@@ -981,6 +981,35 @@ scripts off shows none. The continuation page runs no script, and its rows
 carry no `data-f`. Formula 2's rows give no forks, and their board's menu does
 not offer the order. An opened row names its forks among its facts, "Forks
 gained", as before.
+
+**A heading that sorts.** The headings "Stars gained" and "Total stars" sort
+the board (#810). A press puts the most first, a second the fewest, and a third
+gives back the board's own order, by rank, as the owner asked on 31 December
+2026. A press on the other heading starts there at the most. The board has one
+order, the menu's: a heading chooses in the menu, so the address, Back, and the
+links to other board days follow it, and an order chosen in the menu shows on
+its heading. "Fewest stars gained", after "Most stars gained", joined the menu
+for it (`sort=least-gained`). A board that heads its gains "Stars a day" calls
+it "Fewest stars a day", and one with no column for a gain does not offer it. A
+row that does not say its gain comes last both ways, and rows level in a figure
+keep the order of their ranks.
+
+A heading is drawn as one of Languages' is, with a quiet link's underline, and
+in the ink once the board is sorted by it. It differs in its arrow. Languages
+draws one past the words of the heading sorted by alone. A board's two stand
+there from the first frame, since the owner asked for a tiny arrow that says
+each can be pressed: both ways in the board's own order, down for the most
+first, and up for the fewest, as `aria-sort` says to a screen reader. The type
+holds the up arrow alone, so the one that points both ways is that one and the
+same turned, one over the other. Each has 11 px of its own after the words, so
+nothing moves as it changes, and "Total stars" ends 11 px short of its column's
+edge, where the arrow ends. The build names a heading's two orders on it
+(`data-orders`) and writes the arrow as `js-only`, and the script makes the
+words a button, so that with scripts off, and on the continuation page, a
+heading is plain words. On a phone and in the cards the headings are clipped to
+nothing a reader sees, so the script leaves them plain words there too, with no
+button for the keyboard to stop on, and the menu sorts. The headings stay in
+view down a long board, so a press far down it goes back to the first rows.
 
 **An opened row.** The chevron is a `<details>` whose `<summary>` is named "More
 on" the repository, so a click, a tap, or the keyboard opens it. What it opens
