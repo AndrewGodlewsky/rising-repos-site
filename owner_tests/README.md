@@ -883,9 +883,10 @@ Sentence 84 came with #770, and reads only a live site, or one built from
     Markdown for its README card.
     [`test_the_address_a_repository_is_cloned_from_gives_the_markdown_for_its_card`](test_the_readme_cards_page.py)
 
-    It takes the newest board's first repository, and stands in for the
-    service that draws the cards. It does not claim the other forms of the
-    address, or one that names no repository, which the agents' tests hold.
+    It takes the newest board's repository with the shortest name, and stands
+    in for the service that draws the cards. It does not claim the other forms
+    of the address, or one that names no repository, which the agents' tests
+    hold.
 
 Sentence 85 came with #776, and reads a live site as it reads the made-up one.
 

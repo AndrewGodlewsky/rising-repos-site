@@ -16,15 +16,18 @@ document.addEventListener("DOMContentLoaded", function () {
   var revision = 0;
   var drawn = false;
 
-  {# A repository's name, from the name itself or from GitHub's address of it, or of one of the pages GitHub gives a
-     repository, so that an address of another kind, such as an organisation's, is not read as one. GitHub sends the
-     address of a name ending in .git to the name without it, so no repository's name ends so (#776). #}
-  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|blame|blob|branches|commits?|community|compare|contributors|discussions|edit|find|forks|graphs|issues|labels|milestones?|network|packages|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
+  {# A repository's name, from the name itself or from GitHub's web address of it, or of one of the pages GitHub links
+     from a repository's own. GitHub sends the address of a name ending in .git to the name without it, so no
+     repository's name ends so. SECTION is the first part of an address in a section of GitHub's own, such as
+     /topics/python: words GitHub's API gave no account for on 30 December 2026, and that github.com or its docs have
+     addresses under. Nothing under one is a repository's (#776). #}
+  var ADDRESS = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+\/[^\/?#]+)(?:\/(?:(?:actions|activity|archive|attestations|blame|blob|branches|commits?|community|compare|contributors|custom-properties|deployments|discussions|edit|find|forks|graphs|insights|issues|labels|milestones?|network|packages|projects|pulls?|pulse|raw|releases|search|security|settings|stargazers|tags|tree|watchers|wiki)(?:\/.*)?)?)?(?:[?#].*)?$/i;
+  var SECTION = /^(?:about|account|advisories|apps|codespaces|collections|contact|copilot|discussions|edu|education|enterprises?|features|github-copilot|login|marketplace|new|notifications|open-source|organizations|orgs|pulls|readme|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\//i;
   function nameOf(value) {
     var name = value.trim();
     var address = ADDRESS.exec(name);
     name = (address ? address[1] : name.replace(/\/$/, "")).replace(/\.git$/, "");
-    return /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
+    return !SECTION.test(name) && /^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/i.test(name) ? name : "";
   }
 
 {% include "js/card-tools.js" %}
