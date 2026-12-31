@@ -1737,7 +1737,11 @@ breaks (#771).
 **For agents.** Near its top it gives a prompt a reader can paste into their
 own assistant, in the mono face inside a box, and a button that copies it. A
 browser that refuses the clipboard gets the prompt selected instead. With
-scripts off the prompt is there to select and the button is not (#826).
+scripts off the prompt is there to select and the button is not (#826). From
+1,000 px the page is two columns that fill the site's width: the opening
+beside the prompt, then what concerns the boards beside what concerns the
+search. A single column of running text left half of a computer's screen
+empty, and one as wide as the screen would hold lines too long to read.
 
 **Search.** The heading stands alone above the trail so that the search box
 is closer to the top of the page (#824). At `/search/`, a reader can start

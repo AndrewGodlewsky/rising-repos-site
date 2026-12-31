@@ -86,6 +86,22 @@ class TheProsePages(BuildTest):
                 got = "getSelection().toString()" if refused else "window.copied"
                 self.assertEqual(page.evaluate(got).strip(), prompt)
 
+    def test_for_agents_fills_the_width_of_a_computers_screen_and_is_one_column_on_a_phone(self):
+        """The owner found its text pressed against the left of a computer's screen, 680 px of 1,320 (#826)."""
+        for width, columns in ((390, 1), (1440, 2)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": 900})
+                self.addCleanup(page.close)
+                page.goto(f"{self.site}/for-agents/", wait_until="load")
+                heads = page.locator("article h2").evaluate_all("all => all.map(h => h.getBoundingClientRect().left)")
+                self.assertEqual(len(set(heads)), columns)
+                room, reach = page.evaluate(
+                    "() => { const right = (e) => e.getBoundingClientRect().right;"
+                    " return [right(document.querySelector('footer.foot')),"
+                    " Math.max(...[...document.querySelectorAll('article p, article li')].map(right))]; }"
+                )
+                self.assertAlmostEqual(reach, room, delta=1)
+
     def test_no_word_that_fits_on_a_line_is_split_over_two(self):
         for path in (FOR_AGENTS, HOW_IT_WORKS, TESTERS):
             for width in (390, 1440):

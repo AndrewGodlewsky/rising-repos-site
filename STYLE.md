@@ -152,6 +152,8 @@ that file's docstring says how.
 - Running text keeps a measure: 640 px for an opening line, a notice, or a
   note; 680 px for How it works' note on the type, and 62 characters in a box
   of its diagram; 760 px for the notes above the rows and About this board.
+  For agents, which is all running text, sets it in two columns from 1,000 px
+  (#826).
   In a page's prose, a word or an address too long for the line breaks (#771).
 - How it works' diagram sets its spine 31 px in from the column's edge, with
   every mark, arrowhead, and line on it, and indents a box's words, and a way
