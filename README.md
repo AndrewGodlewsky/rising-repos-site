@@ -1746,14 +1746,11 @@ beside the prompt, then what concerns the boards beside what concerns the
 search. A single column of running text left half of a computer's screen
 empty, and one as wide as the screen would hold lines too long to read.
 
-**Search.** The heading stands alone above the trail so that the search box
-is closer to the top of the page (#824). At `/search/`, a reader can start
-from a subject or type a name or task (#600). The build lists the six
-subjects with the most repositories,
-with ties in name order. It counts each GitHub id on the boards once per
-subject, even if two of its summary's groups belong there. A blank visit
-needs no request to the query service. Only Search carries the map, and
-neither the map nor the results need a copy of the catalogue.
+**Search.** A blank visit to `/search/` shows the first 20 repositories
+by stars on their last board day, once per GitHub id (#828). They come
+with the page, so it makes no request on arrival. Search can start from
+a name, task, topic or filter. A shared address asks the same service
+as the form, including for later pages of the unfiltered archive.
 
 The Game development preset (`/search/?topic=game-development`) searches
 every board day. Beside it are links to just the AI skills, engines or
@@ -1782,27 +1779,22 @@ between Forward and Start over, on their own line below 768 px. The current
 one is underlined in the accent. Any earlier step opens that search again.
 On a long trail the steps scroll sideways to keep the current one in view.
 
-The topic map sits to the left of Results. Below 960 px it sits above them,
-with a link to each heading from the other. Below 768 px a search puts Results
-first, so that the matches come straight after the filters (#723). The script
-moves the map in the page itself, and the keyboard and a screen reader keep to
-the order drawn. The chosen topics and Clear topics stand under the Results
-heading at that width, and choosing a topic leads there. The map and the link
-to it wait unseen for the first answer, so the matches push nothing down, and
-the status line keeps room for two lines. Up to six choices surround the
-current topic. Each gives the number of matching repositories that share it.
-The lines from the centre are in the third ink. List puts the same buttons in
-a column with their full paths. Below 768 px the list comes first, since on
-the map's narrow circle the names meet, and Map is one press away (#723).
-Start over returns to the layout the width starts with. With scripts off, the
-starting subjects and counts are a plain list.
+Search leaves 16 px above its heading and 6 px below. Clear all returns
+to the full archive. The search box spans the page and the slash key
+takes the keyboard there. The count shares a row with Topic Explorer,
+Filters, Language and Order from 880 px. Below that width the four
+controls sit in pairs under the count. Topics and filters can be
+removed individually. On the wider screens suggestions leave the
+filters beside the count in reach. Related has its own order, so only
+the filters and language follow its search box (#828).
 
-When a search leaves no topic to choose, the hint's line says why: that none
-connects, or, when the service gave no answer or left the counts out, that
-they could not be counted (#727). From 768 px up the drawing keeps its place
-around the centre, and the switches their room. The parts of Search fill the
-screen, so the foot starts below it. So the answer to a shared search moves
-nothing in sight, whether it finds much or nothing (P11).
+Topic Explorer and Filters open in place, one at a time. The results
+keep the full width. The map starts with subjects and their most common
+topics, counting each repository once per subject. In a search it shows
+the most common topics and the counts they share with other topics.
+Choosing a leaf adds both ends of the branch. List gives the full paths
+and comes first below 768 px. Find a topic searches all the names in
+the archive. With scripts off the starting subjects are a plain list.
 
 Narrow keeps the words and adds a subject or topic, up to six choices.
 Re-centre starts with the chosen topic alone and keeps the filters.
@@ -1856,21 +1848,12 @@ step. A task starts from its example, a subject or topic replaces the
 words and topics but keeps the filters, and a repository starts a search
 for its full name with name matches first.
 
-Once the script runs, the form above the results holds a search box,
-a language menu, a menu of board windows and the Search button. The
-language menu includes every language a board lists and any that only
-an example task names, so Back and a shared address keep the task's
-language (#604). Both menus share a board's filter rule. They are 38 px
-tall, with a field's edge and corner, the `--surface` fill and the
-filter's 13 px type. Under the pointer their edge darkens, as the search
-box's beside them does and a board's menus' does not (#307). On a phone
-the box has a line of its own, the two
-menus share the next in equal halves, and the button is as wide as the form,
-under them. From 768 px up the four lie on one row. Each menu takes 26%
-of the width up to 220 px, so a longer count never moves the box.
-
-When a search starts, five more menus and Apply filters follow in pairs on a
-phone, three to a line from 768 px and on one line from 1024 px (#603).
+Language includes every language a board lists and any that only an
+example task names, so Back and a shared address keep the task's
+language (#604). The menus keep the height, edge and corner of a board
+menu. Filters holds the board window, star band, licence, age, best
+rank and appearances. They stand in pairs on a phone, three to a line
+from 768 px and on one line from 1024 px (#828).
 The menus have 14 px labels in the second ink. Each option gives the
 number of repositories it would leave across all pages, with the other
 choices in the last search kept. The first option clears that filter.
@@ -1889,7 +1872,7 @@ own parts moves when the rest comes (P11, #750). The trail, the search box's
 row, the filters and the head of the map are each drawn once their own last
 part is in, and wait for nothing after it. The line of the trail holds a
 step's height, since the script writes the first step only when the whole page
-is in. Order stays at the right of the status line's first row from 768 px up,
+is in. Order stays at the right of the status line's first row from 880 px up,
 however long the words are. A shared address that names a topic keeps a line
 for the chosen topics, so that the map and the results stay in place when the
 script names them there.
@@ -1918,7 +1901,7 @@ turned arrow after it. It opens the repository on GitHub in a new tab, titled
 to 17 px, and a visited one does not dim. A name not held to owner/name is no
 link, and is shown whole as plain text (#383).
 
-Below the form, Order sorts all matches before paging, by best match unless
+Order sorts all matches before paging, by best match on a search unless
 the reader chooses newest board first, name matches first, most stars, most
 board days or best rank (#533). A search looks for a name or a task across
 the archive, including README summaries. Each result says which words matched
@@ -1926,6 +1909,14 @@ where, which were missing in a partial match, how many boards listed the
 repository and its best rank. The board count opens its full history on
 demand, newest first, from the profile under its GitHub ID. Only days on
 which the name differed need an entry in the page's table of earlier names.
+
+Repository, Language, Stars and Best rank use the same grid as each row.
+Below 768 px the figures have their own labels instead. The chevron or
+a press on the row opens What it is and How it works in place, with
+the licence when known. The owner's description stands in for a missing
+summary. A chevron turns down when the panel opens. The text wraps at
+76 characters or the width of the panel. Details and the board count
+share one request, even when both open before it answers (#828).
 
 Under those words stand up to three of the repository's topics, each a
 button 32 px tall at least, in `--text-2` on `--surface`, with an oval edge
