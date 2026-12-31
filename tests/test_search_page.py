@@ -113,6 +113,11 @@ class TheSearchPage(BuildTest):
             "board_count": 2,
             "language": "Rust",
             "stars": 425,
+            "generated_summary": "<b>Read tables</b>",
+            "generated_how": "x" * 300,
+            "license": "MIT",
+            "last_board_day": "2026-11-09",
+            "topics": [{"topic": "Git Tools > Git TUIs"}],
             "matched": ["pdf in generated headline"],
             "omitted": ["tables"],
         }
@@ -124,13 +129,12 @@ class TheSearchPage(BuildTest):
 
             def profile(route):
                 asked.append(route.request.url)
-                route.fulfill(
-                    json={"history": history, "generated_summary": "<b>Read tables</b>", "generated_how": "x" * 300}
-                )
+                route.fulfill(json={"history": history})
 
             page.route("**/api/profile/*", profile)
             page.route(
-                "**/api/discover*", lambda route: route.fulfill(json={"results": [item], "total": 1, "page_size": 20})
+                "**/api/discover*detail=full",
+                lambda route: route.fulfill(json={"results": [item], "total": 1, "page_size": 10}),
             )
             page.goto(f"{site}/search/?q=pdf+tables&order=best")
             self.assertEqual(page.locator("#archive-order").input_value(), "best")
@@ -170,20 +174,41 @@ class TheSearchPage(BuildTest):
                 expect(result.get_by_text("<b>Read tables</b>", exact=True)).to_be_visible()
                 expect(result.get_by_text("How it works", exact=True)).to_be_visible()
                 expect(result.get_by_text("x" * 300, exact=True)).to_be_visible()
+                card = result.locator(".search-profile")
+                summary, how = card.locator("h3").all()
+                first, second = summary.bounding_box(), how.bounding_box()
+                if width == 1440:
+                    self.assertEqual(first["y"], second["y"])
+                    self.assertGreater(second["x"], first["x"] + first["width"])
+                else:
+                    self.assertEqual(first["x"], second["x"])
+                    self.assertGreater(second["y"], first["y"] + first["height"])
+                name = row["full_name"]
+                expect(card.get_by_role("link", name="GitHub")).to_have_attribute("href", f"https://github.com/{name}")
+                expect(card.get_by_role("link", name="Last board")).to_have_attribute(
+                    "href", f"/days/{NEWEST}/?open={name}"
+                )
+                expect(card.get_by_text("MIT", exact=True)).to_be_visible()
+                expect(card.get_by_text("9 Nov 2026", exact=True)).to_be_visible()
+                expect(card.get_by_role("button", name="Git TUIs")).to_be_visible()
+                expect(card.get_by_text("Board history · 2 appearances")).to_be_visible()
+                self.assertEqual(asked, [])
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 details.press("Space")
                 expect(result.get_by_text("How it works", exact=True)).to_be_hidden()
                 result.locator(".search-desc").click()
                 expect(result.get_by_text("How it works", exact=True)).to_be_visible()
                 result.locator(".search-desc").click()
-            result.get_by_text("2 board days").click()
+            self.assertEqual(asked, [])
+            details.press("Enter")
+            result.get_by_text("Board history · 2 appearances").click()
             self.assertEqual(
                 result.locator("details a").last.get_attribute("href"), "/days/2026-11-08/?open=before/pdf"
             )
             self.assertEqual(asked, [f"{site}/api/profile/{row['github_id']}?format=json"])
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             with page.expect_request(
-                "**/api/discover?q=pdf+tables&order=stars&format=json&graph=topics&facets=1&scope=rising"
+                "**/api/discover?q=pdf+tables&order=stars&format=json&graph=topics&facets=1&scope=rising&detail=full"
             ):
                 page.locator("#archive-order").select_option("stars")
             page.go_back()
@@ -474,10 +499,12 @@ class ASearchWithNoWords(BuildTest):
     def open(self, query: str = ""):
         """The Search page with `query` as its address's query, with every request to `/api/discover` noted in
         `self.asked` and answered with one repository of a match that runs to two pages."""
-        self.asked: list[str] = []
+        # A reply to a previous page can arrive after the next page has opened (#836).
+        asked: list[str] = []
+        self.asked = asked
 
         def answer(route):
-            self.asked.append(route.request.url)
+            asked.append(route.request.url)
             payload = {
                 "format": 1,
                 "total": 25,
@@ -507,11 +534,13 @@ class ASearchWithNoWords(BuildTest):
                 self.assertEqual(len(self.asked), 1)
                 self.assertEqual(parse_qs(urlparse(self.asked[0]).query)[key], [value])
                 page.get_by_role("searchbox").fill("agent")
-                page.get_by_role("searchbox").press("Enter")
+                with page.expect_response("**/api/discover*"):
+                    page.get_by_role("searchbox").press("Enter")
                 expect(page).to_have_url(re.compile("q=agent"))
                 page.get_by_role("searchbox").fill("")
-                with page.expect_request("**/api/discover*"):
+                with page.expect_response("**/api/discover*"):
                     page.get_by_role("searchbox").press("Enter")
+                self.assertEqual(len(self.asked), 3)
                 self.assertEqual(parse_qs(urlparse(page.url).query), {key: [value]})
         page = self.open("?lang=rust")
         expect(page.locator("#archive-lang")).to_have_value("Rust")

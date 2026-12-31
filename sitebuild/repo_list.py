@@ -95,28 +95,35 @@ def search_opening(boards: list[dict], catalogue: dict[int, dict]) -> dict:
         branch = [path for path in groups if path.startswith(subject + " > ")]
         children[subject] = sorted(((path, groups[path]) for path in branch), key=lambda x: (-x[1], x[0]))[:3]
 
+    # A full search page holds ten rows. The first Next must pick up where this page leaves off (#836).
+    page_size = 10
     results = []
-    for key in sorted(seen, key=lambda key: (-seen[key]["row"]["stars"], seen[key]["row"]["full_name"].lower()))[:20]:
+    ordered = sorted(seen, key=lambda key: (-seen[key]["row"]["stars"], seen[key]["row"]["full_name"].lower()))
+    for key in ordered[:page_size]:
         entry = seen[key]
         row = entry["row"]
         first, best = min((pair.split(":") for pair in entry["days"]), key=lambda pair: int(pair[1]))
         summary = catalogue.get(key, {})
+        description = row.get("description") or ""
         results.append(
             {
                 "repository": row["full_name"],
                 "github_id": key,
-                "language": row["language"],
+                "language": row["language"] or "",
                 "stars": row["stars"],
                 "board_count": len(entry["days"]),
                 "best_rank": int(best),
                 "first_best_day": first,
                 "last_board_day": entry["board"]["board_day"],
                 "last_rank": row["rank"],
-                "generated_headline": summary.get("headline") or row.get("description"),
+                "generated_headline": summary.get("headline") or description,
+                "generated_summary": summary.get("what_it_is") or description,
+                "generated_how": summary.get("how") or "",
+                "license": row.get("license") or "",
                 "topics": summary.get("groups", [])[:3],
             }
         )
-    return {"results": results, "total": len(seen), "page_size": 20, "children": children}
+    return {"results": results, "total": len(seen), "page_size": page_size, "children": children}
 
 
 def topic_ids(

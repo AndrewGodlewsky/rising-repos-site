@@ -75,7 +75,13 @@ class StartingSubjects(BuildTest):
         )
         self.assertNotIn("catalogue.tsv", search.html)
         self.assertNotIn("catalogue/index.json", search.html)
-        self.assertNotIn(shard["summaries"][0]["what_it_is"], search.html)
+        opening = json.loads(
+            next(tag.text() for tag in search.all("template") if tag.attrs.get("id") == "opening-rows")
+        )
+        self.assertEqual(opening["page_size"], 10)
+        spoon = next(row for row in opening["results"] if row["github_id"] == shard["summaries"][0]["github_id"])
+        self.assertEqual(spoon["generated_summary"], shard["summaries"][0]["what_it_is"])
+        self.assertEqual(spoon["generated_how"], shard["summaries"][0]["how"])
 
     def test_both_agent_guides_explain_connected_topics_and_repeated_topic_choices(self):
         guide = self.build_pages("--no-share-images")[FOR_AGENTS].one("article").text()
@@ -153,7 +159,7 @@ class SurpriseOnSearch(BuildTest):
         paths = ["Education > Coding Tutorials", "Git Tools > Git TUIs"]
         self.assertEqual(parse_qs(urlsplit(address).query), {"since": ["30"], "topic": ids})
         request = {"since": ["30"], "topic": paths, "graph": ["topics"], "scope": ["rising"]}
-        self.assertEqual(self.asked, [{**request, "format": ["json"], "facets": ["1"]}])
+        self.assertEqual(self.asked, [{**request, "format": ["json"], "facets": ["1"], "detail": ["full"]}])
         expect(page.locator("#trail-chosen")).to_have_text(" · ".join(paths) + ". Each match has both topics.")
         page.get_by_role("button", name="Back", exact=True).press("Enter")
         expect(page).to_have_url(start)
@@ -631,7 +637,16 @@ class CountedFilters(TrailPage):
         page.get_by_role("button", name="Next", exact=True).click()
         expect(page.locator("#archive-status")).to_contain_text("page 2 of 2")
         self.assertEqual(len(self.asked), 3)
-        query = dict(filters, q="git", topic="Git Tools", format="json", graph="topics", facets="1", scope="rising")
+        query = dict(
+            filters,
+            q="git",
+            topic="Git Tools",
+            format="json",
+            graph="topics",
+            facets="1",
+            scope="rising",
+            detail="full",
+        )
         self.assertEqual(self.asked[1], {key: [value] for key, value in query.items()})
         self.assertEqual(self.asked[2], {**self.asked[1], "page": ["2"]})
         page.get_by_role("button", name="Topic Explorer", exact=True).press("Enter")
@@ -750,6 +765,7 @@ class TheTopicMap(TrailPage):
             "graph": ["topics"],
             "facets": ["1"],
             "scope": ["rising"],
+            "detail": ["full"],
         }
         self.assertEqual(
             self.asked,
