@@ -529,11 +529,12 @@ _Avoid_: bot, AI user
 
 **Repository's owner**:
 Whoever controls a repository on a board, and wrote its name, its description,
-its language, and its licence. On GitHub it is an organisation or one person,
-and an opened row says which, where the board day's file gives it
-(AndrewGodlewsky/RisingRepos#426). A board's Owner menu narrows it to the
-repositories that organisations own, or to those that people do (#637).
-_Avoid_: author, maintainer
+its language, and its licence. On GitHub it is an organisation or an
+individual, and an opened row says which, where the board day's file gives it
+(AndrewGodlewsky/RisingRepos#426). A board's Ownership menu narrows it to the
+repositories that organisations own, or to those that individuals do (#637,
+#792).
+_Avoid_: author, maintainer; person or people for an individual
 
 **Contributors**:
 How many people committed to a repository's default branch over all its

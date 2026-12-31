@@ -147,8 +147,8 @@ def ages(board: dict) -> tuple[str, list[Age]]:
 
 
 class Owner(NamedTuple):
-    """A kind of owner the board's Owner menu offers (#637): the `word` that names it in the board's address, which a
-    reader may have shared, its `label` in the menu, how a line of the page has `said` it, the `mark` of the rows it
+    """A kind of owner the board's Ownership menu offers (#637): the `word` that names it in the board's address, which
+    a reader may have shared, its `label` in the menu, how a line of the page has `said` it, the `mark` of the rows it
     shows, in the form `owners` writes them, and its `count` of the board's rows."""
 
     word: str
@@ -160,16 +160,18 @@ class Owner(NamedTuple):
 
 def owners(board: dict) -> tuple[str, list[Owner]]:
     """Each row's owner on the board, one character a row in its order: "o" for an organisation, "p" for a person, and
-    "-" where the file does not say; and the owners the Owner menu offers, each with its count (#637). They go on the
-    board's table as one attribute, as the ages do (`ages`). A board on which no row says who owns it, as every one
-    before RisingRepos read the owner, gives none, and its page offers no menu that would show nothing (P3, P18)."""
+    "-" where the file does not say; and the owners the Ownership menu offers, each with its count (#637). They go on
+    the board's table as one attribute, as the ages do (`ages`). A board on which no row says who owns it, as every one
+    before RisingRepos read the owner, gives none, and its page offers no menu that would show nothing (P3, P18). A
+    person's word in the address is still "person", as in the addresses shared before the menu said Individuals
+    (#792)."""
     written = {True: "o", False: "p"}
     marks = "".join(written.get(row.get("owned_by_organisation"), "-") for row in board["rows"])
     if not marks.strip("-"):
         return "", []
     offered = (
         ("org", "Organisations", "owned by an organisation", "o"),
-        ("person", "People", "owned by a person", "p"),
+        ("person", "Individuals", "owned by an individual", "p"),
     )
     return marks, [Owner(word, label, said, mark, marks.count(mark)) for word, label, said, mark in offered]
 
@@ -386,7 +388,7 @@ def facts(
     # no owner, where GitHub gave the owner as neither kind, is still said, alone.
     owned = row.get("owned_by_organisation")
     if owned is not None:
-        told.append(["Owner", "An organisation" if owned else "One person"])
+        told.append(["Owner", "An organisation" if owned else "An individual"])
     if row.get("contributors") is not None or owned is not None:
         told.append(["Contributors", contributors_words(row.get("contributors"))])
     for name, term in (("created_at", "Created"), ("pushed_at", "Last pushed")):

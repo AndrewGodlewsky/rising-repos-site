@@ -181,8 +181,8 @@ def written(colour: str) -> str:
 
 def write_boards(test: BuildTest) -> list[dict]:
     """Write the newest board, of ten rows created as `CREATED` gives, and the earlier board, which lists two of them,
-    in the copy of the example, and give the newest board's rows. No row says who owns it, so that the Age menu ends
-    the group: `tests/test_owner_menu.py` names the owners and tests the menu after it."""
+    in the copy of the example, and give the newest board's rows. No row says who owns it: `tests/test_owner_menu.py`
+    names the owners and tests the menu of them."""
     empty = read_json(test.board_file(EMPTY))
     rows = typical_rows(10)
     for row in rows:
