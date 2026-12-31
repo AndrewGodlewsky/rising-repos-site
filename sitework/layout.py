@@ -1,10 +1,10 @@
 """`layout-report` and `pictures`: say in words how the pages a change altered are laid out, and take their pictures.
 
 A reviewer reads no pictures, since each one costs tokens, so the report says what a picture would show
-(docs/workflow-plan.md, section 8): what reaches past the right edge of a phone's screen and of a desktop's, how
-the outline a reader meets changed, and which values the stylesheet newly uses, for the reviewer to hold against
-STYLE.md. It informs, and nothing fails on it. The pictures are still taken, for the owner, who gets them when a
-feature ships.
+(docs/workflow-plan.md, section 8): what reaches past the right edge of a phone's screen and of a desktop's, and in
+the room a scrollbar leaves on the narrowest, how the outline a reader meets changed, and which values the stylesheet
+newly uses, for the reviewer to hold against STYLE.md. It informs, and nothing fails on it. The pictures are still
+taken, for the owner, who gets them when a feature ships.
 
 Both build the pages before the change and after it, from the same data, so that only the code differs. The pages
 the change altered are the files whose bytes differ, and the new ones. Most pages are board days from one
@@ -48,6 +48,12 @@ STYLESHEET = "sitebuild/templates/site.css"
 
 SCREENS = {390: 844, 1440: 900}
 """The two screens a page is looked at on, each width with its height: a phone's and a desktop's."""
+
+NARROW = 305
+"""The room a scrollbar 15 pixels wide leaves in a window of 320. The Chrome that `chrome` starts draws its scrollbar
+over the page, so a page 317 pixels wide fitted its window of 320 and slid sideways in a reader's (#785). The report
+looks here for what reaches past the edge. A scrollbar that takes room in `chrome` itself would take it from every
+page the tests and the pictures lay out, at the widths their figures are for."""
 
 KINDS = {
     BOARD: "The root",
@@ -369,8 +375,9 @@ def published(site: Path) -> str | None:
 
 
 def opened(browser, address: str, width: int, clock: str | None):
-    """A page, loaded on a screen `width` pixels wide, with its type in place."""
-    page = browser.new_page(viewport={"width": width, "height": SCREENS[width]})
+    """A page, loaded on a screen `width` pixels wide, with its type in place. One as narrow as `NARROW` is as high as
+    a phone's."""
+    page = browser.new_page(viewport={"width": width, "height": SCREENS.get(width, SCREENS[390])})
     if clock:
         page.clock.set_fixed_time(clock)
     page.goto(address, wait_until="load")
@@ -449,7 +456,8 @@ def report(base: Path, head: Path, base_stylesheet: str, head_stylesheet: str) -
         "# Layout report",
         "",
         f"{count(differing, 'page differs', 'pages differ')} between the base and the head. One page of each kind is "
-        f"described below, as Chrome lays it out with scripts on, at {' and at '.join(map(str, SCREENS))} pixels wide.",
+        f"described below, as Chrome lays it out with scripts on, at {' and at '.join(map(str, SCREENS))} pixels wide. "
+        f"What reaches past the edge is looked for at {NARROW} too, the room a scrollbar leaves in a window of 320.",
     ]
     if clock:
         lines += [
@@ -471,11 +479,12 @@ def report(base: Path, head: Path, base_stylesheet: str, head_stylesheet: str) -
                     else ""
                 )
             ]
-            for width in SCREENS:
+            for width in (NARROW, *SCREENS):
                 before = None if page.new else look(browser, old + address(page.path), width, clock)
                 seen = look(browser, new + address(page.path), width, clock)
                 lines += ["", f"### At {width} pixels wide", "", *edge(seen, before)]
-                lines += ["", *outline(seen, before, said, address(page.path), width)]
+                if width in SCREENS:
+                    lines += ["", *outline(seen, before, said, address(page.path), width)]
     if removed:
         lines += ["", "## Pages the head no longer has", "", *(f"- `{address(page)}`" for page in removed)]
     added = new_values(base_stylesheet, head_stylesheet)

@@ -21,6 +21,7 @@ import argparse
 import io
 import json
 import os
+import posixpath
 import re
 import sys
 from collections import Counter
@@ -133,6 +134,16 @@ failed."""
 CONTINUED = re.compile(r"^([^#\n]*)(?<!\\)((?:\\\\)*)\\\r?\n", re.MULTILINE)
 """A line that a backslash carries on to the next. One that holds a `#` is left as it is: in a comment a backslash
 carries nothing on, and what stands on the next line is a command."""
+MOVES = re.compile(
+    r"(?:^|[;&|\n]|\bdo\b|\bthen\b)[ \t]*(?:(?:export[ \t]+)?(?P<name>\w+)=|cd[ \t]+)"
+    r"(?P<value>\"[^\"\n]*\"|'[^'\n]*'|[^\s;&|()]*)"
+)
+"""A `cd` of a shell command, with where it goes, or a name it gives a value, which a later `cd` may be written with.
+One inside brackets is not read, since it moves nothing outside them."""
+GIVEN = re.compile(r"\$(?:\{(\w+)\}|(\w+))")
+"""A name in a command that stands for its value."""
+DRIVE = re.compile(r"/([a-zA-Z])(?=/|$)")
+"""How Git Bash writes a drive of Windows at the start of a path."""
 REDIRECT = re.compile(r"\d*>>?\s*(?:&\d|\S+)|<\s*\S+")
 QUIET = {"-v", "--verbose", "-q", "--quiet", "-f", "--failfast", "-b", "--buffer", "-c", "--catch"}
 """The options of unittest that change what it prints or when it gives up, and not which tests it runs."""
@@ -690,14 +701,61 @@ def ends_as(name: str, output: str, command: str) -> bool | None:
     return False if passed and re.search(passed, output, re.MULTILINE) else None
 
 
-def failed_checks(calls: list[Call]) -> list[str]:
+def folder_at(command: str, end: int) -> str | None:
+    """The folder a shell command is in at its character `end`, or None when it is not known: before the first `cd`,
+    after one to a relative path from there, and after one whose value the command does not hold."""
+    given: dict[str, str | None] = {}
+    folder = None
+    for move in MOVES.finditer(command, 0, end):
+        value = move["value"]
+        if value.startswith("'"):
+            value = value.strip("'")
+        else:
+            value = value.strip('"')
+            names = [braced or bare for braced, bare in GIVEN.findall(value)]
+            if any(given.get(name) is None for name in names):
+                value = ""
+            value = GIVEN.sub(lambda name: given[name[1] or name[2]], value) if value else ""
+        path = DRIVE.sub(r"\1:", plain(value), count=1) if value.startswith("/") else plain(value)
+        if "$" in path or "`" in path:
+            path = ""
+        if move["name"]:
+            given[move["name"]] = path or None
+        elif re.match(r"(?:[a-zA-Z]:)?/", path):
+            folder = posixpath.normpath(path)
+        elif folder and path and path[0] not in "~-":
+            folder = posixpath.normpath(f"{folder}/{path}")
+        else:
+            folder = None
+    return folder
+
+
+def in_a_copy(command: str, roots: list[str]) -> bool:
+    """Whether each check the command runs is run in a folder outside every checkout: a copy of the files, which has no
+    `.git` in it or above it as a checkout has. A folder that cannot be told is taken for a checkout, so that no
+    failure is left out for want of knowing."""
+    command = CONTINUED.sub(r"\1\2 ", command)
+    starts = [check.start() for pattern in (SITEWORK_CHECK, UNITTEST, RUFF) for check in pattern.finditer(command)]
+    folders = {folder_at(command, start) for start in starts}
+    return bool(folders) and all(
+        folder
+        and in_repository(f"{folder}/a file", roots) is None
+        and not any((above / ".git").exists() for above in (Path(folder), *Path(folder).parents))
+        for folder in folders
+    )
+
+
+def failed_checks(calls: list[Call], roots: list[str]) -> list[str]:
     """A line for each time a check began to fail: how many tries it took to pass, or that it did not, and each
-    step that `sitework check` stopped at on the way."""
+    step that `sitework check` stopped at on the way. A reviewer takes a feature's fix away in a copy of the files, to
+    see its test fail, so what a review ran in a copy says nothing of the feature, whichever way it ended (#785)."""
     failing: dict[str, dict] = {}
     found = []
     for call in calls:
         name = " and ".join(check_names(call.command))
         if not name or call.failed is None or call.background or call.untold:
+            continue
+        if call.stage == "review" and in_a_copy(call.command, roots):
             continue
         if call.failed and name not in failing:
             failing[name] = {"name": name, "stage": call.stage, "failed": 0, "passed": False, "steps": []}
@@ -900,7 +958,7 @@ def render(run: Run, issue: int | None = None, hours: float | None = None) -> st
         lines += table(["Stage", "Took", "Result"], [took(call) for call in suite], numbers_from=3)
     else:
         lines += ["It did not run."]
-    lines += ["", "## Checks that failed", "", *(failed_checks(run.calls) or ["None."])]
+    lines += ["", "## Checks that failed", "", *(failed_checks(run.calls, run.roots) or ["None."])]
     lines += ["", "## Stops", ""]
     for call in stops:
         # `sitework stop` is given `--data` when the issue waits for a field, and stops for the owner otherwise.
