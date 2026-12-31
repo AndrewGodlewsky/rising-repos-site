@@ -44,11 +44,12 @@ def requests(page: Page) -> list[str]:
     """Every address the page makes the browser fetch: everything but the links a reader follows, and canonical or
     alternate links (such as the Atom feed link, #243), which name related addresses for crawlers and feed readers
     and which no browser fetches (#35). A link whose `rel` names any other word beside those two, as `canonical
-    preload` or `alternate stylesheet` does, may be fetched for that word, and is counted (#133)."""
+    preload` or `alternate stylesheet` does, may be fetched for that word, and is counted (#133). A link with an
+    `itemprop` and no `rel` states a value, the site's own address on the root, and asks for nothing (#842)."""
     found = []
     for element in page.all():
         rels = set((element.attrs.get("rel") or "").lower().split())
-        non_fetching = bool(rels) and rels <= {"canonical", "alternate"}
+        non_fetching = rels <= {"canonical", "alternate"} if rels else "itemprop" in element.attrs
         for name, value in element.attrs.items():
             if value is None:
                 continue
