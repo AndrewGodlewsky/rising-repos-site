@@ -103,6 +103,8 @@ main > .trail-split { flex: 1 0 auto; }
 .no-choices .trail-switch { visibility: hidden; }
 .trail-actions { margin-top: 12px; }
 .trail-note, .trail-selection { margin-top: 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+{# On a phone the selection moves to Results. An empty notice above it must leave no gap behind (#828). #}
+.trail-note:has(#surprise-note:empty) { margin-top: 0; }
 {# The margin below keeps room on a phone for the words that the matches add to the topics' own (#605). #}
 .trail-selection { padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-bottom: 48px; }
 :root:not([data-chosen]) .trail-selection:has([hidden]) { margin: 0; padding: 0; border: 0; }
