@@ -1727,8 +1727,10 @@ page's stylesheet alone. The prose under it shares its rules with For agents
 and the page for testers, where a word or an address too long for the line
 breaks (#771).
 
-**Search.** At `/search/`, a reader can start from a subject or type a name
-or task (#600). The build lists the six subjects with the most repositories,
+**Search.** The heading stands alone above the trail so that the search box
+is closer to the top of the page (#824). At `/search/`, a reader can start
+from a subject or type a name or task (#600). The build lists the six
+subjects with the most repositories,
 with ties in name order. It counts each GitHub id on the boards once per
 subject, even if two of its summary's groups belong there. A blank visit
 needs no request to the query service. Only Search carries the map, and
