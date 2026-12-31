@@ -59,7 +59,7 @@ PARTS = {
     BASELINE: ("theme.js", "pilot.js", "old-board.js", "baseline.js"),
     LANGUAGES: ("theme.js", "pilot.js", "old-board.js", "languages.js"),
     HOW_IT_WORKS: ("theme.js", "pilot.js", "how-it-works.js"),
-    FOR_AGENTS: ("theme.js", "pilot.js"),
+    FOR_AGENTS: ("theme.js", "pilot.js", "for-agents.js"),
     SEARCH: ("theme.js", "pilot.js", "search.js"),
     README_CARD: ("theme.js", "pilot.js", "readme-card.js"),
     TESTERS: ("theme.js", "pilot.js"),

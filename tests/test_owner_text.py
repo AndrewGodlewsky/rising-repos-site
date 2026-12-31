@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 from helpers import GITHUB, BuildTest, Element, Page, links_off_the_site, read_json, shipped, write_json
+from test_llms import FOOT_SEARCH
 
 from sitebuild import BASELINE, BOARD, LANGUAGES, SEARCH, TEMPLATES, board_day_page, licence_label
 from sitebuild.contract import summaries
@@ -114,11 +115,11 @@ class OwnerWrittenText(BuildTest):
         self.assertNotIn("<b>", self.page.html.lower())
 
     def test_no_owner_written_value_is_made_a_link_and_each_name_links_to_its_repository_on_github(self):
-        """The page links off the site to each repository it names, and to nothing else, in the order
-        `links_off_the_site` gives (#645)."""
+        """The page links off the site to each repository it names, and to nothing else but the search its
+        foot names for agents (#826), in the order `links_off_the_site` gives (#645)."""
         self.assertEqual(
             [(href, text) for href, text in self.page.links() if not href.startswith(("/", "#"))],
-            links_off_the_site(read_json(self.board_file())),
+            [*links_off_the_site(read_json(self.board_file())), (FOOT_SEARCH, FOOT_SEARCH)],
         )
         # A row's own description, which holds a javascript: address as text, stands in its line's data-d for the
         # search to read, as text and never as an address, where its summary's headline took its place (#487).
