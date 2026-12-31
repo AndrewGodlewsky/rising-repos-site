@@ -10,7 +10,7 @@
 :root[data-js] #archive-guide { margin-top: 20px; }
 main.wrap { max-width: 1160px; }
 main .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 6px; }
-.head h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); }
+.head h1 { min-height: 32px; margin: 0; font-size: clamp(26px, 4vw, 38px); }
 .search-quiet { min-height: 32px; padding: 0 4px; white-space: nowrap; font: 400 14px var(--sans); background: none; border: 0; color: var(--text-2); cursor: pointer; }
 .search-quiet:enabled:hover { text-decoration: underline; }
 .search-quiet:disabled { color: var(--text-3); cursor: default; }

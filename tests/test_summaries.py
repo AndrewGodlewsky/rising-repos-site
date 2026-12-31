@@ -7,6 +7,7 @@ buckets referenced from `history.json`, and safe plain-text rendering in opened 
 (P5, P6, P15).
 """
 
+import json
 import re
 import shutil
 import tempfile
@@ -15,6 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from helpers import BuildTest, every_file, read_json, write_json
+from jinja2.utils import htmlsafe_json_dumps
 from test_catalogue import PLUGS_INTO
 
 import sitebuild
@@ -33,9 +35,19 @@ SUMMARISED = re.compile(r'<td class=de role=cell dir=auto data-d=(?:"([^"]*)"|([
 keeps in its data-d (#487)."""
 
 
-def unsummarised(html: str) -> str:
+def unsummarised(html: str, descriptions: dict) -> str:
     """Without summaries a board shows its own descriptions, and Search has no subjects, topic ids or pairs of topics
-    (#487, #601, #605)."""
+    and its first page gives the owners' descriptions (#487, #601, #605, #828)."""
+
+    def opening(match):
+        page = json.loads(match[1])
+        page["children"] = {"Game Development": []}
+        for row in page["results"]:
+            row["topics"] = []
+            row["generated_headline"] = descriptions[row["github_id"]]
+        return f"<template id=opening-rows>{htmlsafe_json_dumps(page, sort_keys=True)}</template>"
+
+    html = re.sub(r"<template id=opening-rows>([^<]+)</template>", opening, html)
     subject = r"^<li data-topic=[^>]+><span>[^<]+</span> <span class=num>[\d,]+</span></li>\n"
     html = re.sub(subject, "", html, flags=re.M)
     html = re.sub(r"(<ul id=archive-topics) data-ids='[^']+'", r"\1", html)
@@ -88,7 +100,8 @@ class TheSummaryContract(BuildTest):
         self.summaries_schema.unlink()
         without_pages = {path: page.html for path, page in self.build_pages("--no-share-images").items()}
         self.assertTrue(any(headline in html for html in with_pages.values() for headline in headlines))
-        with_pages = {path: unsummarised(html) for path, html in with_pages.items()}
+        descriptions = {row["github_id"]: row.get("description") for row in read_json(self.board_file())["rows"]}
+        with_pages = {path: unsummarised(html, descriptions) for path, html in with_pages.items()}
         without_history = read_json(self.out / board_day_page(NEWEST).replace("index.html", "history.json"))
         self.assertEqual(without_pages, with_pages)
         self.assertTrue(all("br" not in entry and "summary" not in entry for entry in without_history["rows"]))
