@@ -295,10 +295,11 @@ class TheHearts(BuildTest):
             self.assertEqual(page.evaluate("sessionStorage.getItem('pilot-return')"), "/?q=o&view=cards")
 
     def test_with_no_last_day_set_no_page_has_any_part_of_the_pilot(self):
+        """GitHub's Copilot is no part of it: the README card builder names its section of GitHub (#776)."""
         shutil.rmtree(self.out)
         run_build(Path(self.out), data=self.data, noindex=False, share_images=False, pilot_ends=None)
         self.assertFalse((self.out / TESTERS).exists())
         for path in self.out.rglob("*.html"):
             with self.subTest(path.name):
-                self.assertNotRegex(path.read_text(encoding="utf-8"), r"pilot|data-likes|/testers/")
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?<!co)pilot|data-likes|/testers/")
         self.assertIn("data-likes", self.pages[BOARD].html)
