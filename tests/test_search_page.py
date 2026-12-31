@@ -436,7 +436,7 @@ FIRST_STATUS = "Choose a subject or enter words and press Search. A language or 
 """The first status offers both ways to start a search (#306, #600)."""
 
 WHAT_IT_FINDS = "by name or task. Narrow your search by language or recent board days."
-"""How the lede and the description in the head end, so that neither promises a search by language alone (#306)."""
+"""The description still explains how the menus narrow a search after the introduction went (#306, #824)."""
 
 
 class ASearchWithNoWords(BuildTest):
@@ -544,9 +544,8 @@ class ASearchWithNoWords(BuildTest):
 
     def test_the_lede_description_and_first_status_say_words_run_a_search_and_the_menus_narrow_it(self):
         page = self.open()
-        self.assertEqual(
-            page.locator(".lede").inner_text(), f"Find any repository that has been on a daily board {WHAT_IT_FINDS}"
-        )
+        self.assertEqual(page.locator(".head").inner_text(), "Search the archive")
+        self.assertEqual(page.locator(".head h1").inner_text(), "Search the archive")
         described = "Search every GitHub repository that has appeared on a Rising Repos daily board " + WHAT_IT_FINDS
         for head in ('meta[name="description"]', 'meta[property="og:description"]'):
             with self.subTest(head):

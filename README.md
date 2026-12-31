@@ -1739,12 +1739,33 @@ own assistant, in the mono face inside a box, and a button that copies it. A
 browser that refuses the clipboard gets the prompt selected instead. With
 scripts off the prompt is there to select and the button is not (#826).
 
-**Search.** At `/search/`, a reader can start from a subject or type a name
-or task (#600). The build lists the six subjects with the most repositories,
+**Search.** The heading stands alone above the trail so that the search box
+is closer to the top of the page (#824). At `/search/`, a reader can start
+from a subject or type a name or task (#600). The build lists the six
+subjects with the most repositories,
 with ties in name order. It counts each GitHub id on the boards once per
 subject, even if two of its summary's groups belong there. A blank visit
 needs no request to the query service. Only Search carries the map, and
 neither the map nor the results need a copy of the catalogue.
+
+The Game development preset (`/search/?topic=game-development`) searches
+every board day. Beside it are links to just the AI skills, engines or
+development tools (#823). Each link shows its count across the archive in
+Rising Mono, inside the same oval as a result's topic. The links wrap below
+the search box and give way to the filters when a search starts. A press
+keeps the language and board window. With scripts off, Game development
+leads to the query service's HTML list.
+
+Search normally requires every topic chosen. To find any of the three
+groups in one search, `sitebuild/game_development.py` adds one topic under
+Game Development to each matching repository in the catalogue. It uses the
+newest row for each GitHub id, the summary's groups and signs of game
+development in the name and headline or, without a headline, the description.
+A skill for an engine counts under AI skills. A match is a selection by
+those clues and can miss a project whose summary never mentions its use in
+games. The summary on the board keeps its original groups. The query service
+can use the extra topic for filtering, suggestions of related repositories
+and counts across pages, as it does any other.
 
 The trail comes before the form so that Back stays in reach even with
 seven filters on a phone (#603). It stays just below the day bar as the

@@ -16,9 +16,7 @@
 {% endblock %}
 {% block band %}
 <div class="head">
-<p class="kind">Every board day</p>
 <h1 id="search">Search the archive</h1>
-<p class="lede">Find any repository that has been on a daily board by name or task. Narrow your search by language or recent board days.</p>
 </div>
 {% endblock %}
 {% block main %}
@@ -84,6 +82,17 @@
 <p class="trail-note">Language, star band and licence come from each repository's last board day. Age counts UTC days from creation to then. Best rank and appearances cover its whole history.</p>
 </div>
 </form>
+{% if game_counts %}
+<nav class="game-links js-only" aria-label="Game development searches">
+<a href="{{ search_address }}?topic={{ game_subject }}">Game development <span class="num">{{ game_counts.values()|sum|thousands }}</span></a>
+<div>
+{% for key, label in [("ai-skills", "AI skills"), ("engines", "Engines"), ("tools", "Tools")] if game_counts.get(key) %}
+<a href="{{ search_address }}?topic={{ game_subject }}%2F{{ key }}">{{ label }} <span class="num">{{ game_counts[key]|thousands }}</span></a>
+{% endfor %}
+</div>
+</nav>
+<noscript><p><a href="{{ site }}/api/discover?topic=Game+Development&amp;scope=rising&amp;format=html">Game development</a></p></noscript>
+{% endif %}
 <div class="trail-split">
 <section class="trail-map" aria-labelledby="topic-map">
 <div class="trail-heading">

@@ -789,7 +789,7 @@ class TheBoardDays(BuildTest):
                 self.assertEqual(re.findall(r"[^{}]*\.opening\b[^{}]*\{[^{}]*\}", styles), [])
 
     def test_every_page_but_a_boards_opens_with_the_line_it_had_with_the_boards_opening_sentence(self):
-        """Only a board's opening sentence went (#331): each other page that opens with a line keeps it as it was, and
+        """A board and Search open without an introductory sentence (#331, #824). Each other page keeps its line, and
         a month's page, which the example has none of, is held by `tests/test_months.py`. The not-found page's
         messages for a board day's address are hidden as built, and are not the line it opens with (#411)."""
         opening = {
@@ -814,10 +814,6 @@ class TheBoardDays(BuildTest):
                 LANGUAGES: [
                     "How many repositories of each language were on each board of the last 30 days, from 11 October "
                     "2026 to 9 November 2026, as GitHub named each repository's language on its board day."
-                ],
-                SEARCH: [
-                    "Find any repository that has been on a daily board by name or task. "
-                    "Narrow your search by language or recent board days."
                 ],
                 README_CARD: [
                     "Show that your repository made the Rising Repos board. Choose a design and decide whether to "

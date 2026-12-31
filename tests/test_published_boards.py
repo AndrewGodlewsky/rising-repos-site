@@ -81,6 +81,7 @@ DISCOVERY_LINKS = {
     TESTERS: {"https://risingrepos.com/pilot/"},
     SEARCH: {
         "https://risingrepos.com/api/discover?format=html",
+        "https://risingrepos.com/api/discover?topic=Game+Development&scope=rising&format=html",
         "https://risingrepos.com/api/topics?format=html",
         SEARCH_AS_TEXT,
         *TASK_LINKS,
