@@ -368,6 +368,23 @@ class ArrivingByALink(ChooserTest):
                 self.assertDrawn(page, "show")
                 expect(page.get_by_label("Summit", exact=True)).to_be_checked()
 
+    def test_coming_back_from_a_page_left_before_a_new_ranks_cards_came_the_rank_and_the_cards_agree(self):
+        """The address still has the earlier rank then, and the browser would restore the new one (#736, #774)."""
+        page = self.open(f"/readme-card/?repo={NAME}")
+        expect(page.locator("#card-status")).to_contain_text(TITLE)
+        waiting = []
+        page.route(re.compile("rank=hide"), lambda route: waiting.append(route))
+        page.get_by_label("Hide rank").check()
+        expect(page.locator("#card-status")).to_contain_text("Loading")
+        page.goto(f"{self.site}/404.html")
+        for route in waiting:
+            route.abort()
+        page.unroute(re.compile("rank=hide"))
+        page.asked.clear()
+        page.go_back()
+        expect(page.locator("#card-status")).to_contain_text(TITLE)
+        self.assertDrawn(page, page.locator("[name=rank]:checked").get_attribute("value"))
+
     def test_coming_back_to_the_chooser_the_design_chosen_and_the_markdown_agree(self):
         """A browser that comes back can restore a design other than the address's (#736, #773)."""
         page = self.open(f"/readme-card/?repo={NAME}&style=plain")
@@ -657,6 +674,109 @@ class NamingARepository(ChooserTest):
             "topics/python",
             "settings/profile",
         )
+
+
+class TheAddressInTheBar(ChooserTest):
+    """The address names the cards on show, so that a reload, a bookmark, or a copy of it gives them again (#774)."""
+
+    OTHER = "dkaraush/tinyasr"
+
+    def bar(self, page) -> str:
+        return page.evaluate("location.pathname + location.search + location.hash")
+
+    def ask(self, page, name: str):
+        """Put `name` in the field and press Preview cards."""
+        page.get_by_label("GitHub repository").fill(name)
+        page.get_by_role("button", name="Preview cards").click()
+
+    def assertShown(self, page, name: str):
+        expect(page.locator("#card-status")).to_have_text(f"Cards for {name}. {TITLE}")
+
+    def test_a_preview_puts_its_repository_in_the_address_and_adds_no_step_to_the_history(self):
+        for arrived in ("/readme-card/", f"/readme-card/?repo={NAME}"):
+            with self.subTest(arrived=arrived):
+                page = self.open(arrived)
+                steps = page.evaluate("history.length")
+                self.ask(page, f"https://github.com/{self.OTHER}/tree/main")
+                self.assertShown(page, self.OTHER)
+                self.assertEqual(self.bar(page), f"/readme-card/?repo={self.OTHER}&style=summit")
+                self.assertEqual(page.evaluate("history.length"), steps)
+
+    def test_a_change_of_design_or_rank_is_in_the_address_and_a_reload_gives_the_same_markdown(self):
+        page = self.open(f"/readme-card/?repo={NAME}")
+        self.assertShown(page, NAME)
+        steps = page.evaluate("history.length")
+        for pressed, style, rank, ending in (
+            ("Switchback", "switchback", "show", ""),
+            ("Hide rank", "switchback", "hide", "&rank=hide"),
+            ("Plain", "plain", "hide", "&rank=hide"),
+            ("Show best rank", "plain", "show", ""),
+        ):
+            with self.subTest(pressed=pressed):
+                page.get_by_label(pressed, exact=True).check()
+                self.assertShown(page, NAME)
+                self.assertEqual(self.bar(page), f"/readme-card/?repo={NAME}&style={style}{ending}")
+                self.assertEqual(page.evaluate("history.length"), steps)
+                page.reload()
+                self.assertShown(page, NAME)
+                expect(page.get_by_label("GitHub repository")).to_have_value(NAME)
+                expect(page.get_by_label(pressed, exact=True)).to_be_checked()
+                self.assertEqual(page.locator("#snippet").input_value(), snippet(NAME, style, rank))
+
+    def test_typing_takes_the_earlier_repository_out_of_the_address_and_a_reload_does_not_bring_it_back(self):
+        page = self.open(f"/readme-card/?repo={NAME}&style=plain&rank=hide")
+        self.assertShown(page, NAME)
+        steps = page.evaluate("history.length")
+        page.get_by_label("GitHub repository").press_sequentially("-two")
+        self.assertEqual(self.bar(page), "/readme-card/")
+        self.assertEqual(page.evaluate("history.length"), steps)
+        page.reload()
+        expect(page.locator("#card-status")).to_have_text(FIRST_LINE)
+        expect(page.get_by_label("GitHub repository")).to_have_value("")
+
+    def test_a_preview_that_fails_or_is_overtaken_never_puts_its_repository_in_the_address(self):
+        """A reply that comes once another preview was asked for names neither repository (#774)."""
+        page = self.open(f"/readme-card/?repo={NAME}")
+        self.assertShown(page, NAME)
+        status = page.locator("#card-status")
+        overtaken, failing = [], []
+        page.route(f"**/api/badge/{NAME}?*", lambda route: overtaken.append(route))
+        page.route(f"**/api/badge/{UNLISTED}?*", lambda route: failing.append(route))
+        self.ask(page, NAME)
+        expect(status).to_have_text(f"Loading cards for {NAME}\u2026")
+        self.assertEqual(self.bar(page), "/readme-card/")
+        self.ask(page, UNLISTED)
+        expect(status).to_have_text(f"Loading cards for {UNLISTED}\u2026")
+        for route in overtaken:
+            route.fulfill(content_type="image/svg+xml", body=IMAGE)
+        # Time for the overtaken cards to be drawn, were they to be.
+        page.wait_for_timeout(200)
+        self.assertEqual([len(overtaken), len(failing)], [3, 3])
+        self.assertEqual(self.bar(page), "/readme-card/")
+        for route in failing:
+            route.fulfill(status=404, body="Not found")
+        expect(status).to_contain_text("No board lists that repository.")
+        self.assertEqual(self.bar(page), "/readme-card/")
+
+    def test_an_address_with_two_slashes_before_the_page_opens_with_its_cards_and_is_put_right(self):
+        """The live site serves the page there, and a browser reads a path that begins with two as another site's."""
+        page = self.open(f"//readme-card/?repo={NAME}")
+        self.assertShown(page, NAME)
+        expect(page.locator("#choices")).to_be_visible()
+        self.assertEqual(page.locator("#snippet").input_value(), snippet(NAME, "summit", "show"))
+        self.assertEqual(self.bar(page), f"/readme-card/?repo={NAME}&style=summit")
+
+    def test_going_back_over_a_link_within_the_page_leaves_the_address_naming_the_cards_on_show(self):
+        page = self.open(f"/readme-card/?repo={NAME}")
+        self.assertShown(page, NAME)
+        page.get_by_role("link", name="Back to the top").click()
+        self.assertEqual(self.bar(page), f"/readme-card/?repo={NAME}&style=summit#top")
+        self.ask(page, self.OTHER)
+        self.assertShown(page, self.OTHER)
+        self.assertEqual(self.bar(page), f"/readme-card/?repo={self.OTHER}&style=summit#top")
+        page.go_back()
+        self.assertShown(page, self.OTHER)
+        self.assertEqual(self.bar(page), f"/readme-card/?repo={self.OTHER}&style=summit")
 
 
 class PreviewingATheme(ChooserTest):

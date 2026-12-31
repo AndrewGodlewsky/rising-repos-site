@@ -38,10 +38,21 @@ document.addEventListener("DOMContentLoaded", function () {
     return result;
   }
 
+  {# The address in the bar names the cards on show, so that a reload, a bookmark or a copy of it gives them again. It
+     is replaced, so that no step is added to the history. `shown` is what it was last given, for a step Back over a
+     link within the page, which brings the address of that step while the cards stay. The path is the build's: the
+     site also serves the page under //readme-card/, which a browser would read as another site's address (#774). #}
+  var shown = location.search;
+  function nameCards(search) {
+    shown = search;
+    if (location.search !== search) history.replaceState(null, "", form.dataset.path + search + location.hash);
+  }
+
   function selectDesign() {
     manual.hidden = true;
     copied.textContent = "";
     snippet.value = links().markdown;
+    nameCards(new URL(links().chooser).search);
   }
 
   function reset() {
@@ -113,7 +124,11 @@ document.addEventListener("DOMContentLoaded", function () {
   if (query.get("rank") === "hide") form.elements.rank.value = "hide";
   {# This checks the design of that very value, and leaves Summit checked when there is none (P22, #773). #}
   form.elements.design.value = query.get("style");
-  input.addEventListener("input", reset);
+  input.addEventListener("input", function () {
+    reset();
+    nameCards("");
+  });
+  window.addEventListener("popstate", function () { nameCards(shown); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     preview();

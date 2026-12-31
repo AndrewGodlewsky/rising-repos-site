@@ -275,11 +275,11 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #773, the root
+  `--noindex`, on `site-data/`, with #774, the root
   is 257,435 bytes, the heaviest board day 257,378 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
-  For agents 80,552, the README card builder 82,372, the heaviest month's
+  For agents 80,552, the README card builder 82,737, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
   root's script is 72,982 bytes,
@@ -332,7 +332,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #773, it came to 72,500 bytes with the zlib-ng that
+  2026, with #774, it came to 72,500 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,500 under the budget, and the real root
   came to 74,324 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
@@ -493,18 +493,25 @@ pressed (#500). After that, only a press of Preview cards or a change of
 rank visibility or theme asks the service again, and typing a name takes the
 cards away until the next press. After Back, a page that the browser kept
 whole stands as the reader left it. One that it loads afresh opens with the
-rank its address has and for the site's theme, as its cards are drawn, and
-with the design last chosen (#736). The page shows the replies as images at
-data addresses, so the policy for images stays the same. Selecting a design
-changes the Markdown without another request. The owner can also copy the
-image address or the link to the chooser, which keeps the design and a hidden
-rank. The three copy buttons sit one above the next. Each has a short
-explanation beside it, or below it on a phone, which stays in view after a
-copy (#333).
+design and the rank its address has and for the site's theme, as its cards
+are drawn (#736). When its address names no repository, it shows no cards, and
+Show best rank is chosen, with the design that was chosen last. The page shows
+the replies as images at data addresses, so the policy for images stays the
+same. Selecting a design changes the Markdown without another request. The
+owner can also copy the image address or the link to the chooser, which keeps
+the design and a hidden rank. The three copy buttons sit one above the next.
+Each has a short explanation beside it, or below it on a phone, which stays in
+view after a copy (#333).
 The words that say what was copied have their room before they come, so that
 they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
+
+The address in the bar names the cards on show, so a reload or a bookmark
+gives them again (#774). A preview that worked, or a change of design or
+rank, replaces it with what Copy Chooser Link copies, and typing in the field
+takes the repository out until the next preview. None of these adds a step to
+the browser's history, and a preview that fails or is overtaken writes nothing.
 
 The builder's field and its `?repo=` take a repository's name, or its web
 address on GitHub: with or without `https://` or `www.`, with the `.git` of

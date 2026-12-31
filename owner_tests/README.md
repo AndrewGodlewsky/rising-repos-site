@@ -900,3 +900,14 @@ Sentence 85 came with #776, and reads a live site as it reads the made-up one.
     link the page itself copies, which the agents' tests hold.
 
 Sentence 86 came with #773, and reads a live site as it reads the made-up one.
+
+87. A reload of the README card's page gives the repository, the design, and
+    the rank that were chosen, with the same Markdown.
+    [`test_a_reload_of_the_readme_cards_page_gives_the_repository_design_and_rank_chosen`](test_the_readme_cards_page.py)
+
+    It takes the newest board's first repository, the last design, and Hide
+    rank, and stands in for the service that draws the cards. It does not
+    claim the address's own words, a preview that fails, or Back, which the
+    agents' tests hold.
+
+Sentence 87 came with #774, and reads a live site as it reads the made-up one.
