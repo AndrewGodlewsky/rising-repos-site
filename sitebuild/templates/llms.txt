@@ -9,6 +9,10 @@
 Check omitted terms on partial matches. For a best rank, try {{ site }}/api/profile/datalab-to/lift?format=json
 {{ rank_note }}
 
+The same data is on a public MCP server at {{ site }}/api/mcp, for an assistant whose client can add one. It is hosted, so there is nothing to download, and it takes no key. It uses Streamable HTTP and is read-only. In Claude Code, this command adds it: claude mcp add --transport http rising-repos {{ site }}/api/mcp
+For a client that reads an mcpServers entry, it is {"mcpServers":{"rising-repos":{"type":"http","url":"{{ site }}/api/mcp"}}}
+Its tools are search_repositories, get_trending_repositories, get_repository, get_ranking_history, find_similar_repositories and compare_repositories. Without it, the addresses in this file answer a plain GET.
+
 {{ established_note }} {{ filters_note }}
 
 {{ needs_note }}
@@ -45,7 +49,7 @@ A row of a board is one line with the marks below.
 - [Which names or descriptions contain these words?]({{ windows_example }}): the archive spans all board days. A daily board's search covers only that day.
 - [When did a repository rank?]({{ repo_example }}): all appearances and ranks for pallets/flask.
 - [API examples]({{ site }}/api/): discovery, topics and profiles return Markdown by default. Use format=json or format=html for other readers.
-- [OpenAPI description]({{ site }}/api/openapi.json): operations, filters and response formats. Read-only MCP uses Streamable HTTP at {{ site }}/api/mcp without a key. Six tools cover search, the latest board with entries, profiles, history, related projects and comparison.
+- [OpenAPI description]({{ site }}/api/openapi.json): operations, filters and response formats.
 
 ## Boards as text
 
