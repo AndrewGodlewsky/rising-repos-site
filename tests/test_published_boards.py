@@ -31,7 +31,7 @@ from test_build import ICONS, LICENCE, history_file, strings, wrong_signs
 from test_catalogue import HEADER as CATALOGUE_HEADER
 from test_catalogue import PART_PATH as CATALOGUE_PART_PATH
 from test_history import told
-from test_llms import TASK_LINKS
+from test_llms import FOOT_SEARCH, SEARCH_AS_TEXT, TASK_LINKS
 from test_old_board import (
     assert_one_script_of_the_sites_own_parts,
     assert_policy_is_otherwise_as_it_was,
@@ -83,6 +83,7 @@ DISCOVERY_LINKS = {
         "https://risingrepos.com/api/discover?format=html",
         "https://risingrepos.com/api/discover?topic=Game+Development&scope=rising&format=html",
         "https://risingrepos.com/api/topics?format=html",
+        SEARCH_AS_TEXT,
         *TASK_LINKS,
     },
     FOR_AGENTS: {
@@ -331,7 +332,7 @@ class EveryPublishedBoard(unittest.TestCase):
         that hold no board, a month's page among them (#320); the position of a board's sections where it has any;
         its filters where it has rows, and with them a tester's likes (#663); History's choice of count (#721); the
         Baseline page's readout where the newest board has rows to place; Languages' sorts and filter (#652); How it
-        works's examples (#214); and the not-found page's message (#411)."""
+        works's examples (#214); For agents' copying of its prompt (#826); and the not-found page's message (#411)."""
         parts = ["theme.js", "pilot.js"]
         without = (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD, TESTERS)
         if path not in without and not MONTH_PAGE.fullmatch(path):
@@ -350,6 +351,8 @@ class EveryPublishedBoard(unittest.TestCase):
             parts.append("languages.js")
         if path == HOW_IT_WORKS:
             parts.append("how-it-works.js")
+        if path == FOR_AGENTS:
+            parts.append("for-agents.js")
         if path == SEARCH:
             parts.append("search.js")
         if path == README_CARD:
@@ -485,7 +488,7 @@ class EveryPublishedBoard(unittest.TestCase):
                 asked = [
                     href.split("?", 1)[0]
                     for href, _ in page.links()
-                    if not href.startswith(GITHUB) and href not in examples
+                    if not href.startswith(GITHUB) and href not in examples and href != FOOT_SEARCH
                 ]
                 asked += [table.attrs["data-history"] for table in page.all("table") if "data-history" in table.attrs]
                 asked += [table.attrs["data-more"] for table in page.all("table") if "data-more" in table.attrs]
@@ -496,7 +499,13 @@ class EveryPublishedBoard(unittest.TestCase):
         A board's page holds the links `links_off_the_site` gives, its sections' and its first rows' (#645). The first
         board day whose file listed a section failed the build until they were counted here
         (AndrewGodlewsky/RisingRepos#514). A month's page links each repository it lists, and each was on one of that
-        month's boards (#320). No other page has one, so no value an owner wrote is made a link."""
+        month's boards (#320). No other page has one, so no value an owner wrote is made a link. Every page ends with
+        one more, the search its foot names for agents (#826), which `off` takes away."""
+
+        def off(page) -> list[tuple[str, str]]:
+            *links, foot = [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))]
+            self.assertEqual(foot, (FOOT_SEARCH, FOOT_SEARCH))
+            return links
 
         def on_github(rows: list[dict]) -> list[tuple[str, str]]:
             return [(GITHUB + row["full_name"], row["full_name"]) for row in rows]
@@ -508,25 +517,19 @@ class EveryPublishedBoard(unittest.TestCase):
         }
         for path, page in self.pages.items():
             if path in DISCOVERY_LINKS:
-                self.assertEqual(
-                    {href for href, _ in page.links() if not href.startswith(("/", "#"))},
-                    DISCOVERY_LINKS[path],
-                )
+                self.assertEqual({href for href, _ in off(page)}, DISCOVERY_LINKS[path])
                 continue
             if MONTH_PAGE.fullmatch(path):
                 month = path.split("/")[1]
                 named = {row["full_name"] for b in self.boards if b["board_day"][:7] == month for row in b["rows"]}
                 with self.subTest(path):
-                    off = [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))]
-                    self.assertTrue(off)
-                    self.assertEqual([(href, text) for href, text in off if text not in named], [])
-                    self.assertEqual([text for href, text in off if href != GITHUB + text], [])
+                    listed = off(page)
+                    self.assertTrue(listed)
+                    self.assertEqual([(href, text) for href, text in listed if text not in named], [])
+                    self.assertEqual([text for href, text in listed if href != GITHUB + text], [])
                 continue
             with self.subTest(path):
-                self.assertEqual(
-                    [(href, text) for href, text in page.links() if not href.startswith(("/", "#"))],
-                    lists.get(path, []),
-                )
+                self.assertEqual(off(page), lists.get(path, []))
 
     def test_each_rows_link_opens_github_in_a_new_tab_and_is_titled_opens_on_github(self):
         """So that a reader who follows a row's name leaves the board where it was (#30)."""

@@ -22,6 +22,11 @@ SEARCH_EXAMPLE = "https://risingrepos.com/api/search?q=pdf"
 REPO_EXAMPLE = "https://risingrepos.com/api/repo/pallets/flask"
 
 
+# The search the foot of every page names (#826).
+FOOT_SEARCH = "https://risingrepos.com/api/discover?q=pdf+extraction"
+# The search that Search's own text gives a program that runs no scripts (#826).
+SEARCH_AS_TEXT = "https://risingrepos.com/api/discover?q=browser+automation"
+
 TASK_LINKS = {
     "https://risingrepos.com/api/discover?q=self-hosted+photo+album&format=html",
     "https://risingrepos.com/api/discover?q=pdf+extraction&lang=Python&format=html",
@@ -50,6 +55,23 @@ class TheLlmsTxt(BuildTest):
             # What a project plugs into, what it needs, and what stage it is at (#659).
             for field in ("ai_addon=", "ai_clients=", "requirements=none", "data_locality=", "maturity="):
                 self.assertIn(field, guide)
+
+    def test_every_page_names_the_repository_search_and_the_guide_in_its_text_and_in_its_head(self):
+        """An agent may land on any page, read only its text or only its head, and never ask for /llms.txt (#826)."""
+        for path, page in self.build_pages().items():
+            with self.subTest(path):
+                (footer,) = [element for element in page.all("footer") if "colophon" in element.classes()]
+                self.assertIn(FOOT_SEARCH, footer.text())
+                self.assertIn(f"{SITE}/llms.txt", footer.text())
+                self.assertEqual([link.attrs["href"] for link in footer.all("a")], [FOOT_SEARCH, "/llms.txt"])
+                head = {tag.attrs["name"]: tag.attrs["content"] for tag in page.all("meta") if "name" in tag.attrs}
+                self.assertEqual(head["agent:endpoint"], f"{SITE}/api/discover?q={{query}}")
+                self.assertEqual(head["agent:documentation"], f"{SITE}/llms.txt")
+
+    def test_search_says_where_a_program_that_runs_no_scripts_gets_a_search_as_text(self):
+        """A shared search's results are drawn by the script, so without it the address shows none (#826)."""
+        page = self.build_pages()[SEARCH]
+        self.assertIn(SEARCH_AS_TEXT, page.one("main").text())
 
     def text(self) -> str:
         self.build_pages()
