@@ -78,6 +78,7 @@ class GameDevelopment(BuildTest):
         with served(self.out) as site, chrome() as browser:
             for width, theme in ((390, "dark"), (1440, "light")):
                 with self.subTest(width=width):
+                    requests.clear()
                     page = browser.new_page(viewport={"width": width, "height": 844}, color_scheme=theme)
                     page.route("**/api/discover*", answer)
                     page.goto(site + "/search/")
@@ -112,6 +113,8 @@ class GameDevelopment(BuildTest):
                         self.assertEqual(parse_qs(urlsplit(page.url).query)["topic"], ["game-development"])
                     page.locator("#trail-back").click()
                     expect(link).to_be_focused()
+                    expect(page.locator("#archive-lang")).to_have_value("")
+                    page.locator("#archive-lang").select_option("Rust")
                     page.get_by_role("link", name="AI skills 1").click()
                     expect(page.locator(".search-name")).to_be_visible()
                     self.assertEqual(requests[-1]["topic"], ["Game Development > AI Skills for Games"])
@@ -125,4 +128,3 @@ class GameDevelopment(BuildTest):
                     page.locator("#search-clear").click()
                     expect(page.locator("#archive-results .search-item")).to_have_count(5)
                     page.close()
-                    requests.clear()
