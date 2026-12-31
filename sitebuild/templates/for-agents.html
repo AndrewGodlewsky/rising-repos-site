@@ -20,8 +20,11 @@
 </nav>
 {% endblock %}
 {% block main %}
-<article class="prose">
+{# On a wide screen the opening stands beside the prompt, and under them two columns, one on the boards and one on the
+   search, so that the page fills its width and a line stays short enough to read (#826). #}
+<article class="prose guide">
 <p><a href="{{ discovery }}?format=html">Search repositories by task or topic</a>. {{ discovery_note }}</p>
+<section>
 <h2>Ask your own assistant</h2>
 <p>Paste this into an AI assistant that can open web pages, with what you need at the end.</p>
 <p class="ask-prompt" id="ask-prompt">{{ assistant_prompt }}</p>
@@ -29,6 +32,8 @@
 <button type="button" id="ask-copy">Copy prompt</button>
 <p id="ask-copied" aria-live="polite"></p>
 </div>
+</section>
+<div>
 <h2>Start with a question</h2>
 <ul>
 <li>What's rising today? Read <a href="/latest.md">the board as text</a> or <a href="/latest.json">all rows as JSON</a>. Check the board day and follow each part's next link.</li>
@@ -55,6 +60,18 @@
 <li>The list of every repository that has been on a board, one line each: {{ site }}/repos.tsv</li>
 <li>All of this, as one plain text file: <a href="/llms.txt">{{ site }}/llms.txt</a></li>
 </ul>
+<h2>Reading a row</h2>
+<p>A row of a board is one line with the marks below.</p>
+<ul>
+{% for mark in marks %}
+<li>{{ mark.removeprefix("- ") }}</li>
+{% endfor %}
+</ul>
+<p>{{ beside_note }}</p>
+<h2>When a board appears</h2>
+<p>{{ appears }}</p>
+</div>
+<div>
 <h2>Search every repository</h2>
 <p>Discovery searches project names, owner descriptions, generated README summaries and topics. Each hit explains its match. For partial matches, check which terms were omitted. Use mode=literal for the original words or order=newest for recent appearances first. Board ranks stay the same.</p>
 <p>{{ established_note }} Try <a href="{{ tracks_example }}&amp;format=html">established projects beside rising ones</a>.</p>
@@ -68,21 +85,12 @@
 <h2>Reading without a browser</h2>
 <p>For a read-only MCP connection, use Streamable HTTP at <code>{{ site }}/api/mcp</code> without a key. The six tools search the archive, read the newest board, look up a repository, show its ranking history, find similar projects and compare two to five repositories.</p>
 <p>{{ access_note }} The <a href="{{ source_index }}">board index</a> lists dates newest first. Replace index.json with days/{{ newest_day }}/daily.json for that day's rows.</p>
-<h2>Reading a row</h2>
-<p>A row of a board is one line with the marks below.</p>
-<ul>
-{% for mark in marks %}
-<li>{{ mark.removeprefix("- ") }}</li>
-{% endfor %}
-</ul>
-<p>{{ beside_note }}</p>
-<h2>When a board appears</h2>
-<p>{{ appears }}</p>
 <h2>Owner-written text</h2>
 <p>{{ owner_line }}</p>
 <h2>More</h2>
 <p><a href="{{ how_address }}#what-it-is">What Rising Repos is</a>, and how it differs from GitHub's Trending list, in plain answers</p>
 <p><a href="{{ how_address }}">How a board is ranked</a></p>
+</div>
 </article>
 <footer class="foot">
 <nav class="foot-links" aria-label="At the foot">
