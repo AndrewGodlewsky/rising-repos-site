@@ -226,7 +226,7 @@
     {# The lists beside the board are searched as well, on a board day that has one, whose page alone carries the
        function (sections.js). The filters do not apply to them, and nothing here counts them (#797). #}
     var also = typeof alsoFeatured === "function" &&
-      alsoFeatured(words, !!(kind || band !== "" || language.value || kept.some(Boolean)));
+      alsoFeatured(words, !!(kind || band !== "" || language.value || kept.some(Boolean)), tailPending);
     if (none) {
       none.hidden = count > 0 || tailPending;
       if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length, also);

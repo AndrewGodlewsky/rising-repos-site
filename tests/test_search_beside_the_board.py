@@ -83,6 +83,16 @@ BOXES = """() => {
 }"""
 
 
+HEARD = """document.addEventListener("DOMContentLoaded", () => {
+  window.heard = [];
+  const watch = new MutationObserver((changes) => changes.forEach(({ target }) => {
+    window.heard.push([target.id, target.textContent]);
+  }));
+  ["shown", "also-said"].forEach((id) => watch.observe(document.getElementById(id), { childList: true }));
+});"""
+"""Keep each change of the two lines a screen reader is told, in turn, from before the board's script first runs."""
+
+
 def holding(page, address: str) -> list:
     """Keep back every request the page makes to `address`, for the test to answer."""
     held = []
@@ -120,11 +130,16 @@ class SearchBesideTheBoard(BuildTest):
     def items(example: dict, said: list[dict], first: int) -> list[dict]:
         return [{**example, "rank": n + 1, "github_id": first + n, **item} for n, item in enumerate(said)]
 
-    def open(self, path: str = "", *, build: str = "lists", width: int = 1440, height: int = 900, **settings):
+    def page(self, *, width: int = 1440, height: int = 900, **settings):
+        """A new page, its clock at the newest board's publish time."""
         page = self.browser.new_page(viewport={"width": width, "height": height}, **settings)
         self.addCleanup(page.close)
         page.set_default_timeout(10_000)
         page.clock.set_fixed_time(self.clock)
+        return page
+
+    def open(self, path: str = "", *, build: str = "lists", **settings):
+        page = self.page(**settings)
         page.goto(f"{self.sites[build]}/{path}", wait_until="load")
         return page
 
@@ -218,10 +233,7 @@ class SearchBesideTheBoard(BuildTest):
         down none (P11)."""
         for ends in ("in", "refused"):
             with self.subTest(ends):
-                page = self.browser.new_page(viewport={"width": 390, "height": 844})
-                self.addCleanup(page.close)
-                page.set_default_timeout(10_000)
-                page.clock.set_fixed_time(self.clock)
+                page = self.page(width=390, height=844)
                 page.add_init_script(
                     "document.addEventListener('DOMContentLoaded', () => { window.first ="
                     " getComputedStyle(document.querySelector('table.chart')).visibility; });"
@@ -245,10 +257,33 @@ class SearchBesideTheBoard(BuildTest):
                 self.assertEqual((self.names(seen), seen["line"]), (["steady-org/Quokka-Kit"], f"{RANKED_BOARD}."))
 
     def test_a_screen_reader_is_told_how_many_are_also_featured_after_the_filters_own_count(self):
+        """In the order the two lines change, which is the order they are read out in. The filter's count waits for a
+        long board's later rows, on a visit's first search and at an address with a search, so the lists' waits too."""
+        one = "1 repository also featured on this day"
+        for query in ("", "?q=happy"):
+            for ends, ranked in (("in", "0 of 60 shown"), ("refused", "0 of 50 shown")):
+                with self.subTest(query, ends=ends):
+                    page = self.page()
+                    page.add_init_script(HEARD)
+                    held = holding(page, "**/more-rows.json")
+                    with page.expect_request("**/more-rows.json"):
+                        page.goto(f"{self.sites['lists']}/{query}", wait_until="load")
+                        if not query:
+                            page.evaluate("heard.length = 0")
+                            page.get_by_role("searchbox").fill("happy")
+                    self.assertEqual(self.names(page.evaluate(SEEN)), ["steady-org/Quokka-Kit"])
+                    self.assertEqual(page.evaluate("heard"), [])
+                    (later,) = held
+                    if ends == "in":
+                        later.continue_()
+                    else:
+                        later.abort()
+                    page.wait_for_function("() => !document.getElementById('none-shown').hidden")
+                    self.assertEqual(page.evaluate("heard"), [["shown", ranked], ["also-said", one]])
         page = self.open()
         polite = page.locator("[aria-live=polite]")
         for words, heard in (
-            ("happy", ["0 of 60 shown", "1 repository also featured on this day"]),
+            ("happy", ["0 of 60 shown", one]),
             ("quokka", ["1 of 60 shown", "2 repositories also featured on this day"]),
             ("zig", ["0 of 60 shown", ""]),
             ("", ["All 60 shown", ""]),
