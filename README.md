@@ -1790,16 +1790,28 @@ the filters and language follow its search box (#828).
 
 Topic Explorer and Filters open in place, one at a time. The results
 keep the full width. The map and list offer the same choices. On a
-blank visit these are subjects and their most common topics. After a
-search they are up to ten topics counted across all matches. Each
-appears once under its own subject. Two topics shared by a repository
-need not belong to the same subject. A press selects just the topic
-named on the button (#838).
+blank visit the map starts with the six most common subjects, the
+Game Development preset and Uncategorised where there are repositories
+without a topic. Each subject shows up to three popular topics. A
+button gives the number left and reveals them in place (#840).
+
+Browse all subjects opens the full directory, with the subjects in
+alphabetical order and the counts across the whole archive. Opening
+a subject reveals all its topics. Two letters open matching branches.
+A repository counts once per subject even when it has two topics
+there. It can count in several subjects. Uncategorised stands apart
+from the subject and topic totals. Choosing it replaces any topics
+and choosing a topic replaces it, keeping the other filters (#840).
+
+After a search the map offers up to ten topics counted across all
+matches. Each appears once under its own subject. Two topics shared
+by a repository need not belong to the same subject. A press selects
+just the topic named on the button (#838).
 
 From 768 px the map connects the current selection to each subject.
 The lines stop at the first and last rows, even when a name wraps.
 On a phone the groups stack without lines and List comes first. List
-writes each full path. Find a topic searches all names in the archive.
+writes each full path. More topics opens the same directory.
 While counts change, the old choices dim and cannot be pressed. With
 scripts off the starting subjects are a plain list.
 
@@ -2002,8 +2014,10 @@ Back or Forward the box and the menus are set from the address
 unless the tab kept a draft for the step that led to Related. A menu the
 address does not name takes its default. A shared address gives each
 subject or topic by its taxonomy id, one `topic` per choice, up to six.
-Search takes only ids in its own list and ignores repeats. Clear topics
-keeps the words and menus, even on a first visit with no matches (#601).
+The filter for repositories without a topic uses `topic=uncategorised`
+(#840). Search takes only ids in its own list and ignores repeats.
+Clear topics keeps the words and menus, even on a first visit with no
+matches (#601).
 
 Typing alone adds no step. The tab keeps the trail in its own history. Going
 back restores the map or list, the choice of Narrow or Re-centre, the place

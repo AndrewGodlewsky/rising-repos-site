@@ -100,15 +100,17 @@
 </form>
 <template id="opening-rows">{{ opening|tojson }}</template>
 <dialog id="topic-dialog" aria-labelledby="topic-title">
-<div class="topic-bar"><h2 id="topic-title">Find a topic</h2><button type="button" class="search-page" id="close-topics">Close</button></div>
-<label class="sr" for="topic-words">Filter topics</label>
-<input id="topic-words" placeholder="Name of a topic" autocomplete="off" autofocus>
+<div class="topic-bar"><h2 id="topic-title">Browse all subjects</h2><button type="button" class="search-page" id="close-topics">Close</button></div>
+<p class="trail-note" id="directory-note">Counts cover the whole archive. A repository can appear in several subjects. <span id="directory-rule"></span></p>
+<label class="sr" for="topic-words">Search subjects and topics</label>
+<input id="topic-words" placeholder="Search subjects and topics" aria-describedby="directory-note" autocomplete="off" autofocus>
 <div id="topic-list"></div>
 </dialog>
 <div class="trail-split">
 <section class="trail-map" aria-labelledby="topic-map">
 <div class="trail-heading">
 <h2 id="topic-map" tabindex="-1">Topic map</h2>
+<span id="directory-size"></span>
 <a class="trail-jump js-only" href="#matches">Results</a>
 {% if game_counts %}
 <nav class="game-links js-only" aria-label="Game development searches">
@@ -143,11 +145,11 @@
 <button type="button" id="trail-narrow" aria-pressed="true" aria-description="Add a topic to this search.">Narrow</button>
 <button type="button" id="trail-recentre" aria-pressed="false" aria-description="Replace words and topics, keeping the filters.">Re-centre</button>
 </div>
-<button type="button" class="search-page" id="find-topic">Find a topic</button>
+<button type="button" class="search-page" id="find-topic" aria-haspopup="dialog">Browse all subjects</button>
 <button type="button" class="search-page" id="show-results">Show results</button>
 </div>
 <p class="trail-note js-only" id="surprise-help">Find two topics from different subjects. Keep the board window and reset everything else.</p>
-<p class="trail-note js-only" id="trail-hint" aria-live="polite">Choose a subject or topic. Counts show matching repositories.</p>
+<p class="trail-note js-only" id="trail-hint" aria-live="polite">Popular subjects and their top topics. A repository can appear in several subjects.</p>
 <noscript><p class="trail-note">Starting subjects and their repository counts</p></noscript>
 <div class="trail-field" id="trail-field">
 <button type="button" class="trail-centre js-only" disabled><strong>All subjects</strong> <span class="num">{{ archive_size|thousands }}</span></button>
