@@ -579,7 +579,11 @@ class EveryPublishedBoard(unittest.TestCase):
 
     def test_the_root_shows_the_newest_board_as_that_board_days_own_page_does(self):
         own = self.pages[board_day_page(self.boards[0]["board_day"])]
-        self.assertEqual(self.pages[BOARD].one("main").text(), own.one("main").text())
+        # The root opens with a heading and a sentence of its own (#842), and then holds the same board.
+        (opening,) = [e for e in self.pages[BOARD].one("main").all("div") if "intro" in e.classes()]
+        root = self.pages[BOARD].one("main").text()
+        self.assertTrue(root.startswith(opening.text()), root[:200])
+        self.assertEqual(root.removeprefix(opening.text()).strip(), own.one("main").text())
 
     def test_each_board_lists_its_files_rows_in_order_with_the_rank_name_description_language_and_stars_of_each(self):
         """A description is compared as a reader sees it, its runs of white space as one, and its cell holds text
