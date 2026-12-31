@@ -17,6 +17,7 @@
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
+  var together = document.querySelector("#together strong");
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
@@ -117,11 +118,17 @@
   var openedName = "";
   {# The order the table's rows currently sit in, starting in rank order as built (#244). #}
   var currentOrder = "rank";
-  {# Each order; ties keep rank order. #}
+  {# The headings a press sorts by (#810), each with the two orders the build named on it, the most first and the
+     fewest. The order itself is the menu's alone, so a heading only chooses there, and shows what is chosen. #}
+  var headings = [].map.call(table.tHead.querySelectorAll("[data-orders]"), function (heading) {
+    return { cell: heading, orders: heading.getAttribute("data-orders").split(" ") };
+  });
+  {# Each order; ties keep rank order. A row that does not say its gain comes last by the fewest too. #}
   var orders = {
     rank: function () { return 0; },
     multiple: function (a, b) { return b.multiple - a.multiple; },
     gained: function (a, b) { return b.daily - a.daily; },
+    "least-gained": function (a, b) { return Math.min(a.daily, b.daily) === -Infinity ? b.daily - a.daily : a.daily - b.daily; },
     forks: function (a, b) { return b.forks - a.forks; },
     often: function (a, b) { return b.often - a.often; },
     small: function (a, b) { return a.stars - b.stars; },
@@ -203,6 +210,10 @@
       rows.forEach(function (row) { forked(row.element); });
     }
     table.classList.toggle("by-forks", byForks);
+    headings.forEach(function (by) {
+      var way = ["descending", "ascending"][by.orders.indexOf(sort.value)];
+      if (way) by.cell.setAttribute("aria-sort", way); else by.cell.removeAttribute("aria-sort");
+    });
     {# Only re-sort and re-attach rows when the order actually changes, so typing in the search box or toggling
        filters does not detach and re-insert every row in the table body (#244). #}
     var wanted = orders.hasOwnProperty(sort.value) ? sort.value : "rank";
@@ -237,6 +248,16 @@
     narrowing.forEach(function (by) {
       if (by.menu.value) root.setAttribute("data-" + by.name, by.menu.value); else root.removeAttribute("data-" + by.name);
     });
+    {# An age or an owner beside another filter or a search: one count of what they all leave, in the place of each
+       one's count of the whole board (#798). It gives no figure while the later rows are on their way, and says that
+       it counted the top rows alone when they could not be had. A form longer than board.html's data-room would move
+       what follows it. #}
+    if (together) {
+      var narrowed = kept.filter(Boolean).length;
+      root.toggleAttribute("data-together", narrowed > 1 || !!(narrowed && (kind || band !== "" || language.value || words.length)));
+      together.textContent = (tailPending ? "…" : count) + " of " + (tailLoaded || tailPending ? totalRows : "top " + rows.length);
+      together.parentNode.classList.toggle("one", count === 1 && !tailPending);
+    }
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
@@ -268,7 +289,8 @@
   function nothing(searched, also) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by an individual". #}
+    {# An age and an owner as the line under the filter says each alone: "under 3 months old", "owned by an
+       individual". #}
     narrowing.forEach(function (by) {
       if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
     });
@@ -436,6 +458,31 @@
     });
   });
   sort.addEventListener("change", function () { ensureMore(); apply(); write(true); });
+  {# A press on a heading chooses its first order in the menu, a second its other, and a third the board's own. The
+     headings stay in view down the board, so a press there goes back to the first rows, which are what it asked
+     for. #}
+  headings.forEach(function (by) {
+    var button = by.button = make("button");
+    button.type = "button";
+    button.addEventListener("click", function () {
+      sort.value = by.orders[by.orders.indexOf(sort.value) + 1] || "rank";
+      sort.dispatchEvent(new Event("change"));
+      if (table.tHead.getBoundingClientRect().top > table.getBoundingClientRect().top) table.scrollIntoView();
+    });
+  });
+  {# A heading's words are in its button only while the headings are drawn. On a phone and in the cards the stylesheet
+     clips them to a box of 1 px, for a screen reader alone, and there they are the plain words the build wrote, so
+     that no button that nobody sees takes the keyboard. The size is read before the first frame is drawn, and
+     whenever the window or the layout changes it. #}
+  new ResizeObserver(function () {
+    var drawn = table.tHead.offsetWidth > 1;
+    headings.forEach(function (by) {
+      if (by.button.isConnected === drawn) return;
+      if (!drawn) return by.button.replaceWith.apply(by.button, by.button.childNodes);
+      by.button.append.apply(by.button, by.cell.childNodes);
+      by.cell.appendChild(by.button);
+    });
+  }).observe(table.tHead);
   window.addEventListener("popstate", function () {
     if (!bandPanel.hidden) leaveBands();
     read();

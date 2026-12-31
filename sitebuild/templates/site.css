@@ -10,6 +10,7 @@
 {% if template == "readme-card.html" %}
 {% include "css/readme-card.css" %}
 {% endif %}
+{% include "css/headings-that-sort.css" %}
 {% include "css/languages.css" %}
 {% include "css/responsive.css" %}
 {% include "css/cards.css" %}
