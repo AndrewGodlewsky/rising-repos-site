@@ -26,7 +26,7 @@
 <p><a href="{{ discovery }}?format=html">Search repositories by task or topic</a>. {{ discovery_note }}</p>
 <section>
 <h2>Ask your own assistant</h2>
-<p>Paste this into an AI assistant that can open web pages, with what you need at the end.</p>
+<p>Paste this into an AI assistant that can open web pages, with what you need in place of the brackets.</p>
 <p class="ask-prompt" id="ask-prompt">{{ assistant_prompt }}</p>
 <div class="ask-copy js-only">
 <button type="button" id="ask-copy">Copy prompt</button>
@@ -39,7 +39,7 @@
 <li>What's rising today? Read <a href="/latest.md">the board as text</a> or <a href="/latest.json">all rows as JSON</a>. Check the board day and follow each part's next link.</li>
 <li>Which Rust repositories rank highest? Open <a href="{{ discovery }}?lang=Rust&amp;since=1&amp;order=newest&amp;format=html">Rust on the newest board with entries</a> in board order.</li>
 <li>Which projects do a job? {% include "task_links.html" %} For other tasks, <a href="{{ site }}/api/topics?format=html">browse topics</a>. Follow a project's name for its profile and rank history.</li>
-<li>What does a project do? The <a href="{{ site }}/api/profile/pallets/flask?format=html">Flask profile</a> includes a generated summary, dated figures and every rank. Its numeric GitHub ID gives it a permanent link.</li>
+<li>What does a project do? The <a href="{{ site }}/api/profile/pallets/flask?format=html">Flask profile</a> includes a generated summary, how it works, dated figures and every rank. Its numeric GitHub ID gives it a permanent link.</li>
 <li>Looking for particular words? <a href="{{ search_address }}">Search the archive</a> by name and description, for example <a href="{{ windows_example }}">Windows debloat</a>. A daily board's search covers only that day.</li>
 </ul>
 <p>To verify a best rank, try <a href="{{ site }}/api/profile/datalab-to/lift?format=html">the history of Lift</a>. {{ rank_note }}</p>
@@ -73,6 +73,7 @@
 </div>
 <div>
 <h2>Search every repository</h2>
+<p>{{ profile_note }}</p>
 <p>Discovery searches project names, owner descriptions, generated README summaries and topics. Each hit explains its match. For partial matches, check which terms were omitted. Use mode=literal for the original words or order=newest for recent appearances first. Board ranks stay the same.</p>
 <p>{{ established_note }} Try <a href="{{ tracks_example }}&amp;format=html">established projects beside rising ones</a>.</p>
 <p>{{ filters_note }} Try <a href="{{ full_example }}&amp;format=html">a self-hosted photo library search in full</a>.</p>

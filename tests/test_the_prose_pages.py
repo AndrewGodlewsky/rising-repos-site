@@ -70,7 +70,8 @@ class TheProsePages(BuildTest):
 
     def test_the_button_on_for_agents_copies_the_prompt_or_selects_it_where_the_browser_refuses(self):
         """#826: a reader pastes the prompt into their own assistant."""
-        prompt = "Read https://risingrepos.com/llms.txt, then use its API to find repositories for: [what you need]"
+        prompt = "Read https://risingrepos.com/llms.txt, then use its API to find repositories for: [what you need]."
+        prompt += " For the best matches, open their profiles and tell me what each does and how it works."
         for refused, said in ((False, "Prompt copied."), (True, "Copy the selected text")):
             with self.subTest(refused=refused):
                 page = self.browser.new_page()

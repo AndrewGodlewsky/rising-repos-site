@@ -297,10 +297,14 @@ WORDS_EXAMPLE = f"{DISCOVERY}?q=pdf+extraction"
 keep the language with them."""
 AGENT_INSTRUCTIONS = (
     "Search API for every repository on this site. Put a few keywords after q=. Add &lang=Python for one language."
-    " Results are Markdown, or JSON with &format=json."
+    " Results are Markdown, or JSON with &format=json. Each links to a profile of what the project does and how it"
+    " works."
 )
 """What each page's head says of the search it names (#826). It describes, and gives no order (#158)."""
-ASSISTANT_PROMPT = f"Read {SITE}/llms.txt, then use its API to find repositories for: [what you need]"
+ASSISTANT_PROMPT = (
+    f"Read {SITE}/llms.txt, then use its API to find repositories for: [what you need]. For the best"
+    " matches, open their profiles and tell me what each does and how it works."
+)
 """What For agents offers a person to paste into their own assistant (#826)."""
 TASK_SEARCHES = (
     ("self-hosted photo albums", f"{DISCOVERY}?q=self-hosted+photo+album"),
@@ -315,6 +319,14 @@ DISCOVERY_NOTE = (
     " It returns JSON with up to ten other repositories, most shared topics first."
     " Each result gives shared_topics and a profile."
 )
+PROFILE_NOTE = (
+    "To choose a project, search, pick a few results and open each one's profile_url. The profile says what the project"
+    " does and how it works, both generated from its README, with its licence and last push. The README on GitHub is"
+    " then only needed to install it or to check a claim. detail=full puts the same in the search's results, ten a"
+    " page."
+)
+"""The way from a search to what each project does, near the top of both guides, since an agent that misses it reads
+each README on GitHub instead (#832)."""
 # What discovery gained with the catalogue's format 3 (#612, #613, #614, #616, AndrewGodlewsky/rising-repos-api#25):
 # established repositories beside the boards' own, filters by what a generated summary says a project is, and answers
 # that carry their caveats and the links that narrow them. The two examples answer with or without the established
@@ -430,6 +442,7 @@ def guide(boards: list[dict], history: History) -> dict:
         "words_example": WORDS_EXAMPLE,
         "task_links": [f"[Search for {label}]({url})" for label, url in TASK_SEARCHES],
         "discovery_note": DISCOVERY_NOTE,
+        "profile_note": PROFILE_NOTE,
         "established_note": ESTABLISHED_NOTE,
         "filters_note": FILTERS_NOTE,
         "needs_note": NEEDS_NOTE,
