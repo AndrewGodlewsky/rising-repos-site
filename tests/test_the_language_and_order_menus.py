@@ -108,7 +108,7 @@ class TheMenus(BuildTest):
                 seen = self.open(name, 1440, 900).evaluate(BOXES)
                 self.assertFalse(seen["search"]["inFilter"], seen["search"])
                 ids = [control["id"] for control in seen["controls"]]
-                self.assertEqual(ids, ["kinds", "bands", "language", "sort", "layout"])
+                self.assertEqual(ids, ["kinds", "owner", "bands", "language", "sort", "layout"])
                 self.assertEqual(set(lines(seen["controls"]).values()), {0}, seen["controls"])
 
     def test_from_768_px_the_language_menu_is_150_px_wide_and_the_filter_lies_alike_whatever_languages_it_offers(self):

@@ -288,7 +288,7 @@ class TheSwitch(CardTest):
         page = self.open()
         self.assertIn("DIGITAL Command Language (1)", page.locator("#language option").all_text_contents())
         seen = page.evaluate(SWITCH)
-        self.assertEqual(seen["ids"], ["kinds", "bands", "language", "sort", "layout"])
+        self.assertEqual(seen["ids"], ["kinds", "owner", "bands", "language", "sort", "layout"])
         self.assertEqual(len({round(top) for top in seen["tops"]}), 1, seen)
         self.assertAlmostEqual(seen["right"], seen["toolbarRight"], delta=1)
         page.close()
@@ -311,19 +311,20 @@ class TheSwitch(CardTest):
                         page.close()
 
     def test_at_390_px_the_filter_lies_on_four_lines_with_list_and_cards_beside_all_and_new(self):
-        """One line fewer than the five it took before (#270): the search; All and New with the switch; the star
-        bands; and the two menus."""
+        """One line fewer than the five it took before (#270): the search; All and New with the switch; the Ownership
+        menu and the star bands (#792); and the two menus."""
         page = self.open(width=PHONES[0][0], height=PHONES[0][1])
         laid = laid_out(page.evaluate(CONTROLS)["controls"])
-        self.assertEqual(laid, [["q"], ["kinds", "layout"], ["bands"], ["language", "sort"]])
+        self.assertEqual(laid, [["q"], ["kinds", "layout"], ["owner", "bands"], ["language", "sort"]])
         page.close()
 
     def test_the_compact_star_filter_leaves_room_for_the_switch_on_the_first_line_at_1024_px(self):
-        """The switch ends the last line at each width in both layouts (#270, #634)."""
+        """The switch ends the last line at each width in both layouts (#270, #634). On a tablet the Order menu is on
+        that line with it, since the Ownership menu's words took its room on the first (#792)."""
         for width, before in (
-            (TABLET, [["kinds", "bands", "language", "sort"], ["layout"]]),
-            (LAPTOP, [["kinds", "bands", "language", "sort", "layout"]]),
-            (DESKTOP, [["kinds", "bands", "language", "sort", "layout"]]),
+            (TABLET, [["kinds", "owner", "bands", "language"], ["sort", "layout"]]),
+            (LAPTOP, [["kinds", "owner", "bands", "language", "sort", "layout"]]),
+            (DESKTOP, [["kinds", "owner", "bands", "language", "sort", "layout"]]),
         ):
             for query in ("", "?view=cards"):
                 with self.subTest(width=width, query=query):
@@ -347,7 +348,7 @@ class TheSwitch(CardTest):
                 met.append(at)
             if at == "q":
                 break
-        self.assertEqual(met, ["kinds", "bands", "language", "sort", "layout", "q"])
+        self.assertEqual(met, ["kinds", "owner", "bands", "language", "sort", "layout", "q"])
         page.focus(LIST)
         page.keyboard.press("Tab")
         self.assertTrue(page.evaluate(f"() => document.activeElement.matches('{CARDS}')"))
