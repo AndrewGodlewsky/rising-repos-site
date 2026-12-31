@@ -128,6 +128,7 @@
 <option value="rank">By rank</option>
 {% if explained %}<option value="multiple">Biggest multiple first</option>{% endif %}
 <option value="gained">{{ "Most stars gained" if gains else "Most stars a day" }}</option>
+{% if explained %}<option value="least-gained">{{ "Fewest stars gained" if gains else "Fewest stars a day" }}</option>{% endif %}
 {% if forks %}<option value="forks">Most forks gained</option>{% endif %}
 <option value="often">Most often in 14 boards</option>
 <option value="small">Fewest stars first</option>

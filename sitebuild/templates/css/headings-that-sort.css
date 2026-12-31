@@ -1,0 +1,23 @@
+{# A heading that sorts its table: Languages' (#652) and a board's two (#810). It takes a quiet link's underline, which
+   says that it can be pressed before anyone tries it (B4), its button takes a press anywhere in the heading's cell,
+   and the heading sorted by is in the ink. #}
+{% if template == "languages.html" or filtering and board.rows %}
+thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; white-space: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; }
+thead button::before { content: ""; position: absolute; inset: 0; }
+thead button:hover, [aria-sort] button { color: var(--text); text-decoration-color: currentColor; }
+{% endif %}
+{# A board's arrow stands after the words at all times, as the owner asked, in room of its own, so that nothing moves
+   as it changes (P11). The type holds the up arrow alone, so the arrow is that one and the same turned, one over the
+   other: both show while the board is in no order of the heading's, which makes an arrow that points both ways, and
+   one of the two once it is. Forced colours lay a plate of the page's colour behind each text, and the plate of the
+   one would cover the other, so the arrow takes the system's colour itself, with no plate. #}
+{% if filtering and board.rows %}
+.way { display: inline-grid; width: 8px; margin-left: 3px; line-height: 1; }
+.way::before, .way::after { content: "\2191"; grid-area: 1 / 1; }
+.way::after { transform: rotate(180deg); }
+[aria-sort=descending] .way::before, [aria-sort=ascending] .way::after { visibility: hidden; }
+.chart thead [data-orders] { position: relative; }
+@media (forced-colors: active) {
+  .way { forced-color-adjust: none; --text: CanvasText; color: var(--text); }
+}
+{% endif %}
