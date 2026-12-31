@@ -40,11 +40,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# The address in the bar names the cards on show, so that a reload, a bookmark or a copy of it gives them again. It
      is replaced, so that no step is added to the history. `shown` is what it was last given, for a step Back over a
-     link within the page, which brings the address of that step while the cards stay (#774). #}
+     link within the page, which brings the address of that step while the cards stay. The path is the build's: the
+     site also serves the page under //readme-card/, which a browser would read as another site's address (#774). #}
   var shown = location.search;
   function nameCards(search) {
     shown = search;
-    if (location.search !== search) history.replaceState(null, "", location.pathname + search + location.hash);
+    if (location.search !== search) history.replaceState(null, "", form.dataset.path + search + location.hash);
   }
 
   function selectDesign() {

@@ -758,6 +758,14 @@ class TheAddressInTheBar(ChooserTest):
         expect(status).to_contain_text("No board lists that repository.")
         self.assertEqual(self.bar(page), "/readme-card/")
 
+    def test_an_address_with_two_slashes_before_the_page_opens_with_its_cards_and_is_put_right(self):
+        """The live site serves the page there, and a browser reads a path that begins with two as another site's."""
+        page = self.open(f"//readme-card/?repo={NAME}")
+        self.assertShown(page, NAME)
+        expect(page.locator("#choices")).to_be_visible()
+        self.assertEqual(page.locator("#snippet").input_value(), snippet(NAME, "summit", "show"))
+        self.assertEqual(self.bar(page), f"/readme-card/?repo={NAME}&style=summit")
+
     def test_going_back_over_a_link_within_the_page_leaves_the_address_naming_the_cards_on_show(self):
         page = self.open(f"/readme-card/?repo={NAME}")
         self.assertShown(page, NAME)
