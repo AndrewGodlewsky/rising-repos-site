@@ -153,3 +153,22 @@ class OnAScreen(GlanceTest):
                         self.assertEqual(len({round(part["figure"]["top"]) for part in figures}), 1)
                         for left, right in pairs:
                             self.assertLess(max(words["right"] for words in left["all"]), right["name"]["left"])
+
+    def test_at_768_px_each_name_keeps_one_line_beside_a_median_that_says_how_many_it_is_of(self):
+        """A board that formula 2 ranked says of how many its median is, and the words took the names' room (#785)."""
+        # The usual paces differ, since ten leading dots on one spot would share a mark wider than the chart's margin.
+        self.paced(*[(pace, pace, 120.0, 2400, 2) for pace in range(1, 276)], *[(0.25, 1.0, 48.0, 96, 2)] * 100)
+        with self.run_chart() as browser:
+            page = self.baseline(browser, 768, touch=False)
+            page.set_default_timeout(10_000)
+            drawn = page.evaluate(BOXES)
+            aside = page.get_by_text("of the 275 with a multiple").count()
+            page.context.close()
+        figures = drawn["figures"]
+        self.assertEqual((len(figures), aside), (4, 1))
+        self.assertFalse(drawn["spills"], "the page is wider than its screen")
+        self.assertEqual(len({round(part["name"]["bottom"]) for part in figures}), 1)
+        self.assertEqual(len({round(part["figure"]["top"]) for part in figures}), 1)
+        for left, right in zip(figures, figures[1:], strict=False):
+            self.assertLess(max(words["right"] for words in left["all"]), right["name"]["left"])
+        self.assertLess(max(words["right"] for words in figures[-1]["all"]), drawn["strip"]["right"])

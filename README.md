@@ -274,12 +274,12 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #792, the root
+  Measured by `sitework weigh` on 31 December 2026, without
+  `--noindex`, on `site-data/`, with #804, the root
   is 257,600 bytes, the heaviest board day 257,543 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
-  Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
-  For agents 80,552, the README card builder 82,737, the heaviest month's
+  Baseline 238,116, Languages 161,589, Search 282,714, How it works 95,390,
+  For agents 80,552, the README card builder 82,773, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
   root's script is 72,982 bytes,
@@ -331,8 +331,8 @@ What every page holds to, each checked by a test in `tests/`:
   rows however long its board is.
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #792, it came to 72,544 bytes with the zlib-ng that
+  zlib that packed them, so a change measures it there (#120). On 31 December
+  2026, with #804, it came to 72,544 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,456 under the budget, and the real root
   came to 74,359 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
@@ -1528,7 +1528,8 @@ the last. The figures are in `--text`, their names in `--text-2`, and the
 words under a figure in `--text-3`. Below 768 px each has a line under a
 rule, its name at the left and its figure, 17 px, at the right. From 768 px
 the four stand side by side with a rule between, each figure at 28 px under
-its name. `at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+its name, which keeps one line whatever stands under the figure (#785).
+`at_a_glance` in `sitebuild/formatting.py` counts the multiples as
 the table's Growth column shows them and not the scores behind them, so that
 a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
 between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the

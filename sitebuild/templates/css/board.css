@@ -1,6 +1,6 @@
-{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652),
-   History's choice of count (#721), and the buttons of an opened row's activity calendar, which the pages with a
-   filter bar draw
+{# Segmented controls, shared by a board's filter bar, How it works's examples, Languages' "Show all" (#652) and
+   "On the newest board" (#770), History's choice of count (#721), and the buttons of an opened row's activity
+   calendar, which the pages with a filter bar draw
    (AndrewGodlewsky/RisingRepos#405). #}
 {% if filtering or template in ("how-it-works.html", "languages.html", "days.html") %}
 .segments { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
