@@ -377,6 +377,8 @@ class ArrivingByALink(ChooserTest):
         page.get_by_label("Hide rank").check()
         expect(page.locator("#card-status")).to_contain_text("Loading")
         page.goto(f"{self.site}/404.html")
+        for route in waiting:
+            route.abort()
         page.unroute(re.compile("rank=hide"))
         page.asked.clear()
         page.go_back()
