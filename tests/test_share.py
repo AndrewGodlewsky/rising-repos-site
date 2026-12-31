@@ -108,11 +108,7 @@ class TheTitles(BuildTest):
     def test_the_root_alone_states_the_sites_name_in_its_three_forms_for_search_engines(self):
         """Google reads a site's name from WebSite structured data on the home page and nowhere else (#842)."""
         for path, page in self.build_pages().items():
-            stated = [
-                (e.attrs["itemprop"], e.attrs.get("content") or e.attrs.get("href"))
-                for e in page.all()
-                if "itemprop" in e.attrs
-            ]
+            stated = [(e.attrs["itemprop"], e.attrs.get("content")) for e in page.all() if "itemprop" in e.attrs]
             with self.subTest(path):
                 self.assertEqual(
                     stated,
