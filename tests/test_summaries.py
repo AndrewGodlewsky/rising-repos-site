@@ -44,7 +44,8 @@ def unsummarised(html: str, descriptions: dict) -> str:
         page["children"] = {"Game Development": []}
         for row in page["results"]:
             row["topics"] = []
-            row["generated_headline"] = descriptions[row["github_id"]]
+            row["generated_headline"] = row["generated_summary"] = descriptions[row["github_id"]]
+            row["generated_how"] = None
         return f"<template id=opening-rows>{htmlsafe_json_dumps(page, sort_keys=True)}</template>"
 
     html = re.sub(r"<template id=opening-rows>([^<]+)</template>", opening, html)

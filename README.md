@@ -1746,7 +1746,7 @@ beside the prompt, then what concerns the boards beside what concerns the
 search. A single column of running text left half of a computer's screen
 empty, and one as wide as the screen would hold lines too long to read.
 
-**Search.** A blank visit to `/search/` shows the first 20 repositories
+**Search.** A blank visit to `/search/` shows the first ten repositories
 by stars on their last board day, once per GitHub id (#828). They come
 with the page, so it makes no request on arrival. Search can start from
 a name, task, topic or filter. A shared address asks the same service
@@ -1912,11 +1912,16 @@ which the name differed need an entry in the page's table of earlier names.
 
 Repository, Language, Stars and Best rank use the same grid as each row.
 Below 768 px the figures have their own labels instead. The chevron or
-a press on the row opens What it is and How it works in place, with
-the licence when known. The owner's description stands in for a missing
-summary. A chevron turns down when the panel opens. The text wraps at
-76 characters or the width of the panel. Details and the board count
-share one request, even when both open before it answers (#828).
+a press on the row opens What it is and How it works side by side in a
+bordered panel, one above the other below 768 px. The owner's description
+stands in for a missing summary. GitHub and Last board lead to the
+project and the last board that listed it, beside the licence and date.
+The board count opens the history at the foot of the panel (#836).
+
+Search asks for full results, ten to a page. The first page carries the
+same fields, so opening a row needs no request. Board history waits for
+its own disclosure. Related gets short profiles and shows its details
+in one column. There, details and history share one request (#836).
 
 Under those words stand up to three of the repository's topics, each a
 button 32 px tall at least, in `--text-2` on `--surface`, with an oval edge

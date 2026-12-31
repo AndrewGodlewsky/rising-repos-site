@@ -318,6 +318,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var result = focused?.closest(".search-item");
     places.set(position, {
       y: scrollY, repository: result?.querySelector(".search-name").textContent,
+      expanded: result?.querySelector(".search-about")?.getAttribute("aria-expanded") === "true",
       focus: result ? Array.from(result.querySelectorAll(controls)).indexOf(focused) : focused && keyOf(focused),
       seen: !!focused && inSight(focused), list: root.hasAttribute("data-list"), pivot: pivot
     });
@@ -359,6 +360,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var result = Array.from(rows.children).find(function (item) {
       return item.querySelector(".search-name").textContent === place.repository;
     });
+    if (place.expanded) result?.querySelector('.search-about[aria-expanded="false"]')?.click();
     var target = place.repository === undefined
       ? Array.from(document.querySelectorAll(controls)).find(function (control) {
         return !control.closest(".search-item") && control.getClientRects().length && keyOf(control) === place.focus;
@@ -763,7 +765,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
   }
 
-  function addDetails(meta, desc, fullName, load) {
+  function addDetails(meta, desc, fullName, repo, actions, load) {
     var button = make("button", "search-about");
     button.type = "button";
     button.appendChild(make("span", "sr", "Details for " + fullName));
@@ -779,28 +781,84 @@ document.addEventListener("DOMContentLoaded", function () {
       button.click();
     });
     desc.after(panel);
-    var requested = false;
+    var copy = make("div", "search-copy");
+    var links = make("div", "search-links");
+    var licence = make("span");
+    var row = desc.parentElement;
+    var github = row.querySelector("a.search-name");
+    if (github) {
+      var project = make("a", "search-page search-github", "GitHub");
+      project.href = github.href;
+      project.target = "_blank";
+      project.rel = "noopener";
+      links.appendChild(project);
+    }
+    var seen = meta.querySelector(".search-seen");
+    if (seen) {
+      var board = boardLink(repo.last_board_day, fullName);
+      board.className = "search-page";
+      board.textContent = "Last board";
+      board.title = seen.textContent;
+      board.target = "_blank";
+      board.rel = "noopener";
+      links.appendChild(board);
+    }
+    links.appendChild(licence);
+    if (seen) {
+      links.appendChild(seen.querySelector("time").cloneNode(true));
+      if (!relatedId) seen.remove();
+    }
+    panel.append(copy, links);
+    if (!relatedId) {
+      for (var part of row.querySelectorAll(".search-topics, .search-why")) panel.appendChild(part);
+    }
+    var past = actions.querySelector(".search-history");
+    var days = past && make("span", "search-days", past.firstChild.textContent);
+
+    function describe(profile) {
+      clear(copy);
+      function section(title, words) {
+        if (typeof words !== "string" || !words.trim()) return;
+        var block = make("div");
+        var text = make("p", "", words);
+        text.dir = "auto";
+        block.append(make("h3", "", title), text);
+        copy.appendChild(block);
+      }
+      section("What it is", profile.generated_summary || profile.owner_description);
+      section("How it works", profile.generated_how);
+      licence.textContent = profile.license || "";
+      if (!copy.firstChild) copy.textContent = "No further details available.";
+    }
+
+    {# Search already has both passages. Related supplies only a short profile, so its first opening
+       can still share the history request. Keep the links usable even while that request runs (#836). #}
+    var ready = false;
+    var compact = !!relatedId;
     button.addEventListener("click", function () {
       panel.hidden = !panel.hidden;
       button.setAttribute("aria-expanded", String(!panel.hidden));
-      if (panel.hidden || requested) return;
-      requested = true;
-      panel.textContent = "Loading details…";
-      load().then(function (profile) {
-        clear(panel);
-        function part(title, words) {
-          if (typeof words !== "string" || !words.trim()) return;
-          var text = make("p", "", words);
-          text.dir = "auto";
-          panel.append(make("h3", "", title), text);
+      if (past) {
+        if (panel.hidden) {
+          past.firstChild.textContent = days.textContent;
+          days.replaceWith(past);
+        } else {
+          past.replaceWith(days);
+          past.firstChild.textContent = "Board history · " + repo.board_count +
+            (repo.board_count === 1 ? " appearance" : " appearances");
+          panel.appendChild(past);
         }
-        part("What it is", profile.generated_summary || profile.owner_description);
-        part("How it works", profile.generated_how);
-        part("Licence", profile.license);
-        if (!panel.firstChild) panel.textContent = "No further details available.";
-      }).catch(function () {
-        panel.textContent = "Details are unavailable. Close and reopen to try again.";
-        requested = false;
+      }
+      if (panel.hidden || ready) return;
+      ready = true;
+      if (!compact) {
+        describe(repo);
+        return;
+      }
+      copy.textContent = "Loading details…";
+      load().then(describe).catch(function () {
+        copy.textContent = "Details are unavailable. Close and reopen to try again.";
+        ready = false;
       });
     });
   }
@@ -1092,7 +1150,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0) {
         var load = profileFor(repo.github_id);
-        addDetails(meta, desc, fullName, load);
         var actions = make("div", "search-actions");
         if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName, load));
         var button = make("button", "search-page search-related", "Related");
@@ -1101,6 +1158,7 @@ document.addEventListener("DOMContentLoaded", function () {
         button.addEventListener("click", function () { explore(repo); });
         actions.appendChild(button);
         li.appendChild(actions);
+        addDetails(meta, desc, fullName, repo, actions, load);
       }
       fragment.appendChild(li);
     });
@@ -1176,6 +1234,7 @@ document.addEventListener("DOMContentLoaded", function () {
     {# The starting subjects and every filter refer to repositories on boards. The service also knows
        established repositories that have no board day, so keep them out of the counts and matches (#603). #}
     apiParams.set("scope", "rising");
+    apiParams.set("detail", "full");
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     showCounts(null, true);
