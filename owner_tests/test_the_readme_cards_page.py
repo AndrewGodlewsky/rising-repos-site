@@ -19,19 +19,20 @@ class TheReadmeCardsPage(Scenario):
         return page
 
     def test_the_address_a_repository_is_cloned_from_gives_the_markdown_for_its_card(self):
-        """Sentence 85. The address GitHub's Clone button gives for a repository, of the newest board's first, gives
-        the Markdown for its README card: the card's address holds the repository's name and no more of the
-        address."""
+        """Sentence 85. The address GitHub's Clone button gives for a repository gives the Markdown for its README card:
+        the card's address holds the repository's name and no more of the address. The repository is the one of the
+        newest board with the shortest name, since a name can be too long for a card once `.git` is counted in it."""
         page = self.reader_with_cards()
         self.visit(page)
         listed = names(page)
         self.given(listed, "a repository on the newest board")
+        name = min(listed, key=len)
         self.visit(page, "/readme-card/")
-        page.get_by_label("GitHub repository").fill(f"https://github.com/{listed[0]}.git")
+        page.get_by_label("GitHub repository").fill(f"https://github.com/{name}.git")
         page.get_by_role("button", name="Preview cards").click()
         markdown = page.get_by_label("Paste this Markdown into your README")
         expect(markdown).to_be_visible()
-        self.assertIn(f"/api/badge/{listed[0]}?", markdown.input_value())
+        self.assertIn(f"/api/badge/{name}?", markdown.input_value())
 
 
 if __name__ == "__main__":

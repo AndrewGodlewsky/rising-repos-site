@@ -542,6 +542,8 @@ class NamingARepository(ChooserTest):
         f"github.com/{NAME}/blob/main/docs/a%20page.md?plain=1#L3",
         f"https://github.com/{NAME}/issues?q=is%3Aopen",
         f"https://github.com/{NAME}/pulls#start",
+        f"https://github.com/{NAME}/insights",
+        f"https://github.com/{NAME}/custom-properties",
         f"https://github.com/{NAME}.git",
         f"{NAME}.git",
     )
@@ -563,21 +565,10 @@ class NamingARepository(ChooserTest):
                 expect(page.locator("#card-status")).to_have_text(f"Cards for {NAME}. {TITLE}")
                 expect(page.get_by_label("GitHub repository")).to_have_value(NAME)
 
-    def test_an_address_that_is_no_repositorys_on_github_is_asked_for_again_and_requests_nothing(self):
+    def assertAskedAgain(self, *values: str):
+        """The page asks for a name again for each of `values`, and requests nothing."""
         page = self.open("/readme-card/")
-        for value in (
-            f"https://github.com.example.org/{NAME}",
-            f"https://notgithub.com/{NAME}",
-            f"https://gist.github.com/{NAME}",
-            f"https://github.com@example.org/{NAME}",
-            f"https://example.org/github.com/{NAME}",
-            f"https://example.org/?to=https://github.com/{NAME}",
-            f"ftp://github.com/{NAME}",
-            "https://github.com/octocat",
-            "https://github.com/orgs/octocat/repositories",
-            "https://github.com/octocat/Hello World/issues",
-            f"{NAME}/issues",
-        ):
+        for value in values:
             with self.subTest(value=value):
                 page.get_by_label("GitHub repository").fill(value)
                 page.get_by_role("button", name="Preview cards").click()
@@ -586,6 +577,37 @@ class NamingARepository(ChooserTest):
                 )
                 expect(page.locator("#choices")).to_be_hidden()
         self.assertEqual(page.asked, [])
+
+    def test_an_address_that_is_no_repositorys_on_github_is_asked_for_again_and_requests_nothing(self):
+        self.assertAskedAgain(
+            f"https://github.com.example.org/{NAME}",
+            f"https://notgithub.com/{NAME}",
+            f"https://gist.github.com/{NAME}",
+            f"https://github.com@example.org/{NAME}",
+            f"https://example.org/github.com/{NAME}",
+            f"https://example.org/?to=https://github.com/{NAME}",
+            f"ftp://github.com/{NAME}",
+            "https://github.com/octocat",
+            f"https://github.com/{NAME}/no-such-page",
+            "https://github.com/orgs/community/discussions",
+            "https://github.com/orgs/octo-org/projects/1",
+            "https://github.com/orgs/octo-org/packages",
+            "https://github.com/users/octocat/projects/1",
+            "https://github.com/organizations/octo-org/settings/profile",
+            "https://github.com/enterprises/octo-corp/settings",
+            "https://github.com/octocat/Hello World/issues",
+            f"{NAME}/issues",
+        )
+
+    def test_a_page_in_a_section_of_githubs_own_is_not_read_as_a_repository_in_an_address_or_bare(self):
+        """No account can have the name of such a section, so nothing under one is a repository (#776)."""
+        self.assertAskedAgain(
+            "github.com/topics/python",
+            "https://github.com/trending/python?since=daily",
+            "https://github.com/Sponsors/octocat",
+            "topics/python",
+            "settings/profile",
+        )
 
 
 class PreviewingATheme(ChooserTest):
