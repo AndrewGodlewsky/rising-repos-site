@@ -275,11 +275,11 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #770, the root
+  `--noindex`, on `site-data/`, with #776, the root
   is 257,415 bytes, the heaviest board day 257,358 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
-  For agents 80,552, the README card builder 81,240, the heaviest month's
+  For agents 80,552, the README card builder 82,077, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
   root's script is 72,962 bytes,
@@ -332,7 +332,7 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #770, it came to 72,500 bytes with the zlib-ng that
+  2026, with #776, it came to 72,500 bytes with the zlib-ng that
   Python 3.14 uses on Windows, 27,500 under the budget, and the real root
   came to 74,324 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
@@ -503,6 +503,13 @@ The words that say what was copied have their room before they come, so that
 they move nothing. From 768 px up they stand on the pressed button's own
 line, and on a narrower screen on a line under the three (#718).
 With scripts off the page gives the Markdown to edit by hand.
+
+The builder's field and its `?repo=` take a repository's name, or its web
+address on GitHub: with or without `https://` or `www.`, with the `.git` of
+the Clone button, or of one of the pages GitHub gives a repository, such as
+`/tree/main`. An address for SSH, and one in a section of GitHub's own, such
+as `/topics/python` or `/orgs/community/discussions`, is asked for again
+(#776).
 
 "Preview on GitHub's" draws the builder's cards for GitHub's Light theme,
 which it opens on, or its Dark theme, on GitHub's own page colour, `#ffffff`
