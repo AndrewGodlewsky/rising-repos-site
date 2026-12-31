@@ -152,10 +152,18 @@
    with an age chosen looked only short. The build writes the line once for each age, with the count the menu gives,
    and the stylesheet draws the one the root's mark names: the script marks the root before the board is parsed, when
    the address asks for an age, so that the line is drawn with the page and pushes down no row (P11), and again with
-   each change of the view. It is not a live region, since #shown already says what the filter leaves. #}
-{% if ages %}<p class="narrowed js-only" id="age-note">{% for age in ages %}<span data-age="{{ age.word }}">Only repositories <strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong>: {{ age.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
-{# The owner chosen, said the same way, with its count (#637). #}
-{% if owners %}<p class="narrowed js-only" id="owner-note">{% for owner in owners %}<span data-owner="{{ owner.word }}">Only repositories <strong>{{ owner.said }}</strong>: {{ owner.count }} of {{ board.rows|length }}.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
+   each change of the view. It is not a live region, since #shown already says what the filter leaves. The owner
+   chosen is said the same way (#637).
+   Beside another filter, a search, or each other, a count of the whole board read as wrong over the few rows left
+   (#798). So once the root is marked data-together, #together says how many match them all, and each line leaves out
+   its own count and says what it is about, "Age: under 3 months old.", with its button as it was. The words of each
+   way are here, and the stylesheet draws the one the mark asks for. The figure is the script's, once every row is in,
+   and until then an ellipsis, so that no part of a count is shown as the whole. #}
+{% if ages or owners %}<div class="js-only" id="narrowing">
+<p class="narrowed" id="together"><b>… of {{ board.rows|length }}</b> match all active filters.</p>
+{% if ages %}<p class="narrowed" id="age-note"><span class="with">Age: </span>{% for age in ages %}<span data-age="{{ age.word }}"><span class="alone">Only repositories </span><strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong><span class="alone">: {{ age.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
+{% if owners %}<p class="narrowed" id="owner-note"><span class="with">Owner: </span>{% for owner in owners %}<span data-owner="{{ owner.word }}"><span class="alone">Only repositories </span><strong><span class="alone">owned by </span>{{ owner.said|replace("owned by ", "") }}</strong><span class="alone">: {{ owner.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
+</div>{% endif %}
 {# A tester's likes, said in words (#663), to which the script adds the ways to them all and out. The stylesheet draws the line only where
    the root is marked as a tester's browser, from the first frame. It comes before the rows, which it moves for nobody else. #}
 {% if pilot_ends %}

@@ -128,6 +128,16 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 {% for age in ages %}:root[data-age="{{ age.word }}"] [data-age="{{ age.word }}"]{{ ", " if not loop.last or owners }}{% endfor %}{% for owner in owners %}:root[data-owner="{{ owner.word }}"] [data-owner="{{ owner.word }}"]{{ ", " if not loop.last }}{% endfor %} { display: inline; }
 .narrowed button { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline 1px var(--line-strong); text-underline-offset: 0.25em; cursor: pointer; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
 .narrowed button:hover { color: var(--accent); text-decoration-color: currentColor; }
+{# With another filter beside it, or a search, the one count of what they all leave, and then the age and the owner with
+   no count of their own (#798): on one line where there is room, and on a phone a line each, 24 px apart. The count's
+   sentence keeps the width it has at its longest, which the words after it draw unseen, so that no change of the count
+   moves what follows it (P11). #}
+:root:not([data-together]) .alone, :root[data-together] .with { display: inline; }
+:root[data-together] #narrowing { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+:root[data-together] .narrowed { margin: 0; }
+:root[data-together] #together { display: block; }
+#together b { color: var(--text); font-weight: 500; }
+#together::after { content: "{{ board.rows|length }} of {{ board.rows|length }} match all active filters."; display: block; height: 0; font-weight: 500; visibility: hidden; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }
 .board-query { position: relative; min-width: 0; }

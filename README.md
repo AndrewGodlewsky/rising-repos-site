@@ -834,8 +834,24 @@ each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an individual: 224 of 353.", with a button, "Show
 every owner", which sets this menu back and no other, as its words say (#792).
-The open list gives no counts, since the line does. With an age and an owner
-both chosen each has its line.
+The open list gives no counts, since the line does.
+
+Those two counts are of the whole board, so they are given only for an age or
+an owner chosen alone. Beside each other, or New, a star band, a language or a
+search, they stood over the few rows left and the filter looked broken (#798).
+Then one count of what they all leave comes first, "3 of 375 match all active
+filters.", and after it "Age: under 3 months old." and "Owner: an
+organisation.", each with its button. The three share a line where there is
+room, and on a phone each has its own. The count is the one a screen reader
+hears, so it is no live region either. While a long board's later rows are on
+their way it is "… of 375", never the count of the first 50 as if it were the
+whole, and if they cannot be had it says "of the first 50". It stands in the
+room its longest words need, so that no change of it moves anything. The root's
+`data-together` draws the lines this way. The script sets it as the parser
+reaches the lines, from the age and the owner in the address and from the
+filter before them, which says whether the board offers the language or the
+band the address asks for, so that they are drawn as they stay from the first
+frame.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
