@@ -16,7 +16,7 @@ function relatedIn(address) {
   root.toggleAttribute("data-related", related);
   root.toggleAttribute("data-search", related || searches);
   root.toggleAttribute("data-trail", related || searches || !!history.state?.position);
-  root.toggleAttribute("data-filters", history.state?.filters ?? filters);
+  root.toggleAttribute("data-filters", history.state?.filters ?? (filters || related));
   root.toggleAttribute("data-waiting", searches);
   root.toggleAttribute("data-topics", history.state?.expanded === true);
   root.toggleAttribute("data-chosen", !!asked.get("topic"));
@@ -1387,6 +1387,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (place) places.set(position, place);
     if (relatedId) {
       fromAddress(from);
+      showFilters(history.state?.filters ?? true);
       shown = location.search;
       if (!trail.length) trail.push(UNNAMED);
       save();

@@ -1784,7 +1784,9 @@ to the full archive. The search box spans the page and the slash key
 takes the keyboard there. The count shares a row with Topic Explorer,
 Filters, Language and Order from 880 px. Below that width the four
 controls sit in pairs under the count. Topics and filters can be
-removed individually (#828).
+removed individually. On the wider screens suggestions leave the
+filters beside the count in reach. Related has its own order, so only
+the filters and language follow its search box (#828).
 
 Topic Explorer and Filters open in place, one at a time. The results
 keep the full width. The map starts with subjects and their most common

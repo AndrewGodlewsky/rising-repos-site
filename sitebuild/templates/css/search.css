@@ -215,6 +215,8 @@ button.search-topic:hover { border-color: var(--line-strong); background: var(--
 :root:not([data-search]) .search-status { font-size: 18px; font-weight: 500; min-height: 0; }
 @media (min-width: 880px) {
   .search-tools { grid-template-columns: minmax(0, 1fr) auto auto 156px 150px; }
+  {# Leave the controls to the right of the count within reach as the reader types (#828). #}
+  #suggestions { width: clamp(240px, 100% - 500px, 520px); }
   .search-status { grid-column: 1; display: flex; align-items: center; }
 }
 @media (max-width: 480px) {
@@ -231,6 +233,11 @@ button.search-topic:hover { border-color: var(--line-strong); background: var(--
 {# A shared address for Related draws that view alone from the first frame, before the script can reach it. The
    view holds a screen's height, so that the answer cannot push a foot already drawn (P11, #725). #}
 #related { min-height: 100vh; }
+{# Related follows the service's order. Only the filters and words can carry over to a new search (#828). #}
+:root:is([data-related], :has(#related:not([hidden]))) :is(.search-order, #trail-toggle, #archive-status) { display: none; }
+@media (min-width: 880px) {
+  :root:is([data-related], :has(#related:not([hidden]))) .search-tools { grid-template-columns: auto 156px; justify-content: end; }
+}
 :root[data-related] .trail-split:not(#related) { display: none; }
 :root[data-related] #related { display: grid !important; }
 .search-item { padding: 18px 0; border-top: 1px solid var(--line); }
