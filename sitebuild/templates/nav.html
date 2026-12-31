@@ -2,15 +2,14 @@
    the board day the page shows, and the board day after, and on an earlier board's bar the way to the newest, Latest.
    Latest's date is a part of its own, which a phone keeps for a screen reader alone (#28). The list of every board
    day, History, is in the site's bar on every page. #}
-{# `heading` is the element that holds the shown day in the bar: "h1", or "p" on the root, whose heading is its own. #}
-{% macro board_days(board, before, after, newest=None, heading=None) %}
+{% macro board_days(board, before, after, newest=None, heading=False) %}
 {% if before %}
 <a class="before" rel="prev" href="{{ before.board_day|day_address }}"><span class="sr">The board before, </span><span aria-hidden="true">‹ </span><time datetime="{{ before.board_day }}">{{ before.board_day|short_date }}</time></a>
 {% else %}
 <span class="before end">First board</span>
 {% endif %}
 {% if heading %}
-<{{ heading }} class="here"{% if heading == "h1" %} id="board"{% endif %}><span class="sr">The daily board for </span><time datetime="{{ board.board_day }}">{{ board.board_day|short_date }} {{ board.board_day[:4] }}</time></{{ heading }}>
+<h1 class="here" id="board"><span class="sr">The daily board for </span><time datetime="{{ board.board_day }}">{{ board.board_day|short_date }} {{ board.board_day[:4] }}</time></h1>
 {% else %}
 <span class="here"><time datetime="{{ board.board_day }}">{{ board.board_day|short_date }} {{ board.board_day[:4] }}</time></span>
 {% endif %}

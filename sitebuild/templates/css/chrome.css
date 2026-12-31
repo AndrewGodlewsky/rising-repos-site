@@ -80,7 +80,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .strip .wrap:not(:has(.scope a)) { visibility: hidden; }
 {% endif %}
 {% endif %}
-.strip :is(h1, p).here { margin: 0 4px; padding: 0 4px; font-size: 20px; line-height: 32px; letter-spacing: -0.01em; white-space: nowrap; }
+.strip h1.here { margin: 0 4px; padding: 0 4px; font-size: 20px; line-height: 32px; letter-spacing: -0.01em; white-space: nowrap; }
 .strip .end { color: var(--text-3); }
 .strip .latest { margin-left: auto; }
 {# On a phone Latest is "Latest »", and its date is kept for a screen reader: a bar 390 px wide has no room for it
@@ -97,11 +97,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .kind { color: var(--text-2); font-size: 14px; }
 h1 { margin-top: 4px; font-size: 36px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
 {% if template == "latest.html" %}
-{# The root's heading is smaller than a page's title, so that the board stays near the top of the screen (#842). #}
+{# The root's opening heading is smaller than a page's title, so that the board stays near the top of the screen (#842). #}
 .intro { padding: 16px 0 4px; }
-{# It holds the page's one heading, so it stays when an old board's page hides what else its main part holds. #}
-:root[data-withheld] main > .intro { display: block; }
-.intro h1 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
+.intro h2 { font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
 .intro p { max-width: 720px; margin-top: 4px; color: var(--text-2); font-size: 14px; }
 {% endif %}
 .lede { max-width: 640px; margin-top: 12px; color: var(--text-2); font-size: 18px; line-height: 1.5; }

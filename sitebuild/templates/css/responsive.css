@@ -51,9 +51,9 @@
   {% endif %}
   {% endif %}
   {% if template == "latest.html" %}
-  .intro h1 { font-size: 28px; }
+  .intro h2 { font-size: 28px; }
   {% endif %}
-  .strip :is(h1, p).here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
+  .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# An opened row, from here to its strip of board days, which only the pages with a filter bar draw (#474). #}
   {% if filtering %}
   {# Measure the two columns at their own heights. When there is room under the table, the facts span

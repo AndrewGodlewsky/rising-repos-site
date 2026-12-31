@@ -173,7 +173,7 @@ class TheBuild(BuildTest):
         # and its heading name the newest.
         self.assertIn("9 November 2026", page.meta("description")[0])
         self.assertEqual(page.one("h1").all("time")[0].attrs["datetime"], NEWEST)
-        self.assertEqual(page.one("h1").text(), "Trending GitHub repositories for 9 November 2026")
+        self.assertEqual(page.one("h1").text(), "The daily board for 9 Nov 2026")
 
     def test_the_board_lists_every_row_in_the_files_order_with_its_rank_name_description_language_and_stars(self):
         """The filter reads data-l and a text reader gets the same language from its cell (#517).
@@ -497,7 +497,7 @@ class TheBuild(BuildTest):
         self.assertIn("No repository made the board on this day.", page.body_text())
         (published,) = self.facts(page, "published")
         self.assertTrue(published.text().startswith("No repositories. Published"), published.text())
-        self.assertEqual(page.one("h1").text(), "Trending GitHub repositories for 8 November 2026")
+        self.assertEqual(page.one("h1").text(), "The daily board for 8 Nov 2026")
         self.assertEqual(page.meta("rr:board-date"), [OLDER])
         self.assertEqual(page.meta("rr:published-at"), ["2026-11-09T00:38:52Z"])
 
@@ -736,7 +736,7 @@ class TheBoardDays(BuildTest):
         # The root's main part opens with a heading and a sentence of its own (#842), and then holds the same board.
         root = pages[BOARD].one("main").text()
         opening = (
-            "Trending GitHub repositories for 9 November 2026 Rising Repos ranks the repositories gaining stars "
+            "Trending GitHub repositories, ranked daily Rising Repos ranks the repositories gaining stars "
             "faster than their usual pace, on a new board each day. "
         )
         self.assertTrue(root.startswith(opening), root[:200])

@@ -26,7 +26,7 @@
 <div class="strip">
 <div class="wrap">
 <nav aria-label="Board days">
-{{ board_days(board, before, after, newest, heading="p" if template == "latest.html" else "h1") }}
+{{ board_days(board, before, after, newest, heading=True) }}
 </nav>
 {% if beside %}
 <div class="section-links">

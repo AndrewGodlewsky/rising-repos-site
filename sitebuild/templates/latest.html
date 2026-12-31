@@ -9,8 +9,8 @@
 <meta name="rr:board-date" content="{{ board.board_day }}">
 <meta name="rr:published-at" content="{{ board.published_at }}">
 {% endblock %}
-{# What the page lists, in the words people search for, which the owner asked for on the root alone (#842). The heading
-   names the board day, as every board's does. The microdata states the site's name in the form Google documents
+{# What the page lists, in the words people search for, which the owner asked for on the root alone (#842). The page's
+   h1 stays the date in the day bar, which keeps in view down the board. The microdata states the site's name in the form Google documents
    (https://developers.google.com/search/docs/appearance/site-names), which reads it from the home page alone. It is not
    JSON-LD, since that is a second script element and a page holds one. The address is in a meta element, as the size
    test counts a link's address as one the browser fetches. #}
@@ -20,7 +20,7 @@
 <meta itemprop="name" content="Rising Repos">
 <meta itemprop="alternateName" content="RisingRepos">
 <meta itemprop="alternateName" content="risingrepos.com">
-<h1 id="board">Trending GitHub repositories for <time datetime="{{ board.board_day }}">{{ board.board_day|long_date }}</time></h1>
+<h2>Trending GitHub repositories, ranked daily</h2>
 <p>Rising Repos ranks the repositories gaining stars faster than their usual pace, on a new board each day.</p>
 </div>
 {{ super() }}
