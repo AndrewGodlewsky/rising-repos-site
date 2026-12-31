@@ -580,9 +580,9 @@ text that an AI model trains on or answers from.
 _Avoid_: spider, scraper
 
 **Stale check**:
-The check GitHub runs once a day, which reads the root and raises an alarm
-when the newest board is old, the page cannot be fetched, or the page states
-no usable board day.
+The check GitHub runs on a schedule that asks for one run a day, which reads
+the root and raises an alarm when the newest board is old, the page cannot be
+fetched, or the page states no usable board day.
 _Avoid_: health check, monitor, watchdog
 
 **Alarm**:

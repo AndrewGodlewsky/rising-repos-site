@@ -154,9 +154,9 @@ What each one does:
   preview address. So this one line removes both parts of the mark. Set to
   `preview`, it puts both back on whatever is uploaded next.
 - **The stale check's two lines** are the address a run started by hand reads
-  by default, and the address the daily scheduled run reads. Left on the
-  preview, which stopped changing once uploads went to production, the check
-  would post a false alarm every day.
+  by default, and the address a scheduled run reads. Left on the preview,
+  which stopped changing once uploads went to production, the check would post
+  a false alarm at every run.
 - **The site eval's two lines** are the address a run by hand measures by
   default, and the address it measures after each deploy. Left on the preview,
   the measurement after each deploy would keep looking for a board day that
@@ -873,12 +873,13 @@ this repository's deploy workflow off and on again.
    Who: the agent, or the user.
    risingrepos.com and www.risingrepos.com state the `rr:board-date` of check 4
    before the switch, 2026-10-16 today, and give the same hash. The stale
-   check then alarms every day, and every publish's read-back fails though its
-   data still reaches this repository. Both start out reading risingrepos.com,
-   where the earlier site states no publish time, and each moves to the
-   preview at its own point. The stale check moves when this repository's pull
-   request of step 4 is merged, and goes on alarming there until step 5
-   uploads to the preview again, since its last upload came before the switch.
+   check then alarms at every run, and every publish's read-back fails though
+   its data still reaches this repository. Both start out reading
+   risingrepos.com, where the earlier site states no publish time, and each
+   moves to the preview at its own point. The stale check moves when this
+   repository's pull request of step 4 is merged, and goes on alarming there
+   until step 5 uploads to the preview again, since its last upload came before
+   the switch.
    The read-back moves in step 5, when the copy of RisingRepos that the
    scheduled task runs is updated after that upload, so the first preview it
    reads is already current.
