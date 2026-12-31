@@ -470,8 +470,16 @@ class SearchSuggestions(TrailPage):
 
     def test_typing_hover_arrows_and_escape_keep_the_draft_local_and_enter_can_still_submit_it(self):
         page = self.open()
+        # The page saves where the reader is once they have kept still for 300 ms, the box they are in among it (#725).
+        # The snapshot waits for that save, which would otherwise fall among the keys on a slow machine.
+        self.box.focus()
+        for _ in range(100):
+            if page.evaluate("history.state?.place?.focus") == "archive-q":
+                break
+            page.wait_for_timeout(50)
         snapshot = "[history.length, history.state, {...localStorage}, {...sessionStorage}]"
         before = page.evaluate(snapshot)
+        self.assertEqual(before[1]["place"]["focus"], "archive-q")
         self.box.press_sequentially("pdf")
         self.assertTrue(self.menu.is_visible())
         self.menu.get_by_role("option", name="Task PDF extraction in Python").hover()
