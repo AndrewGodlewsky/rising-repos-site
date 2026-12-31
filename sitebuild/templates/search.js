@@ -382,9 +382,10 @@ document.addEventListener("DOMContentLoaded", function () {
     narrow.disabled = topics.length === 6;
     narrow.setAttribute("aria-pressed", String(!pivot));
     recentre.setAttribute("aria-pressed", String(pivot));
+    if (field.hasAttribute("aria-busy")) return;
     hint.textContent = pivot
       ? (narrow.disabled ? "Six topics selected. " : "") + "Start from one topic, keeping the filters."
-      : topics.length || q.value.trim() ? "Choose a topic to narrow these matches." : firstHint;
+      : topics.length || q.value.trim() ? "Choose one topic to narrow the results. Counts show matching repositories." : firstHint;
   }
 
   {# The first frame, too, needs the reader's last choice, so each one is kept with the step (#723). #}
@@ -483,27 +484,66 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("close-topics").addEventListener("click", function () { dialog.close(); });
   find.addEventListener("input", listTopics);
 
-  {# Each edge counts the matches shared by its two ends. Only checked topics and positive counts can
-     make a branch. The first subjects carry their own counts in the page instead (#828). #}
-  function branches(node, graph) {
-    if (!graph) return initialPage.children[node.topic] || [];
-    var index = graph.nodes.indexOf(node);
-    var children = [];
-    if (Array.isArray(graph.edges)) graph.edges.forEach(function (edge) {
-      if (!Array.isArray(edge)) return;
-      var [a, b, count] = edge;
-      var other = a === index ? b : b === index ? a : -1;
-      if (!Number.isInteger(other) || other < 3 || !Number.isSafeInteger(count) || count < 1) return;
-      var path = graph.nodes[other]?.topic;
-      if (ids.has(path) && !topics.includes(path) && count < node.count) children.push([path, count]);
-    });
-    return children.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+  {# Counts on an edge mean two topics occur together. Only the catalogue path tells us which subject
+     owns a topic. A choice adds just its own path, in either layout (#838). #}
+  function topicButton(node) {
+    var button = make("button");
+    button.type = "button";
+    button.title = node.topic;
+    var title = make("span", "trail-label");
+    var short = label(node.topic);
+    var count = node.count.toLocaleString("en-US");
+    button.setAttribute("aria-label", short + " " + count);
+    button.setAttribute("aria-description", node.topic + " · " + count + (node.count === 1 ? " repository" : " repositories"));
+    if (short !== node.topic) {
+      var subject = make("span", "trail-subject", node.topic.slice(0, -short.length));
+      subject.setAttribute("aria-hidden", "true");
+      title.appendChild(subject);
+    }
+    title.appendChild(document.createTextNode(short));
+    button.append(title, make("span", "num", count));
+    button.addEventListener("click", function () { choose(node.topic); });
+    return button;
   }
 
-  function showMap(nodes, matches, none, graph) {
-    currentNodes = nodes;
+  function drawSubjects(nodes) {
+    var groups = new Map();
+    var unique = new Map();
+    function include(node) {
+      if (unique.has(node.topic) || !ids.has(node.topic) || topics.includes(node.topic)) return;
+      unique.set(node.topic, node);
+      var subject = node.topic.split(" > ")[0];
+      if (!groups.has(subject)) groups.set(subject, []);
+      if (subject !== node.topic) groups.get(subject).push(node);
+    }
+    nodes.forEach(function (node) {
+      include(node);
+      if (nodes === starting) {
+        for (var [path, count] of initialPage.children[node.topic] || []) include({ topic: path, count: count });
+      }
+    });
+    clear(choices);
+    groups.forEach(function (children, subject) {
+      var item = make("li");
+      var group = make("div", "trail-group");
+      var parent = unique.get(subject);
+      group.appendChild(parent ? topicButton(parent) : make("h3", "", subject));
+      if (children.length) {
+        var leaves = make("div", "trail-leaves");
+        children.forEach(function (node) { leaves.appendChild(topicButton(node)); });
+        group.appendChild(leaves);
+      }
+      item.appendChild(group);
+      choices.appendChild(item);
+    });
+    currentNodes = Array.from(unique.values());
+  }
+
+  var showResults = document.getElementById("show-results");
+  function showMap(nodes, matches, none) {
+    drawSubjects(nodes);
     clear(quick);
-    if (nodes !== starting) nodes.slice(0, 3).forEach(function (node) {
+    if (nodes !== starting) currentNodes.slice(0, 3).forEach(function (node) {
       var chip = make("button", "search-topic", label(node.topic));
       chip.type = "button";
       chip.title = node.topic;
@@ -516,56 +556,19 @@ document.addEventListener("DOMContentLoaded", function () {
     more.type = "button";
     more.addEventListener("click", findTopic);
     quick.appendChild(more);
-    document.getElementById("show-results").textContent = "Show " +
-      (nodes === starting ? archiveSize : matches.toLocaleString("en-US")) + " results";
+    var total = nodes === starting ? archiveSize : matches.toLocaleString("en-US");
+    showResults.textContent = total ? "Show " + total + (total === "1" ? " result" : " results") : "Show results";
     quick.inert = false;
     choices.inert = false;
+    field.removeAttribute("aria-busy");
     root.removeAttribute("data-waiting");
-    clear(choices);
     var initial = nodes === starting;
     var name = topics.length ? label(topics[topics.length - 1]) : initial ? firstCentre : "Search";
     centre.firstElementChild.textContent = name;
-    centre.lastElementChild.textContent = initial ? archiveSize : matches.toLocaleString("en-US");
-    map.classList.toggle("no-choices", !nodes.length);
-    if (!nodes.length) hint.textContent = none;
-    nodes.forEach(function (node, i) {
-      var item = make("li");
-      var button = make("button");
-      button.type = "button";
-      button.title = node.topic;
-      var title = make("span", "trail-label");
-      var short = label(node.topic);
-      var count = node.count.toLocaleString("en-US");
-      button.setAttribute("aria-label", short + " " + count);
-      button.setAttribute("aria-description", node.topic + " · " + count + (node.count === 1 ? " repository" : " repositories"));
-      if (short !== node.topic) {
-        var subject = make("span", "trail-subject", node.topic.slice(0, -short.length));
-        subject.setAttribute("aria-hidden", "true");
-        title.appendChild(subject);
-      }
-      title.appendChild(document.createTextNode(short));
-      button.appendChild(title);
-      button.appendChild(make("span", "num", count));
-      button.addEventListener("click", function () { choose(node.topic); });
-      item.appendChild(button);
-      if (i < 3 && (pivot || topics.length < 5)) {
-        var leaves = make("div", "trail-leaves");
-        branches(node, graph).forEach(function ([path, count]) {
-          var leaf = make("button", "", label(path));
-          leaf.type = "button";
-          leaf.title = node.topic + " · " + path;
-          leaf.setAttribute("aria-label", leaf.title + " " + count);
-          leaf.appendChild(make("span", "num", count.toLocaleString("en-US")));
-          leaf.addEventListener("click", function () {
-            if (pivot) q.value = "";
-            run(1, true, undefined, (pivot ? [] : topics).concat(node.topic, path));
-          });
-          leaves.appendChild(leaf);
-        });
-        if (leaves.firstChild) item.appendChild(leaves);
-      }
-      choices.appendChild(item);
-    });
+    centre.lastElementChild.textContent = total;
+    map.classList.toggle("no-choices", !currentNodes.length);
+    if (!currentNodes.length) hint.textContent = none;
+    else action(pivot);
   }
 
   narrow.addEventListener("click", function () { action(false); });
@@ -643,7 +646,7 @@ document.addEventListener("DOMContentLoaded", function () {
     arrange();
     save();
   });
-  document.getElementById("show-results").addEventListener("click", function () {
+  showResults.addEventListener("click", function () {
     closePanels();
     matchesHeading.focus();
     matchesHeading.scrollIntoView({ block: "nearest" });
@@ -1200,7 +1203,9 @@ document.addEventListener("DOMContentLoaded", function () {
     search.hidden = false;
     {# A topic chosen on Related leaves a view that is now hidden, so the map's heading can take the keyboard
        only from here on (#725). A phone goes to the matches once they are put first, below (#723). #}
-    if (selected && (!phone.matches || root.hasAttribute("data-topics"))) heading.focus({ preventScroll: true });
+    if (selected && (!phone.matches || root.hasAttribute("data-topics"))) {
+      heading.focus({ preventScroll: true });
+    }
     shown = location.search;
     drawTrail();
     clearTopics.hidden = !topics.length;
@@ -1238,6 +1243,7 @@ document.addEventListener("DOMContentLoaded", function () {
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     showCounts(null, true);
+    if (selected && root.hasAttribute("data-topics") && !inSight(heading)) heading.scrollIntoView({ block: "nearest" });
     if (results.hasAttribute("data-initial")) {
       clear(results);
       clear(pager);
@@ -1249,6 +1255,9 @@ document.addEventListener("DOMContentLoaded", function () {
     status.textContent = "Searching the archive\u2026";
     quick.inert = true;
     choices.inert = true;
+    field.setAttribute("aria-busy", "true");
+    hint.textContent = "Updating topics…";
+    showResults.textContent = "Show results";
     results.inert = true;
     fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
       .then(function (response) {
@@ -1269,9 +1278,9 @@ document.addEventListener("DOMContentLoaded", function () {
         var next = (Array.isArray(nodes) ? nodes : []).filter(function (node) {
           return ids.has(node?.topic) && !topics.includes(node.topic)
             && Number.isSafeInteger(node.count) && node.count > 0;
-        }).slice(0, 6);
+        }).slice(0, 10);
         showMap(next, data.total ?? data.results.length,
-          Array.isArray(nodes) ? "No connected topics for this search." : UNCOUNTED, data.graph);
+          Array.isArray(nodes) ? "No connected topics for this search." : UNCOUNTED);
         restore(place);
         if (pressed !== undefined) keep(pressed);
       }).catch(function (error) {
