@@ -1508,7 +1508,8 @@ the last. The figures are in `--text`, their names in `--text-2`, and the
 words under a figure in `--text-3`. Below 768 px each has a line under a
 rule, its name at the left and its figure, 17 px, at the right. From 768 px
 the four stand side by side with a rule between, each figure at 28 px under
-its name. `at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+its name, which keeps one line whatever stands under the figure (#785).
+`at_a_glance` in `sitebuild/formatting.py` counts the multiples as
 the table's Growth column shows them and not the scores behind them, so that
 a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
 between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the
