@@ -202,7 +202,9 @@ class TheSearchInTheDayBar(BuildTest):
         self.assertIn("DIGITAL Command Language (1)", page.locator("#language option").all_text_contents())
         controls = page.evaluate(FILTER)
         # The switch between the list and the cards ends the filter's row (#227).
-        self.assertEqual([control["id"] for control in controls], ["kinds", "bands", "language", "sort", "layout"])
+        self.assertEqual(
+            [control["id"] for control in controls], ["kinds", "owner", "bands", "language", "sort", "layout"]
+        )
         self.assertEqual(len({round(control["top"]) for control in controls}), 1, controls)
         page.close()
 

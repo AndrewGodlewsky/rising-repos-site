@@ -76,7 +76,8 @@ REGISTER: dict[str, dict[str, str]] = {
             "none: a repository's age is the time since GitHub created it, which GitHub's own API gives an agent for"
             " each full_name the agent copy lists"
         ),
-        # The Owner menu (#637), which narrows a board by whether an organisation or one person owns each repository.
+        # The Ownership menu (#637), which narrows a board by whether an organisation or an individual owns each
+        # repository.
         "owner": (
             "none: the dated daily files that /llms.txt names give owned_by_organisation for each row of a board, by"
             " which an agent narrows the rows itself"

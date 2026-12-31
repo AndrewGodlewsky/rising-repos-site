@@ -40,17 +40,19 @@
   .toolbar .board-query { display: none; }
   .strip [role=search] { display: block; flex: 0 1 400px; min-width: 220px; }
   {# The bands and the menus take back their place in the markup's order, before the view's switch (#270). #}
-  #bands { flex: 0 0 144px; order: 0; }
-  #band-panel { width: 308px; }
+  #bands { position: relative; flex: 0 0 144px; order: 0; }
+  #band-panel { top: calc(100% + 6px); left: -1px; width: 308px; margin-top: 0; }
   {# Keep the sticky headings above the rows but inside the table's own stacking context. At the same level as
      the open star filter they covered its title and the tops of its buttons because the table comes later (#634). #}
   .chart { isolation: isolate; }
   .toolbar > select, .lang-menu { flex: none; order: 0; }
   {% if owners %}
-  {# Up to 1,023 px the controls lie 6 px apart in place of 16, which with the closer buttons makes up for the Owner menu
-     (#637). So the filter lies as it did before the menu: on one line from about 870 px, and at 768 px with the Order
-     menu at the end of the first line and List and Cards alone on a second (#634). #}
+  {# The Ownership menu is as wide whichever is chosen, so that its own width moves nothing beside it (#637). The counts
+     of All and New before it still do, as they change with the choice. Up to 1,039 px the controls lie 6 px apart in
+     place of 16, which with the closer buttons keeps the filter on one line from about 950 px. Below that List and
+     Cards take a second line, and from about 840 px down the Order menu too (#792). #}
   .toolbar { column-gap: 6px; }
+  .owner { flex: 0 0 118px; order: 0; }
   {% endif %}
   {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
@@ -154,11 +156,11 @@
   {% endif %}
 }
 {% if filtering and owners %}
-{# From here up the Owner menu shows its words, at one width whichever is chosen, so that a choice moves nothing beside
-   it (#637), and the controls lie as far apart as on a phone. #}
-@media (min-width: 1024px) {
+{# From here up the controls lie as far apart as on a phone, and the Ownership menu is a little wider. At 1,024 px a
+   window that draws its own scrollbar has too little room for that, and List and Cards would take a second line
+   (#792). #}
+@media (min-width: 1040px) {
   .toolbar { column-gap: 16px; }
-  .owner select { width: 118px; padding: 0 22px 0 10px; }
-  .owner svg { display: none; }
+  .owner { flex-basis: 124px; }
 }
 {% endif %}

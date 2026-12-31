@@ -658,7 +658,7 @@ def _beside(boards: list[dict], number: int, history: History) -> dict:
     """What a board's page is given: the board, what it says about the bands it holds back, the days its ranking
     lacked, why it lists no row when it lists none, its partial days, the day's update, whether it was made after its
     day, the board days before it and after it, when there are, its rows' ages for the Age menu (#387) and
-    owners for the Owner menu (#637), its rows' languages and how many give none, each with its count, for the
+    owners for the Ownership menu (#637), its rows' languages and how many give none, each with its count, for the
     Language menu (#457), the formula whose words its rows take, which is the one its file names (#428), and the two
     sections its file lists beside the board (#619)."""
     board = boards[number]

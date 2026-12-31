@@ -23,11 +23,11 @@
   {# The value of the choice of the rows that give no language, "none" unless a language of the board is that word in
      some case, and nothing on a board where every row gives a language (#457). #}
   var noLanguage = (language.querySelector("option[data-none]") || {}).value;
-  {# The Age menu (#387) and the Owner menu (#637), each where the board offers it: a board whose rows do not say when
-     they were created has no Age menu, and one whose rows do not say who owns them no Owner menu. Each row's age is a
-     character of the table's data-a, and its owner one of data-owned, in the rows' built order, and an option's data-a
-     holds the characters it shows. The two are alike in all else, so what is done to one is done to both, by its
-     `name`, which is its id, its word in the address, and its mark on the root. #}
+  {# The Age menu (#387) and the Ownership menu (#637), each where the board offers it: a board whose rows do not say
+     when they were created has no Age menu, and one whose rows do not say who owns them no Ownership menu. Each row's
+     age is a character of the table's data-a, and its owner one of data-owned, in the rows' built order, and an
+     option's data-a holds the characters it shows. The two are alike in all else, so what is done to one is done to
+     both, by its `name`, which is its id, its word in the address, and its mark on the root. #}
   var narrowing = [["age", "data-a"], ["owner", "data-owned"]].map(function (pair) {
     return {
       name: pair[0],
@@ -264,7 +264,7 @@
   function nothing(searched) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by a person". #}
+    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by an individual". #}
     narrowing.forEach(function (by) {
       if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
     });
@@ -406,9 +406,9 @@
     local.addEventListener("click", function () { box.focus(); });
   });
   language.addEventListener("change", function () { ensureMore(); apply(); write(true); });
-  {# Show any age, in the line that names the age chosen (#418), and Show any owner in the owner's (#637): the board
-     again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is. The button
-     hides with its line, so the keyboard goes to the menu it reset. #}
+  {# Show any age, in the line that names the age chosen (#418), and Show every owner in the owner's (#637, #792):
+     the board again at any, with the rest of the view kept, as a new entry in the history, as a change of the menu is.
+     The button hides with its line, so the keyboard goes to the menu it reset. #}
   narrowing.forEach(function (by) {
     by.menu.addEventListener("change", function () { ensureMore(); apply(); write(true); });
     by.note.querySelector("button").addEventListener("click", function () {

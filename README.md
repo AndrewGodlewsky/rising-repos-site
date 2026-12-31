@@ -275,15 +275,15 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #774, the root
-  is 257,435 bytes, the heaviest board day 257,378 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #792, the root
+  is 257,600 bytes, the heaviest board day 257,543 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
   Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
   For agents 80,552, the README card builder 82,737, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
   root's script is 72,982 bytes,
-  and the largest `history.json`, the board of 29 December 2026's, 1,518,832
+  and the largest `history.json`, the board of 29 December 2026's, 1,519,609
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
   longest the contract allows (350 characters) and holds characters that
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #774, it came to 72,500 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,500 under the budget, and the real root
-  came to 74,324 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #792, it came to 72,544 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 27,456 under the budget, and the real root
+  came to 74,359 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -721,8 +721,8 @@ off again (#623). The guide for agents, llms.txt and the Search page lead
 there instead.
 
 Over the rows, where the page's script runs: All or New, each
-with its count, and at the end of their group the age (#387) and the owner
-(#637); the star bands, from the file's `star_bands`; the language; the
+with its count, and at the end of their group the age (#387); who owns the
+repositories (#637); the star bands, from the file's `star_bands`; the language; the
 order (by rank, biggest multiple first, most stars gained, most forks gained
 on a board whose rows give them, most often on the last 14 boards, fewest
 stars first, most stars first); and a search of the
@@ -742,9 +742,10 @@ and the script only places them (#186).
 
 "All stars" opens a grid over the board (#634). The table has its own
 stacking context from 768 px up so that its sticky column headings stay
-above the rows and below the open grid. On a phone the button and
-the grid take the width of the search box, below All and New and the layout
-switch. From 768 px up the button takes 144 px beside All and New and the
+above the rows and below the open grid. On a phone the button lies below
+All and New and the layout switch, beside the Ownership menu, or over the
+line's whole width on a board without that menu, and the grid takes the width
+of the search box. From 768 px up the button takes 144 px and the
 grid opens to 308 px. Six choices lie in two lines of three. When two or
 four remain, two columns keep the last choice beside another (#32, #116).
 A band held back has no button in sight. A board from before `star_bands`
@@ -807,26 +808,34 @@ pressed button shows a choice, and its button is drawn as a link in running
 text is, in the text's own ink. It is not a live region, since what a screen
 reader hears of the filter already gives the count.
 
-After the Age menu, and last in that group, the Owner menu narrows the board
-to the repositories an organisation owns, or to those a person does, by the
-file's `owned_by_organisation` (#637): Any owner, Organisations, and People.
-A row whose file does not say is shown under Any owner alone, and a board on
-which no row says, as every board before 18 December 2026, offers no menu.
-From 1,024 px up the closed menu shows its words, and is 118 px wide whichever
-is chosen, and the filter keeps to one line. Below that the filter has no room
-for them, so the menu is 36 px wide, a small person and a chevron, and All,
-New, List and Cards take 8 px at each side in place of 10. So those four
-still share a phone's line at 360 px. From 768 px to 1,023 px the controls
-also lie 6 px apart in place of 16, so that the filter lies as it did before
-the menu: on one line from about 870 px, and below that with List and Cards
-alone on a second.
+After All and New, in a box of its own, the Ownership menu narrows the board
+to the repositories an organisation owns, or to those an individual does, by
+the file's `owned_by_organisation` (#637): "Ownership: all", Organisations,
+and Individuals. It stood at the end of All and New's group, where two
+questions in one box read as one control, so the owner had it moved and named
+for what it sorts by (#792). The address still says `owner=org` or
+`owner=person`, so that a link shared before goes on working. A row whose file
+does not say is shown only with nothing chosen, and a board on which no row
+says, as every board before 18 December 2026, offers no menu.
 
-In all else the Owner menu is built as the Age menu is: the build writes each
-row's owner once, on the table (`data-owned`), the menu takes the pressed
+The closed menu is drawn as the star filter's button beside it, and shows its
+words at every width. On a phone the two share a line in equal halves, but at
+320 px the menu gives the star filter what "10k–30k stars" and its × need.
+From 768 px up the menu is 118 px wide, and from 1,040 px up 124 px, whichever
+is chosen. Up to 1,039 px
+All, New, List and Cards take 8 px at each side in place of 10, so that those
+four share a phone's line at 320 px, and from 768 px to 1,039 px the controls
+lie 6 px apart in place of 16. So the filter is one line from about 950 px.
+Below that List and Cards take a second line, and from about 840 px down the
+order menu goes with them, so that the first line holds what narrows the board.
+
+In all else the Ownership menu is built as the Age menu is: the build writes
+each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
-"Only repositories owned by an organisation: 129 of 353.", with a button,
-"Show any owner". The open list gives no counts, since the line does. With an
-age and an owner both chosen each has its line.
+"Only repositories owned by an individual: 224 of 353.", with a button, "Show
+every owner", which sets this menu back and no other, as its words say (#792).
+The open list gives no counts, since the line does. With an age and an owner
+both chosen each has its line.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
@@ -1040,7 +1049,7 @@ and under the rest on a phone:
 - **Repository** gives the language, the README language where the summary
   supplies it, the licence, the stage a model read in its README where the
   summary gives one, marked "(read by AI)" since it can be wrong, whether an
-  organisation or one person owns the repository and how many people
+  organisation or an individual owns the repository and how many people
   committed to its default branch where the board supplies them, with "Not
   counted" for a count GitHub did not give
   (AndrewGodlewsky/RisingRepos#426), the dates of creation and last push,
@@ -2287,9 +2296,9 @@ against the schema shipped with it before it writes a page:
   opened rows draw no activity calendar. A row whose `activity` is null was not
   read, and its opened row says so and draws no days.
 - `owned_by_organisation` and `contributors`
-  (AndrewGodlewsky/RisingRepos#426), whether an organisation or one person owns
-  each row's repository and how many people committed to its default branch over
-  all its history, are optional to the pages the same way: a file whose rows
+  (AndrewGodlewsky/RisingRepos#426), whether an organisation or an individual
+  owns each row's repository and how many people committed to its default branch
+  over all its history, are optional to the pages the same way: a file whose rows
   lack them builds as before, and its opened rows show neither. A row whose two
   fields are both null was not read for them, and its opened row shows neither;
   a row with an owner and no count says "Not counted", never 0, and a row with

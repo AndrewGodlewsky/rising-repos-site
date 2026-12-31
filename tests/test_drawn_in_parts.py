@@ -163,7 +163,7 @@ class ABoardThatArrivesInTwoParts(PageInParts):
             finally:
                 rest.set()
                 browser.close()
-        self.assertEqual(len(after), 6, after)
+        self.assertEqual(len(after), 7, after)
         self.assertEqual({control: after[control] for control in before}, before)
 
     def test_nothing_in_the_day_bar_moves_once_it_is_drawn_and_all_of_it_is_drawn_before_the_rows_arrive(self):
