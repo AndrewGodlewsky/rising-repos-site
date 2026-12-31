@@ -499,10 +499,12 @@ class ASearchWithNoWords(BuildTest):
     def open(self, query: str = ""):
         """The Search page with `query` as its address's query, with every request to `/api/discover` noted in
         `self.asked` and answered with one repository of a match that runs to two pages."""
-        self.asked: list[str] = []
+        # A reply to a previous page can arrive after the next page has opened (#836).
+        asked: list[str] = []
+        self.asked = asked
 
         def answer(route):
-            self.asked.append(route.request.url)
+            asked.append(route.request.url)
             payload = {
                 "format": 1,
                 "total": 25,
@@ -532,11 +534,13 @@ class ASearchWithNoWords(BuildTest):
                 self.assertEqual(len(self.asked), 1)
                 self.assertEqual(parse_qs(urlparse(self.asked[0]).query)[key], [value])
                 page.get_by_role("searchbox").fill("agent")
-                page.get_by_role("searchbox").press("Enter")
+                with page.expect_response("**/api/discover*"):
+                    page.get_by_role("searchbox").press("Enter")
                 expect(page).to_have_url(re.compile("q=agent"))
                 page.get_by_role("searchbox").fill("")
-                with page.expect_request("**/api/discover*"):
+                with page.expect_response("**/api/discover*"):
                     page.get_by_role("searchbox").press("Enter")
+                self.assertEqual(len(self.asked), 3)
                 self.assertEqual(parse_qs(urlparse(page.url).query), {key: [value]})
         page = self.open("?lang=rust")
         expect(page.locator("#archive-lang")).to_have_value("Rust")
