@@ -14,9 +14,10 @@ import argparse
 import json
 import re
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
-from sitework import rules, shell
+from sitework import guard, rules, shell
 
 REPOSITORY = "repos/{owner}/{repo}"
 """This repository in a path of GitHub's API. `gh api` fills in the two names itself."""
@@ -36,6 +37,14 @@ from a folder. Here they are read as main holds them on origin, which the checko
 BEFORE_THE_WORDS = re.compile(r"(?:[\W_]+|\d+[.)])*")
 """What Markdown can put before the first word of a line: the marks of a heading, a quotation, a list, emphasis,
 or code, a numbered list's number, and the spaces among them."""
+
+
+MADE_UNTRUE, LEFT = "Guarded lines it makes untrue", "Guarded lines left out of date"
+"""The heading of a plan, and of a "Shipped" note, under which a feature names lines of the guarded files."""
+
+ITS_LINES = re.compile(r"([\w.-]+(?:/[\w.-]+)*\.\w+)`?,\s+lines?\s+\d")
+"""A file named with its lines, as a plan names each guarded line. A file named without them is one the plan speaks of,
+as #442's did of a file it left right."""
 
 
 def owner() -> str:
@@ -397,6 +406,38 @@ def stop(options: argparse.Namespace, text: str) -> int:
     return 0
 
 
+def under(body: str, heading: str) -> str:
+    """What a comment says under a heading, of whichever level it was written at, up to the next heading. GitHub
+    gives a comment back with a CR at the end of each line."""
+    text = "\n".join(body.splitlines())
+    found = re.search(rf"^#+ {re.escape(heading)}[ \t]*$(.*?)(?=^#+ |\Z)", text, re.MULTILINE | re.DOTALL)
+    return found[1].strip() if found else ""
+
+
+def left_unsaid(said: list[dict], note: str, stands: list[dict]) -> list[str]:
+    """Each guarded file whose lines the plan says the feature makes untrue and that no merge of it changed, when the
+    note says None of the lines left out of date. The note of #792 did, and the owner, who alone may mend such a line,
+    was told of none (#807). A note that says anything more than None is taken at its word, so a run whose plan was
+    wrong, or whose line another change mended, says that there and is not refused."""
+    plans = of_kind(said, "plan")
+    named = under(plans[-1]["body"], MADE_UNTRUE) if plans else ""
+    if under(note, LEFT).rstrip(".").lower() != "none" or re.match(r"none\b", named, re.IGNORECASE):
+        return []
+    patterns = [f"{rules.OWNERS_TESTS}*", *(pattern for paths in rules.GUARDED.values() for pattern in paths)]
+    guarded = [
+        path
+        for path in dict.fromkeys(ITS_LINES.findall(named))
+        if any(fnmatchcase(path, pattern) for pattern in patterns)
+    ]
+    if not guarded:
+        return []
+    # GitHub made the merges, so the checkout holds them only once main is fetched.
+    shell.git("fetch", "origin", "main")
+    merges = [pull["mergeCommit"]["oid"] for pull in stands]
+    changed = {path for merge in merges for path in guard.changed(f"{merge}^", merge)}
+    return [path for path in guarded if path not in changed]
+
+
 def close(options: argparse.Namespace, text: str) -> int:
     """Post what shipped, close the issue, and remove its branch, on GitHub and in this repository
     (docs/workflow-plan.md, section 10).
@@ -419,6 +460,15 @@ def close(options: argparse.Namespace, text: str) -> int:
                 "was changed."
             )
         return 1
+    said = comments(options.issue, owner())
+    unsaid = left_unsaid(said, text, stands)
+    if unsaid:
+        print(
+            f'#{number} is not closed, and nothing was changed. The note says None under "{LEFT}", and the plan names '
+            f"lines the feature makes untrue in {', '.join(unsaid)}, which its merge did not change. Name each line "
+            "there with what it now says wrongly, or say there why it is true after all."
+        )
+        return 1
     pull = stands[0]
     merge = (pull.get("mergeCommit") or {}).get("oid", "")
     # The owner is told of each number the keeper moved once the feature is live, and before `shipped` is posted,
@@ -427,7 +477,7 @@ def close(options: argparse.Namespace, text: str) -> int:
     from sitework import keeper
 
     first = (stands[-1].get("mergeCommit") or {}).get("oid", "")
-    told = keeper.file_ruling(options.issue, comments(options.issue, owner()), f"{first}^", merge)
+    told = keeper.file_ruling(options.issue, said, f"{first}^", merge)
     if told:
         print(told)
     print(post(options.issue, "shipped", text))

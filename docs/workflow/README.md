@@ -174,7 +174,8 @@ post again. Otherwise stop for the owner.
    keeps each page the change altered, and the eval's numbers, with no
    tokens (#165). Under two headings, each with a list or the word None:
    "Guarded lines left out of date", each line of a guarded file the
-   feature made untrue, by its path and what it now says wrongly, and
+   feature made untrue, by its path and what it now says wrongly (None is
+   refused while the plan names one in a file no merge changed, #807), and
    "Findings left standing", each that did not block and that a check could
    have found, with its file, its line, and the test that would catch it.
    `sitework close <issue> --file <file>` posts it, closes the issue, and
