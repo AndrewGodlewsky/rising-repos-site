@@ -136,7 +136,7 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 :root[data-together] #narrowing { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
 :root[data-together] .narrowed { margin: 0; }
 :root[data-together] #together { display: block; }
-#together b { color: var(--text); font-weight: 500; }
+#together strong { color: var(--text); }
 #together::after { content: "{{ board.rows|length }} of {{ board.rows|length }} match all active filters."; display: block; height: 0; font-weight: 500; visibility: hidden; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }

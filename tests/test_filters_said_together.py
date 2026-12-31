@@ -67,7 +67,7 @@ where they lie, before the board's script has read the address. A page parsed in
 it holds only as the listener returns, and before the next listener, so what they do is waited for."""
 
 INKS = """() => [...document.querySelectorAll("#narrowing > p")].filter((p) => p.getClientRects().length)
-  .flatMap((line) => [line, ...line.querySelectorAll("b, strong, button")])
+  .flatMap((line) => [line, ...line.querySelectorAll("strong, button")])
   .filter((part) => part.getClientRects().length)
   .map((part) => [part.textContent.trim(), getComputedStyle(part).color])"""
 """The ink of each part that is drawn of the lines under the filter."""
@@ -224,7 +224,7 @@ class OnTheNewestBoard(Browsing):
             self.assertEqual(len(set(tops)), 3 if width < 768 else 1, tops)
             for count in ("0", "8", "10"):
                 with self.subTest(count, width=width):
-                    page.evaluate("(n) => document.querySelector('#together b').textContent = n + ' of 10'", count)
+                    page.evaluate("(n) => document.querySelector('#together strong').textContent = n + ' of 10'", count)
                     self.assertEqual(page.evaluate(PLACES), before)
 
     def test_a_board_with_one_of_the_two_menus_says_its_own_beside_one_count(self):

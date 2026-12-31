@@ -160,7 +160,7 @@
    way are here, and the stylesheet draws the one the mark asks for. The figure is the script's, once every row is in,
    and until then an ellipsis, so that no part of a count is shown as the whole. #}
 {% if ages or owners %}<div class="js-only" id="narrowing">
-<p class="narrowed" id="together"><b>… of {{ board.rows|length }}</b> match all active filters.</p>
+<p class="narrowed" id="together"><strong>… of {{ board.rows|length }}</strong> match all active filters.</p>
 {% if ages %}<p class="narrowed" id="age-note"><span class="with">Age: </span>{% for age in ages %}<span data-age="{{ age.word }}"><span class="alone">Only repositories </span><strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong><span class="alone">: {{ age.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
 {% if owners %}<p class="narrowed" id="owner-note"><span class="with">Owner: </span>{% for owner in owners %}<span data-owner="{{ owner.word }}"><span class="alone">Only repositories </span><strong><span class="alone">owned by </span>{{ owner.said|replace("owned by ", "") }}</strong><span class="alone">: {{ owner.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
 </div>{% endif %}
