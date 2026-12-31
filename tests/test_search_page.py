@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
-from test_llms import TASK_LINKS
+from test_llms import FOOT_SEARCH, SEARCH_AS_TEXT, TASK_LINKS
 from test_page_weight import typical_rows
 from test_repository_link import NAME_PARTS, TURNED, drawn
 from test_the_language_and_order_menus import LONG
@@ -60,6 +60,8 @@ class TheSearchPage(BuildTest):
                 {
                     "https://risingrepos.com/api/discover?format=html",
                     "https://risingrepos.com/api/topics?format=html",
+                    SEARCH_AS_TEXT,
+                    FOOT_SEARCH,
                     *TASK_LINKS,
                 },
             )

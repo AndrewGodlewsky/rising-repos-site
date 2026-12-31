@@ -603,5 +603,5 @@ td.wy details[aria-busy="true"] summary::before { animation: rr-wait 700ms ease-
 .foot-links .end, .foot-links .here { color: var(--text-3); }
 .foot-links a { color: var(--text-2); }
 .note { max-width: 640px; color: var(--text-3); font-size: 13px; }
-.colophon { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; }
+.colophon { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; overflow-wrap: anywhere; }
 .colophon p + p { margin-top: 4px; }

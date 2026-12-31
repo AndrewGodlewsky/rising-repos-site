@@ -150,7 +150,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/months/<yyyy-mm>/` | A month that is over, written once the newest board day is its last day or later and not changed after: an opening the build writes from the month's counts, the 25 repositories on the most of its boards, up to 25 of those on a board for the first time that month, by their best rank (#636), and the five languages with the most repositories that month, five each. The first order is by how many of the month's boards each was on, then by its best rank there, then by its name: a sort by a fact the files give, as the board's "Most often" order is, and not a rank the site makes (B1, the owner's decision on #320). History links each one, the sitemap lists it with the publish time of its last board, and the Atom feed gives the newest twelve an entry each |
 | `/how-it-works/` | How a board is ranked, as one flow diagram of the checks a repository goes through on a board day, with four made-up repositories whose paths a reader can light, six questions about the site answered in plain prose (#315, #619, #685), and what the site is set in (#214) |
 | `/sitemap.xml` | The sitemap of sitemaps.org's schema 0.9: every page above by its whole address with the closing slash, but a continuation page and the page of a board day whose board holds no row, which ask not to be indexed (#679). A board day's entry and the entries of `/`, `/days/`, `/baseline/`, and `/languages/` carry a `lastmod`, the time a board day's file was published, the newest's for the four that show the newest board (#310). `/how-it-works/` carries none, since its text changes only with the site (#170) |
-| `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, and the sitemap named. A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
+| `/robots.txt` | The site's own, so that Cloudflare Pages does not serve its managed one: every crawler may fetch every page, with the signals `search=yes` and `ai-input=yes`, no word on training, the sitemap named, and a comment that names `/llms.txt` (#826). A build with `--noindex` writes `Disallow: /` and names no sitemap (#170) |
 | `/.well-known/security.txt` | Where to report a fault in the site privately, as [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) asks: GitHub's form for a private report on this repository, with no e-mail address, and the time after which the file is stale, 335 days after the upload. The deploy job writes it, and the build does not, so a local build has none (#348) |
 | `/days/<board day>/board.md` | The agent copy of that board day's board as text, for visiting agents (#176): a header that says what each mark means and that a repository's name and description are written by its owner, then one line a row, with the page's own figures: its gain or its stars a day, its stars, its pace, what it gained over the last 30 days and over how many days (#477), whether it is new or how many earlier boards it was on, the first, and its best rank there. The description is quoted, on one line. After the last row comes a line for each repository in the sections beside the board, which opens with its section's name, and the header says why each section lists them (#621). A board longer than about 35,000 characters goes in parts of at most that, which name the ranks they hold, or say that they hold only the repositories beside the board. A board with no row says so |
 | `/days/<board day>/board-2.md` and on | The later parts of a long board's text, each with the same header and the address of the next (#176) |
@@ -275,13 +275,13 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #810, the root
-  is 266,525 bytes, the heaviest board day 267,029 bytes, the heaviest
-  continuation page (`/days/2026-12-29/more/`) 422,929 bytes, History 131,921,
-  Baseline 235,421, Languages 162,809, Search 283,343, How it works 95,390,
-  For agents 80,552, the README card builder 82,773, the heaviest month's
-  page, November 2026's, 115,730
-  (#320), the page for testers 70,730, and the not-found page 70,848. The
+  `--noindex`, on `site-data/`, with #826, the root
+  is 267,237 bytes, the heaviest board day 267,741 bytes, the heaviest
+  continuation page (`/days/2026-12-29/more/`) 423,641 bytes, History 132,633,
+  Baseline 236,133, Languages 163,521, Search 285,842, How it works 96,102,
+  For agents 82,893, the README card builder 83,485, the heaviest month's
+  page, November 2026's, 116,442
+  (#320), the page for testers 71,442, and the not-found page 71,560. The
   root's script is 77,946 bytes,
   and the largest `history.json`, the board of 29 December 2026's, 1,519,455
   since its rows give their stage (#659), which alters no page.
@@ -292,7 +292,7 @@ What every page holds to, each checked by a test in `tests/`:
   contract allows, 1,000 characters, which the line under its name cuts to
   350. Each of the two sections beside the board lists 10 repositories, where
   the most published by 27 December 2026 was 8 (#622). The heaviest page is
-  the continuation page, at 497,903 bytes, 52,097 under the limit.
+  the continuation page, at 498,615 bytes, 51,385 under the limit.
   `sitework weigh` builds that board and weighs its pages as the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
   more than the test leaves. Those rows are
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 31 December
-  2026, with #810, it came to 74,246 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 25,754 under the budget, and the real root
-  came to 75,658 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #826, it came to 74,465 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 25,535 under the budget, and the real root
+  came to 75,899 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -1450,7 +1450,14 @@ one place. A file whose start comes after its publish fails the build (see
 "The data"). Then the foot: "End of the daily board for" its date, the board
 days before and after again, and "Back to the top". An empty board has both.
 At the foot of every page, the colophon says what the site is and that it is
-not affiliated with GitHub.
+not affiliated with GitHub. Its last line is for visiting agents: a worked
+search at `/api/discover`, and `/llms.txt`, each address written whole, since
+a program that turns a page into text can drop where a link leads (#826). It
+is at the foot because the owner took the link to that search off the board
+(#623). The head of every page names the same two in the `agent:*` tags of
+Cloudflare's Search for Agents. In the trials of #515, two of seven agents
+followed the tags that feature adds to a search of page text. It has to stay
+off in the zone's settings, or its own tags stand beside the site's (#316).
 
 **A signed-in person's own page.** In a browser that signed in to the pilot,
 the site's bar ends with one more link, in the full ink and inside an edge:
@@ -1726,6 +1733,11 @@ it names the fonts and links to their licence. The diagram's rules are in this
 page's stylesheet alone. The prose under it shares its rules with For agents
 and the page for testers, where a word or an address too long for the line
 breaks (#771).
+
+**For agents.** Near its top it gives a prompt a reader can paste into their
+own assistant, in the mono face inside a box, and a button that copies it. A
+browser that refuses the clipboard gets the prompt selected instead. With
+scripts off the prompt is there to select and the button is not (#826).
 
 **Search.** The heading stands alone above the trail so that the search box
 is closer to the top of the page (#824). At `/search/`, a reader can start
@@ -2283,7 +2295,8 @@ script, `site.js`, the site's bar, the notice of an old board's place, which
 and `nav.html` holds the links between board days that the day bar and a
 board's foot share. The script's parts are `theme.js`, `old-board.js`,
 `sections.js`, `filters.js` (assembled from `sitebuild/templates/js/`),
-`baseline.js`, `days.js`, `how-it-works.js`, and `not-found.js`. The Python
+`baseline.js`, `days.js`, `how-it-works.js`, `for-agents.js`, and
+`not-found.js`. The Python
 generator is split across `sitebuild/paths.py`, `sitebuild/formatting.py`,
 `sitebuild/history.py`, and
 `sitebuild/charts.py`,

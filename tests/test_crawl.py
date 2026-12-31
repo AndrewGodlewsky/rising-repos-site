@@ -90,6 +90,7 @@ class TheCrawlerFiles(BuildTest):
         self.assertEqual(
             text.split("\n"),
             [
+                f"# Search API and guide for AI agents: {SITE}/llms.txt",
                 "User-agent: *",
                 "Content-Signal: search=yes, ai-input=yes",
                 "Allow: /",

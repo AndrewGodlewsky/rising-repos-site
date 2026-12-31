@@ -6,6 +6,14 @@
 .prose p { color: var(--text-2); font-size: 16px; line-height: 1.7; }
 .prose > p:first-child { color: var(--text); font-size: 18px; }
 {% endif %}
+{# The prompt a reader copies for an assistant, in the box and the button other pages use (#826) #}
+{% if template == "for-agents.html" %}
+.prose .ask-prompt { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 14px/1.6 var(--mono); }
+.ask-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.ask-copy button { height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text); font: 500 14px/1 var(--sans); cursor: pointer; }
+.ask-copy button:hover { background: var(--raised); }
+.prose .ask-copy p { margin: 0; font-size: 14px; }
+{% endif %}
 {# The way on to the sign-in, the one thing to press on its page, in the README card builder's green (#661). #}
 {% if template == "testers.html" %}
 .prose h2:first-child { margin-top: 0; }

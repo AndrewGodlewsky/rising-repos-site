@@ -143,11 +143,15 @@ def robots(*, noindex: bool) -> str:
 
     A crawler may fetch every page, and two signals say what it may do with the text: it may build a search index
     (`search=yes`) and may answer from the pages (`ai-input=yes`). Neither says anything of training, so the file
-    makes no claim there. The sitemap is named.
+    makes no claim there. The sitemap is named, and
+    a comment names the guide for agents, for a program that reads this file first (#826).
 
     A build with `noindex`, the preview's, invites no crawler and names no sitemap, as its pages ask search engines
     not to index them.
     """
     if noindex:
         return "User-agent: *\nDisallow: /\n"
-    return f"User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
+    return (
+        f"# Search API and guide for AI agents: {SITE}/llms.txt\n"
+        f"User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
+    )

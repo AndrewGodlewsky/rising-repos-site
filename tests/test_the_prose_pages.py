@@ -68,6 +68,24 @@ class TheProsePages(BuildTest):
                 self.assertLessEqual(seen["wide"], seen["screen"])
                 self.assertLessEqual(seen["furthest"], seen["screen"])
 
+    def test_the_button_on_for_agents_copies_the_prompt_or_selects_it_where_the_browser_refuses(self):
+        """#826: a reader pastes the prompt into their own assistant."""
+        prompt = "Read https://risingrepos.com/llms.txt, then use its API to find repositories for: [what you need]"
+        for refused, said in ((False, "Prompt copied."), (True, "Copy the selected text")):
+            with self.subTest(refused=refused):
+                page = self.browser.new_page()
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.add_init_script(
+                    "Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => {"
+                    f" if ({str(refused).lower()}) throw new Error(); window.copied = text; }} }} }});"
+                )
+                page.goto(f"{self.site}/for-agents/", wait_until="load")
+                page.get_by_role("button", name="Copy prompt").click()
+                page.get_by_text(said).wait_for()
+                got = "getSelection().toString()" if refused else "window.copied"
+                self.assertEqual(page.evaluate(got).strip(), prompt)
+
     def test_no_word_that_fits_on_a_line_is_split_over_two(self):
         for path in (FOR_AGENTS, HOW_IT_WORKS, TESTERS):
             for width in (390, 1440):
