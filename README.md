@@ -621,7 +621,7 @@ board day, and one sentence on how the ranking differs. The date in its day bar
 is then no heading. The root keeps one title from day to day, "Rising Repos:
 trending GitHub repositories, ranked daily", and its description names the
 newest board day. It says "trending" because that is the word people search
-for. It also states the site's name as `WebSite` microdata, the one form of
+for. It also states the site's name as `WebSite` microdata, a form of
 structured data that needs no second script.
 A board day's page keeps its day in its title, and every page but the
 not-found page names GitHub repositories in its own (#314).
