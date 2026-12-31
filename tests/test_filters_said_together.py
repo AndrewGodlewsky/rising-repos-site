@@ -66,6 +66,13 @@ BEFORE_THE_SCRIPT = f"""document.addEventListener("DOMContentLoaded", () => {{
 where they lie, before the board's script has read the address. A page parsed in one task tells its observers of what
 it holds only as the listener returns, and before the next listener, so what they do is waited for."""
 
+COUNTED = """(count) => {
+  const line = document.getElementById("together");
+  line.querySelector("strong").textContent = count + " of 10";
+  line.classList.toggle("one", count === 1);
+}"""
+"""Write a count of the newest board's ten rows as the board's script does."""
+
 INKS = """() => [...document.querySelectorAll("#narrowing > p")].filter((p) => p.getClientRects().length)
   .flatMap((line) => [line, ...line.querySelectorAll("strong, button")])
   .filter((part) => part.getClientRects().length)
@@ -138,7 +145,10 @@ class OnTheNewestBoard(Browsing):
             with self.subTest(**view):
                 page.evaluate(MOVE, "?" + urlencode(view))
                 self.assertEqual(page.evaluate(SHOWN), count)
-                said = [f"{count} of 10 match all active filters."] + [BESIDE[name] for name in BESIDE if name in view]
+                match = "matches" if count == 1 else "match"
+                said = [f"{count} of 10 {match} all active filters."] + [
+                    BESIDE[name] for name in BESIDE if name in view
+                ]
                 (first, *others) = view
                 self.assertEqual(page.evaluate(SAID), said if others else [ALONE[first]])
 
@@ -161,7 +171,8 @@ class OnTheNewestBoard(Browsing):
             with self.subTest(step=number):
                 said = page.evaluate(SAID)
                 left = page.evaluate(SHOWN)
-                self.assertEqual(said[0], f"{left} of 10 match all active filters." if number else ALONE["age"])
+                match = "matches" if left == 1 else "match"
+                self.assertEqual(said[0], f"{left} of 10 {match} all active filters." if number else ALONE["age"])
 
     def test_each_button_clears_its_own_filter_and_the_one_left_alone_has_its_own_line_again(self):
         for name, button, left in (("age", "Show any age", "owner"), ("owner", "Show every owner", "age")):
@@ -222,9 +233,9 @@ class OnTheNewestBoard(Browsing):
             tops = [top for _, top, _, _ in before["parts"]]
             self.assertEqual(len(tops), 3)
             self.assertEqual(len(set(tops)), 3 if width < 768 else 1, tops)
-            for count in ("0", "8", "10"):
+            for count in (0, 1, 8, 10):
                 with self.subTest(count, width=width):
-                    page.evaluate("(n) => document.querySelector('#together strong').textContent = n + ' of 10'", count)
+                    page.evaluate(COUNTED, count)
                     self.assertEqual(page.evaluate(PLACES), before)
 
     def test_a_board_with_one_of_the_two_menus_says_its_own_beside_one_count(self):
@@ -298,8 +309,18 @@ class OnALongBoard(Browsing):
         page.locator("table.chart:not([aria-busy])").wait_for()
         return waiting, (page.evaluate(SAID), page.evaluate(PLACES)), page
 
+    def narrowest(self) -> int:
+        """The narrowest window, from 768 px up, in which the count, the age, and the owner share one line, where a
+        count a little longer would push the owner to a second."""
+        page = self.open(query="?age=90d&owner=org", width=1000)
+        for width in range(1000, 767, -1):
+            page.set_viewport_size({"width": width, "height": 900})
+            if len({top for _, top, _, _ in page.evaluate(PLACES)["parts"]}) > 1:
+                return width + 1
+        return 768
+
     def test_while_the_later_rows_load_the_count_has_no_figure_and_its_arrival_moves_nothing(self):
-        for width in (390, 1440):
+        for width in (390, self.narrowest(), 1440):
             with self.subTest(width=width):
                 (first, before), (last, after), page = self.held(width, lambda route: route.continue_())
                 beside = ["Age: under 3 months old. Show any age", "Owner: an organisation. Show every owner"]
@@ -308,9 +329,19 @@ class OnALongBoard(Browsing):
                 self.assertEqual(last, ["23 of 70 match all active filters.", *beside])
                 self.assertEqual(after, before)
 
-    def test_when_the_later_rows_cannot_be_had_the_count_says_it_is_of_the_first_rows(self):
-        _, (last, _), _ = self.held(1440, lambda route: route.fulfill(status=500, body=""))
-        self.assertEqual(last[0], "16 of the first 50 match all active filters.")
+    def test_when_the_later_rows_cannot_be_had_the_count_says_it_is_of_the_top_rows_and_moves_nothing(self):
+        for width in (390, self.narrowest(), 1440):
+            with self.subTest(width=width):
+                (_, before), (last, after), page = self.held(width, lambda route: route.fulfill(status=500, body=""))
+                self.assertEqual(last[0], "16 of top 50 match all active filters.")
+                self.assertEqual(after, before)
+                # Its longest: one row left, which "matches". The search asks for the later rows again, in vain.
+                page.unroute("**/more-rows.json")
+                page.route("**/more-rows.json", lambda route: route.fulfill(status=500, body=""))
+                page.fill("#q" if width < 768 else "#day-q", page.evaluate(FACTS)[2]["words"].split()[0])
+                page.locator("table.chart:not([aria-busy])").wait_for()
+                self.assertEqual(page.evaluate(SAID)[0], "1 of top 50 matches all active filters.")
+                self.assertEqual(page.evaluate(PLACES), before)
 
 
 if __name__ == "__main__":

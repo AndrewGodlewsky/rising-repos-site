@@ -130,14 +130,15 @@ input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .narrowed button:hover { color: var(--accent); text-decoration-color: currentColor; }
 {# With another filter beside it, or a search, the one count of what they all leave, and then the age and the owner with
    no count of their own (#798): on one line where there is room, and on a phone a line each, 24 px apart. The count's
-   sentence keeps the width it has at its longest, which the words after it draw unseen, so that no change of the count
-   moves what follows it (P11). #}
+   sentence keeps the width it has at its longest, which its data-room holds and draws unseen under it, so that no
+   change of the count moves what follows it (P11). #}
 :root:not([data-together]) .alone, :root[data-together] .with { display: inline; }
 :root[data-together] #narrowing { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
 :root[data-together] .narrowed { margin: 0; }
 :root[data-together] #together { display: block; }
 #together strong { color: var(--text); }
-#together::after { content: "{{ board.rows|length }} of {{ board.rows|length }} match all active filters."; display: block; height: 0; font-weight: 500; visibility: hidden; }
+#together.one span { display: inline; }
+#together::after { content: attr(data-room); display: block; height: 0; font-weight: 500; white-space: pre; visibility: hidden; }
 {% endif %}
 .toolbar .board-query { order: -1; flex: 1 1 100%; }
 .board-query { position: relative; min-width: 0; }

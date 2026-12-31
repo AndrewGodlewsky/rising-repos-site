@@ -863,8 +863,9 @@ organisation.", each with its button. The three share a line where there is
 room, and on a phone each has its own. The count is the one a screen reader
 hears, so it is no live region either. While a long board's later rows are on
 their way it is "… of 375", never the count of the first 50 as if it were the
-whole, and if they cannot be had it says "of the first 50". It stands in the
-room its longest words need, so that no change of it moves anything. The root's
+whole, and if they cannot be had it says "of top 50", as the line under those
+rows does. It stands in the room its longest words need, those among them on a
+board that has later rows, so that no change of it moves anything. The root's
 `data-together` draws the lines this way. The script sets it as the parser
 reaches the lines, from the age and the owner in the address and from the
 filter before them, which says whether the board offers the language or the

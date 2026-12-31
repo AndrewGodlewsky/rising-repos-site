@@ -158,11 +158,15 @@
    (#798). So once the root is marked data-together, #together says how many match them all, and each line leaves out
    its own count and says what it is about, "Age: under 3 months old.", with its button as it was. The words of each
    way are here, and the stylesheet draws the one the mark asks for. The figure is the script's, once every row is in,
-   and until then an ellipsis, so that no part of a count is shown as the whole. #}
+   and until then an ellipsis, so that no part of a count is shown as the whole. data-room holds the sentence at its
+   longest, whose room the stylesheet keeps (P11): with every row left, or with one, which "matches", and that is one
+   "of top 50" when a long board's later rows could not be had. #}
 {% if ages or owners %}<div class="js-only" id="narrowing">
-<p class="narrowed" id="together"><strong>… of {{ board.rows|length }}</strong> match all active filters.</p>
+{% set total, rest = board.rows|length, " all active filters." %}
+<p class="narrowed" id="together" data-room="{{ total }} of {{ total }} match{{ rest }}
+1 of {{ "top " ~ initial_rows if more_rows_address else total }} matches{{ rest }}"><strong>… of {{ total }}</strong> match<span>es</span>{{ rest }}</p>
 {% if ages %}<p class="narrowed" id="age-note"><span class="with">Age: </span>{% for age in ages %}<span data-age="{{ age.word }}"><span class="alone">Only repositories </span><strong>{{ age.label[:1]|lower ~ age.label[1:] }}</strong><span class="alone">: {{ age.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show any age</button></p>{% endif %}
-{% if owners %}<p class="narrowed" id="owner-note"><span class="with">Owner: </span>{% for owner in owners %}<span data-owner="{{ owner.word }}"><span class="alone">Only repositories </span><strong><span class="alone">owned by </span>{{ owner.said|replace("owned by ", "") }}</strong><span class="alone">: {{ owner.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
+{% if owners %}<p class="narrowed" id="owner-note"><span class="with">Owner: </span>{% for owner in owners %}<span data-owner="{{ owner.word }}"><span class="alone">Only repositories </span><strong><span class="alone">owned by </span>{{ owner.who }}</strong><span class="alone">: {{ owner.count }} of {{ board.rows|length }}</span>.</span>{% endfor %} <button type="button">Show every owner</button></p>{% endif %}
 </div>{% endif %}
 {# A tester's likes, said in words (#663), to which the script adds the ways to them all and out. The stylesheet draws the line only where
    the root is marked as a tester's browser, from the first frame. It comes before the rows, which it moves for nobody else. #}
