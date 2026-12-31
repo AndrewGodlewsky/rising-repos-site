@@ -2296,9 +2296,9 @@ against the schema shipped with it before it writes a page:
   opened rows draw no activity calendar. A row whose `activity` is null was not
   read, and its opened row says so and draws no days.
 - `owned_by_organisation` and `contributors`
-  (AndrewGodlewsky/RisingRepos#426), whether an organisation or an individual owns
-  each row's repository and how many people committed to its default branch over
-  all its history, are optional to the pages the same way: a file whose rows
+  (AndrewGodlewsky/RisingRepos#426), whether an organisation or an individual
+  owns each row's repository and how many people committed to its default branch
+  over all its history, are optional to the pages the same way: a file whose rows
   lack them builds as before, and its opened rows show neither. A row whose two
   fields are both null was not read for them, and its opened row shows neither;
   a row with an owner and no count says "Not counted", never 0, and a row with
