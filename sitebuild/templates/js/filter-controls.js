@@ -17,6 +17,7 @@
   var sort = document.getElementById("sort");
   var shown = document.getElementById("shown");
   var none = document.getElementById("none-shown");
+  var together = document.querySelector("#together strong");
   var root = document.documentElement;
   var layoutButtons = [].slice.call(document.querySelectorAll("#layout button"));
   if (!table || !q || !kinds || !bands || !language || !sort || !shown) return;
@@ -233,9 +234,13 @@
       shown.textContent = (shownCount === shownTotal ? "All " + shownCount + " shown" : shownCount + " of " + shownTotal + " shown") +
         (sort.value !== "rank" ? ", " + sort.options[sort.selectedIndex].text.toLowerCase().replace(/ first$/, "") + " first; each keeps its rank" : "");
     }
+    {# The lists beside the board are searched as well, on a board day that has one, whose page alone carries the
+       function (sections.js). The filters do not apply to them, and nothing here counts them (#797). #}
+    var also = typeof alsoFeatured === "function" &&
+      alsoFeatured(words, !!(kind || band !== "" || language.value || kept.some(Boolean)), tailPending);
     if (none) {
       none.hidden = count > 0 || tailPending;
-      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length);
+      if (!count && !tailPending) none.firstElementChild.textContent = nothing(words.length, also);
     }
     languageName.textContent = wordsOf(language);
     {# The root's mark of the age chosen, and of the owner, from which the stylesheet draws the line that names it
@@ -243,6 +248,16 @@
     narrowing.forEach(function (by) {
       if (by.menu.value) root.setAttribute("data-" + by.name, by.menu.value); else root.removeAttribute("data-" + by.name);
     });
+    {# An age or an owner beside another filter or a search: one count of what they all leave, in the place of each
+       one's count of the whole board (#798). It gives no figure while the later rows are on their way, and says that
+       it counted the top rows alone when they could not be had. A form longer than board.html's data-room would move
+       what follows it. #}
+    if (together) {
+      var narrowed = kept.filter(Boolean).length;
+      root.toggleAttribute("data-together", narrowed > 1 || !!(narrowed && (kind || band !== "" || language.value || words.length)));
+      together.textContent = (tailPending ? "…" : count) + " of " + (tailLoaded || tailPending ? totalRows : "top " + rows.length);
+      together.parentNode.classList.toggle("one", count === 1 && !tailPending);
+    }
     {# Each link to another board day carries the filters and the order, so that stepping a day keeps them (#148).
        apply() runs on load, on each change of the view, and on Back and Forward, so the links follow the view the
        page settled on. Without the script they stay the plain addresses the build wrote. #}
@@ -270,11 +285,12 @@
   {# The line that says nothing matches names each part of the view that is chosen, by the words its control shows: New,
      an age (#387), an owner (#637), a band's label, a language (#33). A search is named "the search" and not by its
      words, which come from the address and so are not written into the page (P22): they stay in view in the search
-     field. #}
-  function nothing(searched) {
+     field. Where the search found a repository in the lists beside the board, the line is of the ranked board (#797). #}
+  function nothing(searched, also) {
     var chosen = [];
     if (kind) chosen.push("New");
-    {# An age and an owner as the line under the filter says each: "under 3 months old", "owned by an individual". #}
+    {# An age and an owner as the line under the filter says each alone: "under 3 months old", "owned by an
+       individual". #}
     narrowing.forEach(function (by) {
       if (by.menu.value) chosen.push(by.note.querySelectorAll("strong")[by.menu.selectedIndex - 1].textContent);
     });
@@ -283,7 +299,7 @@
     if (language.value) chosen.push(language.value === noLanguage ? lowered(wordsOf(language)) : language.value);
     var last = chosen.pop();
     var listed = chosen.length ? chosen.join(", ") + (chosen.length > 1 ? "," : "") + " and " + last : last;
-    return "No repository on this board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
+    return "No repository on " + (also ? "the ranked" : "this") + " board matches " + (searched ? "the search" + (last ? " among " + listed : "") :
       "the filter" + (chosen.length ? "s" : "") + ": " + listed) + ".";
   }
   function press(buttons, name, value) {

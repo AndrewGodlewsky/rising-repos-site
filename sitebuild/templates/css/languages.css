@@ -106,9 +106,11 @@
 @media (min-width: 768px) and (max-width: 1099.98px) {
   .langs thead th.change { min-width: 7.5em; white-space: normal; }
 }
+{# A pressed button is outlined, but not while it is disabled, as "Show all" is while "On the newest board" is pressed
+   (#785). `:where` adds no weight, so that the keyboard's ring still comes over it. #}
 @media (forced-colors: active) {
   .langs .line path, .langs .line path.alone, .langs .line path.last { stroke: CanvasText; }
-  .langs-bar button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .langs-bar button[aria-pressed=true]:where(:enabled) { outline: 2px solid Highlight; outline-offset: -3px; }
   .langs-bar button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
 }
 {% endif %}

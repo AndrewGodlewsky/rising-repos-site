@@ -70,7 +70,10 @@ agent marks its own (#165).
 - A script of your own that opens a built page imports from
   `sitework/layout.py`: `served` serves a built site, `chrome` opens the
   machine's Chrome, and `published` is the time to set a page's clock to, so
-  that a board is not hidden for its age. Keep it outside the repository,
+  that a board is not hidden for its age. Wait in it with `expect`, or give
+  `wait_for_function` a function, as `() => ...`: a bare expression that does
+  not hold at once ends in an EvalError, since the page's policy allows no
+  eval (#785). Keep it outside the repository,
   and run it from the top of the checkout with
   `PYTHONPATH=. uv run --locked python -X utf8 <file>`, since a pipe is
   written in cp1252 otherwise (#101). Compare computed styles by name, since
@@ -171,7 +174,8 @@ post again. Otherwise stop for the owner.
    keeps each page the change altered, and the eval's numbers, with no
    tokens (#165). Under two headings, each with a list or the word None:
    "Guarded lines left out of date", each line of a guarded file the
-   feature made untrue, by its path and what it now says wrongly, and
+   feature made untrue, by its path and what it now says wrongly (None is
+   refused while the plan names one in a file no merge changed, #807), and
    "Findings left standing", each that did not block and that a check could
    have found, with its file, its line, and the test that would catch it.
    `sitework close <issue> --file <file>` posts it, closes the issue, and

@@ -610,6 +610,8 @@ class NamingARepository(ChooserTest):
         f"https://github.com/{NAME}/pulls#start",
         f"https://github.com/{NAME}/insights",
         f"https://github.com/{NAME}/custom-properties",
+        f"https://github.com/{NAME}/pkgs/container/hello-world",
+        f"https://github.com/{NAME}/contribute",
         f"https://github.com/{NAME}.git",
         f"{NAME}.git",
     )
@@ -671,6 +673,8 @@ class NamingARepository(ChooserTest):
             "github.com/topics/python",
             "https://github.com/trending/python?since=daily",
             "https://github.com/Sponsors/octocat",
+            "https://github.com/git-guides/git-commit",
+            "https://github.com/partners/technology-partners",
             "topics/python",
             "settings/profile",
         )
@@ -864,6 +868,20 @@ class PreviewingATheme(ChooserTest):
             expect(status).to_contain_text("Best rank #142")
             expect(page.get_by_label("Light theme")).to_be_checked()
             self.assertEqual(self.shown(page), {("light", self.GROUNDS["light"])})
+
+    def test_a_preview_after_a_first_one_that_failed_takes_the_theme_the_site_was_switched_to(self):
+        """No cards have been shown yet, so the site's own switch still counts (#804)."""
+        page = self.open(f"/readme-card/?repo={UNLISTED}")
+        status = page.locator("#card-status")
+        expect(status).to_contain_text("No board lists that repository.")
+        self.assertEqual({"theme=dark" in address for address in page.asked}, {False})
+        page.get_by_role("button", name="Dark theme").click()
+        page.asked.clear()
+        page.get_by_label("GitHub repository").fill(NAME)
+        page.get_by_role("button", name="Preview cards").click()
+        expect(status).to_contain_text("Best rank #142")
+        self.assertEqual(page.asked, addresses("show", "dark"))
+        self.assertEqual(self.shown(page), {("dark", self.GROUNDS["dark"])})
 
     def test_choosing_dark_theme_draws_each_dark_card_on_githubs_dark_page_and_light_brings_the_light_back(self):
         page = self.open(f"/readme-card/?repo={NAME}")

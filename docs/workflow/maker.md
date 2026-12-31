@@ -204,6 +204,7 @@ figure you did not measure (#571). For the rows of "How each is proven":
 
 - Search the tests first, and name the one that already holds a criterion
   when there is one (#205). Each test you add has a row that names it (#482).
+  A row that proves several criteria names each, as `| 1, 2 |` (#799).
 - A proof no test can show is written `looked at:`, with the colon straight
   after the two words, since `sitework criteria` reads no other form (#182).
   So is a measured cause, a comparison of two builds, and what the tests'

@@ -274,15 +274,15 @@ What every page holds to, each checked by a test in `tests/`:
   raised it from 410,000 to 500,000, and the owner to 550,000 on 27 November
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
-  Measured by `sitework weigh` on 30 December 2026, without
-  `--noindex`, on `site-data/`, with #792, the root
-  is 257,600 bytes, the heaviest board day 257,543 bytes, the heaviest
+  Measured by `sitework weigh` on 31 December 2026, without
+  `--noindex`, on `site-data/`, with #797, the root
+  is 261,545 bytes, the heaviest board day 261,467 bytes, the heaviest
   continuation page (`/days/2026-10-19/more/`) 422,491 bytes, History 131,650,
-  Baseline 238,079, Languages 161,573, Search 282,714, How it works 95,390,
-  For agents 80,552, the README card builder 82,737, the heaviest month's
+  Baseline 238,116, Languages 161,589, Search 282,714, How it works 95,390,
+  For agents 80,552, the README card builder 82,773, the heaviest month's
   page, November 2026's, 115,730
   (#320), the page for testers 70,730, and the not-found page 70,850. The
-  root's script is 72,982 bytes,
+  root's script is 75,201 bytes,
   and the largest `history.json`, the board of 29 December 2026's, 1,519,609
   since its rows give their stage (#659), which alters no page.
   The size tests make up a board of 316 rows. Each description is the
@@ -331,10 +331,10 @@ What every page holds to, each checked by a test in `tests/`:
   rows however long its board is.
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
-  zlib that packed them, so a change measures it there (#120). On 30 December
-  2026, with #792, it came to 72,544 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 27,456 under the budget, and the real root
-  came to 74,359 bytes. Until #622 its rows named no owner and each of its two
+  zlib that packed them, so a change measures it there (#120). On 31 December
+  2026, with #797, it came to 73,372 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 26,628 under the budget, and the real root
+  came to 75,183 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -709,6 +709,24 @@ gives "42 hours old · 31 forks · 640 stars", its hours from `created_at` to
 `fetched_at`, rounded half up. Neither has a place number or a score, since
 neither is the board, and each keeps its file's order. A link at the foot
 of each list leads to its rules on How it works.
+
+A search of the board looks through the two lists as well, by the same words
+as its rows, and shows what it finds under the filter as "Also featured on
+this day" (#797). It is a box of the board's width over the rows: a heading at
+15 px, a line that says its repositories have no rank and are in none of the
+board's counts, and then each repository as its list gives it, with the
+list's name after its own at 12 px on the raised surface, since the accent is
+for a gain (P8), and a button that opens the list. A phone stacks these. From
+768 px up the button goes to the right, and from 1,040 px up the figures have
+a column of their own. Past half the window the list scrolls, so that a word
+many of them hold leaves the ranked rows near. No filter narrows them, and the
+line says so once one is chosen. #shown still counts the ranked rows alone, so
+a screen reader is told after it how many are also featured. The script copies
+the lists' own items, so a board day's search finds only what that day lists,
+and the page carries each only once. A page opened at an address with a search
+draws nothing under the filter until the search is made, since it would push
+down the rows it drew (P11).
+
 A section its file gives empty shows nothing, as on every board
 day before the sections began, and a file without them is read as listing
 nothing beside its rows (P18). The agent copy carries them with the same
@@ -834,13 +852,32 @@ each row's owner once, on the table (`data-owned`), the menu takes the pressed
 look once an owner is chosen, and a line under the filter says the choice,
 "Only repositories owned by an individual: 224 of 353.", with a button, "Show
 every owner", which sets this menu back and no other, as its words say (#792).
-The open list gives no counts, since the line does. With an age and an owner
-both chosen each has its line.
+The open list gives no counts, since the line does.
+
+Those two counts are of the whole board, so they are given only for an age or
+an owner chosen alone. Beside each other, or New, a star band, a language or a
+search, they stood over the few rows left and the filter looked broken (#798).
+Then one count of what they all leave comes first, "3 of 375 match all active
+filters.", and after it "Age: under 3 months old." and "Owner: an
+organisation.", each with its button. The three share a line where there is
+room, and on a phone each has its own. The count is the one a screen reader
+hears, so it is no live region either. While a long board's later rows are on
+their way it is "… of 375", never the count of the first 50 as if it were the
+whole, and if they cannot be had it says "of top 50", as the line under those
+rows does. It stands in the room its longest words need, those among them on a
+board that has later rows, so that no change of it moves anything. The root's
+`data-together` draws the lines this way. The script sets it as the parser
+reaches the lines, from the age and the owner in the address and from the
+filter before them, which says whether the board offers the language or the
+band the address asks for, so that they are drawn as they stay from the first
+frame.
 
 The filter says how many rows it shows, to a screen reader. When none match, a
 line names what is chosen ("No repository on this board matches the search
 among New, 1k–3k stars, and Rust.", or "the filters:" when nothing is
-searched; the rows with no language are "no language named"), and under it one
+searched; the rows with no language are "no language named"; and where the
+lists beside the board hold a match, "No repository on the ranked board"
+(#797)), and under it one
 button, "Clear search and filters", shows the whole board again in the order
 chosen, as a new entry in the history, so that Back returns the view that
 matched nothing (#33). A search is named "the search", and not by its words:
@@ -1537,7 +1574,8 @@ the last. The figures are in `--text`, their names in `--text-2`, and the
 words under a figure in `--text-3`. Below 768 px each has a line under a
 rule, its name at the left and its figure, 17 px, at the right. From 768 px
 the four stand side by side with a rule between, each figure at 28 px under
-its name. `at_a_glance` in `sitebuild/formatting.py` counts the multiples as
+its name, which keeps one line whatever stands under the figure (#785).
+`at_a_glance` in `sitebuild/formatting.py` counts the multiples as
 the table's Growth column shows them and not the scores behind them, so that
 a score of 9.96, shown as 10×, is one of those at 10× or more, and a median
 between 5.7× and 5.8× is 5.75×. Where formula 2 gives a row no multiple, the

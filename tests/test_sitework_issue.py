@@ -76,6 +76,7 @@ class Shell:
             "git for-each-ref",
             "git worktree list",
             "git rev-list",
+            "git diff",
         )
         return [line for line in self.ran if not line.startswith(reads)]
 
@@ -395,6 +396,34 @@ class Close(IssueTest):
         for part in ("#27", "reverted", "nothing was changed"):
             self.assertIn(part, printed)
         self.assertEqual(self.shell.changes(), [])
+
+    def test_a_close_refuses_none_for_the_guarded_lines_when_the_plan_names_one_in_a_file_no_merge_changed(self):
+        # The note of #792 said None, and its plan had named two lines of the size tests that it left alone (#807).
+        weight, menu = "tests/test_page_weight.py", "owner_tests/test_the_menu.py"
+        named = f"`{menu}`, lines 1 and 12, which the owner allowed. `{weight}`, lines 192 and\n372, say Owner menu."
+        self.answers["git diff --name-status"] = f"M\0{menu}\0M\0README.md\0"
+        for untrue, note, refused in (
+            (named, "None", [weight]),
+            (named, "None.", [weight]),
+            (f"- {weight}, line 3: the menu's name.", "None", [weight]),
+            (f"`{menu}`, line 1. `number` in `{weight}` is left as it is.", "None", []),
+            ("`README.md`, line 4, and `tests/test_menu.py`, line 5.", "None", []),
+            (f"None. `{weight}`, line 192, stays true.", "None", []),
+            (named, f"- `{weight}`, line 192: it says Owner menu.", []),
+            (named, "None: another change has since renamed the menu there.", []),
+        ):
+            with self.subTest(untrue=untrue, note=note):
+                self.shell.ran.clear()
+                # GitHub gives a comment back with a CR at the end of each line.
+                plan = f"Site workflow: plan\n\n## Guarded lines it makes untrue\n{untrue}\n\n## Data\nNone\n"
+                self.answers["gh api repos/{owner}/{repo}/issues/27/comments"] = [said(plan.replace("\n", "\r\n"))]
+                self.file.write_text(f"Live.\n\n### Guarded lines left out of date\n\n{note}\n", encoding="utf-8")
+                code, printed = self.run_command("close", "27")
+                self.assertEqual(code, 1 if refused else 0, printed)
+                for path in refused:
+                    self.assertIn(path, printed)
+                    self.assertNotIn(menu, printed)
+                    self.assertEqual(self.shell.changes(), [])
 
     def test_a_close_of_a_feature_that_was_reverted_and_then_landed_again_goes_ahead(self):
         self.answers["gh pr list --state merged"] = [
