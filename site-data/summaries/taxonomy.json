@@ -1207,6 +1207,13 @@
       "description": "Tools for procedurally generating, sculpting, and editing terrain landscapes, worlds, and planets for 3D applications."
     },
     {
+      "id": "3d-graphics/procedural-vegetation",
+      "domain": "3d-graphics",
+      "name": "Procedural Vegetation",
+      "path": "3D Graphics > Procedural Vegetation",
+      "description": "Repositories that procedurally generate trees, plants, and other vegetation geometry for 3D scenes."
+    },
+    {
       "id": "3d-graphics/pseudo-3d-rendering",
       "domain": "3d-graphics",
       "name": "Pseudo 3D Rendering",
@@ -1522,6 +1529,13 @@
       "description": "Skill packs for job searching, resumes, interviews, and professional branding."
     },
     {
+      "id": "agent-skills/creative-thinking",
+      "domain": "agent-skills",
+      "name": "Creative Thinking",
+      "path": "Agent Skills > Creative Thinking",
+      "description": "Skill packs that help AI agents break creative blocks, reframe context, and generate novel ideas."
+    },
+    {
       "id": "agent-skills/data-visualization-skills",
       "domain": "agent-skills",
       "name": "Data Visualization Skills",
@@ -1534,6 +1548,13 @@
       "name": "Divination Skills",
       "path": "Agent Skills > Divination Skills",
       "description": "Skill packs for traditional divination, fortune charts, and fengshui consultation."
+    },
+    {
+      "id": "agent-skills/economics-skills",
+      "domain": "agent-skills",
+      "name": "Economics Skills",
+      "path": "Agent Skills > Economics Skills",
+      "description": "Skill packs that help AI agents with economics research, theoretical modelling, and formal economic analysis."
     },
     {
       "id": "agent-skills/electronics-skills",
@@ -4448,6 +4469,13 @@
       "description": "Tools for browsing, managing, backing up, and editing files and app data on iOS and iPadOS devices."
     },
     {
+      "id": "apple-ecosystem/ios-pairing-tools",
+      "domain": "apple-ecosystem",
+      "name": "iOS Pairing Tools",
+      "path": "Apple Ecosystem > iOS Pairing Tools",
+      "description": "Tools that create iOS lockdown or remote pairing files over USB or Wi-Fi to enable developer communication, sideloading, and wireless debugging."
+    },
+    {
       "id": "apple-ecosystem/ios-sandbox-escapes",
       "domain": "apple-ecosystem",
       "name": "iOS Sandbox Escapes",
@@ -4726,6 +4754,13 @@
       "name": "Second Displays",
       "path": "Apple Ecosystem > Second Displays",
       "description": "Apps that turn iPhones, iPads, Android devices, or other computers into extended second monitors for a Mac over USB or WiFi."
+    },
+    {
+      "id": "apple-ecosystem/security-compliance",
+      "domain": "apple-ecosystem",
+      "name": "Security Compliance",
+      "path": "Apple Ecosystem > Security Compliance",
+      "description": "Tools that generate configuration profiles, Declarative Device Management assets, and compliance scripts to enforce security baselines on Apple devices for organizations."
     },
     {
       "id": "apple-ecosystem/sensor-tools",
@@ -6105,6 +6140,13 @@
       "name": "Regulatory Intelligence",
       "path": "Bio & Medical > Regulatory Intelligence",
       "description": "Tools that collect and unify regulatory, clinical-trial, and approval records for medical devices and drugs into searchable evidence stores."
+    },
+    {
+      "id": "bio-and-medical/research-integrity",
+      "domain": "bio-and-medical",
+      "name": "Research Integrity",
+      "path": "Bio & Medical > Research Integrity",
+      "description": "Tools for detecting fabricated data, duplicated or altered images, and other misconduct in medical and scientific publications."
     },
     {
       "id": "bio-and-medical/telehealth",
@@ -10594,6 +10636,13 @@
       "description": "Curated collections of PostgreSQL software, tools, extensions, and learning resources organized by task for discovery and reference."
     },
     {
+      "id": "curated-lists/programming-language-resources",
+      "domain": "curated-lists",
+      "name": "Programming Language Resources",
+      "path": "Curated Lists > Programming Language Resources",
+      "description": "Curated collections of programming language documentation, libraries, tools, and examples organized by topic for discovery and reference."
+    },
+    {
       "id": "curated-lists/prompt-libraries",
       "domain": "curated-lists",
       "name": "Prompt Libraries",
@@ -12363,6 +12412,13 @@
       "name": "Unconventional Computing",
       "path": "Deep Learning > Unconventional Computing",
       "description": "Repositories that compile or run neural networks on hardware and software components not designed for machine learning, such as video codecs, operating system structures, caches, or text shapers."
+    },
+    {
+      "id": "deep-learning/weight-editors",
+      "domain": "deep-learning",
+      "name": "Weight Editors",
+      "path": "Deep Learning > Weight Editors",
+      "description": "Tools that inspect and directly modify neural network model weights in memory or on disk to observe and test changes in model behavior."
     },
     {
       "id": "deep-learning/weight-space-learning",
@@ -18483,6 +18539,13 @@
       "description": "Tools that create and edit app store and marketing screenshots with device frames, copy, and layouts sized for different platforms and locales."
     },
     {
+      "id": "image-and-photo/semantic-image-search",
+      "domain": "image-and-photo",
+      "name": "Semantic Image Search",
+      "path": "Image & Photo > Semantic Image Search",
+      "description": "Tools that find images in a collection by text description or example image using visual-language embeddings to rank matches by semantic similarity."
+    },
+    {
       "id": "image-and-photo/smart-cropping",
       "domain": "image-and-photo",
       "name": "Smart Cropping",
@@ -18992,6 +19055,13 @@
       "name": "Machine Images",
       "path": "Infrastructure > Machine Images",
       "description": "Tools that build identical machine images across multiple cloud, virtualisation, and bare-metal platforms from a single source configuration."
+    },
+    {
+      "id": "infrastructure/managed-computers",
+      "domain": "infrastructure",
+      "name": "Managed Computers",
+      "path": "Infrastructure > Managed Computers",
+      "description": "Managed cloud Linux computers and virtual machines provided as a service for hosting applications, APIs, databases, scheduled jobs, and agents without managing underlying servers."
     },
     {
       "id": "infrastructure/patch-management",
@@ -19762,6 +19832,13 @@
       "name": "Audit Evidence",
       "path": "Legal & Compliance > Audit Evidence",
       "description": "Tools that create append-only, verifiable audit logs and exportable evidence trails for governance and compliance review."
+    },
+    {
+      "id": "legal-and-compliance/case-management",
+      "domain": "legal-and-compliance",
+      "name": "Case Management",
+      "path": "Legal & Compliance > Case Management",
+      "description": "Systems for law firms to manage case intake, track case stages, store materials, and prepare filings and related documents."
     },
     {
       "id": "legal-and-compliance/contract-tools",
@@ -24363,6 +24440,13 @@
       "description": "Games where players feed, raise, and care for virtual animals in a simulated environment."
     },
     {
+      "id": "open-games/visual-novels",
+      "domain": "open-games",
+      "name": "Visual Novels",
+      "path": "Open Games > Visual Novels",
+      "description": "Games that tell stories through on-screen dialogue, character sprites, and backgrounds where player input advances or steers the narrative."
+    },
+    {
       "id": "open-games/workplace-simulators",
       "domain": "open-games",
       "name": "Workplace Simulators",
@@ -25579,6 +25663,13 @@
       "name": "Audio Privacy Scrubbers",
       "path": "Privacy Tools > Audio Privacy Scrubbers",
       "description": "Tools that remove geolocation and identifying signals from audio and video recordings before sharing."
+    },
+    {
+      "id": "privacy-tools/bluetooth-decoys",
+      "domain": "privacy-tools",
+      "name": "Bluetooth Decoys",
+      "path": "Privacy Tools > Bluetooth Decoys",
+      "description": "Tools that fabricate fake Bluetooth devices and advertisements to hide real devices from wireless tracking and scanning."
     },
     {
       "id": "privacy-tools/browser-debloat",

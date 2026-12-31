@@ -93696,47 +93696,6 @@
       ]
     },
     {
-      "github_id": 129815042,
-      "headline": "Modular PyTorch reinforcement learning library for deep RL agents",
-      "what_it_is": "Tianshou is a reinforcement learning library built on PyTorch and Gymnasium. It helps researchers and developers build and train deep reinforcement learning agents. It provides low-level interfaces for algorithm development and high-level interfaces for training on custom environments. It supports online, offline, multi-agent, and model-based reinforcement learning. It requires Python 3.11 or later and is installed as a Python package.",
-      "how": "It separates learning algorithms from policies and from environment interaction. Collectors gather experience from vectorized Gymnasium environments into replay buffers. Trainers then use that data to update policy networks with gradient steps. A high-level API configures whole experiments, while a procedural API gives direct control over each step.",
-      "groups": [
-        "deep-learning/reinforcement-learning"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:38:24Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [
-        "python-pkg"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "train deep reinforcement learning agents",
-        "implement DQN PPO SAC algorithms",
-        "train agents on Gymnasium environments",
-        "offline reinforcement learning training"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "Gymnasium",
-        "TensorBoard",
-        "W&B",
-        "EnvPool"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 129874045,
       "headline": "Face detection recognition tutorials using OpenCV Dlib Python",
       "what_it_is": "A tutorial collection that demonstrates face and image processing tasks with Python. It covers face detection and recognition in images and videos, plus gender and emotion recognition. It also shows avatar effects, digital makeup, image repair and automatic colorization. The examples run on Windows 10 with Python and libraries such as OpenCV, Dlib and TensorFlow.",
@@ -122170,40 +122129,6 @@
       ]
     },
     {
-      "github_id": 313549939,
-      "headline": "Curated directory of open source security tools and projects",
-      "what_it_is": "This repository is a curated program for open source security projects run by the Knownsec 404 Lab. It aims to address fragmented tools, uneven quality, and unmaintained projects in the security community. It collects selected projects and provides technical support and ongoing tracking of their updates. It also runs a community where users can explore projects and send feedback to authors.",
-      "how": "Projects are organised in tables by category and by recent activity, including rankings, updates, and new additions. Each entry links to a detail page with the project introduction and recent changes. Authors apply by submitting an issue for basic and technical review before joining the program.",
-      "groups": [
-        "curated-lists/security-tools"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:29:43Z",
-      "readme_language": "Chinese",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "find open source security tools",
-        "discover vulnerability scanning projects",
-        "browse penetration testing tools",
-        "track security project updates"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "researchers"
-      ]
-    },
-    {
       "github_id": 315035371,
       "headline": "Open-source VPN client for self-hosted VPN servers",
       "what_it_is": "Amnezia VPN is an open-source VPN client that lets you deploy your own VPN server on your own server. It solves the need for a private VPN without relying on a third-party VPN provider. You enter your server IP address, SSH login and password, and the client installs the VPN and connects you. It provides releases for Windows, macOS, Linux, Android and iOS.",
@@ -145569,46 +145494,6 @@
         "vue design system components"
       ],
       "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
-      "github_id": 658921780,
-      "headline": "UI component library for design engineers with AI agent support",
-      "what_it_is": "Magic UI is a UI library for design engineers. It provides components and examples for building interfaces. It also offers an MCP server and an agent skill so AI coding agents can use its registry. The project is licensed under the MIT license.",
-      "how": "It exposes its component registry through an MCP server so connected AI tools can discover and use components. An installable agent skill adds component selection heuristics and integration checks for AI coding agents. A llms.txt index gives language models a structured entry point into the documentation, components, and examples.",
-      "groups": [
-        "ui-components/component-libraries"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:10:18Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "ui component library for design engineers",
-        "interface components for web applications",
-        "mcp server for ui component registry",
-        "agent skill for ui component selection"
-      ],
-      "ai_clients": [
-        "cursor",
-        "claude-code",
-        "codex",
-        "gemini-cli",
-        "vscode",
-        "windsurf"
-      ],
       "llm_providers": [],
       "integrates_with": [],
       "built_on": [],
