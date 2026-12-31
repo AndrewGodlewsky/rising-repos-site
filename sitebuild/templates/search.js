@@ -1,11 +1,5 @@
-{# Archive search client for /search/ (#242): sends no request until the reader submits a query or opens a shared
-   address with query parameters, of a search or of Related (#725), and renders every owner-written field through
-   textContent alone (P5, P6). A search without words or topics sends no request, and drops the answer to a search
-   still on its way (#306, #600). The status line's first words are the template's, read once here, so that they
-   are written in one place (C17). A result's board day leads to that day's board with the repository's row
-   opened (#308), and its best rank to the first board day at that rank (#599). Each search and each press of
-   Previous or Next is a step of the browser's history, which Back and Forward return to, with the form and the
-   results set to match the address (#425). #}
+{# The first page of the archive travels with Search. A shared search or an explicit choice can ask the
+   same site for another page (#828). Render owner-written fields only through textContent (P5). #}
 {# The repository an address names for Related, by its GitHub id. Only a whole number above zero gets as far as a
    request, and nothing else in an address is read as one (P22, #725). The mark shows that view from the first
    frame, so that the topic map is not drawn and then taken away (P11). #}
@@ -13,17 +7,18 @@ function relatedIn(address) {
   var id = new URLSearchParams(address).get("related");
   return /^[1-9][0-9]*$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : undefined;
 }
-{# Reserve the filter rows in the head, before a shared search can paint its first frame (P11, #603). A language
-   or a board window alone shows none of them, and leaves a phone's map first. A topic or a choice the page does
-   not know cannot be told apart yet, since the page's own lists come after the head (#723). #}
+{# Reserve the controls of a shared search before the first frame (#828). #}
 (function (root, asked) {
   var related = !!relatedIn(location.search);
-  var searches = !!(asked.get("q") || "").trim() || !!asked.get("topic");
+  var filters = ["since", "band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); });
+  var searches = !!(asked.get("q") || "").trim() || !!asked.get("topic") || !!asked.get("lang")
+    || filters || !!asked.get("order") || Number(asked.get("page")) > 1;
   root.toggleAttribute("data-related", related);
-  root.toggleAttribute("data-search", related || searches
-    || ["band", "license", "age", "best", "appearances"].some(function (key) { return asked.get(key); }));
-  {# A phone starts with the topics as a list. It holds the map back until a first answer is drawn above it (#723). #}
+  root.toggleAttribute("data-search", related || searches);
+  root.toggleAttribute("data-trail", related || searches || !!history.state?.position);
+  root.toggleAttribute("data-filters", history.state?.filters ?? (filters || related));
   root.toggleAttribute("data-waiting", searches);
+  root.toggleAttribute("data-topics", history.state?.expanded === true);
   root.toggleAttribute("data-chosen", !!asked.get("topic"));
   root.toggleAttribute("data-list", history.state?.list ?? matchMedia("(max-width: 767.98px)").matches);
 })(document.documentElement, new URLSearchParams(location.search));
@@ -58,7 +53,10 @@ document.addEventListener("DOMContentLoaded", function () {
     return task;
   });
   var filters = document.getElementById("archive-filters");
-  var menus = Array.from(form.querySelectorAll("select"), function (menu) {
+  var filterToggle = document.getElementById("filters-toggle");
+  var clean = document.getElementById("search-clear");
+  var chips = document.getElementById("active-filters");
+  var menus = Array.from(form.querySelectorAll("select:not(#archive-order)"), function (menu) {
     if (filters.contains(menu)) menu.after(make("span", "trail-unavailable", "Unavailable"));
     return [menu.id.slice("archive-".length), menu];
   });
@@ -69,13 +67,11 @@ document.addEventListener("DOMContentLoaded", function () {
   {# The service counts replacements before paging. An absent choice means zero only within a group it counted.
      A cached catalogue may lack age and band. Keep a choice from a shared address in reach to clear it (#603). #}
   function showCounts(groups, pending) {
-    var any = false;
     for (var [key, menu] of menus) {
       var counts = groups?.[key];
-      if (filters.contains(menu)) {
-        menu.hidden = !counts && !menu.value && !pending;
+      if (filters.contains(menu) && key !== "since") {
+        menu.hidden = guide.hidden && !counts && !menu.value && !pending;
         menu.disabled = !!pending && !menu.value;
-        if (!menu.hidden) any = true;
       }
       for (var option of menu.options) {
         var count = counts && (Object.hasOwn(counts, option.value) ? counts[option.value] : 0);
@@ -83,8 +79,9 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = options.get(option) + suffix;
       }
     }
-    filters.querySelector("button").disabled = !any;
-    root.toggleAttribute("data-search", guide.hidden || any);
+    filters.querySelector("button").disabled = !!pending;
+    updateChips();
+    root.toggleAttribute("data-search", guide.hidden);
     arrange();
   }
 
@@ -93,17 +90,17 @@ document.addEventListener("DOMContentLoaded", function () {
      The chosen topics stand with the matches there, as the map is out of sight below them (#723). #}
   function arrange() {
     var held = document.activeElement;
-    var after = phone.matches && root.hasAttribute("data-search");
+    var after = phone.matches && root.hasAttribute("data-search") && !root.hasAttribute("data-topics");
     if (phone.matches !== matches.contains(selection)) {
       if (phone.matches) matchesHeading.parentElement.after(selection);
-      else field.before(selection);
+      else topicOptions.before(selection);
     }
     if (after !== (search.lastElementChild === map)) search.insertBefore(map, after ? null : matches);
     if (held !== document.activeElement) held.focus({ preventScroll: true });
   }
 
   function firstHeading() {
-    return search.lastElementChild === map ? matchesHeading : heading;
+    return search.lastElementChild === map || map.classList.contains("no-choices") ? matchesHeading : heading;
   }
 
   {# On a phone a choice of topic adds the filters and puts the matches above the map, so go to whichever part
@@ -135,7 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
      (RUNBOOK.md). Others may share the address, so the words do not say that this reader sent them all (#727). #}
   var TOO_MANY = "Too many requests came from your connection at once. Wait ten seconds, then ";
   var UNCOUNTED = "The topics of this search could not be counted.";
-  var TYPE_A_WORD = "Type a word or choose a subject. A language or a board window cannot run a search on its own.";
+  var initialPage = JSON.parse(document.getElementById("opening-rows").content.textContent);
 
   function make(tag, className, text) {
     var element = document.createElement(tag);
@@ -150,9 +147,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   {# The first subjects are a list even with scripts off. The checked taxonomy maps the query service's paths
      to stable ids. Only a key from this page can enter a shared selection (P21, P22, #601). #}
+  var topicOptions = document.getElementById("topic-options");
+  var toggle = document.getElementById("trail-toggle");
   var field = document.getElementById("trail-field");
   var centre = field.querySelector(".trail-centre");
-  var connections = field.querySelector("svg");
   var choices = document.getElementById("archive-topics");
   var heading = document.getElementById("topic-map");
   var hint = document.getElementById("trail-hint");
@@ -197,6 +195,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var starting = Array.from(choices.children, function (item) {
     return { topic: item.dataset.topic, count: Number(item.lastElementChild.textContent.replace(/,/g, "")) };
   });
+  var gameLink = document.querySelector(".game-links a");
+  if (gameLink && !starting.some(function (node) { return node.topic === "Game Development"; })) {
+    starting.unshift({ topic: "Game Development", count: Number(gameLink.lastElementChild.textContent.replace(/,/g, "")) });
+  }
   var paths = new Map();
   var ids = new Map();
   {# A blank visit needs only the six subjects. Expand the other choices on the first search. A bare group id
@@ -284,6 +286,8 @@ document.addEventListener("DOMContentLoaded", function () {
     back.onclick = centre.onclick = function () { history.go(previous - here); };
     forward.onclick = function () { history.go(next - here); };
     reset.disabled = !shown;
+    clean.disabled = !shown && !q.value && !hasFilter();
+    root.toggleAttribute("data-trail", !back.disabled || !forward.disabled || !!shown);
     steps.scrollLeft = steps.scrollWidth;
   }
 
@@ -322,7 +326,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function snapshot() {
     return {
       trail: trail, position: position, offset: offset, place: places.get(position), from: from,
-      list: root.hasAttribute("data-list")
+      list: root.hasAttribute("data-list"), expanded: root.hasAttribute("data-topics"), filters: root.hasAttribute("data-filters")
     };
   }
 
@@ -438,15 +442,84 @@ document.addEventListener("DOMContentLoaded", function () {
     return group;
   }
 
-  {# Position the buttons and their lines from the same points. In the text layout the very same buttons show
-     their full paths, so that the order, counts and keyboard actions cannot drift between the two layouts (#600).
-     `none` says why there is nothing to choose. It takes the hint's line, and the drawing keeps its height around
-     the centre, so that the answer to a shared search moves nothing (P11, #727). #}
-  function showMap(nodes, matches, none) {
+  var dialog = document.getElementById("topic-dialog");
+  var find = document.getElementById("topic-words");
+  var topicList = document.getElementById("topic-list");
+  var quick = document.getElementById("quick-topics");
+  var currentNodes = [];
+
+  function listTopics() {
+    clear(topicList);
+    var needle = find.value.trim().toLowerCase();
+    var counts = new Map(currentNodes.map(function (node) { return [node.topic, node.count]; }));
+    function offerTopic(topic) {
+      if (topics.includes(topic) || !topic.toLowerCase().includes(needle)) return;
+      var button = make("button", "", topic);
+      button.type = "button";
+      if (counts.has(topic)) button.appendChild(make("span", "num", counts.get(topic).toLocaleString("en-US")));
+      button.addEventListener("click", function () {
+        dialog.close();
+        choose(topic);
+      });
+      topicList.appendChild(button);
+    }
+    for (var topic of counts.keys()) offerTopic(topic);
+    for (var path of paths.values()) {
+      if (!counts.has(path)) offerTopic(path);
+    }
+    if (!topicList.firstChild) topicList.textContent = "No matching topics.";
+    topicList.scrollTop = 0;
+  }
+
+  function findTopic() {
+    indexTopics();
+    find.value = "";
+    listTopics();
+    dialog.showModal();
+  }
+  document.getElementById("find-topic").addEventListener("click", findTopic);
+  document.getElementById("close-topics").addEventListener("click", function () { dialog.close(); });
+  find.addEventListener("input", listTopics);
+
+  {# Each edge counts the matches shared by its two ends. Only checked topics and positive counts can
+     make a branch. The first subjects carry their own counts in the page instead (#828). #}
+  function branches(node, graph) {
+    if (!graph) return initialPage.children[node.topic] || [];
+    var index = graph.nodes.indexOf(node);
+    var children = [];
+    if (Array.isArray(graph.edges)) graph.edges.forEach(function (edge) {
+      if (!Array.isArray(edge)) return;
+      var [a, b, count] = edge;
+      var other = a === index ? b : b === index ? a : -1;
+      if (!Number.isInteger(other) || other < 3 || !Number.isSafeInteger(count) || count < 1) return;
+      var path = graph.nodes[other]?.topic;
+      if (ids.has(path) && !topics.includes(path) && count < node.count) children.push([path, count]);
+    });
+    return children.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+  }
+
+  function showMap(nodes, matches, none, graph) {
+    currentNodes = nodes;
+    clear(quick);
+    if (nodes !== starting) nodes.slice(0, 3).forEach(function (node) {
+      var chip = make("button", "search-topic", label(node.topic));
+      chip.type = "button";
+      chip.title = node.topic;
+      chip.setAttribute("aria-label", "Filter by " + node.topic);
+      chip.appendChild(make("span", "num", " " + node.count.toLocaleString("en-US")));
+      chip.addEventListener("click", function () { choose(node.topic); });
+      quick.appendChild(chip);
+    });
+    var more = make("button", "search-quiet", "More topics");
+    more.type = "button";
+    more.addEventListener("click", findTopic);
+    quick.appendChild(more);
+    document.getElementById("show-results").textContent = "Show " +
+      (nodes === starting ? archiveSize : matches.toLocaleString("en-US")) + " results";
+    quick.inert = false;
     choices.inert = false;
     root.removeAttribute("data-waiting");
     clear(choices);
-    clear(connections);
     var initial = nodes === starting;
     var name = topics.length ? label(topics[topics.length - 1]) : initial ? firstCentre : "Search";
     centre.firstElementChild.textContent = name;
@@ -454,14 +527,7 @@ document.addEventListener("DOMContentLoaded", function () {
     map.classList.toggle("no-choices", !nodes.length);
     if (!nodes.length) hint.textContent = none;
     nodes.forEach(function (node, i) {
-      var angle = (i * 2 * Math.PI / nodes.length) - (nodes.length === 2 ? 0 : Math.PI / 2);
-      var x = 50 + 34 * Math.cos(angle), y = 50 + 36 * Math.sin(angle);
-      var line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      line.setAttribute("d", "M50 50 L" + x + " " + y);
-      connections.appendChild(line);
       var item = make("li");
-      item.style.left = x + "%";
-      item.style.top = y + "%";
       var button = make("button");
       button.type = "button";
       button.title = node.topic;
@@ -480,6 +546,22 @@ document.addEventListener("DOMContentLoaded", function () {
       button.appendChild(make("span", "num", count));
       button.addEventListener("click", function () { choose(node.topic); });
       item.appendChild(button);
+      if (i < 3 && (pivot || topics.length < 5)) {
+        var leaves = make("div", "trail-leaves");
+        branches(node, graph).forEach(function ([path, count]) {
+          var leaf = make("button", "", label(path));
+          leaf.type = "button";
+          leaf.title = node.topic + " · " + path;
+          leaf.setAttribute("aria-label", leaf.title + " " + count);
+          leaf.appendChild(make("span", "num", count.toLocaleString("en-US")));
+          leaf.addEventListener("click", function () {
+            if (pivot) q.value = "";
+            run(1, true, undefined, (pivot ? [] : topics).concat(node.topic, path));
+          });
+          leaves.appendChild(leaf);
+        });
+        if (leaves.firstChild) item.appendChild(leaves);
+      }
       choices.appendChild(item);
     });
   }
@@ -488,14 +570,17 @@ document.addEventListener("DOMContentLoaded", function () {
   recentre.addEventListener("click", function () { action(true); });
   draw.addEventListener("click", function () { layout(false); });
   list.addEventListener("click", function () { layout(true); });
-  reset.addEventListener("click", function () {
+  clean.addEventListener("click", function () { startOver(); });
+  reset.addEventListener("click", startOver);
+  function startOver() {
     form.reset();
+    showFilters(false);
     order.selectedIndex = 0;
     run(1, true, undefined, []);
     layout(phone.matches);
     q.focus();
     q.scrollIntoView();
-  });
+  }
   clearTopics.addEventListener("click", function () {
     run(1, true, undefined, []);
   });
@@ -537,6 +622,78 @@ document.addEventListener("DOMContentLoaded", function () {
   anyDay.addEventListener("click", function () {
     surprise.focus({ preventScroll: true });
     surpriseMe("");
+  });
+  function showFilters(expanded) {
+    root.toggleAttribute("data-filters", expanded);
+    filterToggle.setAttribute("aria-expanded", String(expanded));
+  }
+
+  function closePanels() {
+    showTopics(false);
+    showFilters(false);
+    arrange();
+    save();
+  }
+
+  filterToggle.addEventListener("click", function () {
+    showFilters(!root.hasAttribute("data-filters"));
+    showTopics(false);
+    arrange();
+    save();
+  });
+  document.getElementById("show-results").addEventListener("click", function () {
+    closePanels();
+    matchesHeading.focus();
+    matchesHeading.scrollIntoView({ block: "nearest" });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "/" && !event.target.matches("input, select, textarea")) {
+      event.preventDefault();
+      q.focus();
+    }
+    if (event.key === "Escape" && event.target !== q) {
+      var target = root.hasAttribute("data-topics") ? toggle : root.hasAttribute("data-filters") ? filterToggle : null;
+      if (target) {
+        closePanels();
+        target.focus();
+      }
+    }
+  });
+  form.addEventListener("input", function () { clean.disabled = !shown && !q.value && !hasFilter(); });
+  function updateChips() {
+    clear(chips);
+    function add(text, remove) {
+      var button = make("button", "search-topic", text + " ×");
+      button.type = "button";
+      button.setAttribute("aria-label", "Remove " + text);
+      button.addEventListener("click", remove);
+      chips.appendChild(button);
+    }
+    topics.forEach(function (topic) {
+      add(label(topic), function () {
+        run(1, true, undefined, topics.filter(function (path) { return path !== topic; }));
+      });
+    });
+    menus.forEach(function ([key, menu]) {
+      if (key === "lang" || !menu.value) return;
+      add(menu.parentElement.firstChild.textContent.trim() + " " + options.get(menu.selectedOptions[0]), function () {
+        menu.selectedIndex = 0;
+        filterToggle.focus();
+        run(1, true);
+      });
+    });
+  }
+
+  function showTopics(expanded) {
+    root.toggleAttribute("data-topics", expanded);
+    toggle.setAttribute("aria-expanded", String(expanded));
+    if (expanded) showFilters(false);
+  }
+  toggle.addEventListener("click", function () {
+    showTopics(!root.hasAttribute("data-topics"));
+    arrange();
+    save();
   });
   document.querySelectorAll(".trail-jump").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -588,7 +745,67 @@ document.addEventListener("DOMContentLoaded", function () {
     return Object.fromEntries(earlier)[day] || fullName;
   }
 
-  function historyFor(repo, fullName) {
+  {# The two disclosures in a result share even an unfinished request. A failure leaves the next press free
+     to try again. Only the result holds the profile, so a new search can release it (#828). #}
+  function profileFor(id) {
+    var pending;
+    return function (retry) {
+      if (!pending || retry) {
+        pending = fetch("/api/profile/" + id + "?format=json").then(function (response) {
+          if (!response.ok) throw new Error(response.status);
+          return response.json();
+        }).catch(function (error) {
+          pending = undefined;
+          throw error;
+        });
+      }
+      return pending;
+    };
+  }
+
+  function addDetails(meta, desc, fullName, load) {
+    var button = make("button", "search-about");
+    button.type = "button";
+    button.appendChild(make("span", "sr", "Details for " + fullName));
+    button.setAttribute("aria-expanded", "false");
+    var panel = make("div", "search-profile");
+    panel.hidden = true;
+    panel.setAttribute("aria-live", "polite");
+    meta.before(button);
+    button.title = "Details for " + fullName;
+    desc.parentElement.addEventListener("click", function (event) {
+      if (event.target.closest("a, button, details, .search-profile, .search-topics, .search-actions")) return;
+      if (!window.getSelection().isCollapsed) return;
+      button.click();
+    });
+    desc.after(panel);
+    var requested = false;
+    button.addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      if (panel.hidden || requested) return;
+      requested = true;
+      panel.textContent = "Loading details…";
+      load().then(function (profile) {
+        clear(panel);
+        function part(title, words) {
+          if (typeof words !== "string" || !words.trim()) return;
+          var text = make("p", "", words);
+          text.dir = "auto";
+          panel.append(make("h3", "", title), text);
+        }
+        part("What it is", profile.generated_summary || profile.owner_description);
+        part("How it works", profile.generated_how);
+        part("Licence", profile.license);
+        if (!panel.firstChild) panel.textContent = "No further details available.";
+      }).catch(function () {
+        panel.textContent = "Details are unavailable. Close and reopen to try again.";
+        requested = false;
+      });
+    });
+  }
+
+  function historyFor(repo, fullName, load) {
     var box = make("details", "search-history");
     var list = make("p");
     var count = repo.board_count;
@@ -596,14 +813,12 @@ document.addEventListener("DOMContentLoaded", function () {
     box.appendChild(list);
     list.setAttribute("aria-live", "polite");
     var requested = false;
+    var retry = false;
     box.addEventListener("toggle", function () {
       if (!box.open || requested) return;
       requested = true;
       list.textContent = "Loading board history…";
-      fetch("/api/profile/" + repo.github_id + "?format=json").then(function (response) {
-        if (!response.ok) throw new Error(response.status);
-        return response.json();
-      }).then(function (profile) {
+      load(retry).then(function (profile) {
         clear(list);
         profile.history.slice().reverse().forEach(function (entry) {
           if (!isDay(entry.day) || !Number.isInteger(entry.rank)) return;
@@ -613,6 +828,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         if (!list.firstChild) throw new Error("Missing history");
       }).catch(function () {
+        retry = true;
         list.textContent = "Board history is unavailable. Close and reopen to try again.";
         requested = false;
       });
@@ -783,6 +999,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (Number.isInteger(data.name_matches)) {
       status.textContent += " " + data.name_matches + (data.name_matches === 1 ? " name match." : " name matches.");
     }
+    results.toggleAttribute("data-initial", data === initialPage);
     results.appendChild(resultList(items));
     if (totalPages > 1) {
       var prev = turn("Previous", shownPage - 1, "prev");
@@ -822,7 +1039,9 @@ document.addEventListener("DOMContentLoaded", function () {
         meta.appendChild(make("span", "search-lang", repo.language));
       }
       if (typeof repo.stars === "number") {
-        meta.appendChild(make("span", "num", repo.stars.toLocaleString("en-US") + " stars"));
+        var stars = make("span", "num search-stars", repo.stars.toLocaleString("en-US"));
+        stars.appendChild(make("span", "search-caption", " stars"));
+        meta.appendChild(stars);
       }
       {# The board day the repository was last on, as "28 Nov 2026" in a <time> that holds the day itself, linked to
          that board day with the repository's row opened by ?open=, as a shared address opens it. Only a name held
@@ -839,7 +1058,8 @@ document.addEventListener("DOMContentLoaded", function () {
       {# The number leads to the first board day at that rank, and a screen reader hears the day after it, as on a
          month's page (#599). The day and the name are held to their forms before they reach the address (P5). #}
       if (Number.isInteger(repo.best_rank)) {
-        var best = make("strong", "", "Best rank ");
+        var best = make("strong", "search-best");
+        best.appendChild(make("span", "search-caption", "Best rank "));
         var peak = "#" + repo.best_rank;
         if (isDay(repo.first_best_day)) {
           var first = boardLink(repo.first_best_day, nameOn(repo.first_best_day, repo, fullName));
@@ -871,9 +1091,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (repo.topics?.length) li.appendChild(topicTags("Topics", repo.topics.slice(0, 3)));
       }
       if (Number.isSafeInteger(repo.github_id) && repo.github_id > 0) {
+        var load = profileFor(repo.github_id);
+        addDetails(meta, desc, fullName, load);
         var actions = make("div", "search-actions");
-        if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName));
-        var button = make("button", "search-page", "Related");
+        if (repo.board_count > 0) actions.appendChild(historyFor(repo, fullName, load));
+        var button = make("button", "search-page search-related", "Related");
         button.type = "button";
         button.setAttribute("aria-description", "Repositories sharing topics with " + fullName);
         button.addEventListener("click", function () { explore(repo); });
@@ -892,7 +1114,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearSurpriseNote();
     var params = currentParams(page);
     if (selected) topics = selected;
-    if (topics.length || params.has("q")) indexTopics();
+    indexTopics();
     var place;
     if (updateUrl) {
       var address = new URLSearchParams(params);
@@ -909,6 +1131,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!trail.length) trail.push(stepName(page));
       place = places.get(position) || history.state?.place;
       if (place) places.set(position, place);
+      showFilters(history.state?.filters ?? menus.some(function ([key, menu]) { return key !== "lang" && !!menu.value; }));
+      showTopics(history.state?.expanded === true);
       layout(place?.list ?? history.state?.list ?? phone.matches);
     }
     heldStep = undefined;
@@ -918,27 +1142,34 @@ document.addEventListener("DOMContentLoaded", function () {
     search.hidden = false;
     {# A topic chosen on Related leaves a view that is now hidden, so the map's heading can take the keyboard
        only from here on (#725). A phone goes to the matches once they are put first, below (#723). #}
-    if (selected && !phone.matches) heading.focus();
+    if (selected && (!phone.matches || root.hasAttribute("data-topics"))) heading.focus({ preventScroll: true });
     shown = location.search;
     drawTrail();
     clearTopics.hidden = !topics.length;
     chosen.textContent = topics.join(" · ");
     root.removeAttribute("data-chosen");
     action(!!place?.pivot);
-    guide.hidden = !!params.get("q") || !!topics.length;
+    guide.hidden = !!params.get("q") || !!topics.length || hasFilter() || !!order.value || page > 1;
+    var browsing = !params.has("q") && !topics.length && !order.value;
+    order.options[0].textContent = browsing ? "Most stars" : "Best match";
+    order.querySelector('[value="stars"]').hidden = browsing;
     if (!guide.hidden) {
       ++token;
       clear(results);
       clear(pager);
       pager.hidden = true;
-      showMap(starting, 0, "Search by name or task to find topics.");
+      results.inert = false;
+      render(initialPage, 1, params);
+      showMap(starting, 0, "No subjects on these boards.");
       showCounts();
-      if (selected && phone.matches) land();
-      status.textContent = hasFilter() ? TYPE_A_WORD : firstStatus;
+      if (selected && phone.matches && !root.hasAttribute("data-topics")) land();
+      status.textContent = firstStatus;
+      if (pressed !== undefined) keep(pressed);
       restore(place);
       return;
     }
     var apiParams = new URLSearchParams(params.toString());
+    if (!params.has("q") && !topics.length && !order.value) apiParams.set("order", "stars");
     apiParams.set("format", "json");
     apiParams.set("graph", "topics");
     apiParams.set("facets", "1");
@@ -948,9 +1179,16 @@ document.addEventListener("DOMContentLoaded", function () {
     topics.forEach(function (topic) { apiParams.append("topic", topic); });
     var id = ++token;
     showCounts(null, true);
+    if (results.hasAttribute("data-initial")) {
+      clear(results);
+      clear(pager);
+      pager.hidden = true;
+      results.removeAttribute("data-initial");
+    }
     root.toggleAttribute("data-waiting", !results.firstChild);
-    if (selected && phone.matches) land();
+    if (selected && phone.matches && !root.hasAttribute("data-topics")) land();
     status.textContent = "Searching the archive\u2026";
+    quick.inert = true;
     choices.inert = true;
     results.inert = true;
     fetch("/api/discover?" + apiParams.toString(), { credentials: "same-origin" })
@@ -974,7 +1212,7 @@ document.addEventListener("DOMContentLoaded", function () {
             && Number.isSafeInteger(node.count) && node.count > 0;
         }).slice(0, 6);
         showMap(next, data.total ?? data.results.length,
-          Array.isArray(nodes) ? "No connected topics for this search." : UNCOUNTED);
+          Array.isArray(nodes) ? "No connected topics for this search." : UNCOUNTED, data.graph);
         restore(place);
         if (pressed !== undefined) keep(pressed);
       }).catch(function (error) {
@@ -1102,6 +1340,10 @@ document.addEventListener("DOMContentLoaded", function () {
   order.addEventListener("change", function () { run(1, true); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (event.submitter?.closest("#archive-filters")) {
+      showFilters(false);
+      filterToggle.focus();
+    }
     run(1, true);
   });
 
@@ -1145,6 +1387,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (place) places.set(position, place);
     if (relatedId) {
       fromAddress(from);
+      showFilters(history.state?.filters ?? true);
       shown = location.search;
       if (!trail.length) trail.push(UNNAMED);
       save();
