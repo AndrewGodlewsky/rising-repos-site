@@ -104,21 +104,22 @@ def search_opening(boards: list[dict], catalogue: dict[int, dict]) -> dict:
         row = entry["row"]
         first, best = min((pair.split(":") for pair in entry["days"]), key=lambda pair: int(pair[1]))
         summary = catalogue.get(key, {})
+        description = row.get("description") or ""
         results.append(
             {
                 "repository": row["full_name"],
                 "github_id": key,
-                "language": row["language"],
+                "language": row["language"] or "",
                 "stars": row["stars"],
                 "board_count": len(entry["days"]),
                 "best_rank": int(best),
                 "first_best_day": first,
                 "last_board_day": entry["board"]["board_day"],
                 "last_rank": row["rank"],
-                "generated_headline": summary.get("headline") or row.get("description"),
-                "generated_summary": summary.get("what_it_is") or row.get("description"),
-                "generated_how": summary.get("how"),
-                "license": row.get("license"),
+                "generated_headline": summary.get("headline") or description,
+                "generated_summary": summary.get("what_it_is") or description,
+                "generated_how": summary.get("how") or "",
+                "license": row.get("license") or "",
                 "topics": summary.get("groups", [])[:3],
             }
         )
