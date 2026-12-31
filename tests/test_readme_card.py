@@ -685,7 +685,12 @@ class PreviewingATheme(ChooserTest):
         self.assertEqual(page.asked, addresses("show", "dark"))
         page.get_by_label("Light theme").check()
         expect(status).to_contain_text("Best rank #142")
-        for change in (page.get_by_label("Hide rank").check, preview.click, switch.click, preview.click):
+
+        def another():
+            page.get_by_label("GitHub repository").fill("octocat/Spoon-Knife")
+            preview.click()
+
+        for change in (page.get_by_label("Hide rank").check, another, switch.click, preview.click):
             change()
             expect(status).to_contain_text("Best rank #142")
             expect(page.get_by_label("Light theme")).to_be_checked()
