@@ -161,7 +161,7 @@ class TheHistoryFile(Boards):
         self.assertNotIn("Owner", first)
         self.assertEqual(first["Contributors"], "3,345 people")
 
-    def test_an_opened_row_says_how_many_of_its_last_commits_ai_agents_signed_and_which_and_nothing_unread(self):
+    def test_a_row_with_none_signed_says_0_and_names_no_agent_and_an_unread_row_says_neither(self):
         """AndrewGodlewsky/RisingRepos#427: a row read with none of its last commits signed by an AI agent says 0 of
         the commits read and names no agent, and a row the file gives no reading of says neither. A row with some
         signed, the example's first, is held with the rest of its facts above."""
