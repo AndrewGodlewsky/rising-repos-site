@@ -615,16 +615,16 @@ under the bar that said what the board is only pushed the board down the page,
 and it was taken off (#331). Its words are in the page's title and
 description, which search engines read, in the feed's subtitle, and in the
 agent copy. The root is the exception, since it is the page a stranger meets
-first and the one a search for the site's name should find (#842). Under its
-day bar it opens with a heading, "Trending GitHub repositories, ranked daily",
-and one sentence on how the ranking differs. The date in the bar stays the
-page's `<h1>`, since the bar keeps it in view down the board. The root keeps
-one title from day to day, "Rising Repos: trending GitHub repositories, ranked
-daily", and its description names the newest board day. It says "trending" because that is the word people search
-for. It also states the site's name as `WebSite` microdata, a form of
-structured data that needs no second script.
-A board day's page keeps its day in its title, and every page but the
-not-found page names GitHub repositories in its own (#314).
+first and the one a search for the site's name should find (#842). Under its day
+bar it opens with a heading, "Trending GitHub repositories, ranked daily", and
+one sentence on how the ranking differs. The date in the bar stays the page's
+`<h1>`, since the bar keeps it in view down the board. The root keeps one title
+from day to day, "Rising Repos: trending GitHub repositories, ranked daily", and
+its description names the newest board day. It says "trending" because that is
+the word people search for. It also states the site's name as `WebSite`
+microdata, a form of structured data that needs no second script. A board day's
+page keeps its day in its title, and every page but the not-found page names
+GitHub repositories in its own (#314).
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band

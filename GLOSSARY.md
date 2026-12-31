@@ -18,8 +18,8 @@ Gaining stars faster than the repository's usual pace predicts: under formula
 20 new stars, each of its two steps bringing a fifth of its gain, and a fork
 gained; under formula 2, over the last one or two days.
 _Avoid_: trending (GitHub's own list), hot, spiking. The root alone says
-"trending", in its title, description and opening heading, because it is the word
-people search for (#842)
+"trending", in its title, description and opening heading, because it is the
+word people search for (#842)
 
 **Board**:
 One ranked list of the rising repositories for one board day. A board has
