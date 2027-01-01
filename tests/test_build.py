@@ -18,6 +18,7 @@ from helpers import ROOT, BuildTest, read_json, shipped, write_json
 import sitebuild
 import sitebuild.__main__
 from sitebuild import (
+    ABOUT_PAGE,
     BASELINE,
     BOARD,
     BOARD_DAY,
@@ -117,6 +118,7 @@ class TheBuild(BuildTest):
                     DAYS,
                     HOW_IT_WORKS,
                     FOR_AGENTS,
+                    ABOUT_PAGE,
                     BASELINE,
                     LANGUAGES,
                     SEARCH,
@@ -154,6 +156,7 @@ class TheBuild(BuildTest):
                 DAYS,
                 HOW_IT_WORKS,
                 FOR_AGENTS,
+                ABOUT_PAGE,
                 BASELINE,
                 LANGUAGES,
                 SEARCH,
@@ -813,6 +816,9 @@ class TheBoardDays(BuildTest):
                     "two or three days"
                 ],
                 DAYS: ["2 board days, newest first, from 8 November 2026 to 9 November 2026."],
+                ABOUT_PAGE: [
+                    "A free daily ranking of the GitHub repositories gaining stars faster than their usual pace."
+                ],
                 FOR_AGENTS: [
                     "GitHub repositories gaining stars faster than their own usual pace, ranked on a new board "
                     "each day."

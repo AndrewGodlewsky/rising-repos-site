@@ -23,6 +23,7 @@ from datetime import UTC, datetime, timedelta
 from helpers import ROOT, BuildTest, Page, read_json, shipped
 
 from sitebuild import (
+    ABOUT_PAGE,
     BASELINE,
     BOARD,
     DAYS,
@@ -63,6 +64,7 @@ PARTS = {
     SEARCH: ("theme.js", "pilot.js", "search.js"),
     README_CARD: ("theme.js", "pilot.js", "readme-card.js"),
     TESTERS: ("theme.js", "pilot.js"),
+    ABOUT_PAGE: ("theme.js", "pilot.js"),
     NOT_FOUND: ("theme.js", "pilot.js", "not-found.js"),
 }
 """The parts of each page's one script, in order, as the example builds them: the theme on every page; the notice
@@ -541,7 +543,7 @@ class ThePolicy(BuildTest):
         """The notice hides what an old board's page holds, and none of these pages holds a board. How it works carries
         its examples besides the theme (#214), Search carries its search client (#242), the not-found page its message
         for a board day's address that holds no page (#411), and the page for agents the theme alone."""
-        for path in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD):
+        for path in (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, ABOUT_PAGE, SEARCH, README_CARD):
             with self.subTest(path):
                 page = self.pages[path]
                 self.assertEqual(PARTS[path][0], "theme.js")

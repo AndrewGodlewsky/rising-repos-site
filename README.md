@@ -161,6 +161,7 @@ design note). The build writes these pages, which `PAGES` in
 | `/repos.tsv` | The query service's list of every repository that has been on a board, once by its GitHub id, under its newest name (#177). Line 1 is `# rising-repos list, format 1`, line 2 the field names, tab-separated, then a line a repository with its full name, language, stars on the newest board it was on, that board day, its rank that day, its history (every board day it was on with its rank, oldest first, as `2026-11-25:182,2026-11-26:221`), and its description last. A tab or line break inside a field is made a space. The Worker in `rising-repos-api` fetches it, for its search and for each README card, which takes a repository's best rank from the history and the first day of it from its order, oldest first, so its format is a contract |
 | `/for-agents/` | The guide in `/llms.txt` as a page. Both use `agent_copy.guide`. The page links to the board files, the API examples and the public source index (#503, #504, #509). It gives `/repos.tsv` as text since a browser downloads that file. It carries no `lastmod` in the sitemap (#178) |
 | `/catalogue/index.json` and `/catalogue/part-*.tsv` | The discovery catalogue described above, in format 4, split into content-hashed parts of at most 8 MiB each: every repository on the same boards as `/repos.tsv`, with its README summary, and then every established repository that was never on one (#505, #612, #647, #659) |
+| `/about/` | Who runs the site, where its figures and summaries come from, how to get in touch, and what it keeps about a visit (#846). The foot of every page links to it, since the site's bar has no room for another name on a phone. It takes messages through this repository's issues and gives no e-mail address. What it says of a visit is standard B8 in a reader's words, so a change to what the site or the owner's metrics keep is made there too |
 | `/llms.txt` | What the site holds, as plain text, for a visiting agent that looks for the file: a title, a one-line summary, a paragraph on what the site records, and sections of links to the agent copy, the list of board days, and `/repos.tsv`, with the marks and the owner-written line in the words of the agent copy's header (`agent_copy.marks`, `agent_copy.OWNER_LINE`). It describes and gives no order (#158). Since the query service went live, its section "Search every repository" names the service's two addresses, `/api/search` and `/api/repo/<owner>/<name>`, each with a worked example that answers, from `agent_copy.SEARCH_EXAMPLE` and `agent_copy.REPO_EXAMPLE` (#180). Its opening gives the MCP server's address and how a client adds it, before the marks, so that an agent new to the site meets it early (#511) |
 | `/static/fonts/OFL.txt` | The fonts' licence and IBM's copyright notice, which the licence asks to travel with them |
 | Any other | `404.html`, the page for an address that holds none, which links to `/` and to `/days/` and states no board day. At a board day's address that holds no page, its script says why, and links the board nearest the day: the day's board is not out yet, with the time boards are published and the newest board; no board was published that day, with the boards either side of it; or boards start on the first board day, with that board. The build writes each of these, hidden, with the days it answers, and the script only compares the address's day with them and shows one, so it names a day only where the page holds it. With scripts off, and at any other address, the page shows its own text (#411) |
@@ -275,13 +276,13 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #844, the root
-  is 268,077 bytes, the heaviest board day 267,808 bytes, the heaviest
-  continuation page (`/days/2026-12-29/more/`) 423,708 bytes, History 132,700,
-  Baseline 236,200, Languages 163,588, Search 341,926, How it works 96,169,
-  For agents 83,783, the README card builder 83,552, the heaviest month's
-  page, November 2026's, 116,509
-  (#320), the page for testers 71,509, and the not-found page 71,627. The
+  `--noindex`, on `site-data/`, with #846, the root
+  is 268,085 bytes, the heaviest board day 267,848 bytes, the heaviest
+  continuation page (`/days/2026-12-29/more/`) 423,748 bytes, History 132,740,
+  Baseline 236,240, Languages 163,628, Search 341,966, How it works 96,209,
+  For agents 83,903, About 72,028, the README card builder 83,592, the heaviest month's
+  page, November 2026's, 116,549
+  (#320), the page for testers 71,549, and the not-found page 71,667. The
   root's script is 77,946 bytes,
   and the largest `history.json`, the board of 29 December 2026's, 1,519,455
   since its rows give their stage (#659), which alters no page.
@@ -292,7 +293,7 @@ What every page holds to, each checked by a test in `tests/`:
   contract allows, 1,000 characters, which the line under its name cuts to
   350. Each of the two sections beside the board lists 10 repositories, where
   the most published by 27 December 2026 was 8 (#622). The heaviest page is
-  the continuation page, at 498,682 bytes, 51,318 under the limit.
+  the continuation page, at 498,722 bytes, 51,278 under the limit.
   `sitework weigh` builds that board and weighs its pages as the test does, so the two give the same figure. Until #625 it weighed a
   page's HTML alone, and this paragraph gave the room that left, which was
   more than the test leaves. Those rows are
@@ -332,9 +333,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 31 December
-  2026, with #842, it came to 74,680 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 25,320 under the budget, and the real root
-  came to 76,118 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #846, it came to 74,692 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 25,308 under the budget, and the real root
+  came to 76,125 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row

@@ -64,7 +64,9 @@ class TheLlmsTxt(BuildTest):
                 (footer,) = [element for element in page.all("footer") if "colophon" in element.classes()]
                 self.assertIn(FOOT_SEARCH, footer.text())
                 self.assertIn(f"{SITE}/llms.txt", footer.text())
-                self.assertEqual([link.attrs["href"] for link in footer.all("a")], [FOOT_SEARCH, "/llms.txt"])
+                self.assertEqual(
+                    [link.attrs["href"] for link in footer.all("a")], ["/about/", FOOT_SEARCH, "/llms.txt"]
+                )
                 head = {tag.attrs["name"]: tag.attrs["content"] for tag in page.all("meta") if "name" in tag.attrs}
                 self.assertEqual(head["agent:endpoint"], f"{SITE}/api/discover?q={{query}}")
                 self.assertEqual(head["agent:documentation"], f"{SITE}/llms.txt")

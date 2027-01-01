@@ -48,6 +48,7 @@ from test_page_weight import (
 )
 
 from sitebuild import (
+    ABOUT_PAGE,
     BASELINE,
     BOARD,
     DATA,
@@ -58,8 +59,10 @@ from sitebuild import (
     LANGUAGES,
     MINUS,
     NOT_FOUND,
+    OWNER_ADDRESS,
     README_CARD,
     SEARCH,
+    SOURCE_ADDRESS,
     TESTERS,
     WINDOW,
     address,
@@ -79,6 +82,12 @@ from sitebuild.repo_list import FIELDS
 
 DISCOVERY_LINKS = {
     TESTERS: {"https://risingrepos.com/pilot/"},
+    ABOUT_PAGE: {
+        OWNER_ADDRESS,
+        SOURCE_ADDRESS,
+        SOURCE_ADDRESS + "/issues/new",
+        SOURCE_ADDRESS + "/security/advisories/new",
+    },
     SEARCH: {
         "https://risingrepos.com/api/discover?format=html",
         "https://risingrepos.com/api/discover?topic=Game+Development&scope=rising&format=html",
@@ -334,7 +343,7 @@ class EveryPublishedBoard(unittest.TestCase):
         Baseline page's readout where the newest board has rows to place; Languages' sorts and filter (#652); How it
         works's examples (#214); For agents' copying of its prompt (#826); and the not-found page's message (#411)."""
         parts = ["theme.js", "pilot.js"]
-        without = (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, SEARCH, README_CARD, TESTERS)
+        without = (NOT_FOUND, HOW_IT_WORKS, FOR_AGENTS, ABOUT_PAGE, SEARCH, README_CARD, TESTERS)
         if path not in without and not MONTH_PAGE.fullmatch(path):
             parts.append("old-board.js")
         if path in self.shows:
@@ -376,6 +385,7 @@ class EveryPublishedBoard(unittest.TestCase):
             DAYS,
             HOW_IT_WORKS,
             FOR_AGENTS,
+            ABOUT_PAGE,
             BASELINE,
             LANGUAGES,
             SEARCH,

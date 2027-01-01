@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 from helpers import BuildTest, read_json, write_json
 
-from sitebuild import BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, board_day_page
+from sitebuild import ABOUT_PAGE, BASELINE, DAYS, FOR_AGENTS, HOW_IT_WORKS, board_day_page
 from sitework.layout import chrome, published, served
 
 NEWEST, OLDER = "2026-11-09", "2026-11-08"
@@ -419,7 +419,7 @@ class TheSearchInTheDayBar(BuildTest):
         """As they were: no search box, every part on the bar's one line from its left-hand edge, each 32 px tall,
         with 8 px at each side, and 4 px below 390 px."""
         site = self.site
-        for path in (DAYS, BASELINE, HOW_IT_WORKS, FOR_AGENTS):
+        for path in (DAYS, BASELINE, HOW_IT_WORKS, FOR_AGENTS, ABOUT_PAGE):
             for width in (DESKTOP, TABLET, 390, 360):
                 with self.subTest(path, width=width):
                     page = self.open(site, path, width)

@@ -7,7 +7,7 @@ line ends only a browser can say.
 
 from helpers import BuildTest
 
-from sitebuild import FOR_AGENTS, HOW_IT_WORKS, TESTERS
+from sitebuild import ABOUT_PAGE, FOR_AGENTS, HOW_IT_WORKS, TESTERS
 from sitework.layout import chrome, served
 
 QUERY = "/api/discover?topic=Education&format=json&graph=topics"
@@ -104,9 +104,41 @@ class TheProsePages(BuildTest):
                 self.assertAlmostEqual(reach, room, delta=1)
 
     def test_no_word_that_fits_on_a_line_is_split_over_two(self):
-        for path in (FOR_AGENTS, HOW_IT_WORKS, TESTERS):
+        for path in (FOR_AGENTS, HOW_IT_WORKS, ABOUT_PAGE, TESTERS):
             for width in (390, 1440):
                 with self.subTest(path, width=width):
                     seen = self.seen(path, width)
                     self.assertGreater(seen["words"], 100)
                     self.assertEqual(seen["split"], [])
+
+    def test_each_paragraph_stands_apart_from_the_one_above_it(self):
+        """About was first drawn with none of the prose's rules, its paragraphs run together and its lines as wide as a
+        computer's screen (#846)."""
+        for path in (HOW_IT_WORKS, ABOUT_PAGE, TESTERS):
+            with self.subTest(path):
+                page = self.browser.new_page(viewport={"width": 1440, "height": 900})
+                self.addCleanup(page.close)
+                page.goto(f"{self.site}/{path.removesuffix('index.html')}", wait_until="load")
+                gaps = page.locator("article.prose p + p").evaluate_all(
+                    "all => all.map(p => p.getBoundingClientRect().top"
+                    " - p.previousElementSibling.getBoundingClientRect().bottom)"
+                )
+                self.assertGreater(len(gaps), 0)
+                self.assertGreater(min(gaps), 0)
+
+    def test_a_reader_gets_from_the_foot_of_the_root_to_who_runs_the_site_how_to_write_to_them_and_what_it_keeps(self):
+        """No page said any of the three (#846)."""
+        page = self.browser.new_page(viewport={"width": 390, "height": 700})
+        self.addCleanup(page.close)
+        page.set_default_timeout(10_000)
+        page.goto(self.site, wait_until="load")
+        page.get_by_role("link", name="About and privacy").click()
+        page.get_by_role("heading", name="About Rising Repos", level=1).wait_for()
+        for heading, held in (
+            ("Who runs it", 'a[href="https://github.com/AndrewGodlewsky"]'),
+            ("How to get in touch", 'a[href$="/rising-repos-site/issues/new"]'),
+            ("What the site keeps about your visit", "text=IP address"),
+        ):
+            with self.subTest(heading):
+                page.get_by_role("heading", name=heading, level=2).wait_for()
+                self.assertGreater(page.locator("article.prose").locator(held).count(), 0)

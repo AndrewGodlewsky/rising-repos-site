@@ -7,6 +7,7 @@ from xml.sax.saxutils import escape
 from sitebuild.formatting import gained, long_date, month_name, per_day, repositories
 from sitebuild.months import Month, opening
 from sitebuild.paths import (
+    ABOUT_PAGE,
     BASELINE,
     DAYS,
     FOR_AGENTS,
@@ -43,9 +44,10 @@ def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
 
     A board day's entry carries the time its file was published, which is when its page last changed. The root,
     History, Baseline, and Languages (#310) show the newest board, so they carry its time. Search, the README card
-    builder, How it works, and For agents carry none. Their text changes only with the site, so a made-up `lastmod`
-    would tell a crawler nothing true (#170, #242, #333). A month's page carries its last board's publish time, after
-    which it does not change (#320). `boards` and `months` are newest first, as the data's index lists them.
+    builder, How it works, For agents, and About carry none. Their text changes only with the site, so a made-up
+    `lastmod` would tell a crawler nothing true (#170, #242, #333). A month's page carries its last board's publish
+    time, after which it does not change (#320). `boards` and `months` are newest first, as the data's index lists
+    them.
 
     A board day whose board holds no row is left out, since its page asks not to be indexed (#679). The root and the
     other pages that show the newest board keep its time even when it is empty, because their pages are indexed.
@@ -58,7 +60,7 @@ def sitemap(boards: list[dict], months: Sequence[Month] = ()) -> str:
         (address(BASELINE), newest),
         (address(LANGUAGES), newest),
     ]
-    entries += [(address(page), None) for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS)]
+    entries += [(address(page), None) for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS, ABOUT_PAGE)]
     entries += [(day_address(board["board_day"]), board["published_at"]) for board in boards if board["rows"]]
     entries += [(month_address(month.month), month.published_at) for month in months]
     lines = [
