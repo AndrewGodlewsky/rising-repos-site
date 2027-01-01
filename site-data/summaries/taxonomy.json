@@ -969,6 +969,13 @@
       "description": "Tools that automatically create skeletons and skinning weights for 3D meshes to make them ready for animation."
     },
     {
+      "id": "3d-graphics/camera-controls",
+      "domain": "3d-graphics",
+      "name": "Camera Controls",
+      "path": "3D Graphics > Camera Controls",
+      "description": "Libraries that provide interactive orbit, pan, zoom, and other camera controls for 3D scenes."
+    },
+    {
       "id": "3d-graphics/camera-effects",
       "domain": "3d-graphics",
       "name": "Camera Effects",
@@ -1009,6 +1016,13 @@
       "name": "Fake 3D Sprites",
       "path": "3D Graphics > Fake 3D Sprites",
       "description": "Tools that convert pixel art views into rotatable pseudo-3D sprites using stacked slices for games and previews."
+    },
+    {
+      "id": "3d-graphics/game-renderer-mods",
+      "domain": "3d-graphics",
+      "name": "Game Renderer Mods",
+      "path": "3D Graphics > Game Renderer Mods",
+      "description": "Mods that replace or enhance a game's original rendering with 3D graphics, lighting, and visual effects while preserving gameplay."
     },
     {
       "id": "3d-graphics/garment-pattern-design",
@@ -3347,6 +3361,13 @@
       "name": "Pricing Comparisons",
       "path": "AI Coding > Pricing Comparisons",
       "description": "Tools that compare AI coding subscription and model pricing, token allowances, and value across plans and providers."
+    },
+    {
+      "id": "ai-coding/prompt-libraries",
+      "domain": "ai-coding",
+      "name": "Prompt Libraries",
+      "path": "AI Coding > Prompt Libraries",
+      "description": "Collections of ready-made prompts organized by topic for use with AI assistants and coding agents."
     },
     {
       "id": "ai-coding/quality-harnesses",
@@ -10111,6 +10132,13 @@
       "description": "Curated collections of dotfiles articles, example repositories, and tools for storing, syncing, and deploying shell and application configuration across machines."
     },
     {
+      "id": "curated-lists/e-commerce-platform-directories",
+      "domain": "curated-lists",
+      "name": "E-Commerce Platform Directories",
+      "path": "Curated Lists > E-Commerce Platform Directories",
+      "description": "Curated directories and comparison tables that help merchants evaluate and choose open-source e-commerce platforms and extensions."
+    },
+    {
       "id": "curated-lists/ebook-collections",
       "domain": "curated-lists",
       "name": "Ebook Collections",
@@ -11523,6 +11551,13 @@
       "name": "Synthetic Tables",
       "path": "Data Privacy > Synthetic Tables",
       "description": "Privacy-preserving generators mimicking real tabular distributions."
+    },
+    {
+      "id": "data-privacy/tracker-audits",
+      "domain": "data-privacy",
+      "name": "Tracker Audits",
+      "path": "Data Privacy > Tracker Audits",
+      "description": "Repositories that provide evidence or tools for auditing third-party trackers and verifying what personal data applications share with them."
     },
     {
       "id": "data-viz/3d-visualisations",
@@ -17167,6 +17202,13 @@
       "description": "Merge queues, branch syncers, and automated PR backport bots."
     },
     {
+      "id": "git-tools/multi-repo-workspaces",
+      "domain": "git-tools",
+      "name": "Multi-Repo Workspaces",
+      "path": "Git Tools > Multi-Repo Workspaces",
+      "description": "Tools that manage multiple independent Git repositories as a single workspace for cloning, updating, and running commands across them."
+    },
+    {
       "id": "git-tools/notification-managers",
       "domain": "git-tools",
       "name": "Notification Managers",
@@ -17494,6 +17536,13 @@
       "name": "GPU Array Libraries",
       "path": "GPU Computing > GPU Array Libraries",
       "description": "Libraries that provide NumPy-compatible array APIs and numerical operations accelerated on GPUs."
+    },
+    {
+      "id": "gpu-computing/gpu-compilers",
+      "domain": "gpu-computing",
+      "name": "GPU Compilers",
+      "path": "GPU Computing > GPU Compilers",
+      "description": "Compilers that run their parsing, optimization, and code generation pipelines on GPU hardware using CUDA kernels."
     },
     {
       "id": "gpu-computing/gpu-direct-storage",
@@ -18245,6 +18294,13 @@
       "description": "Local offline voice assistants controlling home devices."
     },
     {
+      "id": "home-automation/waste-collection-schedules",
+      "domain": "home-automation",
+      "name": "Waste Collection Schedules",
+      "path": "Home Automation > Waste Collection Schedules",
+      "description": "Integrations that retrieve and expose waste, recycling, and bin collection schedules as calendar events in home automation platforms."
+    },
+    {
       "id": "home-automation/zigbee-and-matter",
       "domain": "home-automation",
       "name": "Zigbee & Matter",
@@ -18453,6 +18509,13 @@
       "name": "Image Viewers",
       "path": "Image & Photo > Image Viewers",
       "description": "Instant native and terminal image browsers and gallery apps."
+    },
+    {
+      "id": "image-and-photo/lens-bokeh-effects",
+      "domain": "image-and-photo",
+      "name": "Lens Bokeh Effects",
+      "path": "Image & Photo > Lens Bokeh Effects",
+      "description": "Tools that simulate large-aperture lens blur and depth-of-field bokeh in photos using depth estimation and lens optics."
     },
     {
       "id": "image-and-photo/lens-calculators",
@@ -22697,6 +22760,13 @@
       "description": "Apps that track a user's live singing pitch and score or coach performance against a reference melody."
     },
     {
+      "id": "music-ai/source-separation",
+      "domain": "music-ai",
+      "name": "Source Separation",
+      "path": "Music AI > Source Separation",
+      "description": "Models and tools that separate a mixed song into individual stems such as vocals, drums, bass, and other instruments."
+    },
+    {
       "id": "networking/ad-blocking",
       "domain": "networking",
       "name": "Ad Blocking",
@@ -25343,6 +25413,13 @@
       "description": "Tools that bypass, brute-force, or remove lock screens and device authentication on Android and iOS devices."
     },
     {
+      "id": "pentesting/network-spoofing",
+      "domain": "pentesting",
+      "name": "Network Spoofing",
+      "path": "Pentesting > Network Spoofing",
+      "description": "Tools that spoof local network identities such as ARP entries to intercept, redirect, block, or sniff traffic between devices."
+    },
+    {
       "id": "pentesting/offensive-security-training",
       "domain": "pentesting",
       "name": "Offensive Security Training",
@@ -26155,6 +26232,13 @@
       "description": "Markup languages and templating tools for structuring, styling, and rendering LLM prompts with reusable components."
     },
     {
+      "id": "prompt-and-context/prompt-priority-marking",
+      "domain": "prompt-and-context",
+      "name": "Prompt Priority Marking",
+      "path": "Prompt & Context > Prompt Priority Marking",
+      "description": "Tools that annotate prompt requirements with priority markers to improve model compliance without altering the original wording."
+    },
+    {
       "id": "prompt-and-context/prompt-registries",
       "domain": "prompt-and-context",
       "name": "Prompt Registries",
@@ -26405,6 +26489,13 @@
       "name": "Order Systems",
       "path": "Quant Finance > Order Systems",
       "description": "FIX protocol engines, matching engines, and broker API wrappers."
+    },
+    {
+      "id": "quant-finance/portfolio-allocation",
+      "domain": "quant-finance",
+      "name": "Portfolio Allocation",
+      "path": "Quant Finance > Portfolio Allocation",
+      "description": "Tools that calculate target asset allocation, cash exposure, or position sizing based on market trend and risk rules."
     },
     {
       "id": "quant-finance/prediction-markets",
@@ -29382,6 +29473,20 @@
       "description": "Tools that run untrusted applications in isolated environments that prevent permanent changes to the host filesystem, registry, or system."
     },
     {
+      "id": "threat-defence/cve-monitoring",
+      "domain": "threat-defence",
+      "name": "CVE Monitoring",
+      "path": "Threat Defence > CVE Monitoring",
+      "description": "Tools that monitor CVE databases and security tool repositories for new vulnerabilities and updates and alert users to changes."
+    },
+    {
+      "id": "threat-defence/cybersecurity-careers",
+      "domain": "threat-defence",
+      "name": "Cybersecurity Careers",
+      "path": "Threat Defence > Cybersecurity Careers",
+      "description": "Repositories that outline cybersecurity roles, career paths, and professional progression across offensive, defensive, and related specializations."
+    },
+    {
       "id": "threat-defence/cybersecurity-guides",
       "domain": "threat-defence",
       "name": "Cybersecurity Guides",
@@ -30031,6 +30136,13 @@
       "name": "UI Themes",
       "path": "UI Components > UI Themes",
       "description": "Theme packs and visual style variants that restyle applications with alternative color schemes, typography, and interface appearances."
+    },
+    {
+      "id": "ui-components/virtual-joysticks",
+      "domain": "ui-components",
+      "name": "Virtual Joysticks",
+      "path": "UI Components > Virtual Joysticks",
+      "description": "Reusable components that provide on-screen thumbstick controls for touch and mouse input, emitting position, angle, and force events for games and interactive interfaces."
     },
     {
       "id": "ui-components/virtualized-lists",
@@ -31216,6 +31328,13 @@
       "description": "Polite distributed spiders, sitemap crawlers, and queue managers."
     },
     {
+      "id": "web-scraping/custom-browsers",
+      "domain": "web-scraping",
+      "name": "Custom Browsers",
+      "path": "Web Scraping > Custom Browsers",
+      "description": "Web browsers built from scratch with their own rendering and JavaScript engines for browsing, headless rendering, and automated scraping."
+    },
+    {
       "id": "web-scraping/dark-web-scrapers",
       "domain": "web-scraping",
       "name": "Dark Web Scrapers",
@@ -31585,6 +31704,13 @@
       "name": "Media Controllers",
       "path": "Windows Ecosystem > Media Controllers",
       "description": "Windows tools that show and control system-wide media playback, including track information, lyrics, and playback controls."
+    },
+    {
+      "id": "windows-ecosystem/multi-seat",
+      "domain": "windows-ecosystem",
+      "name": "Multi-Seat",
+      "path": "Windows Ecosystem > Multi-Seat",
+      "description": "Tools that create additional independent desktop seats on a single Windows PC so multiple users can use separate monitors, input devices, sound, and accounts simultaneously."
     },
     {
       "id": "windows-ecosystem/office-deployment",

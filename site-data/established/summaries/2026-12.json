@@ -12474,42 +12474,6 @@
       ]
     },
     {
-      "github_id": 2960985,
-      "headline": "Zero-dependency JavaScript library for color conversions and scales",
-      "what_it_is": "Chroma.js is a zero-dependency JavaScript library for color conversions and color scales. It helps developers manipulate colors and build scales for data visualisation. You install it from npm and import it into a JavaScript project. It can also be used in Node.js.",
-      "how": "You create a color object from a color value and then apply operations such as darkening it or converting its format. For scales, you define start and end colors and a domain, and the library interpolates between them at any position. It supports interpolation modes such as Lab and Lch and domain types such as quantiles and logarithmic.",
-      "groups": [
-        "data-viz/color-palettes",
-        "js-and-typescript/color-libraries"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T23:54:53Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [
-        "npm-pkg"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "convert colors between formats javascript",
-        "create color scales javascript",
-        "interpolate colors lab lch modes",
-        "darken lighten colors javascript"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 2990192,
       "headline": "Secure Android messenger for private messages and calls",
       "what_it_is": "Signal Android is a mobile messenger app for Android phones. It lets people send messages and make voice and video calls over a phone data connection. It uses privacy preserving technology that is always enabled. It is free to use and is distributed through the Play Store and the official website.",
@@ -122485,39 +122449,6 @@
       ]
     },
     {
-      "github_id": 319261190,
-      "headline": "Curated list of free open source privacy respecting services",
-      "what_it_is": "This repository is a curated list of free, open source and privacy respecting services. It helps you find alternatives to mainstream services that collect or sell your data. It groups recommendations by category such as messaging, mail, browsers, storage and security tools. Each entry explains why a service should be avoided and what to use instead.",
-      "how": "It is organised into category sections covering communication, networking, security, files, media, mobile, developer tools, money and everyday services. Within each section, services to avoid are listed first with reasons, followed by recommended alternatives with brief descriptions and licence or platform notes. You browse the list in the README or on the linked website to compare options and choose a replacement.",
-      "groups": [
-        "privacy-tools/privacy-tool-directories"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:24:07Z",
-      "readme_language": "English",
-      "kind": "curated-list",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "privacy respecting alternatives to mainstream services",
-        "free open source privacy tools directory",
-        "encrypted messaging and email alternatives",
-        "self hosted privacy focused services list"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users"
-      ]
-    },
-    {
       "github_id": 319456369,
       "headline": "Lightweight customizable toast notifications library for React apps",
       "what_it_is": "A React library for showing toast notifications in web applications. It helps developers add customizable notifications without building the notification UI from scratch. You add a Toaster component to your app and trigger notifications from anywhere in the code. It is installed as an npm package.",
@@ -136986,49 +136917,6 @@
       },
       "audience": [
         "end-users"
-      ]
-    },
-    {
-      "github_id": 565629124,
-      "headline": "Dependency vulnerability scanner for projects and container images",
-      "what_it_is": "OSV-Scanner is a command-line tool that finds known vulnerabilities in a project's dependencies. It checks package files, operating system packages and container images against the OSV database. It also checks dependency licenses and can suggest package upgrades to fix vulnerabilities. You run it as a prebuilt binary or install it from source with Go.",
-      "how": "It reads the dependency lists in a project or inspects a container image to build an inventory of packages and versions. It then compares that inventory with vulnerability data from OSV.dev and related package sources, optionally using call analysis to reduce false positives. Results can be reported for source, image, license and offline scans, with guided upgrade suggestions where supported.",
-      "groups": [
-        "app-security/dependency-sec"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:28:24Z",
-      "readme_language": "English",
-      "kind": "cli",
-      "platforms": [
-        "single-binary",
-        "go-module"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "scan project dependencies for vulnerabilities",
-        "scan container image for vulnerabilities",
-        "check dependency licenses against allowed list",
-        "find vulnerabilities in OS packages"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [
-        "OSV.dev",
-        "deps.dev"
-      ],
-      "built_on": [
-        "OSV-Scalibr"
-      ],
-      "requirements": [],
-      "data_locality": "local-optional",
-      "maturity": "beta",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
       ]
     },
     {
@@ -154263,51 +154151,6 @@
       ]
     },
     {
-      "github_id": 838695230,
-      "headline": "Animated React components and backgrounds for websites",
-      "what_it_is": "A library of animated React components and backgrounds for websites. It helps developers add text animations, cursor effects, cards, galleries, buttons and shader backgrounds without building them from scratch. Each component has a live demo with controls and comes in JavaScript or TypeScript with CSS or Tailwind styling. You can install components with the shadcn CLI or jsrepo, or copy the code by hand.",
-      "how": "It provides components through a registry that your project can pull from on demand. You choose a component and a language and styling flavor, then add it to your codebase and tune its controls. The same registry can be connected to coding agents so they can find, preview and install components during development.",
-      "groups": [
-        "ui-components/motion-and-animation",
-        "ui-components/canvas-effects",
-        "ui-components/component-libraries"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:35:14Z",
-      "readme_language": "English",
-      "kind": "library",
-      "platforms": [],
-      "alternatives_to": [],
-      "search_phrases": [
-        "animated react text components",
-        "react animated background components",
-        "add animated ui components to react",
-        "react cursor and hover effects"
-      ],
-      "ai_clients": [
-        "claude-code",
-        "cursor",
-        "codex",
-        "vscode",
-        "antigravity"
-      ],
-      "llm_providers": [],
-      "integrates_with": [
-        "React",
-        "shadcn"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "commercial_model": "open-core",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers"
-      ]
-    },
-    {
       "github_id": 839037098,
       "headline": "TypeScript framework for building AI agents and applications",
       "what_it_is": "Mastra is a TypeScript framework for building AI-powered applications and agents. It helps developers go from early prototypes to production-ready applications. It provides model routing, agents, workflows, memory, and evaluation tools in one stack. It can be integrated into React, Next.js, and Node applications or deployed as a standalone server.",
@@ -155640,51 +155483,6 @@
       "audience": [
         "researchers",
         "developers"
-      ]
-    },
-    {
-      "github_id": 877230294,
-      "headline": "Self-hosted AI card note-taking app with RAG search",
-      "what_it_is": "Blinko is a self-hosted card note-taking application for individuals. It helps you quickly capture fleeting thoughts and ideas as plain text with Markdown support. It uses AI-powered retrieval to find notes with natural language queries. Your notes stay in your own self-hosted environment.",
-      "how": "It stores notes as plain text cards in your self-hosted deployment for easy access and sharing. Its AI retrieval system uses retrieval-augmented generation to find relevant notes from natural language queries. A lightweight Tauri build provides the same note capture and search experience across desktop and mobile platforms.",
-      "groups": [
-        "notes-and-pkm/note-taking-apps"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T04:34:35Z",
-      "readme_language": "English",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "macos",
-        "linux",
-        "android"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "capture fleeting thoughts as notes",
-        "search personal notes with natural language",
-        "self-hosted markdown note taking app",
-        "organize ideas in card notes"
-      ],
-      "ai_clients": [],
-      "llm_providers": [],
-      "integrates_with": [],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "local-only",
-      "modalities": {
-        "inputs": [
-          "text"
-        ],
-        "outputs": [
-          "text"
-        ]
-      },
-      "audience": [
-        "end-users",
-        "administrators"
       ]
     },
     {
