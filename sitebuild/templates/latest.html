@@ -2,10 +2,26 @@
 {# The newest board day's board, at the site's root: the one page that states its board day. Its title names no
    board day, so that the address everything outside the site links to keeps one title from day to day, and a search
    result for it says what the site lists (#314). #}
-{% block title %}Rising Repos: daily rankings of GitHub repositories{% endblock %}
-{% block description %}Which GitHub repositories are gaining stars faster than usual? See the board for {{ board.board_day|long_date }}.{% endblock %}
+{% block title %}Rising Repos: trending GitHub repositories, ranked daily{% endblock %}
+{% block description %}Trending GitHub repositories, ranked each day by how far their star growth outpaces their usual pace. See the board for {{ board.board_day|long_date }}.{% endblock %}
 {% block head %}
 {# How the deployed site states its board day, as the data contract says. #}
 <meta name="rr:board-date" content="{{ board.board_day }}">
 <meta name="rr:published-at" content="{{ board.published_at }}">
+{% endblock %}
+{# What the page lists, in the words people search for, which the owner asked for on the root alone (#842). The page's
+   h1 stays the date in the day bar, which keeps in view down the board. The microdata states the site's name in the form Google documents
+   (https://developers.google.com/search/docs/appearance/site-names), which reads it from the home page alone. It is not
+   JSON-LD, since that is a second script element and a page holds one. The address is in a meta element, as the size
+   test counts a link's address as one the browser fetches. #}
+{% block band %}
+<div class="intro" itemscope itemtype="https://schema.org/WebSite">
+<meta itemprop="url" content="{{ site }}/">
+<meta itemprop="name" content="Rising Repos">
+<meta itemprop="alternateName" content="RisingRepos">
+<meta itemprop="alternateName" content="risingrepos.com">
+<h2>Trending GitHub repositories, ranked daily</h2>
+<p>Rising Repos ranks the repositories gaining stars faster than their usual pace, on a new board each day.</p>
+</div>
+{{ super() }}
 {% endblock %}

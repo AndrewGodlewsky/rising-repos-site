@@ -275,11 +275,11 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #832, the root
-  is 267,304 bytes, the heaviest board day 267,808 bytes, the heaviest
+  `--noindex`, on `site-data/`, with #842, the root
+  is 268,077 bytes, the heaviest board day 267,808 bytes, the heaviest
   continuation page (`/days/2026-12-29/more/`) 423,708 bytes, History 132,700,
-  Baseline 236,200, Languages 163,588, Search 285,909, How it works 96,169,
-  For agents 83,710, the README card builder 83,552, the heaviest month's
+  Baseline 236,200, Languages 163,588, Search 340,602, How it works 96,169,
+  For agents 83,783, the README card builder 83,552, the heaviest month's
   page, November 2026's, 116,509
   (#320), the page for testers 71,509, and the not-found page 71,627. The
   root's script is 77,946 bytes,
@@ -332,9 +332,9 @@ What every page holds to, each checked by a test in `tests/`:
   `sitework weigh` builds that root from the code before a change and after it,
   with the rows each side's own test makes, and prints both figures with the
   zlib that packed them, so a change measures it there (#120). On 31 December
-  2026, with #832, it came to 74,493 bytes with the zlib-ng that
-  Python 3.14 uses on Windows, 25,507 under the budget, and the real root
-  came to 75,923 bytes. Until #622 its rows named no owner and each of its two
+  2026, with #842, it came to 74,680 bytes with the zlib-ng that
+  Python 3.14 uses on Windows, 25,320 under the budget, and the real root
+  came to 76,118 bytes. Until #622 its rows named no owner and each of its two
   sections listed one repository, and it came to 67,685.
   A size measured on Windows reads about 2% lower than the workflow's, which
   packs with zlib 1.3.1. Each invented row
@@ -614,11 +614,17 @@ the board day, and the columns, so a sentence
 under the bar that said what the board is only pushed the board down the page,
 and it was taken off (#331). Its words are in the page's title and
 description, which search engines read, in the feed's subtitle, and in the
-agent copy. The root keeps one title from day to day, "Rising Repos: daily
-rankings of GitHub repositories". Its description asks which repositories
-are gaining stars faster than usual and names the newest board day (#684).
-A board day's page keeps its day in its title, and every page but the
-not-found page names GitHub repositories in its own (#314).
+agent copy. The root is the exception, since it is the page a stranger meets
+first and the one a search for the site's name should find (#842). Under its day
+bar it opens with a heading, "Trending GitHub repositories, ranked daily", and
+one sentence on how the ranking differs. The date in the bar stays the page's
+`<h1>`, since the bar keeps it in view down the board. The root keeps one title
+from day to day, "Rising Repos: trending GitHub repositories, ranked daily", and
+its description names the newest board day. It says "trending" because that is
+the word people search for. It also states the site's name as `WebSite`
+microdata, a form of structured data that needs no second script. A board day's
+page keeps its day in its title, and every page but the not-found page names
+GitHub repositories in its own (#314).
 
 **The notes above the rows.** What changes how a board reads is said in the
 open, above its rows: an earlier board, a provisional ranking, a star band

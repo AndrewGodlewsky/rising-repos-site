@@ -733,7 +733,14 @@ class TheBoardDays(BuildTest):
                 page = pages[board_day_page(day)]
                 self.assertEqual(page.one("h1").all("time")[0].attrs["datetime"], day)
                 self.assertEqual(len(page.rows()), len(read_json(self.board_file(day))["rows"]))
-        self.assertEqual(pages[board_day_page(NEWEST)].one("main").text(), pages[BOARD].one("main").text())
+        # The root's main part opens with a heading and a sentence of its own (#842), and then holds the same board.
+        root = pages[BOARD].one("main").text()
+        opening = (
+            "Trending GitHub repositories, ranked daily Rising Repos ranks the repositories gaining stars "
+            "faster than their usual pace, on a new board each day. "
+        )
+        self.assertTrue(root.startswith(opening), root[:200])
+        self.assertEqual(root.removeprefix(opening), pages[board_day_page(NEWEST)].one("main").text())
 
     def test_no_row_of_a_boards_page_as_built_holds_a_count_of_boards(self):
         """#186: the count the "Most often" order sorts a row by is the script's to show, so the page as built, which

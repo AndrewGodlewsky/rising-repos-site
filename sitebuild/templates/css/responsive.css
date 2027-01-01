@@ -50,6 +50,9 @@
   .owner { flex: 0 0 118px; order: 0; }
   {% endif %}
   {% endif %}
+  {% if template == "latest.html" %}
+  .intro h2 { font-size: 28px; }
+  {% endif %}
   .strip h1.here { font-size: 28px; line-height: 40px; letter-spacing: -0.02em; }
   {# An opened row, from here to its strip of board days, which only the pages with a filter bar draw (#474). #}
   {% if filtering %}

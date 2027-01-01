@@ -94,13 +94,33 @@ class TheTitles(BuildTest):
         """The root names the daily rankings in a stable title. Its description says what makes a repository
         rise and carries the board day that a dated page keeps in its title (#314, #684)."""
         pages = self.build_pages()
-        self.assertEqual(pages[BOARD].one("title").text(), "Rising Repos: daily rankings of GitHub repositories")
+        self.assertEqual(pages[BOARD].one("title").text(), "Rising Repos: trending GitHub repositories, ranked daily")
         self.assertEqual(
             pages[BOARD].meta("description"),
-            ["Which GitHub repositories are gaining stars faster than usual? See the board for 9 November 2026."],
+            [
+                "Trending GitHub repositories, ranked each day by how far their star growth outpaces their usual pace. "
+                "See the board for 9 November 2026."
+            ],
         )
         self.assertIn("9 November 2026", pages[board_day_page(NEWEST)].one("title").text())
         self.assertIn("8 November 2026", pages[board_day_page(OLDER)].one("title").text())
+
+    def test_the_root_alone_states_the_sites_name_in_its_three_forms_for_search_engines(self):
+        """Google reads a site's name from WebSite structured data on the home page and nowhere else (#842)."""
+        for path, page in self.build_pages().items():
+            stated = [(e.attrs["itemprop"], e.attrs.get("content")) for e in page.all() if "itemprop" in e.attrs]
+            with self.subTest(path):
+                self.assertEqual(
+                    stated,
+                    [
+                        ("url", SITE + "/"),
+                        ("name", "Rising Repos"),
+                        ("alternateName", "RisingRepos"),
+                        ("alternateName", "risingrepos.com"),
+                    ]
+                    if path == BOARD
+                    else [],
+                )
 
     def test_every_page_but_the_not_found_page_names_github_repositories_in_its_title(self):
         """People who do not know the site search for GitHub repositories, not for its name, so each page's title,
