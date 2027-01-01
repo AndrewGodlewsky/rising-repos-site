@@ -280,7 +280,7 @@ What every page holds to, each checked by a test in `tests/`:
   is 268,085 bytes, the heaviest board day 267,848 bytes, the heaviest
   continuation page (`/days/2026-12-29/more/`) 423,748 bytes, History 132,740,
   Baseline 236,240, Languages 163,628, Search 341,966, How it works 96,209,
-  For agents 83,903, About 71,912, the README card builder 83,592, the heaviest month's
+  For agents 83,903, About 72,028, the README card builder 83,592, the heaviest month's
   page, November 2026's, 116,549
   (#320), the page for testers 71,549, and the not-found page 71,667. The
   root's script is 77,946 bytes,
