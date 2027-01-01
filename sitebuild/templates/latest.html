@@ -3,7 +3,7 @@
    board day, so that the address everything outside the site links to keeps one title from day to day, and a search
    result for it says what the site lists (#314). #}
 {% block title %}Rising Repos: trending GitHub repositories, ranked daily{% endblock %}
-{% block description %}Trending GitHub repositories, ranked each day by how far their star growth outpaces their usual pace. See the board for {{ board.board_day|long_date }}.{% endblock %}
+{% block description %}Trending GitHub repositories, ranked daily: the ones gaining stars faster than usual. See the board for {{ board.board_day|long_date }}.{% endblock %}
 {% block head %}
 {# How the deployed site states its board day, as the data contract says. #}
 <meta name="rr:board-date" content="{{ board.board_day }}">

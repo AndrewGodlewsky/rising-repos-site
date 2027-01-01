@@ -7,7 +7,7 @@ line ends only a browser can say.
 
 from helpers import BuildTest
 
-from sitebuild import FOR_AGENTS, HOW_IT_WORKS, TESTERS
+from sitebuild import ABOUT_PAGE, FOR_AGENTS, HOW_IT_WORKS, TESTERS
 from sitework.layout import chrome, served
 
 QUERY = "/api/discover?topic=Education&format=json&graph=topics"
@@ -104,7 +104,7 @@ class TheProsePages(BuildTest):
                 self.assertAlmostEqual(reach, room, delta=1)
 
     def test_no_word_that_fits_on_a_line_is_split_over_two(self):
-        for path in (FOR_AGENTS, HOW_IT_WORKS, TESTERS):
+        for path in (FOR_AGENTS, HOW_IT_WORKS, ABOUT_PAGE, TESTERS):
             for width in (390, 1440):
                 with self.subTest(path, width=width):
                     seen = self.seen(path, width)

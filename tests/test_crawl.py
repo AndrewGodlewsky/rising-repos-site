@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from helpers import BuildTest, read_json
 
 from sitebuild import (
+    ABOUT_PAGE,
     BASELINE,
     DAYS,
     FOR_AGENTS,
@@ -59,6 +60,7 @@ class TheCrawlerFiles(BuildTest):
                     SITE + "/readme-card/",
                     SITE + address(HOW_IT_WORKS),
                     SITE + address(FOR_AGENTS),
+                    SITE + address(ABOUT_PAGE),
                     SITE + day_address(NEWEST),
                     SITE + day_address(OLDER),
                 ]
@@ -74,7 +76,7 @@ class TheCrawlerFiles(BuildTest):
             self.assertEqual(entries[SITE + day_address(day)], moment)
         for page in ("/", address(DAYS), address(BASELINE), address(LANGUAGES)):
             self.assertEqual(entries[SITE + page], published[NEWEST], page)
-        for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS):
+        for page in (SEARCH, README_CARD, HOW_IT_WORKS, FOR_AGENTS, ABOUT_PAGE):
             self.assertIsNone(entries[SITE + address(page)], page)
 
     def test_a_board_day_whose_board_holds_no_row_is_left_out_of_the_sitemap(self):

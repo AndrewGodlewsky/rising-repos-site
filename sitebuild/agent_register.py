@@ -137,6 +137,7 @@ REGISTER: dict[str, dict[str, str]] = {
         ),
         "how-it-works/index.html": "llms.txt: More",
         "for-agents/index.html": "llms.txt: More",
+        "about/index.html": "llms.txt: More",
         "baseline/index.html": (
             "none: its figures are the pace that each row of the agent copy gives. A repository's growth is about the"
             " second figure of that pace over the first, which are both rounded, and the strip over the chart counts"

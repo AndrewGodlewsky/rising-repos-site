@@ -20,6 +20,7 @@ SUMMARY_BUCKETS = 256
 fetched in a small chunk on row hover or open (AndrewGodlewsky/RisingRepos#387)."""
 HOW_IT_WORKS = "how-it-works/index.html"
 FOR_AGENTS = "for-agents/index.html"
+ABOUT_PAGE = "about/index.html"
 BASELINE = "baseline/index.html"
 SEARCH = "search/index.html"
 README_CARD = "readme-card/index.html"
@@ -40,6 +41,10 @@ SITE = "https://risingrepos.com"
 """The site's own address. A card and a canonical address name a page by its whole address, since what reads them,
 a crawler or a search engine, reads them away from the page (#35). The preview's pages name the live site's too."""
 
+OWNER_ADDRESS = "https://github.com/AndrewGodlewsky"
+SOURCE_ADDRESS = OWNER_ADDRESS + "/rising-repos-site"
+"""The owner's GitHub account and this repository, which the About page names and takes messages through (#846)."""
+
 PAGES = {
     BOARD: "latest.html",
     DAYS: "days.html",
@@ -47,6 +52,7 @@ PAGES = {
     BOARD_DAY_MORE: "board-more.html",
     HOW_IT_WORKS: "how-it-works.html",
     FOR_AGENTS: "for-agents.html",
+    ABOUT_PAGE: "about.html",
     BASELINE: "baseline.html",
     SEARCH: "search.html",
     README_CARD: "readme-card.html",
@@ -64,6 +70,7 @@ PAGES = {
   one address however many come after it.
 - `HOW_IT_WORKS` draws how the boards are ranked as one flow diagram of the checks a repository goes through, for
   the formula `DESCRIBED_FORMULA` names, with the newest board's star bands, and says what the site is set in (#214).
+- `ABOUT_PAGE` says who runs the site, how to reach them, and what it keeps about a visit (#846).
 - `BASELINE` draws each repository on the newest board by its usual pace against its recent pace, and lists them.
 - `README_CARD` lets a reader preview a repository's card and copy the Markdown for its README (#333).
 - `LANGUAGES` draws how many repositories of each language were on each board of the last 30 days,

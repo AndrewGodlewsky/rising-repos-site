@@ -10,6 +10,7 @@ from helpers import BuildTest, read_json
 from PIL import Image
 
 from sitebuild import (
+    ABOUT_PAGE,
     BASELINE,
     BOARD,
     DAYS,
@@ -68,6 +69,7 @@ class TheCard(BuildTest):
                 DAYS,
                 HOW_IT_WORKS,
                 FOR_AGENTS,
+                ABOUT_PAGE,
                 BASELINE,
                 LANGUAGES,
                 SEARCH,
@@ -98,7 +100,7 @@ class TheTitles(BuildTest):
         self.assertEqual(
             pages[BOARD].meta("description"),
             [
-                "Trending GitHub repositories, ranked each day by how far their star growth outpaces their usual pace. "
+                "Trending GitHub repositories, ranked daily: the ones gaining stars faster than usual. "
                 "See the board for 9 November 2026."
             ],
         )
@@ -171,6 +173,7 @@ class TheCanonical(BuildTest):
             (README_CARD, f"{SITE}/readme-card/"),
             (HOW_IT_WORKS, f"{SITE}/how-it-works/"),
             (FOR_AGENTS, f"{SITE}/for-agents/"),
+            (ABOUT_PAGE, f"{SITE}/about/"),
         ):
             with self.subTest(path):
                 self.assertEqual(canonicals(pages[path]), [own])
@@ -195,6 +198,7 @@ class TheImage(BuildTest):
             (README_CARD, newest),
             (HOW_IT_WORKS, newest),
             (FOR_AGENTS, newest),
+            (ABOUT_PAGE, newest),
             (NOT_FOUND, newest),
         ):
             with self.subTest(path):

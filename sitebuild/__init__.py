@@ -92,6 +92,7 @@ from sitebuild.history import (
     summary_buckets,
 )
 from sitebuild.paths import (
+    ABOUT_PAGE,
     BASELINE,
     BASELINE_NAME,
     BOARD,
@@ -106,12 +107,14 @@ from sitebuild.paths import (
     LANGUAGES,
     MONTH,
     NOT_FOUND,
+    OWNER_ADDRESS,
     PAGES,
     PILOT_ENDS,
     README_CARD,
     SEARCH,
     SHARE_IMAGE,
     SITE,
+    SOURCE_ADDRESS,
     STATIC,
     SUMMARY_BUCKETS,
     TEMPLATES,
@@ -130,6 +133,7 @@ from sitebuild.paths import (
 
 __all__ = [
     "ABOUT",
+    "ABOUT_PAGE",
     "BASELINE",
     "BASELINE_NAME",
     "BOARD",
@@ -151,6 +155,7 @@ __all__ = [
     "MONTHS",
     "NEW_UNTOLD",
     "NOT_FOUND",
+    "OWNER_ADDRESS",
     "PAGES",
     "PILOT_ENDS",
     "NEW_RAMP",
@@ -158,6 +163,7 @@ __all__ = [
     "README_CARD",
     "SHARE_IMAGE",
     "SITE",
+    "SOURCE_ADDRESS",
     "STATIC",
     "SUMMARY_BUCKETS",
     "TEMPLATES",
@@ -394,6 +400,7 @@ def build(
         "languages_address": address(LANGUAGES),
         "how_address": address(HOW_IT_WORKS),
         "agents_address": address(FOR_AGENTS),
+        "about_address": address(ABOUT_PAGE),
         "new_untold": NEW_UNTOLD,
         # The rules of the two sections beside a board, which How it works alone words (#619, #626).
         "climbing_rule": sections.CLIMBING,
@@ -598,6 +605,7 @@ def _pages(
         },
     )
     yield FOR_AGENTS, FOR_AGENTS, {}
+    yield ABOUT_PAGE, ABOUT_PAGE, {"owner_address": OWNER_ADDRESS, "source_address": SOURCE_ADDRESS}
     # Baseline is worded by the formula that ranked the newest board, as its rows are (#428).
     yield (
         BASELINE,
