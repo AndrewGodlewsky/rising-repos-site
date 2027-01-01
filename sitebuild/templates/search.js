@@ -462,8 +462,16 @@ document.addEventListener("DOMContentLoaded", function () {
   var topicList = document.getElementById("topic-list");
   var quick = document.getElementById("quick-topics");
   var currentNodes = [];
+  var orders = document.querySelectorAll("#topic-order button");
+  var mostFirst = false;
 
-  function listTopics() {
+  function inOrder(nodes) {
+    return nodes.slice().sort(function (a, b) {
+      return (mostFirst && b.count - a.count) || label(a.topic).localeCompare(label(b.topic), "en");
+    });
+  }
+
+  function listTopics(opened) {
     clear(topicList);
     var needle = find.value.trim().toLowerCase();
     function option(node, text) {
@@ -476,10 +484,17 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       return button;
     }
+    {# Uncategorised is no subject. It stands first from A to Z, and by its count among the largest (#840, #844). #}
+    var entries = inOrder(directory);
     if (initialPage.uncategorised && !topics.includes(missing) && missing.toLowerCase().includes(needle)) {
-      topicList.appendChild(option({ topic: missing, count: initialPage.uncategorised }, missing));
+      var place = mostFirst ? entries.findIndex(function (entry) { return entry.count < initialPage.uncategorised; }) : 0;
+      entries.splice(place < 0 ? entries.length : place, 0, { topic: missing, count: initialPage.uncategorised });
     }
-    directory.forEach(function (subject) {
+    entries.forEach(function (subject) {
+      if (subject.topic === missing) {
+        topicList.appendChild(option(subject, missing));
+        return;
+      }
       var whole = subject.topic.toLowerCase().includes(needle);
       var children = subject.children.filter(function (node) {
         return !topics.includes(node.topic) && node.topic.toLowerCase().includes(needle);
@@ -492,13 +507,14 @@ document.addEventListener("DOMContentLoaded", function () {
       section.appendChild(title);
       function populate() {
         if (include) section.appendChild(option(subject, "All " + subject.topic));
-        children.forEach(function (node) { section.appendChild(option(node, label(node.topic))); });
+        inOrder(children).forEach(function (node) { section.appendChild(option(node, label(node.topic))); });
       }
       {# A single letter may match thousands of topics. Expand matches from the second letter (#840). #}
-      if (needle.length > 1) {
+      if (opened ? opened.includes(subject.topic) : needle.length > 1) {
         section.open = true;
         populate();
       } else section.addEventListener("toggle", populate, { once: true });
+      section.dataset.subject = subject.topic;
       topicList.appendChild(section);
     });
     if (!topicList.firstChild) topicList.textContent = "No matching subjects or topics.";
@@ -516,7 +532,15 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   document.getElementById("find-topic").addEventListener("click", findTopic);
   document.getElementById("close-topics").addEventListener("click", function () { dialog.close(); });
-  find.addEventListener("input", listTopics);
+  find.addEventListener("input", function () { listTopics(); });
+  {# A new order keeps the words and whichever subjects the reader has open (#844). #}
+  orders.forEach(function (button, i) {
+    button.addEventListener("click", function () {
+      mostFirst = i === 1;
+      orders.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      listTopics(Array.from(topicList.querySelectorAll("details[open]"), function (section) { return section.dataset.subject; }));
+    });
+  });
 
   {# Counts on an edge mean two topics occur together. Only the catalogue path tells us which subject
      owns a topic. A choice adds just its own path, in either layout (#838). #}
