@@ -999,6 +999,71 @@ class TheOrderOfTheDirectory(TrailPage):
                 expect(names).to_have_count(1)
 
 
+class TheWholeMap(BuildTest):
+    def setUp(self):
+        super().setUp()
+        # Twenty subjects. Seven have two repositories each, so the seventh comes late from A to Z, yet it is the
+        # largest of those that the opening map leaves out (#848).
+        first = {}
+        for group in read_json(self.data / "summaries/taxonomy.json")["groups"]:
+            first.setdefault(group["domain"], group["id"])
+        terminals = first.pop("terminals")
+        singles = list(first.values())[:19]
+        slots = [*singles[:6], terminals, *singles[:6], terminals, *singles[6:]]
+        path = self.data / "summaries/months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"] = [
+            {**shard["summaries"][0], "github_id": 100 + index, "groups": slots[index::9]} for index in range(9)
+        ]
+        write_json(path, shard)
+        rows = read_json(self.board_file())["rows"]
+        older = {
+            place: [{**row, "github_id": start + index} for index, row in enumerate(rows)]
+            for place, start in ((6, 100), (7, 105))
+        }
+        self.write_window(window("2026-11-09", 8), lambda place, day: older.get(place, rows))
+        self.build_pages("--no-share-images")
+        self.site = self.enterContext(served(self.out))
+        self.browser = self.enterContext(chrome())
+
+    def test_show_more_subjects_reveals_the_next_ten_largest_until_all_are_on_the_map(self):
+        for width in (1440, 390):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": 850})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.route("**/api/discover*", lambda route: route.fulfill(json={"total": 0, "results": []}))
+                page.goto(f"{self.site}/search/")
+                page.locator("#trail-toggle").click()
+                rows = page.locator("#archive-topics > li")
+                more = page.get_by_role("button", name="Show more subjects")
+                fewer = page.get_by_role("button", name="Show fewer subjects")
+                expect(rows).to_have_count(7)
+                expect(more).to_have_text("Show more subjects (14 left)")
+                expect(fewer).to_be_hidden()
+                more.press("Enter")
+                expect(rows).to_have_count(17)
+                expect(rows.nth(6).locator("button").first).to_have_attribute("aria-label", "Terminals 2")
+                expect(rows.nth(6).locator("button").first).to_be_focused()
+                expect(rows.last).to_contain_text("Uncategorised")
+                page.reload()
+                expect(rows).to_have_count(17)
+                rows.nth(6).locator("button").first.click()
+                expect(page).to_have_url(f"{self.site}/search/?topic=terminals")
+                expect(more).to_be_hidden()
+                expect(fewer).to_be_hidden()
+                page.go_back()
+                expect(rows).to_have_count(17)
+                more.click()
+                expect(rows).to_have_count(21)
+                names = rows.evaluate_all("all => all.map(row => row.querySelector('button').ariaLabel)")
+                self.assertEqual(len(set(names)), 21)
+                expect(more).to_be_hidden()
+                fewer.press("Enter")
+                expect(rows).to_have_count(7)
+                expect(more).to_be_focused()
+
+
 class SearchOnAPhone(TrailPage):
     """Below 768 px the matches come before the map, for the eye and for the keyboard, and nothing moves (#723)."""
 
