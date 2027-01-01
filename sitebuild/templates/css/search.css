@@ -98,6 +98,7 @@ main > .trail-split { flex: 1 0 auto; }
 #topic-dialog { background: var(--surface); color: var(--text); border-radius: 14px; border: 1px solid var(--line); width: min(92vw, 540px); margin: auto; padding: 18px; }
 #topic-dialog::backdrop { background: rgba(0,0,0,.4); }
 #topic-words { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); padding: 10px; font: 400 16px var(--sans); border-radius: 8px; margin: 12px 0; }
+#topic-order { margin-bottom: 12px; }
 #directory-size { color: var(--text-2); font-size: 14px; }
 :root:not([data-topics]) #directory-size { display: none; }
 #topic-list { height: 48vh; overflow: auto; overscroll-behavior: contain; }

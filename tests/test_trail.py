@@ -951,6 +951,54 @@ class TheTopicMap(TrailPage):
                 self.assertEqual(self.asked[-1]["topic"], [TABLE])
 
 
+class TheOrderOfTheDirectory(TrailPage):
+    @classmethod
+    def prepare(cls, summaries):
+        # The subject and the topic that two repositories share come late from A to Z (#844).
+        path = summaries / "months/2026-11/summaries.json"
+        shard = read_json(path)
+        shard["summaries"][1]["groups"] = [
+            "document-ocr/math-ocr",
+            "document-ocr/table-extraction",
+            "git-tools/git-tuis",
+        ]
+        write_json(path, shard)
+
+    def test_most_repositories_puts_the_largest_first_and_keeps_the_open_subjects(self):
+        for width in (1440, 390):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": 850})
+                self.addCleanup(page.close)
+                page.set_default_timeout(10_000)
+                page.goto(f"{self.site}/search/")
+                page.locator("#trail-toggle").click()
+                page.get_by_role("button", name="Browse all subjects").click()
+                directory = page.get_by_role("dialog")
+                names = directory.locator("summary")
+                counts = directory.locator("summary .num, #topic-list > button .num")
+                alphabetical = names.all_text_contents()
+                self.assertEqual(alphabetical, sorted(alphabetical, key=str.lower))
+                given = [int(count) for count in counts.all_text_contents()]
+                self.assertNotEqual(given, sorted(given, reverse=True))
+                names.filter(has_text="Document OCR").click()
+                most = directory.get_by_role("button", name="Most repositories")
+                most.press("Enter")
+                expect(most).to_have_attribute("aria-pressed", "true")
+                expect(most).to_be_focused()
+                given = [int(count) for count in counts.all_text_contents()]
+                self.assertEqual(given, sorted(given, reverse=True))
+                expect(directory.locator("details[open] summary")).to_contain_text("Document OCR")
+                topics = [int(count) for count in directory.locator("details[open] button .num").all_text_contents()]
+                self.assertEqual(topics[1:], sorted(topics[1:], reverse=True))
+                expect(directory.locator("details[open] button").nth(1)).to_have_text("Table Extraction 2")
+                directory.get_by_role("button", name="A to Z").click()
+                self.assertEqual(names.all_text_contents(), alphabetical)
+                directory.locator("#topic-words").fill("git")
+                expect(names).to_have_count(1)
+                most.click()
+                expect(names).to_have_count(1)
+
+
 class SearchOnAPhone(TrailPage):
     """Below 768 px the matches come before the map, for the eye and for the keyboard, and nothing moves (#723)."""
 

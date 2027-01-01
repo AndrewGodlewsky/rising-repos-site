@@ -276,10 +276,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #842, the root
+  `--noindex`, on `site-data/`, with #844, the root
   is 268,077 bytes, the heaviest board day 267,808 bytes, the heaviest
   continuation page (`/days/2026-12-29/more/`) 423,708 bytes, History 132,700,
-  Baseline 236,200, Languages 163,588, Search 340,602, How it works 96,169,
+  Baseline 236,200, Languages 163,588, Search 341,926, How it works 96,169,
   For agents 83,783, the README card builder 83,552, the heaviest month's
   page, November 2026's, 116,509
   (#320), the page for testers 71,509, and the not-found page 71,627. The
@@ -1802,9 +1802,12 @@ Game Development preset and Uncategorised where there are repositories
 without a topic. Each subject shows up to three popular topics. A
 button gives the number left and reveals them in place (#840).
 
-Browse all subjects opens the full directory, with the subjects in
-alphabetical order and the counts across the whole archive. Opening
-a subject reveals all its topics. Two letters open matching branches.
+Browse all subjects opens the full directory, with the counts across
+the whole archive. It starts in order from A to Z. Most repositories
+puts the largest subjects first, and the largest topics first inside
+each. Changing the order keeps the search words and any open subjects
+(#844). Opening a subject reveals all its topics. Two letters open
+matching branches.
 A repository counts once per subject even when it has two topics
 there. It can count in several subjects. Uncategorised stands apart
 from the subject and topic totals. Choosing it replaces any topics
