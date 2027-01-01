@@ -276,10 +276,10 @@ What every page holds to, each checked by a test in `tests/`:
   2026 (#184). Each figure here is a page as the size tests weigh it: its
   own bytes, and those of the icons and manifest it makes the browser fetch.
   Measured by `sitework weigh` on 31 December 2026, without
-  `--noindex`, on `site-data/`, with #846, the root
+  `--noindex`, on `site-data/`, with #848, the root
   is 268,085 bytes, the heaviest board day 267,848 bytes, the heaviest
   continuation page (`/days/2026-12-29/more/`) 423,748 bytes, History 132,740,
-  Baseline 236,240, Languages 163,628, Search 341,966, How it works 96,209,
+  Baseline 236,240, Languages 163,628, Search 344,088, How it works 96,209,
   For agents 83,903, About 72,028, the README card builder 83,592, the heaviest month's
   page, November 2026's, 116,549
   (#320), the page for testers 71,549, and the not-found page 71,667. The
@@ -1801,6 +1801,12 @@ blank visit the map starts with the six most common subjects, the
 Game Development preset and Uncategorised where there are repositories
 without a topic. Each subject shows up to three popular topics. A
 button gives the number left and reveals them in place (#840).
+
+Show more subjects adds the next ten largest under those rows, each
+with its top topics, until every subject is on the map. Uncategorised
+stays last. The keyboard goes to the first new subject. Show fewer
+subjects returns to the opening rows. The number shown is kept with
+the step, so Back and a refresh find the same rows (#848).
 
 Browse all subjects opens the full directory, with the counts across
 the whole archive. It starts in order from A to Z. Most repositories

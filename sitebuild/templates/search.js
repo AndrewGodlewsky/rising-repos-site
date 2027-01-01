@@ -339,7 +339,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function snapshot() {
     return {
       trail: trail, position: position, offset: offset, place: places.get(position), from: from,
-      list: root.hasAttribute("data-list"), expanded: root.hasAttribute("data-topics"), filters: root.hasAttribute("data-filters")
+      subjects: added, list: root.hasAttribute("data-list"), expanded: root.hasAttribute("data-topics"), filters: root.hasAttribute("data-filters")
     };
   }
 
@@ -462,8 +462,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var topicList = document.getElementById("topic-list");
   var quick = document.getElementById("quick-topics");
   var currentNodes = [];
+  var currentRows = 0;
   var orders = document.querySelectorAll("#topic-order button");
   var mostFirst = false;
+
+  function largestFirst(nodes) {
+    return nodes.slice().sort(function (a, b) { return b.count - a.count || a.topic.localeCompare(b.topic, "en"); });
+  }
 
   function inOrder(nodes) {
     return nodes.slice().sort(function (a, b) {
@@ -564,6 +569,75 @@ document.addEventListener("DOMContentLoaded", function () {
     return button;
   }
 
+  {# Ten more of the largest subjects at a time keep the map short enough to scan. The count stays with the step,
+     so that Back and a refresh find the same rows. Uncategorised is no subject and stays last (#848). #}
+  var subjectBar = document.getElementById("more-subjects");
+  var moreSubjects = subjectBar.firstElementChild;
+  var fewerSubjects = subjectBar.lastElementChild;
+  var added = 0;
+
+  function addSubjects() {
+    var names = starting.map(function (node) { return node.topic; });
+    var rest = largestFirst(directory.filter(function (subject) { return !names.includes(subject.topic); }));
+    var last = names.includes(missing) ? choices.lastElementChild : null;
+    added = Math.min(added, rest.length);
+    var rows = rest.slice(choices.children.length - currentRows, added).map(function (subject) {
+      return drawGroup(subject.topic, subject, largestFirst(subject.children).slice(0, 3), true);
+    });
+    rows.forEach(function (row) { choices.insertBefore(row, last); });
+    moreSubjects.textContent = "Show more subjects (" + (rest.length - added) + " left)";
+    moreSubjects.hidden = added === rest.length;
+    fewerSubjects.hidden = !added;
+    subjectBar.hidden = !rest.length;
+    return rows[0];
+  }
+
+  {# The keyboard goes to the first new subject, as the rows come before the button that brought them. #}
+  moreSubjects.addEventListener("click", function () {
+    added += 10;
+    var first = addSubjects();
+    save();
+    first.querySelector("button").focus();
+  });
+  fewerSubjects.addEventListener("click", function () {
+    added = 0;
+    save();
+    drawSubjects(starting);
+    moreSubjects.focus();
+  });
+
+  function drawGroup(subject, parent, children, whole) {
+    var item = make("li");
+    var group = make("div", "trail-group");
+    group.appendChild(parent ? topicButton(parent) : make("h3", "", subject));
+    if (children.length) {
+      var leaves = make("div", "trail-leaves");
+      children.forEach(function (node) { leaves.appendChild(topicButton(node)); });
+      if (whole) {
+        var seen = children.map(function (node) { return node.topic; });
+        var extra = directory.find(function (entry) { return entry.topic === subject; }).children
+          .filter(function (node) { return !seen.includes(node.topic); });
+        if (extra.length) {
+          var more = make("button", "trail-more");
+          more.type = "button";
+          function expand(open) {
+            more.textContent = open ? "Show fewer" : "+" + extra.length + " more";
+            more.setAttribute("aria-expanded", String(open));
+            more.setAttribute("aria-label", more.textContent + " topics in " + subject);
+            if (open) extra.forEach(function (node) { leaves.appendChild(topicButton(node)); });
+            else while (more.nextSibling) more.nextSibling.remove();
+          }
+          expand(false);
+          more.addEventListener("click", function () { expand(more.getAttribute("aria-expanded") !== "true"); });
+          leaves.appendChild(more);
+        }
+      }
+      group.appendChild(leaves);
+    }
+    item.appendChild(group);
+    return item;
+  }
+
   function drawSubjects(nodes) {
     var groups = new Map();
     var unique = new Map();
@@ -582,37 +656,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     clear(choices);
     groups.forEach(function (children, subject) {
-      var item = make("li");
-      var group = make("div", "trail-group");
-      var parent = unique.get(subject);
-      group.appendChild(parent ? topicButton(parent) : make("h3", "", subject));
-      if (children.length) {
-        var leaves = make("div", "trail-leaves");
-        children.forEach(function (node) { leaves.appendChild(topicButton(node)); });
-        if (nodes === starting) {
-          var all = directory.find(function (entry) { return entry.topic === subject; }).children;
-          var extra = all.filter(function (node) { return !unique.has(node.topic); });
-          if (extra.length) {
-            var more = make("button", "trail-more");
-            more.type = "button";
-            function expand(open) {
-              more.textContent = open ? "Show fewer" : "+" + extra.length + " more";
-              more.setAttribute("aria-expanded", String(open));
-              more.setAttribute("aria-label", more.textContent + " topics in " + subject);
-              if (open) extra.forEach(function (node) { leaves.appendChild(topicButton(node)); });
-              else while (more.nextSibling) more.nextSibling.remove();
-            }
-            expand(false);
-            more.addEventListener("click", function () { expand(more.getAttribute("aria-expanded") !== "true"); });
-            leaves.appendChild(more);
-          }
-        }
-        group.appendChild(leaves);
-      }
-      item.appendChild(group);
-      choices.appendChild(item);
+      choices.appendChild(drawGroup(subject, unique.get(subject), children, nodes === starting));
     });
     currentNodes = Array.from(unique.values());
+    currentRows = groups.size;
+    if (nodes === starting) addSubjects();
+    else subjectBar.hidden = true;
   }
 
   var showResults = document.getElementById("show-results");
@@ -635,7 +684,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var total = nodes === starting ? archiveSize : matches.toLocaleString("en-US");
     showResults.textContent = total ? "Show " + total + (total === "1" ? " result" : " results") : "Show results";
     quick.inert = false;
-    choices.inert = false;
+    choices.inert = subjectBar.inert = false;
     field.removeAttribute("aria-busy");
     root.removeAttribute("data-waiting");
     var initial = nodes === starting;
@@ -1269,6 +1318,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!trail.length) trail.push(stepName(page));
       place = places.get(position) || history.state?.place;
       if (place) places.set(position, place);
+      added = history.state?.subjects || 0;
       showFilters(history.state?.filters ?? menus.some(function ([key, menu]) { return key !== "lang" && !!menu.value; }));
       showTopics(history.state?.expanded === true);
       layout(place?.list ?? history.state?.list ?? phone.matches);
@@ -1331,7 +1381,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (selected && phone.matches && !root.hasAttribute("data-topics")) land();
     status.textContent = "Searching the archive\u2026";
     quick.inert = true;
-    choices.inert = true;
+    choices.inert = subjectBar.inert = true;
     field.setAttribute("aria-busy", "true");
     hint.textContent = "Updating topics…";
     showResults.textContent = "Show results";

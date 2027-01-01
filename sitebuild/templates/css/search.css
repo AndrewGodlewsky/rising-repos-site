@@ -162,6 +162,7 @@ main > .trail-split { flex: 1 0 auto; }
 #archive-topics button { cursor: pointer; }
 #archive-topics button:hover { text-decoration: underline; }
 #archive-topics button.trail-more { color: var(--accent); }
+#more-subjects:not([hidden]) { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .trail-subject { color: var(--text-2); font-weight: 400; }
 :root[data-js] #archive-topics li[data-topic] { visibility: hidden; }
 :root:not([data-js]) .trail-map:not(:has(li)) { display: none; }
