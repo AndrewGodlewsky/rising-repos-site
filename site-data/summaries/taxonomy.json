@@ -1557,6 +1557,13 @@
       "description": "Skill packs that guide AI agents to write data visualization code and make effective chart design choices such as color and polish."
     },
     {
+      "id": "agent-skills/decision-making",
+      "domain": "agent-skills",
+      "name": "Decision Making",
+      "path": "Agent Skills > Decision Making",
+      "description": "Skill packs that help AI agents make project decisions using durable principles, measurable goals, and empirical tests of new ideas."
+    },
+    {
       "id": "agent-skills/divination-skills",
       "domain": "agent-skills",
       "name": "Divination Skills",
@@ -1611,6 +1618,13 @@
       "name": "Personal Skills",
       "path": "Agent Skills > Personal Skills",
       "description": "Skill packs for personal life, creative writing, relationships, and everyday decisions."
+    },
+    {
+      "id": "agent-skills/privacy-skills",
+      "domain": "agent-skills",
+      "name": "Privacy Skills",
+      "path": "Agent Skills > Privacy Skills",
+      "description": "Skill packs that help AI agents find personal information on data broker and people-search sites and submit removal requests with user approval."
     },
     {
       "id": "agent-skills/research-skills",
@@ -4320,6 +4334,13 @@
       "name": "CarPlay Tools",
       "path": "Apple Ecosystem > CarPlay Tools",
       "description": "Tools that adapt iPhone apps or add features for use on Apple CarPlay vehicle displays."
+    },
+    {
+      "id": "apple-ecosystem/carrier-settings",
+      "domain": "apple-ecosystem",
+      "name": "Carrier Settings",
+      "path": "Apple Ecosystem > Carrier Settings",
+      "description": "Tools that modify iPhone carrier, cellular network, or 5G configuration settings on iOS devices."
     },
     {
       "id": "apple-ecosystem/continuity-tools",
@@ -15053,6 +15074,13 @@
       "description": "Tools that help students collect, organize, and review incorrect exam questions with explanations and additional practice."
     },
     {
+      "id": "electronics-and-pcb/ai-prototyping-agents",
+      "domain": "electronics-and-pcb",
+      "name": "AI Prototyping Agents",
+      "path": "Electronics & PCB > AI Prototyping Agents",
+      "description": "Tools that use AI agents to choose components, plan circuits, generate firmware, and guide building and testing of electronics projects."
+    },
+    {
       "id": "electronics-and-pcb/breadboard-tools",
       "domain": "electronics-and-pcb",
       "name": "Breadboard Tools",
@@ -16290,6 +16318,13 @@
       "name": "Account Managers",
       "path": "Game Ecosystem > Account Managers",
       "description": "Tools that switch, manage, and authenticate multiple game platform accounts and their associated libraries and credentials."
+    },
+    {
+      "id": "game-ecosystem/ai-game-masters",
+      "domain": "game-ecosystem",
+      "name": "AI Game Masters",
+      "path": "Game Ecosystem > AI Game Masters",
+      "description": "Tools that use AI to narrate, run encounters, and manage game state for tabletop role-playing campaigns."
     },
     {
       "id": "game-ecosystem/aim-trainers",
@@ -17942,6 +17977,13 @@
       "name": "USB Display Drivers",
       "path": "Hardware Drivers > USB Display Drivers",
       "description": "Drivers that enable display output through USB-connected docks and adapters on unsupported or non-native platforms."
+    },
+    {
+      "id": "hardware-drivers/video-decoding-drivers",
+      "domain": "hardware-drivers",
+      "name": "Video Decoding Drivers",
+      "path": "Hardware Drivers > Video Decoding Drivers",
+      "description": "Drivers that enable hardware-accelerated video decoding on GPUs and other accelerators for browsers and media players."
     },
     {
       "id": "hardware-drivers/wi-fi-drivers",
@@ -23544,6 +23586,13 @@
       "description": "Personal collections of organized study notes and learning records on technical or academic topics for reference and review."
     },
     {
+      "id": "notes-and-pkm/timeline-tools",
+      "domain": "notes-and-pkm",
+      "name": "Timeline Tools",
+      "path": "Notes & PKM > Timeline Tools",
+      "description": "Tools for creating and organizing interactive timelines of dated events, spans, and eras with attached notes and sources."
+    },
+    {
       "id": "notes-and-pkm/trend-radars",
       "domain": "notes-and-pkm",
       "name": "Trend Radars",
@@ -23647,6 +23696,13 @@
       "name": "Notification Aggregators",
       "path": "Notifications > Notification Aggregators",
       "description": "Tools that collect notifications from multiple connected work apps into a single prioritized inbox for review."
+    },
+    {
+      "id": "notifications/notification-forwarding",
+      "domain": "notifications",
+      "name": "Notification Forwarding",
+      "path": "Notifications > Notification Forwarding",
+      "description": "Apps and services that forward notifications, SMS, or call alerts from one device to another device or desktop."
     },
     {
       "id": "notifications/notification-orchestration",
@@ -24249,6 +24305,13 @@
       "name": "Action & RPG",
       "path": "Open Games > Action & RPG",
       "description": "Open shooters, roguelikes, platformers, and voxel sandboxes."
+    },
+    {
+      "id": "open-games/aim-trainers",
+      "domain": "open-games",
+      "name": "Aim Trainers",
+      "path": "Open Games > Aim Trainers",
+      "description": "Games where players practice shooting, movement, and map drills against bots or targets to improve aim and weapon handling."
     },
     {
       "id": "open-games/aquarium-games",
@@ -25901,6 +25964,13 @@
       "name": "Private Browsers",
       "path": "Privacy Tools > Private Browsers",
       "description": "Hardened browser forks and privacy-preserving browsing shells."
+    },
+    {
+      "id": "privacy-tools/private-geolocation",
+      "domain": "privacy-tools",
+      "name": "Private Geolocation",
+      "path": "Privacy Tools > Private Geolocation",
+      "description": "Tools that estimate a user's approximate location locally in the browser from network measurements without GPS, IP lookup, or server-side logging."
     },
     {
       "id": "privacy-tools/proxy-egress",

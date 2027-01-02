@@ -158963,65 +158963,6 @@
       ]
     },
     {
-      "github_id": 974186260,
-      "headline": "Self-hosted trending news aggregator with filtered multi-channel push notifications",
-      "what_it_is": "TrendRadar is a self-hosted application that collects trending news from multiple Chinese platforms, RSS feeds, and web searches. It filters the results by keywords or AI interests so you only receive topics you care about. It then pushes formatted reports to messaging and email channels and publishes an HTML report. You can run it with Docker, GitHub Actions, or locally on Windows, macOS, or Linux. AI analysis, filtering, and translation are optional and need an AI API key.",
-      "how": "It fetches hot lists through the newsnow API, plus RSS and scheduled web searches, and stores items in SQLite locally or in S3-compatible cloud storage. It matches titles against your keyword groups or AI interest descriptions, tracks rank and frequency over time, and reorders results with a custom weighting. A scheduler then formats the selected items for each channel and sends daily, current, or incremental reports on your timeline.",
-      "groups": [
-        "news-and-media/news-curation",
-        "notifications/alert-routers"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T02:32:30Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "windows",
-        "macos",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "aggregate trending news from multiple platforms",
-        "push filtered hot news to Telegram",
-        "track RSS feeds by keywords",
-        "monitor Chinese social media trends",
-        "AI analyze trending news summaries"
-      ],
-      "ai_clients": [
-        "claude-desktop",
-        "other",
-        "cursor",
-        "cline"
-      ],
-      "llm_providers": [
-        "deepseek",
-        "openai",
-        "google",
-        "anthropic",
-        "ollama"
-      ],
-      "integrates_with": [
-        "Telegram",
-        "Slack",
-        "Feishu",
-        "DingTalk",
-        "ntfy"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "end-users",
-        "administrators"
-      ]
-    },
-    {
       "github_id": 975318071,
       "headline": "Self-hosted AI wiki generator for GitHub GitLab Bitbucket repositories",
       "what_it_is": "A self-hosted web application that automatically creates interactive wikis for code repositories. It helps developers understand unfamiliar codebases without reading the source manually. You enter a repository name and it produces documentation and diagrams. It supports GitHub, GitLab and Bitbucket repositories. Deployment uses a Helm chart and requires provider API keys.",
@@ -160342,53 +160283,6 @@
       },
       "audience": [
         "researchers"
-      ]
-    },
-    {
-      "github_id": 1017201879,
-      "headline": "High-performance cloud disk search API with Telegram and plugins",
-      "what_it_is": "PanSou is a self-hosted API service that searches cloud disk resources by keyword. It searches Telegram channels and custom plugins concurrently and returns links grouped by cloud disk type. It helps applications find shared files across Baidu, Aliyun, Quark and other supported services. It runs via Docker or from Go source and can optionally require JWT authentication.",
-      "how": "It runs concurrent searches across configured Telegram channels and enabled plugins, using a worker pool to manage parallel tasks. Results are classified by cloud disk type and ranked using plugin priority, freshness and priority keywords. A sharded memory and disk cache speeds repeat queries, and slow plugins can respond quickly while continuing in the background.",
-      "groups": [
-        "search-engines/cloud-drive-search"
-      ],
-      "model": "meta/muse-ember",
-      "summarised_at": "2026-12-25T03:50:22Z",
-      "readme_language": "Chinese",
-      "kind": "self-hosted-app",
-      "platforms": [
-        "docker",
-        "linux"
-      ],
-      "alternatives_to": [],
-      "search_phrases": [
-        "search cloud disk resources by keyword",
-        "search Telegram channels for shared links",
-        "find Baidu Aliyun Quark disk links",
-        "check cloud disk link validity"
-      ],
-      "ai_clients": [
-        "codex",
-        "claude-app",
-        "cursor",
-        "windsurf",
-        "github-copilot",
-        "other"
-      ],
-      "llm_providers": [],
-      "integrates_with": [
-        "Telegram"
-      ],
-      "built_on": [],
-      "requirements": [],
-      "data_locality": "cloud-required",
-      "modalities": {
-        "inputs": [],
-        "outputs": []
-      },
-      "audience": [
-        "developers",
-        "administrators"
       ]
     },
     {
